@@ -1,96 +1,300 @@
-12-04 03:29:17.619  2133  2161 I WM-WorkerWrapper: java.util.concurrent.CancellationException: Task was cancelled.
-12-04 03:29:17.619  2133  2161 I WM-WorkerWrapper: 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1184)
-12-04 03:29:18.106  1437  1917 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=10170, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=192000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Perseus.ogg, _size=236343, album=ringtones, genre=null, is_alarm=0, title=Perseus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
-12-04 03:29:18.106  1437  1917 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-04 03:29:18.399  1437  1917 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=3000, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=80000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Andromeda.ogg, _size=24973, album=ringtones, genre=null, is_alarm=0, title=Andromeda, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
-12-04 03:29:18.399  1437  1917 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-04 03:29:18.447  2188  2188 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
-12-04 03:29:18.447  2188  2188 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
-12-04 03:29:18.447  2188  2188 W oup.erp.flutter: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
-12-04 03:29:18.447  2188  2188 W oup.erp.flutter: Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
-12-04 03:29:18.465  2188  2188 D FlutterRenderer: Width is zero. 0,0
-12-04 03:29:18.504   556  1626 D CoreBackPreview: Window{80cdcbf u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ccb86d5, mPriority=0}
-12-04 03:29:18.595  2188  2188 D FlutterRenderer: Width is zero. 0,0
-12-04 03:29:18.607  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:18.737   556  1846 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 03:29:18.746  2188  2247 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 03:29:19.305  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:20.471  1437  1771 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
-12-04 03:29:20.472  1437  1771 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
-12-04 03:29:20.561  2188  2212 I oup.erp.flutter: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
-12-04 03:29:21.893   556   615 I AppsFilter: interaction: PackageSetting{32f7bc0 com.shriahgroup.erp.flutter/10126} -> PackageSetting{96c60f9 com.android.camera2/10089} BLOCKED
-12-04 03:29:21.893   556   615 I AppsFilter: interaction: PackageSetting{32f7bc0 com.shriahgroup.erp.flutter/10126} -> PackageSetting{247583e com.android.calendar/10094} BLOCKED
-12-04 03:29:21.893   556   615 I AppsFilter: interaction: PackageSetting{32f7bc0 com.shriahgroup.erp.flutter/10126} -> PackageSetting{337a69f com.android.inputmethod.latin/10090} BLOCKED
-12-04 03:29:21.893   556   615 I AppsFilter: interaction: PackageSetting{32f7bc0 com.shriahgroup.erp.flutter/10126} -> PackageSetting{17093ec com.android.cellbroadcastreceiver.module/10110} BLOCKED
-12-04 03:29:21.893   556   615 I AppsFilter: interaction: PackageSetting{32f7bc0 com.shriahgroup.erp.flutter/10126} -> PackageSetting{e8913b5 com.android.remoteprovisioner/10104} BLOCKED
-12-04 03:29:23.589  2188  2313 D ProfileInstaller: Installing profile for com.shriahgroup.erp.flutter
-12-04 03:29:25.043  2188  2188 I flutter : 00:00 +0: ShRiAh ERP flows
-12-04 03:29:25.737  2188  2188 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
-12-04 03:29:26.085   556   584 W ziparchive: Unable to open '/data/app/~~CyYpchnOtIqVFxqgFDhENg==/com.shriahgroup.erp.flutter-ala9vmR6jUJPov8DFhWqsQ==/base.dm': No such file or directory
-12-04 03:29:26.087   556   580 W ziparchive: Unable to open '/data/app/~~CyYpchnOtIqVFxqgFDhENg==/com.shriahgroup.erp.flutter-ala9vmR6jUJPov8DFhWqsQ==/base.dm': No such file or directory
-12-04 03:29:26.088   556   580 I ActivityTaskManager: Displayed com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +10s458ms
-12-04 03:29:26.088   556   580 I ActivityTaskManager: Fully drawn com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +10s458ms
-12-04 03:29:26.132   556  1588 W InputManager-JNI: Input channel object 'f2ffa4f Splash Screen com.shriahgroup.erp.flutter (client)' was disposed without first being removed with the input manager!
-12-04 03:29:26.134   556  1761 D CoreBackPreview: Window{f2ffa4f u0 Splash Screen com.shriahgroup.erp.flutter EXITING}: Setting back callback null
-12-04 03:29:27.059  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:30.835  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{fb4a334 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:29:30.854  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{fb4a334 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:29:30.958  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{fb4a334 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:29:30.969  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{fb4a334 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:29:31.094  1336  1439 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 03:29:31.603   805  2356 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 03:29:32.497  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:32.554  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:32.555  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:32.949  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:32.964  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:32.965  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:37.609  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{fb4a334 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:29:37.663  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{fb4a334 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:29:37.729  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:37.750  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:37.751  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:37.806  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:37.815  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:37.816  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:29:49.418   556   741 E WifiHealthMonitor:  Hit PackageManager exception
-12-04 03:29:49.418   556   741 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: No module info for package: com.android.wifi
-12-04 03:30:05.826   556  1626 W BatteryExternalStatsWorker: error reading Bluetooth stats: 11
-12-04 03:30:18.906  2188  2188 I flutter : LOGIN-DEBUG user=admin signedIn=true access=true screen: ShRiAh Group ERP | Sign in to continue | Username, mobile or email | Password | Remember me | Sign in | English | বাংলা | العربية
-12-04 03:30:19.374  2188  2188 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-12-04 03:30:19.374  2188  2188 I flutter : The following TestFailure was thrown running a test:
-12-04 03:30:19.374  2188  2188 I flutter : Timed out waiting for Found 0 widgets with type "Shell": []
-12-04 03:30:19.374  2188  2188 I flutter : 
-12-04 03:30:19.374  2188  2188 I flutter : When the exception was thrown, this was the stack:
-12-04 03:30:19.374  2188  2188 I flutter : #0      waitFor (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:33:3)
-12-04 03:30:19.374  2188  2188 I flutter : <asynchronous suspension>
-12-04 03:30:19.374  2188  2188 I flutter : #1      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:59:5)
-12-04 03:30:19.374  2188  2188 I flutter : <asynchronous suspension>
-12-04 03:30:19.374  2188  2188 I flutter : #2      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:92:7)
-12-04 03:30:19.374  2188  2188 I flutter : <asynchronous suspension>
-12-04 03:30:19.374  2188  2188 I flutter : #3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-12-04 03:30:19.374  2188  2188 I flutter : <asynchronous suspension>
-12-04 03:30:19.374  2188  2188 I flutter : #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-12-04 03:30:19.374  2188  2188 I flutter : <asynchronous suspension>
-12-04 03:30:19.374  2188  2188 I flutter : #5      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
-12-04 03:30:19.374  2188  2188 I flutter : <asynchronous suspension>
-12-04 03:30:19.374  2188  2188 I flutter : 
-12-04 03:30:19.374  2188  2188 I flutter : The test description was:
-12-04 03:30:19.374  2188  2188 I flutter :   ShRiAh ERP flows
-12-04 03:30:19.374  2188  2188 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:30:19.382  2188  2188 I flutter : 00:54 +0: ShRiAh ERP flows [E]
-12-04 03:30:19.384  2188  2188 I flutter :   Test failed. See exception logs above.
-12-04 03:30:19.384  2188  2188 I flutter :   The test description was: ShRiAh ERP flows
-12-04 03:30:19.384  2188  2188 I flutter :   
-12-04 03:30:19.396  2188  2188 I flutter : 00:54 +0 -1: (tearDownAll)
-12-04 03:30:19.424  2188  2188 I flutter : 00:54 +1 -1: Some tests failed.
-12-04 03:30:19.587   556  1626 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2406
-12-04 03:30:19.592   556  1626 I ActivityManager: Killing 2188:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2406
-12-04 03:30:19.598   556  1626 W ActivityTaskManager: Force removing ActivityRecord{66ff2b2 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
-12-04 03:30:19.606   556  1626 W InputManager-JNI: Input channel object '80cdcbf com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
-12-04 03:30:19.640  1000  1000 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
-12-04 03:30:19.726   556  1470 V ActivityManager: Got obituary of 2188:com.shriahgroup.erp.flutter
-12-04 03:30:19.766   556   593 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
-12-04 03:30:19.848   556   615 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
-12-04 03:30:19.953   556   615 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
-12-04 03:30:19.997   556  1846 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 03:45:41.141  2025  2025 I flutter : like a ListView.
+12-04 03:45:41.141  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#12f42 OVERFLOWING:
+12-04 03:45:41.141  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:41.142  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:41.142  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:41.142  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:41.142  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:41.142  2025  2025 I flutter :   direction: vertical
+12-04 03:45:41.142  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:41.142  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:41.142  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:41.143  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:41.143  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:41.143  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:41.143  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:41.145  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:41.150  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:41.151  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:41.151  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:41.152  2025  2025 I flutter : 
+12-04 03:45:41.153  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:41.154  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:41.155  2025  2025 I flutter : 
+12-04 03:45:41.156  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:41.156  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:41.158  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:41.158  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:41.159  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:41.159  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:41.159  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:41.159  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:41.159  2025  2025 I flutter : like a ListView.
+12-04 03:45:41.159  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#8d1eb OVERFLOWING:
+12-04 03:45:41.159  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:41.159  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:41.159  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:41.159  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:41.159  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:41.159  2025  2025 I flutter :   direction: vertical
+12-04 03:45:41.159  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:41.159  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:41.159  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:41.159  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:41.159  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:41.159  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:41.159  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:41.159  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:49.063  2025  2025 I flutter : E2E OK   wholesaler visits summary
+12-04 03:45:54.628  2025  2025 I flutter : E2E OK   wholesaler visits shop
+12-04 03:45:55.980  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:55.980  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:55.981  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:55.981  2025  2025 I flutter : 
+12-04 03:45:55.981  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:55.981  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:55.981  2025  2025 I flutter : 
+12-04 03:45:55.981  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:55.982  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:55.982  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:55.982  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:55.982  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:55.982  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:55.982  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:55.982  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:55.982  2025  2025 I flutter : like a ListView.
+12-04 03:45:55.983  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#30171 OVERFLOWING:
+12-04 03:45:55.983  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:55.983  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:55.983  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:55.983  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:55.983  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:55.983  2025  2025 I flutter :   direction: vertical
+12-04 03:45:55.983  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:55.984  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:55.984  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:55.984  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:55.984  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:55.984  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:55.984  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:55.984  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:55.988  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:55.988  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:55.989  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:55.990  2025  2025 I flutter : 
+12-04 03:45:55.990  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:55.990  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:55.990  2025  2025 I flutter : 
+12-04 03:45:55.990  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:55.990  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:55.990  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:55.990  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:55.991  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:55.991  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:55.991  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:55.991  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:55.991  2025  2025 I flutter : like a ListView.
+12-04 03:45:55.991  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#45f14 OVERFLOWING:
+12-04 03:45:55.991  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:55.991  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:55.991  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:55.991  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:55.992  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:55.992  2025  2025 I flutter :   direction: vertical
+12-04 03:45:55.992  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:55.992  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:55.992  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:55.993  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:55.995  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:55.996  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:55.997  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:55.998  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:55.999  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:55.999  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:55.999  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:55.999  2025  2025 I flutter : 
+12-04 03:45:55.999  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:55.999  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:56.000  2025  2025 I flutter : 
+12-04 03:45:56.000  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:56.000  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:56.000  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:56.000  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:56.000  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:56.000  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:56.000  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:56.000  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:56.002  2025  2025 I flutter : like a ListView.
+12-04 03:45:56.002  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#e7322 OVERFLOWING:
+12-04 03:45:56.002  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:56.002  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:56.003  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:56.003  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:56.003  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:56.003  2025  2025 I flutter :   direction: vertical
+12-04 03:45:56.003  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:56.003  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:56.003  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:56.003  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:56.003  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:56.003  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:56.004  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:56.004  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:56.005  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:56.005  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:56.005  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:56.005  2025  2025 I flutter : 
+12-04 03:45:56.005  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:56.005  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:56.006  2025  2025 I flutter : 
+12-04 03:45:56.006  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:56.006  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:56.006  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:56.006  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:56.006  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:56.006  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:56.006  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:56.007  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:56.007  2025  2025 I flutter : like a ListView.
+12-04 03:45:56.007  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#2a8e6 OVERFLOWING:
+12-04 03:45:56.007  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:56.007  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:56.007  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:56.007  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:56.007  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:56.007  2025  2025 I flutter :   direction: vertical
+12-04 03:45:56.007  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:56.007  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:56.007  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:56.007  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:56.007  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:56.008  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:56.008  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:56.008  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:56.009  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:56.009  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:56.009  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:56.009  2025  2025 I flutter : 
+12-04 03:45:56.011  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:56.011  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:56.012  2025  2025 I flutter : 
+12-04 03:45:56.012  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:56.012  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:56.013  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:56.013  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:56.013  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:56.014  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:56.014  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:56.014  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:56.014  2025  2025 I flutter : like a ListView.
+12-04 03:45:56.015  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#cbadf OVERFLOWING:
+12-04 03:45:56.015  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:56.015  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:56.015  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:56.015  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:56.015  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:56.015  2025  2025 I flutter :   direction: vertical
+12-04 03:45:56.016  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:56.016  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:56.016  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:56.016  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:56.016  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:56.017  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:56.017  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:56.017  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:45:56.020  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 03:45:56.020  2025  2025 I flutter : The following assertion was thrown during layout:
+12-04 03:45:56.021  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
+12-04 03:45:56.021  2025  2025 I flutter : 
+12-04 03:45:56.021  2025  2025 I flutter : The relevant error-causing widget was:
+12-04 03:45:56.021  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
+12-04 03:45:56.021  2025  2025 I flutter : 
+12-04 03:45:56.021  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
+12-04 03:45:56.021  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 03:45:56.022  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 03:45:56.022  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 03:45:56.022  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 03:45:56.022  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 03:45:56.022  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 03:45:56.022  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 03:45:56.022  2025  2025 I flutter : like a ListView.
+12-04 03:45:56.023  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#12a8e OVERFLOWING:
+12-04 03:45:56.023  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
+12-04 03:45:56.023  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
+12-04 03:45:56.023  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
+12-04 03:45:56.023  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
+12-04 03:45:56.023  2025  2025 I flutter :   size: Size(121.0, 39.0)
+12-04 03:45:56.023  2025  2025 I flutter :   direction: vertical
+12-04 03:45:56.023  2025  2025 I flutter :   mainAxisAlignment: start
+12-04 03:45:56.023  2025  2025 I flutter :   mainAxisSize: max
+12-04 03:45:56.023  2025  2025 I flutter :   crossAxisAlignment: start
+12-04 03:45:56.023  2025  2025 I flutter :   textDirection: ltr
+12-04 03:45:56.023  2025  2025 I flutter :   verticalDirection: down
+12-04 03:45:56.024  2025  2025 I flutter :   spacing: 0.0
+12-04 03:45:56.024  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 03:45:56.024  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:46:00.098  2025  2025 I flutter : E2E OK   wholesaler visits store-admin
+12-04 03:46:05.684  2025  2025 I flutter : E2E OK   wholesaler visits reports
+12-04 03:46:11.246  2025  2025 I flutter : E2E OK   wholesaler visits purchase-tax
+12-04 03:46:16.615  2025  2025 I flutter : E2E OK   wholesaler visits my-expenses
+12-04 03:46:22.179  2025  2025 I flutter : E2E OK   wholesaler visits daily-report
+12-04 03:46:27.550  2025  2025 I flutter : E2E OK   wholesaler visits settings
+12-04 03:46:27.551  2025  2025 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 03:46:30.949  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 03:46:30.949  2025  2025 I flutter : The following TestFailure was thrown running a test:
+12-04 03:46:30.949  2025  2025 I flutter : Expected: empty
+12-04 03:46:30.949  2025  2025 I flutter :   Actual: [
+12-04 03:46:30.949  2025  2025 I flutter :             'admin new wholesale sale: sale not saved (0 → 0)',
+12-04 03:46:30.949  2025  2025 I flutter :             'admin payment in: Bad state: No element',
+12-04 03:46:30.949  2025  2025 I flutter :             'admin wholesale expense: Bad state: No element',
+12-04 03:46:30.949  2025  2025 I flutter :             'admin purchase tax entry: Bad state: No element',
+12-04 03:46:30.949  2025  2025 I flutter :             'admin payroll generate: Bad state: No element',
+12-04 03:46:30.949  2025  2025 I flutter :             'admin reports generate: Bad state: No element',
+12-04 03:46:30.949  2025  2025 I flutter :             'admin profit summary: Bad state: No element'
+12-04 03:46:30.949  2025  2025 I flutter :           ]
+12-04 03:46:30.949  2025  2025 I flutter : admin new wholesale sale: sale not saved (0 → 0)
+12-04 03:46:30.949  2025  2025 I flutter : admin payment in: Bad state: No element
+12-04 03:46:30.950  2025  2025 I flutter : admin wholesale expense: Bad state: No element
+12-04 03:46:30.950  2025  2025 I flutter : admin purchase tax entry: Bad state: No element
+12-04 03:46:30.950  2025  2025 I flutter : admin payroll generate: Bad state: No element
+12-04 03:46:30.950  2025  2025 I flutter : admin reports generate: Bad state: No element
+12-04 03:46:30.950  2025  2025 I flutter : admin profit summary: Bad state: No element
+12-04 03:46:30.950  2025  2025 I flutter : 
+12-04 03:46:30.950  2025  2025 I flutter : When the exception was thrown, this was the stack:
+12-04 03:46:30.950  2025  2025 I flutter : #4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:98:5)
+12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
+12-04 03:46:30.950  2025  2025 I flutter : #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
+12-04 03:46:30.950  2025  2025 I flutter : #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
+12-04 03:46:30.950  2025  2025 I flutter : #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
+12-04 03:46:30.950  2025  2025 I flutter : 
+12-04 03:46:30.950  2025  2025 I flutter : This was caught by the test expectation on the following line:
+12-04 03:46:30.950  2025  2025 I flutter :   file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart line 98
+12-04 03:46:30.950  2025  2025 I flutter : The test description was:
+12-04 03:46:30.950  2025  2025 I flutter :   ShRiAh ERP flows
+12-04 03:46:30.950  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:46:30.951  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 03:46:30.951  2025  2025 I flutter : The following message was thrown:
+12-04 03:46:30.951  2025  2025 I flutter : Multiple exceptions (27) were detected during the running of the current test, and at least one was
+12-04 03:46:30.951  2025  2025 I flutter : unexpected.
+12-04 03:46:30.951  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:46:30.954  2025  2025 I flutter : 04:54 +0: ShRiAh ERP flows [E]
+12-04 03:46:30.954  2025  2025 I flutter :   Test failed. See exception logs above.
+12-04 03:46:30.954  2025  2025 I flutter :   The test description was: ShRiAh ERP flows
+12-04 03:46:30.955  2025  2025 I flutter :   
+12-04 03:46:30.966  2025  2025 I flutter : 04:54 +0 -1: (tearDownAll)
+12-04 03:46:31.188  2025  2025 I flutter : 04:54 +1 -1: Some tests failed.
+12-04 03:46:31.691   557  1552 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2895
+12-04 03:46:31.693   557  1552 I ActivityManager: Killing 2025:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2895
+12-04 03:46:31.699   557  1552 W ActivityTaskManager: Force removing ActivityRecord{ceb07f3 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-04 03:46:31.703   557  1552 W InputManager-JNI: Input channel object 'a0d98f1 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-04 03:46:31.720  1000  1000 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-04 03:46:31.770   557  1544 V ActivityManager: Got obituary of 2025:com.shriahgroup.erp.flutter
+12-04 03:46:31.827   557   592 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-04 03:46:31.869   557   617 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-04 03:46:31.902   557  1906 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 03:46:31.908   557   617 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-04 03:46:31.923   557  1906 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 03:46:31.974  1435  1435 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
