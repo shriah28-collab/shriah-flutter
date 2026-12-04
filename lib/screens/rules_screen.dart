@@ -75,7 +75,8 @@ class _RulesScreenState extends State<RulesScreen> {
     return DefaultTabController(
       length: 7,
       child: Column(children: [
-        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+        const SizedBox(height: 8),
+        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, padding: const EdgeInsets.symmetric(horizontal: 10), tabs: [
           for (final t in ['Users', 'Roles', 'Overview', 'Tracking', 'Activity', 'Entry Rules', 'Login & Security']) Tab(text: tr(t)),
         ]),
         Expanded(
@@ -102,22 +103,58 @@ class _RulesScreenState extends State<RulesScreen> {
   Widget _users(RbaData d, Future<void> Function() reload) {
     final t = q.toLowerCase();
     final list = d.users.where((u) => t.isEmpty || '${u['name']} ${u['username'] ?? ''} ${u['mobile'] ?? ''}'.toLowerCase().contains(t)).toList();
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim())),
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
+      TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim())),
+      const SizedBox(height: 6),
       for (final u in list)
         Builder(builder: (c) {
           final as = d.assigns.where((a) => a['user_id'] == u['id']).toList();
-          return ListTile(
-            leading: CircleAvatar(child: Icon(u['isAdmin'] == true ? Icons.shield : Icons.person_outline)),
-            title: Text('${u['name']}${u['is_disabled'] == true ? ' (${tr('disabled')})' : ''}'),
-            subtitle: Text(u['isAdmin'] == true ? tr('Admin — full access') : (as.isEmpty ? tr('No role') : as.map((a) => '${_roleName(d, a['role_id'])}${a['status'] != 'active' ? ' (off)' : ''}').join(', '))),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: u['isAdmin'] == true
-                ? null
-                : () async {
-                    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _UserAccess(user: u, initial: d)));
-                    reload();
-                  },
+          final admin = u['isAdmin'] == true;
+          Future<void> open() async {
+            await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _UserAccess(user: u, initial: d)));
+            reload();
+          }
+
+          return Panel(
+            key: Key('user-${u['id']}'),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${u['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                    if ('${u['username'] ?? ''}'.isNotEmpty) Text('${u['username']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ]),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
+                  child: Text(tr(u['is_disabled'] == true ? 'Disabled' : 'Active'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: u['is_disabled'] == true ? AppColors.danger : AppColors.foreground)),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Wrap(spacing: 5, runSpacing: 5, children: [
+                if (admin)
+                  Pill(tr('Admin — full access'))
+                else if (as.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
+                    child: Text(tr('No role'), style: const TextStyle(fontSize: 11)),
+                  )
+                else
+                  for (final x in as)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(color: x['status'] == 'active' ? AppColors.primary : AppColors.soft, borderRadius: BorderRadius.circular(999)),
+                      child: Text(_roleName(d, x['role_id']), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: x['status'] == 'active' ? Colors.white : AppColors.muted)),
+                    ),
+              ]),
+              if (!admin) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(onPressed: open, icon: const Icon(Icons.shield_outlined, size: 15), label: Text(tr('Manage Access'))),
+              ],
+            ]),
           );
         }),
     ]);
@@ -140,9 +177,11 @@ class _RulesScreenState extends State<RulesScreen> {
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 80), children: [
         for (final r in d.roles)
-          Card(
+          Panel(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.symmetric(vertical: 4),
             child: ListTile(
-              title: Text('${r['name']}'),
+              title: Text('${r['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text('${d.keysBy['${r['id']}']?.length ?? 0} ${tr('permissions')} · ${d.assigns.where((a) => a['role_id'] == r['id']).length} ${tr('users')}${r['description'] != null ? '\n${r['description']}' : ''}'),
               trailing: Switch(
                 value: r['status'] == 'active',

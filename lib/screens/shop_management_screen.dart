@@ -38,12 +38,13 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
     final admin = AppSession.instance.access!.isAdmin;
     return Scaffold(
       floatingActionButton: admin
-          ? FloatingActionButton(heroTag: null, 
+          ? RoundFab(
               key: const Key('shop-add'),
+              icon: Icons.add,
+              tooltip: tr('Add Shop'),
               onPressed: () async {
                 if (await shopForm(context)) _k.currentState?.reload();
               },
-              child: const Icon(Icons.add),
             )
           : null,
       body: AsyncBody<List<Map<String, dynamic>>>(
@@ -63,22 +64,38 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
               Expanded(child: StatTile('Inactive', cnt('inactive'), money: false, color: AppColors.warning)),
               Expanded(child: StatTile('Archived', cnt('archived'), money: false, color: AppColors.muted)),
             ]),
-            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search by name, code, VAT, CR, mobile or city…')), onChanged: (v) => setState(() => q = v.trim())),
+            TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search by name, code, VAT, CR, mobile or city…')), onChanged: (v) => setState(() => q = v.trim())),
             Wrap(spacing: 6, children: [
               for (final f in ['all', 'active', 'inactive', 'archived'])
                 ChoiceChip(label: Text(f == 'all' ? '${tr('All')} (${shops.length})' : tr(_statusLabel[f]!)), selected: filter == f, onSelected: (_) => setState(() => filter = f)),
             ]),
             if (list.isEmpty) EmptyState(shops.isEmpty ? 'No shops yet. Add your first shop to get started.' : 'No shops match your search.'),
-            for (final s in list)
-              ListTile(
-                leading: CircleAvatar(child: Text(shopDisplayName(s).isEmpty ? '?' : shopDisplayName(s).substring(0, 1).toUpperCase())),
-                title: Text(shopDisplayName(s)),
-                subtitle: Text([s['shop_code'], s['city'], s['mobile'], s['shop_type'] == 'simple_cash' ? tr('Simple Cash') : tr('Full ERP')].where((x) => x != null).join(' · ')),
-                trailing: Pill(tr(_statusLabel[s['status']] ?? '${s['status']}'), color: s['status'] == 'active' ? AppColors.success : (s['status'] == 'inactive' ? AppColors.warning : AppColors.muted)),
-                onTap: () async {
-                  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ShopDetail(shop: s, all: shops)));
-                  reload();
-                },
+            if (list.isNotEmpty)
+              Panel(
+                padding: EdgeInsets.zero,
+                child: Column(children: [
+                  for (var i = 0; i < list.length; i++) ...[
+                    if (i > 0) Divider(height: 1, color: AppColors.border),
+                    () {
+                      final s = list[i];
+                      final n = shopDisplayName(s);
+                      final ini = n.trim().isEmpty ? '?' : n.trim().split(RegExp(r'\s+')).take(2).map((w) => w[0].toUpperCase()).join();
+                      return ListTile(
+                        leading: CircleAvatar(backgroundColor: AppColors.soft, child: Text(ini, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary))),
+                        title: Row(children: [
+                          Flexible(child: Text(n, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500))),
+                          const SizedBox(width: 6),
+                          Pill(tr(_statusLabel[s['status']] ?? '${s['status']}').toUpperCase(), color: s['status'] == 'active' ? AppColors.success : (s['status'] == 'inactive' ? AppColors.warning : AppColors.muted)),
+                        ]),
+                        subtitle: Text('${s['shop_code'] ?? ''}', style: const TextStyle(fontFamily: 'monospace', fontSize: 10.5)),
+                        onTap: () async {
+                          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ShopDetail(shop: s, all: shops)));
+                          reload();
+                        },
+                      );
+                    }(),
+                  ],
+                ]),
               ),
           ]);
         },
