@@ -379,7 +379,7 @@ class _DayViewState extends State<_DayView> {
       ..writeln('Due Purchase: ${fsar(sumPay('due'))}')
       ..writeln('');
     for (final e in list) {
-      b.writeln('${fmtDateTime(e['created_at'])} · ${e['entry_type'] == 'purchase' ? (e['purchaser_companies'] as Map?)?['name'] ?? '—' : 'Cash Received'} · ${fsar(e['gross_halalas'])} · ${e['status']}');
+      b.writeln('${fmtDateTime(e['created_at'])} · ${e['entry_type'] == 'purchase' ? ((e['purchaser_companies'] as Map?)?['name'] ?? '—') : 'Cash Received'} · ${fsar(e['gross_halalas'])} · ${e['status']}');
     }
     Share.share(b.toString());
   }
