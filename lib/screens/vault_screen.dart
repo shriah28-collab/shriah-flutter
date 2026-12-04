@@ -686,9 +686,8 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
               icon: Icon(file == null ? Icons.attach_file : Icons.check_circle),
               label: Text(file == null ? tr(doc == null ? 'Attach file' : 'Replace file') : file!.name),
             ),
-          const SizedBox(height: 12),
-          FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save'))),
         ]),
+        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save'))))),
       );
     }),
   ));

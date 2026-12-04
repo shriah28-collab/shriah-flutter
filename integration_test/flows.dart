@@ -230,7 +230,12 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
           await _pump(t, 3);
         }
         for (final (key, text) in steps) {
-          if (!await _waitFor(t, find.byKey(Key(key)))) throw 'missing $key';
+          if (!await _waitFor(t, find.byKey(Key(key)), seconds: 8)) {
+            try {
+              await t.scrollUntilVisible(find.byKey(Key(key)), 250, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
+            } catch (_) {}
+          }
+          if (find.byKey(Key(key)).evaluate().isEmpty) throw 'missing $key';
           if (text == null) {
             await _tap(t, find.byKey(Key(key)));
             await _pump(t, 2);

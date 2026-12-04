@@ -348,9 +348,8 @@ Future<bool> shopForm(BuildContext context, {Map<String, dynamic>? shop}) async 
                   ),
               ],
             ),
-          const SizedBox(height: 12),
-          FilledButton(key: const Key('shop-save'), onPressed: save, child: Text(tr('Save'))),
         ]),
+        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('shop-save'), onPressed: save, child: Text(tr('Save'))))),
       );
     }),
   ));

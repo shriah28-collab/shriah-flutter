@@ -229,10 +229,9 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
           SwitchListTile(title: Text(tr('Visible on website')), value: visible, onChanged: (v) => set(() => visible = v)),
           SwitchListTile(title: Text(tr('Featured')), value: featured, onChanged: (v) => set(() => featured = v)),
           SwitchListTile(title: Text(tr('Show stock')), value: showStock, onChanged: (v) => set(() => showStock = v)),
-          const SizedBox(height: 12),
-          FilledButton(key: const Key('prod-save'), onPressed: save, child: Text(tr('Save'))),
           if (editing != null) TextButton(onPressed: () => showEditHistory(ctx, 'shop_products', '${editing['id']}'), child: Text(tr('Edit history'))),
         ]),
+        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('prod-save'), onPressed: save, child: Text(tr('Save'))))),
       );
     }),
   ));
