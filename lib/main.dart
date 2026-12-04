@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'core/config.dart';
+import 'core/i18n.dart';
+import 'core/session.dart';
+import 'core/theme.dart';
+import 'screens/login_screen.dart';
+import 'screens/register.dart';
+import 'screens/shell.dart';
+import 'ui/widgets.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+  await I18n.instance.load();
+  registerScreens();
+  await Session.instance.start();
+  runApp(const ShriahApp());
+}
+
+class ShriahApp extends StatelessWidget {
+  const ShriahApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([I18n.instance, Session.instance]),
+      builder: (context, _) {
+        final i18n = I18n.instance;
+        return MaterialApp(
+          title: 'ShRiAh ERP',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          scaffoldMessengerKey: messengerKey,
+          locale: Locale(i18n.lang),
+          supportedLocales: const [Locale('en'), Locale('bn'), Locale('ar')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const _Root(),
+        );
+      },
+    );
+  }
+}
+
+class _Root extends StatelessWidget {
+  const _Root();
+  @override
+  Widget build(BuildContext context) {
+    final s = Session.instance;
+    if (s.user == null) return const LoginScreen();
+    if (s.access == null) {
+      return Scaffold(
+        body: s.loading
+            ? const Loading()
+            : ErrorView(s.loadError ?? 'Could not load your access', onRetry: s.refresh),
+      );
+    }
+    return Stack(children: [
+      const Shell(),
+      if (!isLiveDb)
+        const Positioned(
+          top: 0, right: 0,
+          child: SafeArea(child: IgnorePointer(child: Banner(message: 'TEST', location: BannerLocation.topEnd, child: SizedBox(width: 56, height: 56)))),
+        ),
+    ]);
+  }
+}

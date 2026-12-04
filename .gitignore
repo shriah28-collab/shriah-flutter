@@ -1,0 +1,10 @@
+.dart_tool/
+build/
+android/
+ios/
+.flutter-plugins*
+.packages
+pubspec.lock
+e2e-out/
+ci-keystore/
+*.apk

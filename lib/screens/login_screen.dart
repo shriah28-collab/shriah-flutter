@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/i18n.dart';
+import '../core/session.dart';
+import '../core/theme.dart';
+import '../ui/widgets.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  static const _rememberKey = 'erp-login-remember';
+  final _id = TextEditingController();
+  final _pw = TextEditingController();
+  bool _remember = true;
+  bool _busy = false;
+  bool _show = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final v = p.getString(_rememberKey);
+      if (v != null && mounted) setState(() => _id.text = v);
+    });
+  }
+
+  Future<void> _submit() async {
+    final id = _id.text.trim();
+    if (id.isEmpty || _pw.text.isEmpty) {
+      toast('Enter your account and password', error: true);
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final r = await Session.instance.signIn(id, _pw.text);
+      if (!r.ok) {
+        toast(r.reason == 'inactive' ? 'Your employee account is inactive. Please contact an administrator.' : 'Wrong username or password.', error: true);
+      } else {
+        final p = await SharedPreferences.getInstance();
+        if (_remember) {
+          await p.setString(_rememberKey, id);
+        } else {
+          await p.remove(_rememberKey);
+        }
+      }
+    } catch (e) {
+      toast('Could not create session. Try again.', error: true);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/logo.png', width: 88, height: 88))),
+                const SizedBox(height: 16),
+                const Text('ShRiAh Group ERP', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(tr('Sign in to continue'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                const SizedBox(height: 24),
+                FieldLabel('Username, mobile or email'),
+                TextField(
+                  key: const Key('login-id'),
+                  controller: _id,
+                  autofillHints: const [AutofillHints.username],
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.person_outline)),
+                ),
+                FieldLabel('Password'),
+                TextField(
+                  key: const Key('login-pw'),
+                  controller: _pw,
+                  obscureText: !_show,
+                  autofillHints: const [AutofillHints.password],
+                  onSubmitted: (_) => _submit(),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(icon: Icon(_show ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _show = !_show)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  value: _remember,
+                  onChanged: (v) => setState(() => _remember = v ?? true),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(tr('Remember me')),
+                ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  key: const Key('login-submit'),
+                  onPressed: _busy ? null : _submit,
+                  child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(tr('Sign in')),
+                ),
+                const SizedBox(height: 24),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (final l in const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
+                    TextButton(onPressed: () => I18n.instance.setLang(l[0]), child: Text(l[1])),
+                ]),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,105 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'access.dart';
+
+SupabaseClient get db => Supabase.instance.client;
+
+class LoginResult {
+  final bool ok;
+  final String? reason;
+  const LoginResult(this.ok, [this.reason]);
+}
+
+/// Signed-in user, profile and access. One instance for the whole app.
+class Session extends ChangeNotifier {
+  Session._();
+  static final Session instance = Session._();
+
+  User? get user => db.auth.currentUser;
+  Map<String, dynamic>? profile;
+  UserAccess? access;
+  bool loading = true;
+  String? loadError;
+  StreamSubscription<AuthState>? _sub;
+
+  Future<void> start() async {
+    _sub = db.auth.onAuthStateChange.listen((s) async {
+      if (s.event == AuthChangeEvent.signedIn || s.event == AuthChangeEvent.initialSession) {
+        if (user != null && access == null) await refresh();
+      } else if (s.event == AuthChangeEvent.signedOut) {
+        profile = null;
+        access = null;
+        notifyListeners();
+      }
+    });
+    if (user != null) {
+      await refresh();
+    } else {
+      loading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> refresh() async {
+    final u = user;
+    if (u == null) return;
+    loading = true;
+    loadError = null;
+    notifyListeners();
+    try {
+      final results = await Future.wait([
+        db.rpc('my_access_basics'),
+        db.rpc('rba_access_of', params: {'_uid': u.id}),
+        db.from('profiles').select('id, full_name, email, username, mobile, avatar_url, landing_page').eq('id', u.id).maybeSingle(),
+      ]);
+      final basics = (results[0] as Map?) ?? {};
+      profile = results[2] as Map<String, dynamic>?;
+      access = UserAccess(
+        userId: u.id,
+        roles: [for (final r in (basics['roles'] as List? ?? [])) r.toString()],
+        grants: [for (final g in (basics['grants'] as List? ?? [])) g.toString()],
+        legacyShopIds: [for (final s in (basics['shop_ids'] as List? ?? [])) s.toString()],
+        landingPage: basics['landing_page']?.toString(),
+        rba: RbaSelf.parse(results[1]),
+      );
+    } catch (e) {
+      loadError = e.toString();
+    }
+    loading = false;
+    notifyListeners();
+  }
+
+  /// Username / mobile / email + password, same rules as the web login.
+  Future<LoginResult> signIn(String identifier, String password) async {
+    final res = await db.functions.invoke('flutter-login', body: {'identifier': identifier.trim(), 'password': password});
+    final data = res.data is Map ? res.data as Map : {};
+    if (data['ok'] != true) return LoginResult(false, data['reason']?.toString());
+    final tokenHash = data['token_hash']?.toString();
+    if (tokenHash == null || tokenHash.isEmpty) return const LoginResult(false, 'error');
+    await db.auth.verifyOTP(type: OtpType.magiclink, tokenHash: tokenHash);
+    try {
+      await db.rpc('reset_failed_login');
+    } catch (_) {}
+    access = null;
+    await refresh();
+    return const LoginResult(true);
+  }
+
+  Future<void> signOut() async {
+    await db.auth.signOut();
+    profile = null;
+    access = null;
+    notifyListeners();
+  }
+
+  String get displayName => (profile?['full_name'] ?? profile?['username'] ?? user?.email ?? '').toString();
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+}
