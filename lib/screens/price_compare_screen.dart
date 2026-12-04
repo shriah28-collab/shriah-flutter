@@ -15,6 +15,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/scanner.dart';
+import '../ui/tutorial.dart';
 import '../ui/widgets.dart';
 import 'employees/wallet.dart' show addDaysYmd;
 
@@ -100,6 +101,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             final cats = d[1] as List<String>;
             final sums = d[2] as Map<String, Map<String, dynamic>>;
             return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
+              const Align(alignment: Alignment.centerRight, child: TutorialButton('price_compare')),
               OutlinedButton.icon(
                 key: const Key('pc-scan'),
                 onPressed: () async {

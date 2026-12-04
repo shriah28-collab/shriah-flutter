@@ -12,6 +12,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
+import '../ui/tutorial.dart';
 import '../ui/widgets.dart';
 
 const _treat = {'standard': 'Standard', 'zero': 'Zero-rated', 'exempt': 'Exempt', 'out_of_scope': 'Out of scope'};
@@ -135,6 +136,7 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
     if (!tabs.any((t) => t[0] == tab)) tab = 'daily';
     final shopName = '${shops!.where((s) => s['id'] == shopId).firstOrNull?['name'] ?? ''}';
     return Column(children: [
+      const Padding(padding: EdgeInsets.fromLTRB(12, 6, 12, 0), child: Align(alignment: Alignment.centerRight, child: TutorialButton('purchase_tax'))),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: Row(children: [
