@@ -272,14 +272,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
               if (admin && list.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(children: [
+                  child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     TextButton.icon(
                       onPressed: () => setState(() => allSel ? selected.removeAll(visibleIds) : selected.addAll(visibleIds)),
                       icon: Icon(allSel ? Icons.check_box : Icons.check_box_outline_blank, size: 18),
                       label: Text(tr('Select Visible')),
                     ),
                     Text('${selected.length} ${tr('selected')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                    const Spacer(),
                     TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                       onPressed: selected.isEmpty ? null : () => _deleteIds(selected.toList()),
