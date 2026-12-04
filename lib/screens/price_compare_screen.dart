@@ -101,26 +101,56 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             final cats = d[1] as List<String>;
             final sums = d[2] as Map<String, Map<String, dynamic>>;
             return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
-              const Align(alignment: Alignment.centerRight, child: TutorialButton('price_compare')),
-              OutlinedButton.icon(
-                key: const Key('pc-scan'),
-                onPressed: () async {
-                  final code = await scanBarcode(context);
-                  if (code != null) setState(() => query = code);
-                },
-                icon: const Icon(Icons.qr_code_scanner),
-                label: Text(tr('Scan Barcode')),
+              Panel(
+                padding: const EdgeInsets.fromLTRB(14, 10, 10, 14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Expanded(child: Text(tr('Price Compare').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w600, color: AppColors.muted))),
+                    const TutorialButton('price_compare'),
+                  ]),
+                  Text(tr('Find & compare product prices'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    key: ValueKey('pc-q-$query'),
+                    initialValue: query,
+                    decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search by name or barcode...')),
+                    onFieldSubmitted: (v) => setState(() => query = v),
+                    onChanged: (v) {
+                      query = v;
+                    },
+                    textInputAction: TextInputAction.search,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('pc-scan'),
+                        onPressed: () async {
+                          final code = await scanBarcode(context);
+                          if (code != null) setState(() => query = code);
+                        },
+                        icon: const Icon(Icons.qr_code_scanner, size: 18),
+                        label: Text(tr('Scan Barcode')),
+                      ),
+                    ),
+                    if (canCreate) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: GradientButton('Add Product', icon: Icons.add, height: 46, onPressed: () async {
+                          final p = await _productForm();
+                          if (p != null) setState(() => product = p);
+                        }),
+                      ),
+                    ],
+                  ]),
+                ]),
               ),
-              const SizedBox(height: 6),
-              TextFormField(
-                key: ValueKey('pc-q-$query'),
-                initialValue: query,
-                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search name, barcode or brand')),
-                onFieldSubmitted: (v) => setState(() => query = v),
-                onChanged: (v) {
-                  query = v;
-                },
-                textInputAction: TextInputAction.search,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 12, 2, 2),
+                child: Row(children: [
+                  Expanded(child: Text(tr('All Products'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Text('${products.length} ${tr('items')}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                ]),
               ),
               const SizedBox(height: 6),
               SingleChildScrollView(
@@ -131,7 +161,20 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 ]),
               ),
               const SizedBox(height: 6),
-              if (products.isEmpty) EmptyState(query.isEmpty ? 'No products yet.' : 'No products match your search.'),
+              if (products.isEmpty)
+                Container(
+                  margin: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+                  child: CustomPaint(
+                    painter: null,
+                    child: Column(children: [
+                      Container(width: 56, height: 56, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.soft), child: Icon(Icons.inventory_2_outlined, color: AppColors.primary)),
+                      const SizedBox(height: 10),
+                      Text(tr(query.isEmpty ? 'No products available.' : 'No products match your search.'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                      if (query.isEmpty) Text(tr('Tap the + button to add your first product.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                    ]),
+                  ),
+                ),
               for (final p in products) _productCard(p, sums['${p['id']}']),
             ]);
           },
