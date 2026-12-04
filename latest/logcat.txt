@@ -1,0 +1,187 @@
+12-04 04:29:36.184  1382  1505 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 04:29:36.711   808  2374 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 04:29:37.638  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:37.778  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:37.780  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:38.209  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:38.220  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:38.221  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:42.844  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:29:42.912  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:29:42.961  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:42.981  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:42.983  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:43.042  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:43.059  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:43.059  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:29:53.635   557   743 E WifiHealthMonitor:  Hit PackageManager exception
+12-04 04:29:53.635   557   743 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: No module info for package: com.android.wifi
+12-04 04:29:58.151  2237  2237 I flutter : E2E OK   admin visits summary
+12-04 04:30:04.678  2237  2237 I flutter : E2E OK   admin visits shop
+12-04 04:30:10.449   557   794 W BatteryExternalStatsWorker: error reading Bluetooth stats: 11
+12-04 04:30:11.184  2237  2237 I flutter : E2E OK   admin visits store-admin
+12-04 04:30:17.748  2237  2237 I flutter : E2E OK   admin visits reports
+12-04 04:30:24.317  2237  2237 I flutter : E2E OK   admin visits purchase-tax
+12-04 04:30:30.831  2237  2237 I flutter : E2E OK   admin visits price-compare
+12-04 04:30:31.525   358  1672 W resolv  : SSL_connect ssl error =5, mark 0xf0064: Connection refused
+12-04 04:30:37.367  2237  2237 I flutter : E2E OK   admin visits company-vault
+12-04 04:30:43.883  2237  2237 I flutter : E2E OK   admin visits company-transactions
+12-04 04:30:50.346  2237  2237 I flutter : E2E OK   admin visits approvals
+12-04 04:30:56.916  2237  2237 I flutter : E2E OK   admin visits employees
+12-04 04:31:03.435  2237  2237 I flutter : E2E OK   admin visits daily-closing
+12-04 04:31:09.932  2237  2237 I flutter : E2E OK   admin visits daily-report
+12-04 04:31:16.453  2237  2237 I flutter : E2E OK   admin visits my-expenses
+12-04 04:31:22.915  2237  2237 I flutter : E2E OK   admin visits monthly-snapshot
+12-04 04:31:29.449  2237  2237 I flutter : E2E OK   admin visits profit-summary
+12-04 04:31:35.913  2237  2237 I flutter : E2E OK   admin visits monthly-closing
+12-04 04:31:42.434  2237  2237 I flutter : E2E OK   admin visits settings
+12-04 04:31:48.897  2237  2237 I flutter : E2E OK   admin visits payroll
+12-04 04:31:55.564  2237  2237 I flutter : E2E OK   admin visits stock-count
+12-04 04:32:02.047  2237  2237 I flutter : E2E OK   admin visits low-stock
+12-04 04:32:08.564  2237  2237 I flutter : E2E OK   admin visits sales-return
+12-04 04:32:15.083  2237  2237 I flutter : E2E OK   admin visits shop-management
+12-04 04:32:21.638  2237  2237 I flutter : E2E OK   admin visits activity
+12-04 04:32:28.148  2237  2237 I flutter : E2E OK   admin visits rules-by-ahsan
+12-04 04:32:40.273  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:32:40.278  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:32:40.397  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:32:40.431  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:32:40.434  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:32:40.463  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:32:40.475  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:32:40.476  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:32:59.047  2237  2237 I flutter : E2E FAIL admin new wholesale sale: sale not saved (0 → 0)  — screen: Test Customer Two | 0500000002 · Due SAR 0.00 | Discount & notes | Search products, barcode… | Test Product 9 | SAR 19.00 · Stock 0.00 · Buy 16.00 | 1 | Test Product 8 | SAR 18.00 · Stock 50.00 · Buy 15.00 | Test Product 7 | SAR 17.00 · Stock 50.00 · Buy 14.00 | Test Product 6 | SAR 16.00 · Stock 50.00 · Buy 13.00 | Test Product 5 | SAR 15.00 · Stock 50.00 · Buy 12.00 | New sale | 1 | 1 item · Qty 1 | SAR 19.00 | Review
+12-04 04:33:07.266  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:07.269  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:08.747  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:08.750  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:08.752  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:08.812  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:08.830  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:08.831  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:08.879  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:08.905  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:08.905  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:15.261  2237  2237 I flutter : E2E OK   admin payment in
+12-04 04:33:33.240  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:33.268  2237  2237 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:33:33.354  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:33.360  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:33.361  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:33.411  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:33.430  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:33.433  2237  2237 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:33:35.657  2237  2237 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 04:33:35.658  2237  2237 I flutter : The following assertion was thrown during layout:
+12-04 04:33:35.659  2237  2237 I flutter : A RenderFlex overflowed by 3.9 pixels on the right.
+12-04 04:33:35.659  2237  2237 I flutter : 
+12-04 04:33:35.659  2237  2237 I flutter : The overflowing RenderFlex has an orientation of Axis.horizontal.
+12-04 04:33:35.659  2237  2237 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+12-04 04:33:35.660  2237  2237 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+12-04 04:33:35.660  2237  2237 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+12-04 04:33:35.660  2237  2237 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
+12-04 04:33:35.660  2237  2237 I flutter : This is considered an error condition because it indicates that there is content that cannot be
+12-04 04:33:35.661  2237  2237 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
+12-04 04:33:35.661  2237  2237 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+12-04 04:33:35.663  2237  2237 I flutter : like a ListView.
+12-04 04:33:35.664  2237  2237 I flutter : The specific RenderFlex in question is: RenderFlex#ce47c DISPOSED OVERFLOWING:
+12-04 04:33:35.665  2237  2237 I flutter :   creator: MultiChildRenderObjectElement#193e7(DEFUNCT) ←
+12-04 04:33:35.666  2237  2237 I flutter :     SingleChildRenderObjectElement#2a0a0(DEFUNCT) ← SingleChildRenderObjectElement#991b4(DEFUNCT) ←
+12-04 04:33:35.668  2237  2237 I flutter :     StatefulElement#218c2(DEFUNCT) ← _NotificationElement<KeepAliveNotification>#80da5(DEFUNCT) ←
+12-04 04:33:35.669  2237  2237 I flutter :     ParentDataElement<KeepAliveParentDataMixin>#8c5eb(DEFUNCT) ← StatefulElement#a107a(DEFUNCT) ←
+12-04 04:33:35.669  2237  2237 I flutter :     StatelessElement#6c9bb(DEFUNCT) ← SliverMultiBoxAdaptorElement#ab81a(DEFUNCT) ←
+12-04 04:33:35.670  2237  2237 I flutter :     SingleChildRenderObjectElement#7fc9a(DEFUNCT) ← _ViewportElement#8d088(DEFUNCT) ←
+12-04 04:33:35.670  2237  2237 I flutter :     SingleChildRenderObjectElement#e0ad8(DEFUNCT) ← ⋯
+12-04 04:33:35.671  2237  2237 I flutter :   parentData: <none> (can use size)
+12-04 04:33:35.671  2237  2237 I flutter :   constraints: BoxConstraints(w=296.0, 0.0<=h<=Infinity)
+12-04 04:33:35.671  2237  2237 I flutter :   size: Size(296.0, 48.0)
+12-04 04:33:35.674  2237  2237 I flutter :   direction: horizontal
+12-04 04:33:35.676  2237  2237 I flutter :   mainAxisAlignment: start
+12-04 04:33:35.676  2237  2237 I flutter :   mainAxisSize: max
+12-04 04:33:35.677  2237  2237 I flutter :   crossAxisAlignment: center
+12-04 04:33:35.677  2237  2237 I flutter :   textDirection: ltr
+12-04 04:33:35.677  2237  2237 I flutter :   verticalDirection: down
+12-04 04:33:35.678  2237  2237 I flutter :   spacing: 0.0
+12-04 04:33:35.681  2237  2237 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+12-04 04:33:35.682  2237  2237 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:33:35.691  2237  2237 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 04:33:35.692  2237  2237 I flutter : The following assertion was thrown running a test:
+12-04 04:33:35.694  2237  2237 I flutter : setState() callback argument returned a Future.
+12-04 04:33:35.695  2237  2237 I flutter : The setState() method on AsyncBodyState<List<Map<String, dynamic>>>#967c1 was called with a closure
+12-04 04:33:35.696  2237  2237 I flutter : or method that returned a Future. Maybe it is marked as "async".
+12-04 04:33:35.696  2237  2237 I flutter : Instead of performing asynchronous work inside a call to setState(), first execute the work (without
+12-04 04:33:35.696  2237  2237 I flutter : updating the widget state), and then synchronously update the state inside a call to setState().
+12-04 04:33:35.697  2237  2237 I flutter : 
+12-04 04:33:35.698  2237  2237 I flutter : When the exception was thrown, this was the stack:
+12-04 04:33:35.698  2237  2237 I flutter : #0      State.setState.<anonymous closure> (package:flutter/src/widgets/framework.dart:1206:9)
+12-04 04:33:35.698  2237  2237 I flutter : #1      State.setState (package:flutter/src/widgets/framework.dart:1222:6)
+12-04 04:33:35.698  2237  2237 I flutter : #2      AsyncBodyState.reload (package:shriah_erp/ui/widgets.dart:94:5)
+12-04 04:33:35.698  2237  2237 I flutter : #3      _WholesaleExpensesState.build.<anonymous closure> (package:shriah_erp/screens/wholesale/wholesale_screen.dart:894:71)
+12-04 04:33:35.698  2237  2237 I flutter : <asynchronous suspension>
+12-04 04:33:35.700  2237  2237 I flutter : 
+12-04 04:33:35.701  2237  2237 I flutter : The test description was:
+12-04 04:33:35.702  2237  2237 I flutter :   ShRiAh ERP flows
+12-04 04:33:35.703  2237  2237 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:33:35.707  2237  2237 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 04:33:35.709  2237  2237 I flutter : The following message was thrown:
+12-04 04:33:35.709  2237  2237 I flutter : Multiple exceptions (2) were detected during the running of the current test, and at least one was
+12-04 04:33:35.709  2237  2237 I flutter : unexpected.
+12-04 04:33:35.709  2237  2237 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:33:35.713  2237  2237 I flutter : 04:05 +0: ShRiAh ERP flows [E]
+12-04 04:33:35.715  2237  2237 I flutter :   Test failed. See exception logs above.
+12-04 04:33:35.715  2237  2237 I flutter :   The test description was: ShRiAh ERP flows
+12-04 04:33:35.716  2237  2237 I flutter :   
+12-04 04:33:35.719  2237  2237 I flutter : ══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+12-04 04:33:35.719  2237  2237 I flutter : The following assertion was thrown:
+12-04 04:33:35.720  2237  2237 I flutter : Looking up a deactivated widget's ancestor is unsafe.
+12-04 04:33:35.720  2237  2237 I flutter : At this point the state of the widget's element tree is no longer stable.
+12-04 04:33:35.720  2237  2237 I flutter : To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+12-04 04:33:35.720  2237  2237 I flutter : calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+12-04 04:33:35.720  2237  2237 I flutter : 
+12-04 04:33:35.720  2237  2237 I flutter : When the exception was thrown, this was the stack:
+12-04 04:33:35.720  2237  2237 I flutter : #0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+12-04 04:33:35.720  2237  2237 I flutter : #1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+12-04 04:33:35.720  2237  2237 I flutter : #2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+12-04 04:33:35.720  2237  2237 I flutter : #3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+12-04 04:33:35.720  2237  2237 I flutter : #4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+12-04 04:33:35.720  2237  2237 I flutter : #5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+12-04 04:33:35.720  2237  2237 I flutter : #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+12-04 04:33:35.720  2237  2237 I flutter : #7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+12-04 04:33:35.720  2237  2237 I flutter : #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+12-04 04:33:35.720  2237  2237 I flutter : #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+12-04 04:33:35.720  2237  2237 I flutter : #10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+12-04 04:33:35.721  2237  2237 I flutter : #11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+12-04 04:33:35.721  2237  2237 I flutter : #12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+12-04 04:33:35.721  2237  2237 I flutter : #13     TestWidgetsFlutterBinding._runTest.handleUncaughtError (package:flutter_test/src/binding.dart:1893:20)
+12-04 04:33:35.721  2237  2237 I flutter : #14     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1935:13)
+12-04 04:33:35.721  2237  2237 I flutter : (elided 8 frames from dart:async)
+12-04 04:33:35.721  2237  2237 I flutter : 
+12-04 04:33:35.721  2237  2237 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
+12-04 04:33:35.721  2237  2237 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:33:35.738  2237  2237 I flutter :   'package:flutter_test/src/binding.dart': Failed assertion: line 3218 pos 12: '!_expectingFrame': is not true.
+12-04 04:33:35.744  2237  2237 I flutter :   dart:core-patch/errors_patch.dart 67:4            _AssertionError._doThrowNew
+12-04 04:33:35.744  2237  2237 I flutter :   dart:core-patch/errors_patch.dart 49:5            _AssertionError._throwNew
+12-04 04:33:35.744  2237  2237 I flutter :   package:flutter_test/src/binding.dart 3218:12     LiveTestWidgetsFlutterBinding.postTest
+12-04 04:33:35.744  2237  2237 I flutter :   dart:async/future.dart 325:27                     new Future.sync
+12-04 04:33:35.744  2237  2237 I flutter :   package:test_api/src/backend/invoker.dart 296:18  Invoker.runTearDowns.<fn>.<fn>
+12-04 04:33:35.744  2237  2237 I flutter :   package:test_api/src/backend/invoker.dart 318:17  Invoker._waitForOutstandingCallbacks.<fn>
+12-04 04:33:35.744  2237  2237 I flutter :   dart:async/zone_api.dart 162:18                   _runZoned
+12-04 04:33:35.744  2237  2237 I flutter :   dart:async/zone_api.dart 91:10                    runZoned
+12-04 04:33:35.744  2237  2237 I flutter :   package:test_api/src/backend/invoker.dart 314:5   Invoker._waitForOutstandingCallbacks
+12-04 04:33:35.744  2237  2237 I flutter :   package:test_api/src/backend/invoker.dart 295:9   Invoker.runTearDowns.<fn>
+12-04 04:33:35.744  2237  2237 I flutter :   ===== asynchronous gap ===========================
+12-04 04:33:35.744  2237  2237 I flutter :   package:test_api/src/backend/invoker.dart 318:9   Invoker._waitForOutstandingCallbacks.<fn>
+12-04 04:33:35.744  2237  2237 I flutter :   
+12-04 04:33:35.745  2237  2237 I flutter : 04:05 +0 -1: (tearDownAll)
+12-04 04:33:35.934  2237  2237 I flutter : 04:06 +1 -1: Some tests failed.
+12-04 04:33:36.493   557  1778 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2829
+12-04 04:33:36.495   557  1778 I ActivityManager: Killing 2237:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2829
+12-04 04:33:36.499   557  1778 W ActivityTaskManager: Force removing ActivityRecord{bc583ca u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-04 04:33:36.511   557  1778 W InputManager-JNI: Input channel object '54002bc com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-04 04:33:36.582  1013  1013 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-04 04:33:36.587   557  1850 V ActivityManager: Got obituary of 2237:com.shriahgroup.erp.flutter
+12-04 04:33:36.672   557   593 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-04 04:33:36.709   557   617 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-04 04:33:36.757   557  1938 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 04:33:36.766   557   617 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-04 04:33:36.794   557  1938 E TaskPersister: File error accessing recents directory (directory doesn't exist?).

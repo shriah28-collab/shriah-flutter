@@ -14,101 +14,547 @@ Downloading packages...
 Got dependencies!
 11 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-Installing build/app/outputs/flutter-apk/app-debug.apk...        2,162ms
-W/oup.erp.flutter( 2225): Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
-W/oup.erp.flutter( 2225): Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
-W/oup.erp.flutter( 2225): Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
-W/oup.erp.flutter( 2225): Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
-D/AccessibilityBridge( 2225): Setting not found: accessibility_display_inversion_enabled, using default: 0
-D/FlutterRenderer( 2225): Width is zero. 0,0
-I/Choreographer( 2225): Skipped 147 frames!  The application may be doing too much work on its main thread.
-D/FlutterRenderer( 2225): Width is zero. 0,0
-D/HostConnection( 2225): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-W/OpenGLRenderer( 2225): Failed to initialize 101010-2 format, error = EGL_SUCCESS
-D/EGL_emulation( 2225): eglCreateContext: 0x7c9612f96c50: maj 3 min 0 rcv 3
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/EGL_emulation( 2225): eglMakeCurrent: 0x7c9612f96c50: ver 3 0 (tinfo 0x7c982b396180) (first time)
-I/Gralloc4( 2225): mapper 4.x is not supported
-W/Gralloc4( 2225): allocator 4.x is not supported
-D/HostConnection( 2225): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-I/Choreographer( 2225): Skipped 53 frames!  The application may be doing too much work on its main thread.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-I/oup.erp.flutter( 2225): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
-D/ProfileInstaller( 2225): Installing profile for com.shriahgroup.erp.flutter
-VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:39533/KMK663hEnkc=/
-VMServiceFlutterDriver: Isolate found with number: 5723298568970039
-VMServiceFlutterDriver: Isolate 5723298568970039 is runnable.
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,632ms
+D/FlutterRenderer( 2237): Width is zero. 0,0
+I/Choreographer( 2237): Skipped 139 frames!  The application may be doing too much work on its main thread.
+D/FlutterRenderer( 2237): Width is zero. 0,0
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/HostConnection( 2237): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+W/OpenGLRenderer( 2237): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+D/EGL_emulation( 2237): eglCreateContext: 0x7747476d8e50: maj 3 min 0 rcv 3
+D/EGL_emulation( 2237): eglMakeCurrent: 0x7747476d8e50: ver 3 0 (tinfo 0x7749793a1180) (first time)
+I/Gralloc4( 2237): mapper 4.x is not supported
+W/Gralloc4( 2237): allocator 4.x is not supported
+D/HostConnection( 2237): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+I/Choreographer( 2237): Skipped 33 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+I/oup.erp.flutter( 2237): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:34807/Sj-U6dIRP6M=/
+VMServiceFlutterDriver: Isolate found with number: 1446333043110563
+VMServiceFlutterDriver: Isolate 1446333043110563 is runnable.
 VMServiceFlutterDriver: Isolate is paused at start.
 VMServiceFlutterDriver: Attempting to resume isolate
-I/flutter ( 2225): 00:00 +0: ShRiAh ERP flows
+I/flutter ( 2237): 00:00 +0: ShRiAh ERP flows
 VMServiceFlutterDriver: Connected to Flutter application.
-I/flutter ( 2225): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
-I/Choreographer( 2225): Skipped 39 frames!  The application may be doing too much work on its main thread.
-W/Parcel  ( 2225): Expecting binder but got null!
-I/OpenGLRenderer( 2225): Davey! duration=846ms; Flags=1, FrameTimelineVsyncId=5269, IntendedVsync=80027238616, Vsync=80677238590, InputEventId=0, HandleInputStart=80688433943, AnimationStart=80688437179, PerformTraversalsStart=80688437750, DrawStart=80689313053, FrameDeadline=80043905282, FrameInterval=80688340839, FrameStartTime=16666666, SyncQueued=80690348345, SyncStart=80690590608, IssueDrawCommandsStart=80690976036, SwapBuffers=80697729175, FrameCompleted=80874040193, DequeueBufferDuration=1348676, QueueBufferDuration=1604195, GpuCompleted=80872633559, SwapBuffersCompleted=80874040193, DisplayPresentTime=0, CommandSubmissionCompleted=80697729175, 
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/EGL_emulation( 2225): app_time_stats: avg=484.16ms min=38.06ms max=1906.05ms count=6
-D/EGL_emulation( 2225): app_time_stats: avg=217.97ms min=216.13ms max=222.57ms count=5
-D/EGL_emulation( 2225): app_time_stats: avg=1856.18ms min=1533.26ms max=2179.10ms count=2
+I/flutter ( 2237): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+D/ProfileInstaller( 2237): Installing profile for com.shriahgroup.erp.flutter
+I/Choreographer( 2237): Skipped 60 frames!  The application may be doing too much work on its main thread.
+I/OpenGLRenderer( 2237): Davey! duration=1215ms; Flags=1, FrameTimelineVsyncId=4884, IntendedVsync=73348142523, Vsync=74348142483, InputEventId=0, HandleInputStart=74362308569, AnimationStart=74362311705, PerformTraversalsStart=74362312367, DrawStart=74364060633, FrameDeadline=73364809189, FrameInterval=74361991998, FrameStartTime=16666666, SyncQueued=74365145490, SyncStart=74365694873, IssueDrawCommandsStart=74369779467, SwapBuffers=74377037615, FrameCompleted=74564418060, DequeueBufferDuration=2471096, QueueBufferDuration=1206032, GpuCompleted=74561866183, SwapBuffersCompleted=74564418060, DisplayPresentTime=0, CommandSubmissionCompleted=74377037615, 
+W/Parcel  ( 2237): Expecting binder but got null!
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=460.44ms min=27.59ms max=1799.23ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=217.10ms min=213.24ms max=219.42ms count=5
 VMServiceFlutterDriver: request_data message is taking a long time to complete...
-D/InputMethodManager( 2225): showSoftInput() view=io.flutter.embedding.android.FlutterView{7f17b82 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2225): showSoftInput() view=io.flutter.embedding.android.FlutterView{7f17b82 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2225): showSoftInput() view=io.flutter.embedding.android.FlutterView{7f17b82 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2225): showSoftInput() view=io.flutter.embedding.android.FlutterView{7f17b82 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/EGL_emulation( 2225): app_time_stats: avg=549.01ms min=429.20ms max=668.82ms count=2
-W/RemoteInputConnectionImpl( 2225): getSelectedText on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-W/OnBackInvokedCallback( 2225): OnBackInvokedCallback is not enabled for the application.
-W/OnBackInvokedCallback( 2225): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-D/EGL_emulation( 2225): app_time_stats: avg=286.03ms min=76.48ms max=497.13ms count=6
-D/InsetsController( 2225): show(ime(), fromIme=true)
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/EGL_emulation( 2225): app_time_stats: avg=388.32ms min=26.67ms max=647.08ms count=4
-D/EGL_emulation( 2225): app_time_stats: avg=2220.81ms min=2220.81ms max=2220.81ms count=1
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-W/RemoteInputConnectionImpl( 2225): getSelectedText on inactive InputConnection
-D/InsetsController( 2225): show(ime(), fromIme=true)
-W/RemoteInputConnectionImpl( 2225): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-D/InsetsController( 2225): show(ime(), fromIme=true)
-D/InsetsController( 2225): show(ime(), fromIme=true)
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/EGL_emulation( 2225): app_time_stats: avg=164.09ms min=13.30ms max=282.61ms count=7
-D/EGL_emulation( 2225): app_time_stats: avg=216.88ms min=214.83ms max=218.93ms count=5
-D/EGL_emulation( 2225): app_time_stats: avg=239.06ms min=105.09ms max=389.43ms count=5
-D/EGL_emulation( 2225): app_time_stats: avg=216.95ms min=214.93ms max=219.22ms count=5
-D/InputMethodManager( 2225): showSoftInput() view=io.flutter.embedding.android.FlutterView{7f17b82 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2225): showSoftInput() view=io.flutter.embedding.android.FlutterView{7f17b82 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-W/RemoteInputConnectionImpl( 2225): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-W/OnBackInvokedCallback( 2225): OnBackInvokedCallback is not enabled for the application.
-W/OnBackInvokedCallback( 2225): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-D/InsetsController( 2225): show(ime(), fromIme=true)
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/EGL_emulation( 2225): app_time_stats: avg=1230.58ms min=50.93ms max=4483.35ms count=4
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/InsetsController( 2225): show(ime(), fromIme=true)
-W/RemoteInputConnectionImpl( 2225): getSelectedText on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2225): getTextBeforeCursor on inactive InputConnection
-D/InsetsController( 2225): show(ime(), fromIme=true)
-D/InsetsController( 2225): show(ime(), fromIme=true)
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/FlutterJNI( 2225): Sending viewport metrics to the engine.
-D/EGL_emulation( 2225): app_time_stats: avg=169.41ms min=12.08ms max=266.73ms count=6
-D/EGL_emulation( 2225): app_time_stats: avg=139.14ms min=10.61ms max=267.10ms count=9
-D/EGL_emulation( 2225): app_time_stats: avg=270.30ms min=267.19ms max=277.21ms count=4
-D/EGL_emulation( 2225): app_time_stats: avg=296.98ms min=265.77ms max=388.43ms count=4
-D/EGL_emulation( 2225): app_time_stats: avg=365.13ms min=266.81ms max=625.53ms count=4
-D/EGL_emulation( 2225): app_time_stats: avg=1391.79ms min=9.63ms max=5496.89ms count=4
-D/EGL_emulation( 2225): app_time_stats: avg=194.09ms min=78.25ms max=228.72ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=1932.66ms min=1466.15ms max=2399.16ms count=2
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+D/EGL_emulation( 2237): app_time_stats: avg=632.98ms min=424.47ms max=841.50ms count=2
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/EGL_emulation( 2237): app_time_stats: avg=272.00ms min=72.84ms max=545.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=250.25ms min=7.52ms max=479.76ms count=4
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=1744.28ms min=1744.28ms max=1744.28ms count=1
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=279.62ms min=43.71ms max=634.13ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=190.52ms min=61.98ms max=224.96ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=252.03ms min=213.44ms max=304.66ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=200.65ms min=121.24ms max=218.69ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=227.03ms min=216.07ms max=264.69ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=1276.12ms min=14.72ms max=4650.78ms count=4
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=164.52ms min=33.54ms max=219.91ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=135.03ms min=11.33ms max=270.38ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=267.51ms min=265.68ms max=269.23ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=303.68ms min=263.49ms max=392.42ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=1315.27ms min=19.93ms max=5158.27ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=291.23ms min=75.05ms max=601.13ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=274.14ms min=215.07ms max=446.89ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=213.56ms min=210.24ms max=216.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=3213.98ms min=3213.98ms max=3213.98ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=256.90ms min=216.77ms max=318.88ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=220.04ms min=207.27ms max=240.06ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.84ms min=205.04ms max=218.80ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.88ms min=214.00ms max=219.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.32ms min=214.63ms max=217.74ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.18ms min=215.38ms max=217.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6665.57ms min=6665.57ms max=6665.57ms count=1
+I/flutter ( 2237): E2E OK   admin visits summary
+D/EGL_emulation( 2237): app_time_stats: avg=247.11ms min=211.84ms max=317.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.20ms min=215.00ms max=280.30ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=278.50ms min=207.89ms max=465.51ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=213.43ms min=201.90ms max=217.82ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.59ms min=214.91ms max=227.27ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.76ms min=193.93ms max=239.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6516.90ms min=6516.90ms max=6516.90ms count=1
+I/flutter ( 2237): E2E OK   admin visits shop
+D/EGL_emulation( 2237): app_time_stats: avg=258.62ms min=215.76ms max=318.04ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=221.73ms min=214.23ms max=239.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=251.70ms min=217.62ms max=310.31ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=239.98ms min=207.69ms max=332.54ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.51ms min=215.01ms max=219.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.33ms min=213.53ms max=220.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6516.43ms min=6516.43ms max=6516.43ms count=1
+I/flutter ( 2237): E2E OK   admin visits store-admin
+D/EGL_emulation( 2237): app_time_stats: avg=255.06ms min=216.46ms max=317.12ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=313.06ms min=213.87ms max=700.92ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=166.23ms min=7.66ms max=217.65ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=217.13ms min=214.08ms max=220.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.39ms min=213.05ms max=219.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.20ms min=213.91ms max=219.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6568.08ms min=6568.08ms max=6568.08ms count=1
+I/flutter ( 2237): E2E OK   admin visits reports
+D/EGL_emulation( 2237): app_time_stats: avg=254.29ms min=215.12ms max=319.09ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=230.89ms min=215.44ms max=254.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.84ms min=208.29ms max=295.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.02ms min=213.31ms max=217.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.53ms min=215.20ms max=217.74ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.82ms min=206.00ms max=224.81ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6566.73ms min=6566.73ms max=6566.73ms count=1
+I/flutter ( 2237): E2E OK   admin visits purchase-tax
+D/EGL_emulation( 2237): app_time_stats: avg=253.86ms min=214.83ms max=317.70ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=228.86ms min=218.23ms max=245.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=220.64ms min=211.84ms max=236.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.22ms min=215.71ms max=221.81ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.86ms min=207.99ms max=219.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.64ms min=216.40ms max=217.05ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6516.99ms min=6516.99ms max=6516.99ms count=1
+I/flutter ( 2237): E2E OK   admin visits price-compare
+D/EGL_emulation( 2237): app_time_stats: avg=254.16ms min=216.91ms max=321.13ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=224.26ms min=216.19ms max=247.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.37ms min=213.50ms max=276.80ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.71ms min=211.79ms max=219.99ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.43ms min=215.72ms max=217.08ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.17ms min=215.90ms max=223.46ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6532.23ms min=6532.23ms max=6532.23ms count=1
+I/flutter ( 2237): E2E OK   admin visits company-vault
+D/EGL_emulation( 2237): app_time_stats: avg=252.23ms min=214.27ms max=310.21ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=233.55ms min=179.83ms max=315.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.38ms min=215.47ms max=218.52ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.91ms min=214.61ms max=219.40ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.44ms min=215.02ms max=217.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.62ms min=215.44ms max=218.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6517.58ms min=6517.58ms max=6517.58ms count=1
+I/flutter ( 2237): E2E OK   admin visits company-transactions
+D/EGL_emulation( 2237): app_time_stats: avg=254.24ms min=216.60ms max=316.17ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.73ms min=208.60ms max=259.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.89ms min=213.22ms max=217.44ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.38ms min=214.24ms max=220.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.79ms min=214.53ms max=218.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.77ms min=215.03ms max=219.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6465.93ms min=6465.93ms max=6465.93ms count=1
+I/flutter ( 2237): E2E OK   admin visits approvals
+D/EGL_emulation( 2237): app_time_stats: avg=254.10ms min=214.96ms max=316.00ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=220.54ms min=206.91ms max=244.31ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=239.46ms min=216.33ms max=292.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.19ms min=214.10ms max=217.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.65ms min=215.16ms max=219.34ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.80ms min=214.27ms max=218.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6568.06ms min=6568.06ms max=6568.06ms count=1
+I/flutter ( 2237): E2E OK   admin visits employees
+D/EGL_emulation( 2237): app_time_stats: avg=254.54ms min=215.39ms max=318.85ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.46ms min=209.15ms max=258.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.76ms min=212.68ms max=272.55ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.17ms min=213.79ms max=220.40ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.01ms min=214.84ms max=218.83ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.19ms min=214.20ms max=219.67ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6520.16ms min=6520.16ms max=6520.16ms count=1
+I/flutter ( 2237): E2E OK   admin visits daily-closing
+D/EGL_emulation( 2237): app_time_stats: avg=251.59ms min=215.58ms max=311.93ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=222.95ms min=207.16ms max=250.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.64ms min=203.46ms max=265.11ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.01ms min=214.79ms max=219.42ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.22ms min=213.47ms max=218.38ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.69ms min=212.68ms max=219.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6494.97ms min=6494.97ms max=6494.97ms count=1
+I/flutter ( 2237): E2E OK   admin visits daily-report
+D/EGL_emulation( 2237): app_time_stats: avg=254.66ms min=208.00ms max=316.39ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.79ms min=212.92ms max=238.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.94ms min=213.93ms max=281.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.47ms min=208.61ms max=225.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.57ms min=215.52ms max=217.55ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.55ms min=214.08ms max=219.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6516.96ms min=6516.96ms max=6516.96ms count=1
+I/flutter ( 2237): E2E OK   admin visits my-expenses
+D/EGL_emulation( 2237): app_time_stats: avg=254.31ms min=216.15ms max=317.30ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=222.84ms min=216.39ms max=235.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.17ms min=212.12ms max=219.32ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=212.46ms max=222.06ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.82ms min=215.59ms max=218.16ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=214.75ms max=217.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6465.69ms min=6465.69ms max=6465.69ms count=1
+I/flutter ( 2237): E2E OK   admin visits monthly-snapshot
+D/EGL_emulation( 2237): app_time_stats: avg=254.61ms min=217.39ms max=318.96ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=236.09ms min=215.71ms max=282.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.94ms min=215.87ms max=219.05ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.07ms min=216.01ms max=218.44ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.23ms min=214.62ms max=217.86ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.66ms min=214.49ms max=218.47ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6533.63ms min=6533.63ms max=6533.63ms count=1
+I/flutter ( 2237): E2E OK   admin visits profit-summary
+D/EGL_emulation( 2237): app_time_stats: avg=254.19ms min=216.12ms max=316.81ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=226.60ms min=213.81ms max=247.42ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.07ms min=203.44ms max=216.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=213.49ms max=221.27ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=213.54ms max=219.11ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.75ms min=215.86ms max=217.93ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6466.86ms min=6466.86ms max=6466.86ms count=1
+I/flutter ( 2237): E2E OK   admin visits monthly-closing
+D/EGL_emulation( 2237): app_time_stats: avg=254.30ms min=216.39ms max=315.22ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=233.36ms min=91.03ms max=428.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.71ms min=214.13ms max=218.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.63ms min=215.00ms max=217.69ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.66ms min=215.82ms max=218.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.39ms min=214.59ms max=219.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6516.76ms min=6516.76ms max=6516.76ms count=1
+I/flutter ( 2237): E2E OK   admin visits settings
+D/EGL_emulation( 2237): app_time_stats: avg=254.33ms min=215.93ms max=319.75ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=224.79ms min=213.78ms max=237.86ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.90ms min=206.70ms max=218.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.51ms min=214.22ms max=220.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.02ms min=215.39ms max=219.50ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.12ms min=214.59ms max=217.34ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6464.71ms min=6464.71ms max=6464.71ms count=1
+I/flutter ( 2237): E2E OK   admin visits payroll
+D/EGL_emulation( 2237): app_time_stats: avg=254.57ms min=216.75ms max=317.42ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=222.17ms min=206.49ms max=242.44ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.93ms min=202.55ms max=220.83ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.03ms min=213.32ms max=220.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=214.77ms max=218.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.69ms min=215.50ms max=217.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6667.60ms min=6667.60ms max=6667.60ms count=1
+I/flutter ( 2237): E2E OK   admin visits stock-count
+D/EGL_emulation( 2237): app_time_stats: avg=254.66ms min=216.46ms max=317.17ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.52ms min=212.33ms max=238.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.45ms min=210.37ms max=251.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.80ms min=216.36ms max=217.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.36ms min=214.36ms max=217.71ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.56ms min=214.79ms max=218.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6483.61ms min=6483.61ms max=6483.61ms count=1
+I/flutter ( 2237): E2E OK   admin visits low-stock
+D/EGL_emulation( 2237): app_time_stats: avg=255.79ms min=216.46ms max=317.90ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.12ms min=185.29ms max=281.31ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.13ms min=213.55ms max=257.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.97ms min=215.81ms max=218.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.40ms min=211.97ms max=219.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.82ms min=214.05ms max=219.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6516.39ms min=6516.39ms max=6516.39ms count=1
+I/flutter ( 2237): E2E OK   admin visits sales-return
+D/EGL_emulation( 2237): app_time_stats: avg=253.77ms min=215.42ms max=317.84ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=234.14ms min=216.52ms max=278.55ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.98ms min=214.81ms max=221.04ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.39ms min=209.41ms max=217.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.21ms min=209.07ms max=223.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.14ms min=212.77ms max=218.57ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6515.55ms min=6515.55ms max=6515.55ms count=1
+I/flutter ( 2237): E2E OK   admin visits shop-management
+D/EGL_emulation( 2237): app_time_stats: avg=254.04ms min=215.35ms max=318.35ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=230.99ms min=215.74ms max=276.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=225.64ms min=215.49ms max=252.97ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.56ms min=215.38ms max=217.62ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.02ms min=204.15ms max=227.18ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.38ms min=213.62ms max=218.69ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6555.61ms min=6555.61ms max=6555.61ms count=1
+I/flutter ( 2237): E2E OK   admin visits activity
+D/EGL_emulation( 2237): app_time_stats: avg=258.70ms min=216.91ms max=317.41ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.25ms min=215.69ms max=244.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.14ms min=214.81ms max=249.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.33ms min=213.98ms max=218.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=216.28ms max=217.83ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.27ms min=215.28ms max=217.28ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6509.91ms min=6509.91ms max=6509.91ms count=1
+I/flutter ( 2237): E2E OK   admin visits rules-by-ahsan
+D/EGL_emulation( 2237): app_time_stats: avg=355.86ms min=219.21ms max=532.01ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=219.23ms min=210.94ms max=228.88ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.61ms min=210.04ms max=274.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.91ms min=203.78ms max=229.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.75ms min=211.72ms max=219.46ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.42ms min=215.13ms max=217.91ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.21ms min=215.13ms max=217.60ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=139.97ms min=10.46ms max=372.67ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=225.71ms min=208.02ms max=270.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=122.31ms min=8.37ms max=218.41ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=217.16ms min=208.30ms max=224.76ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=12313.22ms min=12313.22ms max=12313.22ms count=1
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=137.55ms min=14.56ms max=331.85ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=127.69ms min=14.47ms max=251.90ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=213.78ms max=216.92ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.25ms min=215.22ms max=219.13ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=122.92ms min=16.75ms max=216.97ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=217.60ms min=213.66ms max=225.16ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.52ms min=205.44ms max=220.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=121.55ms min=16.44ms max=219.16ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=2244.38ms min=13.07ms max=8920.24ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=247.94ms min=213.08ms max=318.16ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=168.40ms min=18.83ms max=220.96ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=142.85ms min=26.72ms max=244.54ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=215.93ms min=212.95ms max=217.47ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.62ms min=215.15ms max=218.28ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.23ms min=215.67ms max=219.80ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.82ms min=212.44ms max=219.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.26ms min=215.15ms max=218.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.21ms min=213.63ms max=217.53ms count=5
+I/flutter ( 2237): E2E FAIL admin new wholesale sale: sale not saved (0 → 0)  — screen: Test Customer Two | 0500000002 · Due SAR 0.00 | Discount & notes | Search products, barcode… | Test Product 9 | SAR 19.00 · Stock 0.00 · Buy 16.00 | 1 | Test Product 8 | SAR 18.00 · Stock 50.00 · Buy 15.00 | Test Product 7 | SAR 17.00 · Stock 50.00 · Buy 14.00 | Test Product 6 | SAR 16.00 · Stock 50.00 · Buy 13.00 | Test Product 5 | SAR 15.00 · Stock 50.00 · Buy 12.00 | New sale | 1 | 1 item · Qty 1 | SAR 19.00 | Review
+D/EGL_emulation( 2237): app_time_stats: avg=327.17ms min=213.23ms max=660.78ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.47ms min=215.05ms max=235.91ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.00ms min=203.60ms max=218.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.44ms min=214.17ms max=222.40ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=210.93ms max=226.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.59ms min=215.71ms max=217.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.50ms min=211.31ms max=222.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=137.74ms min=14.42ms max=298.02ms count=9
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=221.99ms min=216.30ms max=238.98ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=19413.56ms min=19413.56ms max=19413.56ms count=1
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=121.89ms min=6.19ms max=258.76ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=127.34ms min=10.18ms max=244.02ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=238.94ms min=218.78ms max=308.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.71ms min=212.94ms max=216.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.90ms min=215.92ms max=217.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.87ms min=213.84ms max=219.30ms count=5
+I/flutter ( 2237): E2E OK   admin payment in
+D/EGL_emulation( 2237): app_time_stats: avg=365.50ms min=211.44ms max=668.77ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=220.33ms min=215.82ms max=229.82ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.62ms min=216.20ms max=217.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.78ms min=215.28ms max=218.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.77ms min=214.67ms max=217.62ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.70ms min=215.99ms max=217.32ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.26ms min=159.09ms max=274.60ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=124.84ms min=14.67ms max=223.84ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=215.10ms min=212.13ms max=218.15ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.50ms min=214.90ms max=218.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.73ms min=215.09ms max=221.34ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=143.71ms min=20.25ms max=332.97ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=124.28ms min=15.22ms max=221.29ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.87ms min=212.82ms max=221.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.12ms min=212.20ms max=221.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=122.89ms min=9.07ms max=232.99ms count=9
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{f3ed3b1 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=6132.50ms min=11.65ms max=24435.47ms count=4
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=186.78ms min=35.75ms max=228.18ms count=6
+I/flutter ( 2237): ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+I/flutter ( 2237): The following assertion was thrown during layout:
+I/flutter ( 2237): A RenderFlex overflowed by 3.9 pixels on the right.
+I/flutter ( 2237): 
+I/flutter ( 2237): The overflowing RenderFlex has an orientation of Axis.horizontal.
+I/flutter ( 2237): The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+I/flutter ( 2237): black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+I/flutter ( 2237): Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+I/flutter ( 2237): RenderFlex to fit within the available space instead of being sized to their natural size.
+I/flutter ( 2237): This is considered an error condition because it indicates that there is content that cannot be
+I/flutter ( 2237): seen. If the content is legitimately bigger than the available space, consider clipping it with a
+I/flutter ( 2237): ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+I/flutter ( 2237): like a ListView.
+I/flutter ( 2237): The specific RenderFlex in question is: RenderFlex#ce47c DISPOSED OVERFLOWING:
+I/flutter ( 2237):   creator: MultiChildRenderObjectElement#193e7(DEFUNCT) ←
+I/flutter ( 2237):     SingleChildRenderObjectElement#2a0a0(DEFUNCT) ← SingleChildRenderObjectElement#991b4(DEFUNCT) ←
+I/flutter ( 2237):     StatefulElement#218c2(DEFUNCT) ← _NotificationElement<KeepAliveNotification>#80da5(DEFUNCT) ←
+I/flutter ( 2237):     ParentDataElement<KeepAliveParentDataMixin>#8c5eb(DEFUNCT) ← StatefulElement#a107a(DEFUNCT) ←
+I/flutter ( 2237):     StatelessElement#6c9bb(DEFUNCT) ← SliverMultiBoxAdaptorElement#ab81a(DEFUNCT) ←
+I/flutter ( 2237):     SingleChildRenderObjectElement#7fc9a(DEFUNCT) ← _ViewportElement#8d088(DEFUNCT) ←
+I/flutter ( 2237):     SingleChildRenderObjectElement#e0ad8(DEFUNCT) ← ⋯
+I/flutter ( 2237):   parentData: <none> (can use size)
+I/flutter ( 2237):   constraints: BoxConstraints(w=296.0, 0.0<=h<=Infinity)
+I/flutter ( 2237):   size: Size(296.0, 48.0)
+I/flutter ( 2237):   direction: horizontal
+I/flutter ( 2237):   mainAxisAlignment: start
+I/flutter ( 2237):   mainAxisSize: max
+I/flutter ( 2237):   crossAxisAlignment: center
+I/flutter ( 2237):   textDirection: ltr
+I/flutter ( 2237):   verticalDirection: down
+I/flutter ( 2237):   spacing: 0.0
+I/flutter ( 2237): ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+I/flutter ( 2237): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 2237): ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+I/flutter ( 2237): The following assertion was thrown running a test:
+I/flutter ( 2237): setState() callback argument returned a Future.
+I/flutter ( 2237): The setState() method on AsyncBodyState<List<Map<String, dynamic>>>#967c1 was called with a closure
+I/flutter ( 2237): or method that returned a Future. Maybe it is marked as "async".
+I/flutter ( 2237): Instead of performing asynchronous work inside a call to setState(), first execute the work (without
+I/flutter ( 2237): updating the widget state), and then synchronously update the state inside a call to setState().
+I/flutter ( 2237): 
+I/flutter ( 2237): When the exception was thrown, this was the stack:
+I/flutter ( 2237): #0      State.setState.<anonymous closure> (package:flutter/src/widgets/framework.dart:1206:9)
+I/flutter ( 2237): #1      State.setState (package:flutter/src/widgets/framework.dart:1222:6)
+I/flutter ( 2237): #2      AsyncBodyState.reload (package:shriah_erp/ui/widgets.dart:94:5)
+I/flutter ( 2237): #3      _WholesaleExpensesState.build.<anonymous closure> (package:shriah_erp/screens/wholesale/wholesale_screen.dart:894:71)
+I/flutter ( 2237): <asynchronous suspension>
+I/flutter ( 2237): 
+I/flutter ( 2237): The test description was:
+I/flutter ( 2237):   ShRiAh ERP flows
+I/flutter ( 2237): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 2237): ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+I/flutter ( 2237): The following message was thrown:
+I/flutter ( 2237): Multiple exceptions (2) were detected during the running of the current test, and at least one was
+I/flutter ( 2237): unexpected.
+I/flutter ( 2237): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 2237): 04:05 +0: ShRiAh ERP flows [E]
+I/flutter ( 2237):   Test failed. See exception logs above.
+I/flutter ( 2237):   The test description was: ShRiAh ERP flows
+I/flutter ( 2237):   
+I/flutter ( 2237): ══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+I/flutter ( 2237): The following assertion was thrown:
+I/flutter ( 2237): Looking up a deactivated widget's ancestor is unsafe.
+I/flutter ( 2237): At this point the state of the widget's element tree is no longer stable.
+I/flutter ( 2237): To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+I/flutter ( 2237): calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+I/flutter ( 2237): 
+I/flutter ( 2237): When the exception was thrown, this was the stack:
+I/flutter ( 2237): #0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+I/flutter ( 2237): #1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+I/flutter ( 2237): #2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+I/flutter ( 2237): #3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+I/flutter ( 2237): #4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+I/flutter ( 2237): #5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+I/flutter ( 2237): #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+I/flutter ( 2237): #7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+I/flutter ( 2237): #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+I/flutter ( 2237): #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+I/flutter ( 2237): #10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+I/flutter ( 2237): #11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+I/flutter ( 2237): #12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+I/flutter ( 2237): #13     TestWidgetsFlutterBinding._runTest.handleUncaughtError (package:flutter_test/src/binding.dart:1893:20)
+I/flutter ( 2237): #14     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1935:13)
+I/flutter ( 2237): (elided 8 frames from dart:async)
+I/flutter ( 2237): 
+I/flutter ( 2237): This exception was caught while trying to describe the user-relevant code of another error.
+I/flutter ( 2237): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 2237):   'package:flutter_test/src/binding.dart': Failed assertion: line 3218 pos 12: '!_expectingFrame': is not true.
+I/flutter ( 2237):   dart:core-patch/errors_patch.dart 67:4            _AssertionError._doThrowNew
+I/flutter ( 2237):   dart:core-patch/errors_patch.dart 49:5            _AssertionError._throwNew
+I/flutter ( 2237):   package:flutter_test/src/binding.dart 3218:12     LiveTestWidgetsFlutterBinding.postTest
+I/flutter ( 2237):   dart:async/future.dart 325:27                     new Future.sync
+I/flutter ( 2237):   package:test_api/src/backend/invoker.dart 296:18  Invoker.runTearDowns.<fn>.<fn>
+I/flutter ( 2237):   package:test_api/src/backend/invoker.dart 318:17  Invoker._waitForOutstandingCallbacks.<fn>
+I/flutter ( 2237):   dart:async/zone_api.dart 162:18                   _runZoned
+I/flutter ( 2237):   dart:async/zone_api.dart 91:10                    runZoned
+I/flutter ( 2237):   package:test_api/src/backend/invoker.dart 314:5   Invoker._waitForOutstandingCallbacks
+I/flutter ( 2237):   package:test_api/src/backend/invoker.dart 295:9   Invoker.runTearDowns.<fn>
+I/flutter ( 2237):   ===== asynchronous gap ===========================
+I/flutter ( 2237):   package:test_api/src/backend/invoker.dart 318:9   Invoker._waitForOutstandingCallbacks.<fn>
+I/flutter ( 2237):   
+I/flutter ( 2237): 04:05 +0 -1: (tearDownAll)
+D/EGL_emulation( 2237): app_time_stats: avg=641.32ms min=16.93ms max=2482.56ms count=4
+I/flutter ( 2237): 04:06 +1 -1: Some tests failed.
+Failure Details:
+Failure in method: ShRiAh ERP flows
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following message was thrown:
+Multiple exceptions (2) were detected during the running of the
+current test, and at least one was unexpected.
+═════════════════════════════════════════════════════════════════
+
+end of failure 1
+
+
+
+exit=1
