@@ -114,7 +114,7 @@ class _ShopTab extends StatelessWidget {
         final (shops, entries) = d;
         final visible = shopSel == 'all' ? shops : shops.where((s) => s['id'] == shopSel).toList();
         return ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(isExpanded: true, 
             initialValue: shopSel,
             items: [
               DropdownMenuItem(value: 'all', child: Text(tr('All Authorized Shops'))),

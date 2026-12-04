@@ -265,3 +265,14 @@ class Pill extends StatelessWidget {
         child: Text(tr(text), style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
       );
 }
+
+/// setState that is ignored once the widget has left the screen (async callbacks).
+extension SafeSet on State {
+  // ignore: invalid_use_of_protected_member
+  void safeSet(VoidCallback f) {
+    if (mounted) {
+      // ignore: invalid_use_of_protected_member
+      setState(f);
+    }
+  }
+}

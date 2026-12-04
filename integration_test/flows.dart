@@ -63,7 +63,8 @@ Future<void> _step(String name, Future<void> Function() body) async {
     await body();
     debugPrint('E2E OK   $name');
   } catch (e) {
-    debugPrint('E2E FAIL $name: $e');
+    final texts = find.byType(Text).evaluate().map((x) => (x.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(30).join(' | ');
+    debugPrint('E2E FAIL $name: $e  — screen: $texts');
     failures.add('$name: $e');
   }
 }
@@ -122,6 +123,10 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _pump(t, 1);
     await shot(b, t, 'admin_90_pos_review');
     await _tap(t, find.byKey(const Key('pos-complete')));
+    await _pump(t, 2);
+    if (find.text('Continue').evaluate().isNotEmpty) {
+      await _tap(t, find.text('Continue'));
+    }
     await _pump(t, 6);
     final after = await _count('shop_sales');
     if (after != before + 1) throw 'sale not saved ($before → $after)';

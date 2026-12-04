@@ -900,8 +900,8 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               title: Text(tr('VAT Settings'), style: const TextStyle(fontSize: 14)),
               subtitle: Text('${_treat[treatment]} · ${_class[klass]} · ${treatment == 'standard' ? '${rate.text}%' : '0%'}', style: const TextStyle(fontSize: 12)),
               children: [
-                DropdownButtonFormField<String>(initialValue: treatment, decoration: InputDecoration(labelText: tr('VAT Treatment')), items: [for (final e in _treat.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => treatment = v ?? treatment)),
-                DropdownButtonFormField<String>(initialValue: klass, decoration: InputDecoration(labelText: tr('Classification')), items: [for (final e in _class.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => klass = v ?? klass)),
+                DropdownButtonFormField<String>(isExpanded: true, initialValue: treatment, decoration: InputDecoration(labelText: tr('VAT Treatment')), items: [for (final e in _treat.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => treatment = v ?? treatment)),
+                DropdownButtonFormField<String>(isExpanded: true, initialValue: klass, decoration: InputDecoration(labelText: tr('Classification')), items: [for (final e in _class.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => klass = v ?? klass)),
                 TextField(controller: rate, enabled: treatment == 'standard', keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('VAT Rate (%)')), onChanged: (_) => set(() {})),
               ],
             ),
@@ -1174,10 +1174,10 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
       return Scaffold(
         appBar: AppBar(title: Text(tr(row == null ? 'Add Company' : 'Edit Company'))),
         body: ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(initialValue: type, decoration: InputDecoration(labelText: tr('Company Type')), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type)),
-          DropdownButtonFormField<String>(initialValue: vatStatus, decoration: InputDecoration(labelText: tr('VAT Status')), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus)),
+          DropdownButtonFormField<String>(isExpanded: true, initialValue: type, decoration: InputDecoration(labelText: tr('Company Type')), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type)),
+          DropdownButtonFormField<String>(isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(labelText: tr('VAT Status')), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus)),
           for (final f in fields) TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration(labelText: tr(f[1]))),
-          DropdownButtonFormField<String>(initialValue: verif, decoration: InputDecoration(labelText: tr('Verification')), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif)),
+          DropdownButtonFormField<String>(isExpanded: true, initialValue: verif, decoration: InputDecoration(labelText: tr('Verification')), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif)),
           if (row == null) SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
           if (row != null && needsReason) TextField(controller: reason, decoration: InputDecoration(labelText: tr('Reason for this edit *'))),
           const SizedBox(height: 12),

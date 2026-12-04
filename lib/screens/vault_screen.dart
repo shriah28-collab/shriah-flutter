@@ -635,20 +635,20 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
         appBar: AppBar(title: Text(tr(doc == null ? 'Add Document' : 'Edit Document'))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           TextField(key: const Key('vd-name'), controller: name, decoration: InputDecoration(labelText: tr('Document name *'))),
-          DropdownButtonFormField<String?>(
+          DropdownButtonFormField<String?>(isExpanded: true, 
             initialValue: cat,
             decoration: InputDecoration(labelText: tr('Category')),
             items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in docCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
             onChanged: (v) => set(() => cat = v),
           ),
-          DropdownButtonFormField<String?>(
+          DropdownButtonFormField<String?>(isExpanded: true, 
             initialValue: shop,
             decoration: InputDecoration(labelText: tr('Shop')),
             items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
             onChanged: (v) => set(() => shop = v),
           ),
           if (d.folders.isNotEmpty)
-            DropdownButtonFormField<String?>(
+            DropdownButtonFormField<String?>(isExpanded: true, 
               initialValue: folder,
               decoration: InputDecoration(labelText: tr('Folder')),
               items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.folders) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
@@ -662,7 +662,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
             _dateBtn(ctx, 'Expiry date', expiry, (v) => set(() => expiry = v)),
             _dateBtn(ctx, 'Renewal date', renewal, (v) => set(() => renewal = v)),
           ]),
-          DropdownButtonFormField<String?>(
+          DropdownButtonFormField<String?>(isExpanded: true, 
             initialValue: who,
             decoration: InputDecoration(labelText: tr('Responsible')),
             items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
@@ -724,7 +724,7 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
               TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Renewal cost'))),
               if (canAddTxn) CheckboxListTile(contentPadding: EdgeInsets.zero, value: createTxn, title: Text(tr('Also record payment transaction')), onChanged: (v) => set(() => createTxn = v ?? false)),
               if (createTxn)
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(isExpanded: true, 
                   initialValue: method,
                   decoration: InputDecoration(labelText: tr('Payment method')),
                   items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))],
@@ -777,10 +777,10 @@ Future<bool> vaultActionForm(BuildContext context, VaultData d, Map<String, dyna
         title: Text(tr(action == null ? 'Add Next Action' : 'Edit Next Action')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<String>(initialValue: type, items: [for (final a in actionTypes) DropdownMenuItem(value: a, child: Text(tr(a)))], onChanged: (v) => set(() => type = v ?? type)),
+            DropdownButtonFormField<String>(isExpanded: true, initialValue: type, items: [for (final a in actionTypes) DropdownMenuItem(value: a, child: Text(tr(a)))], onChanged: (v) => set(() => type = v ?? type)),
             if (type == 'Custom Action') TextField(controller: custom, decoration: InputDecoration(labelText: tr('Custom action'))),
             _dateBtn(c, 'Due date', due, (v) => set(() => due = v)),
-            DropdownButtonFormField<String?>(
+            DropdownButtonFormField<String?>(isExpanded: true, 
               initialValue: who,
               decoration: InputDecoration(labelText: tr('Responsible')),
               items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
@@ -839,9 +839,9 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
           ),
           TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Amount *'))),
           _dateBtn(ctx, 'Date', date, (v) => set(() => date = v ?? date)),
-          DropdownButtonFormField<String>(initialValue: method, decoration: InputDecoration(labelText: tr('Payment method')), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash')),
-          DropdownButtonFormField<String?>(initialValue: cat, decoration: InputDecoration(labelText: tr('Category')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v)),
-          DropdownButtonFormField<String?>(initialValue: shop, decoration: InputDecoration(labelText: tr('Shop')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v)),
+          DropdownButtonFormField<String>(isExpanded: true, initialValue: method, decoration: InputDecoration(labelText: tr('Payment method')), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash')),
+          DropdownButtonFormField<String?>(isExpanded: true, initialValue: cat, decoration: InputDecoration(labelText: tr('Category')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v)),
+          DropdownButtonFormField<String?>(isExpanded: true, initialValue: shop, decoration: InputDecoration(labelText: tr('Shop')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v)),
           DropdownButtonFormField<String?>(initialValue: docId, isExpanded: true, decoration: InputDecoration(labelText: tr('Linked document')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.docs) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))], onChanged: (v) => set(() => docId = v)),
           TextField(controller: party, decoration: InputDecoration(labelText: tr('Party'))),
           TextField(controller: ref, decoration: InputDecoration(labelText: tr('Reference'))),

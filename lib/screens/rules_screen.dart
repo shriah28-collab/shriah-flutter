@@ -251,7 +251,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
       return Scaffold(
         appBar: AppBar(title: Text(tr(assign == null ? 'Add role' : 'Edit scope'))),
         body: ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(isExpanded: true, 
             initialValue: roleId,
             decoration: InputDecoration(labelText: tr('Role')),
             items: [for (final r in d.roles.where((r) => r['status'] == 'active' || r['id'] == roleId)) DropdownMenuItem(value: '${r['id']}', child: Text('${r['name']}'))],

@@ -118,7 +118,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
   @override
   void initState() {
     super.initState();
-    db.from('shops').select('id,name,shop_type').eq('is_deleted', false).then((r) => setState(() {
+    db.from('shops').select('id,name,shop_type').eq('is_deleted', false).then((r) => safeSet(() {
           shops = sortShops(rows(r));
           shopId ??= shops.isNotEmpty ? '${shops.first['id']}' : null;
         }));

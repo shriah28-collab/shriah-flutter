@@ -36,7 +36,7 @@ class _GeneralState extends State<_General> {
   @override
   void initState() {
     super.initState();
-    db.from('app_settings').select('store_whatsapp').eq('id', 1).maybeSingle().then((r) => setState(() {
+    db.from('app_settings').select('store_whatsapp').eq('id', 1).maybeSingle().then((r) => safeSet(() {
           wa.text = '${r?['store_whatsapp'] ?? ''}';
           loaded = true;
         }));
@@ -183,8 +183,8 @@ class _ItemsState extends State<_Items> {
             TextField(controller: sub, decoration: InputDecoration(labelText: tr(ads ? 'Subtitle' : 'Description'))),
             if (ads) TextField(controller: btn, decoration: InputDecoration(labelText: tr('Button text'))),
             if (ads)
-              DropdownButtonFormField<String>(initialValue: placement, decoration: InputDecoration(labelText: tr('Placement')), items: [for (final p in const ['home', 'success', 'both']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => placement = v ?? placement)),
-            DropdownButtonFormField<String>(initialValue: linkType, decoration: InputDecoration(labelText: tr('Link')), items: [for (final p in const ['none', 'product', 'category', 'url']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => linkType = v ?? linkType)),
+              DropdownButtonFormField<String>(isExpanded: true, initialValue: placement, decoration: InputDecoration(labelText: tr('Placement')), items: [for (final p in const ['home', 'success', 'both']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => placement = v ?? placement)),
+            DropdownButtonFormField<String>(isExpanded: true, initialValue: linkType, decoration: InputDecoration(labelText: tr('Link')), items: [for (final p in const ['none', 'product', 'category', 'url']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => linkType = v ?? linkType)),
             if (linkType != 'none') TextField(controller: link, decoration: InputDecoration(labelText: tr(linkType == 'url' ? 'URL' : 'ID'))),
             if (!ads)
               Row(children: [

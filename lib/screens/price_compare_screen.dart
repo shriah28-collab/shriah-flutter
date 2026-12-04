@@ -45,7 +45,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   @override
   void initState() {
     super.initState();
-    Future.wait<dynamic>([salesDeliveryPerms(), myEntryRules()]).then((r) => setState(() {
+    Future.wait<dynamic>([salesDeliveryPerms(), myEntryRules()]).then((r) => safeSet(() {
           sd = r[0] as SdPerms;
           rules = r[1] as EntryRules;
         }));
@@ -553,7 +553,7 @@ class _ProductFormState extends State<_ProductForm> {
   void initState() {
     super.initState();
     if (e != null) {
-      db.from('price_compare_records').select().eq('product_id', e!['id']).order('record_date', ascending: false).limit(2000).then((r) => setState(() {
+      db.from('price_compare_records').select().eq('product_id', e!['id']).order('record_date', ascending: false).limit(2000).then((r) => safeSet(() {
             for (final x in rows(r)) {
               blocks.add(_Block()
                 ..id = '${x['id']}'

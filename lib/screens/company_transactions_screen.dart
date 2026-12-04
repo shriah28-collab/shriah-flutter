@@ -71,7 +71,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
-                child: DropdownButtonFormField<String>(
+                child: DropdownButtonFormField<String>(isExpanded: true, 
                   initialValue: mode,
                   decoration: InputDecoration(labelText: tr('Period')),
                   items: [for (final o in [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
@@ -246,7 +246,7 @@ class _CtFormState extends State<_CtForm> {
         FieldLabel('Date'),
         OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(date)); if (x != null) setState(() => date = ymd(x)); }, child: Text(fmtDate(date))),
         FieldLabel('Category'),
-        DropdownButtonFormField<String>(
+        DropdownButtonFormField<String>(isExpanded: true, 
           key: ValueKey(type),
           initialValue: category,
           items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(tr(c)))],

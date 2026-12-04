@@ -801,7 +801,7 @@ class _OrdersTabState extends State<OrdersTab> {
         for (final it in (o['items'] as List? ?? [])) KV('${it['name']} × ${num2(it['qty'])}', 'SAR ${(toNum(it['qty']) * toNum(it['price'])).toStringAsFixed(2)}'),
         KV('Total', sar(o['total']), bold: true),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
+        DropdownButtonFormField<String>(isExpanded: true, 
           initialValue: o['status']?.toString(),
           decoration: InputDecoration(labelText: tr('Status')),
           items: [for (final s in _orderStatuses) DropdownMenuItem(value: s, child: Text(tr(s)))],
@@ -1034,7 +1034,7 @@ Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>
               },
               child: Text('${tr('Expense date')}: $date'),
             ),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(isExpanded: true, 
               key: const Key('wexp-cat'),
               initialValue: catId,
               decoration: InputDecoration(labelText: tr('Category')),

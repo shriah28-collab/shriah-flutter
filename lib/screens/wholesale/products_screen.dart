@@ -442,7 +442,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(key: const Key('party-name'), controller: name, decoration: InputDecoration(labelText: tr('Name *'))),
-              DropdownButtonFormField<String>(
+              DropdownButtonFormField<String>(isExpanded: true, 
                 initialValue: pt,
                 decoration: InputDecoration(labelText: tr('Type')),
                 items: [for (final x in _labels.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))],

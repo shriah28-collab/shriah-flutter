@@ -170,7 +170,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               _count('Inactive Employees', emps.where((e) => e['status'] == 'inactive').length),
             ]),
             FieldLabel('Period'),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(isExpanded: true, 
               initialValue: preset,
               items: [for (final o in [['all', 'All time'], ['this_month', 'This Month'], ['last_month', 'Last Month'], ['custom', 'Custom Date Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
               onChanged: (v) => set(() => preset = v ?? 'all'),
@@ -771,9 +771,9 @@ class _EmployeeFormState extends State<_EmployeeForm> {
   @override
   void initState() {
     super.initState();
-    db.from('shops').select('id, name').eq('is_deleted', false).neq('status', 'archived').order('name').then((s) => setState(() => shops = rows(s)));
+    db.from('shops').select('id, name').eq('is_deleted', false).neq('status', 'archived').order('name').then((s) => safeSet(() => shops = rows(s)));
     if (admin) {
-      db.from('rba_roles').select('id, name, status').eq('status', 'active').order('name').then((r) => setState(() => roles = rows(r)));
+      db.from('rba_roles').select('id, name, status').eq('status', 'active').order('name').then((r) => safeSet(() => roles = rows(r)));
     }
   }
 
@@ -851,7 +851,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
           FieldLabel('Name *'),
           TextField(key: const Key('emp-name'), controller: name, maxLength: 120),
           FieldLabel('Shop'),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<String>(isExpanded: true, 
             initialValue: shopId,
             items: [DropdownMenuItem(value: '', child: Text(tr('— None —'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
             onChanged: (v) => setState(() => shopId = v ?? ''),

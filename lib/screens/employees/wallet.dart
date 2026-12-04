@@ -326,7 +326,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
           ),
           if (kind == 'expense') ...[
             FieldLabel('Category'),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(isExpanded: true, 
               initialValue: cats.any((c) => c['name'] == category) ? category : null,
               items: [for (final c in cats) DropdownMenuItem(value: '${c['name']}', child: Text('${c['name']}'))],
               onChanged: (v) => setState(() => category = v),

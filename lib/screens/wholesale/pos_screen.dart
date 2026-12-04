@@ -79,12 +79,12 @@ class _PosScreenState extends State<PosScreen> {
         lines.add(PosLine('${it['product_id']}', '${it['name']}', toNum(it['qty']).toDouble(), toNum(it['price']).toDouble()));
       }
     }
-    salesDeliveryPerms().then((s) => setState(() => sd = s));
+    salesDeliveryPerms().then((s) => safeSet(() => sd = s));
     db.from('app_settings').select('stock_validation_mode').eq('id', 1).maybeSingle().then((r) {
       if (r?['stock_validation_mode'] != null) stockMode = '${r!['stock_validation_mode']}';
     });
     if (!sale) {
-      db.from('parties').select('id,name,phone').eq('is_deleted', false).inFilter('party_type', ['supplier', 'mixed']).order('name').limit(200).then((r) => setState(() => suppliers = rows(r)));
+      db.from('parties').select('id,name,phone').eq('is_deleted', false).inFilter('party_type', ['supplier', 'mixed']).order('name').limit(200).then((r) => safeSet(() => suppliers = rows(r)));
     }
     if (isEdit) _loadEdit();
     for (final c in [paid, discountC]) {
