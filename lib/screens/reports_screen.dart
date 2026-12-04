@@ -1,8 +1,10 @@
 // Port of src/routes/_app/reports.tsx (All / Shop / Transaction / Employee) + components/wholesale-report.tsx.
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
@@ -28,7 +30,7 @@ double entryAmount(Map e) {
   return 0;
 }
 
-void shareSummary(String title, String meta, List<(String, num)> summary, [List<String> lines = const []]) {
+void shareSummary(BuildContext context, String title, String meta, List<(String, num)> summary, [List<String> lines = const []]) {
   final b = StringBuffer('*$title*\n$meta\n\n');
   for (final s in summary) {
     b.writeln('${s.$1}: ${sar(s.$2)}');
@@ -39,7 +41,37 @@ void shareSummary(String title, String meta, List<(String, num)> summary, [List<
       b.writeln(l);
     }
   }
-  Share.share(b.toString());
+  final file = '${title.replaceAll(' ', '-').toLowerCase()}-${riyadhToday()}';
+  showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(
+          leading: const Icon(Icons.picture_as_pdf_outlined),
+          title: Text(tr('Export PDF')),
+          onTap: () {
+            Navigator.pop(c);
+            sharePdf('$file.pdf', [
+              pdfHeader(title, subtitle: meta),
+              pdfSummary([for (final s in summary) [s.$1, money(s.$2)]], title: 'Summary'),
+              if (lines.isNotEmpty) ...[
+                pw.SizedBox(height: 12),
+                ptext('Details', size: 12, bold: true),
+                pdfTable(['#', 'Detail'], [for (var i = 0; i < lines.length; i++) ['${i + 1}', lines[i]]], widths: {0: .4, 1: 8}),
+              ],
+            ], text: title).catchError((e) => toastError(e));
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.table_chart_outlined),
+          title: Text(tr('Excel')),
+          onTap: () {
+            Navigator.pop(c);
+            shareExcel('$file.xlsx', {
+              'Summary': [['Item', 'Amount (SAR)'], for (final s in summary) [s.$1, s.$2]],
+              if (lines.isNotEmpty) 'Details': [['#', 'Detail'], for (var i = 0; i < lines.length; i++) [i + 1, lines[i]]],
+            }).catchError((e) => toastError(e));
+          },
+        ),
+        ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
+      ]));
 }
 
 class ReportData {
@@ -229,7 +261,7 @@ class AllReport extends StatelessWidget {
         {'date': e['txn_date'], 'kind': 'Warehouse', 'label': '${e['entry_type']} · ${e['party_name'] ?? ''}', 'amount': toNum(e['amount']), 'sign': e['entry_type'] == 'warehouse_purchase' || e['entry_type'] == 'supplier_payment' ? -1 : 1},
     ]..sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary('Master Summary', '$from → $to', summary))),
+      Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, 'Master Summary', '$from → $to', summary))),
       _grid([for (final s in summary) (s.$1, s.$2, s.$1 == 'Total Expense' ? AppColors.danger : null)]),
       SectionCard(
         title: 'Recent activity',
@@ -313,7 +345,7 @@ class _ShopReportState extends State<ShopReport> {
         IconButton(icon: Icon(asc ? Icons.arrow_upward : Icons.arrow_downward), onPressed: () => setState(() => asc = !asc)),
         IconButton(
           icon: const Icon(Icons.share),
-          onPressed: () => shareSummary('Shop Report', '${widget.from} → ${widget.to}', summary,
+          onPressed: () => shareSummary(context, 'Shop Report', '${widget.from} → ${widget.to}', summary,
               [for (final e in rowsL) '${e['txn_date']} · ${d.shopName(e['shop_id'])} · ${d.cashierName(e['cashier_id'])} · ${e['entry_type']} · ${sar(entryAmount(e))}']),
         ),
       ]),
@@ -382,7 +414,7 @@ class _TxnReportState extends State<TxnReport> {
       Wrap(spacing: 6, children: [for (final s in d.shops) FilterChip(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
       Row(children: [
         Expanded(child: SegmentedButton<String>(segments: [ButtonSegment(value: 'category', label: Text(tr('By category'))), ButtonSegment(value: 'shop', label: Text(tr('By shop')))], selected: {mode}, onSelectionChanged: (s) => setState(() => mode = s.first))),
-        IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary('Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
+        IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, 'Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
       ]),
       _grid([for (final s in summary) (s.$1, s.$2, null)]),
       SectionCard(title: mode == 'category' ? 'By category' : 'By shop', child: Column(children: [for (final x in groups) KV('${x.$1} (${x.$4})', '+${num2(x.$2)} / −${num2(x.$3)}')])),
@@ -440,7 +472,7 @@ class _EmployeeReportState extends State<EmployeeReport> {
       Wrap(spacing: 6, children: [
         for (final s in const [['outstanding', 'Outstanding'], ['settled', 'Settled'], ['advance', 'Advance']])
           FilterChip(label: Text(tr(s[1])), selected: statuses.contains(s[0]), onSelected: (v) => setState(() => v ? statuses.add(s[0]) : statuses.remove(s[0]))),
-        IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary('Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', summary, [for (final r in empRows) '${r['name']} · Given ${num2(r['given'])} · Received ${num2(r['received'])} · Due ${num2(r['balance'])}'])),
+        IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, 'Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', summary, [for (final r in empRows) '${r['name']} · Given ${num2(r['given'])} · Received ${num2(r['received'])} · Due ${num2(r['balance'])}'])),
       ]),
       _grid([for (final s in summary) (s.$1, s.$2, null)]),
       for (final r in empRows)
@@ -483,7 +515,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
   Future<Widget> _load() async {
     final f = widget.from, t = widget.to;
     Widget list(List<(String, num)> summary, List<Widget> items, String title) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(title, '$f → $t', summary))),
+          Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, title, '$f → $t', summary))),
           _grid([for (final s in summary) (s.$1, s.$2, null)]),
           ...items,
         ]);

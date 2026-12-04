@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
@@ -206,7 +207,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                 Row(children: [
                   Expanded(child: OutlinedButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined), label: Text(tr('Save Snapshot')))),
                   const SizedBox(width: 8),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => shareProfitReport(report!), icon: const Icon(Icons.share), label: Text(tr('Share')))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Icons.share), label: Text(tr('Share')))),
                 ]),
               ],
             ]),
@@ -228,7 +229,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
   }
 }
 
-void shareProfitReport(Map r) {
+void shareProfitReport(BuildContext context, Map r) {
   final t = r['totals'] as Map, c = r['company'] as Map;
   final b = StringBuffer('*Profit Summary — ${r['period_label']}*\n');
   for (final s in (r['shops'] as List)) {
@@ -239,7 +240,44 @@ void shareProfitReport(Map r) {
     ..writeln('Company income: ${sar(c['income'])}')
     ..writeln('Company expense: ${sar(c['expense'])}')
     ..writeln('*Final Business Profit: ${sar(r['final_business_profit'])}*');
-  Share.share(b.toString());
+  final shops = (r['shops'] as List).cast<Map>();
+  final file = 'profit-summary-${'${r['period_label']}'.replaceAll(RegExp(r'[^\w-]+'), '-')}';
+  showSheet(context, (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(
+          leading: const Icon(Icons.picture_as_pdf_outlined),
+          title: Text(tr('Export PDF')),
+          onTap: () {
+            Navigator.pop(ctx);
+            sharePdf('$file.pdf', [
+              pdfHeader('Profit Summary', subtitle: '${r['period_label']}'),
+              pdfTable(['Shop', 'Cash position', 'Expense', 'Net profit'], [
+                for (final s in shops) ['${s['shop_name']}', money(s['cash_position']), money(s['total_expense']), money(s['net_profit'])],
+              ], right: {1, 2, 3}),
+              pdfSummary([
+                ['Shops net profit', money(t['net_profit'])], ['Company income', money(c['income'])], ['Company expense', money(c['expense'])],
+                ['Final Business Profit', money(r['final_business_profit'])],
+              ]),
+            ], text: 'Profit Summary').catchError((e) => toastError(e));
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.table_chart_outlined),
+          title: Text(tr('Excel')),
+          onTap: () {
+            Navigator.pop(ctx);
+            shareExcel('$file.xlsx', {
+              'Profit': [
+                ['Shop', 'Cash position', 'Expense', 'Net profit'],
+                for (final s in shops) [s['shop_name'], toNum(s['cash_position']), toNum(s['total_expense']), toNum(s['net_profit'])],
+                [],
+                ['Shops net profit', toNum(t['net_profit'])], ['Company income', toNum(c['income'])], ['Company expense', toNum(c['expense'])],
+                ['Final Business Profit', toNum(r['final_business_profit'])],
+              ],
+            }).catchError((e) => toastError(e));
+          },
+        ),
+        ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(ctx); Share.share(b.toString()); }),
+      ]));
 }
 
 class ProfitReportView extends StatelessWidget {
@@ -325,7 +363,7 @@ class _Saved extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => Scaffold(
                     appBar: AppBar(title: Text('${s['name']}'), actions: [
-                      if (s['payload'] is Map) IconButton(icon: const Icon(Icons.share), onPressed: () => shareProfitReport(s['payload'] as Map)),
+                      if (s['payload'] is Map) IconButton(icon: const Icon(Icons.share), onPressed: () => shareProfitReport(context, s['payload'] as Map)),
                       IconButton(
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {

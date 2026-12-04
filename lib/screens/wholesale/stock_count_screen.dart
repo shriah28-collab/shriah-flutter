@@ -2,9 +2,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/calc.dart';
+import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
@@ -159,6 +161,27 @@ class _StockCountScreenState extends State<StockCountScreen> {
                   },
                   icon: const Icon(Icons.share),
                   label: Text(tr('Share')),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => sharePdf('stock-count-${s['count_date']}.pdf', [
+                    pdfHeader('Stock Count Report', subtitle: '${s['name']} · ${s['count_date']}'),
+                    pdfSummary([
+                      ['Products', '${sum['counted']}/${sum['total']}'], ['Previous qty', num2(sum['prev_total_qty'])], ['Counted qty', num2(sum['curr_total_qty'])],
+                      ['Previous value', money(sum['prev_total_value'])], ['Counted value', money(sum['curr_total_value'])],
+                      ['Extra', '${sum['extra_products']} · ${money(sum['extra_value'])}'], ['Missing', '${sum['missing_products']} · ${money(sum['missing_value'])}'],
+                      ['Difference value', money(sum['diff_value'])],
+                    ]),
+                    pw.SizedBox(height: 10),
+                    if (adj.isNotEmpty)
+                      pdfTable(['Product', 'System qty', 'Counted qty', 'Difference'], [
+                        for (final a in adj) ['${a['product_name']}', num2(a['system_qty']), num2(a['physical_qty']), num2(a['diff_qty'])],
+                      ], right: {1, 2, 3}),
+                  ], text: 'Stock Count').catchError((e) => toastError(e)),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: Text(tr('Export PDF')),
                 ),
               ),
               if (s['status'] == 'approved' && s['stock_applied'] != true) ...[
