@@ -87,6 +87,22 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
     });
   }
+  if (user == 'cashier') {
+    await _step('cashier adds a shop cash-in entry', () async {
+      final before = await _count('shop_entries');
+      await _go(t, 'shop');
+      if (!await _waitFor(t, find.byKey(const Key('shop-fab')))) throw 'no entry button';
+      await _tap(t, find.byKey(const Key('shop-fab')));
+      if (!await _waitFor(t, find.byKey(const Key('f-cash')))) throw 'entry form missing';
+      await t.enterText(find.byKey(const Key('f-cash')), '250');
+      await _pump(t, 1);
+      await shot(b, t, 'cashier_90_entry_form');
+      await _tap(t, find.byKey(const Key('f-save')));
+      await _pump(t, 6);
+      final after = await _count('shop_entries');
+      if (after != before + 1) throw 'entry not saved ($before → $after)';
+    });
+  }
   if (user != 'admin') return;
 
   await _step('admin new wholesale sale', () async {
