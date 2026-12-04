@@ -32,6 +32,7 @@ Future<RbaData> loadRba() async {
     db.from('rba_permissions').select('permission_key,module,section,feature,action,description').order('permission_key'),
   ]);
   final admins = rows(r[1]).where((x) => x['role'] == 'admin' || x['role'] == 'super_admin').map((x) => '${x['user_id']}').toSet();
+  final supers = rows(r[1]).where((x) => x['role'] == 'super_admin').map((x) => '${x['user_id']}').toSet();
   final keysBy = <String, Set<String>>{};
   for (final x in rows(r[3])) {
     keysBy.putIfAbsent('${x['role_id']}', () => {}).add('${x['permission_key']}');
@@ -54,6 +55,7 @@ Future<RbaData> loadRba() async {
         ...p,
         'name': '${p['full_name'] ?? ''}'.isNotEmpty ? p['full_name'] : ('${p['username'] ?? ''}'.isNotEmpty ? p['username'] : '${p['email'] ?? 'User'}'.split('@').first),
         'isAdmin': admins.contains('${p['id']}'),
+        'isSuper': supers.contains('${p['id']}'),
       },
   ]..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
   return RbaData(users, rows(r[2]).where((x) => !baseIds.contains(x['id'])).toList(), assigns, rows(r[9]), rows(r[7]), rows(r[8]), keysBy, admins);
@@ -103,7 +105,24 @@ class _RulesScreenState extends State<RulesScreen> {
     final t = q.toLowerCase();
     final list = d.users.where((u) => t.isEmpty || '${u['name']} ${u['username'] ?? ''} ${u['mobile'] ?? ''}'.toLowerCase().contains(t)).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
-      TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim())),
+      Row(children: [
+        Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim()))),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 132,
+          child: GradientButton(tr('Create User'), key: const Key('rba-create-user'), icon: Icons.add, height: 46, onPressed: () async {
+            final id = await _createUser();
+            if (id == null) return;
+            await reload();
+            final nd = await loadRba();
+            final u = nd.users.where((x) => '${x['id']}' == id).firstOrNull;
+            if (u != null && mounted) {
+              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _UserAccess(user: u, initial: nd)));
+              reload();
+            }
+          }),
+        ),
+      ]),
       const SizedBox(height: 6),
       for (final u in list)
         Builder(builder: (c) {
@@ -130,11 +149,12 @@ class _RulesScreenState extends State<RulesScreen> {
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
                   child: Text(tr(u['is_disabled'] == true ? 'Disabled' : 'Active'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: u['is_disabled'] == true ? AppColors.danger : AppColors.foreground)),
                 ),
+                if (!admin || _meSuper) _userMenu(u, d, reload, open),
               ]),
               const SizedBox(height: 8),
               Wrap(spacing: 5, runSpacing: 5, children: [
                 if (admin)
-                  Pill(tr('Admin — full access'))
+                  Pill(tr(u['isSuper'] == true ? 'Super Admin · everything' : 'Manager · everything except Super Admin'))
                 else if (as.isEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -157,6 +177,234 @@ class _RulesScreenState extends State<RulesScreen> {
           );
         }),
     ]);
+  }
+
+  bool get _meSuper => AppSession.instance.access!.isSuperAdmin;
+
+  Widget _userMenu(Map<String, dynamic> u, RbaData d, Future<void> Function() reload, Future<void> Function() open) {
+    final me = AppSession.instance.user?.id;
+    final admin = u['isAdmin'] == true, sup = u['isSuper'] == true;
+    final disabled = u['is_disabled'] == true;
+    return PopupMenuButton<String>(
+      key: Key('rba-user-menu-${u['id']}'),
+      icon: Icon(Icons.more_vert, size: 18, color: AppColors.muted),
+      onSelected: (v) async {
+        try {
+          switch (v) {
+            case 'edit':
+              if (await _editUser(u)) await reload();
+            case 'access':
+              await open();
+            case 'eff':
+              _effective(u, d);
+            case 'toggle':
+              await callServer('flutter-rba', 'updateRbaUser', {'user_id': u['id'], 'full_name': u['name'], 'mobile': u['mobile'] ?? '', 'active': disabled, 'new_password': ''});
+              toast(disabled ? 'User enabled' : 'User disabled');
+              await reload();
+            case 'manager' || 'staff' || 'super_admin':
+              final label = v == 'super_admin' ? 'Super Admin' : v == 'manager' ? 'Manager' : 'Staff';
+              final msg = v == 'staff'
+                  ? 'They lose Manager/Super Admin power and keep only the roles you assign.'
+                  : v == 'manager'
+                      ? 'A Manager can do everything except change a Super Admin. Only a Super Admin can remove a Manager.'
+                      : 'A Super Admin has full control, including over Managers.';
+              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?', message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff')) return;
+              await callServer('flutter-rba', 'setAccountLevel', {'user_id': u['id'], 'level': v});
+              toast('${u['name']} ${tr('is now')} ${tr(label)}');
+              await reload();
+            case 'delete':
+              if (!await confirm(context, '${tr('Delete')} ${u['name']}?',
+                  message: tr('This permanently deletes the login account and its role assignments. Business records they created stay. This cannot be undone. To stop someone from logging in without deleting, use Disable User.'),
+                  ok: 'Delete User',
+                  danger: true)) return;
+              await callServer('flutter-rba', 'deleteRbaUser', {'user_id': u['id']});
+              toast('User deleted');
+              await reload();
+          }
+        } catch (e) {
+          showActionError(e);
+        }
+      },
+      itemBuilder: (_) => [
+        if (!admin) PopupMenuItem(value: 'edit', child: Text(tr('Edit User'))),
+        if (!admin) PopupMenuItem(value: 'access', child: Text(tr('Manage Access'))),
+        if (!admin) PopupMenuItem(value: 'eff', child: Text(tr('See what this user sees'))),
+        if (!admin) PopupMenuItem(value: 'toggle', child: Text(tr(disabled ? 'Enable User' : 'Disable User'))),
+        if (_meSuper && !sup && !admin) PopupMenuItem(value: 'manager', child: Text(tr('Make Manager'))),
+        if (_meSuper && !sup && admin) PopupMenuItem(value: 'staff', child: Text(tr('Remove Manager'))),
+        if (_meSuper && !sup) PopupMenuItem(value: 'super_admin', child: Text(tr('Make Super Admin'))),
+        if (_meSuper && sup && u['id'] != me) PopupMenuItem(value: 'manager', child: Text(tr('Make Manager'))),
+        if (u['id'] != me && (!admin || _meSuper)) PopupMenuItem(value: 'delete', child: Text(tr('Delete User'), style: const TextStyle(color: AppColors.danger))),
+      ],
+    );
+  }
+
+  Future<String?> _createUser() async {
+    final c = {for (final k in ['name', 'mobile', 'email', 'username', 'password']) k: TextEditingController()};
+    var active = true, busy = false;
+    String? createdId;
+    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
+          Widget f(String k, String hint, {TextInputType? kb, bool pw = false}) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw, decoration: InputDecoration(hintText: tr(hint))),
+              );
+          return Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(tr('Create User'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              f('name', 'Full name *'),
+              f('mobile', 'Phone number', kb: TextInputType.phone),
+              f('email', 'Email (optional)', kb: TextInputType.emailAddress),
+              f('username', 'Username (optional)'),
+              f('password', 'Password / temporary password *', pw: true),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('cu-save'),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            if (c['name']!.text.trim().isEmpty) return toast('Full name is required', error: true);
+                            if (c['mobile']!.text.trim().isEmpty && c['email']!.text.trim().isEmpty && c['username']!.text.trim().isEmpty) {
+                              return toast('Enter a mobile number, email or username', error: true);
+                            }
+                            if (c['password']!.text.length < 6) return toast('Password must be at least 6 characters', error: true);
+                            set(() => busy = true);
+                            try {
+                              final r = await callServer('flutter-rba', 'createRbaUser', {
+                                'full_name': c['name']!.text.trim(),
+                                'mobile': c['mobile']!.text.trim(),
+                                'email': c['email']!.text.trim(),
+                                'username': c['username']!.text.trim(),
+                                'password': c['password']!.text,
+                                'active': active,
+                              });
+                              createdId = '${(r as Map)['id']}';
+                              toast('User created — now assign roles');
+                              if (ctx.mounted) Navigator.pop(ctx);
+                            } catch (e) {
+                              showActionError(e);
+                              set(() => busy = false);
+                            }
+                          },
+                    child: Text(tr(busy ? 'Creating…' : 'Create & assign roles')),
+                  ),
+                ),
+              ]),
+            ]),
+          );
+        }));
+    return createdId;
+  }
+
+  Future<bool> _editUser(Map<String, dynamic> u) async {
+    final name = TextEditingController(text: '${u['name'] ?? ''}');
+    final mobile = TextEditingController(text: '${u['mobile'] ?? ''}');
+    final pass = TextEditingController();
+    var active = u['is_disabled'] != true, busy = false, saved = false;
+    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('Edit User'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            TextField(controller: name, decoration: InputDecoration(hintText: tr('Full name'))),
+            const SizedBox(height: 8),
+            TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration(hintText: tr('Phone number'))),
+            const SizedBox(height: 8),
+            TextField(controller: pass, obscureText: true, decoration: InputDecoration(hintText: tr('New password (leave empty to keep)'))),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+            Row(children: [
+              Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          if (name.text.trim().isEmpty) return toast('Full name is required', error: true);
+                          if (pass.text.isNotEmpty && pass.text.length < 6) return toast('Password must be at least 6 characters', error: true);
+                          set(() => busy = true);
+                          try {
+                            await callServer('flutter-rba', 'updateRbaUser', {'user_id': u['id'], 'full_name': name.text.trim(), 'mobile': mobile.text.trim(), 'active': active, 'new_password': pass.text});
+                            toast('User saved');
+                            saved = true;
+                            if (ctx.mounted) Navigator.pop(ctx);
+                          } catch (e) {
+                            showActionError(e);
+                            set(() => busy = false);
+                          }
+                        },
+                  child: Text(tr(busy ? 'Saving…' : 'Save')),
+                ),
+              ),
+            ]),
+          ]),
+        )));
+    return saved;
+  }
+
+  void _effective(Map<String, dynamic> u, RbaData d) {
+    final active = [
+      for (final a in d.assigns.where((a) => a['user_id'] == u['id'] && a['status'] == 'active'))
+        if (d.roles.where((r) => r['id'] == a['role_id'] && r['status'] == 'active').firstOrNull case final r?) (a: a, r: r),
+    ];
+    final keys = {for (final x in active) ...?d.keysBy['${x.r['id']}']};
+    final byModule = <String, List<Map<String, dynamic>>>{};
+    for (final p in d.perms) {
+      byModule.putIfAbsent('${p['module']}', () => []).add(p);
+    }
+    String shopName(String id) => '${d.shops.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Shop'}';
+    String cashierName(String id) => '${d.cashiers.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Cashier'}';
+    Widget chip(String t, {bool solid = false}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: solid ? AppColors.primary : AppColors.soft, borderRadius: BorderRadius.circular(999)),
+          child: Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: solid ? Colors.white : AppColors.foreground)),
+        );
+    showSheet(context, (ctx) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: .85,
+          builder: (ctx, sc) => ListView(controller: sc, padding: const EdgeInsets.all(16), children: [
+            Text('${u['name']} · ${tr('Effective Access')}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            if (u['isAdmin'] == true)
+              Text(tr('Admin — full access to everything.'))
+            else if (!d.assigns.any((a) => a['user_id'] == u['id']))
+              Text(tr('No extra role — only Price Compare and My Wallet.'), style: TextStyle(color: AppColors.muted))
+            else ...[
+              Text(tr('ROLES'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              const SizedBox(height: 4),
+              Wrap(spacing: 4, runSpacing: 4, children: active.isEmpty ? [chip(tr('No active role — no access'))] : [for (final x in active) chip('${x.r['name']}', solid: true)]),
+              for (final x in active)
+                Panel(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${x.r['name']} ${tr('works in')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Wrap(spacing: 4, runSpacing: 4, children: [
+                      if (x.a['scope'] == 'all_view') chip('ALL SHOP VIEW') else if (x.a['scope'] == 'hide') chip('ALL SHOP HIDE') else for (final id in (x.a['shopIds'] as List)) chip(shopName('$id')),
+                      if ((x.a['cashierIds'] as List).isEmpty) chip(tr('All cashiers')) else for (final id in (x.a['cashierIds'] as List)) chip(cashierName('$id')),
+                    ]),
+                  ]),
+                ),
+              for (final m in byModule.entries)
+                if (m.value.any((p) => keys.contains(p['permission_key'])))
+                  Panel(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr(m.key), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      for (final p in m.value)
+                        Text('${keys.contains(p['permission_key']) ? '✅' : '❌'}  ${tr('${p['description'] ?? p['feature'] ?? p['permission_key']}')}', style: const TextStyle(fontSize: 12)),
+                    ]),
+                  ),
+            ],
+          ]),
+        ));
   }
 
   Widget _roles(RbaData d, Future<void> Function() reload) {
