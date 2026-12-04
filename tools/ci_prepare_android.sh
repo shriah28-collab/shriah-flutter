@@ -25,6 +25,23 @@ if [ -f tools/android_permissions.txt ]; then
   done < tools/android_permissions.txt
 fi
 
+# Some plugins (file_picker) still compile against android-34; androidx needs 36+. Force it for every library module.
+ROOT=android/build.gradle.kts
+if ! grep -q 'shriah-compile-sdk' "$ROOT"; then
+  cat > /tmp/sdkfix.kts <<'KTS'
+// shriah-compile-sdk
+subprojects {
+    plugins.withId("com.android.library") {
+        afterEvaluate {
+            val a = extensions.getByName("android")
+            a.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(a, 36)
+        }
+    }
+}
+KTS
+  cat /tmp/sdkfix.kts "$ROOT" > /tmp/root.kts && mv /tmp/root.kts "$ROOT"
+fi
+
 # App icon from assets/logo.png
 for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
   name=${d%%:*}; size=${d##*:}
