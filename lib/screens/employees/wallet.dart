@@ -367,6 +367,7 @@ class AllWallets extends StatefulWidget {
 }
 
 class _AllWalletsState extends State<AllWallets> {
+  bool showFilters = false;
   String preset = 'month', emp = 'all', shop = 'all', cat = 'all', kind = 'all', search = '';
   late String from, to;
   int reload = 0;
@@ -422,45 +423,56 @@ class _AllWalletsState extends State<AllWallets> {
           }).toList();
           final t = computeWalletTotals(list);
           String nameOf(dynamic id) => '${emps['$id']?['name'] ?? '—'}';
-          return ListView(padding: const EdgeInsets.all(12), children: [
-            Row(children: [
-              Expanded(child: Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 11, color: AppColors.muted))),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(tr('BALANCE'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
-                Text(sar(t.balance), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)),
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text(tr('BALANCE'), style: TextStyle(fontSize: 10, letterSpacing: .5, color: AppColors.muted)),
+                Money(t.balance, size: 18, color: t.balance >= 0 ? AppColors.primary : AppColors.danger),
               ]),
+            ),
+            const SizedBox(height: 6),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom']])
+                    ChoiceChip(label: Text(tr(o[1])), selected: preset == o[0], onSelected: (_) => setState(() => _apply(o[0]))),
+                ]),
+              ),
               PopupMenuButton<String>(
-                onSelected: (v) => _export(v, list, nameOf),
+                onSelected: (v) => v == 'filters' ? setState(() => showFilters = !showFilters) : _export(v, list, nameOf),
                 itemBuilder: (_) => [
+                  PopupMenuItem(value: 'filters', child: Text(tr('Filter'))),
                   PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
                   PopupMenuItem(value: 'xlsx', child: Text(tr('Export Excel'))),
                   PopupMenuItem(value: 'share', child: Text(tr('Share Report'))),
                 ],
+                child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Icons.more_vert, size: 18, color: AppColors.foreground)),
               ),
             ]),
-            Wrap(spacing: 6, children: [
-              for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom']])
-                ChoiceChip(label: Text(tr(o[1])), selected: preset == o[0], onSelected: (_) => setState(() => _apply(o[0]))),
-            ]),
-            if (preset == 'custom')
+            if (preset == 'custom') ...[
+              const SizedBox(height: 6),
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(from)); if (x != null) setState(() => from = ymd(x)); }, child: Text(from))),
+                Expanded(child: DateField(label: 'From', value: from, onChanged: (v) => setState(() => from = v))),
                 const SizedBox(width: 8),
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(to)); if (x != null) setState(() => to = ymd(x)); }, child: Text(to))),
+                Expanded(child: DateField(label: 'To', value: to, onChanged: (v) => setState(() => to = v))),
               ]),
-            const SizedBox(height: 6),
-            TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search')), onChanged: (v) => setState(() => search = v)),
-            const SizedBox(height: 6),
-            Row(children: [
-              Expanded(child: _dd('Employee', emp, {'all': 'All', for (final e in d[0]) '${e['id']}': '${e['name']}'}, (v) => setState(() => emp = v))),
-              const SizedBox(width: 6),
-              Expanded(child: _dd('Type', kind, const {'all': 'All', 'expense': 'Expense', 'deposit': 'Deposit'}, (v) => setState(() => kind = v))),
-            ]),
-            Row(children: [
-              Expanded(child: _dd('Shop', shop, {'all': 'All', ...shops}, (v) => setState(() => shop = v))),
-              const SizedBox(width: 6),
-              Expanded(child: _dd('Category', cat, {'all': 'All', for (final c in d[1]) '${c['name']}': '${c['name']}'}, (v) => setState(() => cat = v))),
-            ]),
+            ],
+            if (showFilters) ...[
+              const SizedBox(height: 6),
+              TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search')), onChanged: (v) => setState(() => search = v)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(child: _dd('Employee', emp, {'all': 'All', for (final e in d[0]) '${e['id']}': '${e['name']}'}, (v) => setState(() => emp = v))),
+                const SizedBox(width: 6),
+                Expanded(child: _dd('Type', kind, const {'all': 'All', 'expense': 'Expense', 'deposit': 'Deposit'}, (v) => setState(() => kind = v))),
+              ]),
+              Row(children: [
+                Expanded(child: _dd('Shop', shop, {'all': 'All', ...shops}, (v) => setState(() => shop = v))),
+                const SizedBox(width: 6),
+                Expanded(child: _dd('Category', cat, {'all': 'All', for (final c in d[1]) '${c['name']}': '${c['name']}'}, (v) => setState(() => cat = v))),
+              ]),
+            ],
             const SizedBox(height: 8),
             Row(children: [
               Expanded(child: StatTile('Deposit', t.deposit, color: AppColors.success)),
@@ -487,13 +499,15 @@ class _AllWalletsState extends State<AllWallets> {
               final order = per.entries.toList()..sort((a, b) => b.value.total.compareTo(a.value.total));
               if (order.isEmpty) return <Widget>[];
               return <Widget>[
-                Text(tr('BY EMPLOYEE'), style: TextStyle(fontSize: 11, color: AppColors.muted, letterSpacing: 1)),
+                const Eyebrow('By employee'),
                 for (final e in order)
                   () {
                     final em = emps[e.key];
                     final w = wal[e.key] ?? (dep: 0.0, exp: 0.0, pending: 0);
                     final bal = w.dep - w.exp;
-                    return Card(
+                    return Panel(
+                      padding: EdgeInsets.zero,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
                       child: ListTile(
                         leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Text('${em?['name'] ?? '?'}'.characters.first, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
                         title: Row(children: [
@@ -512,7 +526,7 @@ class _AllWalletsState extends State<AllWallets> {
                 const SizedBox(height: 8),
               ];
             }(),
-            Text('${tr('All transactions')} (${list.length})', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Eyebrow('${tr('All transactions')} (${list.length})'),
             if (list.isEmpty) EmptyState('No transactions match these filters.'),
             for (final x in list)
               walletRow(

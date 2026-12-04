@@ -117,32 +117,70 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
       load: () async => rows(await db.from('monthly_snapshots').select().order('month', ascending: false)),
       builder: (context, list, reload) {
         final exists = list.any((s) => '${s['month']}'.startsWith(sel));
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          if (admin) ...[
-            monthPicker(sel, (v) => setState(() => sel = v)),
-            FilledButton.icon(
-              onPressed: busy || exists
-                  ? null
-                  : () async {
-                      setState(() => busy = true);
-                      try {
-                        final p = await computeMonthSnapshot(sel);
-                        await db.from('monthly_snapshots').insert({'month': sel, 'label': monthLabelIso(sel), 'payload': p, 'created_by': AppSession.instance.user!.id});
-                        toast('Snapshot saved for ${monthLabelIso(sel)}');
-                        reload();
-                      } catch (e) {
-                        toastError(e);
-                      }
-                      if (mounted) setState(() => busy = false);
-                    },
-              icon: const Icon(Icons.camera_alt_outlined),
-              label: Text(exists ? tr('Snapshot for this month already exists') : tr('Create Snapshot')),
-            ),
-          ],
+        Future<void> doCreate() async {
+          setState(() => busy = true);
+          try {
+            final p = await computeMonthSnapshot(sel);
+            await db.from('monthly_snapshots').insert({'month': sel, 'label': monthLabelIso(sel), 'payload': p, 'created_by': AppSession.instance.user!.id});
+            toast('Snapshot saved for ${monthLabelIso(sel)}');
+            reload();
+          } catch (e) {
+            toastError(e);
+          }
+          if (mounted) setState(() => busy = false);
+        }
+
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+          Align(alignment: Alignment.centerRight, child: Pill(tr('Read-only archive').toUpperCase(), color: AppColors.muted)),
           const SizedBox(height: 8),
-          if (list.isEmpty) EmptyState('No snapshots yet'),
+          if (admin)
+            Panel(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(width: 26, height: 26, decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle), child: Icon(Icons.add, size: 16, color: AppColors.primary)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('Create Monthly Snapshot'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      Text(tr('Captures month totals + current wholesale / employee / supplier balances.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 10),
+                Text(tr('MONTH'), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Expanded(
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                      child: Row(children: [
+                        InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_left, size: 18))),
+                        Expanded(child: Center(child: FittedBox(child: Text(monthLabelIso(sel), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))))),
+                        InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_right, size: 18))),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Icons.add, height: 44, onPressed: busy || exists ? null : doCreate),
+                ]),
+              ]),
+            ),
+          const Eyebrow('Saved snapshots'),
+          if (list.isEmpty)
+            Panel(
+              padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
+              child: Column(children: [
+                Icon(Icons.description_outlined, color: AppColors.muted, size: 22),
+                const SizedBox(height: 8),
+                Text(tr('No snapshots yet'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(tr('Create your first month-end snapshot above.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ]),
+            ),
           for (final s in list)
-            Card(
+            Panel(
+              padding: EdgeInsets.zero,
+              margin: const EdgeInsets.symmetric(vertical: 4),
               child: ListTile(
                 title: Text('${s['label'] ?? s['month']}'),
                 subtitle: Text(fmtDateTime(s['created_at'])),

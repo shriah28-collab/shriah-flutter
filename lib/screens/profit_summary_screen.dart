@@ -171,51 +171,94 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
     }
   }
 
+  String tab = 'report';
+
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Column(children: [
-        TabBar(tabs: [Tab(text: tr('Report')), Tab(text: tr('Saved'))]),
-        Expanded(
-          child: TabBarView(children: [
-            ListView(padding: const EdgeInsets.all(12), children: [
-              SegmentedButton<String>(segments: [ButtonSegment(value: 'company', label: Text(tr('Company'))), ButtonSegment(value: 'shop', label: Text(tr('Shop')))], selected: {scope}, onSelectionChanged: (s) => setState(() => scope = s.first)),
-              if (scope == 'shop')
-                DropdownButton<String>(isExpanded: true, value: shopId, items: [for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))], onChanged: (v) => setState(() => shopId = v)),
-              Wrap(spacing: 6, children: [
-                ChoiceChip(label: Text(tr('Month')), selected: period == 'month', onSelected: (_) => setState(() => period = 'month')),
-                ChoiceChip(label: Text(tr('Custom')), selected: period == 'custom', onSelected: (_) => setState(() => period = 'custom')),
+    Widget lbl(String t) => Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)));
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Pill(monthStatus == 'closed' ? tr('CLOSED') : tr('OPEN'), color: monthStatus == 'closed' ? AppColors.danger : AppColors.success),
+          const SizedBox(height: 4),
+          Pill(tr('READ-ONLY'), color: AppColors.muted),
+          const SizedBox(height: 8),
+          SegmentTabs(items: [['report', tr('Report')], ['saved', tr('Saved Snapshots')]], value: tab, onChanged: (v) => setState(() => tab = v), keyPrefix: 'ps-tab-'),
+        ]),
+      ),
+      Expanded(
+        child: tab == 'saved'
+            ? _Saved()
+            : ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+                Panel(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    lbl('Shop'),
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: scope == 'company' ? 'all' : shopId,
+                      items: [DropdownMenuItem(value: 'all', child: Text(tr('All Shops'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
+                      onChanged: (v) => setState(() {
+                        if (v == null || v == 'all') {
+                          scope = 'company';
+                        } else {
+                          scope = 'shop';
+                          shopId = v;
+                        }
+                      }),
+                    ),
+                    lbl('Period'),
+                    DropdownButtonFormField<String>(
+                      initialValue: period,
+                      items: [DropdownMenuItem(value: 'month', child: Text(tr('Monthly'))), DropdownMenuItem(value: 'custom', child: Text(tr('Custom')))],
+                      onChanged: (v) => setState(() => period = v ?? 'month'),
+                    ),
+                    if (period == 'month') ...[
+                      lbl('Month'),
+                      Container(
+                        height: 46,
+                        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                        child: Row(children: [
+                          IconButton(icon: const Icon(Icons.chevron_left, size: 18), onPressed: () => _shiftMonth(-1)),
+                          Expanded(child: Center(child: Text(_range.$3, style: const TextStyle(fontWeight: FontWeight.w500)))),
+                          IconButton(icon: const Icon(Icons.chevron_right, size: 18), onPressed: () => _shiftMonth(1)),
+                        ]),
+                      ),
+                    ] else
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(children: [
+                          Expanded(child: DateField(label: 'From', value: cFrom, onChanged: (v) => setState(() => cFrom = v))),
+                          const SizedBox(width: 6),
+                          Expanded(child: DateField(label: 'To', value: cTo, onChanged: (v) => setState(() => cTo = v))),
+                        ]),
+                      ),
+                    if (period == 'month' && monthStatus == 'closed')
+                      Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('This month is closed. Open Monthly Closing History to view it.'), style: const TextStyle(color: AppColors.warning, fontSize: 12))),
+                    const SizedBox(height: 12),
+                    GradientButton(tr(busy ? 'Generating…' : 'Generate Report'), key: const Key('ps-generate'), icon: Icons.auto_awesome, height: 44, onPressed: busy ? null : _generate),
+                    const SizedBox(height: 6),
+                    OutlinedButton.icon(onPressed: report == null ? null : _save, icon: const Icon(Icons.add, size: 16), label: Text(tr('Save Snapshot'))),
+                  ]),
+                ),
+                const SizedBox(height: 10),
+                if (report == null)
+                  Panel(
+                    padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
+                    child: Column(children: [
+                      Icon(Icons.description_outlined, color: AppColors.muted, size: 22),
+                      const SizedBox(height: 8),
+                      Text(tr('No report yet'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(tr('Choose a shop and period, then click Generate Report.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    ]),
+                  )
+                else ...[
+                  ProfitReportView(report: report!),
+                  OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Icons.share), label: Text(tr('Share'))),
+                ],
               ]),
-              if (period == 'month')
-                Row(children: [
-                  IconButton(icon: const Icon(Icons.chevron_left), onPressed: () => _shiftMonth(-1)),
-                  Expanded(child: Center(child: Text(_range.$3, style: const TextStyle(fontWeight: FontWeight.w700)))),
-                  IconButton(icon: const Icon(Icons.chevron_right), onPressed: () => _shiftMonth(1)),
-                ])
-              else
-                Row(children: [
-                  Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(cFrom)); if (x != null) setState(() => cFrom = ymd(x)); }, child: Text(cFrom))),
-                  const SizedBox(width: 6),
-                  Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(cTo)); if (x != null) setState(() => cTo = ymd(x)); }, child: Text(cTo))),
-                ]),
-              if (period == 'month' && monthStatus == 'closed') Text(tr('This month is closed. Open Monthly Closing History to view it.'), style: const TextStyle(color: AppColors.warning, fontSize: 12)),
-              FilledButton(key: const Key('ps-generate'), onPressed: busy ? null : _generate, child: Text(tr(busy ? 'Generating…' : 'Generate Report'))),
-              if (report != null) ...[
-                const SizedBox(height: 8),
-                ProfitReportView(report: report!),
-                Row(children: [
-                  Expanded(child: OutlinedButton.icon(onPressed: _save, icon: const Icon(Icons.save_outlined), label: Text(tr('Save Snapshot')))),
-                  const SizedBox(width: 8),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Icons.share), label: Text(tr('Share')))),
-                ]),
-              ],
-            ]),
-            _Saved(),
-          ]),
-        ),
-      ]),
-    );
+      ),
+    ]);
   }
 
   void _shiftMonth(int n) {
@@ -288,10 +331,10 @@ class ProfitReportView extends StatelessWidget {
     final t = report['totals'] as Map, c = report['company'] as Map;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('${report['period_label']} · ${report['period_days']} ${tr('days')}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-      Card(
-        color: AppColors.primary.withValues(alpha: .08),
+      Panel(
+        gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: .10), AppColors.card], begin: Alignment.topLeft, end: Alignment.bottomRight),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.zero,
           child: Column(children: [
             Text(tr('Final Business Profit'), style: const TextStyle(fontSize: 12)),
             Text(sar(report['final_business_profit']), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: toNum(report['final_business_profit']) < 0 ? AppColors.danger : AppColors.primary)),

@@ -186,7 +186,7 @@ ThemeData buildTheme() {
       checkmarkColor: Colors.white,
       side: BorderSide(color: c.border),
       shape: const StadiumBorder(),
-      labelStyle: TextStyle(fontFamily: u.font, fontSize: 12.5, fontWeight: FontWeight.w600, color: c.mutedFg),
+      labelStyle: TextStyle(fontFamily: u.font, fontSize: 12.5, fontWeight: FontWeight.w600, color: WidgetStateColor.resolveWith((st) => st.contains(WidgetState.selected) ? Colors.white : c.fg)),
       secondaryLabelStyle: TextStyle(fontFamily: u.font, fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       showCheckmark: false,
