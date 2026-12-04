@@ -536,8 +536,7 @@ class DateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = DateTime.tryParse(value);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
-      const SizedBox(height: 4),
+      if (label.isNotEmpty) ...[Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)), const SizedBox(height: 4)],
       InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () async {

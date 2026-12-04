@@ -137,6 +137,16 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
 
   double _sumWhere(List<Map<String, dynamic>> l, bool Function(Map) f, String field) => l.where(f).fold(0, (s, e) => s + toNum(e[field]));
 
+  Widget _bigTotal(String label, double v, Color c) => Panel(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .08), AppColors.card]),
+        borderColor: c.withValues(alpha: .2),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: c)),
+          const SizedBox(height: 4),
+          Money(v, size: 26, color: c),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     if (err != null && d == null) return ErrorView(err!, onRetry: _load);
@@ -211,21 +221,28 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
       if (mounted) setState(() => saving = false);
     }
 
-    Widget stat(String l, double v) => Expanded(child: StatTile(l, v));
+    Widget stat(String l, double v) => Expanded(child: Panel(
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr(l).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            const SizedBox(height: 4),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Money(v, size: 14, decimals: true)),
+          ]),
+        ));
 
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(key: ValueKey(formKey), padding: const EdgeInsets.all(12), children: [
-        OutlinedButton.icon(
-          icon: const Icon(Icons.event),
-          label: Text(fmtDate(date)),
-          onPressed: () async {
-            final p = await pickDate(context, DateTime.parse(date));
-            if (p != null) {
-              date = ymd(p);
+      child: ListView(key: ValueKey(formKey), padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: 160,
+            child: DateField(label: '', value: date, onChanged: (v) async {
+              date = v;
               await _load();
-            }
-          },
+            }),
+          ),
         ),
         if (x.existing != null)
           Padding(
@@ -258,17 +275,12 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                 ),
         ),
         const SizedBox(height: 8),
-        SectionCard(
-          title: '02 · Today Cash Received',
-          trailing: Text(sar(totalReceived), style: const TextStyle(fontWeight: FontWeight.w700)),
-          child: Row(children: [stat('Cash Sale', cashSale), const SizedBox(width: 6), stat('Withdraw', withdraw), const SizedBox(width: 6), stat('Other In', otherCashIn + employeeReceived)]),
-        ),
-        const SizedBox(height: 8),
-        SectionCard(
-          title: '03 · Today Cash Given',
-          trailing: Text(sar(totalGiven), style: const TextStyle(fontWeight: FontWeight.w700)),
-          child: Row(children: [stat('Purchase', purchase), const SizedBox(width: 6), stat('Expense', expense), const SizedBox(width: 6), stat('Employee', employeePaid)]),
-        ),
+        const Eyebrow('Today Cash Received', number: '02'),
+        _bigTotal('Total Received', totalReceived, const Color(0xFF059669)),
+        Row(children: [stat('Cash Sale', cashSale), stat('Withdraw', withdraw), stat('Other In', otherCashIn + employeeReceived)]),
+        const Eyebrow('Today Cash Given', number: '03'),
+        _bigTotal('Total Given', totalGiven, const Color(0xFFBE123C)),
+        Row(children: [stat('Purchase', purchase), stat('Expense', expense), stat('Employee', employeePaid)]),
         const SizedBox(height: 8),
         SectionCard(
           title: '04 · Tomorrow Purchase Distribution',
