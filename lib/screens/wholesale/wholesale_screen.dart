@@ -110,7 +110,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       case 'wexpense':
         return WholesaleExpenses(sd: sd!);
     }
-    return const ComingSoon();
+    return ComingSoon(k);
   }
 }
 
@@ -413,7 +413,7 @@ Future<bool> paymentInDialog(BuildContext context, SdPerms sd, {Map<String, dyna
   }
   var c = customer ?? await pickCustomer(context, allowAdd: false);
   if (c == null || !context.mounted) return false;
-  final bal = await fetchCustomerBalance('${c['id']}').catch((_) => PosBalance(0, 0, 0, 0));
+  final bal = await fetchCustomerBalance('${c['id']}').catchError((_) => PosBalance(0, 0, 0, 0));
   if (!context.mounted) return false;
   final amount = TextEditingController(), notes = TextEditingController();
   var method = 'cash';

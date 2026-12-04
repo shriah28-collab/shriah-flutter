@@ -13,6 +13,7 @@ import 'employees/employees_screen.dart';
 import 'employees/wallet.dart';
 import 'pages.dart';
 import 'price_compare_screen.dart';
+import 'purchase_tax_screen.dart';
 import 'shop/shop_screen.dart';
 import 'summary_screen.dart';
 import 'vault_screen.dart';
@@ -31,6 +32,7 @@ void registerScreens() {
     'price-compare': (c) => const PriceCompareScreen(),
     'store-admin': (c) => const WholesaleScreen(),
     'approvals': (c) => const ApprovalsScreen(),
+    'purchase-tax': (c) => const PurchaseTaxScreen(),
     'settings': (c) => const SettingsScreen(),
     'shop-management': (c) => const ShopManagementScreen(),
     'activity': (c) => const ActivityScreen(),
