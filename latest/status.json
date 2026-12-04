@@ -1,1 +1,1 @@
-{"run": 20, "sha": "8d6f6949aa5af395cc4b262cf4423b416b1c8f9f", "analyze": "success", "build": "failure", "sign": "skipped", "e2e": "skipped"}
+{"run": 21, "sha": "40d7b8c9a3e092e00fbc7b8eed719bbad34cbd57", "analyze": "cancelled", "build": "skipped", "sign": "skipped", "e2e": "skipped"}
