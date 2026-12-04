@@ -220,6 +220,34 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await shot(b, t, 'admin_94_profit');
   });
 
+  Future<void> simpleAdd(String name, String table, String route, List<(String, String?)> steps, {String? openFirst}) => _step(name, () async {
+        final before = await _count(table);
+        await _go(t, route);
+        if (openFirst != null) {
+          final f = find.byWidgetPredicate((w) => w.key is ValueKey<String> && RegExp('^$openFirst[0-9a-f]{8}-').hasMatch((w.key as ValueKey<String>).value));
+          if (!await _waitFor(t, f)) throw 'nothing to open ($openFirst)';
+          await _tap(t, f);
+          await _pump(t, 3);
+        }
+        for (final (key, text) in steps) {
+          if (!await _waitFor(t, find.byKey(Key(key)))) throw 'missing $key';
+          if (text == null) {
+            await _tap(t, find.byKey(Key(key)));
+            await _pump(t, 2);
+          } else {
+            await t.enterText(find.byKey(Key(key)), text);
+            await _pump(t, 1);
+          }
+        }
+        await _pump(t, 4);
+        if (await _count(table) != before + 1) throw '$table row not saved';
+      });
+
+  await simpleAdd('admin company transaction', 'company_transactions', 'company-transactions', [('ct-add', null), ('ct-amount', '500'), ('ct-save', null)]);
+  await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)], openFirst: 'emp-');
+  await simpleAdd('admin vault document', 'vault_documents', 'company-vault', [('vault-add', null), ('vd-name', 'E2E Document'), ('vd-save', null)]);
+  await simpleAdd('admin shop management add', 'shops', 'shop-management', [('shop-add', null), ('shop-name', 'E2E Shop ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('shop-save', null)]);
+
   await _back(t);
   if (failures.isNotEmpty) debugPrint('E2E FAILURES:\n${failures.join('\n')}');
 }
