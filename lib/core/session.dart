@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'access.dart';
+import 'location_tracker.dart';
 
 SupabaseClient get db => Supabase.instance.client;
 
@@ -92,6 +93,7 @@ class AppSession extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    await LocationTracker.instance.stopAll();
     await db.auth.signOut();
     profile = null;
     access = null;

@@ -34,6 +34,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   String search = '', status = 'active', shop = 'all';
   int reload = 0;
   bool showFilters = false;
+  String role = 'all';
 
   @override
   Widget build(BuildContext context) => AsyncBody<List<dynamic>>(
@@ -59,6 +60,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             if (status == 'active' && !active || status == 'inactive' && active) return false;
             if (status == 'no_role' && rolesOf(e['user_id']?.toString()).isNotEmpty) return false;
             if (shop != 'all' && e['shop_id'] != shop) return false;
+            if (role != 'all' && !roleRows.any((r) => r['user_id'] == e['user_id'] && '${r['role_id']}' == role)) return false;
             if (q.isEmpty) return true;
             return [e['name'], e['id'], employeeReference('${e['id']}'), e['mobile'], e['iqama'], e['shop_name'], usernames['${e['user_id']}'], ...rolesOf(e['user_id']?.toString())]
                 .any((v) => v != null && '$v'.toLowerCase().contains(q));
@@ -96,8 +98,10 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.tune, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500))]),
                     onTap: () => setState(() => showFilters = !showFilters)),
                 const SizedBox(width: 6),
-                sq(Icon(Icons.account_balance_wallet_outlined, size: 17, color: AppColors.foreground), onTap: () => goRoute(context, 'my-expenses')),
-                const SizedBox(width: 6),
+                if (a.isAdmin) ...[
+                  sq(Icon(Icons.account_balance_wallet_outlined, size: 17, color: AppColors.foreground), key: const Key('emp-payroll'), onTap: () => goRoute(context, 'payroll')),
+                  const SizedBox(width: 6),
+                ],
                 sq(const Icon(Icons.add, color: Colors.white, size: 20), key: const Key('emp-add'), grad: true, onTap: () async {
                   if (await openEmployeeForm(context)) setState(() => reload++);
                 }),
@@ -115,10 +119,10 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   },
                   itemBuilder: (c) => [
                     PopupMenuItem(value: 'overview', child: Text(tr('Employee Overview'))),
+                    PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
                     PopupMenuItem(value: 'wallet', child: Text(tr('Employee Wallet'))),
                     if (a.isAdmin) PopupMenuItem(value: 'payroll', child: Text(tr('Payroll'))),
                     if (a.isAdmin) PopupMenuItem(value: 'tracking', child: Text(tr('Live Tracking'))),
-                    PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
                   ],
                   child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Icons.more_vert, size: 18, color: AppColors.foreground)),
                 ),
@@ -147,6 +151,18 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     ),
                   ),
                 ]),
+                if (a.isAdmin) ...[
+                  const SizedBox(height: 6),
+                  DropdownButtonFormField<String>(
+                    initialValue: role,
+                    isExpanded: true,
+                    items: [
+                      DropdownMenuItem(value: 'all', child: Text(tr('Any role'))),
+                      for (final r in {for (final x in roleRows) '${x['role_id']}': '${(x['rba_roles'] as Map?)?['name'] ?? ''}'}.entries) DropdownMenuItem(value: r.key, child: Text(r.value)),
+                    ],
+                    onChanged: (v) => setState(() => role = v ?? 'all'),
+                  ),
+                ],
               ],
               const SizedBox(height: 6),
               Text('${list.length} ${tr('employees')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -171,8 +187,33 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       Text(tr('Outstanding'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
                       Money(toNum(e['balance']) > 0 ? e['balance'] : 0, size: 14),
                     ]),
-                    Icon(Icons.more_vert, size: 18, color: AppColors.muted),
-                    const SizedBox(width: 4),
+                    PopupMenuButton<String>(
+                      icon: Icon(Icons.more_vert, size: 18, color: AppColors.muted),
+                      onSelected: (v) async {
+                        switch (v) {
+                          case 'view':
+                            await openPage(context, '${e['name']}', (c) => EmployeeProfile(employeeId: '${e['id']}'));
+                          case 'wallet':
+                            await openPage(context, '${e['name']}', (c) => EmployeeProfile(employeeId: '${e['id']}', initialTab: 1));
+                          case 'edit':
+                            await openEmployeeForm(context, employee: e);
+                          case 'roles':
+                            goRoute(context, 'rules-by-ahsan');
+                            return;
+                          case 'status':
+                            await toggleEmployeeStatus(context, e, e['status'] == 'inactive');
+                        }
+                        if (mounted) setState(() => reload++);
+                      },
+                      itemBuilder: (_) => [
+                        PopupMenuItem(value: 'view', child: Text(tr('View Details'))),
+                        if (a.isAdmin) PopupMenuItem(value: 'edit', child: Text(tr('Edit Employee'))),
+                        if (a.isAdmin && e['user_id'] != null) PopupMenuItem(value: 'roles', child: Text(tr('Manage Roles & Access'))),
+                        PopupMenuItem(value: 'wallet', child: Text(tr('View Wallet'))),
+                        if (a.isAdmin)
+                          PopupMenuItem(value: 'status', child: Text(tr(e['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive'), style: TextStyle(color: e['status'] == 'inactive' ? null : AppColors.danger))),
+                      ],
+                    ),
                   ]),
                 ),
             ]),
@@ -286,7 +327,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
 // ---------------- profile ----------------
 class EmployeeProfile extends StatefulWidget {
   final String employeeId;
-  const EmployeeProfile({super.key, required this.employeeId});
+  final int initialTab;
+  const EmployeeProfile({super.key, required this.employeeId, this.initialTab = 0});
   @override
   State<EmployeeProfile> createState() => _EmployeeProfileState();
 }
@@ -332,6 +374,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
           }).toList();
           return DefaultTabController(
             length: 2,
+            initialIndex: widget.initialTab,
             child: Scaffold(
               backgroundColor: Colors.transparent,
               body: Column(children: [

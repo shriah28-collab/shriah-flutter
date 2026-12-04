@@ -11,7 +11,7 @@ typedef Shot = Future<void> Function(IntegrationTestWidgetsFlutterBinding b, Wid
 const adminRoutes = [
   'summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'price-compare', 'company-vault', 'company-transactions', 'approvals',
   'employees', 'daily-closing', 'daily-report', 'my-expenses', 'monthly-snapshot', 'profit-summary', 'monthly-closing', 'settings',
-  'payroll', 'stock-count', 'low-stock', 'sales-return', 'shop-management', 'activity', 'rules-by-ahsan',
+  'payroll', 'stock-count', 'low-stock', 'sales-return', 'shop-management', 'activity', 'rules-by-ahsan', 'live-tracking',
 ];
 const staffRoutes = ['summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'my-expenses', 'daily-report', 'settings'];
 
@@ -322,6 +322,16 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await _pump(t, 4);
       if (find.byType(ErrorView).evaluate().isNotEmpty) throw '$tab shows an error';
       await shot(b, t, 'admin_98_rules_${tab.split(' ').first.toLowerCase()}');
+    }
+  });
+  await _step('admin live tracking', () async {
+    await _go(t, 'live-tracking');
+    await _pump(t, 3);
+    for (final k in ['report', 'maps', 'play']) {
+      await _tap(t, find.byKey(Key('lt-tab-$k')));
+      await _pump(t, 4);
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'live tracking $k error';
+      await shot(b, t, 'admin_97_tracking_$k');
     }
   });
   await _step('admin settings sections', () async {

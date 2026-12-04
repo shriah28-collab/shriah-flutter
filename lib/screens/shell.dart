@@ -9,6 +9,8 @@ import '../ui/widgets.dart';
 import 'wholesale/wholesale_screen.dart';
 import 'pages.dart';
 import 'settings_sections.dart' show syncUiPrefs;
+import 'package:geolocator/geolocator.dart';
+import '../core/location_tracker.dart';
 
 class _Nav {
   final String route, label;
@@ -82,11 +84,19 @@ class ShellState extends State<Shell> {
     WorkingDate.instance.addListener(_dateChanged);
     OrderNotifications.instance.start();
     syncUiPrefs();
+    LocationTracker.instance.addListener(_trk);
+    LocationTracker.instance.start();
+  }
+
+  bool _skipLoc = false;
+  void _trk() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     WorkingDate.instance.removeListener(_dateChanged);
+    LocationTracker.instance.removeListener(_trk);
     super.dispose();
   }
 
@@ -162,13 +172,47 @@ class ShellState extends State<Shell> {
           ),
         ),
         drawer: _drawer(a.isAdmin),
-        body: allowed
+        body: LocationTracker.instance.enabled && !LocationTracker.instance.permitted && !_skipLoc
+            ? _locationGate(a.isAdmin)
+            : allowed
             ? KeyedSubtree(key: ValueKey('$_route-$_refresh'), child: buildScreen(context, _route))
             : EmptyState("You don't have permission to access this page.", icon: Icons.lock_outline),
         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),
     );
   }
+
+  Widget _locationGate(bool admin) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Panel(
+            padding: const EdgeInsets.all(22),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 56, height: 56, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), shape: BoxShape.circle), child: Icon(Icons.location_on_outlined, color: AppColors.primary, size: 28)),
+              const SizedBox(height: 12),
+              Text(tr('Location permission required'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text(tr('Your location is being tracked for work. Please allow location access to continue using the app.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              if (LocationTracker.instance.permission == LocationPermission.deniedForever) ...[
+                const SizedBox(height: 10),
+                Text(tr('Location is blocked. Open phone Settings → this app → Location → Allow, then come back.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.danger)),
+              ],
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: GradientButton(tr('Allow location'), key: const Key('loc-allow'), height: 44, onPressed: () async {
+                  if (LocationTracker.instance.permission == LocationPermission.deniedForever) {
+                    await Geolocator.openAppSettings();
+                  } else {
+                    await LocationTracker.instance.requestPermission();
+                  }
+                }),
+              ),
+              if (admin) TextButton(key: const Key('loc-skip'), onPressed: () => setState(() => _skipLoc = true), child: Text(tr('Skip for now'))),
+            ]),
+          ),
+        ),
+      );
 
   static const _tint = {
     'ai-insights': Color(0xFFF59E0B), 'purchase-tax': Color(0xFFE11D48), 'price-compare': Color(0xFFF97316), 'company-vault': Color(0xFFF59E0B),

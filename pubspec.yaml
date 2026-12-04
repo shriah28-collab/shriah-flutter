@@ -23,6 +23,9 @@ dependencies:
   pdf: ^3.11.1
   excel: ^4.0.6
   mobile_scanner: ^6.0.2
+  geolocator: ^14.0.0
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
