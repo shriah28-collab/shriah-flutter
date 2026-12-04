@@ -288,7 +288,7 @@ class _VaultScreenState extends State<VaultScreen> {
         return Scaffold(
           floatingActionButton: tab == 'txns'
               ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(heroTag: null, onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add Transaction'))) : null)
-              : (d.perms.can('add_documents') ? FloatingActionButton.extended(heroTag: null, key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Icons.upload_file), label: Text(tr('Add Document'))) : null),
+              : (d.perms.can('add_documents') ? FloatingActionButton.extended(heroTag: null, key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add'))) : null),
           body: RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 90), children: [
@@ -309,7 +309,7 @@ class _VaultScreenState extends State<VaultScreen> {
               if (tab == 'shops') Padding(padding: const EdgeInsets.only(top: 6), child: sel('Shop', fShop, shopOpts, (v) => fShop = v)),
               const SizedBox(height: 6),
               Row(children: [
-                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 19), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
                 if (tab != 'txns' && tab != 'attention')
                   IconButton(tooltip: tr('Filters'), isSelected: showFilters, icon: const Icon(Icons.tune), onPressed: () => setState(() => showFilters = !showFilters)),
                 if (d.perms.can('manage_categories'))
@@ -367,7 +367,7 @@ class _VaultScreenState extends State<VaultScreen> {
                     onTap: () => _txnDetail(d, x),
                   ),
               ] else ...[
-                if (docs.isEmpty) EmptyState('No documents yet. Tap Add to store your first paper.'),
+                if (docs.isEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: DottedBox(child: Padding(padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 20), child: Center(child: Text(tr('No documents yet. Tap Add to store your first paper.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)))))),
                 if (tab == 'shops' && txns.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(tr('Transactions'), style: const TextStyle(fontWeight: FontWeight.w700)),
