@@ -1,300 +1,300 @@
-12-04 03:45:41.141  2025  2025 I flutter : like a ListView.
-12-04 03:45:41.141  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#12f42 OVERFLOWING:
-12-04 03:45:41.141  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:41.142  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:41.142  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:41.142  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:41.142  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:41.142  2025  2025 I flutter :   direction: vertical
-12-04 03:45:41.142  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:41.142  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:41.142  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:41.143  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:41.143  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:41.143  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:41.143  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:41.145  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:41.150  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:41.151  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:41.151  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:41.152  2025  2025 I flutter : 
-12-04 03:45:41.153  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:41.154  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:41.155  2025  2025 I flutter : 
-12-04 03:45:41.156  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:41.156  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:41.158  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:41.158  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:41.159  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:41.159  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:41.159  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:41.159  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:41.159  2025  2025 I flutter : like a ListView.
-12-04 03:45:41.159  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#8d1eb OVERFLOWING:
-12-04 03:45:41.159  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:41.159  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:41.159  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:41.159  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:41.159  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:41.159  2025  2025 I flutter :   direction: vertical
-12-04 03:45:41.159  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:41.159  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:41.159  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:41.159  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:41.159  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:41.159  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:41.159  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:41.159  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:49.063  2025  2025 I flutter : E2E OK   wholesaler visits summary
-12-04 03:45:54.628  2025  2025 I flutter : E2E OK   wholesaler visits shop
-12-04 03:45:55.980  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:55.980  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:55.981  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:55.981  2025  2025 I flutter : 
-12-04 03:45:55.981  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:55.981  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:55.981  2025  2025 I flutter : 
-12-04 03:45:55.981  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:55.982  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:55.982  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:55.982  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:55.982  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:55.982  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:55.982  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:55.982  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:55.982  2025  2025 I flutter : like a ListView.
-12-04 03:45:55.983  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#30171 OVERFLOWING:
-12-04 03:45:55.983  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:55.983  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:55.983  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:55.983  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:55.983  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:55.983  2025  2025 I flutter :   direction: vertical
-12-04 03:45:55.983  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:55.984  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:55.984  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:55.984  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:55.984  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:55.984  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:55.984  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:55.984  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:55.988  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:55.988  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:55.989  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:55.990  2025  2025 I flutter : 
-12-04 03:45:55.990  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:55.990  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:55.990  2025  2025 I flutter : 
-12-04 03:45:55.990  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:55.990  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:55.990  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:55.990  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:55.991  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:55.991  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:55.991  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:55.991  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:55.991  2025  2025 I flutter : like a ListView.
-12-04 03:45:55.991  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#45f14 OVERFLOWING:
-12-04 03:45:55.991  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:55.991  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:55.991  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:55.991  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:55.992  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:55.992  2025  2025 I flutter :   direction: vertical
-12-04 03:45:55.992  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:55.992  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:55.992  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:55.993  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:55.995  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:55.996  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:55.997  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:55.998  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:55.999  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:55.999  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:55.999  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:55.999  2025  2025 I flutter : 
-12-04 03:45:55.999  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:55.999  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:56.000  2025  2025 I flutter : 
-12-04 03:45:56.000  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:56.000  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:56.000  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:56.000  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:56.000  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:56.000  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:56.000  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:56.000  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:56.002  2025  2025 I flutter : like a ListView.
-12-04 03:45:56.002  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#e7322 OVERFLOWING:
-12-04 03:45:56.002  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:56.002  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:56.003  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:56.003  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:56.003  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:56.003  2025  2025 I flutter :   direction: vertical
-12-04 03:45:56.003  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:56.003  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:56.003  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:56.003  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:56.003  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:56.003  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:56.004  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:56.004  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:56.005  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:56.005  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:56.005  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:56.005  2025  2025 I flutter : 
-12-04 03:45:56.005  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:56.005  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:56.006  2025  2025 I flutter : 
-12-04 03:45:56.006  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:56.006  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:56.006  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:56.006  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:56.006  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:56.006  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:56.006  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:56.007  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:56.007  2025  2025 I flutter : like a ListView.
-12-04 03:45:56.007  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#2a8e6 OVERFLOWING:
-12-04 03:45:56.007  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:56.007  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:56.007  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:56.007  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:56.007  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:56.007  2025  2025 I flutter :   direction: vertical
-12-04 03:45:56.007  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:56.007  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:56.007  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:56.007  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:56.007  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:56.008  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:56.008  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:56.008  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:56.009  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:56.009  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:56.009  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:56.009  2025  2025 I flutter : 
-12-04 03:45:56.011  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:56.011  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:56.012  2025  2025 I flutter : 
-12-04 03:45:56.012  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:56.012  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:56.013  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:56.013  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:56.013  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:56.014  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:56.014  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:56.014  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:56.014  2025  2025 I flutter : like a ListView.
-12-04 03:45:56.015  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#cbadf OVERFLOWING:
-12-04 03:45:56.015  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:56.015  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:56.015  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:56.015  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:56.015  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:56.015  2025  2025 I flutter :   direction: vertical
-12-04 03:45:56.016  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:56.016  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:56.016  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:56.016  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:56.016  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:56.017  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:56.017  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:56.017  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:45:56.020  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 03:45:56.020  2025  2025 I flutter : The following assertion was thrown during layout:
-12-04 03:45:56.021  2025  2025 I flutter : A RenderFlex overflowed by 9.0 pixels on the bottom.
-12-04 03:45:56.021  2025  2025 I flutter : 
-12-04 03:45:56.021  2025  2025 I flutter : The relevant error-causing widget was:
-12-04 03:45:56.021  2025  2025 I flutter :   Column Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/ui/widgets.dart:151:20
-12-04 03:45:56.021  2025  2025 I flutter : 
-12-04 03:45:56.021  2025  2025 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-04 03:45:56.021  2025  2025 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-04 03:45:56.022  2025  2025 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-04 03:45:56.022  2025  2025 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-04 03:45:56.022  2025  2025 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-04 03:45:56.022  2025  2025 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-04 03:45:56.022  2025  2025 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-04 03:45:56.022  2025  2025 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-04 03:45:56.022  2025  2025 I flutter : like a ListView.
-12-04 03:45:56.023  2025  2025 I flutter : The specific RenderFlex in question is: RenderFlex#12a8e OVERFLOWING:
-12-04 03:45:56.023  2025  2025 I flutter :   creator: Column ← Padding ← Listener ← RawGestureDetector ← GestureDetector ← Semantics ←
-12-04 03:45:56.023  2025  2025 I flutter :     DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← _FocusInheritedScope ← Focus ← ⋯
-12-04 03:45:56.023  2025  2025 I flutter :   parentData: offset=Offset(12.0, 12.0) (can use size)
-12-04 03:45:56.023  2025  2025 I flutter :   constraints: BoxConstraints(w=121.0, h=39.0)
-12-04 03:45:56.023  2025  2025 I flutter :   size: Size(121.0, 39.0)
-12-04 03:45:56.023  2025  2025 I flutter :   direction: vertical
-12-04 03:45:56.023  2025  2025 I flutter :   mainAxisAlignment: start
-12-04 03:45:56.023  2025  2025 I flutter :   mainAxisSize: max
-12-04 03:45:56.023  2025  2025 I flutter :   crossAxisAlignment: start
-12-04 03:45:56.023  2025  2025 I flutter :   textDirection: ltr
-12-04 03:45:56.023  2025  2025 I flutter :   verticalDirection: down
-12-04 03:45:56.024  2025  2025 I flutter :   spacing: 0.0
-12-04 03:45:56.024  2025  2025 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-04 03:45:56.024  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:46:00.098  2025  2025 I flutter : E2E OK   wholesaler visits store-admin
-12-04 03:46:05.684  2025  2025 I flutter : E2E OK   wholesaler visits reports
-12-04 03:46:11.246  2025  2025 I flutter : E2E OK   wholesaler visits purchase-tax
-12-04 03:46:16.615  2025  2025 I flutter : E2E OK   wholesaler visits my-expenses
-12-04 03:46:22.179  2025  2025 I flutter : E2E OK   wholesaler visits daily-report
-12-04 03:46:27.550  2025  2025 I flutter : E2E OK   wholesaler visits settings
-12-04 03:46:27.551  2025  2025 I flutter : supabase.auth: INFO: Signing out user with scope: local 
-12-04 03:46:30.949  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-12-04 03:46:30.949  2025  2025 I flutter : The following TestFailure was thrown running a test:
-12-04 03:46:30.949  2025  2025 I flutter : Expected: empty
-12-04 03:46:30.949  2025  2025 I flutter :   Actual: [
-12-04 03:46:30.949  2025  2025 I flutter :             'admin new wholesale sale: sale not saved (0 → 0)',
-12-04 03:46:30.949  2025  2025 I flutter :             'admin payment in: Bad state: No element',
-12-04 03:46:30.949  2025  2025 I flutter :             'admin wholesale expense: Bad state: No element',
-12-04 03:46:30.949  2025  2025 I flutter :             'admin purchase tax entry: Bad state: No element',
-12-04 03:46:30.949  2025  2025 I flutter :             'admin payroll generate: Bad state: No element',
-12-04 03:46:30.949  2025  2025 I flutter :             'admin reports generate: Bad state: No element',
-12-04 03:46:30.949  2025  2025 I flutter :             'admin profit summary: Bad state: No element'
-12-04 03:46:30.949  2025  2025 I flutter :           ]
-12-04 03:46:30.949  2025  2025 I flutter : admin new wholesale sale: sale not saved (0 → 0)
-12-04 03:46:30.949  2025  2025 I flutter : admin payment in: Bad state: No element
-12-04 03:46:30.950  2025  2025 I flutter : admin wholesale expense: Bad state: No element
-12-04 03:46:30.950  2025  2025 I flutter : admin purchase tax entry: Bad state: No element
-12-04 03:46:30.950  2025  2025 I flutter : admin payroll generate: Bad state: No element
-12-04 03:46:30.950  2025  2025 I flutter : admin reports generate: Bad state: No element
-12-04 03:46:30.950  2025  2025 I flutter : admin profit summary: Bad state: No element
-12-04 03:46:30.950  2025  2025 I flutter : 
-12-04 03:46:30.950  2025  2025 I flutter : When the exception was thrown, this was the stack:
-12-04 03:46:30.950  2025  2025 I flutter : #4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:98:5)
-12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
-12-04 03:46:30.950  2025  2025 I flutter : #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
-12-04 03:46:30.950  2025  2025 I flutter : #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
-12-04 03:46:30.950  2025  2025 I flutter : #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
-12-04 03:46:30.950  2025  2025 I flutter : <asynchronous suspension>
-12-04 03:46:30.950  2025  2025 I flutter : 
-12-04 03:46:30.950  2025  2025 I flutter : This was caught by the test expectation on the following line:
-12-04 03:46:30.950  2025  2025 I flutter :   file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart line 98
-12-04 03:46:30.950  2025  2025 I flutter : The test description was:
-12-04 03:46:30.950  2025  2025 I flutter :   ShRiAh ERP flows
-12-04 03:46:30.950  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:46:30.951  2025  2025 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-12-04 03:46:30.951  2025  2025 I flutter : The following message was thrown:
-12-04 03:46:30.951  2025  2025 I flutter : Multiple exceptions (27) were detected during the running of the current test, and at least one was
-12-04 03:46:30.951  2025  2025 I flutter : unexpected.
-12-04 03:46:30.951  2025  2025 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:46:30.954  2025  2025 I flutter : 04:54 +0: ShRiAh ERP flows [E]
-12-04 03:46:30.954  2025  2025 I flutter :   Test failed. See exception logs above.
-12-04 03:46:30.954  2025  2025 I flutter :   The test description was: ShRiAh ERP flows
-12-04 03:46:30.955  2025  2025 I flutter :   
-12-04 03:46:30.966  2025  2025 I flutter : 04:54 +0 -1: (tearDownAll)
-12-04 03:46:31.188  2025  2025 I flutter : 04:54 +1 -1: Some tests failed.
-12-04 03:46:31.691   557  1552 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2895
-12-04 03:46:31.693   557  1552 I ActivityManager: Killing 2025:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2895
-12-04 03:46:31.699   557  1552 W ActivityTaskManager: Force removing ActivityRecord{ceb07f3 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
-12-04 03:46:31.703   557  1552 W InputManager-JNI: Input channel object 'a0d98f1 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
-12-04 03:46:31.720  1000  1000 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
-12-04 03:46:31.770   557  1544 V ActivityManager: Got obituary of 2025:com.shriahgroup.erp.flutter
-12-04 03:46:31.827   557   592 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
-12-04 03:46:31.869   557   617 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
-12-04 03:46:31.902   557  1906 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 03:46:31.908   557   617 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
-12-04 03:46:31.923   557  1906 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 03:46:31.974  1435  1435 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
+12-04 04:03:10.239  2000  2000 I flutter : #10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+12-04 04:03:10.239  2000  2000 I flutter : #11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+12-04 04:03:10.239  2000  2000 I flutter : #12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+12-04 04:03:10.239  2000  2000 I flutter : #13     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
+12-04 04:03:10.239  2000  2000 I flutter : #14     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
+12-04 04:03:10.239  2000  2000 I flutter : #15     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1441:7)
+12-04 04:03:10.239  2000  2000 I flutter : #16     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1449:6)
+12-04 04:03:10.239  2000  2000 I flutter : #17     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.240  2000  2000 I flutter : #18     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.240  2000  2000 I flutter : #19     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
+12-04 04:03:10.240  2000  2000 I flutter : #20     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.240  2000  2000 I flutter : #21     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.240  2000  2000 I flutter : #22     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.240  2000  2000 I flutter : #23     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.240  2000  2000 I flutter : #24     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.240  2000  2000 I flutter : #25     _RenderDecoration.paint.doPaint (package:flutter/src/material/input_decorator.dart:1595:17)
+12-04 04:03:10.240  2000  2000 I flutter : #26     _RenderDecoration.paint (package:flutter/src/material/input_decorator.dart:1664:5)
+12-04 04:03:10.240  2000  2000 I flutter : #27     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.240  2000  2000 I flutter : #28     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.240  2000  2000 I flutter : #29     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.240  2000  2000 I flutter : #30     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.240  2000  2000 I flutter : #31     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.240  2000  2000 I flutter : #32     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.240  2000  2000 I flutter : #33     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.241  2000  2000 I flutter : #34     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.241  2000  2000 I flutter : #35     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.241  2000  2000 I flutter : #36     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.241  2000  2000 I flutter : #37     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.241  2000  2000 I flutter : #38     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.241  2000  2000 I flutter : #39     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.242  2000  2000 I flutter : #40     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.242  2000  2000 I flutter : #41     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.242  2000  2000 I flutter : #42     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.242  2000  2000 I flutter : #43     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.242  2000  2000 I flutter : #44     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.242  2000  2000 I flutter : #45     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.242  2000  2000 I flutter : #46     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:10.242  2000  2000 I flutter : #47     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:10.242  2000  2000 I flutter : #48     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:10.242  2000  2000 I flutter : #49     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.244  2000  2000 I flutter : #50     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.245  2000  2000 I flutter : #51     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.245  2000  2000 I flutter : #52     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.246  2000  2000 I flutter : #53     RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+12-04 04:03:11.246  2000  2000 I flutter : #54     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1394:7)
+12-04 04:03:11.247  2000  2000 I flutter : #55     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.247  2000  2000 I flutter : #56     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.247  2000  2000 I flutter : #57     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.248  2000  2000 I flutter : #58     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.248  2000  2000 I flutter : #59     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+12-04 04:03:11.249  2000  2000 I flutter : #60     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+12-04 04:03:11.249  2000  2000 I flutter : #61     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+12-04 04:03:11.250  2000  2000 I flutter : #62     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+12-04 04:03:11.250  2000  2000 I flutter : #63     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.250  2000  2000 I flutter : #64     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.251  2000  2000 I flutter : #65     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.251  2000  2000 I flutter : #66     RenderSliverMultiBoxAdaptor.paint (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:741:17)
+12-04 04:03:11.257  2000  2000 I flutter : #67     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.257  2000  2000 I flutter : #68     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.258  2000  2000 I flutter : #69     RenderSliverEdgeInsetsPadding.paint (package:flutter/src/rendering/sliver_padding.dart:270:15)
+12-04 04:03:11.258  2000  2000 I flutter : #70     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.258  2000  2000 I flutter : #71     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.259  2000  2000 I flutter : #72     RenderViewportBase._paintContents (package:flutter/src/rendering/viewport.dart:996:17)
+12-04 04:03:11.259  2000  2000 I flutter : #73     PaintingContext.pushLayer (package:flutter/src/rendering/object.dart:523:12)
+12-04 04:03:11.259  2000  2000 I flutter : #74     PaintingContext.pushClipRect (package:flutter/src/rendering/object.dart:590:7)
+12-04 04:03:11.260  2000  2000 I flutter : #75     RenderViewportBase.paint (package:flutter/src/rendering/viewport.dart:971:38)
+12-04 04:03:11.260  2000  2000 I flutter : #76     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.261  2000  2000 I flutter : #77     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+12-04 04:03:11.261  2000  2000 I flutter : #78     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+12-04 04:03:11.261  2000  2000 I flutter : #79     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
+12-04 04:03:11.262  2000  2000 I flutter : #80     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
+12-04 04:03:11.262  2000  2000 I flutter : #81     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.263  2000  2000 I flutter : #82     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.263  2000  2000 I flutter : #83     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.263  2000  2000 I flutter : #84     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.264  2000  2000 I flutter : #85     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.264  2000  2000 I flutter : #86     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.265  2000  2000 I flutter : #87     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.265  2000  2000 I flutter : #88     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.265  2000  2000 I flutter : #89     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.266  2000  2000 I flutter : #90     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.266  2000  2000 I flutter : #91     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.269  2000  2000 I flutter : #92     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.269  2000  2000 I flutter : #93     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.270  2000  2000 I flutter : #94     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.270  2000  2000 I flutter : #95     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.270  2000  2000 I flutter : #96     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.271  2000  2000 I flutter : #97     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.272  2000  2000 I flutter : #98     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.273  2000  2000 I flutter : #99     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.275  2000  2000 I flutter : #100    RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
+12-04 04:03:11.277  2000  2000 I flutter : #101    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.278  2000  2000 I flutter : #102    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.280  2000  2000 I flutter : #103    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.281  2000  2000 I flutter : #104    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.282  2000  2000 I flutter : #105    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.284  2000  2000 I flutter : #106    RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
+12-04 04:03:11.285  2000  2000 I flutter : #107    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.286  2000  2000 I flutter : #108    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.287  2000  2000 I flutter : #109    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+12-04 04:03:11.288  2000  2000 I flutter : #110    RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
+12-04 04:03:11.289  2000  2000 I flutter : #111    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.290  2000  2000 I flutter : #112    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.290  2000  2000 I flutter : #113    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.291  2000  2000 I flutter : #114    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+12-04 04:03:11.291  2000  2000 I flutter : #115    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.293  2000  2000 I flutter : #116    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.294  2000  2000 I flutter : #117    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.294  2000  2000 I flutter : #118    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
+12-04 04:03:11.294  2000  2000 I flutter : #119    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
+12-04 04:03:11.295  2000  2000 I flutter : #120    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
+12-04 04:03:11.295  2000  2000 I flutter : #121    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.296  2000  2000 I flutter : #122    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.297  2000  2000 I flutter : #123    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+12-04 04:03:11.298  2000  2000 I flutter : #124    RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
+12-04 04:03:11.299  2000  2000 I flutter : #125    RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
+12-04 04:03:11.300  2000  2000 I flutter : #126    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.301  2000  2000 I flutter : #127    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.302  2000  2000 I flutter : #128    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+12-04 04:03:11.302  2000  2000 I flutter : #129    RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
+12-04 04:03:11.304  2000  2000 I flutter : #130    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.305  2000  2000 I flutter : #131    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.305  2000  2000 I flutter : #132    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.306  2000  2000 I flutter : #133    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
+12-04 04:03:11.306  2000  2000 I flutter : #134    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.306  2000  2000 I flutter : #135    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.307  2000  2000 I flutter : #136    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.309  2000  2000 I flutter : #137    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
+12-04 04:03:11.310  2000  2000 I flutter : #138    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
+12-04 04:03:11.312  2000  2000 I flutter : #139    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
+12-04 04:03:11.314  2000  2000 I flutter : #140    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.314  2000  2000 I flutter : #141    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.315  2000  2000 I flutter : #142    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
+12-04 04:03:11.315  2000  2000 I flutter : #143    RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
+12-04 04:03:11.316  2000  2000 I flutter : #144    RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
+12-04 04:03:11.318  2000  2000 I flutter : #145    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.319  2000  2000 I flutter : #146    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.319  2000  2000 I flutter : #147    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.320  2000  2000 I flutter : #148    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.321  2000  2000 I flutter : #149    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
+12-04 04:03:11.321  2000  2000 I flutter : #150    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
+12-04 04:03:11.321  2000  2000 I flutter : #151    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
+12-04 04:03:11.322  2000  2000 I flutter : #152    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
+12-04 04:03:11.322  2000  2000 I flutter : #153    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
+12-04 04:03:11.323  2000  2000 I flutter : #154    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1326:31)
+12-04 04:03:11.324  2000  2000 I flutter : #155    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1336:15)
+12-04 04:03:11.325  2000  2000 I flutter : #156    RendererBinding.drawFrame (package:flutter/src/rendering/binding.dart:694:23)
+12-04 04:03:11.326  2000  2000 I flutter : #157    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1587:13)
+12-04 04:03:11.328  2000  2000 I flutter : #158    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+12-04 04:03:11.329  2000  2000 I flutter : #159    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+12-04 04:03:11.329  2000  2000 I flutter : #160    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+12-04 04:03:11.329  2000  2000 I flutter : #161    LiveTestWidgetsFlutterBinding._handleDrawFrame (package:flutter_test/src/binding.dart:2941:13)
+12-04 04:03:11.330  2000  2000 I flutter : #163    LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2930:18)
+12-04 04:03:11.331  2000  2000 I flutter : #164    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1201:5)
+12-04 04:03:11.333  2000  2000 I flutter : #166    _invoke (dart:ui/hooks.dart:443:10)
+12-04 04:03:11.335  2000  2000 I flutter : #167    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:453:5)
+12-04 04:03:11.336  2000  2000 I flutter : #168    _drawFrame (dart:ui/hooks.dart:413:31)
+12-04 04:03:11.336  2000  2000 I flutter : (elided 2 frames from dart:async)
+12-04 04:03:11.337  2000  2000 I flutter : 
+12-04 04:03:11.337  2000  2000 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
+12-04 04:03:11.338  2000  2000 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:03:13.275  2000  2000 I flutter : E2E OK   admin visits company-transactions
+12-04 04:03:19.848  2000  2000 I flutter : E2E OK   admin visits approvals
+12-04 04:03:26.358  2000  2000 I flutter : E2E OK   admin visits employees
+12-04 04:03:33.004  2000  2000 I flutter : E2E OK   admin visits daily-closing
+12-04 04:03:39.619  2000  2000 I flutter : E2E OK   admin visits daily-report
+12-04 04:03:46.235  2000  2000 I flutter : E2E OK   admin visits my-expenses
+12-04 04:03:52.749  2000  2000 I flutter : E2E OK   admin visits monthly-snapshot
+12-04 04:03:59.235  2000  2000 I flutter : E2E OK   admin visits profit-summary
+12-04 04:04:05.766  2000  2000 I flutter : E2E OK   admin visits monthly-closing
+12-04 04:04:12.402  2000  2000 I flutter : E2E OK   admin visits settings
+12-04 04:04:18.976  2000  2000 I flutter : E2E OK   admin visits payroll
+12-04 04:04:25.480  2000  2000 I flutter : E2E OK   admin visits stock-count
+12-04 04:04:32.036  2000  2000 I flutter : E2E OK   admin visits low-stock
+12-04 04:04:38.746  2000  2000 I flutter : E2E OK   admin visits sales-return
+12-04 04:04:45.345  2000  2000 I flutter : E2E OK   admin visits shop-management
+12-04 04:04:51.937  2000  2000 I flutter : E2E OK   admin visits activity
+12-04 04:04:58.503  2000  2000 I flutter : E2E OK   admin visits rules-by-ahsan
+12-04 04:05:11.777  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:11.792  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:11.977  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:12.112  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:12.113  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:12.147   817  2380 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 04:05:12.231  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:12.251  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:12.253  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:28.283  2000  2000 I flutter : E2E FAIL admin new wholesale sale: sale not saved (0 → 0)
+12-04 04:05:37.559  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:37.563  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:39.385  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:39.388  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:39.389  2000  2000 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{6f330d0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 04:05:39.551  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:39.607  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:39.612  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:39.859  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:39.904  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:39.914  2000  2000 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 04:05:39.921   817  2380 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 04:05:46.203  2000  2000 I flutter : E2E OK   admin payment in
+12-04 04:06:00.088  2000  2000 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 04:06:00.089  2000  2000 I flutter : The following assertion was thrown running a test:
+12-04 04:06:00.089  2000  2000 I flutter : setState() called after dispose(): _GeneralState#e92f1(lifecycle state: defunct, not mounted)
+12-04 04:06:00.089  2000  2000 I flutter : This error happens if you call setState() on a State object for a widget that no longer appears in
+12-04 04:06:00.089  2000  2000 I flutter : the widget tree (e.g., whose parent widget no longer includes the widget in its build). This error
+12-04 04:06:00.089  2000  2000 I flutter : can occur when code calls setState() from a timer, from an animation callback, or after an
+12-04 04:06:00.089  2000  2000 I flutter : asynchronous operation (such as an awaited network request or other Future) completes after the
+12-04 04:06:00.089  2000  2000 I flutter : widget has been removed from the tree.
+12-04 04:06:00.089  2000  2000 I flutter : The preferred solution is to cancel the timer or stop listening to the animation in the dispose()
+12-04 04:06:00.089  2000  2000 I flutter : callback. Another solution is to check the "mounted" property of this object before calling
+12-04 04:06:00.090  2000  2000 I flutter : setState() to ensure the object is still in the tree.
+12-04 04:06:00.090  2000  2000 I flutter : This error might indicate a memory leak if setState() is being called because another object is
+12-04 04:06:00.090  2000  2000 I flutter : retaining a reference to this State object after it has been removed from the tree. To avoid memory
+12-04 04:06:00.090  2000  2000 I flutter : leaks, consider breaking the reference to this object during dispose().
+12-04 04:06:00.091  2000  2000 I flutter : 
+12-04 04:06:00.091  2000  2000 I flutter : When the exception was thrown, this was the stack:
+12-04 04:06:00.091  2000  2000 I flutter : #0      State.setState.<anonymous closure> (package:flutter/src/widgets/framework.dart:1165:9)
+12-04 04:06:00.091  2000  2000 I flutter : #1      State.setState (package:flutter/src/widgets/framework.dart:1202:6)
+12-04 04:06:00.091  2000  2000 I flutter : #2      _GeneralState.initState.<anonymous closure> (package:shriah_erp/screens/wholesale/website_screen.dart:39:92)
+12-04 04:06:00.091  2000  2000 I flutter : <asynchronous suspension>
+12-04 04:06:00.091  2000  2000 I flutter : (elided 3 frames from dart:async)
+12-04 04:06:00.091  2000  2000 I flutter : 
+12-04 04:06:00.091  2000  2000 I flutter : The test description was:
+12-04 04:06:00.091  2000  2000 I flutter :   ShRiAh ERP flows
+12-04 04:06:00.091  2000  2000 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:06:00.098  2000  2000 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 04:06:00.098  2000  2000 I flutter : The following message was thrown:
+12-04 04:06:00.098  2000  2000 I flutter : Multiple exceptions (5) were detected during the running of the current test, and at least one was
+12-04 04:06:00.098  2000  2000 I flutter : unexpected.
+12-04 04:06:00.098  2000  2000 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:06:00.111  2000  2000 I flutter : 04:03 +0: ShRiAh ERP flows [E]
+12-04 04:06:00.114  2000  2000 I flutter :   Test failed. See exception logs above.
+12-04 04:06:00.114  2000  2000 I flutter :   The test description was: ShRiAh ERP flows
+12-04 04:06:00.114  2000  2000 I flutter :   
+12-04 04:06:00.133  2000  2000 I flutter :   'package:flutter_test/src/binding.dart': Failed assertion: line 3218 pos 12: '!_expectingFrame': is not true.
+12-04 04:06:00.145  2000  2000 I flutter :   dart:core-patch/errors_patch.dart 67:4            _AssertionError._doThrowNew
+12-04 04:06:00.145  2000  2000 I flutter :   dart:core-patch/errors_patch.dart 49:5            _AssertionError._throwNew
+12-04 04:06:00.145  2000  2000 I flutter :   package:flutter_test/src/binding.dart 3218:12     LiveTestWidgetsFlutterBinding.postTest
+12-04 04:06:00.145  2000  2000 I flutter :   dart:async/future.dart 325:27                     new Future.sync
+12-04 04:06:00.145  2000  2000 I flutter :   package:test_api/src/backend/invoker.dart 296:18  Invoker.runTearDowns.<fn>.<fn>
+12-04 04:06:00.145  2000  2000 I flutter :   package:test_api/src/backend/invoker.dart 318:17  Invoker._waitForOutstandingCallbacks.<fn>
+12-04 04:06:00.145  2000  2000 I flutter :   dart:async/zone_api.dart 162:18                   _runZoned
+12-04 04:06:00.145  2000  2000 I flutter :   dart:async/zone_api.dart 91:10                    runZoned
+12-04 04:06:00.145  2000  2000 I flutter :   package:test_api/src/backend/invoker.dart 314:5   Invoker._waitForOutstandingCallbacks
+12-04 04:06:00.145  2000  2000 I flutter :   package:test_api/src/backend/invoker.dart 295:9   Invoker.runTearDowns.<fn>
+12-04 04:06:00.145  2000  2000 I flutter :   ===== asynchronous gap ===========================
+12-04 04:06:00.145  2000  2000 I flutter :   package:test_api/src/backend/invoker.dart 318:9   Invoker._waitForOutstandingCallbacks.<fn>
+12-04 04:06:00.145  2000  2000 I flutter :   
+12-04 04:06:00.146  2000  2000 I flutter : 04:03 +0 -1: (tearDownAll)
+12-04 04:06:00.325  2000  2000 I flutter : 04:03 +0 -1: ShRiAh ERP flows
+12-04 04:06:00.327  2000  2000 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 04:06:00.327  2000  2000 I flutter : The following assertion was thrown running a test (but after the test had completed):
+12-04 04:06:00.329  2000  2000 I flutter : A FocusManager was used after being disposed.
+12-04 04:06:00.331  2000  2000 I flutter : Once you have called dispose() on a FocusManager, it can no longer be used.
+12-04 04:06:00.333  2000  2000 I flutter : 
+12-04 04:06:00.335  2000  2000 I flutter : When the exception was thrown, this was the stack:
+12-04 04:06:00.336  2000  2000 I flutter : #0      BindingBase._initListenable.<anonymous closure> (package:flutter/src/foundation/binding.dart:309:11)
+12-04 04:06:00.337  2000  2000 I flutter : #1      ChangeNotifier.debugAssertNotDisposed.<anonymous closure> (package:listen/src/listen.dart:188:27)
+12-04 04:06:00.337  2000  2000 I flutter : #2      ChangeNotifier.debugAssertNotDisposed (package:listen/src/listen.dart:199:6)
+12-04 04:06:00.339  2000  2000 I flutter : #3      ChangeNotifier.notifyListeners (package:listen/src/listen.dart:422:27)
+12-04 04:06:00.340  2000  2000 I flutter : #4      FocusManager.applyFocusChangesIfNeeded (package:flutter/src/widgets/focus_manager.dart:2013:7)
+12-04 04:06:00.340  2000  2000 I flutter : (elided 6 frames from dart:async)
+12-04 04:06:00.341  2000  2000 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:06:00.342  2000  2000 I flutter : 04:03 +0 -1: ShRiAh ERP flows [E]
+12-04 04:06:00.343  2000  2000 I flutter :   Test failed. See exception logs above.
+12-04 04:06:00.343  2000  2000 I flutter :   The test description was: ShRiAh ERP flows
+12-04 04:06:00.344  2000  2000 I flutter :   
+12-04 04:06:00.862  2000  2000 I flutter : 04:04 +1 -1: Some tests failed.
+12-04 04:06:01.609  2000  2000 I flutter : 04:04 +1 -1: ShRiAh ERP flows
+12-04 04:06:01.610  2000  2000 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 04:06:01.610  2000  2000 I flutter : The following assertion was thrown running a test (but after the test had completed):
+12-04 04:06:01.610  2000  2000 I flutter : A FocusManager was used after being disposed.
+12-04 04:06:01.610  2000  2000 I flutter : Once you have called dispose() on a FocusManager, it can no longer be used.
+12-04 04:06:01.610  2000  2000 I flutter : 
+12-04 04:06:01.610  2000  2000 I flutter : When the exception was thrown, this was the stack:
+12-04 04:06:01.610  2000  2000 I flutter : #0      BindingBase._initListenable.<anonymous closure> (package:flutter/src/foundation/binding.dart:309:11)
+12-04 04:06:01.610  2000  2000 I flutter : #1      ChangeNotifier.debugAssertNotDisposed.<anonymous closure> (package:listen/src/listen.dart:188:27)
+12-04 04:06:01.610  2000  2000 I flutter : #2      ChangeNotifier.debugAssertNotDisposed (package:listen/src/listen.dart:199:6)
+12-04 04:06:01.610  2000  2000 I flutter : #3      ChangeNotifier.notifyListeners (package:listen/src/listen.dart:422:27)
+12-04 04:06:01.610  2000  2000 I flutter : #4      FocusManager.applyFocusChangesIfNeeded (package:flutter/src/widgets/focus_manager.dart:2013:7)
+12-04 04:06:01.610  2000  2000 I flutter : (elided 6 frames from dart:async)
+12-04 04:06:01.610  2000  2000 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 04:06:01.611  2000  2000 I flutter : 04:04 +1 -1: ShRiAh ERP flows [E]
+12-04 04:06:01.611  2000  2000 I flutter :   Test failed. See exception logs above.
+12-04 04:06:01.611  2000  2000 I flutter :   The test description was: ShRiAh ERP flows
+12-04 04:06:01.611  2000  2000 I flutter :   
+12-04 04:06:01.619   561   581 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2834
+12-04 04:06:01.621   561   581 I ActivityManager: Killing 2000:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2834
+12-04 04:06:01.624   561   581 W ActivityTaskManager: Force removing ActivityRecord{cfda9b1 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-04 04:06:01.635   561   581 W InputManager-JNI: Input channel object 'a205739 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-04 04:06:01.701  1009  1009 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-04 04:06:01.822   561   599 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-04 04:06:01.892   561   621 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-04 04:06:01.904   561   581 V ActivityManager: Got obituary of 2000:com.shriahgroup.erp.flutter
+12-04 04:06:01.971   561  2124 W InputMethodManagerService: Got RemoteException sending setActive(false) notification to pid 2000 uid 10126
+12-04 04:06:02.069   561   621 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-04 04:06:02.077   561  1895 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 04:06:02.137   561  1895 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 04:06:02.162  1410  1410 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
