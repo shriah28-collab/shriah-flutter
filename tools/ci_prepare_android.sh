@@ -37,6 +37,10 @@ subprojects {
         }
     }
 }
+// Release lint crashes on this JDK (lint bug) and adds nothing to a CI build.
+allprojects {
+    tasks.matching { it.name.startsWith('lintVital') }.configureEach { enabled = false }
+}
 GRADLE
 if ! grep -q 'sdkfix.gradle' "$ROOT"; then
   { echo 'apply(from = "sdkfix.gradle")'; cat "$ROOT"; } > /tmp/root.kts && mv /tmp/root.kts "$ROOT"
