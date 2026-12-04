@@ -7,6 +7,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import 'rules_extra.dart';
 
 const baseRoleName = 'Basic';
 
@@ -72,14 +73,24 @@ class _RulesScreenState extends State<RulesScreen> {
   Widget build(BuildContext context) {
     if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can manage Rules & Permission.');
     return DefaultTabController(
-      length: 2,
+      length: 7,
       child: Column(children: [
-        TabBar(tabs: [Tab(text: tr('Users')), Tab(text: tr('Roles'))]),
+        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+          for (final t in ['Users', 'Roles', 'Overview', 'Tracking', 'Activity', 'Entry Rules', 'Login & Security']) Tab(text: tr(t)),
+        ]),
         Expanded(
           child: AsyncBody<RbaData>(
             key: _k,
             load: loadRba,
-            builder: (context, d, reload) => TabBarView(children: [_users(d, reload), _roles(d, reload)]),
+            builder: (context, d, reload) => TabBarView(children: [
+              _users(d, reload),
+              _roles(d, reload),
+              RbaOverviewTab(d: d),
+              const TrackingAccessTab(),
+              const RbaAuditTab(),
+              const EntryRulesTab(),
+              const LoginSecurityTab(),
+            ]),
           ),
         ),
       ]),

@@ -16,7 +16,7 @@ class EntryRules {
   final bool admin;
   EntryRules(this.raw, this.admin);
 
-  static const _defaults = <String, dynamic>{
+  static const shopDefaults = <String, dynamic>{
     'types': {'sale': true, 'purchase': true, 'expense': true, 'withdraw': true},
     'edit_days': null, 'delete_days': null, 'own_only': false, 'max_amount': null,
     'delete_reason': false, 'lock_after_closing': false, 'work_from': null, 'work_to': null,
@@ -32,7 +32,7 @@ class EntryRules {
     'company_vault': {'delete_reason': false, 'delete_needs_approval': false, 'visible_categories': null, 'shop_scope': 'all', 'can_add': true, 'can_edit': true, 'can_delete': true},
   };
 
-  dynamic _get(String k) => admin || !raw.containsKey(k) ? _defaults[k] : raw[k];
+  dynamic _get(String k) => admin || !raw.containsKey(k) ? shopDefaults[k] : raw[k];
   bool get viewCash => _get('view_cash') != false;
   bool get canExport => _get('can_export') != false;
   bool get canViewReports => _get('can_view_reports') != false;
