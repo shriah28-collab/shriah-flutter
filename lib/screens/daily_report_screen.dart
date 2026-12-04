@@ -50,20 +50,24 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.calendar_month, size: 18),
-                label: Text(fmtDate(date)),
-                onPressed: () async {
-                  final today = DateTime.parse(dhakaToday());
-                  final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2020), lastDate: today);
-                  if (d != null) setState(() => date = ymd(d));
-                },
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () async {
+                final today = DateTime.parse(dhakaToday());
+                final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2020), lastDate: today);
+                if (d != null) setState(() => date = ymd(d));
+              },
+              child: Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.calendar_today_outlined, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))]),
               ),
             ),
           ]),
         ),
-        const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+        const SizedBox(height: 8),
+        const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, padding: EdgeInsets.symmetric(horizontal: 10), tabs: [
           Tab(text: 'Shop'), Tab(text: 'Wholesale'), Tab(text: 'Employee Management'), Tab(text: 'Company Transaction'),
         ]),
         Expanded(
@@ -113,7 +117,7 @@ class _ShopTab extends StatelessWidget {
       builder: (context, d, _) {
         final (shops, entries) = d;
         final visible = shopSel == 'all' ? shops : shops.where((s) => s['id'] == shopSel).toList();
-        return ListView(padding: const EdgeInsets.all(12), children: [
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
           DropdownButtonFormField<String>(isExpanded: true, 
             initialValue: shopSel,
             items: [
