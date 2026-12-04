@@ -1,4 +1,8 @@
+import 'approvals_screen.dart';
 import 'company_transactions_screen.dart';
+import 'low_stock_screen.dart';
+import 'wholesale/products_screen.dart';
+import 'wholesale/sales_return_screen.dart';
 import 'daily_closing_screen.dart';
 import 'daily_report_screen.dart';
 import 'employees/employees_screen.dart';
@@ -21,5 +25,9 @@ void registerScreens() {
     'company-transactions': (c) => const CompanyTransactionsScreen(),
     'price-compare': (c) => const PriceCompareScreen(),
     'store-admin': (c) => const WholesaleScreen(),
+    'approvals': (c) => const ApprovalsScreen(),
+    'low-stock': (c) => const LowStockScreen(),
+    'sales-return': (c) => const SalesReturnScreen(),
+    'products': (c) => const ProductsScreen(),
   });
 }
