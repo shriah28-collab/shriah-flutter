@@ -1,1 +1,1 @@
--rw-r--r-- 1 runner runner 67638913 Dec  4 10:30 build/app/outputs/flutter-apk/shriah-erp-signed.apk
+-rw-r--r-- 1 runner runner 67786369 Dec  4 10:44 build/app/outputs/flutter-apk/shriah-erp-signed.apk
