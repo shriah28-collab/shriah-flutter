@@ -2,8 +2,10 @@
 // lib/employee-wallet.ts and routes/_app/my-expenses.tsx.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/calc.dart';
+import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
@@ -419,9 +421,25 @@ class _AllWalletsState extends State<AllWallets> {
             return true;
           }).toList();
           final t = computeWalletTotals(list);
+          String nameOf(dynamic id) => '${emps['$id']?['name'] ?? '—'}';
           return ListView(padding: const EdgeInsets.all(12), children: [
+            Row(children: [
+              Expanded(child: Text(tr('Tracking only — never affects company accounting.'), style: const TextStyle(fontSize: 11, color: AppColors.muted))),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text(tr('BALANCE'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                Text(sar(t.balance), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)),
+              ]),
+              PopupMenuButton<String>(
+                onSelected: (v) => _export(v, list, nameOf),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
+                  PopupMenuItem(value: 'xlsx', child: Text(tr('Export Excel'))),
+                  PopupMenuItem(value: 'share', child: Text(tr('Share Report'))),
+                ],
+              ),
+            ]),
             Wrap(spacing: 6, children: [
-              for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Week'], ['month', 'Month'], ['custom', 'Custom']])
+              for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom']])
                 ChoiceChip(label: Text(tr(o[1])), selected: preset == o[0], onSelected: (_) => setState(() => _apply(o[0]))),
             ]),
             if (preset == 'custom')
@@ -449,9 +467,51 @@ class _AllWalletsState extends State<AllWallets> {
               const SizedBox(width: 6),
               Expanded(child: StatTile('Expense', t.expense, color: AppColors.danger)),
               const SizedBox(width: 6),
-              Expanded(child: StatTile('Balance', t.balance)),
+              Expanded(child: StatTile('Records', list.length, money: false)),
             ]),
             const SizedBox(height: 8),
+            ...() {
+              final wal = <String, ({double dep, double exp, int pending})>{};
+              for (final r in d[2]) {
+                final k = '${r['employee_id']}';
+                final c = wal[k] ?? (dep: 0.0, exp: 0.0, pending: 0);
+                wal[k] = r['kind'] == 'deposit'
+                    ? (dep: c.dep + (r['status'] == 'verified' ? toNum(r['amount']).toDouble() : 0), exp: c.exp, pending: c.pending + (r['status'] == 'pending' ? 1 : 0))
+                    : (dep: c.dep, exp: c.exp + toNum(r['amount']).toDouble(), pending: c.pending);
+              }
+              final per = <String, ({double total, int count})>{};
+              for (final x in list) {
+                final c = per['${x['employee_id']}'] ?? (total: 0.0, count: 0);
+                per['${x['employee_id']}'] = (total: c.total + toNum(x['amount']).toDouble(), count: c.count + 1);
+              }
+              final order = per.entries.toList()..sort((a, b) => b.value.total.compareTo(a.value.total));
+              if (order.isEmpty) return <Widget>[];
+              return <Widget>[
+                Text(tr('BY EMPLOYEE'), style: const TextStyle(fontSize: 11, color: AppColors.muted, letterSpacing: 1)),
+                for (final e in order)
+                  () {
+                    final em = emps[e.key];
+                    final w = wal[e.key] ?? (dep: 0.0, exp: 0.0, pending: 0);
+                    final bal = w.dep - w.exp;
+                    return Card(
+                      child: ListTile(
+                        leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Text('${em?['name'] ?? '?'}'.characters.first, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
+                        title: Row(children: [
+                          Flexible(child: Text('${em?['name'] ?? 'Unknown'}', overflow: TextOverflow.ellipsis)),
+                          if (w.pending > 0) Padding(padding: const EdgeInsets.only(left: 6), child: Pill('${w.pending} ${tr('pending')}', color: AppColors.warning)),
+                        ]),
+                        subtitle: Text('${em?['shop_name'] ?? '—'} · ${e.value.count} ${tr('in range')}', style: const TextStyle(fontSize: 11)),
+                        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Text(tr('WALLET'), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+                          Text(sar(bal), style: TextStyle(fontWeight: FontWeight.w700, color: bal >= 0 ? AppColors.primary : AppColors.danger)),
+                        ]),
+                        onTap: () => setState(() => emp = e.key),
+                      ),
+                    );
+                  }(),
+                const SizedBox(height: 8),
+              ];
+            }(),
             Text('${tr('All transactions')} (${list.length})', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
             if (list.isEmpty) EmptyState('No transactions match these filters.'),
             for (final x in list)
@@ -491,7 +551,39 @@ class _AllWalletsState extends State<AllWallets> {
         },
       );
 
+  Future<void> _export(String how, List<Map<String, dynamic>> list, String Function(dynamic) nameOf) async {
+    final t = computeWalletTotals(list);
+    try {
+      if (how == 'pdf') {
+        await sharePdf('employee-wallet-$from-$to.pdf', [
+          pdfHeader('Employee Wallet Report', subtitle: '$from → $to'),
+          pdfTable(['Date', 'Employee', 'Type', 'Category', 'Amount', 'Note'], [
+            for (final r in list) ['${r['txn_date']}', nameOf(r['employee_id']), r['kind'] == 'deposit' ? 'Deposit' : 'Expense', '${r['category'] ?? '-'}', money(r['amount']), '${r['note'] ?? ''}'],
+          ], right: {4}, widths: {0: 1.2, 1: 1.6, 2: 1, 3: 1.2, 4: 1, 5: 2.5}),
+          pdfSummary([['Total Deposit', 'SAR ${money(t.deposit)}'], ['Total Expense', 'SAR ${money(t.expense)}'], ['Wallet Balance', 'SAR ${money(t.balance)}']]),
+        ]);
+      } else if (how == 'xlsx') {
+        await shareExcel('employee-wallet-$from-$to.xlsx', {
+          'Wallet': [
+            ['Date', 'Employee', 'Type', 'Category', 'Amount', 'Status', 'Note'],
+            for (final r in list) [r['txn_date'], nameOf(r['employee_id']), r['kind'] == 'deposit' ? 'Deposit' : 'Expense', r['category'], toNum(r['amount']), r['status'], r['note']],
+          ],
+        });
+      } else {
+        final b = StringBuffer('*Employee Wallet Report*\n$from → $to\n\n');
+        for (final r in list) {
+          b.writeln('${r['txn_date']} · ${nameOf(r['employee_id'])} · ${r['kind'] == 'deposit' ? 'Deposit' : (r['category'] ?? 'Expense')} · SAR ${money(r['amount'])}');
+        }
+        b.writeln('\nDeposit: SAR ${money(t.deposit)}\nExpense: SAR ${money(t.expense)}\nBalance: SAR ${money(t.balance)}');
+        await Share.share(b.toString());
+      }
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
   Widget _dd(String label, String v, Map<String, String> items, ValueChanged<String> on) => DropdownButtonFormField<String>(
+        key: ValueKey('$label/$v'),
         initialValue: items.containsKey(v) ? v : 'all',
         isExpanded: true,
         decoration: InputDecoration(labelText: tr(label)),

@@ -9,6 +9,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/share_card.dart';
 import '../ui/widgets.dart';
+import 'closing_assistant.dart';
 
 const _warehouseTarget = 'Wholesale';
 
@@ -353,7 +354,15 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes')), minLines: 1, maxLines: 3),
+        ClosingAssistant(
+          key: ValueKey(date),
+          analyze: () => analyzeClosing(
+            expected: expected, counted: counted, diff: diff, withdraw: withdraw, expense: expense, distributionTotal: distTotal,
+            shopEntries: x.shopEntries, whEntries: x.whEntries, empEntries: x.empEntries, tomorrowPurchases: x.tomorrowPurchases,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(controller: notes, decoration: InputDecoration(labelText: tr('Closing notes (optional)')), minLines: 1, maxLines: 3),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
