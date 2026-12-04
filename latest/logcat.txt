@@ -1,251 +1,267 @@
-12-04 07:06:57.626   813  2406 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 07:06:58.731  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:06:58.752  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:06:58.753  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:06.208  2261  2261 I flutter : E2E OK   admin employee entry
-12-04 07:07:16.397  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:07:16.403  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:07:16.488  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:16.502  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:16.504  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:16.678   813  2406 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 07:07:17.804  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:17.835  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:17.842  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:25.351  2261  2261 I flutter : E2E OK   admin vault document
-12-04 07:07:35.496  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:07:35.499  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:07:35.559  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:35.576  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:35.578  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:35.770   813  2406 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 07:07:36.930  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:36.937  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:36.938  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:07:44.457  2261  2261 I flutter : E2E OK   admin price compare product
-12-04 07:08:10.573  2261  2261 I flutter : E2E FAIL admin daily closing save: closing form missing  — screen: 04 Dec 2026 | 01 · OPENING CASH | Edit | SAR 0.00 | 02 · TODAY CASH RECEIVED | SAR 1,250.00 | Cash Sale | SAR 1,250 | Withdraw | SAR 0 | Other In | SAR 0 | 03 · TODAY CASH GIVEN | SAR 300.00 | Purchase | SAR 0 | Expense | SAR 0 | Employee | SAR 300 | 04 · TOMORROW PURCHASE DISTRIBUTION | Edit | E2E Shop 74592 | SAR 0.00 | Test Shop A | SAR 0.00 | Test Shop B | SAR 0.00 | Test Shop C | SAR 0.00
-12-04 07:08:21.227  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:08:21.231  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:08:21.289  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:21.302  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:21.303  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:21.497   813  2406 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 07:08:22.635  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:22.659  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:22.662  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:30.176  2261  2261 I flutter : E2E OK   admin shop management add
-12-04 07:08:31.252  2261  2261 I flutter : E2E FAILURES:
-12-04 07:08:31.253  2261  2261 I flutter : admin daily closing save: closing form missing
-12-04 07:08:31.255  2261  2261 I flutter : supabase.auth: INFO: Signing out user with scope: local 
-12-04 07:08:34.010  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:08:34.016  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:08:34.064  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:08:34.067  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:08:34.121  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:34.142  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:34.142  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:34.187  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:34.204  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:34.205  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:08:49.090  2261  2261 I flutter : E2E OK   cashier visits summary
-12-04 07:08:55.591  2261  2261 I flutter : E2E OK   cashier visits shop
-12-04 07:09:02.258  2261  2261 I flutter : E2E OK   cashier visits store-admin
-12-04 07:09:08.906  2261  2261 I flutter : E2E OK   cashier visits reports
-12-04 07:09:15.558  2261  2261 I flutter : E2E OK   cashier visits purchase-tax
-12-04 07:09:22.208  2261  2261 I flutter : E2E OK   cashier visits my-expenses
-12-04 07:09:28.857  2261  2261 I flutter : E2E OK   cashier visits daily-report
-12-04 07:09:35.324  2261  2261 I flutter : E2E OK   cashier visits settings
-12-04 07:09:44.318  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:09:44.353  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:09:44.404  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:44.419  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:44.420  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:44.657   813  2406 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 07:09:45.860  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:45.886  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:45.886  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:56.426  2261  2261 I flutter : E2E OK   cashier adds a shop cash-in entry
-12-04 07:09:56.426  2261  2261 I flutter : supabase.auth: INFO: Signing out user with scope: local 
-12-04 07:09:58.996  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:09:59.012  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:09:59.044  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:09:59.046  2261  2261 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{8918da0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 07:09:59.119  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:59.138  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:59.139  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:59.202  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:59.229  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:09:59.230  2261  2261 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 07:10:14.307  2261  2261 I flutter : E2E OK   wholesaler visits summary
-12-04 07:10:20.957  2261  2261 I flutter : E2E OK   wholesaler visits shop
-12-04 07:10:27.475  2261  2261 I flutter : E2E OK   wholesaler visits store-admin
-12-04 07:10:34.140  2261  2261 I flutter : E2E OK   wholesaler visits reports
-12-04 07:10:40.789  2261  2261 I flutter : E2E OK   wholesaler visits purchase-tax
-12-04 07:10:47.442  2261  2261 I flutter : E2E OK   wholesaler visits my-expenses
-12-04 07:10:54.101  2261  2261 I flutter : E2E OK   wholesaler visits daily-report
-12-04 07:11:00.775  2261  2261 I flutter : E2E OK   wholesaler visits settings
-12-04 07:11:00.775  2261  2261 I flutter : supabase.auth: INFO: Signing out user with scope: local 
-12-04 07:11:04.216  2261  2261 I flutter : ══╡ EXCEPTION CAUGHT BY SCHEDULER LIBRARY ╞═════════════════════════════════════════════════════════
-12-04 07:11:04.216  2261  2261 I flutter : The following assertion was thrown during a scheduler callback:
-12-04 07:11:04.216  2261  2261 I flutter : There are multiple heroes that share the same tag within a subtree.
-12-04 07:11:04.216  2261  2261 I flutter : Within each subtree for which heroes are to be animated (i.e. a PageRoute subtree), each Hero must
-12-04 07:11:04.217  2261  2261 I flutter : have a unique non-null tag.
-12-04 07:11:04.217  2261  2261 I flutter : In this case, multiple heroes had the following tag: <default FloatingActionButton tag>
-12-04 07:11:04.217  2261  2261 I flutter : ├# Here is the subtree for one of the offending heroes: StatefulElement#e243a(DEFUNCT)
-12-04 07:11:04.217  2261  2261 I flutter : 
-12-04 07:11:04.217  2261  2261 I flutter : When the exception was thrown, this was the stack:
-12-04 07:11:04.217  2261  2261 I flutter : #0      Hero._allHeroesFor.inviteHero.<anonymous closure> (package:flutter/src/widgets/heroes.dart:289:11)
-12-04 07:11:04.217  2261  2261 I flutter : #1      Hero._allHeroesFor.inviteHero (package:flutter/src/widgets/heroes.dart:305:8)
-12-04 07:11:04.217  2261  2261 I flutter : #2      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:323:11)
-12-04 07:11:04.218  2261  2261 I flutter : #3      SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.218  2261  2261 I flutter : #4      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.219  2261  2261 I flutter : #5      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.219  2261  2261 I flutter : #6      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.219  2261  2261 I flutter : #7      SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.219  2261  2261 I flutter : #8      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.219  2261  2261 I flutter : #9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.219  2261  2261 I flutter : #10     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.219  2261  2261 I flutter : #11     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.220  2261  2261 I flutter : #12     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.220  2261  2261 I flutter : #13     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.220  2261  2261 I flutter : #14     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.220  2261  2261 I flutter : #15     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
-12-04 07:11:04.220  2261  2261 I flutter : #16     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.220  2261  2261 I flutter : #17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.220  2261  2261 I flutter : #18     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.220  2261  2261 I flutter : #19     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.221  2261  2261 I flutter : #20     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.222  2261  2261 I flutter : #21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.222  2261  2261 I flutter : #22     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.222  2261  2261 I flutter : #23     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
-12-04 07:11:04.222  2261  2261 I flutter : #24     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.222  2261  2261 I flutter : #25     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.222  2261  2261 I flutter : #26     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.222  2261  2261 I flutter : #27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.222  2261  2261 I flutter : #28     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.224  2261  2261 I flutter : #29     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.224  2261  2261 I flutter : #30     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.224  2261  2261 I flutter : #31     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.225  2261  2261 I flutter : #32     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.225  2261  2261 I flutter : #33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.225  2261  2261 I flutter : #34     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.225  2261  2261 I flutter : #35     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.225  2261  2261 I flutter : #36     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.225  2261  2261 I flutter : #37     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.225  2261  2261 I flutter : #38     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.226  2261  2261 I flutter : #39     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.226  2261  2261 I flutter : #40     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.226  2261  2261 I flutter : #41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.226  2261  2261 I flutter : #42     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.226  2261  2261 I flutter : #43     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.226  2261  2261 I flutter : #44     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.227  2261  2261 I flutter : #45     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.227  2261  2261 I flutter : #46     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.227  2261  2261 I flutter : #47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.227  2261  2261 I flutter : #48     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.227  2261  2261 I flutter : #49     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.227  2261  2261 I flutter : #50     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.228  2261  2261 I flutter : #51     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.228  2261  2261 I flutter : #52     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.228  2261  2261 I flutter : #53     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.228  2261  2261 I flutter : #54     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.228  2261  2261 I flutter : #55     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.228  2261  2261 I flutter : #56     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.228  2261  2261 I flutter : #57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.228  2261  2261 I flutter : #58     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.228  2261  2261 I flutter : #59     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.229  2261  2261 I flutter : #60     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.229  2261  2261 I flutter : #61     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.229  2261  2261 I flutter : #62     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.229  2261  2261 I flutter : #63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.229  2261  2261 I flutter : #64     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.229  2261  2261 I flutter : #65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.230  2261  2261 I flutter : #66     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.230  2261  2261 I flutter : #67     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.231  2261  2261 I flutter : #68     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.231  2261  2261 I flutter : #69     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
-12-04 07:11:04.231  2261  2261 I flutter : #70     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.231  2261  2261 I flutter : #71     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.231  2261  2261 I flutter : #72     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.231  2261  2261 I flutter : #73     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.231  2261  2261 I flutter : #74     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.232  2261  2261 I flutter : #75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.232  2261  2261 I flutter : #76     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.232  2261  2261 I flutter : #77     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.232  2261  2261 I flutter : #78     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.232  2261  2261 I flutter : #79     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.232  2261  2261 I flutter : #80     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.232  2261  2261 I flutter : #81     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.233  2261  2261 I flutter : #82     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.233  2261  2261 I flutter : #83     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.233  2261  2261 I flutter : #84     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.233  2261  2261 I flutter : #85     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.233  2261  2261 I flutter : #86     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.233  2261  2261 I flutter : #87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.234  2261  2261 I flutter : #88     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.234  2261  2261 I flutter : #89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.234  2261  2261 I flutter : #90     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.234  2261  2261 I flutter : #91     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.234  2261  2261 I flutter : #92     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.234  2261  2261 I flutter : #93     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.235  2261  2261 I flutter : #94     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.235  2261  2261 I flutter : #95     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.235  2261  2261 I flutter : #96     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.235  2261  2261 I flutter : #97     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.235  2261  2261 I flutter : #98     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.235  2261  2261 I flutter : #99     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.236  2261  2261 I flutter : #100    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.236  2261  2261 I flutter : #101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.236  2261  2261 I flutter : #102    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.236  2261  2261 I flutter : #103    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.236  2261  2261 I flutter : #104    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.236  2261  2261 I flutter : #105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.236  2261  2261 I flutter : #106    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.237  2261  2261 I flutter : #107    MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
-12-04 07:11:04.237  2261  2261 I flutter : #108    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.237  2261  2261 I flutter : #109    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.237  2261  2261 I flutter : #110    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.237  2261  2261 I flutter : #111    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.237  2261  2261 I flutter : #112    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.237  2261  2261 I flutter : #113    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.237  2261  2261 I flutter : #114    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.238  2261  2261 I flutter : #115    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
-12-04 07:11:04.238  2261  2261 I flutter : #116    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
-12-04 07:11:04.238  2261  2261 I flutter : #117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
-12-04 07:11:04.238  2261  2261 I flutter : #118    Element.visitChildElements (package:flutter/src/widgets/framework.dart:3952:5)
-12-04 07:11:04.238  2261  2261 I flutter : #119    Hero._allHeroesFor (package:flutter/src/widgets/heroes.dart:341:13)
-12-04 07:11:04.238  2261  2261 I flutter : #120    HeroController._startHeroTransition (package:flutter/src/widgets/heroes.dart:1003:16)
-12-04 07:11:04.238  2261  2261 I flutter : #121    HeroController._maybeStartHeroTransition.<anonymous closure> (package:flutter/src/widgets/heroes.dart:966:9)
-12-04 07:11:04.239  2261  2261 I flutter : #122    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
-12-04 07:11:04.239  2261  2261 I flutter : #123    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1360:11)
-12-04 07:11:04.239  2261  2261 I flutter : #124    LiveTestWidgetsFlutterBinding._handleDrawFrame (package:flutter_test/src/binding.dart:2941:13)
-12-04 07:11:04.239  2261  2261 I flutter : #126    LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2930:18)
-12-04 07:11:04.239  2261  2261 I flutter : #127    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1201:5)
-12-04 07:11:04.239  2261  2261 I flutter : #129    _invoke (dart:ui/hooks.dart:443:10)
-12-04 07:11:04.239  2261  2261 I flutter : #130    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:453:5)
-12-04 07:11:04.239  2261  2261 I flutter : #131    _drawFrame (dart:ui/hooks.dart:413:31)
-12-04 07:11:04.240  2261  2261 I flutter : (elided 2 frames from dart:async)
-12-04 07:11:04.240  2261  2261 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 07:11:04.254  2261  2261 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-12-04 07:11:04.265  2261  2261 I flutter : 09:53 +0: ShRiAh ERP flows [E]
-12-04 07:11:04.266  2261  2261 I flutter :   Test failed. See exception logs above.
-12-04 07:11:04.266  2261  2261 I flutter :   The test description was: ShRiAh ERP flows
-12-04 07:11:04.267  2261  2261 I flutter :   
-12-04 07:11:04.280  2261  2261 I flutter : 09:53 +0 -1: (tearDownAll)
-12-04 07:11:04.611  2261  2261 I flutter : 09:54 +1 -1: Some tests failed.
-12-04 07:11:05.224   566  2407 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 3297
-12-04 07:11:05.225   566  2407 I ActivityManager: Killing 2261:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 3297
-12-04 07:11:05.236   566  2407 W ActivityTaskManager: Force removing ActivityRecord{7d4c9be u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
-12-04 07:11:05.241   566  2407 W InputManager-JNI: Input channel object 'cd21e8c com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
-12-04 07:11:05.357  1012  1012 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
-12-04 07:11:05.527   566  2117 V ActivityManager: Got obituary of 2261:com.shriahgroup.erp.flutter
-12-04 07:11:05.527   566   598 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
-12-04 07:11:05.542   566   622 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
-12-04 07:11:05.586   566  1893 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 07:11:05.598   566   622 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
-12-04 07:11:05.614   566  1893 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 07:11:05.651  1418  1418 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
-12-04 07:11:05.673   566   671 V StorageManagerService: Package com.shriahgroup.erp.flutter does not have legacy storage
-12-04 07:11:05.679   566   753 W WifiService: Couldn't get PackageInfo for package:com.shriahgroup.erp.flutter
-12-04 07:11:05.679   566   753 D WifiService: Remove settings for package:com.shriahgroup.erp.flutter
-12-04 07:11:05.679   566   753 D WifiConfigManager: Remove all networks for app ApplicationInfo{757977c com.shriahgroup.erp.flutter}
+12-04 07:28:25.322  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:25.323  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:32.695  2038  2038 I flutter : E2E OK   admin company transaction
+12-04 07:28:47.341  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:28:47.345  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:28:47.399  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:47.416  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:47.419  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:47.598   804  2402 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 07:28:48.739  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:48.755  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:48.756  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:28:56.099  2038  2038 I flutter : E2E OK   admin employee entry
+12-04 07:29:06.309  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:29:06.314  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:29:06.385  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:06.400  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:06.401  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:06.578   804  2402 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 07:29:07.776  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:07.792  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:07.794  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:15.190  2038  2038 I flutter : E2E OK   admin vault document
+12-04 07:29:25.290  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:29:25.294  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:29:25.353  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:25.364  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:25.365  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:25.542   804  2402 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 07:29:26.716  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:26.742  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:26.744  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:34.156  2038  2038 I flutter : E2E OK   admin price compare product
+12-04 07:29:43.740  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:29:43.745  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:29:43.802  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:43.819  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:43.820  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:44.034   804  2402 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 07:29:44.931  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:44.952  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:44.953  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:29:53.367  2038  2038 I flutter : E2E OK   admin daily closing save
+12-04 07:30:03.358  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:30:03.360  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:30:03.435  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:03.448  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:03.453  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:03.627   804  2402 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 07:30:04.763  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:04.786  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:04.787  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:12.157  2038  2038 I flutter : E2E OK   admin shop management add
+12-04 07:30:13.236  2038  2038 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 07:30:16.026  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:30:16.050  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:30:16.067  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:30:16.068  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:30:16.117  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:16.132  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:16.133  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:16.182  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:16.200  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:16.200  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:30:30.249  2038  2038 I flutter : E2E OK   cashier visits summary
+12-04 07:30:36.734  2038  2038 I flutter : E2E OK   cashier visits shop
+12-04 07:30:43.397  2038  2038 I flutter : E2E OK   cashier visits store-admin
+12-04 07:30:50.048  2038  2038 I flutter : E2E OK   cashier visits reports
+12-04 07:30:56.699  2038  2038 I flutter : E2E OK   cashier visits purchase-tax
+12-04 07:31:03.352  2038  2038 I flutter : E2E OK   cashier visits my-expenses
+12-04 07:31:09.997  2038  2038 I flutter : E2E OK   cashier visits daily-report
+12-04 07:31:16.466  2038  2038 I flutter : E2E OK   cashier visits settings
+12-04 07:31:24.956  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:31:24.960  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:31:25.000  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:25.015  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:25.019  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:25.211   804  2402 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 07:31:26.432  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:26.452  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:26.454  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:36.910  2038  2038 I flutter : E2E OK   cashier adds a shop cash-in entry
+12-04 07:31:36.911  2038  2038 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 07:31:39.658  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:31:39.662  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:31:39.705  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:31:39.707  2038  2038 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{bb69ebd VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 07:31:39.732  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:39.750  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:39.751  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:39.802  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:39.815  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:39.816  2038  2038 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 07:31:53.314  2038  2038 I flutter : E2E OK   wholesaler visits summary
+12-04 07:31:59.967  2038  2038 I flutter : E2E OK   wholesaler visits shop
+12-04 07:32:06.485  2038  2038 I flutter : E2E OK   wholesaler visits store-admin
+12-04 07:32:13.132  2038  2038 I flutter : E2E OK   wholesaler visits reports
+12-04 07:32:19.790  2038  2038 I flutter : E2E OK   wholesaler visits purchase-tax
+12-04 07:32:26.432  2038  2038 I flutter : E2E OK   wholesaler visits my-expenses
+12-04 07:32:33.082  2038  2038 I flutter : E2E OK   wholesaler visits daily-report
+12-04 07:32:39.750  2038  2038 I flutter : E2E OK   wholesaler visits settings
+12-04 07:32:39.752  2038  2038 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 07:32:42.725  2038  2038 I flutter : ══╡ EXCEPTION CAUGHT BY SCHEDULER LIBRARY ╞═════════════════════════════════════════════════════════
+12-04 07:32:42.725  2038  2038 I flutter : The following assertion was thrown during a scheduler callback:
+12-04 07:32:42.725  2038  2038 I flutter : There are multiple heroes that share the same tag within a subtree.
+12-04 07:32:42.726  2038  2038 I flutter : Within each subtree for which heroes are to be animated (i.e. a PageRoute subtree), each Hero must
+12-04 07:32:42.726  2038  2038 I flutter : have a unique non-null tag.
+12-04 07:32:42.727  2038  2038 I flutter : In this case, multiple heroes had the following tag: <default FloatingActionButton tag>
+12-04 07:32:42.728  2038  2038 I flutter : ├# Here is the subtree for one of the offending heroes: StatefulElement#0bd4b(DEFUNCT)
+12-04 07:32:42.728  2038  2038 I flutter : 
+12-04 07:32:42.728  2038  2038 I flutter : When the exception was thrown, this was the stack:
+12-04 07:32:42.728  2038  2038 I flutter : #0      Hero._allHeroesFor.inviteHero.<anonymous closure> (package:flutter/src/widgets/heroes.dart:289:11)
+12-04 07:32:42.728  2038  2038 I flutter : #1      Hero._allHeroesFor.inviteHero (package:flutter/src/widgets/heroes.dart:305:8)
+12-04 07:32:42.728  2038  2038 I flutter : #2      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:323:11)
+12-04 07:32:42.729  2038  2038 I flutter : #3      SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.729  2038  2038 I flutter : #4      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #5      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.729  2038  2038 I flutter : #6      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #7      SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.729  2038  2038 I flutter : #8      Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.729  2038  2038 I flutter : #10     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #11     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.729  2038  2038 I flutter : #12     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #13     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.729  2038  2038 I flutter : #14     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #15     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
+12-04 07:32:42.729  2038  2038 I flutter : #16     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.729  2038  2038 I flutter : #18     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.729  2038  2038 I flutter : #19     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.730  2038  2038 I flutter : #20     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.730  2038  2038 I flutter : #21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.730  2038  2038 I flutter : #22     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.730  2038  2038 I flutter : #23     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
+12-04 07:32:42.730  2038  2038 I flutter : #24     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.730  2038  2038 I flutter : #25     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.730  2038  2038 I flutter : #26     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.730  2038  2038 I flutter : #27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.731  2038  2038 I flutter : #28     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #29     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.731  2038  2038 I flutter : #30     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #31     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.731  2038  2038 I flutter : #32     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.731  2038  2038 I flutter : #34     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #35     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.731  2038  2038 I flutter : #36     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #37     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.731  2038  2038 I flutter : #38     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #39     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.731  2038  2038 I flutter : #40     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.731  2038  2038 I flutter : #41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.731  2038  2038 I flutter : #42     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.732  2038  2038 I flutter : #43     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.732  2038  2038 I flutter : #44     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.733  2038  2038 I flutter : #45     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.733  2038  2038 I flutter : #46     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.733  2038  2038 I flutter : #47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.733  2038  2038 I flutter : #48     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.733  2038  2038 I flutter : #49     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.733  2038  2038 I flutter : #50     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.733  2038  2038 I flutter : #51     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.733  2038  2038 I flutter : #52     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.733  2038  2038 I flutter : #53     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.733  2038  2038 I flutter : #54     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #55     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.734  2038  2038 I flutter : #56     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.734  2038  2038 I flutter : #58     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #59     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.734  2038  2038 I flutter : #60     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #61     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.734  2038  2038 I flutter : #62     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.734  2038  2038 I flutter : #64     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.734  2038  2038 I flutter : #66     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.734  2038  2038 I flutter : #67     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.735  2038  2038 I flutter : #68     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.735  2038  2038 I flutter : #69     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
+12-04 07:32:42.735  2038  2038 I flutter : #70     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.735  2038  2038 I flutter : #71     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.735  2038  2038 I flutter : #72     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.735  2038  2038 I flutter : #73     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.735  2038  2038 I flutter : #74     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.735  2038  2038 I flutter : #75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.737  2038  2038 I flutter : #76     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.737  2038  2038 I flutter : #77     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.738  2038  2038 I flutter : #78     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #79     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.738  2038  2038 I flutter : #80     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #81     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.738  2038  2038 I flutter : #82     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #83     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.738  2038  2038 I flutter : #84     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #85     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.738  2038  2038 I flutter : #86     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.738  2038  2038 I flutter : #88     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.738  2038  2038 I flutter : #90     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.738  2038  2038 I flutter : #91     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.738  2038  2038 I flutter : #92     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.739  2038  2038 I flutter : #93     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.739  2038  2038 I flutter : #94     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.739  2038  2038 I flutter : #95     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.739  2038  2038 I flutter : #96     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.739  2038  2038 I flutter : #97     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.739  2038  2038 I flutter : #98     Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.739  2038  2038 I flutter : #99     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.741  2038  2038 I flutter : #100    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.741  2038  2038 I flutter : #101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.741  2038  2038 I flutter : #102    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.742  2038  2038 I flutter : #103    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.742  2038  2038 I flutter : #104    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.742  2038  2038 I flutter : #105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.742  2038  2038 I flutter : #106    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.742  2038  2038 I flutter : #107    MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7247:16)
+12-04 07:32:42.743  2038  2038 I flutter : #108    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.744  2038  2038 I flutter : #109    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.745  2038  2038 I flutter : #110    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.745  2038  2038 I flutter : #111    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.745  2038  2038 I flutter : #112    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.745  2038  2038 I flutter : #113    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.745  2038  2038 I flutter : #114    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.745  2038  2038 I flutter : #115    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5889:14)
+12-04 07:32:42.745  2038  2038 I flutter : #116    Hero._allHeroesFor.visitor (package:flutter/src/widgets/heroes.dart:338:15)
+12-04 07:32:42.745  2038  2038 I flutter : #117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7125:14)
+12-04 07:32:42.745  2038  2038 I flutter : #118    Element.visitChildElements (package:flutter/src/widgets/framework.dart:3952:5)
+12-04 07:32:42.745  2038  2038 I flutter : #119    Hero._allHeroesFor (package:flutter/src/widgets/heroes.dart:341:13)
+12-04 07:32:42.745  2038  2038 I flutter : #120    HeroController._startHeroTransition (package:flutter/src/widgets/heroes.dart:1003:16)
+12-04 07:32:42.746  2038  2038 I flutter : #121    HeroController._maybeStartHeroTransition.<anonymous closure> (package:flutter/src/widgets/heroes.dart:966:9)
+12-04 07:32:42.746  2038  2038 I flutter : #122    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+12-04 07:32:42.746  2038  2038 I flutter : #123    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1360:11)
+12-04 07:32:42.746  2038  2038 I flutter : #124    LiveTestWidgetsFlutterBinding._handleDrawFrame (package:flutter_test/src/binding.dart:2941:13)
+12-04 07:32:42.746  2038  2038 I flutter : #126    LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2930:18)
+12-04 07:32:42.747  2038  2038 I flutter : #127    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1201:5)
+12-04 07:32:42.747  2038  2038 I flutter : #129    _invoke (dart:ui/hooks.dart:443:10)
+12-04 07:32:42.747  2038  2038 I flutter : #130    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:453:5)
+12-04 07:32:42.747  2038  2038 I flutter : #131    _drawFrame (dart:ui/hooks.dart:413:31)
+12-04 07:32:42.748  2038  2038 I flutter : (elided 2 frames from dart:async)
+12-04 07:32:42.749  2038  2038 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 07:32:42.755  2038  2038 I flutter : 09:35 +0: ShRiAh ERP flows [E]
+12-04 07:32:42.759  2038  2038 I flutter :   Test failed. See exception logs above.
+12-04 07:32:42.759  2038  2038 I flutter :   The test description was: ShRiAh ERP flows
+12-04 07:32:42.760  2038  2038 I flutter :   
+12-04 07:32:42.771  2038  2038 I flutter : 09:35 +0 -1: (tearDownAll)
+12-04 07:32:43.036  2038  2038 I flutter : 09:36 +1 -1: Some tests failed.
+12-04 07:32:43.677   558   575 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 3402
+12-04 07:32:43.678   558   575 I ActivityManager: Killing 2038:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 3402
+12-04 07:32:43.682   558   575 W ActivityTaskManager: Force removing ActivityRecord{11e1ff3 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-04 07:32:43.690   558   575 W InputManager-JNI: Input channel object 'ae2ee21 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-04 07:32:43.710  1003  1003 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-04 07:32:43.806   558   592 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-04 07:32:43.844   558   614 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-04 07:32:43.865   558   882 V ActivityManager: Got obituary of 2038:com.shriahgroup.erp.flutter
+12-04 07:32:43.907   558  1915 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 07:32:43.923   558   614 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-04 07:32:43.974  1399  1399 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
+12-04 07:32:44.000   558   664 V StorageManagerService: Package com.shriahgroup.erp.flutter does not have legacy storage
+12-04 07:32:44.001   558  1915 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 07:32:44.011   558   744 W WifiService: Couldn't get PackageInfo for package:com.shriahgroup.erp.flutter
+12-04 07:32:44.011   558   744 D WifiService: Remove settings for package:com.shriahgroup.erp.flutter
+12-04 07:32:44.011   558   744 D WifiConfigManager: Remove all networks for app ApplicationInfo{129ec6d com.shriahgroup.erp.flutter}
+12-04 07:32:44.019   558   744 I PasspointManager: No app ops listener found for com.shriahgroup.erp.flutter
+12-04 07:32:44.037   558   558 I GameManagerService: Disabling downscale for com.shriahgroup.erp.flutter
