@@ -438,3 +438,56 @@ class _DashPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DashPainter old) => old.color != color;
 }
+
+
+/// Segmented period control (bg-muted track, white active pill).
+class SegmentTabs extends StatelessWidget {
+  final List<List<String>> items;
+  final String value;
+  final ValueChanged<String> onChanged;
+  final String keyPrefix;
+  const SegmentTabs({super.key, required this.items, required this.value, required this.onChanged, this.keyPrefix = 'seg-'});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          for (final o in items)
+            Expanded(
+              child: GestureDetector(
+                key: Key('$keyPrefix${o[0]}'),
+                onTap: () => onChanged(o[0]),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: value == o[0] ? AppColors.card : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: value == o[0] ? const [BoxShadow(color: Color(0x2E140A3C), blurRadius: 3, offset: Offset(0, 1))] : null,
+                  ),
+                  child: Text(tr(o[1]), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: value == o[0] ? FontWeight.w600 : FontWeight.w500, color: value == o[0] ? AppColors.primary : AppColors.muted)),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+/// Round gradient floating button (Shop cart / quick add).
+class RoundFab extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  const RoundFab({super.key, required this.icon, required this.tooltip, required this.onPressed});
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: primaryGradient(), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 24, spreadRadius: -6, offset: const Offset(0, 8))]),
+          child: Material(type: MaterialType.transparency, child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: Icon(icon, color: Colors.white, size: 24))),
+        ),
+      );
+}
