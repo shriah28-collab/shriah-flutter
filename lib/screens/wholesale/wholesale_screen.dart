@@ -366,7 +366,7 @@ class _DashboardState extends State<_Dashboard> {
               Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, runSpacing: 4, children: [
                   Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr('Wholesale expenses')} '), TextSpan(text: _f(d.wholesaleExpenses), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
                   Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr('Net after expense')} '), TextSpan(text: _f(d.netAfterExpenses), style: TextStyle(fontWeight: FontWeight.w700, color: d.netAfterExpenses >= 0 ? const Color(0xFF059669) : const Color(0xFFE11D48)))])),
                 ]),
@@ -695,11 +695,13 @@ class _TxnListState extends State<TxnList> {
                       },
                       title: Text('#${r['invoice_number']}  ${r[sale ? 'customer_name' : 'supplier_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}${sale && toNum(r['due_amount']) > 0 ? ' · ${tr('Due')} ${num2(r['due_amount'])}' : ''}'),
-                      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                      trailing: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text('SAR ${toNum(r['total']).toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)),
                         PopupMenuButton<String>(
                           padding: EdgeInsets.zero,
                           iconSize: 18,
+                          constraints: const BoxConstraints(),
+                          style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(28, 24)), maximumSize: WidgetStatePropertyAll(Size(28, 24)), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: WidgetStatePropertyAll(EdgeInsets.zero)),
                           onSelected: (v) => _action(v, r, table, reload),
                           itemBuilder: (_) => [
                             if (sale) PopupMenuItem(value: 'share', child: Text(tr('Share invoice'))),

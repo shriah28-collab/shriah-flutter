@@ -198,7 +198,6 @@ ThemeData buildTheme() {
       indicatorSize: TabBarIndicatorSize.tab,
       indicator: BoxDecoration(color: c.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
       dividerHeight: 0,
-      tabAlignment: TabAlignment.start,
       labelPadding: const EdgeInsets.symmetric(horizontal: 14),
       splashBorderRadius: BorderRadius.circular(999),
       dividerColor: Colors.transparent,

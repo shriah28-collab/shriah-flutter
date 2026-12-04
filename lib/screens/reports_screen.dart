@@ -248,7 +248,7 @@ Widget _grid(List<(String, num, Color?)> items) => GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 2.3,
+      childAspectRatio: 1.9,
       children: [for (final i in items) StatTile(i.$1, i.$2, color: i.$3)],
     );
 
