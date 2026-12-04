@@ -63,7 +63,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           }).toList();
           return Scaffold(
             backgroundColor: Colors.transparent,
-            floatingActionButton: FloatingActionButton(
+            floatingActionButton: FloatingActionButton(heroTag: null, 
               key: const Key('emp-add'),
               onPressed: () async {
                 if (await openEmployeeForm(context)) setState(() => reload++);

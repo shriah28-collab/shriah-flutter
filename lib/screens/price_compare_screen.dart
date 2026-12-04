@@ -69,7 +69,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Widget _landing() => Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton: canCreate
-            ? FloatingActionButton(
+            ? FloatingActionButton(heroTag: null, 
                 key: const Key('pc-add-product'),
                 onPressed: () async {
                   final p = await _productForm();
@@ -210,7 +210,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: (canCreate || canEdit || canDel)
-          ? FloatingActionButton(
+          ? FloatingActionButton(heroTag: null, 
               key: const Key('pc-actions'),
               onPressed: () async {
                 final k = await showModalBottomSheet<String>(

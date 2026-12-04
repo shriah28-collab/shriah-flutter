@@ -38,7 +38,7 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
     final admin = AppSession.instance.access!.isAdmin;
     return Scaffold(
       floatingActionButton: admin
-          ? FloatingActionButton(
+          ? FloatingActionButton(heroTag: null, 
               key: const Key('shop-add'),
               onPressed: () async {
                 if (await shopForm(context)) _k.currentState?.reload();

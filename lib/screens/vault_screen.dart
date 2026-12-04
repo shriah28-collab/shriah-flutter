@@ -255,8 +255,8 @@ class _VaultScreenState extends State<VaultScreen> {
         docs.sort((a, b) => (daysUntil(a['expiry_date']) ?? 99999).compareTo(daysUntil(b['expiry_date']) ?? 99999));
         return Scaffold(
           floatingActionButton: tab == 'txns'
-              ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add Transaction'))) : null)
-              : (d.perms.can('add_documents') ? FloatingActionButton.extended(key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Icons.upload_file), label: Text(tr('Add Document'))) : null),
+              ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(heroTag: null, onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add Transaction'))) : null)
+              : (d.perms.can('add_documents') ? FloatingActionButton.extended(heroTag: null, key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Icons.upload_file), label: Text(tr('Add Document'))) : null),
           body: RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 90), children: [

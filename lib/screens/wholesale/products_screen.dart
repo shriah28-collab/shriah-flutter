@@ -35,7 +35,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final canEdit = a.isAdmin || a.isManager || a.can('wholesale.more_menu.products');
     return Scaffold(
       floatingActionButton: canEdit
-          ? FloatingActionButton(
+          ? FloatingActionButton(heroTag: null, 
               key: const Key('prod-add'),
               onPressed: () async {
                 final d = _k.currentState;
@@ -245,7 +245,7 @@ class CategoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = GlobalKey<AsyncBodyState>();
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton(heroTag: null, 
         onPressed: () async {
           if (await _catForm(context)) k.currentState?.reload();
         },
@@ -384,7 +384,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton(heroTag: null, 
         key: const Key('party-add'),
         onPressed: () async {
           if (await _form()) _k.currentState?.reload();

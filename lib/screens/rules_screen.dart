@@ -114,7 +114,7 @@ class _RulesScreenState extends State<RulesScreen> {
 
   Widget _roles(RbaData d, Future<void> Function() reload) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton(heroTag: null, 
         onPressed: () async {
           final n = await promptText(context, 'New role name');
           if (n == null || n.trim().isEmpty) return;
@@ -178,7 +178,7 @@ class _UserAccessState extends State<_UserAccess> {
     String cashier(String id) => '${d.cashiers.where((s) => s['id'] == id).firstOrNull?['name'] ?? 'Cashier'}';
     return Scaffold(
       appBar: AppBar(title: Text('${widget.user['name']}')),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(heroTag: null, 
         onPressed: () async {
           if (await _assignForm(context, d, widget.user)) await _refresh();
         },

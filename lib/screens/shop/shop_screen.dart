@@ -768,7 +768,7 @@ class _ShopScreenState extends State<ShopScreen> {
   Widget _fab() {
     final shops = data?.shops ?? [];
     final anyFull = shops.any((s) => !isSimpleShop(s));
-    return FloatingActionButton.extended(
+    return FloatingActionButton.extended(heroTag: null, 
       key: const Key('shop-fab'),
       onPressed: () => _openForm(kind: 'sale'),
       icon: const Icon(Icons.add),

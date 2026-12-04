@@ -120,7 +120,7 @@ class _MyWalletState extends State<MyWallet> {
 
           return Scaffold(
             backgroundColor: Colors.transparent,
-            floatingActionButton: FloatingActionButton.extended(
+            floatingActionButton: FloatingActionButton.extended(heroTag: null, 
               key: const Key('wallet-add-expense'),
               onPressed: () async {
                 final k = await showModalBottomSheet<String>(

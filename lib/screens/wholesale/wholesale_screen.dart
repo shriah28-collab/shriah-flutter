@@ -646,7 +646,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
         if (c['phone'] != null)
           IconButton(icon: const Icon(Icons.call_outlined), onPressed: () => launchUrl(Uri.parse('tel:${c['phone']}'))),
       ]),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(heroTag: null, 
         key: const Key('stmt-payin'),
         onPressed: () async {
           await widget.onPaymentIn(c);
@@ -888,7 +888,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(heroTag: null, 
         key: const Key('wexp-add'),
         onPressed: () async {
           if (await expenseForm(context, widget.sd)) _k.currentState?.reload();

@@ -36,7 +36,7 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
     final a = AppSession.instance.access!;
     if (!(a.isAdmin || a.isManager || a.hasPage('sales-return'))) return EmptyState("You don't have permission to view sales returns.");
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(heroTag: null, 
         key: const Key('sr-new'),
         onPressed: () async {
           final sd = await salesDeliveryPerms();

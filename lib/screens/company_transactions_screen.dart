@@ -58,7 +58,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
         final current = opening + income - expense;
         return Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton.extended(
+          floatingActionButton: FloatingActionButton.extended(heroTag: null, 
             key: const Key('ct-add'),
             onPressed: () async {
               if (await _form(context)) setState(() => reload++);

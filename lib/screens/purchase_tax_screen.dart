@@ -243,7 +243,7 @@ class _DayViewState extends State<_DayView> {
         final eligible = list.where((e) => e['entry_type'] == 'purchase' && e['status'] == 'pending' && !d.locked).toList();
         return Scaffold(
           floatingActionButton: !widget.verify && a.has('purchase_tax.entry.create')
-              ? FloatingActionButton(
+              ? FloatingActionButton(heroTag: null, 
                   key: const Key('pt-new'),
                   onPressed: () async {
                     if (d.locked) return toast('This day is closed and locked. Reopen it from Daily Closing to add entries.');
@@ -1009,7 +1009,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: canAdd
-          ? FloatingActionButton(
+          ? FloatingActionButton(heroTag: null, 
               key: const Key('pt-co-add'),
               onPressed: () async {
                 if (await supplierForm(context, needsReason: needsReason)) _k.currentState?.reload();
