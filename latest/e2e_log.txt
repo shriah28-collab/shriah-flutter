@@ -1,0 +1,189 @@
+Resolving dependencies...
+Downloading packages...
+  cross_file 0.3.5+5 (0.4.0 available)
+  file_picker 8.3.7 (13.4.1 available)
+  flutter_lints 4.0.0 (6.0.0 available)
+  lints 4.0.0 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  qr 3.0.3 (4.0.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  test_api 0.7.14 (0.7.15 available)
+  vector_math 2.4.3 (2.4.4 available)
+  win32 5.15.0 (6.4.0 available)
+Got dependencies!
+11 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Installing build/app/outputs/flutter-apk/app-debug.apk...        1,762ms
+I/flutter ( 2255): The Dart VM service is listening on http://127.0.0.1:35623/MDVttk7uQio=/
+D/FlutterRenderer( 2255): Width is zero. 0,0
+D/FlutterRenderer( 2255): Width is zero. 0,0
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+I/oup.erp.flutter( 2255): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+D/ProfileInstaller( 2255): Installing profile for com.shriahgroup.erp.flutter
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:44655/kvctQ8XoKYA=/
+VMServiceFlutterDriver: Isolate found with number: 6490515608611227
+VMServiceFlutterDriver: Isolate 6490515608611227 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 2255): 00:00 +0: ShRiAh ERP flows
+VMServiceFlutterDriver: Connected to Flutter application.
+I/Choreographer( 2255): Skipped 30 frames!  The application may be doing too much work on its main thread.
+I/flutter ( 2255): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+I/Choreographer( 2255): Skipped 54 frames!  The application may be doing too much work on its main thread.
+W/Parcel  ( 2255): Expecting binder but got null!
+I/OpenGLRenderer( 2255): Davey! duration=1134ms; Flags=1, FrameTimelineVsyncId=5182, IntendedVsync=80004285569, Vsync=80904285533, InputEventId=0, HandleInputStart=80916139559, AnimationStart=80916143546, PerformTraversalsStart=80916144198, DrawStart=80916783151, FrameDeadline=80020952235, FrameInterval=80916048288, FrameStartTime=16666666, SyncQueued=80918421571, SyncStart=80918736419, IssueDrawCommandsStart=80929781010, SwapBuffers=80939214730, FrameCompleted=81139314836, DequeueBufferDuration=1071972, QueueBufferDuration=660992, GpuCompleted=81138176119, SwapBuffersCompleted=81139314836, DisplayPresentTime=0, CommandSubmissionCompleted=80939214730, 
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+D/EGL_emulation( 2255): app_time_stats: avg=427.60ms min=5.32ms max=1822.23ms count=7
+D/EGL_emulation( 2255): app_time_stats: avg=217.10ms min=213.27ms max=220.39ms count=5
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/EGL_emulation( 2255): app_time_stats: avg=1911.86ms min=1517.05ms max=2306.66ms count=2
+D/InputMethodManager( 2255): showSoftInput() view=io.flutter.embedding.android.FlutterView{cd26d01 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2255): showSoftInput() view=io.flutter.embedding.android.FlutterView{cd26d01 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2255): showSoftInput() view=io.flutter.embedding.android.FlutterView{cd26d01 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/EGL_emulation( 2255): app_time_stats: avg=345.13ms min=75.92ms max=709.21ms count=5
+D/InputMethodManager( 2255): showSoftInput() view=io.flutter.embedding.android.FlutterView{cd26d01 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/Choreographer( 2255): Skipped 38 frames!  The application may be doing too much work on its main thread.
+D/EGL_emulation( 2255): app_time_stats: avg=899.19ms min=423.82ms max=1374.55ms count=2
+W/RemoteInputConnectionImpl( 2255): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2255): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2255): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2255): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2255): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2255): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2255): app_time_stats: avg=210.86ms min=6.55ms max=461.17ms count=5
+W/RemoteInputConnectionImpl( 2255): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+D/EGL_emulation( 2255): app_time_stats: avg=1557.98ms min=1557.98ms max=1557.98ms count=1
+W/RemoteInputConnectionImpl( 2255): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/InputConnectionAdaptor( 2255): The input method toggled cursor monitoring on
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/FlutterJNI( 2255): Sending viewport metrics to the engine.
+D/EGL_emulation( 2255): app_time_stats: avg=232.45ms min=13.76ms max=481.05ms count=5
+D/EGL_emulation( 2255): app_time_stats: avg=288.34ms min=214.89ms max=441.38ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=190.90ms min=59.93ms max=222.93ms count=6
+D/InputMethodManager( 2255): showSoftInput() view=io.flutter.embedding.android.FlutterView{cd26d01 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+I/flutter ( 2255): 
+I/flutter ( 2255): Warning: A call to tap() with finder "Found 1 widget with key [<'login-submit'>]: [
+I/flutter ( 2255):   FilledButton-[<'login-submit'>](dependencies: [IconTheme, InheritedCupertinoTheme, MediaQuery, _InheritedTheme, _LocalizationsScope-[GlobalKey#3868e]], state: _ButtonStyleState#4e380),
+I/flutter ( 2255): ]" derived an Offset (Offset(160.0, 465.0)) that would not hit test on the specified widget.
+I/flutter ( 2255): Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+I/flutter ( 2255): The finder corresponds to this RenderBox: RenderSemanticsAnnotations#f9047 relayoutBoundary=up16
+I/flutter ( 2255): The hit test result at that offset is: HitTestResult(_RenderInkFeatures#f7d93@Offset(160.0, 465.0), RenderPhysicalModel#a0630@Offset(160.0, 465.0), RenderSemanticsAnnotations#39846@Offset(160.0, 465.0), RenderRepaintBoundary#41d75@Offset(160.0, 465.0), RenderIgnorePointer#0f5be@Offset(160.0, 465.0), RenderAnimatedOpacity#75a70@Offset(160.0, 465.0), RenderAnimatedOpacity#49302@Offset(160.0, 465.0), _RenderColoredBox#87f84@Offset(160.0, 465.0), RenderAnimatedOpacity#6e1db@Offset(160.0, 465.0), RenderIgnorePointer#94bba@Offset(160.0, 465.0), RenderAnimatedOpacity#1a53a@Offset(160.0, 465.0), RenderRepaintBoundary#dab17@Offset(160.0, 465.0), RenderSemanticsAnnotations#857ab@Offset(160.0, 465.0), RenderOffstage#a5129@Offset(160.0, 465.0), RenderSemanticsAnnotations#3c6c5@Offset(160.0, 465.0), _RenderTheater#12d07@Offset(160.0, 465.0), RenderAbsorbPointer#bfdd6@Offset(160.0, 465.0), RenderPointerListener#dfabf@Offset(160.0, 465.0), RenderSemanticsAnnotations#e68c5@Offset(160.0, 465.0), RenderSemanticsAnnotations#33
+I/flutter ( 2255): #0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2164:25)
+I/flutter ( 2255): #1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1946:12)
+I/flutter ( 2255): #2      WidgetController.tap (package:flutter_test/src/controller.dart:1079:7)
+I/flutter ( 2255): #3      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:48:11)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:77:7)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): To silence this warning, pass "warnIfMissed: false" to "tap()".
+I/flutter ( 2255): To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+I/flutter ( 2255): 
+D/InputMethodManager( 2255): showSoftInput() view=io.flutter.embedding.android.FlutterView{cd26d01 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2255): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2255): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2255): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/InputConnectionAdaptor( 2255): The input method toggled cursor monitoring on
+D/InsetsController( 2255): show(ime(), fromIme=true)
+D/EGL_emulation( 2255): app_time_stats: avg=127.47ms min=10.98ms max=273.96ms count=9
+D/EGL_emulation( 2255): app_time_stats: avg=266.20ms min=263.62ms max=268.75ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.42ms min=260.62ms max=270.71ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=267.86ms min=257.79ms max=274.80ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=265.81ms min=263.67ms max=267.48ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=267.06ms min=264.20ms max=270.34ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=265.71ms min=263.69ms max=266.91ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.89ms min=265.79ms max=267.88ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.45ms min=265.25ms max=268.09ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.65ms min=265.81ms max=267.01ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.47ms min=265.68ms max=267.41ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.93ms min=263.80ms max=268.85ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=267.49ms min=264.91ms max=271.91ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.28ms min=262.35ms max=268.17ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.23ms min=261.20ms max=269.63ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.01ms min=263.30ms max=268.96ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.45ms min=265.33ms max=268.82ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.28ms min=265.42ms max=268.00ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=268.41ms min=264.78ms max=270.91ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=265.35ms min=263.36ms max=267.22ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.31ms min=263.19ms max=270.08ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=267.05ms min=264.65ms max=268.73ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.03ms min=263.67ms max=267.29ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.10ms min=264.50ms max=267.85ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=267.27ms min=266.39ms max=267.62ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.58ms min=262.00ms max=272.39ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=266.22ms min=263.41ms max=269.05ms count=4
+D/EGL_emulation( 2255): app_time_stats: avg=267.12ms min=259.72ms max=273.35ms count=4
+I/flutter ( 2255): ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+I/flutter ( 2255): The following TestFailure was thrown running a test:
+I/flutter ( 2255): Timed out waiting for Found 0 widgets with icon "IconData(U+0E3DC)": []
+I/flutter ( 2255): 
+I/flutter ( 2255): When the exception was thrown, this was the stack:
+I/flutter ( 2255): #0      waitFor (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:32:3)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #1      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:49:3)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #2      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:77:7)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): #5      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+I/flutter ( 2255): <asynchronous suspension>
+I/flutter ( 2255): 
+I/flutter ( 2255): The test description was:
+I/flutter ( 2255):   ShRiAh ERP flows
+I/flutter ( 2255): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 2255): 00:42 +0: ShRiAh ERP flows [E]
+I/flutter ( 2255):   Test failed. See exception logs above.
+I/flutter ( 2255):   The test description was: ShRiAh ERP flows
+I/flutter ( 2255):   
+I/flutter ( 2255): 00:42 +0 -1: (tearDownAll)
+I/flutter ( 2255): 00:42 +1 -1: Some tests failed.
+D/EGL_emulation( 2255): app_time_stats: avg=17019.03ms min=26.01ms max=34012.05ms count=2
+Failure Details:
+Failure in method: ShRiAh ERP flows
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Timed out waiting for Found 0 widgets with icon
+"IconData(U+0E3DC)": []
+
+When the exception was thrown, this was the stack:
+#0      waitFor (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:32:3)
+<asynchronous suspension>
+#1      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:49:3)
+<asynchronous suspension>
+#2      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:77:7)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+<asynchronous suspension>
+
+The test description was:
+  ShRiAh ERP flows
+═════════════════════════════════════════════════════════════════
+
+end of failure 1
+
+
+
+exit=1
