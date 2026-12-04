@@ -48,11 +48,17 @@ const _groups = <String, List<_Nav>>{
   ],
 };
 
+const _extraLabels = {
+  'rules-by-ahsan': 'Rules & Permission', 'shop-management': 'Shop Management', 'activity': 'Business Activity Log', 'payroll': 'Payroll',
+  'stock-count': 'Stock Count', 'low-stock': 'Low Stock', 'sales-return': 'Sales Returns', 'products': 'Products', 'invoice-settings': 'Invoice Settings',
+  'live-tracking': 'Live Tracking', 'employee-expenses': 'Employee Wallet', 'website-settings': 'Website Settings', 'no-access': 'No access',
+};
+
 String routeLabel(String route) {
   for (final n in [..._bottom, ..._groups.values.expand((e) => e)]) {
     if (n.route == route) return n.label;
   }
-  return route;
+  return _extraLabels[route] ?? route;
 }
 
 void goRoute(BuildContext context, String route) => context.findAncestorStateOfType<ShellState>()?.go(route);

@@ -309,8 +309,9 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
     formKey++;
   }
 
-  Map<String, dynamic> get m => (rules['modules'] as Map)[mod] as Map<String, dynamic>;
+  Map<String, dynamic> get m => mod.isEmpty ? <String, dynamic>{} : Map<String, dynamic>.from(((rules['modules'] as Map?)?[mod] as Map?) ?? {});
   void setMod(Map<String, dynamic> p) => setState(() => (rules['modules'] as Map)[mod] = {...m, ...p});
+  void setModKey(String k, dynamic v) => (rules['modules'] as Map)[mod] = {...m, k: v};
   void set(String k, dynamic v) => setState(() => rules[k] = v);
 
   Future<void> _save() async {
@@ -476,9 +477,9 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
           ]),
         if (tab == 'purchase-tax') ...[
           _sec('Edit & delete', [
-            _num('Can edit entries up to', m['edit_days'], (v) => m['edit_days'] = v, hint: "0 = only today's entries. Older ones need admin approval", suffix: 'days old'),
-            _num('Can delete entries up to', m['delete_days'], (v) => m['delete_days'] = v, hint: "0 = only today's entries. Older ones need admin approval", suffix: 'days old'),
-            _num('Max amount per entry', m['max_amount'], (v) => m['max_amount'] = v, hint: 'Above this, staff must ask for admin approval', suffix: 'SAR'),
+            _num('Can edit entries up to', m['edit_days'], (v) => setModKey('edit_days', v), hint: "0 = only today's entries. Older ones need admin approval", suffix: 'days old'),
+            _num('Can delete entries up to', m['delete_days'], (v) => setModKey('delete_days', v), hint: "0 = only today's entries. Older ones need admin approval", suffix: 'days old'),
+            _num('Max amount per entry', m['max_amount'], (v) => setModKey('max_amount', v), hint: 'Above this, staff must ask for admin approval', suffix: 'SAR'),
           ]),
           _sec('Reports & export', [
             _sw('Cash Received entry', m['can_cash_in'] != false, (v) => setMod({'can_cash_in': v}), detail: 'Off = Purchase entries only. No cash needed in hand, and Cash Received / Cash Remaining are hidden in the summary'),
