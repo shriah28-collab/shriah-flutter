@@ -7,14 +7,14 @@ If no such version exists, report the issue to the plugin. If necessary, here is
 an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
-Running Gradle task 'assembleDebug'...                            172.0s
+Running Gradle task 'assembleDebug'...                            155.9s
 ✓ Built build/app/outputs/flutter-apk/app-debug.apk
-total 234336
-drwxr-xr-x 2 runner runner      4096 Dec  4 12:07 .
-drwxr-xr-x 8 runner runner      4096 Dec  4 12:04 ..
--rw-r--r-- 1 runner runner 103805135 Dec  4 12:06 app-debug.apk
--rw-r--r-- 1 runner runner        40 Dec  4 12:07 app-debug.apk.sha1
--rw-r--r-- 1 runner runner  67779094 Dec  4 12:04 app-release.apk
--rw-r--r-- 1 runner runner        40 Dec  4 12:04 app-release.apk.sha1
--rw-r--r-- 1 runner runner  67802753 Dec  4 12:04 shriah-erp-signed.apk
--rw-r--r-- 1 runner runner    546235 Dec  4 12:04 shriah-erp-signed.apk.idsig
+total 234332
+drwxr-xr-x 2 runner runner      4096 Dec  4 12:34 .
+drwxr-xr-x 8 runner runner      4096 Dec  4 12:32 ..
+-rw-r--r-- 1 runner runner 103803843 Dec  4 12:34 app-debug.apk
+-rw-r--r-- 1 runner runner        40 Dec  4 12:34 app-debug.apk.sha1
+-rw-r--r-- 1 runner runner  67779094 Dec  4 12:32 app-release.apk
+-rw-r--r-- 1 runner runner        40 Dec  4 12:32 app-release.apk.sha1
+-rw-r--r-- 1 runner runner  67802753 Dec  4 12:32 shriah-erp-signed.apk
+-rw-r--r-- 1 runner runner    546235 Dec  4 12:32 shriah-erp-signed.apk.idsig
