@@ -1,5 +1,6 @@
 // Port of src/routes/_app/activity.tsx (business activity feed from entity_history).
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show CountOption;
 
 import '../core/calc.dart';
 import '../core/format.dart';
@@ -59,6 +60,124 @@ class ActivityScreen extends StatefulWidget {
 
 class _ActivityScreenState extends State<ActivityScreen> {
   String period = 'today', action = 'all', q = '';
+  int retention = 0, reloadKey = 0;
+  bool savingRet = false, clearing = false;
+  final selected = <String>{};
+  final customDays = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRetention();
+  }
+
+  Future<void> _loadRetention() async {
+    try {
+      final r = await db.rpc('get_activity_retention');
+      if (mounted) setState(() => retention = toNum(r).toInt());
+    } catch (_) {}
+  }
+
+  Future<void> _applyRetention(int days) async {
+    if (days == retention || savingRet) return;
+    var msg = days == 0 ? tr('Keep all history forever?') : '${tr('Keep history for')} $days ${tr('days')}? ${tr('Older entries will be deleted and cannot be restored.')}';
+    try {
+      if (days > 0) {
+        final pv = await db.rpc('activity_purge_preview', params: {'_days': days});
+        msg = '${tr('Keep history for')} $days ${tr('days')}? ${toNum(pv).toInt()} ${tr('older entries will be deleted now and cannot be restored. After that, older entries are removed automatically every day.')}';
+      }
+      if (!mounted || !await confirm(context, 'Change history retention?', message: msg, ok: 'Yes, change')) return;
+      setState(() => savingRet = true);
+      final r = await db.rpc('set_activity_retention', params: {'_days': days});
+      toast(days == 0 ? 'History is kept forever' : '${tr('Saved.')} ${toNum(r).toInt()} ${tr('old entries deleted')}');
+      await _loadRetention();
+      setState(() => reloadKey++);
+    } catch (e) {
+      toastError(e);
+    }
+    if (mounted) setState(() => savingRet = false);
+  }
+
+  Future<void> _deleteIds(List<String> ids) async {
+    if (ids.isEmpty) return;
+    if (!AppSession.instance.access!.isAdmin) return toast('Only an admin can delete history.', error: true);
+    if (!await confirm(context, '${tr('Delete')} ${ids.length} ${tr(ids.length == 1 ? 'log entry' : 'log entries')}?', message: 'This cannot be undone. The business records themselves are not deleted.', ok: 'Delete', danger: true)) return;
+    try {
+      final r = await db.rpc('delete_activity_entries', params: {'_ids': ids});
+      toast('${toNum(r).toInt()} ${tr('deleted')}');
+      selected.clear();
+      setState(() => reloadKey++);
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Future<void> _clearAll() async {
+    if (!AppSession.instance.access!.isAdmin) return toast('Only an admin can delete history.', error: true);
+    int count = 0;
+    try {
+      count = (await db.from('entity_history').select('id').count(CountOption.exact)).count;
+    } catch (_) {}
+    if (!mounted || !await confirm(context, 'Delete ALL activity logs?', message: '${tr('All')} $count ${tr('log entries will be deleted. This cannot be undone. The business records themselves are not deleted.')}', ok: 'Delete all', danger: true)) return;
+    setState(() => clearing = true);
+    try {
+      final r = await db.rpc('delete_all_activity');
+      toast('${toNum(r).toInt()} ${tr('deleted')}');
+      selected.clear();
+      reloadKey++;
+    } catch (e) {
+      toastError(e);
+    }
+    if (mounted) setState(() => clearing = false);
+  }
+
+  Widget _retentionBar() {
+    final admin = AppSession.instance.access!.isAdmin;
+    const opts = [0, 7, 15, 30, 60, 90, 180, 365];
+    String lbl(int d) => d == 0 ? tr('Forever') : d == 365 ? tr('1 year') : '$d ${tr('days')}';
+    return Panel(
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.all(10),
+      child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(tr('Keep history for'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        if (admin) ...[
+          DropdownButton<int>(
+            key: const Key('act-retention'),
+            value: opts.contains(retention) ? retention : -1,
+            isDense: true,
+            items: [
+              if (!opts.contains(retention)) DropdownMenuItem(value: -1, child: Text('$retention ${tr('days')}')),
+              for (final o in opts) DropdownMenuItem(value: o, child: Text(lbl(o))),
+            ],
+            onChanged: savingRet ? null : (v) => v != null && v >= 0 ? _applyRetention(v) : null,
+          ),
+          SizedBox(
+            width: 92,
+            child: TextField(controller: customDays, keyboardType: TextInputType.number, decoration: InputDecoration(isDense: true, hintText: tr('Custom days'))),
+          ),
+          OutlinedButton(
+            onPressed: savingRet
+                ? null
+                : () {
+                    final n = int.tryParse(customDays.text.trim());
+                    if (n == null) return;
+                    customDays.clear();
+                    _applyRetention(n);
+                  },
+            child: Text(tr('Set')),
+          ),
+          OutlinedButton.icon(
+            key: const Key('act-clear-all'),
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+            onPressed: clearing ? null : _clearAll,
+            icon: const Icon(Icons.delete_outline, size: 16),
+            label: Text(tr(clearing ? 'Deleting…' : 'Delete All Logs')),
+          ),
+        ] else
+          Text(lbl(retention), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+      ]),
+    );
+  }
 
   (String?, String?) get _range {
     final wd = WorkingDate.instance.date;
@@ -82,6 +201,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
+      _retentionBar(),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
@@ -104,7 +224,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       ),
       Expanded(
         child: AsyncBody<(List<Map<String, dynamic>>, Map<String, String>, Map<String, String>)>(
-          key: ValueKey(period),
+          key: ValueKey('$period-$reloadKey'),
           load: () async {
             final (f, t) = _range;
             var qq = db.from('entity_history').select();
@@ -120,8 +240,55 @@ class _ActivityScreenState extends State<ActivityScreen> {
               if (q.isEmpty) return true;
               return '${businessName('${h['entity_type']}', h['changes'] as Map?)} ${names['${h['changed_by']}'] ?? ''} ${h['changes'] ?? ''}'.toLowerCase().contains(q);
             }).toList();
-            if (list.isEmpty) return EmptyState('No activity in this period.');
-            return RefreshIndicator(
+            final admin = AppSession.instance.access!.isAdmin;
+            int cnt(bool Function(String) f) => hist.where((h) => f('${h['action']}')).length;
+            Widget sum(String label, int v, String key, Color? c) => Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() => action = action == key ? 'all' : key),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: action == key ? AppColors.primary : AppColors.border)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 9.5, color: AppColors.muted)),
+                        Text('$v', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c ?? AppColors.foreground)),
+                      ]),
+                    ),
+                  ),
+                );
+            final visibleIds = [for (final h in list) '${h['id']}'];
+            final allSel = visibleIds.isNotEmpty && visibleIds.every(selected.contains);
+            return Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(9, 8, 9, 4),
+                child: Row(children: [
+                  sum('All', hist.length, 'all', null),
+                  sum('Created', cnt((a) => a == 'create'), 'create', const Color(0xFF059669)),
+                  sum('Edited', cnt((a) => a == 'update'), 'update', const Color(0xFF2563EB)),
+                  sum('Deleted', cnt((a) => a == 'soft_delete' || a == 'restore'), 'soft_delete', const Color(0xFFE11D48)),
+                ]),
+              ),
+              if (admin && list.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(children: [
+                    TextButton.icon(
+                      onPressed: () => setState(() => allSel ? selected.removeAll(visibleIds) : selected.addAll(visibleIds)),
+                      icon: Icon(allSel ? Icons.check_box : Icons.check_box_outline_blank, size: 18),
+                      label: Text(tr('Select Visible')),
+                    ),
+                    Text('${selected.length} ${tr('selected')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    const Spacer(),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                      onPressed: selected.isEmpty ? null : () => _deleteIds(selected.toList()),
+                      icon: const Icon(Icons.delete_outline, size: 16),
+                      label: Text(tr('Delete Selected')),
+                    ),
+                  ]),
+                ),
+              Expanded(child: list.isEmpty ? EmptyState('No activity in this period.') : RefreshIndicator(
               onRefresh: reload,
               child: ListView.builder(
                 itemCount: list.length,
@@ -142,16 +309,21 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
                   final amount = val('amount') ?? val('total');
                   final shop = shops['${val('shop_id')}'];
+                  final hid = '${h['id']}';
                   return ListTile(
-                    leading: CircleAvatar(backgroundColor: color.withValues(alpha: .12), child: Icon(icon, color: color, size: 20)),
+                    leading: admin && selected.isNotEmpty
+                        ? Checkbox(value: selected.contains(hid), onChanged: (v) => setState(() => v == true ? selected.add(hid) : selected.remove(hid)))
+                        : CircleAvatar(backgroundColor: color.withValues(alpha: .12), child: Icon(icon, color: color, size: 20)),
+                    onLongPress: admin ? () => setState(() => selected.contains(hid) ? selected.remove(hid) : selected.add(hid)) : null,
                     title: Text(tr(businessName('${h['entity_type']}', ch))),
                     subtitle: Text('${names['${h['changed_by']}'] ?? '—'} · ${fmtDateTime(h['changed_at'])}${shop != null ? ' · $shop' : ''}'),
                     trailing: amount != null && toNum(amount) != 0 ? Text(sar(amount), style: const TextStyle(fontWeight: FontWeight.w700)) : null,
-                    onTap: () => _detail(h, names, shops),
+                    onTap: () => selected.isNotEmpty ? setState(() => selected.contains(hid) ? selected.remove(hid) : selected.add(hid)) : _detail(h, names, shops),
                   );
                 },
               ),
-            );
+            )),
+            ]);
           },
         ),
       ),
@@ -176,6 +348,19 @@ class _ActivityScreenState extends State<ActivityScreen> {
         KV('Action', '${h['action']}'),
         KV('By', names['${h['changed_by']}'] ?? '—'),
         KV('When', fmtDateTime(h['changed_at'])),
+        if (AppSession.instance.access!.isAdmin)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              onPressed: () {
+                Navigator.pop(c);
+                _deleteIds(['${h['id']}']);
+              },
+              icon: const Icon(Icons.delete_outline, size: 16),
+              label: Text(tr('Delete activity log')),
+            ),
+          ),
         const Divider(),
         for (final e in ch.entries.where((e) => !['id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'search_text'].contains(e.key)))
           if (e.value is Map && (e.value as Map).containsKey('to') && (e.value as Map).containsKey('from'))
