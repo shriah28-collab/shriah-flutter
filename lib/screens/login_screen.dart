@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _busy = true);
     try {
-      final r = await Session.instance.signIn(id, _pw.text);
+      final r = await AppSession.instance.signIn(id, _pw.text);
       if (!r.ok) {
         toast(r.reason == 'inactive' ? 'Your employee account is inactive. Please contact an administrator.' : 'Wrong username or password.', error: true);
       } else {

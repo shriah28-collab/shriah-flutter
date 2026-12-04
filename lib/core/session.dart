@@ -14,9 +14,9 @@ class LoginResult {
 }
 
 /// Signed-in user, profile and access. One instance for the whole app.
-class Session extends ChangeNotifier {
-  Session._();
-  static final Session instance = Session._();
+class AppSession extends ChangeNotifier {
+  AppSession._();
+  static final AppSession instance = AppSession._();
 
   User? get user => db.auth.currentUser;
   Map<String, dynamic>? profile;
@@ -50,7 +50,7 @@ class Session extends ChangeNotifier {
     loadError = null;
     notifyListeners();
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<dynamic>([
         db.rpc('my_access_basics'),
         db.rpc('rba_access_of', params: {'_uid': u.id}),
         db.from('profiles').select('id, full_name, email, username, mobile, avatar_url, landing_page').eq('id', u.id).maybeSingle(),

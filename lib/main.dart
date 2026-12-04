@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/calc.dart';
 import 'core/config.dart';
 import 'core/i18n.dart';
 import 'core/session.dart';
@@ -15,8 +16,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   await I18n.instance.load();
+  await WorkingDate.instance.load();
   registerScreens();
-  await Session.instance.start();
+  await AppSession.instance.start();
   runApp(const ShriahApp());
 }
 
@@ -26,7 +28,7 @@ class ShriahApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([I18n.instance, Session.instance]),
+      listenable: Listenable.merge([I18n.instance, AppSession.instance]),
       builder: (context, _) {
         final i18n = I18n.instance;
         return MaterialApp(
@@ -52,7 +54,7 @@ class _Root extends StatelessWidget {
   const _Root();
   @override
   Widget build(BuildContext context) {
-    final s = Session.instance;
+    final s = AppSession.instance;
     if (s.user == null) return const LoginScreen();
     if (s.access == null) {
       return Scaffold(

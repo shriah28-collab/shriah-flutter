@@ -90,6 +90,7 @@ jobs:
           set +e
           mkdir -p out
           cp ci_*.txt out/ 2>/dev/null
+          cp pubspec.lock out/ 2>/dev/null
           cp -r e2e-out/. out/ 2>/dev/null
           printf '{"run": %s, "sha": "%s", "analyze": "%s", "build": "%s", "sign": "%s", "e2e": "%s"}\n' \
             "${{ github.run_number }}" "${{ github.sha }}" "${{ steps.analyze.outcome }}" "${{ steps.build.outcome }}" \

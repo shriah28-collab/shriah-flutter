@@ -52,6 +52,8 @@ String routeLabel(String route) {
   return route;
 }
 
+void goRoute(BuildContext context, String route) => context.findAncestorStateOfType<ShellState>()?.go(route);
+
 class Shell extends StatefulWidget {
   const Shell({super.key});
   @override
@@ -66,7 +68,7 @@ class ShellState extends State<Shell> {
   @override
   void initState() {
     super.initState();
-    _route = Session.instance.access?.primaryRoute ?? 'summary';
+    _route = AppSession.instance.access?.primaryRoute ?? 'summary';
   }
 
   void go(String route) {
@@ -75,14 +77,14 @@ class ShellState extends State<Shell> {
   }
 
   bool _ok(_Nav n) {
-    final a = Session.instance.access!;
+    final a = AppSession.instance.access!;
     if (n.adminOnly && !a.isAdmin) return false;
     return n.pageKey == null || a.hasPage(n.pageKey!);
   }
 
   @override
   Widget build(BuildContext context) {
-    final a = Session.instance.access!;
+    final a = AppSession.instance.access!;
     final bottom = _bottom.where(_ok).toList();
     final idx = bottom.indexWhere((n) => n.route == _route);
     final allowed = _route == 'no-access' ? false : (() {
@@ -122,7 +124,7 @@ class ShellState extends State<Shell> {
   }
 
   Widget _drawer(bool isAdmin) {
-    final s = Session.instance;
+    final s = AppSession.instance;
     return Drawer(
       child: SafeArea(
         child: ListView(children: [

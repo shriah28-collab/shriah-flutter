@@ -51,7 +51,7 @@ Future<void> login(WidgetTester t, String user) async {
 }
 
 Future<void> logout(WidgetTester t) async {
-  await Session.instance.signOut();
+  await AppSession.instance.signOut();
   await pumpFor(t, const Duration(seconds: 2));
 }
 
@@ -71,11 +71,11 @@ void main() {
     await t.enterText(find.byKey(const Key('login-pw')), 'wrong-password');
     await t.tap(find.byKey(const Key('login-submit')));
     await pumpFor(t, const Duration(seconds: 5));
-    expect(Session.instance.user, isNull, reason: 'wrong password must not sign in');
+    expect(AppSession.instance.user, isNull, reason: 'wrong password must not sign in');
 
     for (final user in ['admin', 'cashier', 'wholesaler']) {
       await login(t, user);
-      expect(Session.instance.access, isNotNull, reason: '$user access loaded');
+      expect(AppSession.instance.access, isNotNull, reason: '$user access loaded');
       await shot(binding, t, '${user}_01_home');
       await runFlows(binding, t, user, shot);
       await logout(t);
