@@ -15,6 +15,7 @@ import 'pos_screen.dart';
 import '../low_stock_screen.dart';
 import 'products_screen.dart';
 import 'sales_return_screen.dart';
+import 'stock_count_screen.dart';
 import 'sale_detail.dart';
 import 'wh_data.dart';
 
@@ -200,6 +201,7 @@ class _Dashboard extends StatelessWidget {
               _act(context, Icons.category, 'Categories', () => openPage(context, 'Categories', (_) => const CategoriesScreen())),
               _act(context, Icons.store, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())),
               if (sd.can('allow_sales_return')) _act(context, Icons.undo, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen()), key: 'qa-return'),
+              _act(context, Icons.fact_check_outlined, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())),
               _act(context, Icons.warning_amber, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())),
             ]),
             const SizedBox(height: 12),

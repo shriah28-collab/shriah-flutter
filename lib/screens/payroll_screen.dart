@@ -1,0 +1,237 @@
+// Port of src/routes/_app/payroll.tsx (PDF slips are shared as text summaries).
+import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../core/calc.dart';
+import '../core/format.dart';
+import '../core/i18n.dart';
+import '../core/session.dart';
+import '../core/theme.dart';
+import '../ui/widgets.dart';
+import 'monthly_screens.dart' show monthLabelIso;
+
+double _num(String v) {
+  final n = double.tryParse(v) ?? 0;
+  return n > 0 ? n : 0;
+}
+
+double _r2(num n) => (n * 100).round() / 100;
+
+String defaultPayrollMonth() {
+  final t = riyadhToday();
+  final first = DateTime.parse('${t.substring(0, 8)}01');
+  return int.parse(t.substring(8, 10)) <= 10 ? ymd(DateTime(first.year, first.month - 1, 1)) : ymd(first);
+}
+
+class PayrollScreen extends StatefulWidget {
+  const PayrollScreen({super.key});
+  @override
+  State<PayrollScreen> createState() => _PayrollScreenState();
+}
+
+class _PayrollScreenState extends State<PayrollScreen> {
+  final _k = GlobalKey<AsyncBodyState>();
+  String month = defaultPayrollMonth();
+  bool busy = false;
+
+  void _reload() => _k.currentState?.reload();
+
+  Future<void> _rpc(String fn, Map<String, dynamic> args, String Function(dynamic) ok) async {
+    setState(() => busy = true);
+    try {
+      final r = await db.rpc(fn, params: args);
+      toast(ok(r));
+      _reload();
+    } catch (e) {
+      toastError(e);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _generate() async {
+    setState(() => busy = true);
+    try {
+      final n = toNum(await db.rpc('payroll_generate', params: {'_month': month}));
+      if (n > 0) {
+        toast('${n.toInt()} payslips created');
+      } else {
+        final emps = rows(await db.from('employees').select('name,monthly_salary,status').eq('is_deleted', false));
+        final none = emps.where((e) => (e['status'] ?? 'active') == 'active' && !(toNum(e['monthly_salary']) > 0)).map((e) => e['name']).toList();
+        toast(none.isNotEmpty ? 'Monthly salary is 0 for: ${none.join(', ')}. Set it in Employees → Edit Employee, then try again.' : 'Nothing new to create', error: none.isNotEmpty);
+      }
+      _reload();
+    } catch (e) {
+      toastError(e);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  void _share(List<Map<String, dynamic>> slips) {
+    final b = StringBuffer('*Payroll — ${monthLabelIso(month)}*\n');
+    for (final s in slips) {
+      b.writeln('${s['employee_name']} (${s['shop_name'] ?? ''}) · Basic ${num2(s['basic'])} · Net ${num2(s['net'])} · ${s['status']}');
+    }
+    b.writeln('\nTotal: ${sar(slips.fold<num>(0, (a, s) => a + toNum(s['net'])))}');
+    Share.share(b.toString());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can see payroll.');
+    return AsyncBody<List<Map<String, dynamic>>>(
+      key: ValueKey(month),
+      load: () async => rows(await db.from('payslips').select().eq('month', month).order('shop_name').order('employee_name')),
+      builder: (context, slips, reload) {
+        final groups = <String, List<Map<String, dynamic>>>{};
+        for (final s in slips) {
+          groups.putIfAbsent('${s['shop_name'] ?? 'No shop'}', () => []).add(s);
+        }
+        final total = slips.fold<num>(0, (a, s) => a + toNum(s['net']));
+        final pending = slips.where((s) => s['status'] == 'pending').toList();
+        return ListView(padding: const EdgeInsets.all(12), children: [
+          Row(children: [
+            IconButton(icon: const Icon(Icons.chevron_left), onPressed: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }),
+            Expanded(child: Center(child: Text(monthLabelIso(month), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)))),
+            IconButton(icon: const Icon(Icons.chevron_right), onPressed: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }),
+          ]),
+          Card(
+            color: AppColors.primary.withValues(alpha: .08),
+            child: ListTile(title: Text(tr('Total to pay')), subtitle: Text('${slips.length} ${tr('employees')} · ${pending.length} ${tr('pending')}'), trailing: Text(sar(total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          ),
+          if (slips.isEmpty) ...[
+            EmptyState('${tr('No payslips for')} ${monthLabelIso(month)}'),
+            FilledButton(key: const Key('pay-gen'), onPressed: busy ? null : _generate, child: Text(tr('Create payslips'))),
+          ] else ...[
+            for (final g in groups.entries)
+              Card(
+                child: Column(children: [
+                  ListTile(
+                    title: Text(g.key, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('${g.value.length} ${tr('employees')}'),
+                    trailing: Text(sar(g.value.fold<num>(0, (a, s) => a + toNum(s['net']))), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                  for (final s in g.value)
+                    ListTile(
+                      dense: true,
+                      title: Text('${s['employee_name']}'),
+                      subtitle: Text('Basic ${num2(s['basic'])}${toNum(s['overtime_amount']) > 0 ? ' · OT ${num2(s['overtime_amount'])}' : ''}${toNum(s['bonus']) > 0 ? ' · Bonus ${num2(s['bonus'])}' : ''}${toNum(s['absent_days']) > 0 ? ' · Absent ${num2(s['absent_days'])}d' : ''}'),
+                      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Text(num2(s['net']), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text(tr('${s['status']}'), style: TextStyle(fontSize: 11, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
+                      ]),
+                      onTap: () => _slip(s),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Row(children: [
+                      Expanded(child: OutlinedButton.icon(onPressed: () => _share(g.value), icon: const Icon(Icons.share, size: 16), label: Text(tr('Share')))),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: busy || !g.value.any((s) => s['status'] == 'pending')
+                              ? null
+                              : () async {
+                                  final pend = g.value.where((s) => s['status'] == 'pending').toList();
+                                  if (!await confirm(context, 'Mark ${pend.length} paid?', message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}')) return;
+                                  await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');
+                                },
+                          child: Text(tr('Mark all paid')),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ),
+            Row(children: [
+              Expanded(child: TextButton(onPressed: busy ? null : _generate, child: Text(tr('Add missing employees')))),
+              Expanded(
+                child: TextButton(
+                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                  onPressed: pending.isEmpty
+                      ? null
+                      : () async {
+                          if (!await confirm(context, 'Remove all unpaid payslips?', message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) return;
+                          await _rpc('payroll_delete_month_unpaid', {'_month': month}, (n) => '$n unpaid payslips removed');
+                        },
+                  child: Text(tr('Remove unpaid')),
+                ),
+              ),
+            ]),
+            OutlinedButton.icon(onPressed: () => _share(slips), icon: const Icon(Icons.share), label: Text(tr('Share all'))),
+          ],
+        ]);
+      },
+    );
+  }
+
+  void _slip(Map<String, dynamic> s) {
+    final paid = s['status'] == 'paid';
+    String v(String k) => toNum(s[k]) == 0 ? '' : '${s[k]}';
+    final c = {
+      'absent': TextEditingController(text: v('absent_days')), 'pen': TextEditingController(text: v('penalty')), 'oth': TextEditingController(text: v('overtime_hours')),
+      'ota': TextEditingController(text: v('overtime_amount')), 'bonus': TextEditingController(text: v('bonus')), 'adv': TextEditingController(text: v('advance_deduction')),
+    };
+    final basic = toNum(s['basic']).toDouble();
+    showSheet(
+      context,
+      (ctx) => FutureBuilder<dynamic>(
+        future: s['employee_id'] == null ? Future.value(null) : db.rpc('employee_advance_balance', params: {'_ids': [s['employee_id']]}),
+        builder: (ctx, bal) => StatefulBuilder(builder: (ctx, set) {
+          final absence = _r2(basic / 30 * _num(c['absent']!.text));
+          final net = _r2(basic + _num(c['ota']!.text) + _num(c['bonus']!.text) - absence - _num(c['adv']!.text) - _num(c['pen']!.text));
+          final b = bal.data is List && (bal.data as List).isNotEmpty ? toNum((bal.data as List).first['balance']).toDouble() : null;
+          Widget f(String k, String label) => Expanded(
+                child: TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr(label)), onChanged: (_) => set(() {})),
+              );
+          return Padding(
+            padding: EdgeInsets.fromLTRB(14, 14, 14, MediaQuery.of(ctx).viewInsets.bottom + 14),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('${s['employee_name']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              Text('${s['shop_name'] ?? ''} · ${monthLabelIso('${s['month']}')} · Basic ${num2(basic)}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              Row(children: [f('absent', 'Absent days'), const SizedBox(width: 8), f('pen', 'Penalty')]),
+              Text('− ${num2(absence)}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Row(children: [f('oth', 'Overtime hours'), const SizedBox(width: 8), f('ota', 'Overtime amount')]),
+              Row(children: [f('bonus', 'Bonus'), const SizedBox(width: 8), f('adv', 'Advance deduction')]),
+              if (b != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text('${tr('Advance owed')}: ${num2(paid ? b + _num(c['adv']!.text) : b)} · ${tr('deducting')} ${num2(_num(c['adv']!.text))} · ${tr('left')} ${num2((_r2((paid ? b + _num(c['adv']!.text) : b) - _num(c['adv']!.text))).clamp(0, double.infinity))}', style: const TextStyle(fontSize: 12)),
+                ),
+              KV('Net pay', sar(net), bold: true),
+              const SizedBox(height: 8),
+              if (paid)
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _rpc('payroll_undo_paid', {'_id': s['id']}, (_) => 'Payment undone');
+                  },
+                  icon: const Icon(Icons.undo),
+                  label: Text(tr('Undo paid')),
+                )
+              else ...[
+                FilledButton(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _rpc('payroll_update', {
+                      '_id': s['id'], '_absent': _num(c['absent']!.text), '_ot_hours': _num(c['oth']!.text), '_ot_amount': _num(c['ota']!.text),
+                      '_bonus': _num(c['bonus']!.text), '_advance': _num(c['adv']!.text), '_penalty': _num(c['pen']!.text), '_notes': null,
+                    }, (_) => 'Saved');
+                  },
+                  child: Text(tr('Save')),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _rpc('payroll_mark_paid', {'_ids': [s['id']], '_method': 'cash'}, (n) => '$n marked paid');
+                  },
+                  icon: const Icon(Icons.check),
+                  label: Text(tr('Mark paid (saved values)')),
+                ),
+              ],
+            ]),
+          );
+        }),
+      ),
+    );
+  }
+}

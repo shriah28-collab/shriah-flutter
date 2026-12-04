@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'activity_screen.dart';
 import 'pages.dart';
+import 'payroll_screen.dart';
 import 'rules_screen.dart';
 import 'shop_management_screen.dart';
 
@@ -56,6 +57,7 @@ class SettingsScreen extends StatelessWidget {
         _tile(context, Icons.store_mall_directory_outlined, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen()),
         _tile(context, Icons.admin_panel_settings_outlined, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen()),
         _tile(context, Icons.delete_sweep_outlined, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen()),
+        if (a.isAdmin) _tile(context, Icons.payments_outlined, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen()),
         _tile(context, Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen()),
       ],
       const SizedBox(height: 12),

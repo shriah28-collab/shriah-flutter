@@ -6,6 +6,7 @@ import 'shop_management_screen.dart';
 import 'company_transactions_screen.dart';
 import 'low_stock_screen.dart';
 import 'wholesale/products_screen.dart';
+import 'wholesale/stock_count_screen.dart';
 import 'wholesale/sales_return_screen.dart';
 import 'daily_closing_screen.dart';
 import 'daily_report_screen.dart';
@@ -17,6 +18,7 @@ import 'purchase_tax_screen.dart';
 import 'reports_screen.dart';
 import 'profit_summary_screen.dart';
 import 'monthly_screens.dart';
+import 'payroll_screen.dart';
 import 'shop/shop_screen.dart';
 import 'summary_screen.dart';
 import 'vault_screen.dart';
@@ -40,6 +42,8 @@ void registerScreens() {
     'profit-summary': (c) => const ProfitSummaryScreen(),
     'monthly-snapshot': (c) => const MonthlySnapshotScreen(),
     'monthly-closing': (c) => const MonthlyClosingScreen(),
+    'payroll': (c) => const PayrollScreen(),
+    'stock-count': (c) => const StockCountScreen(),
     'settings': (c) => const SettingsScreen(),
     'shop-management': (c) => const ShopManagementScreen(),
     'activity': (c) => const ActivityScreen(),
