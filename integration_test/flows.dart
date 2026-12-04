@@ -274,6 +274,75 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
 
   await simpleAdd('admin shop management add', 'shops', 'shop-management', [('shop-add', null), ('shop-name', 'E2E Shop ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('shop-save', null)]);
 
+  // ---- live-parity UI checks (no sharing / no writes) ----
+  await _step('admin global search', () async {
+    await _go(t, 'summary');
+    await _tap(t, find.byKey(const Key('search')));
+    if (!await _waitFor(t, find.byKey(const Key('global-search')))) throw 'search page missing';
+    await t.enterText(find.byKey(const Key('global-search')), 'Test');
+    await _pump(t, 4);
+    await shot(b, t, 'admin_95_search');
+    if (find.textContaining('Test').evaluate().length < 2) throw 'no search results';
+    await _back(t);
+  });
+  await _step('admin notification bell', () async {
+    await _go(t, 'summary');
+    await _tap(t, find.byKey(const Key('bell')));
+    if (!await _waitFor(t, find.text('Notifications').last, seconds: 5)) throw 'bell panel missing';
+    await shot(b, t, 'admin_96_bell');
+    await _back(t);
+  });
+  await _step('admin working date chip', () async {
+    await _go(t, 'summary');
+    await _tap(t, find.byKey(const Key('working-date')));
+    if (!await _waitFor(t, find.text('Month end'), seconds: 5)) throw 'date sheet missing';
+    await _back(t);
+  });
+  await _step('admin vault tabs', () async {
+    await _go(t, 'company-vault');
+    for (final tab in ['Expiring Soon', 'Expired', 'Needs Attention', 'Shops', 'No Expiry', 'Archived']) {
+      final f = find.textContaining(tab);
+      if (f.evaluate().isEmpty) throw 'tab $tab missing';
+    }
+    await _tap(t, find.textContaining('Shops').first);
+    await _pump(t, 2);
+    await shot(b, t, 'admin_97_vault_shops');
+  });
+  await _step('admin rules tabs', () async {
+    await _go(t, 'rules-by-ahsan');
+    await _pump(t, 3);
+    for (final tab in ['Overview', 'Activity', 'Entry Rules', 'Login & Security']) {
+      final f = find.widgetWithText(Tab, tab);
+      if (f.evaluate().isEmpty) throw 'tab $tab missing';
+      await _tap(t, f);
+      await _pump(t, 4);
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw '$tab shows an error';
+      await shot(b, t, 'admin_98_rules_${tab.split(' ').first.toLowerCase()}');
+    }
+  });
+  await _step('admin settings sections', () async {
+    for (final sec in ['General Settings', 'Appearance & Display', 'Notification Center', 'Offline Mode']) {
+      await _go(t, 'settings');
+      await _tap(t, find.text(sec));
+      await _pump(t, 4);
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw '$sec shows an error';
+      await shot(b, t, 'admin_99_settings_${sec.split(' ').first.toLowerCase()}');
+    }
+  });
+  await _step('admin closing assistant', () async {
+    await _go(t, 'daily-closing');
+    await _tap(t, find.byKey(const Key('closing-analyze')));
+    await _pump(t, 2);
+    if (find.textContaining('Re-analyze').evaluate().isEmpty) throw 'assistant did not run';
+  });
+  await _step('admin manual payslips', () async {
+    await _go(t, 'payroll');
+    await _tap(t, find.byKey(const Key('pay-manual')));
+    if (!await _waitFor(t, find.text('Manual pay slips'), seconds: 8)) throw 'manual payslips missing';
+    await shot(b, t, 'admin_99_manual_payslips');
+    await _back(t);
+  });
+
   await _back(t);
   if (failures.isNotEmpty) debugPrint('E2E FAILURES:\n${failures.join('\n')}');
 }
