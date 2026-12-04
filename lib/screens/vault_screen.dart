@@ -312,6 +312,11 @@ class _VaultScreenState extends State<VaultScreen> {
                 Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
                 if (tab != 'txns' && tab != 'attention')
                   IconButton(tooltip: tr('Filters'), isSelected: showFilters, icon: const Icon(Icons.tune), onPressed: () => setState(() => showFilters = !showFilters)),
+                if (d.perms.can('manage_categories'))
+                  IconButton(tooltip: tr('Categories'), icon: const Icon(Icons.folder_copy_outlined), onPressed: () async {
+                    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _VaultCategories(d: d)));
+                    _reload();
+                  }),
               ]),
               if (showFilters && tab != 'txns' && tab != 'attention')
                 Card(
@@ -934,4 +939,93 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
     ),
   ));
   return r == true;
+}
+
+
+/// ManageDialog in components/vault/vault-forms.tsx — document / transaction categories.
+class _VaultCategories extends StatefulWidget {
+  final VaultData d;
+  const _VaultCategories({required this.d});
+  @override
+  State<_VaultCategories> createState() => _VaultCategoriesState();
+}
+
+class _VaultCategoriesState extends State<_VaultCategories> {
+  String kind = 'document', parent = '';
+  final name = TextEditingController();
+  late List<Map<String, dynamic>> cats = widget.d.categories;
+
+  Future<void> _refresh() async {
+    cats = rows(await db.from('vault_categories').select().order('sort_order').order('name'));
+    safeSet(() {});
+  }
+
+  Future<void> _add() async {
+    if (name.text.trim().isEmpty) return;
+    try {
+      await db.from('vault_categories').insert({'name': name.text.trim(), 'kind': kind, 'parent_id': parent.isEmpty ? null : parent, 'sort_order': 100});
+      name.clear();
+      parent = '';
+      await _refresh();
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Future<void> _remove(Map c) async {
+    final used = widget.d.docs.any((x) => x['category_id'] == c['id']) || widget.d.txns.any((t) => t['category_id'] == c['id']);
+    try {
+      if (used) {
+        await db.from('vault_categories').update({'is_active': false}).eq('id', c['id']);
+      } else {
+        await db.from('vault_categories').delete().eq('id', c['id']);
+      }
+      toast(used ? 'Category is in use — archived instead' : 'Category deleted');
+      await _refresh();
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = cats.where((c) => c['kind'] == kind).toList();
+    final roots = list.where((c) => c['parent_id'] == null && c['is_active'] != false).toList();
+    final ordered = [for (final r in list.where((c) => c['parent_id'] == null)) ...[r, ...list.where((s) => s['parent_id'] == r['id'])]];
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Categories'))),
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        SegmentedButton<String>(
+          segments: [ButtonSegment(value: 'document', label: Text(tr('Doc categories'))), ButtonSegment(value: 'transaction', label: Text(tr('Txn categories')))],
+          selected: {kind},
+          onSelectionChanged: (s) => setState(() { kind = s.first; parent = ''; }),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: TextField(controller: name, decoration: InputDecoration(isDense: true, hintText: tr('New category')), onSubmitted: (_) => _add())),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 140,
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('p/$kind/$parent'),
+              isExpanded: true,
+              initialValue: parent,
+              items: [DropdownMenuItem(value: '', child: Text(tr('Top level'))), for (final r in roots) DropdownMenuItem(value: '${r['id']}', child: Text('${tr('Sub of')} ${r['name']}', overflow: TextOverflow.ellipsis))],
+              onChanged: (v) => setState(() => parent = v ?? ''),
+            ),
+          ),
+          IconButton.filled(onPressed: _add, icon: const Icon(Icons.add)),
+        ]),
+        const SizedBox(height: 8),
+        if (ordered.isEmpty) EmptyState('Nothing yet'),
+        for (final c in ordered)
+          ListTile(
+            dense: true,
+            title: Text('${c['parent_id'] != null ? '— ' : ''}${c['name']}${c['is_active'] == false ? ' (${tr('archived')})' : ''}',
+                style: TextStyle(color: c['is_active'] == false || c['parent_id'] != null ? AppColors.muted : null)),
+            trailing: c['is_active'] == false ? null : IconButton(icon: const Icon(Icons.delete_outline, size: 18), onPressed: () => _remove(c)),
+          ),
+      ]),
+    );
+  }
 }
