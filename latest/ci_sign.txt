@@ -1,7 +1,0 @@
-Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 10,000 days
-	for: CN=ShRiAh Group, O=ShRiAh Group, C=SA
-
-Warning:
-The JKS keystore uses a proprietary format. It is recommended to migrate to PKCS12 which is an industry standard format using "keytool -importkeystore -srckeystore ci-keystore/release.jks -destkeystore ci-keystore/release.jks -deststoretype pkcs12".
-new signing key created
--rw-r--r-- 1 runner runner 54477276 Dec  4 00:36 build/app/outputs/flutter-apk/shriah-erp-signed.apk
