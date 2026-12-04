@@ -23,6 +23,7 @@ import 'website_screen.dart';
 import 'sale_detail.dart';
 import 'wh_data.dart';
 import 'wh_tools.dart';
+import '../../logic/profit.dart';
 
 const _tabIcons = {
   'dashboard': Icons.grid_view_rounded, 'sales': Icons.shopping_bag_outlined, 'purchases': Icons.local_shipping_outlined, 'customers': Icons.people_outline,
@@ -229,7 +230,7 @@ class _Dashboard extends StatefulWidget {
   State<_Dashboard> createState() => _DashboardState();
 }
 
-typedef _Bucket = ({double profit, double revenue, double cost, double qty, double expense});
+typedef _Bucket = ProfitBucket;
 
 class _DashboardState extends State<_Dashboard> {
   WholesaleFinancials? fin;
@@ -261,36 +262,11 @@ class _DashboardState extends State<_Dashboard> {
   Future<Map<String, _Bucket>> _profit() async {
     final w = WorkingDate.instance.date;
     final r = await Future.wait<dynamic>([
-      db.from('shop_products_safe').select('id,purchase_price,price'),
-      db.from('shop_sales').select('items,created_at').eq('is_deleted', false).neq('status', 'cancelled'),
-      db.from('wholesale_expenses').select('amount,expense_date').eq('is_deleted', false),
+      fetchAllRows(() => db.from('shop_products_safe').select('id,purchase_price,price').order('id')),
+      fetchAllRows(() => db.from('shop_sales').select('items,created_at').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
+      fetchAllRows(() => db.from('wholesale_expenses').select('amount,expense_date').eq('is_deleted', false).order('id')),
     ]);
-    final cost = {for (final p in rows(r[0])) '${p['id']}': toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']).toDouble() : toNum(p['price']).toDouble()};
-    final dayStart = DateTime.parse('${w}T00:00:00+03:00'), dayEnd = DateTime.parse('${w}T23:59:59.999+03:00');
-    final monthStart = DateTime.parse('${w.substring(0, 8)}01T00:00:00+03:00');
-    final acc = {for (final k in ['daily', 'monthly', 'all']) k: [0.0, 0.0, 0.0, 0.0, 0.0]};
-    for (final row in rows(r[1])) {
-      final t = DateTime.tryParse('${row['created_at']}');
-      if (t == null) continue;
-      for (final it in (row['items'] as List? ?? [])) {
-        final pid = '${(it as Map)['product_id'] ?? it['id'] ?? ''}';
-        final q = toNum(it['qty']).toDouble();
-        if (pid.isEmpty || q <= 0) continue;
-        final rev = toNum(it['price']) * q, c = (cost[pid] ?? 0) * q;
-        void add(String k) => acc[k] = [acc[k]![0] + rev - c, acc[k]![1] + rev, acc[k]![2] + c, acc[k]![3] + q, acc[k]![4]];
-        add('all');
-        if (!t.isBefore(monthStart) && !t.isAfter(dayEnd)) add('monthly');
-        if (!t.isBefore(dayStart) && !t.isAfter(dayEnd)) add('daily');
-      }
-    }
-    final mk = '${w.substring(0, 8)}01';
-    for (final e in rows(r[2])) {
-      final a = toNum(e['amount']).toDouble(), d = '${e['expense_date']}';
-      acc['all']![4] += a;
-      if (d.compareTo(mk) >= 0 && d.compareTo(w) <= 0) acc['monthly']![4] += a;
-      if (d == w) acc['daily']![4] += a;
-    }
-    return {for (final e in acc.entries) e.key: (profit: e.value[0], revenue: e.value[1], cost: e.value[2], qty: e.value[3], expense: e.value[4])};
+    return computeProfitBuckets(rows(r[0]), rows(r[1]), rows(r[2]), w);
   }
 
   String _f(num v) => 'SAR ${NumberFormat('#,##0.##').format(v)}';
@@ -940,8 +916,8 @@ class _CustomerStatementState extends State<CustomerStatement> {
     final id = '${c['id']}';
     final r = await Future.wait<dynamic>([
       fetchCustomerBalance(id),
-      db.from('shop_sales').select('id,invoice_number,total,paid_amount,due_amount,txn_date,created_at,status,payment_method').eq('customer_id', id).eq('is_deleted', false).order('created_at').order('id'),
-      db.from('pos_payments').select('id,amount,allocated_amount,method,txn_date,created_at,kind,notes,sale_id').eq('customer_id', id).order('created_at').order('id'),
+      fetchAllRows(() => db.from('shop_sales').select('id,invoice_number,total,paid_amount,due_amount,txn_date,created_at,status,payment_method').eq('customer_id', id).eq('is_deleted', false).order('created_at').order('id')),
+      fetchAllRows(() => db.from('pos_payments').select('id,amount,allocated_amount,method,txn_date,created_at,kind,notes,sale_id').eq('customer_id', id).order('created_at').order('id')),
     ]);
     return _last = (r[0] as PosBalance, customerStatementLedger(toNum(c['opening_due']).toDouble(), rows(r[1]), rows(r[2])));
   }
@@ -1486,8 +1462,8 @@ class _SdDashboard extends StatelessWidget {
     final start = DateTime.parse('${w}T00:00:00+03:00').toUtc().toIso8601String(), end = DateTime.parse('${w}T23:59:59+03:00').toUtc().toIso8601String();
     final r = await Future.wait<dynamic>([
       db.from('shop_orders').select('id').eq('status', 'pending').eq('is_deleted', false),
-      db.from('shop_sales').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false),
-      db.from('shop_purchases').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false),
+      fetchAllRows(() => db.from('shop_sales').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false).order('id')),
+      fetchAllRows(() => db.from('shop_purchases').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false).order('id')),
       db.from('shop_sales').select('id,invoice_number,total,created_at,customer_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
       db.from('shop_purchases').select('id,total,created_at,party_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
       db.from('pos_payments').select('id,amount,created_at,kind,notes').eq('kind', 'payment_in').order('created_at', ascending: false).limit(8),

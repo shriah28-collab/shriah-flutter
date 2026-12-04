@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
-import '../daily_report_screen.dart' show fetchAllRows;
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';

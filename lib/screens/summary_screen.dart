@@ -32,7 +32,7 @@ Future<_HomeData> _load() async {
     fetchAllShopEntries(),
     fetchWholesaleFinancials(),
     fetchEmployeeBalances(),
-    db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to),
+    fetchAllRows(() => db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to).order('id')),
     db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle(),
     db.from('cash_in_hand_snapshots').select().order('snapshot_date', ascending: false).order('created_at', ascending: false).limit(60),
   ]);

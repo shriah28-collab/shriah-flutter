@@ -15,15 +15,6 @@ import 'wholesale/sale_detail.dart';
 String dhakaToday() => ymd(DateTime.now().toUtc().add(const Duration(hours: 6)));
 
 /// Reads every page of a query (1000 rows per page), like fetchAll() on the web.
-Future<List<Map<String, dynamic>>> fetchAllRows(dynamic Function() build) async {
-  final out = <Map<String, dynamic>>[];
-  for (var offset = 0;; offset += 1000) {
-    final data = await build().range(offset, offset + 999);
-    final l = rows(data);
-    out.addAll(l);
-    if (l.length < 1000) return out;
-  }
-}
 
 String timeOf(dynamic ts) {
   final d = parseTs(ts);
@@ -85,10 +76,9 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
 
 class _StateMsg extends StatelessWidget {
   final String text;
-  final IconData icon;
-  const _StateMsg(this.text, {this.icon = Icons.warning_amber_rounded});
+  const _StateMsg(this.text);
   @override
-  Widget build(BuildContext context) => ListView(children: [EmptyState(text, icon: icon)]);
+  Widget build(BuildContext context) => ListView(children: [EmptyState(text, icon: Icons.warning_amber_rounded)]);
 }
 
 class _ShopTab extends StatelessWidget {

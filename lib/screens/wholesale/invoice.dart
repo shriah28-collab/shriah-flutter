@@ -14,10 +14,8 @@ import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../ui/widgets.dart';
 import 'wh_data.dart';
+import '../../logic/vat.dart';
 
-int _h(num sar) => (sar * 100).round();
-int _excl(int inclH) => (inclH * 100 / 115).round();
-int _vatOf(int netH) => (netH * 15 / 100).round();
 String money(num v) => fmtMoney(v);
 String fmtMoney(num v) {
   final s = v.toStringAsFixed(2);
@@ -115,18 +113,10 @@ Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
       d.logoUrl = s['logo_url']?.toString();
     }
   } catch (_) {}
-  // computeFromSale: lines net excl VAT from incl prices, taxable capped by total excl.
-  var lineNet = 0;
-  for (final it in d.items) {
-    final free = it.freeQty > it.qty ? it.qty : it.freeQty;
-    lineNet += _excl(_h(it.price * (it.qty - free)));
-  }
-  var taxable = _excl(_h(d.total));
-  if (taxable > lineNet) taxable = lineNet;
-  final vat = _vatOf(taxable);
-  d.taxable = taxable / 100;
-  d.vat = vat / 100;
-  d.grand = (taxable + vat) / 100;
+  final t = saleVatTotals([for (final it in d.items) (price: it.price, qty: it.qty, freeQty: it.freeQty)], d.total);
+  d.taxable = t.taxable / 100;
+  d.vat = t.vat / 100;
+  d.grand = t.grand / 100;
   return d;
 }
 

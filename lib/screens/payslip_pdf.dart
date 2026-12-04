@@ -7,6 +7,7 @@ import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/session.dart';
+import '../logic/payroll.dart';
 
 String _f(num n) => NumberFormat('#,##0.00').format(n);
 String _f0(num n) => NumberFormat('#,##0.##').format(n);
@@ -27,7 +28,7 @@ const _grey = PdfColor.fromInt(0xFF888888);
 const _light = PdfColor.fromInt(0xFFEEEEEE);
 final _mm = PdfPageFormat.mm;
 
-pw.Widget _box(pw.Widget child, {double w = .25, PdfColor? fill, bool flex = false}) => pw.Container(
+pw.Widget _box(pw.Widget child, {double w = .25, PdfColor? fill}) => pw.Container(
       decoration: pw.BoxDecoration(border: pw.Border.all(color: w > .3 ? PdfColors.black : _grey, width: w * _mm), borderRadius: pw.BorderRadius.circular(1.2 * _mm), color: fill),
       child: child,
     );
@@ -223,11 +224,7 @@ Future<List<Map<String, dynamic>>> withAdvanceDue(List<Map<String, dynamic>> lis
       if (r['advance_due_after'] != null)
         r
       else
-        {...r, 'advance_due_after': () {
-          final b = bal['${r['employee_id']}'] ?? 0;
-          final a = r['status'] == 'paid' ? b : b - toNum(r['advance_deduction']);
-          return a < 0 ? 0 : (a * 100).round() / 100;
-        }()},
+        {...r, 'advance_due_after': advanceDueAfter(bal['${r['employee_id']}'] ?? 0, '${r['status']}', toNum(r['advance_deduction']))},
   ];
 }
 

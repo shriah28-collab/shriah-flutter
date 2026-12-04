@@ -52,7 +52,7 @@ class ShopData {
     final r = await Future.wait<dynamic>([
       db.from('shops').select().eq('is_deleted', false),
       db.from('cashiers').select().eq('is_deleted', false).order('name'),
-      db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('created_at', ascending: false),
+      fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('created_at', ascending: false).order('id')),
       db.from('shop_deliveries').select().order('entry_date', ascending: false).order('created_at', ascending: false).limit(500),
       db.from('profiles').select('id, full_name, username, email'),
       db.from('user_roles').select('user_id, role'),

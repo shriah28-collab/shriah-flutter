@@ -89,11 +89,11 @@ Future<ReportData> loadReportData() async {
     db.from('cashiers').select().eq('is_deleted', false),
     db.from('parties').select().eq('is_deleted', false).order('name'),
     db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false),
-    db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false),
+    fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
     db.from('categories').select().eq('is_deleted', false),
     db.from('app_settings').select().eq('id', 1).maybeSingle(),
     db.from('employees').select().eq('is_deleted', false).order('name'),
-    db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false),
+    fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
   ]);
   return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]));
 }
@@ -234,14 +234,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ),
     ]);
   }
-
-  Widget _dateBtn(String label, String v, void Function(String) set) => OutlinedButton(
-        onPressed: () async {
-          final x = await pickDate(context, DateTime.parse(v));
-          if (x != null) set(ymd(x));
-        },
-        child: Text('${tr(label)}: $v', style: const TextStyle(fontSize: 12)),
-      );
 }
 
 Widget _grid(List<(String, num, Color?)> items) => GridView.count(
@@ -563,9 +555,9 @@ class _WholesaleReportState extends State<WholesaleReport> {
     switch (sub) {
       case 'customers':
         final r = await Future.wait<dynamic>([
-          db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false),
-          db.from('shop_sales').select('id,customer_id,customer_name,txn_date,total,paid_amount,due_amount,payment_method,status').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false),
-          db.from('pos_payments').select('customer_id,amount,allocated_amount,kind,txn_date').gte('txn_date', f).lte('txn_date', t),
+          fetchAllRows(() => db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false).order('id')),
+          fetchAllRows(() => db.from('shop_sales').select('id,customer_id,customer_name,txn_date,total,paid_amount,due_amount,payment_method,status').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
+          fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
         ]);
         final by = <String, Map<String, dynamic>>{};
         Map<String, dynamic> ensure(dynamic id, String name, [String phone = '']) =>
@@ -595,7 +587,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
           ('Total Due', arr.fold<double>(0, (s, x) => s + (x['due'] > 0 ? x['due'] : 0))),
         ], [for (final x in arr) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${x['inv']} ${tr('invoices')} · ${tr('Paid')} ${num2(x['paid'])}'), trailing: Text('${sar(x['total'])}\n${tr('Due')} ${num2(x['due'])}', textAlign: TextAlign.right))], 'Customer Sales');
       case 'suppliers':
-        final p = rows(await db.from('shop_purchases').select('supplier_name,supplier_mobile,total,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false));
+        final p = rows(await fetchAllRows(() => db.from('shop_purchases').select('supplier_name,supplier_mobile,total,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')));
         final m = <String, Map<String, dynamic>>{};
         for (final x in p) {
           if (x['status'] == 'cancelled') continue;
@@ -607,8 +599,8 @@ class _WholesaleReportState extends State<WholesaleReport> {
         return list([('Total Purchases', arr.fold<double>(0, (s, x) => s + x.value['total'])), ('Suppliers', arr.length)], [for (final x in arr) ListTile(dense: true, title: Text(x.key), subtitle: Text('${x.value['inv']} ${tr('invoices')}'), trailing: Text(sar(x.value['total'])))], 'Supplier Purchase');
       case 'products':
         final r = await Future.wait<dynamic>([
-          db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false),
-          db.from('shop_products_safe').select('id,name,stock,purchase_price,price').eq('is_deleted', false),
+          fetchAllRows(() => db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
+          fetchAllRows(() => db.from('shop_products_safe').select('id,name,stock,purchase_price,price').eq('is_deleted', false).order('id')),
         ]);
         final m = <String, Map<String, dynamic>>{for (final p in rows(r[1])) '${p['id']}': {'name': p['name'], 'qty': 0.0, 'sale': 0.0, 'cost': 0.0, 'pp': toNum(p['purchase_price'])}};
         for (final s in rows(r[0])) {
@@ -626,15 +618,15 @@ class _WholesaleReportState extends State<WholesaleReport> {
         final sale = arr.fold<double>(0, (s, x) => s + x['sale']), cost = arr.fold<double>(0, (s, x) => s + x['cost']);
         return list([('Sale Value', sale), ('Cost Value', cost), ('Profit', sale - cost)], [for (final x in arr) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${tr('Qty')} ${num2(x['qty'])} · ${tr('Profit')} ${num2(x['sale'] - x['cost'])}'), trailing: Text(sar(x['sale'])))], 'Product Sales');
       case 'stock':
-        final p = rows(await db.from('shop_products_safe').select('name,stock,min_stock,purchase_price,price').eq('is_deleted', false));
+        final p = rows(await fetchAllRows(() => db.from('shop_products_safe').select('name,stock,min_stock,purchase_price,price').eq('is_deleted', false).order('id')));
         final arr = [for (final x in p) {'name': x['name'], 'stock': toNum(x['stock']), 'min': toNum(x['min_stock']), 'pv': toNum(x['stock']) * toNum(x['purchase_price']), 'sv': toNum(x['stock']) * toNum(x['price'])}]
           ..sort((a, b) => (b['pv'] as num).compareTo(a['pv'] as num));
         final pv = arr.fold<num>(0, (s, x) => s + (x['pv'] as num)), sv = arr.fold<num>(0, (s, x) => s + (x['sv'] as num));
         return list([('Purchase Value', pv), ('Sale Value', sv), ('Est. Profit', sv - pv)], [for (final x in arr.take(300)) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${tr('Stock')} ${num2(x['stock'])}'), trailing: Text(sar(x['pv']), style: TextStyle(color: (x['stock'] as num) <= 0 ? AppColors.danger : null)))], 'Stock Value');
       case 'profit':
         final r = await Future.wait<dynamic>([
-          db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false),
-          db.from('wholesale_expenses').select('amount').gte('expense_date', f).lte('expense_date', t).eq('is_deleted', false),
+          fetchAllRows(() => db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
+          fetchAllRows(() => db.from('wholesale_expenses').select('amount').gte('expense_date', f).lte('expense_date', t).eq('is_deleted', false).order('id')),
         ]);
         final byDay = <String, List<double>>{};
         for (final s in rows(r[0])) {
@@ -653,8 +645,8 @@ class _WholesaleReportState extends State<WholesaleReport> {
             [for (final x in days) KV(x.key, '${tr('Sale')} ${num2(x.value[0])} · ${tr('Profit')} ${num2(x.value[0] - x.value[1])}')], 'Wholesale Profit');
       case 'payments':
         final r = await Future.wait<dynamic>([
-          db.from('pos_payments').select('id,customer_id,amount,allocated_amount,kind,method,txn_date,notes,customer:pos_customers(name)').gte('txn_date', f).lte('txn_date', t),
-          db.from('shop_sales').select('due_amount,status').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false),
+          fetchAllRows(() => db.from('pos_payments').select('id,customer_id,amount,allocated_amount,kind,method,txn_date,notes,customer:pos_customers(name)').gte('txn_date', f).lte('txn_date', t).order('id')),
+          fetchAllRows(() => db.from('shop_sales').select('due_amount,status').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
         ]);
         double pin = 0, pout = 0;
         for (final p in rows(r[0])) {
@@ -666,9 +658,9 @@ class _WholesaleReportState extends State<WholesaleReport> {
             [for (final p in pays) ListTile(dense: true, title: Text('${(p['customer'] as Map?)?['name'] ?? '—'}'), subtitle: Text('${p['txn_date']} · ${p['kind']} · ${p['method'] ?? ''}'), trailing: Text(sar(p['amount'])))], 'Payments');
       default:
         final r = await Future.wait<dynamic>([
-          db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false),
-          db.from('shop_sales').select('customer_id,due_amount,txn_date,status').eq('is_deleted', false),
-          db.from('pos_payments').select('customer_id,amount,allocated_amount,kind'),
+          fetchAllRows(() => db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false).order('id')),
+          fetchAllRows(() => db.from('shop_sales').select('customer_id,due_amount,txn_date,status').eq('is_deleted', false).order('id')),
+          fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind').order('id')),
         ]);
         final m = <String, Map<String, dynamic>>{for (final c in rows(r[0])) '${c['id']}': {'name': c['name'], 'phone': c['phone'], 'due': toNum(c['opening_due']).toDouble(), 'oldest': ''}};
         for (final s in rows(r[1])) {

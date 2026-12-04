@@ -2,14 +2,14 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'quality-*']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: build
+  group: build-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main  # GitHub sometimes delivers old push events late; always build the newest code
+          ref: ${{ github.ref_name }}  # newest code of the pushed branch (old push events sometimes arrive late)
 
       - uses: actions/setup-java@v4
         with:
@@ -29,6 +29,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.1  # pinned: same SDK for every build (see README)
           cache: true
 
       - uses: actions/cache@v4
@@ -44,14 +45,21 @@ jobs:
       - name: Get packages
         run: flutter pub get 2>&1 | tee ci_pub.txt
 
-      - name: Analyze
+      - name: Analyze (errors and warnings fail the build)
         id: analyze
         continue-on-error: true
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee ci_analyze.txt; exit ${PIPESTATUS[0]}
+        run: flutter analyze --no-fatal-infos 2>&1 | tee ci_analyze.txt; exit ${PIPESTATUS[0]}
+
+      - name: Unit tests
+        id: unit
+        if: steps.analyze.outcome == 'success'
+        continue-on-error: true
+        run: |
+          if [ -d test ]; then flutter test --reporter expanded 2>&1 | tee ci_unit.txt; exit ${PIPESTATUS[0]}; else echo "no unit tests" | tee ci_unit.txt; exit 1; fi
 
       - name: Build APK
         id: build
-        if: steps.analyze.outcome == 'success'
+        if: steps.unit.outcome == 'success'
         continue-on-error: true
         run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=test 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
 
@@ -103,8 +111,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci_e2e.sh
 
-      - name: Publish release
-        if: steps.sign.outcome == 'success'
+      - name: Publish release (main only, and only when every check passed)
+        if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -123,12 +131,20 @@ jobs:
           cp ci_*.txt out/ 2>/dev/null
           cp pubspec.lock out/ 2>/dev/null
           cp -r e2e-out/. out/ 2>/dev/null
-          printf '{"run": %s, "sha": "%s", "analyze": "%s", "build": "%s", "sign": "%s", "e2e": "%s"}\n' \
-            "${{ github.run_number }}" "$(git rev-parse HEAD)" "${{ steps.analyze.outcome }}" "${{ steps.build.outcome }}" \
+          printf '{"run": %s, "branch": "%s", "sha": "%s", "analyze": "%s", "unit": "%s", "build": "%s", "sign": "%s", "e2e": "%s"}\n' \
+            "${{ github.run_number }}" "${{ github.ref_name }}" "$(git rev-parse HEAD)" "${{ steps.analyze.outcome }}" "${{ steps.unit.outcome }}" "${{ steps.build.outcome }}" \
             "${{ steps.sign.outcome }}" "${{ steps.e2e.outcome }}" > out/status.json
           url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 -b ci-results "$url" ../results 2>/dev/null || (mkdir -p ../results && cd ../results && git init -q && git checkout -q -b ci-results && git remote add origin "$url")
-          rm -rf ../results/latest && mkdir -p ../results/latest && cp -r out/. ../results/latest/
+          dir=latest; [ "${{ github.ref_name }}" != main ] && dir="branch-${{ github.ref_name }}"
+          rm -rf "../results/$dir" && mkdir -p "../results/$dir" && cp -r out/. "../results/$dir/"
           cd ../results
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -qm "CI run ${{ github.run_number }}" && git push -q origin ci-results
+
+      - name: Fail the run when a check failed
+        if: always()
+        run: |
+          for x in "analyze:${{ steps.analyze.outcome }}" "unit:${{ steps.unit.outcome }}" "build:${{ steps.build.outcome }}" "sign:${{ steps.sign.outcome }}" "e2e:${{ steps.e2e.outcome }}"; do
+            [ "${x#*:}" = success ] || { echo "::error::${x%%:*} did not pass (${x#*:})"; exit 1; }
+          done
