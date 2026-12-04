@@ -54,7 +54,9 @@ class AppSession extends ChangeNotifier {
         db.rpc('my_access_basics'),
         db.rpc('rba_access_of', params: {'_uid': u.id}),
         db.from('profiles').select('id, full_name, email, username, mobile, avatar_url, landing_page').eq('id', u.id).maybeSingle(),
+        db.from('app_settings').select('presentation_preferences').eq('id', 1).maybeSingle().then<dynamic>((v) => v, onError: (_) => null),
       ]);
+      general = ((results[3] as Map?)?['presentation_preferences'] as Map?)?.cast<String, dynamic>() ?? {};
       final basics = (results[0] as Map?) ?? {};
       profile = results[2] as Map<String, dynamic>?;
       access = UserAccess(
@@ -63,6 +65,7 @@ class AppSession extends ChangeNotifier {
         grants: [for (final g in (basics['grants'] as List? ?? [])) g.toString()],
         legacyShopIds: [for (final s in (basics['shop_ids'] as List? ?? [])) s.toString()],
         landingPage: basics['landing_page']?.toString(),
+        globalLanding: general['landingPage']?.toString(),
         rba: RbaSelf.parse(results[1]),
       );
     } catch (e) {
@@ -94,6 +97,9 @@ class AppSession extends ChangeNotifier {
     access = null;
     notifyListeners();
   }
+
+  /// app_settings.presentation_preferences (General Settings).
+  Map<String, dynamic> general = {};
 
   String get displayName => (profile?['full_name'] ?? profile?['username'] ?? user?.email ?? '').toString();
 

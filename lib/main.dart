@@ -9,6 +9,7 @@ import 'core/session.dart';
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/register.dart';
+import 'screens/settings_sections.dart';
 import 'screens/shell.dart';
 import 'ui/widgets.dart';
 
@@ -17,6 +18,7 @@ Future<void> main() async {
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   await I18n.instance.load();
   await WorkingDate.instance.load();
+  await UiPrefs.instance.load();
   registerScreens();
   await AppSession.instance.start();
   runApp(const ShriahApp());
@@ -28,7 +30,7 @@ class ShriahApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([I18n.instance, AppSession.instance]),
+      listenable: Listenable.merge([I18n.instance, AppSession.instance, UiPrefs.instance]),
       builder: (context, _) {
         final i18n = I18n.instance;
         return MaterialApp(
@@ -43,6 +45,10 @@ class ShriahApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * UiPrefs.instance.scale)),
+            child: child!,
+          ),
           home: const _Root(),
         );
       },

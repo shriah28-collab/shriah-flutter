@@ -105,9 +105,10 @@ class UserAccess {
   final List<String> grants;
   final List<String> legacyShopIds;
   final String? landingPage;
+  final String? globalLanding;
   final RbaSelf rba;
 
-  UserAccess({required this.userId, required this.roles, required this.grants, required this.legacyShopIds, required this.landingPage, required this.rba});
+  UserAccess({required this.userId, required this.roles, required this.grants, required this.legacyShopIds, required this.landingPage, required this.rba, this.globalLanding});
 
   bool get isSuperAdmin => roles.contains('super_admin');
   bool get isAdmin => isSuperAdmin || roles.contains('admin');
@@ -172,6 +173,7 @@ class UserAccess {
       final k = landingPage!.replaceAll(RegExp(r'^/+'), '').split('/').first;
       if (hasPage(k)) return k;
     }
+    if (globalLanding != null && globalLanding!.isNotEmpty && hasPage(globalLanding!)) return globalLanding!;
     if (isCashier && a.contains('shop')) return 'shop';
     if ((isDeliveryman || isSalesDelivery) && a.contains('store-admin')) return 'store-admin';
     if ((isAdmin || isManager) && a.contains('summary')) return 'summary';

@@ -1,0 +1,388 @@
+// Port of src/components/settings/{general,appearance,notification,offline}-settings.tsx.
+// Backup / Delete All Data / Google Sheets / Find Image run as server functions on shriah.shop, so they open there.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/i18n.dart';
+import '../core/session.dart';
+import '../core/theme.dart';
+import '../ui/topbar.dart';
+import '../ui/widgets.dart';
+
+const landingPages = [
+  ['summary', 'Home / Summary'], ['shop', 'Shop'], ['reports', 'Reports'], ['daily-closing', 'Daily Closing'], ['ai-insights', 'ShRiAh AI (Ask AI)'],
+  ['employees', 'Employees'], ['company-transactions', 'Company Transactions'], ['settings', 'Settings'], ['store-admin', 'WholeSale'],
+  ['sales-return', 'Sales Returns'], ['my-expenses', 'My Wallet (Employee)'], ['employee-expenses', 'Employee Wallet (Admin)'], ['price-compare', 'Price Compare'],
+  ['company-vault', 'Company Vault'], ['purchase-tax', 'Purchase Tax Management'], ['daily-report', 'Daily Report'], ['invoice-settings', 'Manage Invoice Settings'],
+];
+
+const _generalDefault = {
+  'displayName': 'ShRiAh', 'language': 'en', 'timezone': 'Asia/Riyadh', 'dateFormat': 'dd/MM/yyyy', 'timeFormat': '12',
+  'numberLocale': 'en-GB', 'currencyDisplay': 'code', 'landingPage': 'summary',
+};
+
+/// Per-user display preferences (font size) kept on the device and in app_user_preferences.
+class UiPrefs extends ChangeNotifier {
+  UiPrefs._();
+  static final UiPrefs instance = UiPrefs._();
+  String fontSize = 'standard';
+  double get scale => fontSize == 'small' ? .9 : fontSize == 'large' ? 1.15 : 1;
+
+  Future<void> load() async {
+    final p = await SharedPreferences.getInstance();
+    fontSize = p.getString('ui_font_size') ?? 'standard';
+  }
+
+  Future<void> setFont(String v) async {
+    fontSize = v;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setString('ui_font_size', v);
+  }
+}
+
+Future<Map<String, dynamic>> loadUserPrefs() async {
+  final r = await db.from('app_user_preferences').select('preferences').eq('user_id', AppSession.instance.user!.id).maybeSingle();
+  return ((r?['preferences'] as Map?) ?? {}).cast<String, dynamic>();
+}
+
+Future<void> saveUserPrefs(Map<String, dynamic> prefs) async {
+  await db.from('app_user_preferences').upsert({'user_id': AppSession.instance.user!.id, 'preferences': prefs}, onConflict: 'user_id');
+}
+
+Widget _select(String label, String value, List<List<String>> opts, ValueChanged<String>? on) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DropdownButtonFormField<String>(
+        key: ValueKey('$label/$value'),
+        isExpanded: true,
+        initialValue: opts.any((o) => o[0] == value) ? value : opts.first[0],
+        decoration: InputDecoration(labelText: tr(label)),
+        items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
+        onChanged: on == null ? null : (v) => on(v ?? opts.first[0]),
+      ),
+    );
+
+class GeneralSettingsScreen extends StatefulWidget {
+  const GeneralSettingsScreen({super.key});
+  @override
+  State<GeneralSettingsScreen> createState() => _GeneralSettingsScreenState();
+}
+
+class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
+  Map<String, dynamic> saved = {}, draft = {};
+  bool loading = true, busy = false;
+  final _name = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await db.from('app_settings').select('presentation_preferences').eq('id', 1).maybeSingle();
+      saved = {..._generalDefault, ...((r?['presentation_preferences'] as Map?) ?? {}).cast<String, dynamic>()};
+    } catch (e) {
+      saved = {..._generalDefault};
+      toastError(e);
+    }
+    draft = {...saved};
+    _name.text = '${draft['displayName']}';
+    safeSet(() => loading = false);
+  }
+
+  Future<void> _save() async {
+    if (_name.text.trim().isEmpty) return toast('Application display name is required', error: true);
+    setState(() => busy = true);
+    try {
+      draft['displayName'] = _name.text.trim();
+      try {
+        await db.rpc('ensure_app_settings');
+      } catch (_) {}
+      await db.from('app_settings').update({'presentation_preferences': draft}).eq('id', 1);
+      saved = {...draft};
+      AppSession.instance.general = {...draft};
+      toast('General settings saved');
+    } catch (e) {
+      toastError(e);
+    }
+    safeSet(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Loading();
+    final admin = AppSession.instance.access!.isAdmin;
+    void ch(String k, String v) => setState(() => draft[k] = v);
+    return Scaffold(
+      bottomNavigationBar: admin
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(children: [
+                  Expanded(child: FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Icons.save_outlined), label: Text(tr(busy ? 'Saving…' : 'Save changes')))),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => setState(() { draft = {..._generalDefault}; _name.text = '${draft['displayName']}'; }),
+                    icon: const Icon(Icons.restart_alt),
+                    label: Text(tr('Reset to default')),
+                  ),
+                ]),
+              ),
+            )
+          : null,
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        if (!admin)
+          Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(tr('Global defaults are read-only. Administrator access is required to save changes.')))),
+        SectionCard(
+          title: 'Workspace',
+          child: Column(children: [
+            TextField(controller: _name, enabled: admin, maxLength: 60, decoration: InputDecoration(labelText: tr('Application display name'))),
+            _select('Default landing page after login', '${draft['landingPage']}', landingPages, admin ? (v) => ch('landingPage', v) : null),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        SectionCard(
+          title: 'Regional format',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('How dates, times, numbers and money are shown across the app.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            const SizedBox(height: 8),
+            _select('Default language', '${draft['language']}', const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']], admin ? (v) => ch('language', v) : null),
+            _select('Display timezone', '${draft['timezone']}', [for (final z in ['Asia/Riyadh', 'Asia/Dhaka', 'UTC', 'Europe/London', 'America/New_York']) [z, z]], admin ? (v) => ch('timezone', v) : null),
+            _select('Number formatting', '${draft['numberLocale']}', [for (final z in ['en-GB', 'en-US', 'ar-SA', 'bn-BD']) [z, z]], admin ? (v) => ch('numberLocale', v) : null),
+            _select('Currency display (SAR)', '${draft['currencyDisplay']}', const [['code', 'Currency code'], ['symbol', 'Currency symbol']], admin ? (v) => ch('currencyDisplay', v) : null),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          color: AppColors.border.withValues(alpha: .3),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('PREVIEW'), style: const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(draft['dateFormat'] == 'yyyy-MM-dd' ? '2026-11-01, 07:16 pm' : '01/11/2026, 07:16 pm', style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(draft['currencyDisplay'] == 'symbol' ? '﷼ 12,345.67' : 'SAR 12,345.67'),
+              const SizedBox(height: 4),
+              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class AppearanceSettingsScreen extends StatefulWidget {
+  const AppearanceSettingsScreen({super.key});
+  @override
+  State<AppearanceSettingsScreen> createState() => _AppearanceSettingsScreenState();
+}
+
+class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
+  Map<String, dynamic>? prefs;
+
+  @override
+  void initState() {
+    super.initState();
+    loadUserPrefs().then((p) => safeSet(() => prefs = p)).catchError((e) {
+      safeSet(() => prefs = {});
+    });
+  }
+
+  Future<void> _setLang(String? v) async {
+    try {
+      final next = {...?prefs, 'language': v};
+      await saveUserPrefs(next);
+      await I18n.instance.setLang(v ?? '${AppSession.instance.general['language'] ?? 'en'}');
+      safeSet(() => prefs = next);
+      toast('Language saved');
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Future<void> _setFont(String v) async {
+    await UiPrefs.instance.setFont(v);
+    try {
+      final ap = {...((prefs?['appearance'] as Map?) ?? {}).cast<String, dynamic>(), 'fontSize': v};
+      final next = {...?prefs, 'appearance': ap};
+      await saveUserPrefs(next);
+      safeSet(() => prefs = next);
+      toast('Display preferences saved');
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (prefs == null) return const Loading();
+    final lang = prefs!['language'];
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      SectionCard(
+        title: 'Language',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final o in const [[null, 'Default'], ['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
+              ChoiceChip(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
+          ]),
+          const SizedBox(height: 4),
+          Text(tr('Only for your login. Default follows the company language.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      SectionCard(
+        title: 'Tables & text',
+        child: ListenableBuilder(
+          listenable: UiPrefs.instance,
+          builder: (_, __) => Wrap(spacing: 6, children: [
+            for (final o in const [['small', 'Small'], ['standard', 'Standard'], ['large', 'Large']])
+              ChoiceChip(label: Text(tr(o[1])), selected: UiPrefs.instance.fontSize == o[0], onSelected: (_) => _setFont(o[0])),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(tr('Font size changes the whole app at once.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+    ]);
+  }
+}
+
+class NotificationSettingsScreen extends StatefulWidget {
+  const NotificationSettingsScreen({super.key});
+  @override
+  State<NotificationSettingsScreen> createState() => _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
+  Map<String, dynamic>? prefs;
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    loadUserPrefs().then((p) => safeSet(() => prefs = p)).catchError((e) {
+      safeSet(() => prefs = {});
+    });
+  }
+
+  Map<String, dynamic> get _n => {'enabled': true, 'push': true, 'transaction': true, 'security': true, 'backup': true, 'system': true, ...((prefs?['notifications'] as Map?) ?? {}).cast<String, dynamic>()};
+
+  Future<void> _change(String k, bool v) async {
+    setState(() => busy = true);
+    try {
+      final next = {...?prefs, 'notifications': {..._n, k: v}};
+      await saveUserPrefs(next);
+      prefs = next;
+      toast('Notification preference saved');
+    } catch (e) {
+      toastError(e);
+    }
+    safeSet(() => busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (prefs == null) return const Loading();
+    final o = OrderNotifications.instance;
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      Card(
+        child: Column(children: [
+          SwitchListTile(title: Text(tr('Enable notifications')), value: _n['enabled'] == true, onChanged: busy ? null : (v) => _change('enabled', v)),
+          SwitchListTile(title: Text(tr('Transaction alerts')), value: _n['transaction'] == true, onChanged: busy ? null : (v) => _change('transaction', v)),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      ListenableBuilder(
+        listenable: o,
+        builder: (_, __) => Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text('${tr('Order notifications')} · ${o.unread} ${tr('unread')}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                IconButton(tooltip: tr('Mark all as read'), icon: const Icon(Icons.done_all), onPressed: o.markAllRead),
+                IconButton(tooltip: tr('Clear device notification history'), icon: const Icon(Icons.delete_outline), onPressed: o.clear),
+              ]),
+              if (o.items.isEmpty) Text(tr('No order notifications on this device.'), style: const TextStyle(color: AppColors.muted)),
+              for (final n in o.items.take(25))
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${tr('Order')} #${n.orderNumber} · ${n.customer}'),
+                  subtitle: Text('${tr('Transaction')} · ${tr(n.read ? 'Read' : 'Unread')}'),
+                  trailing: TextButton(onPressed: n.read ? null : () => o.markRead(n.id), child: Text(tr('Mark read'))),
+                ),
+            ]),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(tr('Phone push alerts (when the app is closed) are not set up in this app yet.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+    ]);
+  }
+}
+
+class OfflineSettingsScreen extends StatefulWidget {
+  const OfflineSettingsScreen({super.key});
+  @override
+  State<OfflineSettingsScreen> createState() => _OfflineSettingsScreenState();
+}
+
+class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
+  bool? online;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    setState(() => online = null);
+    try {
+      final r = await InternetAddress.lookup('shriah.shop').timeout(const Duration(seconds: 5));
+      safeSet(() => online = r.isNotEmpty);
+    } catch (_) {
+      safeSet(() => online = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(12), children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('This app needs internet'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(tr('Entries are saved straight to the server. Offline entry (saving on the phone and sending later) works only in the web app for now.'), style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+            ]),
+          ),
+        ),
+        KV('Connection', online == null ? tr('Checking…') : tr(online! ? 'Online' : 'Offline'), bold: true, color: online == false ? AppColors.danger : AppColors.success),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(onPressed: _check, icon: const Icon(Icons.refresh), label: Text(tr('Refresh status'))),
+      ]);
+}
+
+/// Server-side sections (backup, delete-all, Google Sheets, image hosting) open in the web app.
+class WebSectionScreen extends StatelessWidget {
+  final String section, title, text;
+  const WebSectionScreen({super.key, required this.section, required this.title, required this.text});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        Icon(Icons.open_in_browser, size: 48, color: AppColors.primary.withValues(alpha: .7)),
+        const SizedBox(height: 10),
+        Text(tr(text), textAlign: TextAlign.center),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: () => launchUrl(Uri.parse('https://shriah.shop/settings?section=$section'), mode: LaunchMode.externalApplication),
+          icon: const Icon(Icons.open_in_new),
+          label: Text('${tr('Open')} ${tr(title)}'),
+        ),
+      ]);
+}

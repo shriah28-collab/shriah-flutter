@@ -12,6 +12,7 @@ import 'activity_screen.dart';
 import 'pages.dart';
 import 'payroll_screen.dart';
 import 'rules_screen.dart';
+import 'settings_sections.dart';
 import 'shop_management_screen.dart';
 
 const softDeletableTables = {
@@ -36,29 +37,33 @@ class SettingsScreen extends StatelessWidget {
           subtitle: Text('${p?['username'] ?? ''} · ${a.roles.join(', ')}'),
         ),
       ),
-      SectionCard(
-        title: 'Language',
-        child: StatefulBuilder(
-          builder: (c, set) => Wrap(spacing: 6, children: [
-            for (final l in const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
-              ChoiceChip(
-                label: Text(l[1]),
-                selected: I18n.instance.lang == l[0],
-                onSelected: (_) async {
-                  await I18n.instance.setLang(l[0]);
-                  set(() {});
-                  toast('Language changed — reopen the page to see it everywhere');
-                },
-              ),
-          ]),
-        ),
-      ),
+      _group('APPLICATION'),
+      if (full) _tile(context, Icons.tune, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen()),
+      _tile(context, Icons.palette_outlined, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen()),
+      _group('NOTIFICATIONS'),
+      _tile(context, Icons.notifications_outlined, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen()),
       if (full) ...[
+        _group('DATA MANAGEMENT'),
+        _tile(context, Icons.backup_outlined, 'Backup', 'Make or download a backup (opens the web app).',
+            (_) => const WebSectionScreen(section: 'backup', title: 'Backup', text: 'Backups are made on the server. Open the web app to back up, download or restore.')),
+        _tile(context, Icons.delete_sweep_outlined, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen()),
+        if (a.isAdmin)
+          _tile(context, Icons.delete_forever_outlined, 'Delete All Data', 'Danger zone (opens the web app).',
+              (_) => const WebSectionScreen(section: 'delete', title: 'Delete All Data', text: 'Deleting all data is done only in the web app, with extra checks.')),
+        _group('SECURITY & MONITORING'),
+        _tile(context, Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen()),
+      ],
+      _group('CONNECTIVITY'),
+      _tile(context, Icons.wifi_off_outlined, 'Offline Mode', 'Connection status for this phone.', (_) => const OfflineSettingsScreen()),
+      if (full) ...[
+        _tile(context, Icons.table_chart_outlined, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
+            (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.')),
+        _tile(context, Icons.image_search_outlined, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
+            (_) => const WebSectionScreen(section: 'find-image', title: 'Find Image & Hosting', text: 'Image search and hosting keys are managed on the server. Open the web app to change them.')),
+        _group('WORKSPACE & ACCOUNT'),
         _tile(context, Icons.store_mall_directory_outlined, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen()),
         _tile(context, Icons.admin_panel_settings_outlined, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen()),
-        _tile(context, Icons.delete_sweep_outlined, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen()),
         if (a.isAdmin) _tile(context, Icons.payments_outlined, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen()),
-        _tile(context, Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen()),
       ],
       const SizedBox(height: 12),
       OutlinedButton.icon(
@@ -70,6 +75,11 @@ class SettingsScreen extends StatelessWidget {
       ),
     ]);
   }
+
+  Widget _group(String t) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+        child: Text(tr(t), style: const TextStyle(fontSize: 11, letterSpacing: 1, color: AppColors.muted, fontWeight: FontWeight.w600)),
+      );
 
   Widget _tile(BuildContext context, IconData i, String t, String sub, WidgetBuilder b) => Card(
         child: ListTile(
