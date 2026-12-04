@@ -53,6 +53,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   }
 
   void bump() => setState(() => _v++);
+  List<List<String>> _visibleTabs = [];
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +66,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       if (t[0] == 'website' && a.isSalesDelivery) return false;
       return true;
     }).toList();
+    _visibleTabs = tabs;
     if (tabs.isEmpty) return EmptyState('No wholesale access');
     final start = tabs.indexWhere((t) => t[0] == WholesaleScreen.initialTab);
     WholesaleScreen.initialTab = null;
@@ -100,6 +102,21 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   Widget _tab(String k) {
     switch (k) {
       case 'dashboard':
+        if (AppSession.instance.access!.isSalesDelivery) {
+          return Builder(
+            builder: (ctx) => _SdDashboard(
+              onSale: _newSale,
+              onPurchase: _newPurchase,
+              onPaymentIn: _paymentIn,
+              onTab: (key) {
+                final i = _visibleTabs.indexWhere((t) => t[0] == key);
+                if (i >= 0) DefaultTabController.of(ctx).animateTo(i);
+              },
+              onProducts: () => openPage(context, 'Products', (_) => const ProductsScreen()),
+              onExpenses: sd!.can('allow_expense') ? () => openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd!)) : null,
+            ),
+          );
+        }
         return _Dashboard(sd: sd!, onSale: _newSale, onPurchase: _newPurchase, onPaymentIn: _paymentIn, reload: bump);
       case 'sales':
         return TxnList(kind: 'sale', onNew: _newSale);
@@ -1142,4 +1159,95 @@ Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>
     }),
   );
   return ok == true;
+}
+
+
+/// SalesDeliveryDashboard (store-admin.tsx) — quick actions, today's counts, recent entries.
+class _SdDashboard extends StatelessWidget {
+  final VoidCallback onSale, onPurchase, onProducts;
+  final Future<void> Function([Map<String, dynamic>?]) onPaymentIn;
+  final void Function(String) onTab;
+  final VoidCallback? onExpenses;
+  const _SdDashboard({required this.onSale, required this.onPurchase, required this.onPaymentIn, required this.onTab, required this.onProducts, this.onExpenses});
+
+  Future<(Map<String, int>, List<Map<String, dynamic>>)> _load() async {
+    final w = WorkingDate.instance.date;
+    final start = DateTime.parse('${w}T00:00:00+03:00').toUtc().toIso8601String(), end = DateTime.parse('${w}T23:59:59+03:00').toUtc().toIso8601String();
+    final r = await Future.wait<dynamic>([
+      db.from('shop_orders').select('id').eq('status', 'pending').eq('is_deleted', false),
+      db.from('shop_sales').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false),
+      db.from('shop_purchases').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false),
+      db.from('shop_sales').select('id,invoice_number,total,created_at,customer_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
+      db.from('shop_purchases').select('id,total,created_at,party_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
+      db.from('pos_payments').select('id,amount,created_at,kind,notes').eq('kind', 'payment_in').order('created_at', ascending: false).limit(8),
+    ]);
+    final items = <Map<String, dynamic>>[
+      for (final x in rows(r[3])) {'kind': 'Sale', 'title': x['customer_name'] ?? 'Invoice #${x['invoice_number'] ?? ''}', 'amount': toNum(x['total']), 'at': '${x['created_at']}'},
+      for (final x in rows(r[4])) {'kind': 'Purchase', 'title': x['party_name'] ?? 'Purchase', 'amount': toNum(x['total']), 'at': '${x['created_at']}'},
+      for (final x in rows(r[5])) {'kind': 'Payment In', 'title': x['notes'] ?? 'Payment received', 'amount': toNum(x['amount']), 'at': '${x['created_at']}'},
+    ]..sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
+    return ({'pending': (r[0] as List).length, 'sales': (r[1] as List).length, 'purchases': (r[2] as List).length}, items.take(12).toList());
+  }
+
+  @override
+  Widget build(BuildContext context) => AsyncBody<(Map<String, int>, List<Map<String, dynamic>>)>(
+        load: _load,
+        builder: (context, d, reload) {
+          final (c, recent) = d;
+          Widget tile(IconData i, String l, VoidCallback? f, {int? badge, bool primary = false}) => Card(
+                color: primary ? AppColors.primary.withValues(alpha: .06) : null,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: f,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(children: [
+                      Icon(i, color: primary ? AppColors.primary : AppColors.muted),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(tr(l), style: const TextStyle(fontWeight: FontWeight.w600))),
+                      if ((badge ?? 0) > 0) Badge(label: Text('$badge')),
+                    ]),
+                  ),
+                ),
+              );
+          return RefreshIndicator(
+            onRefresh: reload,
+            child: ListView(padding: const EdgeInsets.all(12), children: [
+              Text(tr('Quick actions'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 3,
+                children: [
+                  tile(Icons.shopping_bag_outlined, 'New Sale', onSale, primary: true),
+                  tile(Icons.local_shipping_outlined, 'Purchase', onPurchase),
+                  tile(Icons.account_balance_wallet_outlined, 'Payment In', () => onPaymentIn()),
+                  tile(Icons.people_outline, 'Customers', () => onTab('customers')),
+                  tile(Icons.shopping_cart_outlined, 'Pending Orders', () => onTab('orders'), badge: c['pending']),
+                  tile(Icons.inventory_2_outlined, 'Products', onProducts),
+                  if (onExpenses != null) tile(Icons.receipt_outlined, 'Expenses', onExpenses),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(tr("Today's activity"), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Row(children: [
+                Expanded(child: StatTile('Sales today', c['sales'], money: false)),
+                Expanded(child: StatTile('Purchases today', c['purchases'], money: false)),
+                Expanded(child: StatTile('Pending orders', c['pending'], money: false)),
+              ]),
+              const SizedBox(height: 8),
+              Text(tr('Recent entries'), style: const TextStyle(fontWeight: FontWeight.w700)),
+              if (recent.isEmpty) EmptyState('No recent activity'),
+              for (final r in recent)
+                ListTile(
+                  dense: true,
+                  title: Text('${r['title']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text('${tr('${r['kind']}')} · ${fmtDateTime(r['at'])}'),
+                  trailing: Text(sar(r['amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+            ]),
+          );
+        },
+      );
 }
