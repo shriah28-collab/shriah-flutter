@@ -2,10 +2,12 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
@@ -284,7 +286,50 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 };
               }(),
           ]..sort((x, y) => ((x['lowest'] as num) == 0 ? double.infinity : x['lowest'] as num).compareTo((y['lowest'] as num) == 0 ? double.infinity : y['lowest'] as num));
+          final asc = [...sorted.reversed];
+          final hist = [
+            for (var i = 0; i < asc.length; i++)
+              () {
+                final prev = i == 0 ? toNum(asc[i]['purchase_price']) : toNum(asc[i - 1]['purchase_price']);
+                final cur = toNum(asc[i]['purchase_price']);
+                return {...asc[i], 'prev': prev, 'delta': cur - prev, 'deltaPct': prev == 0 ? 0 : (cur - prev) / prev * 100};
+              }(),
+          ].reversed.toList();
+          final safe = '${p['name']}'.replaceAll(RegExp(r'[^\w\-]+'), '_');
+          Future<void> pdf() => sharePdf('price-compare-${safe.length > 40 ? safe.substring(0, 40) : safe}-${riyadhToday()}.pdf', [
+                pdfHeader('Price Compare Report', subtitle: '${p['name']}'),
+                pdfSummary([
+                  ['Current purchase', 'SAR ${money(latest?['purchase_price'])}'], ['Lowest', 'SAR ${money(lowest)}'], ['Highest', 'SAR ${money(highest)}'],
+                  ['Average', 'SAR ${money(prices.isEmpty ? 0 : prices.reduce((a, b) => a + b) / prices.length)}'], ['Records', '${recs.length}'], ['Current Sell', 'SAR ${money(currentSell)}'],
+                ]),
+                pw.SizedBox(height: 10),
+                ptext('Price Records', size: 12, bold: true),
+                pdfTable(['Date', 'Market', 'Supplier', 'Purchase', 'Sell', 'Offer', 'Δ'], [
+                  for (final r in hist) ['${r['record_date']}', '${r['market_name'] ?? '—'}', '${r['supplier_name'] ?? '—'}', money(r['purchase_price']), r['selling_price'] == null ? '' : money(r['selling_price']), r['offer_price'] == null ? '' : money(r['offer_price']), money(r['delta'])],
+                ], right: {3, 4, 5, 6}),
+                pw.SizedBox(height: 10),
+                ptext('Suppliers', size: 12, bold: true),
+                pdfTable(['Supplier', 'Last', 'Lowest', 'Highest', 'Average', 'Records', 'Last Date'], [
+                  for (final x in supRows) ['${x['supplier']}', money(x['last']), money(x['lowest']), money(x['highest']), money(x['average']), '${x['count']}', '${x['lastDate']}'],
+                ], right: {1, 2, 3, 4, 5}),
+              ]);
+          Future<void> xlsx() => shareExcel('price-compare-${safe.length > 40 ? safe.substring(0, 40) : safe}-${riyadhToday()}.xlsx', {
+                'History': [
+                  ['Date', 'Market', 'Supplier', 'Purchase', 'Selling', 'Offer', 'Previous Purchase', 'Δ SAR', 'Δ %', 'Notes'],
+                  for (final r in hist)
+                    [r['record_date'], r['market_name'] ?? '—', r['supplier_name'] ?? '—', toNum(r['purchase_price']), r['selling_price'] == null ? '' : toNum(r['selling_price']), r['offer_price'] == null ? '' : toNum(r['offer_price']), r['prev'], r['delta'], double.parse((r['deltaPct'] as num).toStringAsFixed(2)), r['notes'] ?? ''],
+                ],
+                'Suppliers': [
+                  ['Supplier', 'Last Price', 'Lowest Price', 'Highest Price', 'Average Price', 'Records', 'Last Date'],
+                  for (final x in supRows) [x['supplier'], x['last'], x['lowest'], x['highest'], double.parse((x['average'] as num).toStringAsFixed(2)), x['count'], x['lastDate']],
+                ],
+              });
           return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
+            if (recs.isNotEmpty && (rules?.canExport ?? true))
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                TextButton.icon(onPressed: () => pdf().catchError((e) => toastError(e)), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: Text(tr('Export PDF'))),
+                TextButton.icon(onPressed: () => xlsx().catchError((e) => toastError(e)), icon: const Icon(Icons.table_chart_outlined, size: 18), label: Text(tr('Excel'))),
+              ]),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(10),

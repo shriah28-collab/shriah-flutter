@@ -15,6 +15,7 @@ import '../../ui/share_card.dart';
 import '../../ui/widgets.dart';
 import '../shell.dart';
 import 'shop_data.dart';
+import 'shop_export.dart';
 import 'shop_form.dart';
 import 'shop_report.dart';
 
@@ -436,11 +437,17 @@ class _ShopScreenState extends State<ShopScreen> {
                 if (v == 'new') _openForm();
                 if (v == 'mgmt') goRoute(context, 'shop-management');
                 if (v == 'report') showShopReport(context, d, list, shopFilter, label);
+                if (v == 'xlsx') exportShopExcel(d, list, label).catchError((e) => toastError(e));
+                if (v == 'pdf') exportShopLedgerPdf(d, list, shopFilter, label).catchError((e) => toastError(e));
               },
               itemBuilder: (c) => [
                 PopupMenuItem(value: 'new', child: Text(tr('New Entry'))),
                 PopupMenuItem(value: 'mgmt', child: Text(tr('Shop Management'))),
-                if (rules?.canExport ?? true) PopupMenuItem(value: 'report', child: Text(tr('Generate Report'))),
+                if (rules?.canExport ?? true) ...[
+                  PopupMenuItem(value: 'report', child: Text(tr('Generate Report'))),
+                  PopupMenuItem(value: 'xlsx', child: Text(tr('Export Excel'))),
+                  PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
+                ],
               ],
             ),
           ]),

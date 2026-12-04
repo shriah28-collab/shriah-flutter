@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/calc.dart';
+import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/rules.dart';
@@ -84,12 +85,14 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     if (v == 'wallet') goRoute(context, 'my-expenses');
                     if (v == 'payroll') goRoute(context, 'payroll');
                     if (v == 'tracking') goRoute(context, 'live-tracking');
+                    if (v == 'pdf') _exportBalances(emps);
                   },
                   itemBuilder: (c) => [
                     PopupMenuItem(value: 'overview', child: Text(tr('Employee Overview'))),
                     PopupMenuItem(value: 'wallet', child: Text(tr('Employee Wallet'))),
                     if (a.isAdmin) PopupMenuItem(value: 'payroll', child: Text(tr('Payroll'))),
                     if (a.isAdmin) PopupMenuItem(value: 'tracking', child: Text(tr('Live Tracking'))),
+                    PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
                   ],
                 ),
               ]),
@@ -144,6 +147,29 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           );
         },
       );
+
+  Future<void> _exportBalances(List<Map<String, dynamic>> emps) async {
+    try {
+      final l = [...emps]..sort((x, y) => '${x['name']}'.compareTo('${y['name']}'));
+      double g = 0, r = 0;
+      final body = [
+        for (var i = 0; i < l.length; i++)
+          () {
+            final e = l[i];
+            g += toNum(e['total_given']).toDouble();
+            r += toNum(e['total_received']).toDouble();
+            return ['${i + 1}', '${e['name']}', money(e['total_received']), money(e['total_given']), money(toNum(e['total_given']) - toNum(e['total_received']))];
+          }(),
+      ];
+      await sharePdf('Employee_Balance_${riyadhToday()}.pdf', [
+        pdfHeader('Employee Balance Report'),
+        if (l.isEmpty) ptext('No data available.', size: 12) else pdfTable(['#', 'Employee Name', 'Receivable', 'Money Given', 'Outstanding'], body, right: {2, 3, 4}, widths: {0: .5, 1: 3, 2: 1.4, 3: 1.4, 4: 1.4}),
+        if (l.isNotEmpty) pdfSummary([['Total Employees', '${l.length}'], ['Total Receivable', money(r)], ['Total Money Given', money(g)], ['Total Outstanding', money(g - r)]]),
+      ], text: 'Employee Balance Report');
+    } catch (e) {
+      toastError(e);
+    }
+  }
 
   void _overview(List<Map<String, dynamic>> emps, List<Map<String, dynamic>> roleRows) {
     String preset = 'all';
