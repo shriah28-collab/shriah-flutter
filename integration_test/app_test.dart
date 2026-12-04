@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shriah_erp/core/session.dart';
 import 'package:shriah_erp/main.dart' as app;
+import 'package:shriah_erp/screens/shell.dart';
 
 import 'flows.dart';
 
@@ -55,7 +56,7 @@ Future<void> login(WidgetTester t, String user) async {
   await t.enterText(find.byKey(const Key('login-pw')), accounts[user]!);
   await tapSubmit(t);
   try {
-    await waitFor(t, find.byType(NavigationBar), seconds: 40);
+    await waitFor(t, find.byType(Shell), seconds: 40);
   } catch (e) {
     final texts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(40).join(' | ');
     debugPrint('LOGIN-DEBUG user=$user signedIn=${AppSession.instance.user != null} access=${AppSession.instance.access != null} screen: $texts');
