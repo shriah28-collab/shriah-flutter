@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # GitHub sometimes delivers old push events late; always build the newest code
 
       - uses: actions/setup-java@v4
         with:
@@ -95,7 +97,7 @@ jobs:
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk "ShRiAh-ERP-test-${{ github.run_number }}.apk"
           gh release create "build-${{ github.run_number }}" "ShRiAh-ERP-test-${{ github.run_number }}.apk" \
             --prerelease --title "Test build ${{ github.run_number }}" \
-            --notes "Commit ${{ github.sha }}. Connected to the TEST database."
+            --notes "Commit $(git rev-parse HEAD). Connected to the TEST database."
 
       - name: Save results for Claude
         if: always()
@@ -108,7 +110,7 @@ jobs:
           cp pubspec.lock out/ 2>/dev/null
           cp -r e2e-out/. out/ 2>/dev/null
           printf '{"run": %s, "sha": "%s", "analyze": "%s", "build": "%s", "sign": "%s", "e2e": "%s"}\n' \
-            "${{ github.run_number }}" "${{ github.sha }}" "${{ steps.analyze.outcome }}" "${{ steps.build.outcome }}" \
+            "${{ github.run_number }}" "$(git rev-parse HEAD)" "${{ steps.analyze.outcome }}" "${{ steps.build.outcome }}" \
             "${{ steps.sign.outcome }}" "${{ steps.e2e.outcome }}" > out/status.json
           url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git clone -q --depth 1 -b ci-results "$url" ../results 2>/dev/null || (mkdir -p ../results && cd ../results && git init -q && git checkout -q -b ci-results && git remote add origin "$url")
