@@ -68,6 +68,15 @@ jobs:
         continue-on-error: true
         run: bash tools/ci_sign_apk.sh 2>&1 | tee ci_sign.txt; exit ${PIPESTATUS[0]}
 
+      - name: Build test APK (before the emulator starts, to keep memory free)
+        id: testapk
+        if: steps.sign.outcome == 'success'
+        continue-on-error: true
+        run: |
+          flutter build apk --debug --target=integration_test/app_test.dart --target-platform android-x64 --dart-define=SB_ENV=test 2>&1 | tail -60 > ci_testapk.txt
+          (cd android && ./gradlew --stop) || true
+          ls -la build/app/outputs/flutter-apk/ >> ci_testapk.txt
+
       - name: Enable KVM
         if: steps.sign.outcome == 'success'
         run: |
@@ -76,7 +85,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           # Free disk for the emulator image (runner disk fills up after the release build).
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk || true
-          rm -rf ~/.gradle/caches/transforms-* build/app/intermediates || true
+          rm -rf ~/.gradle/caches/transforms-* || true
           df -h / | tail -1
 
       - name: Integration test on emulator
@@ -90,6 +99,7 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
+          ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci_e2e.sh
 
