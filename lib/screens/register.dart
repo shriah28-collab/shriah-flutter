@@ -7,6 +7,7 @@ import 'pages.dart';
 import 'price_compare_screen.dart';
 import 'shop/shop_screen.dart';
 import 'summary_screen.dart';
+import 'wholesale/wholesale_screen.dart';
 
 /// Every finished screen is registered here by its web route name.
 void registerScreens() {
@@ -19,5 +20,6 @@ void registerScreens() {
     'daily-closing': (c) => const DailyClosingScreen(),
     'company-transactions': (c) => const CompanyTransactionsScreen(),
     'price-compare': (c) => const PriceCompareScreen(),
+    'store-admin': (c) => const WholesaleScreen(),
   });
 }
