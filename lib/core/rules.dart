@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../ui/widgets.dart';
 import 'i18n.dart';
 import 'session.dart';
+import 'log.dart';
 
 // ---------------- Entry rules ----------------
 class EntryRules {
@@ -70,7 +71,9 @@ bool handleEntryRuleError(Object err) {
     dynamic changes;
     try {
       changes = parts.length > 1 ? jsonDecode(parts[1]) : null;
-    } catch (_) {}
+    } catch (e, st) {
+      logError('rules:73', e, st);
+    }
     () async {
       try {
         await db.rpc('er_request_approval', params: {

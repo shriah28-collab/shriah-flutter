@@ -10,6 +10,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import '../core/log.dart';
 
 const _mn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 String monthLabelIso(String iso) {
@@ -39,12 +40,12 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
   final from = _first(d), to = _last(d);
   final r = await Future.wait<dynamic>([
     db.from('shops').select().eq('is_deleted', false),
-    db.from('shop_entries').select().eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to),
-    db.from('shop_products_safe').select('stock,purchase_price').eq('is_deleted', false),
-    db.from('pos_customers').select('opening_due').eq('is_active', true).eq('is_deleted', false),
-    db.from('shop_sales').select('due_amount').eq('is_deleted', false).neq('status', 'cancelled'),
-    db.from('pos_payments').select('amount,allocated_amount,kind'),
-    db.from('employee_entries').select('entry_type,amount,txn_date').eq('is_deleted', false).lte('txn_date', to),
+    fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('id')),
+    fetchAllRows(() => db.from('shop_products_safe').select('stock,purchase_price').eq('is_deleted', false).order('id')),
+    fetchAllRows(() => db.from('pos_customers').select('opening_due').eq('is_active', true).eq('is_deleted', false).order('id')),
+    fetchAllRows(() => db.from('shop_sales').select('due_amount').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
+    fetchAllRows(() => db.from('pos_payments').select('amount,allocated_amount,kind').order('id')),
+    fetchAllRows(() => db.from('employee_entries').select('entry_type,amount,txn_date').eq('is_deleted', false).lte('txn_date', to).order('id')),
     db.from('parties').select('party_type,opening_payable').eq('is_deleted', false),
   ]);
   final shops = sortShops(rows(r[0])), entries = rows(r[1]);
@@ -278,8 +279,8 @@ Future<Map<String, dynamic>> buildClosingSnapshot(String monthKey) async {
   final from = _first(d), to = _last(d);
   final r = await Future.wait<dynamic>([
     db.from('shops').select('id,name,shop_type').eq('is_deleted', false),
-    db.from('shop_entries').select('shop_id,entry_type,cash_sale,withdraw_amount,purchase_amount,expense_amount').eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to),
-    db.from('company_transactions').select('txn_type,amount').eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to),
+    fetchAllRows(() => db.from('shop_entries').select('shop_id,entry_type,cash_sale,withdraw_amount,purchase_amount,expense_amount').eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('id')),
+    fetchAllRows(() => db.from('company_transactions').select('txn_type,amount').eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('id')),
     db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle(),
   ]);
   final shops = sortShops(rows(r[0])), entries = rows(r[1]), comp = rows(r[2]);
@@ -341,7 +342,10 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
       final d = DateTime.parse(month);
       try {
         await db.from('company_opening_balances').upsert({'month': _first(DateTime(d.year, d.month + 1, 1)), 'amount': snap['final_business_profit'], 'notes': 'Auto: carried from ${month.substring(0, 7)}', 'created_by': uid}, onConflict: 'month');
-      } catch (_) {}
+      } catch (e, st) {
+        logError('monthly close carry-forward', e, st);
+        toast('Month closed, but next month\'s opening balance could not be saved. Set it in Company Transactions → Opening Balance.', error: true);
+      }
       toast('${monthLabelIso(month)} closed');
       bank.clear();
       _k.currentState?.reload();

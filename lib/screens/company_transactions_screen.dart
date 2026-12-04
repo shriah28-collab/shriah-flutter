@@ -48,7 +48,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     return AsyncBody<List<dynamic>>(
       key: ValueKey('${p.from}${p.to}$reload'),
       load: () => Future.wait<dynamic>([
-        db.from('company_transactions').select().eq('is_deleted', false).gte('txn_date', p.from).lte('txn_date', p.to).order('txn_date', ascending: false).order('created_at', ascending: false),
+        fetchAllRows(() => db.from('company_transactions').select().eq('is_deleted', false).gte('txn_date', p.from).lte('txn_date', p.to).order('txn_date', ascending: false).order('created_at', ascending: false).order('id')),
         db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle(),
       ]),
       builder: (context, d, _) {
@@ -235,7 +235,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     if (_exporting) return;
     _exporting = true;
     try {
-      final r = rows(await db.from('company_transactions').select().eq('is_deleted', false).order('txn_date').order('created_at'));
+      final r = rows(await fetchAllRows(() => db.from('company_transactions').select().eq('is_deleted', false).order('txn_date').order('created_at').order('id')));
       final names = await profileNames();
       double inc = 0, exp = 0;
       final body = <List<String>>[];

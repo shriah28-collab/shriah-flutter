@@ -9,6 +9,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import '../core/log.dart';
 
 const _entityLabel = {
   'rba_user_roles': 'Employee Role Access', 'employee_login': 'Employee Login Account', 'vault_documents': 'Vault Document', 'vault_transactions': 'Vault Transaction',
@@ -75,7 +76,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
     try {
       final r = await db.rpc('get_activity_retention');
       if (mounted) setState(() => retention = toNum(r).toInt());
-    } catch (_) {}
+    } catch (e, st) {
+      logError('activity_screen:78', e, st);
+    }
   }
 
   Future<void> _applyRetention(int days) async {
@@ -117,7 +120,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
     int count = 0;
     try {
       count = (await db.from('entity_history').select('id').count(CountOption.exact)).count;
-    } catch (_) {}
+    } catch (e, st) {
+      logError('activity_screen:120', e, st);
+    }
     if (!mounted || !await confirm(context, 'Delete ALL activity logs?', message: '${tr('All')} $count ${tr('log entries will be deleted. This cannot be undone. The business records themselves are not deleted.')}', ok: 'Delete all', danger: true)) return;
     setState(() => clearing = true);
     try {

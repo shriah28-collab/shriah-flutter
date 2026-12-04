@@ -14,6 +14,7 @@ import '../core/i18n.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import 'widgets.dart';
+import '../core/log.dart';
 
 // ---------------- Working date ----------------
 class WorkingDateChip extends StatelessWidget {
@@ -143,7 +144,9 @@ class OrderNotifications extends ChangeNotifier {
     try {
       final s = await db.from('app_settings').select('store_whatsapp').eq('id', 1).maybeSingle();
       if ('${s?['store_whatsapp'] ?? ''}'.isNotEmpty) whatsapp = '${s!['store_whatsapp']}';
-    } catch (_) {}
+    } catch (e, st) {
+      logError('topbar:146', e, st);
+    }
     _ch = db
         .channel('shop_orders_alerts')
         .onPostgresChanges(event: PostgresChangeEvent.insert, schema: 'public', table: 'shop_orders', callback: (payload) {
@@ -151,7 +154,9 @@ class OrderNotifications extends ChangeNotifier {
           if (row.isEmpty || row['is_deleted'] == true) return;
           try {
             _push(row);
-          } catch (_) {}
+          } catch (e, st) {
+            logError('topbar:154', e, st);
+          }
         })
         .subscribe();
   }

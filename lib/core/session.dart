@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'access.dart';
 import 'location_tracker.dart';
+import 'log.dart';
 
 SupabaseClient get db => Supabase.instance.client;
 
@@ -86,7 +87,9 @@ class AppSession extends ChangeNotifier {
     await db.auth.verifyOTP(type: OtpType.magiclink, tokenHash: tokenHash);
     try {
       await db.rpc('reset_failed_login');
-    } catch (_) {}
+    } catch (e, st) {
+      logError('session:89', e, st);
+    }
     access = null;
     await refresh();
     return const LoginResult(true);

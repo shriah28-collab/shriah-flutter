@@ -180,7 +180,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       }
       final dates = parsed.where((x) => x.date.isNotEmpty).map((x) => x.date).toList()..sort();
       if (dates.isNotEmpty) {
-        final ex = rows(await db.from('shop_entries').select('txn_date,shop_id,cashier_id,cash_sale,bank_sale,credit_sale').eq('entry_type', 'sale').eq('is_deleted', false).gte('txn_date', dates.first).lte('txn_date', dates.last));
+        final ex = rows(await fetchAllRows(() => db.from('shop_entries').select('txn_date,shop_id,cashier_id,cash_sale,bank_sale,credit_sale').eq('entry_type', 'sale').eq('is_deleted', false).gte('txn_date', dates.first).lte('txn_date', dates.last).order('id')));
         String key(String d, String? s, String? c, double t) => '$d|$s|${c ?? ''}|${t.toStringAsFixed(2)}';
         final dup = {for (final e in ex) key('${e['txn_date']}', '${e['shop_id']}', e['cashier_id']?.toString(), toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']).toDouble())};
         for (final x in parsed) {

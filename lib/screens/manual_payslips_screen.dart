@@ -12,6 +12,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'payslip_pdf.dart';
+import '../core/log.dart';
 
 const _key = 'manual-payslips-v1';
 const _fields = ['id', 'name', 'shopId', 'iqama', 'salary', 'ot', 'bonus', 'thisDue', 'prev', 'advance', 'phone'];
@@ -50,7 +51,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     try {
       final s = jsonDecode(p.getString(_key) ?? '[]') as List;
       if (s.isNotEmpty) list = [for (final r in s) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}];
-    } catch (_) {}
+    } catch (e, st) {
+      logError('manual_payslips_screen:53', e, st);
+    }
     batchId = p.getString('$_key-batch');
     safeSet(() {});
   }

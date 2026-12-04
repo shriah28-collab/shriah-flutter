@@ -14,6 +14,7 @@ import 'payroll_screen.dart';
 import 'rules_screen.dart';
 import 'settings_sections.dart';
 import 'shop_management_screen.dart';
+import '../core/log.dart';
 
 const softDeletableTables = {
   'transactions': 'Transaction', 'shop_entries': 'Shop entry', 'warehouse_ledger': 'Warehouse entry', 'warehouse_items': 'Stock item',
@@ -152,7 +153,9 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                 for (final x in r) {
                   out.add({...x, '__table': t});
                 }
-              } catch (_) {}
+              } catch (e, st) {
+                logError('settings_screen:155', e, st);
+              }
             }(),
         ]);
         out.sort((a, b) => '${b['deleted_at']}'.compareTo('${a['deleted_at']}'));

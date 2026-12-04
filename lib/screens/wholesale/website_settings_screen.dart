@@ -8,6 +8,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../core/export_kit.dart';
 import '../../ui/widgets.dart';
+import '../../core/log.dart';
 
 /// Same defaults as the web hook use-website-settings.ts (website_settings.settings, id = 1).
 const websiteDefaults = <String, dynamic>{
@@ -96,7 +97,9 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     try {
       try {
         await db.rpc('ensure_app_settings');
-      } catch (_) {}
+      } catch (e, st) {
+        logError('website_settings_screen:99', e, st);
+      }
       await db.from('app_settings').update({'store_whatsapp': wa.text.trim().isEmpty ? null : wa.text.trim()}).eq('id', 1);
       waSaved = wa.text.trim();
       toast('Order WhatsApp number saved');

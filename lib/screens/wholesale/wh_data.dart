@@ -23,9 +23,9 @@ Future<PosBalance> fetchCustomerBalance(String customerId) async {
 
 Future<Map<String, double>> posDueMap() async {
   final r = await Future.wait<dynamic>([
-    db.from('pos_customers').select('id,opening_due').eq('is_active', true).eq('is_deleted', false),
-    db.from('shop_sales').select('customer_id,due_amount,status').not('customer_id', 'is', null).eq('is_deleted', false),
-    db.from('pos_payments').select('customer_id,amount,allocated_amount,kind'),
+    fetchAllRows(() => db.from('pos_customers').select('id,opening_due').eq('is_active', true).eq('is_deleted', false).order('id')),
+    fetchAllRows(() => db.from('shop_sales').select('customer_id,due_amount,status').not('customer_id', 'is', null).eq('is_deleted', false).order('id')),
+    fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind').order('id')),
   ]);
   final m = <String, double>{};
   for (final c in rows(r[0])) {

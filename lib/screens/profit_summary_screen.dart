@@ -23,7 +23,7 @@ Future<Map<String, dynamic>> computeProfitReport({required String scope, String?
   final allShops = sortShops(rows(await db.from('shops').select('id,name,shop_type').eq('is_deleted', false)));
   final target = scope == 'company' ? allShops : allShops.where((s) => s['id'] == shopId).toList();
   final periodDays = (DateTime.parse(to).difference(DateTime.parse(from)).inDays + 1).clamp(1, 100000);
-  final comp = rows(await db.from('company_transactions').select('txn_date,txn_type,category,amount,notes').eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('txn_date', ascending: false));
+  final comp = rows(await fetchAllRows(() => db.from('company_transactions').select('txn_date,txn_type,category,amount,notes').eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('txn_date', ascending: false).order('id')));
   final inc = <String, double>{}, exp = <String, double>{};
   final ctx = <Map<String, dynamic>>[];
   double ci = 0, ce = 0;
@@ -47,7 +47,7 @@ Future<Map<String, dynamic>> computeProfitReport({required String scope, String?
   if (target.isNotEmpty) {
     final ids = target.map((s) => s['id']).toList();
     final r = await Future.wait<dynamic>([
-      db.from('shop_entries').select('shop_id,entry_type,cash_sale,withdraw_amount,purchase_amount,expense_amount,difference,notes,txn_date').eq('is_deleted', false).inFilter('shop_id', ids).gte('txn_date', from).lte('txn_date', to),
+      fetchAllRows(() => db.from('shop_entries').select('shop_id,entry_type,cash_sale,withdraw_amount,purchase_amount,expense_amount,difference,notes,txn_date').eq('is_deleted', false).inFilter('shop_id', ids).gte('txn_date', from).lte('txn_date', to).order('id')),
       db.from('employees').select('id,name,shop_id,monthly_salary').eq('is_deleted', false).inFilter('shop_id', ids),
     ]);
     final entries = rows(r[0]), emps = rows(r[1]);

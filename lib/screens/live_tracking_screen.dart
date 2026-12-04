@@ -10,6 +10,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'shell.dart';
+import '../core/log.dart';
 
 // ---- track utils (same maths as web lib/track-utils.ts) ----
 class Pt {
@@ -190,7 +191,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       tracks = {for (final t in r) '${t['user_id']}': t};
       if (mounted) setState(() {});
       if (tab == 'live') _fit();
-    } catch (_) {}
+    } catch (e, st) {
+      logError('live_tracking_screen:193', e, st);
+    }
   }
 
   Future<void> _loadRoute() async {

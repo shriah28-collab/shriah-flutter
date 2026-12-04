@@ -10,6 +10,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/topbar.dart';
 import '../ui/widgets.dart';
+import '../core/log.dart';
 
 const landingPages = [
   ['summary', 'Home / Summary'], ['shop', 'Shop'], ['reports', 'Reports'], ['daily-closing', 'Daily Closing'], ['ai-insights', 'ShRiAh AI (Ask AI)'],
@@ -29,7 +30,9 @@ Future<void> syncUiPrefs() async {
     final p = await loadUserPrefs();
     final ap = (p['appearance'] as Map?) ?? {};
     await UiPrefs.instance.apply(ui: '${ap['ui'] ?? 'classic'}', palette: '${ap['palette'] ?? 'default'}', fontSize: '${ap['fontSize'] ?? UiPrefs.instance.fontSize}');
-  } catch (_) {}
+  } catch (e, st) {
+    logError('settings_sections:32', e, st);
+  }
 }
 
 Future<Map<String, dynamic>> loadUserPrefs() async {
@@ -90,7 +93,9 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       draft['displayName'] = _name.text.trim();
       try {
         await db.rpc('ensure_app_settings');
-      } catch (_) {}
+      } catch (e, st) {
+        logError('settings_sections:93', e, st);
+      }
       await db.from('app_settings').update({'presentation_preferences': draft}).eq('id', 1);
       saved = {...draft};
       AppSession.instance.general = {...draft};

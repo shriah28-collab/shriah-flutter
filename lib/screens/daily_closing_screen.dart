@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../ui/share_card.dart';
 import '../ui/widgets.dart';
 import 'closing_assistant.dart';
+import '../logic/daily_closing.dart';
 
 const _warehouseTarget = 'Wholesale';
 
@@ -135,8 +136,6 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     }
   }
 
-  double _sumWhere(List<Map<String, dynamic>> l, bool Function(Map) f, String field) => l.where(f).fold(0, (s, e) => s + toNum(e[field]));
-
   Widget _bigTotal(String label, double v, Color c) => Panel(
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .08), AppColors.card]),
         borderColor: c.withValues(alpha: .2),
@@ -155,27 +154,12 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     final suggestedOpening = toNum(x.prev?['counted_cash']).toDouble();
     final openingCash = openingLocked ? suggestedOpening : (openingOverride.isEmpty ? suggestedOpening : (double.tryParse(openingOverride) ?? 0));
     final autoDistTotal = autoDistribution.fold<double>(0, (s, r) => s + r.amount);
-    final cashSale = _sumWhere(x.shopEntries, (e) => e['entry_type'] == 'sale', 'cash_sale');
-    final withdraw = _sumWhere(x.shopEntries, (e) => e['entry_type'] == 'withdraw', 'withdraw_amount');
-    final otherCashIn = _sumWhere(x.txns, (t) => t['type'] == 'cash_in' && t['payment_method'] == 'cash' && (t['source'] == null || '${t['source']}'.isEmpty), 'amount');
-    final employeeReceived = _sumWhere(x.empEntries, (e) => e['entry_type'] == 'received', 'amount');
-    final shopPurchase = _sumWhere(x.shopEntries, (e) => e['entry_type'] == 'purchase', 'purchase_amount');
-    final whPurchase = x.whEntries
-        .where((e) => e['entry_type'] == 'warehouse_purchase' && (e['payment_status'] == 'cash' || e['payment_status'] == 'partial'))
-        .fold<double>(0, (s, e) => s + toNum(e['payment_status'] == 'cash' ? e['amount'] : e['paid_amount']));
-    final purchase = shopPurchase + whPurchase;
-    final employeePaid = _sumWhere(x.empEntries, (e) => e['entry_type'] == 'given', 'amount');
-    final expense = _sumWhere(x.shopEntries, (e) => e['entry_type'] == 'expense', 'expense_amount') +
-        _sumWhere(x.txns, (t) => t['type'] == 'cash_out' && (t['source'] == null || '${t['source']}'.isEmpty), 'amount');
-    final totalReceived = cashSale + withdraw + otherCashIn + employeeReceived;
-    final totalGiven = purchase + expense + employeePaid;
     final distTotal = distribution.fold<double>(0, (s, r) => s + r.amount);
-    final totalAvailable = openingCash + totalReceived;
-    final expected = (openingCash + withdraw + otherCashIn + employeeReceived) - (distTotal + expense + employeePaid);
     final counted = holders.fold<double>(0, (s, h) => s + h.amount);
     final anyHolder = holders.any((h) => h.amount > 0);
-    final diff = counted - expected;
-    final tone = diff < -0.01 ? 'shortage' : (diff > 0.01 ? 'extra' : 'matched');
+    final c = computeDailyClosing(shopEntries: x.shopEntries, whEntries: x.whEntries, empEntries: x.empEntries, txns: x.txns, openingCash: openingCash, distTotal: distTotal, counted: counted);
+    final (cashSale, withdraw, otherCashIn, employeeReceived, purchase, employeePaid, expense) = (c.cashSale, c.withdraw, c.otherCashIn, c.employeeReceived, c.purchase, c.employeePaid, c.expense);
+    final (totalReceived, totalGiven, totalAvailable, expected, diff, tone) = (c.totalReceived, c.totalGiven, c.totalAvailable, c.expected, c.diff, c.tone);
     final toneColor = tone == 'shortage' ? AppColors.danger : (tone == 'extra' ? AppColors.success : AppColors.muted);
     final toneLabel = tone == 'shortage' ? 'Cash Shortage' : (tone == 'extra' ? 'Extra Cash' : 'Closing Matched');
     bool lockWarning = false;

@@ -14,6 +14,7 @@ import '../../core/theme.dart';
 import '../../ui/attachments.dart';
 import '../../ui/widgets.dart';
 import 'shop_data.dart';
+import '../../core/log.dart';
 
 const _draftKey = 'shop_entry_draft_v1';
 const lastShopKey = 'shop_last_shop_v1';
@@ -131,7 +132,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
         withdraw.text = '${d['withdrawAmt'] ?? ''}';
         notes.text = '${d['notes'] ?? ''}';
       });
-    } catch (_) {}
+    } catch (e, st) {
+      logError('shop_form:134', e, st);
+    }
     _afterShopChange();
   }
 
@@ -167,7 +170,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
     try {
       final m = await deliveryMen(shopId);
       if (mounted) setState(() => men = m);
-    } catch (_) {}
+    } catch (e, st) {
+      logError('shop_form:170', e, st);
+    }
     if (mounted) setState(() => menLoading = false);
   }
 
@@ -215,7 +220,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
         'existing_entry_id': existingId, 'txn_date': date, 'cashier_id': cashierId.isEmpty ? null : cashierId, 'amount': amount,
         'meta': {'editing_id': editing?['id']},
       });
-    } catch (_) {}
+    } catch (e, st) {
+      logError('shop_form:218', e, st);
+    }
   }
 
   Future<void> _submit() async {

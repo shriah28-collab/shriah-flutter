@@ -11,6 +11,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'shell.dart';
+import '../core/log.dart';
 
 class _HomeData {
   final double companyOpening, totalShopCash, wholesaleValue, employeeOutstanding, companyBalance, companyOpeningMonth;
@@ -32,7 +33,7 @@ Future<_HomeData> _load() async {
     fetchAllShopEntries(),
     fetchWholesaleFinancials(),
     fetchEmployeeBalances(),
-    db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to),
+    fetchAllRows(() => db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to).order('id')),
     db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle(),
     db.from('cash_in_hand_snapshots').select().order('snapshot_date', ascending: false).order('created_at', ascending: false).limit(60),
   ]);
@@ -96,7 +97,9 @@ class _SummaryViewState extends State<_SummaryView> {
       try {
         final l = (jsonDecode(raw) as List).map((e) => _Holder('${e['name'] ?? ''}', toNum(e['amount']).toDouble())).toList();
         if (l.isNotEmpty && mounted) setState(() => holders = l);
-      } catch (_) {}
+      } catch (e, st) {
+        logError('summary_screen:99', e, st);
+      }
     });
   }
 
