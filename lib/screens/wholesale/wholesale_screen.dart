@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/calc.dart';
+import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/rules.dart';
@@ -612,7 +613,27 @@ class _CustomerStatementState extends State<CustomerStatement> {
       db.from('shop_sales').select('id,invoice_number,total,paid_amount,due_amount,txn_date,created_at,status,payment_method').eq('customer_id', id).eq('is_deleted', false).order('created_at').order('id'),
       db.from('pos_payments').select('id,amount,allocated_amount,method,txn_date,created_at,kind,notes,sale_id').eq('customer_id', id).order('created_at').order('id'),
     ]);
-    return (r[0] as PosBalance, customerStatementLedger(toNum(c['opening_due']).toDouble(), rows(r[1]), rows(r[2])));
+    return _last = (r[0] as PosBalance, customerStatementLedger(toNum(c['opening_due']).toDouble(), rows(r[1]), rows(r[2])));
+  }
+
+  (PosBalance, List<Map<String, dynamic>>)? _last;
+
+  Future<void> _pdf() async {
+    final d = _last;
+    if (d == null) return;
+    final (b, ledger) = d;
+    try {
+      await sharePdf('statement-${'${c['name']}'.replaceAll(RegExp(r'[^\w-]+'), '_')}-${riyadhToday()}.pdf', [
+        pdfHeader('Customer Statement', subtitle: '${c['name']}${c['phone'] != null ? ' · ${c['phone']}' : ''}', branch: 'Wholesale'),
+        pdfTable(['Date', 'Details', 'Note', 'Debit', 'Credit', 'Balance'], [
+          ['', 'Opening balance', '', '', '', money(b.opening)],
+          for (final e in ledger) [fmtDate(e['ts']), '${e['label']}', '${e['sub'] ?? ''}', toNum(e['debit']) > 0 ? money(e['debit']) : '', toNum(e['credit']) > 0 ? money(e['credit']) : '', money(e['balance'])],
+        ], right: {3, 4, 5}, widths: {0: 1.2, 1: 1.6, 2: 2.2, 3: 1.1, 4: 1.1, 5: 1.2}),
+        pdfSummary([['Opening', money(b.opening)], ['Total sales', money(b.totalSales)], ['Total paid', money(b.totalPaid)], ['Current due', money(b.currentDue)]]),
+      ], text: 'Statement · ${c['name']}');
+    } catch (e) {
+      toastError(e);
+    }
   }
 
   Future<void> _editOpening() async {
@@ -649,6 +670,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
             }
           },
         ),
+        IconButton(tooltip: tr('Statement PDF'), icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _pdf),
         if (c['phone'] != null)
           IconButton(icon: const Icon(Icons.call_outlined), onPressed: () => launchUrl(Uri.parse('tel:${c['phone']}'))),
       ]),

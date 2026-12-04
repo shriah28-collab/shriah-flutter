@@ -468,6 +468,34 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
   }
 
   void _shareStatement(Map emp, List<Map<String, dynamic>> entries, double given, double received) {
+    showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(leading: const Icon(Icons.image_outlined), title: Text(tr('Share as Image')), onTap: () { Navigator.pop(c); _shareStatementImage(emp, entries, given, received); }),
+          ListTile(
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: Text(tr('Statement PDF')),
+            onTap: () {
+              Navigator.pop(c);
+              final asc = [...entries]..sort((a, b) => '${a['txn_date']}${a['created_at'] ?? ''}'.compareTo('${b['txn_date']}${b['created_at'] ?? ''}'));
+              double run = 0;
+              sharePdf('Employee_Statement_${'${emp['name']}'.replaceAll(RegExp(r'[^\w-]+'), '_')}.pdf', [
+                pdfHeader('Employee Statement', subtitle: '${emp['name']} · ${employeeReference('${emp['id']}')}'),
+                pdfTable(['Date', 'Type', 'Notes', 'Given', 'Received', 'Balance'], [
+                  for (final e in asc)
+                    () {
+                      final g = e['entry_type'] == 'given';
+                      run += g ? toNum(e['amount']).toDouble() : -toNum(e['amount']).toDouble();
+                      return ['${e['txn_date']}', g ? 'Money Given' : 'Money Received', '${e['notes'] ?? ''}', g ? money(e['amount']) : '', g ? '' : money(e['amount']), money(run)];
+                    }(),
+                ], right: {3, 4, 5}, widths: {0: 1.2, 1: 1.4, 2: 2.6, 3: 1.1, 4: 1.1, 5: 1.2}),
+                pdfSummary([['Total Given', money(given)], ['Total Received', money(received)], ['Outstanding', money(given - received)]]),
+              ], text: '${emp['name']} — Statement').catchError((e) => toastError(e));
+              toast('Making PDF…');
+            },
+          ),
+        ]));
+  }
+
+  void _shareStatementImage(Map emp, List<Map<String, dynamic>> entries, double given, double received) {
     shareCardImage(
       context,
       ShareCardData(
