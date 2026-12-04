@@ -1,5 +1,6 @@
 // Port of src/routes/_app/store-admin.tsx (Wholesale): dashboard, sales, purchases, customers, payments, orders, expenses.
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/calc.dart';
@@ -22,6 +23,11 @@ import 'website_screen.dart';
 import 'sale_detail.dart';
 import 'wh_data.dart';
 
+const _tabIcons = {
+  'dashboard': Icons.grid_view_rounded, 'sales': Icons.shopping_bag_outlined, 'purchases': Icons.local_shipping_outlined, 'customers': Icons.people_outline,
+  'payments': Icons.account_balance_wallet_outlined, 'orders': Icons.shopping_cart_outlined, 'wexpense': Icons.receipt_outlined, 'website': Icons.language,
+};
+
 const _tabs = [
   ['dashboard', 'Dashboard', 'wholesale.dashboard.view'],
   ['sales', 'Sale', 'wholesale.sale.view'],
@@ -38,6 +44,12 @@ class WholesaleScreen extends StatefulWidget {
 
   /// One-shot tab to open next time (e.g. 'orders' from the notification bell).
   static String? initialTab;
+
+  static void goTab(BuildContext context, String key) {
+    final st = context.findAncestorStateOfType<_WholesaleScreenState>();
+    final i = st?._visibleTabs.indexWhere((t) => t[0] == key) ?? -1;
+    if (i >= 0) DefaultTabController.of(context).animateTo(i);
+  }
   @override
   State<WholesaleScreen> createState() => _WholesaleScreenState();
 }
@@ -74,9 +86,34 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       length: tabs.length,
       initialIndex: start < 0 ? 0 : start,
       child: Column(children: [
-        Material(
-          color: Theme.of(context).colorScheme.surface,
-          child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final t in tabs) Tab(key: Key('wh-tab-${t[0]}'), text: tr(t[1]))]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 4, 2),
+          child: Row(children: [
+            Expanded(
+              child: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                dividerHeight: 0,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(color: AppColors.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+                labelColor: AppColors.primary,
+                unselectedLabelColor: AppColors.muted,
+                labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                splashBorderRadius: BorderRadius.circular(999),
+                tabs: [
+                  for (final t in tabs)
+                    Tab(
+                      key: Key('wh-tab-${t[0]}'),
+                      height: 34,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(_tabIcons[t[0]], size: 15), const SizedBox(width: 5), Text(tr(t[1]))]),
+                    ),
+                ],
+              ),
+            ),
+            if (!a.isSalesDelivery) _moreMenu(context),
+          ]),
         ),
         Expanded(
           child: TabBarView(children: [
@@ -84,6 +121,32 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
           ]),
         ),
       ]),
+    );
+  }
+
+  Widget _moreMenu(BuildContext context) {
+    final admin = AppSession.instance.access!.isAdmin;
+    final items = <List<dynamic>>[
+      ['qa-categories', Icons.sell_outlined, 'Category', () => openPage(context, 'Categories', (_) => const CategoriesScreen())],
+      ['qa-ledger', Icons.people_outline, 'Customer Ledger', () => WholesaleScreen.goTab(context, 'customers')],
+      ['qa-alerts', Icons.notifications_none, 'Alert', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
+      ['qa-products', Icons.inventory_2_outlined, 'Products', () => openPage(context, 'Products', (_) => const ProductsScreen())],
+      if (admin) ['qa-invoice', Icons.receipt_long_outlined, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())],
+      ['qa-suppliers', Icons.local_shipping_outlined, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())],
+      ['qa-stockcount', Icons.fact_check_outlined, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())],
+      ['qa-lowstock', Icons.warning_amber_outlined, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())],
+      if (sd!.can('allow_sales_return')) ['qa-return', Icons.undo, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen())],
+      if (admin) ['qa-vyapar', Icons.upload_file, 'Import (Vyapar)', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)],
+    ];
+    return PopupMenuButton<int>(
+      key: const Key('wh-more'),
+      tooltip: tr('More actions'),
+      icon: Icon(Icons.more_vert, color: AppColors.muted),
+      onSelected: (i) => (items[i][3] as VoidCallback)(),
+      itemBuilder: (_) => [
+        for (var i = 0; i < items.length; i++)
+          PopupMenuItem(value: i, key: Key('${items[i][0]}'), child: Row(children: [Icon(items[i][1] as IconData, size: 18, color: AppColors.muted), const SizedBox(width: 10), Text(tr('${items[i][2]}'))])),
+      ],
     );
   }
 
@@ -146,112 +209,255 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
 }
 
 // ---------------- Dashboard ----------------
-class _Dashboard extends StatelessWidget {
+/// WholesaleDashboard (components/wholesale-dashboard.tsx): value card, net profit card, recent entries.
+class _Dashboard extends StatefulWidget {
   final SdPerms sd;
   final Future<void> Function([Map<String, dynamic>?]) onSale;
   final Future<void> Function() onPurchase;
   final Future<void> Function([Map<String, dynamic>?]) onPaymentIn;
   final VoidCallback reload;
   const _Dashboard({required this.sd, required this.onSale, required this.onPurchase, required this.onPaymentIn, required this.reload});
+  @override
+  State<_Dashboard> createState() => _DashboardState();
+}
 
-  Future<Map<String, dynamic>> _load() async {
-    final day = WorkingDate.instance.date;
-    final start = DateTime.parse('${day}T00:00:00').toUtc().toIso8601String();
-    final end = DateTime.parse('${day}T23:59:59.999').toUtc().toIso8601String();
-    final r = await Future.wait<dynamic>([
-      db.from('shop_orders').select('id').eq('status', 'pending').eq('is_deleted', false),
-      db.from('shop_products_safe').select('price,purchase_price,stock,min_stock').eq('is_deleted', false),
-      db.from('shop_sales').select('total,created_at').gte('created_at', start).lte('created_at', end).eq('is_deleted', false),
-      db.from('shop_purchases').select('total,created_at').gte('created_at', start).lte('created_at', end).eq('is_deleted', false),
-      db.from('pos_customers').select('opening_due').eq('is_active', true).eq('is_deleted', false),
-      db.from('pos_payments').select('amount,kind'),
-      db.from('shop_sales').select('total,due_amount,customer_id').eq('is_deleted', false),
-      fetchWholesaleFinancials(),
-    ]);
-    double sum(List l, String k) => l.fold(0.0, (s, x) => s + toNum(x[k]));
-    final products = rows(r[1]);
-    final stockValue = products.fold<double>(0, (s, p) {
-      final q = toNum(p['stock']) < 0 ? 0 : toNum(p['stock']);
-      final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
-      return s + q * cost;
-    });
-    final low = products.where((p) => toNum(p['stock']) <= 0 || (toNum(p['min_stock']) > 0 && toNum(p['stock']) <= toNum(p['min_stock']))).length;
-    final neg = products.where((p) => toNum(p['stock']) < 0).length;
-    final paidIn = rows(r[5]).where((p) => p['kind'] == 'payment_in').fold<double>(0, (s, p) => s + toNum(p['amount']));
-    final due = sum(rows(r[4]), 'opening_due') + sum(rows(r[6]), 'due_amount') - paidIn;
-    return {
-      'pending': rows(r[0]).length, 'stock': stockValue, 'low': low, 'neg': neg,
-      'sales': sum(rows(r[2]), 'total'), 'purchases': sum(rows(r[3]), 'total'), 'due': due < 0 ? 0 : due, 'fin': r[7],
-    };
+typedef _Bucket = ({double profit, double revenue, double cost, double qty, double expense});
+
+class _DashboardState extends State<_Dashboard> {
+  WholesaleFinancials? fin;
+  Map<String, _Bucket>? profit;
+  String period = 'monthly';
+  bool busy = false;
+  int recentKey = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
+
+  Future<void> _load() async {
+    setState(() => busy = true);
+    try {
+      final r = await Future.wait<dynamic>([fetchWholesaleFinancials(), _profit()]);
+      safeSet(() {
+        fin = r[0] as WholesaleFinancials;
+        profit = r[1] as Map<String, _Bucket>;
+      });
+    } catch (e) {
+      toastError(e);
+    }
+    safeSet(() => busy = false);
+  }
+
+  Future<Map<String, _Bucket>> _profit() async {
+    final w = WorkingDate.instance.date;
+    final r = await Future.wait<dynamic>([
+      db.from('shop_products_safe').select('id,purchase_price,price'),
+      db.from('shop_sales').select('items,created_at').eq('is_deleted', false).neq('status', 'cancelled'),
+      db.from('wholesale_expenses').select('amount,expense_date').eq('is_deleted', false),
+    ]);
+    final cost = {for (final p in rows(r[0])) '${p['id']}': toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']).toDouble() : toNum(p['price']).toDouble()};
+    final dayStart = DateTime.parse('${w}T00:00:00+03:00'), dayEnd = DateTime.parse('${w}T23:59:59.999+03:00');
+    final monthStart = DateTime.parse('${w.substring(0, 8)}01T00:00:00+03:00');
+    final acc = {for (final k in ['daily', 'monthly', 'all']) k: [0.0, 0.0, 0.0, 0.0, 0.0]};
+    for (final row in rows(r[1])) {
+      final t = DateTime.tryParse('${row['created_at']}');
+      if (t == null) continue;
+      for (final it in (row['items'] as List? ?? [])) {
+        final pid = '${(it as Map)['product_id'] ?? it['id'] ?? ''}';
+        final q = toNum(it['qty']).toDouble();
+        if (pid.isEmpty || q <= 0) continue;
+        final rev = toNum(it['price']) * q, c = (cost[pid] ?? 0) * q;
+        void add(String k) => acc[k] = [acc[k]![0] + rev - c, acc[k]![1] + rev, acc[k]![2] + c, acc[k]![3] + q, acc[k]![4]];
+        add('all');
+        if (!t.isBefore(monthStart) && !t.isAfter(dayEnd)) add('monthly');
+        if (!t.isBefore(dayStart) && !t.isAfter(dayEnd)) add('daily');
+      }
+    }
+    final mk = '${w.substring(0, 8)}01';
+    for (final e in rows(r[2])) {
+      final a = toNum(e['amount']).toDouble(), d = '${e['expense_date']}';
+      acc['all']![4] += a;
+      if (d.compareTo(mk) >= 0 && d.compareTo(w) <= 0) acc['monthly']![4] += a;
+      if (d == w) acc['daily']![4] += a;
+    }
+    return {for (final e in acc.entries) e.key: (profit: e.value[0], revenue: e.value[1], cost: e.value[2], qty: e.value[3], expense: e.value[4])};
+  }
+
+  String _f(num v) => 'SAR ${NumberFormat('#,##0.##').format(v)}';
 
   @override
   Widget build(BuildContext context) {
-    return AsyncBody<Map<String, dynamic>>(
-      load: _load,
-      builder: (context, d, reloadSelf) {
-        final fin = d['fin'];
-        return RefreshIndicator(
-          onRefresh: () async => reloadSelf(),
-          child: ListView(padding: const EdgeInsets.all(12), children: [
-            Text('${tr('Business overview')} · ${WorkingDate.instance.date}', style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 2.3,
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              children: [
-                StatTile('Today sales', d['sales'], icon: Icons.shopping_bag_outlined),
-                StatTile('Today purchase', d['purchases'], icon: Icons.local_shipping_outlined),
-                StatTile('Customer due', d['due'], icon: Icons.account_balance_wallet_outlined, color: toNum(d['due']) > 0 ? AppColors.danger : null),
-                StatTile('Stock value', d['stock'], icon: Icons.inventory_2_outlined),
-                StatTile('Pending orders', d['pending'], money: false, icon: Icons.shopping_cart_outlined),
-                StatTile('Warehouse value', (fin as WholesaleFinancials).warehouseValue, icon: Icons.warehouse_outlined),
-              ],
+    final d = fin;
+    final b = profit?[period];
+    const labels = {'daily': 'Daily', 'monthly': 'Monthly', 'all': 'All Time'};
+    Widget metric(IconData i, String l, String v, Color c, VoidCallback? tap) => Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: tap,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [Icon(i, size: 12, color: AppColors.muted), const SizedBox(width: 4), Flexible(child: Text(tr(l).toUpperCase(), overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w500, color: AppColors.muted)))]),
+                const SizedBox(height: 2),
+                Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c)),
+              ]),
             ),
-            if (toNum(d['neg']) > 0)
-              Card(color: AppColors.danger.withValues(alpha: .06), child: ListTile(leading: const Icon(Icons.error_outline, color: AppColors.danger), title: Text('⚠ ${d['neg']} ${tr('product(s) need stock update (negative stock)')}'))),
-            if (toNum(d['low']) > 0)
-              Card(color: Colors.amber.withValues(alpha: .08), child: ListTile(leading: const Icon(Icons.warning_amber, color: Colors.amber), title: Text('${d['low']} ${tr('product(s) low or out of stock')}'))),
-            const SizedBox(height: 8),
-            Text(tr('Quick actions'), style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              _act(context, Icons.shopping_bag, 'New sale', () => onSale(), key: 'qa-sale'),
-              if (sd.can('view_purchase_rate')) _act(context, Icons.local_shipping, 'New purchase', onPurchase, key: 'qa-purchase'),
-              _act(context, Icons.account_balance_wallet, 'Payment In', () => onPaymentIn(), key: 'qa-payin'),
-              if (sd.can('allow_customer_create'))
-                _act(context, Icons.person_add_alt, 'Add customer', () async {
-                  if (await addCustomerDialog(context) != null) reloadSelf();
-                }),
-              _act(context, Icons.inventory_2, 'Products', () => openPage(context, 'Products', (_) => const ProductsScreen())),
-              _act(context, Icons.category, 'Categories', () => openPage(context, 'Categories', (_) => const CategoriesScreen())),
-              _act(context, Icons.store, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())),
-              if (sd.can('allow_sales_return')) _act(context, Icons.undo, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen()), key: 'qa-return'),
-              _act(context, Icons.fact_check_outlined, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())),
-              if (AppSession.instance.access!.isAdmin) _act(context, Icons.receipt_long, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())),
-              _act(context, Icons.warning_amber, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())),
-              if (AppSession.instance.access!.isAdmin)
-                _act(context, Icons.upload_file, 'Import from Vyapar', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)),
-            ]),
-            const SizedBox(height: 12),
-            RecentEntries(key: ValueKey(d.hashCode)),
-          ]),
+          ),
         );
+    return RefreshIndicator(
+      onRefresh: () async {
+        await _load();
+        setState(() => recentKey++);
       },
+      child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
+        Panel(
+          padding: EdgeInsets.zero,
+          child: Column(children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(UiPrefs.instance.radius - 2)),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.primary.withValues(alpha: .1), AppColors.primary.withValues(alpha: .03), Colors.transparent]),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: d == null ? null : () => _info('Wholesale value', 'Wholesale Value = Current Stock + Receivable', [['Current Stock', _f(d.currentStock)], ['Receivable', _f(d.receivable)], ['Total', _f(d.warehouseValue)]]),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('Wholesale value').toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.primary.withValues(alpha: .85))),
+                      const SizedBox(height: 2),
+                      Text(d == null ? '—' : _f(d.warehouseValue), key: const Key('wh-value'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.4)),
+                      const SizedBox(height: 2),
+                      Text(tr('Stock + Receivable'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                    ]),
+                  ),
+                ),
+                InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () async {
+                    await _load();
+                    setState(() => recentKey++);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .7), borderRadius: BorderRadius.circular(999)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      busy ? SizedBox(width: 11, height: 11, child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary)) : Icon(Icons.refresh, size: 13, color: AppColors.muted),
+                      const SizedBox(width: 4),
+                      Text(tr('Refresh'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.muted)),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+            Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
+            Padding(
+              padding: const EdgeInsets.all(6),
+              child: Row(children: [
+                metric(Icons.view_in_ar_outlined, 'Stock', d == null ? '—' : _f(d.currentStock), AppColors.foreground, () => openPage(context, 'Products', (_) => const ProductsScreen())),
+                metric(Icons.south_west, 'Receivable', d == null ? '—' : _f(d.receivable), d != null && d.receivable > 0 ? const Color(0xFFE11D48) : AppColors.foreground, () => WholesaleScreen.goTab(context, 'customers')),
+                metric(Icons.toll_outlined, 'Converted', d == null ? '—' : _f(d.convertedToCash), d != null && d.convertedToCash >= 0 ? const Color(0xFF059669) : const Color(0xFFE11D48),
+                    d == null ? null : () => _info('Converted to cash', 'Converted = Paid In − Opening Balance', [['Payments in', _f(d.paidIn)], ['Opening balance', _f(d.openingBalance)], ['Converted', _f(d.convertedToCash)]])),
+              ]),
+            ),
+            if (d != null && d.wholesaleExpenses > 0) ...[
+              Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr('Wholesale expenses')} '), TextSpan(text: _f(d.wholesaleExpenses), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
+                  Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr('Net after expense')} '), TextSpan(text: _f(d.netAfterExpenses), style: TextStyle(fontWeight: FontWeight.w700, color: d.netAfterExpenses >= 0 ? const Color(0xFF059669) : const Color(0xFFE11D48)))])),
+                ]),
+              ),
+            ],
+          ]),
+        ),
+        Panel(
+          padding: const EdgeInsets.all(12),
+          onTap: () => _profitDetails(),
+          child: Column(children: [
+            Row(children: [
+              Container(width: 36, height: 36, decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.trending_up, size: 17, color: Color(0xFF059669))),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${tr('Net Profit')} · ${tr(labels[period]!)}'.toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                  Text(b == null ? '—' : _f(b.profit - b.expense), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF059669))),
+                ]),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(999)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Text(tr('Change'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)), Icon(Icons.chevron_right, size: 13, color: AppColors.muted)]),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              for (final x in [['Sold', b == null ? '0' : NumberFormat('#,##0.##').format(b.qty)], ['Gross', b == null ? '—' : _f(b.profit)], ['W. Exp', b == null ? '—' : _f(b.expense)]])
+                Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr(x[0])}: '), TextSpan(text: x[1], style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: 6),
+        RecentEntries(key: ValueKey('recent-$recentKey')),
+      ]),
     );
   }
 
-  Widget _act(BuildContext c, IconData i, String label, VoidCallback f, {String? key}) => SizedBox(
-        width: (MediaQuery.of(c).size.width - 40) / 3,
-        child: OutlinedButton(
-          key: key == null ? null : Key(key),
-          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
-          onPressed: f,
-          child: Column(children: [Icon(i, color: AppColors.primary), const SizedBox(height: 4), Text(tr(label), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12))]),
+  void _info(String title, String formula, List<List<String>> rowsL) => showSheet(
+        context,
+        (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Text(formula, style: const TextStyle(fontSize: 12))),
+          const SizedBox(height: 8),
+          for (final r in rowsL) KV(r[0], r[1], bold: r == rowsL.last),
+        ]),
+      );
+
+  void _profitDetails() => showSheet(
+        context,
+        (c) => StatefulBuilder(
+          builder: (c, set) {
+            final b = profit?[period];
+            const labels = {'daily': 'Daily', 'monthly': 'Monthly', 'all': 'All Time'};
+            return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(tr('Profit details'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              SegmentTabs(
+                items: const [['daily', 'Daily'], ['monthly', 'Monthly'], ['all', 'All Time']],
+                value: period,
+                onChanged: (v) {
+                  set(() => period = v);
+                  setState(() {});
+                },
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: const LinearGradient(colors: [Color(0x2610B981), Color(0x0D10B981)])),
+                child: Column(children: [
+                  Text('${tr('Net profit')} · ${tr(labels[period]!)}'.toUpperCase(), style: const TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: Color(0xFF047857))),
+                  const SizedBox(height: 4),
+                  Text(b == null ? '—' : _f(b.profit - b.expense), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF059669))),
+                  Text(tr('Gross profit − Wholesale expense'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              if (b != null) ...[
+                KV('Total sold items', NumberFormat('#,##0.##').format(b.qty)),
+                KV('Total sales', _f(b.revenue)),
+                KV('Total purchase cost', _f(b.cost)),
+                KV('Gross profit', _f(b.profit)),
+                KV('Wholesale expense', _f(b.expense)),
+                KV('Net profit', _f(b.profit - b.expense), bold: true, color: const Color(0xFF059669)),
+              ],
+            ]);
+          },
         ),
       );
 }
@@ -291,11 +497,13 @@ class _RecentEntriesState extends State<RecentEntries> {
         q('pos_payments', 'id,amount,created_at,kind,notes,customer:pos_customers(name)'),
       ]);
       final merged = [
-        for (final s in rows(r[0])) {'kind': 'sale', 'id': s['id'], 'title': '${tr('Sale')} #${s['invoice_number']}', 'sub': s['customer_name'], 'amount': s['total'], 'at': s['created_at']},
-        for (final s in rows(r[1])) {'kind': 'purchase', 'id': s['id'], 'title': '${tr('Purchase')} #${s['invoice_number']}', 'sub': s['supplier_name'], 'amount': s['total'], 'at': s['created_at']},
-        for (final s in rows(r[2]))
-          if (s['kind'] == 'payment_in' || s['kind'] == 'refund')
-            {'kind': s['kind'], 'id': s['id'], 'title': tr(s['kind'] == 'refund' ? 'Refund' : 'Payment In'), 'sub': (s['customer'] as Map?)?['name'] ?? s['notes'], 'amount': s['amount'], 'at': s['created_at']},
+        if (filter == 'all' || filter == 'sale')
+          for (final s in rows(r[0])) {'kind': 'sale', 'id': s['id'], 'title': s['customer_name'] ?? tr('Walk-in'), 'sub': '${tr('Invoice')} #${s['invoice_number']}', 'amount': s['total'], 'at': s['created_at']},
+        if (filter == 'all' || filter == 'purchase')
+          for (final s in rows(r[1])) {'kind': 'purchase', 'id': s['id'], 'title': s['supplier_name'] ?? tr('Supplier'), 'sub': '${tr('Invoice')} #${s['invoice_number']}', 'amount': s['total'], 'at': s['created_at']},
+        if (filter == 'all' || filter == 'payment')
+          for (final s in rows(r[2]))
+            {'kind': s['kind'] == 'payment_in' ? 'payment_in' : s['kind'], 'id': s['id'], 'title': (s['customer'] as Map?)?['name'] ?? tr(s['kind'] == 'payment_in' ? 'Customer' : 'Expense'), 'sub': s['notes'] ?? tr(s['kind'] == 'payment_in' ? 'Payment received' : 'Payment out'), 'amount': s['amount'], 'at': s['created_at']},
       ]..sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
       final page = merged.take(10).toList();
       items.addAll(page);
@@ -310,29 +518,122 @@ class _RecentEntriesState extends State<RecentEntries> {
     if (mounted) setState(() => loading = false);
   }
 
+  String filter = 'all';
+
+  void _setFilter(String f) {
+    setState(() {
+      filter = f;
+      items.clear();
+      cursor = null;
+      done = false;
+    });
+    _more();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SectionCard(
-      title: 'Recent entries',
-      child: Column(children: [
-        for (final e in items)
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(e['kind'] == 'sale' ? Icons.shopping_bag_outlined : e['kind'] == 'purchase' ? Icons.local_shipping_outlined : Icons.payments_outlined,
-                color: e['kind'] == 'sale' ? AppColors.primary : null),
-            title: Text('${e['title']}'),
-            subtitle: Text('${e['sub'] ?? ''} · ${fmtDateTime(e['at'])}', maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: Text(sar(e['amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
-            onTap: () {
-              if (e['kind'] == 'sale') showSaleDetail(context, '${e['id']}');
-              if (e['kind'] == 'purchase') showPurchaseDetail(context, '${e['id']}');
-            },
+    final shown = items.where((e) => filter == 'all' || (filter == 'payment' ? !['sale', 'purchase'].contains(e['kind']) : e['kind'] == filter)).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
+        child: Row(children: [
+          Expanded(child: Text(tr('Recent entry').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
+            child: Text('${shown.length}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600)),
           ),
-        if (loading) const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()),
-        if (!loading && !done) TextButton(onPressed: _more, child: Text(tr('Load more'))),
-        if (done && items.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(tr('No entries yet'))),
-      ]),
+        ]),
+      ),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          for (final f in const [['all', 'All'], ['sale', 'Sale'], ['purchase', 'Purchase'], ['payment', 'Payment']])
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: GestureDetector(
+                onTap: () => _setFilter(f[0]),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(gradient: filter == f[0] ? primaryGradient() : null, color: filter == f[0] ? null : AppColors.soft, borderRadius: BorderRadius.circular(999)),
+                  child: Text(tr(f[1]), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: filter == f[0] ? Colors.white : AppColors.muted)),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      Panel(
+        padding: const EdgeInsets.all(8),
+        child: Column(children: [
+          if (shown.isEmpty && !loading) Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Text(tr('No entries yet.'), style: TextStyle(color: AppColors.muted, fontSize: 13))),
+          for (var i = 0; i < shown.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
+            _row(shown[i]),
+          ],
+          if (loading) const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
+          if (!loading && !done && shown.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: _more,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                  child: Text(tr('Load more'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted)),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _row(Map<String, dynamic> e) {
+    final k = '${e['kind']}';
+    final (IconData icon, Color fg, String label, String sign) = switch (k) {
+      'sale' => (Icons.shopping_bag_outlined, const Color(0xFF059669), 'Sale', '+'),
+      'purchase' => (Icons.local_shipping_outlined, const Color(0xFFD97706), 'Purchase', '−'),
+      'payment_in' => (Icons.south_west, const Color(0xFF059669), 'Payment In', '+'),
+      _ => (Icons.north_east, const Color(0xFFE11D48), k == 'refund' ? 'Refund' : 'Payment Out', '−'),
+    };
+    final t = DateTime.tryParse('${e['at']}')?.toUtc().add(const Duration(hours: 3));
+    final when = t == null ? '' : '${DateFormat('dd MMM').format(t)} ${DateFormat('HH:mm').format(t)}';
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        if (k == 'sale') showSaleDetail(context, '${e['id']}');
+        if (k == 'purchase') showPurchaseDetail(context, '${e['id']}');
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+        child: Row(children: [
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: fg.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(icon, size: 16, color: fg)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text.rich(TextSpan(children: [
+                TextSpan(text: tr(label).toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                TextSpan(text: '  · $when', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+              ])),
+              Text('${e['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+              if ('${e['sub'] ?? ''}'.isNotEmpty) Text('${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+            ]),
+          ),
+          Text('$sign SAR ${NumberFormat('#,##0.##').format(toNum(e['amount']))}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sign == '+' ? const Color(0xFF059669) : const Color(0xFFE11D48))),
+          if (k == 'sale') ...[
+            const SizedBox(width: 6),
+            InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => shareSaleInvoice(context, '${e['id']}'),
+              child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Icons.chat_outlined, size: 14, color: Color(0xFF25D366))),
+            ),
+          ],
+        ]),
+      ),
     );
   }
 }

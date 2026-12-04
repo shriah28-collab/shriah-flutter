@@ -119,7 +119,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   await _step('admin new wholesale sale', () async {
     final before = await _count('shop_sales');
     await _go(t, 'store-admin');
-    await _tap(t, find.byKey(const Key('qa-sale')));
+    await _tap(t, find.byKey(const Key('wh-tab-sales')));
+    await _pump(t, 3);
+    await _tap(t, find.byKey(const Key('new-sale')));
     if (!await _waitFor(t, _keyPrefix('pos-p-'))) throw 'no products listed';
     await _tap(t, _keyPrefix('pos-p-').first);
     await _pump(t, 1);
@@ -145,7 +147,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   await _step('admin payment in', () async {
     final before = await _count('pos_payments');
     await _go(t, 'store-admin');
-    await _tap(t, find.byKey(const Key('qa-payin')));
+    await _tap(t, find.byKey(const Key('wh-tab-payments')));
+    await _pump(t, 3);
+    await _tap(t, find.byKey(const Key('payments-payin')));
     if (!await _waitFor(t, find.text('Test Customer One'))) throw 'customer picker empty';
     await _tap(t, find.text('Test Customer One').last);
     if (!await _waitFor(t, find.byKey(const Key('payin-amount')))) throw 'payment dialog missing';
