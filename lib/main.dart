@@ -53,7 +53,9 @@ class ShriahApp extends StatelessWidget {
 class _Root extends StatelessWidget {
   const _Root();
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: AppSession.instance, builder: (context, _) => _body());
+
+  Widget _body() {
     final s = AppSession.instance;
     if (s.user == null) return const LoginScreen();
     if (s.access == null) {
