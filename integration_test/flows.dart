@@ -35,6 +35,16 @@ Future<bool> _waitFor(WidgetTester t, Finder f, {int seconds = 20}) async {
 
 Finder _keyPrefix(String p) => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith(p));
 
+Future<void> _tap(WidgetTester t, Finder f) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await _pump(t, 1);
+  try {
+    await t.ensureVisible(f.first);
+    await t.pump();
+  } catch (_) {}
+  await t.tap(f.first, warnIfMissed: false);
+}
+
 Future<void> _go(WidgetTester t, String route) async {
   final st = t.state<ShellState>(find.byType(Shell));
   st.go(route);
@@ -77,20 +87,20 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   await _step('admin new wholesale sale', () async {
     final before = await _count('shop_sales');
     await _go(t, 'store-admin');
-    await t.tap(find.byKey(const Key('qa-sale')));
+    await _tap(t, find.byKey(const Key('qa-sale')));
     if (!await _waitFor(t, _keyPrefix('pos-p-'))) throw 'no products listed';
-    await t.tap(_keyPrefix('pos-p-').first);
+    await _tap(t, _keyPrefix('pos-p-').first);
     await _pump(t, 1);
-    await t.tap(find.byKey(const Key('pos-customer')));
+    await _tap(t, find.byKey(const Key('pos-customer')));
     if (!await _waitFor(t, find.text('Test Customer Two'))) throw 'customer picker empty';
-    await t.tap(find.text('Test Customer Two').last);
+    await _tap(t, find.text('Test Customer Two').last);
     await _pump(t, 2);
-    await t.tap(find.byKey(const Key('pos-cart')));
+    await _tap(t, find.byKey(const Key('pos-cart')));
     await _pump(t, 2);
-    await t.tap(find.text('Full').last);
+    await _tap(t, find.text('Full').last);
     await _pump(t, 1);
     await shot(b, t, 'admin_90_pos_review');
-    await t.tap(find.byKey(const Key('pos-complete')));
+    await _tap(t, find.byKey(const Key('pos-complete')));
     await _pump(t, 6);
     final after = await _count('shop_sales');
     if (after != before + 1) throw 'sale not saved ($before → $after)';
@@ -99,12 +109,12 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   await _step('admin payment in', () async {
     final before = await _count('pos_payments');
     await _go(t, 'store-admin');
-    await t.tap(find.byKey(const Key('qa-payin')));
+    await _tap(t, find.byKey(const Key('qa-payin')));
     if (!await _waitFor(t, find.text('Test Customer One'))) throw 'customer picker empty';
-    await t.tap(find.text('Test Customer One').last);
+    await _tap(t, find.text('Test Customer One').last);
     if (!await _waitFor(t, find.byKey(const Key('payin-amount')))) throw 'payment dialog missing';
     await t.enterText(find.byKey(const Key('payin-amount')), '50');
-    await t.tap(find.byKey(const Key('payin-save')));
+    await _tap(t, find.byKey(const Key('payin-save')));
     await _pump(t, 5);
     if (await _count('pos_payments') != before + 1) throw 'payment not saved';
   });
@@ -112,16 +122,16 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   await _step('admin wholesale expense', () async {
     final before = await _count('wholesale_expenses');
     await _go(t, 'store-admin');
-    await t.tap(find.byKey(const Key('wh-tab-wexpense')));
+    await _tap(t, find.byKey(const Key('wh-tab-wexpense')));
     await _pump(t, 3);
-    await t.tap(find.byKey(const Key('wexp-add')));
+    await _tap(t, find.byKey(const Key('wexp-add')));
     if (!await _waitFor(t, find.byKey(const Key('wexp-cat')))) throw 'expense form missing';
-    await t.tap(find.byKey(const Key('wexp-cat')));
+    await _tap(t, find.byKey(const Key('wexp-cat')));
     await _pump(t, 2);
-    await t.tap(find.byType(DropdownMenuItem<String>).last);
+    await _tap(t, find.byType(DropdownMenuItem<String>).last);
     await _pump(t, 1);
     await t.enterText(find.byKey(const Key('wexp-amount')), '20');
-    await t.tap(find.byKey(const Key('wexp-save')));
+    await _tap(t, find.byKey(const Key('wexp-save')));
     await _pump(t, 5);
     if (await _count('wholesale_expenses') != before + 1) throw 'expense not saved';
   });
@@ -130,17 +140,17 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     final before = await _count('pt_entries');
     await _go(t, 'purchase-tax');
     if (!await _waitFor(t, find.byKey(const Key('pt-new')))) throw 'no new-entry button';
-    await t.tap(find.byKey(const Key('pt-new')));
+    await _tap(t, find.byKey(const Key('pt-new')));
     if (!await _waitFor(t, find.byKey(const Key('pt-company')))) throw 'entry form missing';
-    await t.tap(find.byKey(const Key('pt-company')));
+    await _tap(t, find.byKey(const Key('pt-company')));
     await _pump(t, 2);
-    await t.tap(find.text('Test Supplier Alpha').last);
+    await _tap(t, find.text('Test Supplier Alpha').last);
     await _pump(t, 1);
     await t.enterText(find.byKey(const Key('pt-invoice')), 'E2E-${DateTime.now().millisecondsSinceEpoch}');
     await t.enterText(find.byKey(const Key('pt-amount')), '115');
     await _pump(t, 1);
     await shot(b, t, 'admin_91_pt_form');
-    await t.tap(find.byKey(const Key('pt-save')));
+    await _tap(t, find.byKey(const Key('pt-save')));
     await _pump(t, 6);
     if (await _count('pt_entries') != before + 1) throw 'purchase tax entry not saved';
   });
@@ -149,7 +159,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _go(t, 'payroll');
     final gen = find.byKey(const Key('pay-gen'));
     if (gen.evaluate().isNotEmpty) {
-      await t.tap(gen);
+      await _tap(t, gen);
       await _pump(t, 5);
     }
     await shot(b, t, 'admin_92_payroll');
@@ -158,7 +168,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
 
   await _step('admin reports generate', () async {
     await _go(t, 'reports');
-    await t.tap(find.byKey(const Key('rep-generate')));
+    await _tap(t, find.byKey(const Key('rep-generate')));
     await _pump(t, 6);
     await shot(b, t, 'admin_93_reports');
     if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'report error';
@@ -166,7 +176,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
 
   await _step('admin profit summary', () async {
     await _go(t, 'profit-summary');
-    await t.tap(find.byKey(const Key('ps-generate')));
+    await _tap(t, find.byKey(const Key('ps-generate')));
     await _pump(t, 6);
     await shot(b, t, 'admin_94_profit');
   });

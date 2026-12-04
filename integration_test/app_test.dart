@@ -41,11 +41,19 @@ Future<void> shot(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String
   }
 }
 
+Future<void> tapSubmit(WidgetTester t) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await pumpFor(t, const Duration(seconds: 1));
+  await t.ensureVisible(find.byKey(const Key('login-submit')));
+  await t.pump();
+  await t.tap(find.byKey(const Key('login-submit')));
+}
+
 Future<void> login(WidgetTester t, String user) async {
   await waitFor(t, find.byKey(const Key('login-id')));
   await t.enterText(find.byKey(const Key('login-id')), user);
   await t.enterText(find.byKey(const Key('login-pw')), accounts[user]!);
-  await t.tap(find.byKey(const Key('login-submit')));
+  await tapSubmit(t);
   await waitFor(t, find.byIcon(Icons.menu), seconds: 30);
   await pumpFor(t, const Duration(seconds: 3));
 }
@@ -69,7 +77,7 @@ void main() {
     await waitFor(t, find.byKey(const Key('login-id')));
     await t.enterText(find.byKey(const Key('login-id')), 'admin');
     await t.enterText(find.byKey(const Key('login-pw')), 'wrong-password');
-    await t.tap(find.byKey(const Key('login-submit')));
+    await tapSubmit(t);
     await pumpFor(t, const Duration(seconds: 5));
     expect(AppSession.instance.user, isNull, reason: 'wrong password must not sign in');
 
