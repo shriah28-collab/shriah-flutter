@@ -18,6 +18,7 @@ import '../ui/scanner.dart';
 import '../ui/tutorial.dart';
 import '../ui/widgets.dart';
 import 'employees/wallet.dart' show addDaysYmd;
+import 'package:url_launcher/url_launcher.dart';
 
 const _pcCols = 'id,name,barcode,category,brand,unit,notes,image_url,sale_price,user_id,created_by_name,created_by_role,created_at';
 const productImagesBucket = 'shop-product-images';
@@ -374,6 +375,27 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 TextButton.icon(onPressed: () => pdf().catchError((e) => toastError(e)), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: Text(tr('Export PDF'))),
                 TextButton.icon(onPressed: () => xlsx().catchError((e) => toastError(e)), icon: const Icon(Icons.table_chart_outlined, size: 18), label: Text(tr('Excel'))),
+                IconButton(
+                  key: const Key('pc-whatsapp'),
+                  tooltip: tr('Share on WhatsApp'),
+                  icon: const Icon(Icons.chat_outlined, color: Color(0xFF16A34A)),
+                  onPressed: () {
+                    String f(num v) => v.toStringAsFixed(2);
+                    final avg = prices.isEmpty ? 0 : prices.reduce((a, b) => a + b) / prices.length;
+                    final last = sorted.length > 1 ? toNum(sorted[1]['purchase_price']) : toNum(latest?['purchase_price']);
+                    final top = supRows.take(5).toList().asMap().entries.map((e) => '${e.key + 1}. ${e.value['supplier']} — SAR ${f(e.value['lowest'] as num)} (avg ${f(e.value['average'] as num)})').join('\n');
+                    final text = [
+                      '*Price Compare — ${p['name']}*',
+                      'Current: SAR ${f(toNum(latest?['purchase_price']))}  •  Last: SAR ${f(last)}',
+                      'Low: SAR ${f(lowest)}  •  High: SAR ${f(highest)}  •  Avg: SAR ${f(avg)}',
+                      'Records: ${recs.length}',
+                      '',
+                      '*Best Suppliers:*',
+                      top.isEmpty ? '(no data)' : top,
+                    ].join('\n');
+                    launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'), mode: LaunchMode.externalApplication);
+                  },
+                ),
               ]),
             Card(
               child: Padding(

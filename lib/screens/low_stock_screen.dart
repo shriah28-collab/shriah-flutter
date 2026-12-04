@@ -7,6 +7,8 @@ import '../core/i18n.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import 'wholesale/pos_screen.dart' show openPos;
+import 'wholesale/products_screen.dart' show productForm;
 
 class LowStockScreen extends StatefulWidget {
   const LowStockScreen({super.key});
@@ -109,18 +111,49 @@ class _LowStockScreenState extends State<LowStockScreen> {
                     ),
                   ]),
                   const SizedBox(height: 6),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: AppColors.card),
-                    onPressed: () => _edit(p, reload),
-                    icon: const Icon(Icons.edit_outlined, size: 15),
-                    label: Text(tr('Edit stock')),
-                  ),
+                  Wrap(spacing: 6, runSpacing: 4, children: [
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: AppColors.card),
+                      onPressed: () => _edit(p, reload),
+                      icon: const Icon(Icons.edit_outlined, size: 15),
+                      label: Text(tr('Edit stock')),
+                    ),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
+                      onPressed: () => _openProduct(p, reload),
+                      icon: const Icon(Icons.inventory_2_outlined, size: 15),
+                      label: Text(tr('Open product')),
+                    ),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
+                      onPressed: () async {
+                        if (await openPos(context, 'purchase')) reload();
+                      },
+                      icon: const Icon(Icons.add, size: 15),
+                      label: Text(tr('Create purchase')),
+                    ),
+                  ]),
                 ]),
               );
             }(),
         ]);
       },
     );
+  }
+
+  Future<void> _openProduct(Map<String, dynamic> p, Future<void> Function() reload) async {
+    try {
+      final r = await Future.wait<dynamic>([
+        db.from('shop_products_safe').select().eq('is_deleted', false).order('name'),
+        db.from('shop_categories').select().order('sort_order'),
+      ]);
+      final all = rows(r[0]);
+      final full = all.where((x) => x['id'] == p['id']).firstOrNull;
+      if (full == null || !mounted) return;
+      if (await productForm(context, all, rows(r[1]), editing: full)) reload();
+    } catch (e) {
+      toastError(e);
+    }
   }
 
   Future<void> _edit(Map<String, dynamic> p, Future<void> Function() reload) async {
