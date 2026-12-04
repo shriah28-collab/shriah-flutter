@@ -131,8 +131,8 @@ class ShellState extends State<Shell> {
           titleSpacing: 0,
           actions: [
             const WorkingDateChip(),
-            IconButton(key: const Key('search'), tooltip: tr('Search anything'), icon: const Icon(Icons.search), onPressed: () => GlobalSearch.open(context, _searchPages, go)),
-            IconButton(tooltip: tr('Refresh'), icon: const Icon(Icons.refresh), onPressed: () => setState(() => _refresh++)),
+            IconButton(key: const Key('search'), visualDensity: VisualDensity.compact, tooltip: tr('Search anything'), icon: const Icon(Icons.search), onPressed: () => GlobalSearch.open(context, _searchPages, go)),
+            IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Refresh'), icon: const Icon(Icons.refresh), onPressed: () => setState(() => _refresh++)),
             NotificationBell(onGo: go),
           ],
         ),

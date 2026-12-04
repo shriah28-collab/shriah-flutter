@@ -108,10 +108,9 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('—', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.muted)),
                 const SizedBox(height: 4),
-                Row(children: [
-                  Expanded(child: KV('Shop Profit', '—')),
-                  const SizedBox(width: 8),
-                  Expanded(child: KV('Company Net', '—')),
+                Wrap(spacing: 16, children: [
+                  Text('${tr('Shop Profit')}  —', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text('${tr('Company Net')}  —', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
                 Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),

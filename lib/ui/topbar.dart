@@ -30,11 +30,14 @@ class WorkingDateChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: ActionChip(
             key: const Key('working-date'),
+            tooltip: '${tr('Working date')}: ${DateFormat('d MMM yyyy').format(d)}',
             visualDensity: VisualDensity.compact,
-            avatar: w.isToday ? null : const Icon(Icons.warning_amber, size: 14, color: Color(0xFF92400E)),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            labelPadding: const EdgeInsets.only(left: 2, right: 4),
+            avatar: Icon(Icons.circle, size: 8, color: w.isToday ? AppColors.success : AppColors.warning),
             backgroundColor: w.isToday ? null : const Color(0xFFFFFBEB),
             side: BorderSide(color: w.isToday ? AppColors.border : const Color(0xFFFCD34D)),
-            label: Text(DateFormat('d MMM').format(d), style: TextStyle(fontSize: 12, color: w.isToday ? null : const Color(0xFF92400E))),
+            label: Text('${d.day}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: w.isToday ? null : const Color(0xFF92400E))),
             onPressed: () => _open(context),
           ),
         );
@@ -241,6 +244,7 @@ class NotificationBell extends StatelessWidget {
       listenable: o,
       builder: (context, _) => IconButton(
         key: const Key('bell'),
+        visualDensity: VisualDensity.compact,
         tooltip: tr('Notifications'),
         icon: Badge(isLabelVisible: o.unread > 0, label: Text(o.unread > 99 ? '99+' : '${o.unread}'), child: const Icon(Icons.notifications_outlined)),
         onPressed: () => showSheet(context, (c) => ListenableBuilder(listenable: o, builder: (c, _) => _panel(c))),
