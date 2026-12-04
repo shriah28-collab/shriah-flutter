@@ -385,8 +385,9 @@ class FieldLabel extends StatelessWidget {
 
 class Pill extends StatelessWidget {
   final String text;
-  final Color color;
-  Pill(this.text, {super.key, this.color = AppColors.primary});
+  final Color? _color;
+  Color get color => _color ?? AppColors.primary;
+  const Pill(this.text, {super.key, Color? color}) : _color = color;
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
