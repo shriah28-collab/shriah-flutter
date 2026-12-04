@@ -1,4 +1,8 @@
+import 'activity_screen.dart';
 import 'approvals_screen.dart';
+import 'rules_screen.dart';
+import 'settings_screen.dart';
+import 'shop_management_screen.dart';
 import 'company_transactions_screen.dart';
 import 'low_stock_screen.dart';
 import 'wholesale/products_screen.dart';
@@ -27,6 +31,10 @@ void registerScreens() {
     'price-compare': (c) => const PriceCompareScreen(),
     'store-admin': (c) => const WholesaleScreen(),
     'approvals': (c) => const ApprovalsScreen(),
+    'settings': (c) => const SettingsScreen(),
+    'shop-management': (c) => const ShopManagementScreen(),
+    'activity': (c) => const ActivityScreen(),
+    'rules-by-ahsan': (c) => const RulesScreen(),
     'company-vault': (c) => const VaultScreen(),
     'low-stock': (c) => const LowStockScreen(),
     'sales-return': (c) => const SalesReturnScreen(),
