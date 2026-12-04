@@ -1,7 +1,9 @@
 // Ports of src/routes/_app/monthly-snapshot.tsx and monthly-closing.tsx
 import 'package:flutter/material.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
@@ -181,7 +183,27 @@ class _SnapshotView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = (p['company'] as Map?) ?? {}, w = (p['wholesale'] as Map?) ?? {}, e = (p['employees'] as Map?) ?? {};
+    final shops = (p['shops'] as List? ?? []).cast<Map>();
     return ListView(padding: const EdgeInsets.all(12), children: [
+      Align(
+        alignment: Alignment.centerRight,
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.picture_as_pdf_outlined),
+          label: const Text('PDF'),
+          onPressed: () => sharePdf('monthly-snapshot-${p['month'] ?? p['period_label'] ?? riyadhToday()}.pdf', [
+            pdfHeader('Monthly Snapshot', subtitle: '${p['month'] ?? p['period_label'] ?? ''}'),
+            pdfSummary([['Total Cash Position', money(c['total_cash_position'])], ['Total Bank Balance', money(c['total_bank_balance'])], ['Total Invest', money(c['total_invest'])], ['Wholesale Value', money(c['wholesale_value'])]], title: 'Company'),
+            pw.SizedBox(height: 10),
+            pdfTable(['Shop', 'Total Sale', 'Cash', 'Bank', 'Credit', 'Purchase', 'Expense', 'Withdraw', 'Expected', 'Cash Position'], [
+              for (final s in shops)
+                ['${s['shop_name']}', money(s['total_sale']), money(s['cash_sale']), money(s['bank_sale']), money(s['credit_sale']), money(s['purchase']), money(s['expense']), money(s['withdraw']), money(s['expected_balance']), money(s['cash_position'])],
+            ], right: {1, 2, 3, 4, 5, 6, 7, 8, 9}, widths: {0: 1.8}, size: 7.5),
+            pdfSummary([['Current Stock', money(w['current_stock'])], ['Receivable', money(w['receivable'])], ['Value', money(w['value'])]], title: 'Wholesale'),
+            pdfSummary([['Given', money(e['given'])], ['Received', money(e['received'])], ['Balance', money(e['balance'])]], title: 'Employees'),
+            pdfSummary([['Total Due', money((p['suppliers'] as Map?)?['total_due'])]], title: 'Suppliers'),
+          ], landscape: true, text: 'Monthly Snapshot').catchError((err) => toastError(err)),
+        ),
+      ),
       SectionCard(title: 'Company', child: Column(children: [
         KV('Total Cash Position', sar(c['total_cash_position'])),
         KV('Total Bank Balance', sar(c['total_bank_balance'])),

@@ -217,6 +217,8 @@ class _Dashboard extends StatelessWidget {
               _act(context, Icons.fact_check_outlined, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())),
               if (AppSession.instance.access!.isAdmin) _act(context, Icons.receipt_long, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())),
               _act(context, Icons.warning_amber, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())),
+              if (AppSession.instance.access!.isAdmin)
+                _act(context, Icons.upload_file, 'Import from Vyapar', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)),
             ]),
             const SizedBox(height: 12),
             RecentEntries(key: ValueKey(d.hashCode)),

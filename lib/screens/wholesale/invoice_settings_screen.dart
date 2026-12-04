@@ -1,7 +1,9 @@
 // Essentials of src/routes/_app/invoice-settings.tsx: seller profile (ZATCA) and invoice footer/bank options.
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/session.dart';
+import '../../core/theme.dart';
 import '../../core/i18n.dart';
 import '../../ui/widgets.dart';
 
@@ -82,6 +84,15 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
     if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can change invoice settings.');
     if (st == null) return const Loading();
     return ListView(padding: const EdgeInsets.all(12), children: [
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.verified_outlined, color: AppColors.primary),
+          title: Text(tr('ZATCA e-invoicing (FATOORA)')),
+          subtitle: Text(tr('Device setup, signed invoices and credit / debit notes run on the server — open the web app.')),
+          trailing: const Icon(Icons.open_in_new),
+          onTap: () => launchUrl(Uri.parse('https://shriah.shop/invoice-settings'), mode: LaunchMode.externalApplication),
+        ),
+      ),
       SectionCard(
         title: 'Default invoice format',
         child: Wrap(spacing: 6, children: [
