@@ -18,6 +18,9 @@ Future<Map<String, dynamic>> stockCountSummary(String id) async {
   return Map<String, dynamic>.from((d is List ? (d.isEmpty ? {} : d.first) : d) as Map? ?? {});
 }
 
+Future<(Map<String, dynamic>, List<Map<String, dynamic>>)> _detailData(String id) async =>
+    (await stockCountSummary(id), rows(await db.from('stock_count_adjustments').select().eq('session_id', id).order('created_at', ascending: false)));
+
 class StockCountScreen extends StatefulWidget {
   const StockCountScreen({super.key});
   @override
@@ -129,7 +132,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
     showSheet(
       context,
       (c) => FutureBuilder<(Map<String, dynamic>, List<Map<String, dynamic>>)>(
-        future: () async => (await stockCountSummary('${s['id']}'), rows(await db.from('stock_count_adjustments').select().eq('session_id', s['id']).order('created_at', ascending: false)))(),
+        future: _detailData('${s['id']}'),
         builder: (c, d) {
           if (!d.hasData) return const Padding(padding: EdgeInsets.all(30), child: Loading());
           final (sum, adj) = d.data!;
