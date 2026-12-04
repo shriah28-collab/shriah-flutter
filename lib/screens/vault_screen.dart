@@ -220,7 +220,7 @@ class VaultScreen extends StatefulWidget {
 
 class _VaultScreenState extends State<VaultScreen> {
   final _k = GlobalKey<AsyncBodyState>();
-  String tab = 'all', q = '', sort = 'urgent', fStatus = '', fCat = '', fShop = '', fWho = '';
+  String tab = 'all', q = '', sort = 'urgent', fStatus = '', fCat = '', fShop = '', fWho = '', fExpFrom = '', fExpTo = '', fAdded = '';
   bool showFilters = false;
 
   void _reload() => _k.currentState?.reload();
@@ -255,6 +255,9 @@ class _VaultScreenState extends State<VaultScreen> {
           if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat) return false;
           if (fShop.isNotEmpty && x['shop_id'] != fShop) return false;
           if (fWho.isNotEmpty && x['responsible_user_id'] != fWho) return false;
+          if (fExpFrom.isNotEmpty && (x['expiry_date'] == null || '${x['expiry_date']}'.compareTo(fExpFrom) < 0)) return false;
+          if (fExpTo.isNotEmpty && (x['expiry_date'] == null || '${x['expiry_date']}'.compareTo(fExpTo) > 0)) return false;
+          if (fAdded.isNotEmpty && '${x['created_at'] ?? ''}'.substring(0, '${x['created_at'] ?? ''}'.length.clamp(0, 10)).compareTo(fAdded) < 0) return false;
           return t.isEmpty || '${x['name']} ${x['doc_number'] ?? ''} ${x['issued_by'] ?? ''} ${(x['tags'] as List? ?? []).join(' ')} ${d.catName(x['category_id'])} ${d.shopName(x['shop_id'])} ${x['notes'] ?? ''}'.toLowerCase().contains(t);
         }).toList();
         docs.sort((a, b) => switch (sort) {
@@ -312,6 +315,10 @@ class _VaultScreenState extends State<VaultScreen> {
                 Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 19), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
                 if (tab != 'txns' && tab != 'attention')
                   IconButton(tooltip: tr('Filters'), isSelected: showFilters, icon: const Icon(Icons.tune), onPressed: () => setState(() => showFilters = !showFilters)),
+                if (AppSession.instance.access!.isAdmin)
+                  IconButton(key: const Key('vault-perms'), tooltip: tr('Company Vault permissions'), icon: const Icon(Icons.admin_panel_settings_outlined), onPressed: () async {
+                    if (await _permsSheet(context, d)) _reload();
+                  }),
                 if (d.perms.can('manage_categories'))
                   IconButton(tooltip: tr('Categories'), icon: const Icon(Icons.folder_copy_outlined), onPressed: () async {
                     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _VaultCategories(d: d)));
@@ -332,7 +339,15 @@ class _VaultScreenState extends State<VaultScreen> {
                       sel('Shop', fShop, shopOpts, (v) => fShop = v),
                       const SizedBox(height: 8),
                       sel('Responsible', fWho, [['', 'Anyone responsible'], for (final e in d.users.entries) [e.key, e.value]], (v) => fWho = v),
-                      Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setState(() { fStatus = ''; fCat = ''; fShop = ''; fWho = ''; }), child: Text(tr('Clear filters')))),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(child: DateField(label: 'Expiry from', value: fExpFrom.isEmpty ? '' : fExpFrom, onChanged: (v) => setState(() => fExpFrom = v))),
+                        const SizedBox(width: 8),
+                        Expanded(child: DateField(label: 'Expiry to', value: fExpTo, onChanged: (v) => setState(() => fExpTo = v))),
+                      ]),
+                      const SizedBox(height: 8),
+                      DateField(label: 'Added since', value: fAdded, onChanged: (v) => setState(() => fAdded = v)),
+                      Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setState(() { fStatus = ''; fCat = ''; fShop = ''; fWho = ''; fExpFrom = ''; fExpTo = ''; fAdded = ''; }), child: Text(tr('Clear filters')))),
                     ]),
                   ),
                 ),
@@ -1028,4 +1043,67 @@ class _VaultCategoriesState extends State<_VaultCategories> {
       ]),
     );
   }
+}
+
+
+const _vaultCaps = [
+  ['view', 'View Company Vault'], ['add_documents', 'Add Documents'], ['edit_documents', 'Edit / Renew Documents'], ['delete_documents', 'Delete / Archive Documents'],
+  ['download', 'Download Documents'], ['share', 'Share Documents'], ['view_transactions', 'View Transactions'], ['add_transactions', 'Add Transactions'],
+  ['edit_transactions', 'Edit / Delete Transactions'], ['manage_categories', 'Manage Categories'], ['manage_folders', 'Manage Shops'], ['view_sensitive', 'View Sensitive Documents'],
+];
+const _vaultRoles = ['manager', 'accountant', 'purchaser', 'verifier', 'cashier', 'deliveryman', 'sales_delivery', 'salesman', 'staff', 'viewer'];
+
+Future<bool> _permsSheet(BuildContext context, VaultData d) async {
+  final raw = await db.from('app_settings').select('vault_permissions').eq('id', 1).maybeSingle();
+  final draft = <String, Set<String>>{
+    for (final e in (((raw?['vault_permissions'] as Map?) ?? {}).entries)) '${e.key}': {...((e.value as List?) ?? []).map((x) => '$x')},
+  };
+  var saving = false, saved = false;
+  if (!context.mounted) return false;
+  await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .9,
+        builder: (ctx, sc) => ListView(controller: sc, padding: const EdgeInsets.all(16), children: [
+          Text(tr('Company Vault permissions'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(tr('Admins always have full access. Tick the roles allowed for each action. A user with several roles gets every right any of their roles has. Users also need the "Company Vault" page turned on in Rules & Permission.'),
+              style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 10),
+          for (final c in _vaultCaps)
+            Panel(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr(c[1]), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final r in _vaultRoles)
+                    FilterChip(
+                      label: Text(r.replaceAll('_', ' & '), style: const TextStyle(fontSize: 11.5)),
+                      selected: draft[c[0]]?.contains(r) ?? false,
+                      onSelected: (v) => set(() => v ? (draft[c[0]] ??= {}).add(r) : draft[c[0]]?.remove(r)),
+                    ),
+                ]),
+              ]),
+            ),
+          const SizedBox(height: 10),
+          GradientButton(tr(saving ? 'Saving…' : 'Save permissions'), height: 48, onPressed: saving
+              ? null
+              : () async {
+                  set(() => saving = true);
+                  try {
+                    try {
+                      await db.rpc('ensure_app_settings');
+                    } catch (_) {}
+                    await db.from('app_settings').update({'vault_permissions': {for (final e in draft.entries) e.key: e.value.toList()}}).eq('id', 1);
+                    toast('Company Vault permissions saved');
+                    saved = true;
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  } catch (e) {
+                    toastError(e);
+                    set(() => saving = false);
+                  }
+                }),
+        ]),
+      )));
+  return saved;
 }
