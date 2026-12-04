@@ -147,15 +147,20 @@ class StatTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 if (icon != null) ...[Icon(icon, size: 16, color: AppColors.primary), const SizedBox(width: 6)],
-                Expanded(child: Text(tr(label), style: const TextStyle(fontSize: 11, color: AppColors.muted), maxLines: 2)),
+                Expanded(child: Text(tr(label), style: const TextStyle(fontSize: 11, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
               ]),
-              const SizedBox(height: 6),
-              Text(money ? sar(value, decimals: false) : '$value',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: color ?? (toNum(value) < 0 ? AppColors.danger : AppColors.foreground))),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(money ? sar(value, decimals: false) : '$value',
+                    maxLines: 1,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: color ?? (toNum(value) < 0 ? AppColors.danger : AppColors.foreground))),
+              ),
             ]),
           ),
         ),

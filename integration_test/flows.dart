@@ -46,6 +46,11 @@ Future<void> _tap(WidgetTester t, Finder f) async {
 }
 
 Future<void> _go(WidgetTester t, String route) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  try {
+    t.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+  } catch (_) {}
+  await _pump(t, 1);
   final st = t.state<ShellState>(find.byType(Shell));
   st.go(route);
   await _pump(t, 5);
