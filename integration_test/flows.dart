@@ -334,6 +334,14 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await shot(b, t, 'admin_97_tracking_$k');
     }
   });
+  await _step('admin website settings', () async {
+    await _go(t, 'website-settings');
+    await _pump(t, 3);
+    await _tap(t, find.byKey(const Key('ws-tab-delivery')));
+    await _pump(t, 2);
+    if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'website settings error';
+    await shot(b, t, 'admin_97_website_delivery');
+  });
   await _step('admin settings sections', () async {
     for (final sec in ['General Settings', 'Appearance & Display', 'Notification Center', 'Offline Mode']) {
       await _go(t, 'settings');

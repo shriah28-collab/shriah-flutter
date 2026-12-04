@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../ui/attachments.dart';
 import '../../ui/widgets.dart';
 import '../price_compare_screen.dart' show uploadProductFile;
+import 'website_settings_screen.dart';
 
 class WebsiteScreen extends StatelessWidget {
   const WebsiteScreen({super.key});
@@ -17,53 +18,10 @@ class WebsiteScreen extends StatelessWidget {
     return DefaultTabController(
       length: 5,
       child: Column(children: [
-        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: tr('General')), Tab(text: tr('Banners')), Tab(text: tr('Banner Ads')), Tab(text: tr('Popup Ads')), Tab(text: tr('Alert'))]),
-        const Expanded(child: TabBarView(children: [_General(), _Items(table: 'shop_banners'), _Items(table: 'shop_ads'), _Items(table: 'shop_popup_ads'), _Alerts()])),
+        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: tr('Settings')), Tab(text: tr('Banners')), Tab(text: tr('Banner Ads')), Tab(text: tr('Popup Ads')), Tab(text: tr('Alert'))]),
+        const Expanded(child: TabBarView(children: [WebsiteSettingsBody(), _Items(table: 'shop_banners'), _Items(table: 'shop_ads'), _Items(table: 'shop_popup_ads'), _Alerts()])),
       ]),
     );
-  }
-}
-
-class _General extends StatefulWidget {
-  const _General();
-  @override
-  State<_General> createState() => _GeneralState();
-}
-
-class _GeneralState extends State<_General> {
-  final wa = TextEditingController();
-  bool loaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    db.from('app_settings').select('store_whatsapp').eq('id', 1).maybeSingle().then((r) => safeSet(() {
-          wa.text = '${r?['store_whatsapp'] ?? ''}';
-          loaded = true;
-        }));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!loaded) return const Loading();
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      TextField(controller: wa, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Store WhatsApp number'), helperText: tr('Website orders are sent to this number'))),
-      const SizedBox(height: 10),
-      FilledButton(
-        onPressed: () async {
-          try {
-            try {
-              await db.rpc('ensure_app_settings');
-            } catch (_) {}
-            await db.from('app_settings').update({'store_whatsapp': wa.text.trim().isEmpty ? null : wa.text.trim()}).eq('id', 1);
-            toast('Saved');
-          } catch (e) {
-            toastError(e);
-          }
-        },
-        child: Text(tr('Save')),
-      ),
-    ]);
   }
 }
 
