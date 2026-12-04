@@ -22,6 +22,7 @@ import 'invoice_settings_screen.dart';
 import 'website_screen.dart';
 import 'sale_detail.dart';
 import 'wh_data.dart';
+import 'wh_tools.dart';
 
 const _tabIcons = {
   'dashboard': Icons.grid_view_rounded, 'sales': Icons.shopping_bag_outlined, 'purchases': Icons.local_shipping_outlined, 'customers': Icons.people_outline,
@@ -62,6 +63,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   void initState() {
     super.initState();
     salesDeliveryPerms().then((s) => mounted ? setState(() => sd = s) : null);
+    WhTabPrefs.load().then((_) => mounted ? setState(() {}) : null);
   }
 
   void bump() => setState(() => _v++);
@@ -71,7 +73,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   Widget build(BuildContext context) {
     if (sd == null) return const Loading();
     final a = AppSession.instance.access!;
-    final tabs = _tabs.where((t) {
+    final tabs = (WhTabPrefs.cached ?? WhTabPrefs([], {}, {})).apply(_tabs).where((t) {
       if (!a.can(t[2])) return false;
       if (t[0] == 'purchases' && !sd!.can('view_purchase_rate')) return false;
       if (t[0] == 'wexpense' && !sd!.can('allow_expense')) return false;
@@ -83,6 +85,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
     final start = tabs.indexWhere((t) => t[0] == WholesaleScreen.initialTab);
     WholesaleScreen.initialTab = null;
     return DefaultTabController(
+      key: ValueKey(tabs.map((t) => '${t[0]}:${t[1]}').join(',')),
       length: tabs.length,
       initialIndex: start < 0 ? 0 : start,
       child: Column(children: [
@@ -137,6 +140,11 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       ['qa-lowstock', Icons.warning_amber_outlined, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())],
       if (sd!.can('allow_sales_return')) ['qa-return', Icons.undo, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen())],
       if (admin) ['qa-vyapar', Icons.upload_file, 'Import (Vyapar)', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)],
+      if (admin) ['qa-website', Icons.settings_outlined, 'Website Settings', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
+      ['qa-report', Icons.description_outlined, 'Export Wholesale Report', () => showWholesaleReportExport(context)],
+      ['qa-tabs', Icons.tune, 'Customize Tabs', () async {
+        if (await showTabsCustomizer(context, _tabs.where((t) => AppSession.instance.access!.can(t[2])).toList())) bump();
+      }],
     ];
     return PopupMenuButton<int>(
       key: const Key('wh-more'),
