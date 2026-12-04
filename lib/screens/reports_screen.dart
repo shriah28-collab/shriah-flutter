@@ -132,47 +132,88 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final changed = gTab != null && '$gTab|$gFrom|$gTo' != '$tab|$from|$to';
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      SegmentedButton<String>(
-        showSelectedIcon: false,
-        segments: [
-          for (final t in const [['all', 'All', Icons.dashboard], ['shop', 'Shop', Icons.store], ['transaction', 'Txn', Icons.swap_horiz], ['employee', 'Staff', Icons.people]])
-            ButtonSegment(value: t[0] as String, label: Text(tr(t[1] as String), style: const TextStyle(fontSize: 12)), icon: Icon(t[2] as IconData, size: 16)),
-        ],
-        selected: {tab == 'wholesale' ? 'all' : tab},
-        onSelectionChanged: (s) => setState(() => tab = s.first),
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+      IconTabCard(
+        items: const [('all', 'All', Icons.grid_view_outlined), ('shop', 'Shop', Icons.storefront_outlined), ('transaction', 'Transaction', Icons.swap_horiz), ('employee', 'Employee', Icons.people_outline)],
+        value: tab == 'wholesale' ? '' : tab,
+        onChanged: (v) => setState(() => tab = v),
       ),
+      const SizedBox(height: 10),
       Align(
         alignment: Alignment.centerLeft,
-        child: ChoiceChip(avatar: const Icon(Icons.store, size: 14), label: Text(tr('WholeSale Report')), selected: tab == 'wholesale', onSelected: (_) => setState(() => tab = 'wholesale')),
-      ),
-      Row(children: [
-        Expanded(child: _dateBtn('From', from, (v) => setState(() => from = v))),
-        const SizedBox(width: 6),
-        Expanded(child: _dateBtn('To', to, (v) => setState(() => to = v))),
-      ]),
-      Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        for (final n in const [7, 30])
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: OutlinedButton(
-              onPressed: () {
-                final wd = DateTime.parse(WorkingDate.instance.date);
-                setState(() {
-                  from = ymd(wd.subtract(Duration(days: n)));
-                  to = ymd(wd);
-                });
-              },
-              child: Text('${n}d'),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: () => setState(() => tab = 'wholesale'),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: tab == 'wholesale' ? AppColors.primary.withValues(alpha: .12) : AppColors.soft.withValues(alpha: .5),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: tab == 'wholesale' ? AppColors.primary.withValues(alpha: .5) : AppColors.border),
             ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.storefront_outlined, size: 13, color: tab == 'wholesale' ? AppColors.primary : AppColors.muted),
+              const SizedBox(width: 5),
+              Text(tr('WholeSale Report'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: tab == 'wholesale' ? AppColors.primary : AppColors.foreground)),
+            ]),
           ),
-        if (gTab != null) TextButton(onPressed: () => _generate(force: true), child: Text(tr('Refresh'))),
-        FilledButton(key: const Key('rep-generate'), onPressed: () => _generate(), child: Text(tr(gTab == null ? 'Generate Report' : (changed ? 'Generate' : 'Re-generate')))),
-      ]),
-      if (changed) Text(tr('Filters changed — tap Generate'), style: const TextStyle(fontSize: 11, color: AppColors.warning)),
-      const SizedBox(height: 8),
+        ),
+      ),
+      Panel(
+        child: Column(children: [
+          Row(children: [
+            Expanded(child: DateField(label: 'From', value: from, onChanged: (v) => setState(() => from = v))),
+            const SizedBox(width: 8),
+            Expanded(child: DateField(label: 'To', value: to, onChanged: (v) => setState(() => to = v))),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            for (final n in const [7, 30]) ...[
+              if (n == 30) const SizedBox(width: 8),
+              Expanded(
+                child: SizedBox(
+                  height: 34,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    onPressed: () {
+                      final wd = DateTime.parse(WorkingDate.instance.date);
+                      setState(() {
+                        from = ymd(wd.subtract(Duration(days: n)));
+                        to = ymd(wd);
+                      });
+                    },
+                    child: Text('${n}d', style: const TextStyle(fontSize: 12.5)),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ]),
+      ),
+      Panel(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr(changed ? 'Filters changed — tap Generate' : 'Pick a date range and tap Generate Report.'), style: TextStyle(fontSize: 12.5, color: changed ? AppColors.warning : AppColors.foreground)),
+          const SizedBox(height: 8),
+          Row(children: [
+            SizedBox(
+              width: 150,
+              child: GradientButton(gTab == null ? 'Generate Report' : (changed ? 'Generate' : 'Re-generate'), key: const Key('rep-generate'), height: 36, onPressed: () => _generate()),
+            ),
+            if (gTab != null) ...[const SizedBox(width: 8), TextButton(onPressed: () => _generate(force: true), child: Text(tr('Refresh')))],
+          ]),
+        ]),
+      ),
       if (gTab == null)
-        EmptyState('Choose your tab and date range, then tap Generate Report.', icon: Icons.description_outlined)
+        Panel(
+          padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+          child: Column(children: [
+            Icon(Icons.description_outlined, size: 30, color: AppColors.muted),
+            const SizedBox(height: 8),
+            Text(tr('No report generated yet'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            const SizedBox(height: 4),
+            Text(tr('Reports stay paused for speed. Choose your tab and date range, then tap Generate Report.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+          ]),
+        )
       else if (gTab == 'wholesale')
         WholesaleReport(key: ValueKey('ws$gen'), from: gFrom!, to: gTo!)
       else

@@ -135,26 +135,59 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
     ];
     if (!tabs.any((t) => t[0] == tab)) tab = 'daily';
     final shopName = '${shops!.where((s) => s['id'] == shopId).firstOrNull?['name'] ?? ''}';
+    final tabIcons = {'daily': Icons.description_outlined, 'verification': Icons.fact_check_outlined, 'companies': Icons.apartment_outlined, 'ledger': Icons.receipt_long_outlined};
     return Column(children: [
-      const Padding(padding: EdgeInsets.fromLTRB(12, 6, 12, 0), child: Align(alignment: Alignment.centerRight, child: TutorialButton('purchase_tax'))),
       Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
         child: Row(children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final t in tabs)
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(key: Key('pt-tab-${t[0]}'), label: Text(tr(t[1])), selected: tab == t[0], onSelected: (_) => setState(() => tab = t[0]))),
-              ]),
-            ),
-          ),
+          Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)), child: Icon(Icons.receipt_long_outlined, size: 16, color: AppColors.primary)),
+          const Spacer(),
+          const TutorialButton('purchase_tax'),
+          const SizedBox(width: 6),
           if (shops!.isNotEmpty && (tab == 'daily' || tab == 'verification'))
-            DropdownButton<String>(
-              value: shopId,
-              underline: const SizedBox(),
-              items: [for (final s in shops!) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}', style: const TextStyle(fontSize: 13)))],
-              onChanged: (v) => setState(() => shopId = v),
+            Container(
+              height: 34,
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: shopId,
+                  isDense: true,
+                  icon: Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.foreground, fontFamily: UiPrefs.instance.font),
+                  items: [for (final s in shops!) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
+                  onChanged: (v) => setState(() => shopId = v),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      SizedBox(
+        height: 46,
+        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(14, 8, 14, 2), children: [
+          for (final t in tabs)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: InkWell(
+                key: Key('pt-tab-${t[0]}'),
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => setState(() => tab = t[0]),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: tab == t[0] ? primaryGradient() : null,
+                    color: tab == t[0] ? null : AppColors.card,
+                    borderRadius: BorderRadius.circular(999),
+                    border: tab == t[0] ? null : Border.all(color: AppColors.border),
+                  ),
+                  child: Row(children: [
+                    Icon(tabIcons[t[0]], size: 14, color: tab == t[0] ? Colors.white : AppColors.muted),
+                    const SizedBox(width: 5),
+                    Text(tr(t[1]), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: tab == t[0] ? Colors.white : AppColors.foreground)),
+                  ]),
+                ),
+              ),
             ),
         ]),
       ),
@@ -268,15 +301,28 @@ class _DayViewState extends State<_DayView> {
               : null,
           body: RefreshIndicator(
             onRefresh: reload,
-            child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 90), children: [
               _summary(d.bal),
               if (d.locked) Center(child: Pill('🔒 ${tr('This day is closed and locked')}', color: AppColors.muted)),
               _quickDates(),
               Row(children: [
-                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search entries')), onChanged: (v) => setState(() => q = v.trim()))),
-                IconButton(icon: Badge(isLabelVisible: sub != 'all' || status.isNotEmpty || pay.isNotEmpty, child: const Icon(Icons.tune)), onPressed: _filters),
-                IconButton(icon: const Icon(Icons.share), onPressed: () => _share(list)),
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: tr('Search entries')), onChanged: (v) => setState(() => q = v.trim()))),
+                const SizedBox(width: 6),
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: _filters,
+                  child: Container(width: 40, height: 42, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Badge(isLabelVisible: sub != 'all' || status.isNotEmpty || pay.isNotEmpty, child: Icon(Icons.tune, size: 18, color: AppColors.foreground))),
+                ),
+                const SizedBox(width: 6),
+                SizedBox(width: 92, child: GradientButton('Share', icon: Icons.share_outlined, height: 42, onPressed: () => _share(list))),
               ]),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 10, 2, 4),
+                child: Row(children: [
+                  Expanded(child: Text(tr('Recent Entries'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Text(widget.date == riyadhToday() ? tr('Today') : widget.date, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                ]),
+              ),
               if (widget.verify && d.entries.isNotEmpty) ...[
                 Text('${d.entries.where((e) => e['status'] == 'verified').length}/${d.entries.length} ${tr('verified')} · ${d.entries.where((e) => e['status'] == 'pending').length} ${tr('pending')}',
                     style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -292,7 +338,13 @@ class _DayViewState extends State<_DayView> {
                     ),
                   ),
               ],
-              if (list.isEmpty) EmptyState(q.isNotEmpty ? 'No entries match your search.' : '${tr('No entries for')} ${widget.date}.'),
+              if (list.isEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 26),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+                  child: Text(q.isNotEmpty ? tr('No entries match your search.') : '${tr('No entries for')} ${widget.date}.', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                ),
               for (final e in list) _entryCard(e, d, eligible.contains(e)),
               if (!widget.verify) _closingCard(d),
               if (widget.verify && d.day != null) _finalVerification(d),
@@ -306,37 +358,77 @@ class _DayViewState extends State<_DayView> {
   Widget _summary(Map bal) {
     final showCash = widget.rules['can_cash_in'] != false;
     final neg = toNum(bal['cash_remaining']) < 0;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(children: [
-          Text(tr(widget.date == riyadhToday() ? "Today's Financial Summary" : "Day's Financial Summary"), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
-          if (showCash) KV('Total Cash Received', fsar(bal['received'])),
-          KV('Cash Purchase', fsar(bal['cash_purchases'])),
-          KV('Bank Purchase', fsar(bal['bank_purchases'])),
-          KV('Due Purchase', fsar(bal['due_purchases'])),
-          KV('Total Purchase', fsar(bal['purchases']), bold: true),
-          if (showCash) KV('Cash Remaining', fsar(bal['cash_remaining']), bold: true, color: neg ? AppColors.danger : AppColors.primary),
-        ]),
-      ),
+    Widget line(String l, dynamic v, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Expanded(child: Text(tr(l), style: TextStyle(fontSize: 12.5, fontWeight: bold ? FontWeight.w600 : FontWeight.w400))),
+            Text(fsar(v), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ]),
+        );
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr(widget.date == riyadhToday() ? "Today's Financial Summary" : "Day's Financial Summary").toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .3)),
+            const SizedBox(height: 4),
+            if (showCash) ...[line('Total Cash Received', bal['received']), Divider(height: 1, color: AppColors.border.withValues(alpha: .5))],
+            line('Cash Purchase', bal['cash_purchases']),
+            Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
+            line('Bank Purchase', bal['bank_purchases']),
+            Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
+            line('Due Purchase', bal['due_purchases']),
+            Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
+            line('Total Purchase', bal['purchases']),
+          ]),
+        ),
+        if (showCash)
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.vertical(bottom: Radius.circular(UiPrefs.instance.radius - 2))),
+            child: Row(children: [
+              Expanded(child: Text(tr('Cash Remaining'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text(fsar(bal['cash_remaining']), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: neg ? AppColors.danger : AppColors.primary)),
+                Text('${tr('of')} ${fsar(bal['received'])} ${tr('received')}', style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+              ]),
+            ]),
+          ),
+      ]),
     );
   }
 
   Widget _quickDates() {
     final today = riyadhToday();
     final y = ymd(DateTime.parse(today).subtract(const Duration(days: 1)));
-    return Wrap(spacing: 6, children: [
-      ChoiceChip(label: Text(tr('Today')), selected: widget.date == today, onSelected: (_) => widget.onDate(today)),
-      ChoiceChip(label: Text(tr('Yesterday')), selected: widget.date == y, onSelected: (_) => widget.onDate(y)),
-      ActionChip(
-        avatar: const Icon(Icons.calendar_month, size: 16),
-        label: Text(widget.date == today || widget.date == y ? tr('Pick date') : widget.date),
-        onPressed: () async {
+    final custom = widget.date != today && widget.date != y;
+    Widget seg(String label, bool on, VoidCallback f, {IconData? icon}) => Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: f,
+            child: Container(
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(gradient: on ? primaryGradient() : null, color: on ? null : AppColors.card, borderRadius: BorderRadius.circular(12), border: on ? null : Border.all(color: AppColors.border)),
+              child: icon != null && !on ? Icon(icon, size: 16, color: AppColors.muted) : Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? Colors.white : AppColors.foreground)),
+            ),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(children: [
+        seg(tr('Yesterday'), widget.date == y, () => widget.onDate(y)),
+        const SizedBox(width: 6),
+        seg(tr('Today'), widget.date == today, () => widget.onDate(today)),
+        const SizedBox(width: 6),
+        seg(widget.date, custom, () async {
           final x = await pickDate(context, DateTime.parse(widget.date));
           if (x != null) widget.onDate(ymd(x));
-        },
-      ),
-    ]);
+        }, icon: Icons.calendar_today_outlined),
+      ]),
+    );
   }
 
   void _filters() {

@@ -492,3 +492,68 @@ class RoundFab extends StatelessWidget {
         ),
       );
 }
+
+
+/// Big icon tabs inside a card (Reports: All / Shop / Transaction / Employee).
+class IconTabCard extends StatelessWidget {
+  final List<(String, String, IconData)> items;
+  final String value;
+  final ValueChanged<String> onChanged;
+  const IconTabCard({super.key, required this.items, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+        child: Row(children: [
+          for (final it in items)
+            Expanded(
+              child: GestureDetector(
+                key: Key('itab-${it.$1}'),
+                onTap: () => onChanged(it.$1),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(color: value == it.$1 ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(14), boxShadow: value == it.$1 ? softShadow() : null),
+                  child: Column(children: [
+                    Icon(it.$3, size: 18, color: value == it.$1 ? AppColors.primary : AppColors.muted),
+                    const SizedBox(height: 3),
+                    Text(tr(it.$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: value == it.$1 ? AppColors.primary : AppColors.muted)),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+/// Date field that looks like the web's filled date input.
+class DateField extends StatelessWidget {
+  final String label;
+  final String value;
+  final ValueChanged<String> onChanged;
+  const DateField({super.key, required this.label, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) {
+    final d = DateTime.tryParse(value);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
+      const SizedBox(height: 4),
+      InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () async {
+          final x = await pickDate(context, d ?? DateTime.now());
+          if (x != null) onChanged('${x.year}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}');
+        },
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+          child: Row(children: [
+            Expanded(child: Text(d == null ? '—' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}', style: const TextStyle(fontSize: 14.5))),
+            Icon(Icons.calendar_today_outlined, size: 15, color: AppColors.foreground),
+          ]),
+        ),
+      ),
+    ]);
+  }
+}
