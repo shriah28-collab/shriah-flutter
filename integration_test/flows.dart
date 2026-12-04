@@ -255,7 +255,11 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
 
   await _step('admin daily closing save', () async {
     await _go(t, 'daily-closing');
-    if (!await _waitFor(t, find.byKey(const Key('holder-0')))) throw 'closing form missing';
+    await _pump(t, 3);
+    try {
+      await t.scrollUntilVisible(find.byKey(const Key('holder-0')), 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 40);
+    } catch (_) {}
+    if (!await _waitFor(t, find.byKey(const Key('holder-0')), seconds: 5)) throw 'closing form missing';
     await t.enterText(find.byKey(const Key('holder-0')), '1000');
     await _pump(t, 1);
     await _tap(t, find.byKey(const Key('closing-save')));
