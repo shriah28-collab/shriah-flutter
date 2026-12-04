@@ -67,6 +67,9 @@ class RulesScreen extends StatefulWidget {
 
 class _RulesScreenState extends State<RulesScreen> {
   final _k = GlobalKey<AsyncBodyState>();
+  final _k2 = GlobalKey<AsyncBodyState>();
+  final _k3 = GlobalKey<AsyncBodyState>();
+  Future<RbaData> _load() => loadRba();
   String q = '';
 
   @override
@@ -80,19 +83,15 @@ class _RulesScreenState extends State<RulesScreen> {
           for (final t in ['Users', 'Roles', 'Overview', 'Tracking', 'Activity', 'Entry Rules', 'Login & Security']) Tab(text: tr(t)),
         ]),
         Expanded(
-          child: AsyncBody<RbaData>(
-            key: _k,
-            load: loadRba,
-            builder: (context, d, reload) => TabBarView(children: [
-              _users(d, reload),
-              _roles(d, reload),
-              RbaOverviewTab(d: d),
-              const TrackingAccessTab(),
-              const RbaAuditTab(),
-              const EntryRulesTab(),
-              const LoginSecurityTab(),
-            ]),
-          ),
+          child: TabBarView(children: [
+            AsyncBody<RbaData>(key: _k, load: _load, builder: (context, d, reload) => _users(d, reload)),
+            AsyncBody<RbaData>(key: _k2, load: _load, builder: (context, d, reload) => _roles(d, reload)),
+            AsyncBody<RbaData>(key: _k3, load: _load, builder: (context, d, reload) => RbaOverviewTab(d: d)),
+            const TrackingAccessTab(),
+            const RbaAuditTab(),
+            const EntryRulesTab(),
+            const LoginSecurityTab(),
+          ]),
         ),
       ]),
     );
