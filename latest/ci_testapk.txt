@@ -9,14 +9,14 @@ an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/mig
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
 Note: /home/runner/.pub-cache/hosted/pub.dev/geolocator_android-5.2.1/android/src/main/java/com/baseflow/geolocator/location/LocationMapper.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-Running Gradle task 'assembleDebug'...                            163.3s
+Running Gradle task 'assembleDebug'...                            183.3s
 ✓ Built build/app/outputs/flutter-apk/app-debug.apk
-total 238484
-drwxr-xr-x 2 runner runner      4096 Dec  4 14:39 .
-drwxr-xr-x 8 runner runner      4096 Dec  4 14:36 ..
--rw-r--r-- 1 runner runner 105433570 Dec  4 14:39 app-debug.apk
--rw-r--r-- 1 runner runner        40 Dec  4 14:39 app-debug.apk.sha1
--rw-r--r-- 1 runner runner  69084594 Dec  4 14:36 app-release.apk
--rw-r--r-- 1 runner runner        40 Dec  4 14:36 app-release.apk.sha1
--rw-r--r-- 1 runner runner  69109717 Dec  4 14:36 shriah-erp-signed.apk
--rw-r--r-- 1 runner runner    554427 Dec  4 14:36 shriah-erp-signed.apk.idsig
+total 240176
+drwxr-xr-x 2 runner runner      4096 Dec  4 15:07 .
+drwxr-xr-x 8 runner runner      4096 Dec  4 15:04 ..
+-rw-r--r-- 1 runner runner 105579534 Dec  4 15:07 app-debug.apk
+-rw-r--r-- 1 runner runner        40 Dec  4 15:07 app-debug.apk.sha1
+-rw-r--r-- 1 runner runner  69871458 Dec  4 15:04 app-release.apk
+-rw-r--r-- 1 runner runner        40 Dec  4 15:04 app-release.apk.sha1
+-rw-r--r-- 1 runner runner  69896149 Dec  4 15:04 shriah-erp-signed.apk
+-rw-r--r-- 1 runner runner    562619 Dec  4 15:04 shriah-erp-signed.apk.idsig
