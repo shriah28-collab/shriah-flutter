@@ -1,0 +1,405 @@
+part of 'vault_screen.dart';
+
+Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynamic>? doc}) async {
+  final e = doc ?? {};
+  TextEditingController c(String k) => TextEditingController(text: e[k] == null ? '' : '${e[k]}');
+  final name = c('name'), number = c('doc_number'), issuedBy = c('issued_by'), notes = c('notes');
+  final tags = TextEditingController(text: ((e['tags'] as List?) ?? []).join(', '));
+  String? cat = e['category_id']?.toString(), folder = e['folder_id']?.toString(), shop = e['shop_id']?.toString(), who = e['responsible_user_id']?.toString();
+  String? issue = e['issue_date']?.toString(), expiry = e['expiry_date']?.toString(), renewal = e['renewal_date']?.toString();
+  final reminders = <int>{...((e['reminder_days'] as List?) ?? (doc == null ? [30, 7] : [])).map((x) => toNum(x).toInt())};
+  var sensitive = e['is_sensitive'] == true, feePending = e['renewal_fee_pending'] == true;
+  PickedFile? file;
+  final docCats = d.categories.where((x) => x['kind'] == 'document' && (x['is_active'] != false || x['id'] == cat)).toList();
+  final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+      Future<void> save() async {
+        if (name.text.trim().isEmpty) return toast('Document name is required', error: true);
+        if (issue != null && expiry != null && expiry!.compareTo(issue!) < 0) return toast('Expiry date cannot be before issue date', error: true);
+        String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();
+        final payload = {
+          'name': name.text.trim(), 'category_id': cat, 'folder_id': folder, 'shop_id': shop, 'doc_number': t(number), 'issued_by': t(issuedBy),
+          'issue_date': issue, 'expiry_date': expiry, 'renewal_date': renewal, 'responsible_user_id': who,
+          'tags': tags.text.split(',').map((x) => x.trim()).where((x) => x.isNotEmpty).toList(), 'notes': t(notes),
+          'reminder_days': reminders.toList()..sort((a, b) => b.compareTo(a)), 'custom_reminders': e['custom_reminders'] ?? [],
+          'is_sensitive': sensitive, 'allowed_roles': sensitive ? (e['allowed_roles'] ?? []) : [], 'allowed_users': sensitive ? (e['allowed_users'] ?? []) : [],
+          'renewal_fee_pending': feePending,
+        };
+        try {
+          if (doc != null) {
+            await db.from('vault_documents').update(payload).eq('id', doc['id']);
+            if (file != null) {
+              final up = await uploadVaultFile(file!, 'docs/${doc['id']}');
+              await db.rpc('vault_add_version', params: {
+                '_doc': doc['id'], '_file_path': up.path, '_file_name': up.name, '_mime': up.mime, '_issue': issue, '_expiry': expiry, '_cost': null, '_notes': null,
+                '_label': 'Replaced file', '_kind': 'upload', '_create_txn': false, '_txn_method': null,
+              });
+            }
+          } else {
+            final row = await db.from('vault_documents').insert(payload).select('id').single();
+            final up = file == null ? null : await uploadVaultFile(file!, 'docs/${row['id']}');
+            await db.rpc('vault_add_version', params: {
+              '_doc': row['id'], '_file_path': up?.path, '_file_name': up?.name, '_mime': up?.mime, '_issue': issue, '_expiry': expiry, '_cost': null, '_notes': null,
+              '_label': issue != null ? '${issue!.substring(0, 4)} Version' : 'Original', '_kind': 'initial', '_create_txn': false, '_txn_method': null,
+            });
+          }
+          toast(doc != null ? 'Document updated' : 'Document added');
+          if (ctx.mounted) Navigator.pop(ctx, true);
+        } catch (err) {
+          toastError(err);
+        }
+      }
+
+      return Scaffold(
+        appBar: AppBar(title: Text(tr(doc == null ? 'Add Document' : 'Edit Document'))),
+        body: ListView(padding: const EdgeInsets.all(14), children: [
+          TextField(key: const Key('vd-name'), controller: name, decoration: InputDecoration(labelText: tr('Document name *'))),
+          DropdownButtonFormField<String?>(isExpanded: true, 
+            initialValue: cat,
+            decoration: InputDecoration(labelText: tr('Category')),
+            items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in docCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
+            onChanged: (v) => set(() => cat = v),
+          ),
+          DropdownButtonFormField<String?>(isExpanded: true, 
+            initialValue: shop,
+            decoration: InputDecoration(labelText: tr('Shop')),
+            items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
+            onChanged: (v) => set(() => shop = v),
+          ),
+          if (d.folders.isNotEmpty)
+            DropdownButtonFormField<String?>(isExpanded: true, 
+              initialValue: folder,
+              decoration: InputDecoration(labelText: tr('Folder')),
+              items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.folders) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
+              onChanged: (v) => set(() => folder = v),
+            ),
+          TextField(controller: number, decoration: InputDecoration(labelText: tr('Document number'))),
+          TextField(controller: issuedBy, decoration: InputDecoration(labelText: tr('Issued by'))),
+          const SizedBox(height: 8),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            _dateBtn(ctx, 'Issue date', issue, (v) => set(() => issue = v)),
+            _dateBtn(ctx, 'Expiry date', expiry, (v) => set(() => expiry = v)),
+            _dateBtn(ctx, 'Renewal date', renewal, (v) => set(() => renewal = v)),
+          ]),
+          DropdownButtonFormField<String?>(isExpanded: true, 
+            initialValue: who,
+            decoration: InputDecoration(labelText: tr('Responsible')),
+            items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
+            onChanged: (v) => set(() => who = v),
+          ),
+          const SizedBox(height: 8),
+          FieldLabel('Reminders (days before expiry)'),
+          Wrap(spacing: 6, children: [
+            for (final n in reminderOptions) FilterChip(label: Text('$n'), selected: reminders.contains(n), onSelected: (v) => set(() => v ? reminders.add(n) : reminders.remove(n))),
+          ]),
+          TextField(controller: tags, decoration: InputDecoration(labelText: tr('Tags (comma separated)'))),
+          TextField(controller: notes, maxLines: 2, decoration: InputDecoration(labelText: tr('Notes'))),
+          SwitchListTile(title: Text(tr('Renewal fee pending')), value: feePending, onChanged: (v) => set(() => feePending = v)),
+          SwitchListTile(title: Text(tr('Sensitive document')), value: sensitive, onChanged: (v) => set(() => sensitive = v)),
+          if ((doc == null && d.perms.can('upload_attachment')) || (doc != null && d.perms.can('replace_attachment', doc)))
+            OutlinedButton.icon(
+              onPressed: () async {
+                final f = await pickAttachment(ctx);
+                if (f != null) set(() => file = f);
+              },
+              icon: Icon(file == null ? Icons.attach_file : Icons.check_circle),
+              label: Text(file == null ? tr(doc == null ? 'Attach file' : 'Replace file') : file!.name),
+            ),
+        ]),
+        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save'))))),
+      );
+    }),
+  ));
+  return ok == true;
+}
+
+Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, String mode, bool canAddTxn) async {
+  PickedFile? file;
+  String? issue = mode == 'renew' ? riyadhToday() : doc['issue_date']?.toString();
+  String? expiry = mode == 'renew' ? null : doc['expiry_date']?.toString();
+  final cost = TextEditingController(), notes = TextEditingController();
+  var createTxn = canAddTxn;
+  var method = 'cash';
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: Text(tr(mode == 'renew' ? 'Renew Document' : 'Replace File')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('${doc['name']} — ${tr('previous version is kept in history')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            OutlinedButton.icon(
+              onPressed: () async {
+                final f = await pickAttachment(c);
+                if (f != null) set(() => file = f);
+              },
+              icon: Icon(file == null ? Icons.attach_file : Icons.check_circle),
+              label: Text(file?.name ?? tr('Choose file')),
+            ),
+            _dateBtn(c, 'Issue date', issue, (v) => set(() => issue = v)),
+            _dateBtn(c, 'Expiry date', expiry, (v) => set(() => expiry = v)),
+            if (mode == 'renew') ...[
+              TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Renewal cost'))),
+              if (canAddTxn) CheckboxListTile(contentPadding: EdgeInsets.zero, value: createTxn, title: Text(tr('Also record payment transaction')), onChanged: (v) => set(() => createTxn = v ?? false)),
+              if (createTxn)
+                DropdownButtonFormField<String>(isExpanded: true, 
+                  initialValue: method,
+                  decoration: InputDecoration(labelText: tr('Payment method')),
+                  items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))],
+                  onChanged: (v) => set(() => method = v ?? 'cash'),
+                ),
+            ],
+            TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
+          FilledButton(
+            onPressed: () async {
+              if (mode == 'replace' && file == null) return toast('Choose the new file', error: true);
+              if (mode == 'renew' && expiry == null) return toast('Enter the new expiry date', error: true);
+              if (issue != null && expiry != null && expiry!.compareTo(issue!) < 0) return toast('Expiry date cannot be before issue date', error: true);
+              try {
+                final up = file == null ? null : await uploadVaultFile(file!, 'docs/${doc['id']}');
+                await db.rpc('vault_add_version', params: {
+                  '_doc': doc['id'], '_file_path': up?.path, '_file_name': up?.name, '_mime': up?.mime, '_issue': issue, '_expiry': expiry,
+                  '_cost': cost.text.isEmpty ? null : double.tryParse(cost.text), '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+                  '_label': mode == 'renew' ? '${(issue ?? riyadhToday()).substring(0, 4)} Version' : 'Replaced file',
+                  '_kind': mode == 'renew' ? 'renewal' : 'upload', '_create_txn': mode == 'renew' && createTxn, '_txn_method': method,
+                });
+                toast(mode == 'renew' ? 'Document renewed' : 'New file uploaded');
+                if (c.mounted) Navigator.pop(c, true);
+              } catch (err) {
+                toastError(err);
+              }
+            },
+            child: Text(tr('Save')),
+          ),
+        ],
+      ),
+    ),
+  );
+  return r == true;
+}
+
+Future<bool> vaultActionForm(BuildContext context, VaultData d, Map<String, dynamic> doc, {Map<String, dynamic>? action}) async {
+  var type = '${action?['action_type'] ?? 'Renew'}';
+  if (!actionTypes.contains(type)) type = 'Custom Action';
+  final custom = TextEditingController(text: actionTypes.contains(action?['action_type']) ? '' : '${action?['action_type'] ?? ''}');
+  String? due = action?['due_date']?.toString(), who = action?['responsible_user_id']?.toString();
+  final notes = TextEditingController(text: '${action?['notes'] ?? ''}');
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: Text(tr(action == null ? 'Add Next Action' : 'Edit Next Action')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(isExpanded: true, initialValue: type, items: [for (final a in actionTypes) DropdownMenuItem(value: a, child: Text(tr(a)))], onChanged: (v) => set(() => type = v ?? type)),
+            if (type == 'Custom Action') TextField(controller: custom, decoration: InputDecoration(labelText: tr('Custom action'))),
+            _dateBtn(c, 'Due date', due, (v) => set(() => due = v)),
+            DropdownButtonFormField<String?>(isExpanded: true, 
+              initialValue: who,
+              decoration: InputDecoration(labelText: tr('Responsible')),
+              items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
+              onChanged: (v) => set(() => who = v),
+            ),
+            TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
+          FilledButton(
+            onPressed: () async {
+              final t = type == 'Custom Action' ? custom.text.trim() : type;
+              if (t.isEmpty) return toast('Enter the action', error: true);
+              final payload = {'document_id': doc['id'], 'action_type': t, 'due_date': due, 'responsible_user_id': who, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim()};
+              try {
+                if (action == null) {
+                  await db.from('vault_actions').insert(payload);
+                } else {
+                  await db.from('vault_actions').update(payload).eq('id', action['id']);
+                }
+                toast('Next action saved');
+                if (c.mounted) Navigator.pop(c, true);
+              } catch (err) {
+                toastError(err);
+              }
+            },
+            child: Text(tr('Save action')),
+          ),
+        ],
+      ),
+    ),
+  );
+  return r == true;
+}
+
+Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynamic>? txn}) async {
+  final e = txn ?? {};
+  final title = TextEditingController(text: '${e['title'] ?? ''}'), amount = TextEditingController(text: e['amount'] == null ? '' : '${e['amount']}');
+  final party = TextEditingController(text: '${e['party'] ?? ''}'), ref = TextEditingController(text: '${e['reference'] ?? ''}'), notes = TextEditingController(text: '${e['notes'] ?? ''}');
+  var type = '${e['txn_type'] ?? 'payment'}', method = '${e['payment_method'] ?? 'cash'}';
+  String date = '${e['txn_date'] ?? riyadhToday()}';
+  String? cat = e['category_id']?.toString(), shop = e['shop_id']?.toString(), docId = e['document_id']?.toString();
+  PickedFile? file;
+  final txCats = d.categories.where((x) => x['kind'] == 'transaction' && (x['is_active'] != false || x['id'] == cat)).toList();
+  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) => Scaffold(
+        appBar: AppBar(title: Text(tr(txn == null ? 'Add Transaction' : 'Edit Transaction'))),
+        body: ListView(padding: const EdgeInsets.all(14), children: [
+          TextField(controller: title, decoration: InputDecoration(labelText: tr('Title *'))),
+          SegmentedButton<String>(
+            segments: [ButtonSegment(value: 'payment', label: Text(tr('Payment (out)'))), ButtonSegment(value: 'receipt', label: Text(tr('Received (in)')))],
+            selected: {type},
+            onSelectionChanged: (s) => set(() => type = s.first),
+          ),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Amount *'))),
+          _dateBtn(ctx, 'Date', date, (v) => set(() => date = v ?? date)),
+          DropdownButtonFormField<String>(isExpanded: true, initialValue: method, decoration: InputDecoration(labelText: tr('Payment method')), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash')),
+          DropdownButtonFormField<String?>(isExpanded: true, initialValue: cat, decoration: InputDecoration(labelText: tr('Category')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v)),
+          DropdownButtonFormField<String?>(isExpanded: true, initialValue: shop, decoration: InputDecoration(labelText: tr('Shop')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v)),
+          DropdownButtonFormField<String?>(initialValue: docId, isExpanded: true, decoration: InputDecoration(labelText: tr('Linked document')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.docs) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))], onChanged: (v) => set(() => docId = v)),
+          TextField(controller: party, decoration: InputDecoration(labelText: tr('Party'))),
+          TextField(controller: ref, decoration: InputDecoration(labelText: tr('Reference'))),
+          TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final f = await pickAttachment(ctx);
+              if (f != null) set(() => file = f);
+            },
+            icon: Icon(file == null ? Icons.receipt_long : Icons.check_circle),
+            label: Text(file?.name ?? tr('Attach receipt')),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () async {
+              final amt = double.tryParse(amount.text);
+              if (title.text.trim().isEmpty) return toast('Title is required', error: true);
+              if (amt == null || amt < 0) return toast('Enter a valid amount', error: true);
+              String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();
+              try {
+                final up = file == null ? null : await uploadVaultFile(file!, 'receipts');
+                final payload = <String, dynamic>{
+                  'title': title.text.trim(), 'txn_type': type, 'category_id': cat, 'amount': amt, 'txn_date': date, 'party': t(party), 'payment_method': method,
+                  'reference': t(ref), 'shop_id': shop, 'document_id': docId, 'notes': t(notes),
+                  if (up != null) 'receipt_path': up.path,
+                  if (up != null) 'receipt_mime': up.mime,
+                };
+                if (txn == null) {
+                  await db.from('vault_transactions').insert(payload);
+                } else {
+                  await db.from('vault_transactions').update(payload).eq('id', txn['id']);
+                }
+                toast(txn == null ? 'Transaction added' : 'Transaction updated');
+                if (ctx.mounted) Navigator.pop(ctx, true);
+              } catch (err) {
+                toastError(err);
+              }
+            },
+            child: Text(tr('Save')),
+          ),
+        ]),
+      ),
+    ),
+  ));
+  return r == true;
+}
+
+
+/// ManageDialog in components/vault/vault-forms.tsx — document / transaction categories.
+class _VaultCategories extends StatefulWidget {
+  final VaultData d;
+  const _VaultCategories({required this.d});
+  @override
+  State<_VaultCategories> createState() => _VaultCategoriesState();
+}
+
+class _VaultCategoriesState extends State<_VaultCategories> {
+  String kind = 'document', parent = '';
+  final name = TextEditingController();
+  late List<Map<String, dynamic>> cats = widget.d.categories;
+
+  Future<void> _refresh() async {
+    cats = rows(await db.from('vault_categories').select().order('sort_order').order('name'));
+    safeSet(() {});
+  }
+
+  Future<void> _add() async {
+    if (name.text.trim().isEmpty) return;
+    try {
+      await db.from('vault_categories').insert({'name': name.text.trim(), 'kind': kind, 'parent_id': parent.isEmpty ? null : parent, 'sort_order': 100});
+      name.clear();
+      parent = '';
+      await _refresh();
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Future<void> _remove(Map c) async {
+    final used = widget.d.docs.any((x) => x['category_id'] == c['id']) || widget.d.txns.any((t) => t['category_id'] == c['id']);
+    try {
+      if (used) {
+        await db.from('vault_categories').update({'is_active': false}).eq('id', c['id']);
+      } else {
+        await db.from('vault_categories').delete().eq('id', c['id']);
+      }
+      toast(used ? 'Category is in use — archived instead' : 'Category deleted');
+      await _refresh();
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = cats.where((c) => c['kind'] == kind).toList();
+    final roots = list.where((c) => c['parent_id'] == null && c['is_active'] != false).toList();
+    final ordered = [for (final r in list.where((c) => c['parent_id'] == null)) ...[r, ...list.where((s) => s['parent_id'] == r['id'])]];
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Categories'))),
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        SegmentedButton<String>(
+          segments: [ButtonSegment(value: 'document', label: Text(tr('Doc categories'))), ButtonSegment(value: 'transaction', label: Text(tr('Txn categories')))],
+          selected: {kind},
+          onSelectionChanged: (s) => setState(() { kind = s.first; parent = ''; }),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: TextField(controller: name, decoration: InputDecoration(isDense: true, hintText: tr('New category')), onSubmitted: (_) => _add())),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 140,
+            child: DropdownButtonFormField<String>(
+              key: ValueKey('p/$kind/$parent'),
+              isExpanded: true,
+              initialValue: parent,
+              items: [DropdownMenuItem(value: '', child: Text(tr('Top level'))), for (final r in roots) DropdownMenuItem(value: '${r['id']}', child: Text('${tr('Sub of')} ${r['name']}', overflow: TextOverflow.ellipsis))],
+              onChanged: (v) => setState(() => parent = v ?? ''),
+            ),
+          ),
+          IconButton.filled(onPressed: _add, icon: const Icon(Icons.add)),
+        ]),
+        const SizedBox(height: 8),
+        if (ordered.isEmpty) EmptyState('Nothing yet'),
+        for (final c in ordered)
+          ListTile(
+            dense: true,
+            title: Text('${c['parent_id'] != null ? '— ' : ''}${c['name']}${c['is_active'] == false ? ' (${tr('archived')})' : ''}',
+                style: TextStyle(color: c['is_active'] == false || c['parent_id'] != null ? AppColors.muted : null)),
+            trailing: c['is_active'] == false ? null : IconButton(icon: const Icon(Icons.delete_outline, size: 18), onPressed: () => _remove(c)),
+          ),
+      ]),
+    );
+  }
+}
+
+
+const _vaultCaps = [
+  ['view', 'View Company Vault'], ['add_documents', 'Add Documents'], ['edit_documents', 'Edit / Renew Documents'], ['delete_documents', 'Delete / Archive Documents'],
+  ['download', 'Download Documents'], ['share', 'Share Documents'], ['view_transactions', 'View Transactions'], ['add_transactions', 'Add Transactions'],
+  ['edit_transactions', 'Edit / Delete Transactions'], ['manage_categories', 'Manage Categories'], ['manage_folders', 'Manage Shops'], ['view_sensitive', 'View Sensitive Documents'],
+];
+const _vaultRoles = ['manager', 'accountant', 'purchaser', 'verifier', 'cashier', 'deliveryman', 'sales_delivery', 'salesman', 'staff', 'viewer'];
