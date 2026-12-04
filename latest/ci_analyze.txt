@@ -49,7 +49,6 @@ warning • A value for optional parameter 'icon' isn't ever given. Try removing
    info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:104:39 • prefer_const_literals_to_create_immutables
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:105:15 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:165:33 • prefer_const_constructors
-  error • The constructor being called isn't a const constructor. Try removing 'const' from the constructor invocation • lib/screens/employees/wallet.dart:236:26 • const_with_non_const
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:320:11 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:330:13 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:337:11 • prefer_const_constructors
@@ -140,7 +139,6 @@ warning • A value for optional parameter 'flex' isn't ever given. Try removing
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shop_management_screen.dart:2:1 • deprecated_member_use
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/shop_management_screen.dart:104:31 • curly_braces_in_flow_control_structures
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/summary_screen.dart:4:1 • deprecated_member_use
-  error • The constructor being called isn't a const constructor. Try removing 'const' from the constructor invocation • lib/screens/summary_screen.dart:293:32 • const_with_non_const
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/vault_screen.dart:4:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/vault_screen.dart:234:42 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/vault_screen.dart:340:34 • prefer_const_constructors
@@ -203,7 +201,5 @@ warning • A value for optional parameter 'flex' isn't ever given. Try removing
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/topbar.dart:5:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/tutorial.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/widgets.dart:1:1 • deprecated_member_use
-   info • Constructors in '@immutable' classes should be declared as 'const'. Try adding 'const' to the constructor declaration • lib/ui/widgets.dart:389:3 • prefer_const_constructors_in_immutables
-  error • The default value of an optional parameter must be constant • lib/ui/widgets.dart:389:44 • non_constant_default_value
 
-205 issues found. (ran in 13.9s)
+201 issues found. (ran in 13.3s)
