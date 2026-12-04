@@ -1,91 +1,87 @@
-12-04 03:03:47.938  2226  2275 I flutter : The Dart VM service is listening on http://127.0.0.1:35687/1n6iTU7z7GQ=/
-12-04 03:03:47.985  1420  1684 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
-12-04 03:03:47.986  1420  1684 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
-12-04 03:03:48.348  2226  2226 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
-12-04 03:03:48.349  2226  2226 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
-12-04 03:03:48.349  2226  2226 W oup.erp.flutter: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
-12-04 03:03:48.349  2226  2226 W oup.erp.flutter: Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
-12-04 03:03:48.361  2226  2226 D FlutterRenderer: Width is zero. 0,0
-12-04 03:03:48.374   561   858 D CoreBackPreview: Window{f2b912c u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7e7198a, mPriority=0}
-12-04 03:03:48.399  2226  2226 D FlutterRenderer: Width is zero. 0,0
-12-04 03:03:48.515  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:03:48.551  2226  2261 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 03:03:48.667  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:03:49.198   561  1892 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 03:03:49.380     0     0 W logd    : SocketClient: write error (Broken pipe)
-12-04 03:03:49.389  2226  2235 I oup.erp.flutter: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
-12-04 03:03:52.823   561   620 I AppsFilter: interaction: PackageSetting{bdc3bf4 com.shriahgroup.erp.flutter/10126} -> PackageSetting{9c20f1d com.android.camera2/10088} BLOCKED
-12-04 03:03:52.823   561   620 I AppsFilter: interaction: PackageSetting{bdc3bf4 com.shriahgroup.erp.flutter/10126} -> PackageSetting{5a97592 com.android.calendar/10092} BLOCKED
-12-04 03:03:52.823   561   620 I AppsFilter: interaction: PackageSetting{bdc3bf4 com.shriahgroup.erp.flutter/10126} -> PackageSetting{be5bb63 com.android.inputmethod.latin/10093} BLOCKED
-12-04 03:03:52.823   561   620 I AppsFilter: interaction: PackageSetting{bdc3bf4 com.shriahgroup.erp.flutter/10126} -> PackageSetting{17b2360 com.android.remoteprovisioner/10104} BLOCKED
-12-04 03:03:53.172  2226  2226 I flutter : 00:00 +0: ShRiAh ERP flows
-12-04 03:03:53.884  2226  2226 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
-12-04 03:03:54.322   561   586 W ziparchive: Unable to open '/data/app/~~r3wjiG-CbaFMRaFTxyJkNw==/com.shriahgroup.erp.flutter-bNN5xSLIrn5m-mmDU-smiA==/base.dm': No such file or directory
-12-04 03:03:54.337   561   586 I ActivityTaskManager: Displayed com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +8s173ms
-12-04 03:03:54.341   561   590 W ziparchive: Unable to open '/data/app/~~r3wjiG-CbaFMRaFTxyJkNw==/com.shriahgroup.erp.flutter-bNN5xSLIrn5m-mmDU-smiA==/base.dm': No such file or directory
-12-04 03:03:54.342   561   586 I ActivityTaskManager: Fully drawn com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +8s173ms
-12-04 03:03:54.386   561  1652 D CoreBackPreview: Window{80fe33f u0 Splash Screen com.shriahgroup.erp.flutter}: Setting back callback null
-12-04 03:03:54.391   561  1231 W InputManager-JNI: Input channel object '80fe33f Splash Screen com.shriahgroup.erp.flutter (client)' was disposed without first being removed with the input manager!
-12-04 03:03:55.918  2226  2363 D ProfileInstaller: Installing profile for com.shriahgroup.erp.flutter
-12-04 03:03:56.217  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:03:58.918  2226  2226 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{64c929c VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:03:58.931  2226  2226 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{64c929c VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:03:58.946  2226  2226 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{64c929c VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:03:58.948  2226  2226 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{64c929c VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:03:59.102  1342  1573 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 03:04:00.113   814  2377 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-04 03:04:00.423  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:00.610  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:00.614  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:00.927  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:00.953  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:00.954  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:05.836  2226  2226 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{64c929c VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:04:05.887  2226  2226 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{64c929c VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-04 03:04:05.941  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:05.956  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:05.959  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:06.024  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:06.046  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:06.047  2226  2226 D FlutterJNI: Sending viewport metrics to the engine.
-12-04 03:04:20.597   561   751 E WifiHealthMonitor:  Hit PackageManager exception
-12-04 03:04:20.597   561   751 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: No module info for package: com.android.wifi
-12-04 03:04:37.262   561   861 W BatteryExternalStatsWorker: error reading Bluetooth stats: 11
-12-04 03:04:37.581  2226  2226 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-12-04 03:04:37.582  2226  2226 I flutter : The following TestFailure was thrown running a test:
-12-04 03:04:37.582  2226  2226 I flutter : Timed out waiting for Found 0 widgets with icon "IconData(U+0E3DC)": []
-12-04 03:04:37.582  2226  2226 I flutter : 
-12-04 03:04:37.582  2226  2226 I flutter : When the exception was thrown, this was the stack:
-12-04 03:04:37.582  2226  2226 I flutter : #0      waitFor (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:32:3)
-12-04 03:04:37.582  2226  2226 I flutter : <asynchronous suspension>
-12-04 03:04:37.582  2226  2226 I flutter : #1      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:57:3)
-12-04 03:04:37.582  2226  2226 I flutter : <asynchronous suspension>
-12-04 03:04:37.582  2226  2226 I flutter : #2      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:85:7)
-12-04 03:04:37.582  2226  2226 I flutter : <asynchronous suspension>
-12-04 03:04:37.582  2226  2226 I flutter : #3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-12-04 03:04:37.582  2226  2226 I flutter : <asynchronous suspension>
-12-04 03:04:37.582  2226  2226 I flutter : #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
-12-04 03:04:37.582  2226  2226 I flutter : <asynchronous suspension>
-12-04 03:04:37.582  2226  2226 I flutter : #5      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
-12-04 03:04:37.583  2226  2226 I flutter : <asynchronous suspension>
-12-04 03:04:37.583  2226  2226 I flutter : 
-12-04 03:04:37.583  2226  2226 I flutter : The test description was:
-12-04 03:04:37.583  2226  2226 I flutter :   ShRiAh ERP flows
-12-04 03:04:37.583  2226  2226 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-04 03:04:37.587  2226  2226 I flutter : 00:44 +0: ShRiAh ERP flows [E]
-12-04 03:04:37.588  2226  2226 I flutter :   Test failed. See exception logs above.
-12-04 03:04:37.588  2226  2226 I flutter :   The test description was: ShRiAh ERP flows
-12-04 03:04:37.589  2226  2226 I flutter :   
-12-04 03:04:37.604  2226  2226 I flutter : 00:44 +0 -1: (tearDownAll)
-12-04 03:04:37.630  2226  2226 I flutter : 00:44 +1 -1: Some tests failed.
-12-04 03:04:37.789   561   861 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2431
-12-04 03:04:37.792   561   861 I ActivityManager: Killing 2226:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2431
-12-04 03:04:37.798   561   861 W ActivityTaskManager: Force removing ActivityRecord{8d89d2d u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
-12-04 03:04:37.808   561   861 W InputManager-JNI: Input channel object 'f2b912c com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
-12-04 03:04:37.835  1005  1005 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
-12-04 03:04:37.942   561   861 V ActivityManager: Got obituary of 2226:com.shriahgroup.erp.flutter
-12-04 03:04:37.944   561   597 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
-12-04 03:04:38.035   561   620 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
-12-04 03:04:38.145   561  1892 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-04 03:04:38.150   561   620 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
-12-04 03:04:38.182   561  1892 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 03:16:08.854   560   749 E WifiVendorHal: stopRssiMonitoring(l.2786) failed {.code = ERROR_NOT_AVAILABLE, .description = }
+12-04 03:16:09.046  2168  2191 I WM-WorkerWrapper: java.util.concurrent.CancellationException: Task was cancelled.
+12-04 03:16:09.046  2168  2191 I WM-WorkerWrapper: 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1184)
+12-04 03:16:09.158  1424  1817 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=10170, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=192000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Perseus.ogg, _size=236343, album=ringtones, genre=null, is_alarm=0, title=Perseus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-04 03:16:09.158  1424  1817 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-04 03:16:09.580  1992  2014 I oup.erp.flutter: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+12-04 03:16:09.916  1424  1817 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=3000, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=80000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Andromeda.ogg, _size=24973, album=ringtones, genre=null, is_alarm=0, title=Andromeda, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-04 03:16:09.916  1424  1817 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-04 03:16:10.831  1424  1691 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-04 03:16:10.832  1424  1691 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-04 03:16:13.287   560   618 I AppsFilter: interaction: PackageSetting{81cd6e com.shriahgroup.erp.flutter/10126} -> PackageSetting{4f02c0f com.android.camera2/10093} BLOCKED
+12-04 03:16:13.288   560   618 I AppsFilter: interaction: PackageSetting{81cd6e com.shriahgroup.erp.flutter/10126} -> PackageSetting{a49849c com.android.calendar/10092} BLOCKED
+12-04 03:16:13.288   560   618 I AppsFilter: interaction: PackageSetting{81cd6e com.shriahgroup.erp.flutter/10126} -> PackageSetting{45d2ea5 com.android.inputmethod.latin/10090} BLOCKED
+12-04 03:16:13.288   560   618 I AppsFilter: interaction: PackageSetting{81cd6e com.shriahgroup.erp.flutter/10126} -> PackageSetting{881527a com.android.cellbroadcastreceiver.module/10118} BLOCKED
+12-04 03:16:13.288   560   618 I AppsFilter: interaction: PackageSetting{81cd6e com.shriahgroup.erp.flutter/10126} -> PackageSetting{a8d7a2b com.android.remoteprovisioner/10104} BLOCKED
+12-04 03:16:13.607  1992  1992 I flutter : 00:00 +0: ShRiAh ERP flows
+12-04 03:16:14.316  1992  1992 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+12-04 03:16:14.323  1992  2348 D ProfileInstaller: Installing profile for com.shriahgroup.erp.flutter
+12-04 03:16:14.554   560   585 W ziparchive: Unable to open '/data/app/~~78ZjqoWPWuf1had7Roglmw==/com.shriahgroup.erp.flutter-ePjIXjD8ftgA5q01neUOow==/base.dm': No such file or directory
+12-04 03:16:14.557   560   585 I ActivityTaskManager: Displayed com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +9s650ms
+12-04 03:16:14.559   560   585 I ActivityTaskManager: Fully drawn com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +9s650ms
+12-04 03:16:14.560   560   589 W ziparchive: Unable to open '/data/app/~~78ZjqoWPWuf1had7Roglmw==/com.shriahgroup.erp.flutter-ePjIXjD8ftgA5q01neUOow==/base.dm': No such file or directory
+12-04 03:16:14.570   560  1816 W InputManager-JNI: Input channel object '65b80c6 Splash Screen com.shriahgroup.erp.flutter (client)' was disposed without first being removed with the input manager!
+12-04 03:16:14.573   560   957 D CoreBackPreview: Window{65b80c6 u0 Splash Screen com.shriahgroup.erp.flutter EXITING}: Setting back callback null
+12-04 03:16:15.702  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:19.357  1992  1992 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{dbea2b0 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 03:16:19.370  1992  1992 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{dbea2b0 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 03:16:19.421  1992  1992 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{dbea2b0 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 03:16:19.425  1992  1992 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{dbea2b0 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 03:16:19.553  1342  1519 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 03:16:20.264   809  2364 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 03:16:21.068  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:21.176  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:21.177  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:21.415  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:21.456  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:21.457  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:26.048  1992  1992 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{dbea2b0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 03:16:26.103  1992  1992 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{dbea2b0 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 03:16:26.150  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:26.165  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:26.166  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:26.234  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:26.253  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:26.253  1992  1992 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 03:16:41.093   560   749 E WifiHealthMonitor:  Hit PackageManager exception
+12-04 03:16:41.093   560   749 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: No module info for package: com.android.wifi
+12-04 03:16:57.648   560   577 W BatteryExternalStatsWorker: error reading Bluetooth stats: 11
+12-04 03:17:07.391  1992  1992 I flutter : LOGIN-DEBUG user=admin signedIn=true access=true screen: ShRiAh Group ERP | Sign in to continue | Username, mobile or email | Password | Remember me | Sign in | English | বাংলা | العربية
+12-04 03:17:07.913  1992  1992 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-04 03:17:07.915  1992  1992 I flutter : The following TestFailure was thrown running a test:
+12-04 03:17:07.915  1992  1992 I flutter : Timed out waiting for Found 0 widgets with type "Shell": []
+12-04 03:17:07.916  1992  1992 I flutter : 
+12-04 03:17:07.916  1992  1992 I flutter : When the exception was thrown, this was the stack:
+12-04 03:17:07.916  1992  1992 I flutter : #0      waitFor (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:33:3)
+12-04 03:17:07.917  1992  1992 I flutter : <asynchronous suspension>
+12-04 03:17:07.917  1992  1992 I flutter : #1      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:59:5)
+12-04 03:17:07.918  1992  1992 I flutter : <asynchronous suspension>
+12-04 03:17:07.918  1992  1992 I flutter : #2      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:92:7)
+12-04 03:17:07.918  1992  1992 I flutter : <asynchronous suspension>
+12-04 03:17:07.919  1992  1992 I flutter : #3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+12-04 03:17:07.919  1992  1992 I flutter : <asynchronous suspension>
+12-04 03:17:07.920  1992  1992 I flutter : #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+12-04 03:17:07.920  1992  1992 I flutter : <asynchronous suspension>
+12-04 03:17:07.921  1992  1992 I flutter : #5      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+12-04 03:17:07.921  1992  1992 I flutter : <asynchronous suspension>
+12-04 03:17:07.921  1992  1992 I flutter : 
+12-04 03:17:07.922  1992  1992 I flutter : The test description was:
+12-04 03:17:07.922  1992  1992 I flutter :   ShRiAh ERP flows
+12-04 03:17:07.923  1992  1992 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 03:17:07.926  1992  1992 I flutter : 00:54 +0: ShRiAh ERP flows [E]
+12-04 03:17:07.928  1992  1992 I flutter :   Test failed. See exception logs above.
+12-04 03:17:07.928  1992  1992 I flutter :   The test description was: ShRiAh ERP flows
+12-04 03:17:07.930  1992  1992 I flutter :   
+12-04 03:17:07.944  1992  1992 I flutter : 00:54 +0 -1: (tearDownAll)
+12-04 03:17:07.998  1992  1992 I flutter : 00:54 +1 -1: Some tests failed.
+12-04 03:17:08.103   560   577 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2424
+12-04 03:17:08.104   560   577 I ActivityManager: Killing 1992:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2424
+12-04 03:17:08.111   560   577 W ActivityTaskManager: Force removing ActivityRecord{d567aa7 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-04 03:17:08.117   560   577 W InputManager-JNI: Input channel object '1ac5bba com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-04 03:17:08.139  1008  1008 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-04 03:17:08.244   560   596 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-04 03:17:08.254   560   957 V ActivityManager: Got obituary of 1992:com.shriahgroup.erp.flutter
+12-04 03:17:08.270   560   618 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-04 03:17:08.322   560  1862 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 03:17:08.325   560   618 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-04 03:17:08.380   560  1862 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
