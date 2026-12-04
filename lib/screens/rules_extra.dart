@@ -84,7 +84,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
                 width: 130,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                  Text(tr(r.sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                  Text(tr(r.sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
                 ]),
               ),
               for (final m in mods)
@@ -99,7 +99,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
         ]),
       ),
       const SizedBox(height: 6),
-      Text(tr(mode == 'user' ? 'Admins see everything.' : 'A user with several roles gets everything from all of them.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text(tr(mode == 'user' ? 'Admins see everything.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
     ]);
   }
 }
@@ -139,7 +139,7 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
           return ListView(padding: const EdgeInsets.all(12), children: [
             Card(
               child: ListTile(
-                leading: const Icon(Icons.location_on_outlined, color: AppColors.primary),
+                leading: Icon(Icons.location_on_outlined, color: AppColors.primary),
                 title: Text(tr('Location tracking')),
                 subtitle: Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked. The live map opens in the web app.')}'),
                 trailing: TextButton(onPressed: () => launchUrl(Uri.parse('https://shriah.shop/live-tracking'), mode: LaunchMode.externalApplication), child: Text(tr('Open map'))),
@@ -232,11 +232,11 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
                         child: Text(tr(_auditLabel[r['action_type']] ?? '${r['action_type']}'.replaceAll('_', ' ')),
                             style: TextStyle(fontWeight: FontWeight.w600, color: '${r['action_type']}'.contains('removed') || '${r['action_type']}'.contains('deleted') ? AppColors.danger : null)),
                       ),
-                      Text(_fmtDt('${r['created_at']}'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                      Text(_fmtDt('${r['created_at']}'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
                     ]),
                     if (r['target_user_id'] != null) Text('${tr('For')} ${names['${r['target_user_id']}'] ?? tr('Unknown user')}', style: const TextStyle(fontSize: 12)),
-                    Text(_auditDetail(r), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                    Text('${tr('By')} ${r['actor_user_id'] == null ? 'System / Super Admin' : names['${r['actor_user_id']}'] ?? 'Unknown'}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(_auditDetail(r), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text('${tr('By')} ${r['actor_user_id'] == null ? 'System / Super Admin' : names['${r['actor_user_id']}'] ?? 'Unknown'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                   ]),
                 ),
               ),
@@ -368,7 +368,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         ),
       );
 
-  Widget _sec(String t, List<Widget> c) => Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)), ...c])));
+  Widget _sec(String t, List<Widget> c) => Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)), ...c])));
 
   @override
   Widget build(BuildContext context) {
@@ -387,7 +387,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         ),
       ),
       body: ListView(padding: const EdgeInsets.all(12), children: [
-        Text(tr('Limits for staff. Admins are never limited. Empty number = no limit.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text(tr('Limits for staff. Admins are never limited. Empty number = no limit.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (pending.isNotEmpty)
           Card(
             color: AppColors.warning.withValues(alpha: .06),
@@ -431,7 +431,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
           ],
           onChanged: (v) => setState(() { scope = v ?? 'default'; _merge(); }),
         ),
-        if (scope != 'default') Text(tr(hasOverride ? 'This user has their own rules (★).' : 'This user follows the default rules. Saving creates their own.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        if (scope != 'default') Text(tr(hasOverride ? 'This user has their own rules (★).' : 'This user follows the default rules. Saving creates their own.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
         const SizedBox(height: 8),
         if (tab == 'shop') ...[
           _sec('Entry types allowed', [
@@ -451,7 +451,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
               const SizedBox(width: 8),
               Expanded(child: _time('to', 'work_to')),
             ]),
-            Text(tr('Entries are blocked outside these hours. Leave empty for any time.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(tr('Entries are blocked outside these hours. Leave empty for any time.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
           _sec('What staff can see', [
             _sw('Cash balance', rules['view_cash'] != false, (v) => set('view_cash', v)),
@@ -507,7 +507,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
               items: [DropdownMenuItem(value: 'all', child: Text(tr('All shops'))), DropdownMenuItem(value: 'own', child: Text(tr('Only their own shop')))],
               onChanged: (v) => setMod({'shop_scope': v ?? 'all'}),
             ),
-            Text(tr('"Own shop" hides other shops\' papers and also stops adding, editing or deleting them. Papers with no shop are hidden too.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(tr('"Own shop" hides other shops\' papers and also stops adding, editing or deleting them. Papers with no shop are hidden too.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]),
           _sec('What they can do', [
             _sw('Add', m['can_add'] != false, (v) => setMod({'can_add': v})),
@@ -519,7 +519,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
             _sw('Admin approval needed to delete', m['delete_needs_approval'] == true, (v) => setMod({'delete_needs_approval': v})),
           ]),
           _sec('Document types they can see', [
-            Text(tr('Leave all unticked to show every type.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(tr('Leave all unticked to show every type.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             for (final c in cats)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -601,7 +601,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.devices_other, color: AppColors.primary),
+            leading: Icon(Icons.devices_other, color: AppColors.primary),
             title: Text(tr('Accounts, devices & sign-out')),
             subtitle: Text(tr('Last login, active devices, setting a password for staff and signing them out run on the server — open the web app.')),
             trailing: const Icon(Icons.open_in_new),

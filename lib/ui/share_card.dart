@@ -22,7 +22,7 @@ class ShareCardData {
   final Color accent;
   final List<ShareRow> rows;
   final ({String label, String amount, String tone})? highlight;
-  const ShareCardData({
+  ShareCardData({
     this.title = 'ShRiAh Group',
     required this.subtitle,
     required this.amount,
@@ -33,10 +33,10 @@ class ShareCardData {
     this.notes,
     this.footerNote,
     this.caption,
-    this.accent = AppColors.primary,
+    Color? accent,
     this.rows = const [],
     this.highlight,
-  });
+  }) : accent = accent ?? AppColors.primary;
 }
 
 class ShareCard extends StatelessWidget {
@@ -80,7 +80,7 @@ class ShareCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  Expanded(child: Text(r.label, style: const TextStyle(color: AppColors.muted, fontSize: 12))),
+                  Expanded(child: Text(r.label, style: TextStyle(color: AppColors.muted, fontSize: 12))),
                   Text(r.value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                 ]),
               ),
@@ -97,11 +97,11 @@ class ShareCard extends StatelessWidget {
             ],
             if (d.notes != null && d.notes!.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('Notes', style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+              Text('Notes', style: TextStyle(color: AppColors.muted, fontSize: 11)),
               Text(d.notes!, style: const TextStyle(fontSize: 12)),
             ],
             const SizedBox(height: 12),
-            Text(d.footerNote ?? 'ShRiAh Group', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, fontSize: 10)),
+            Text(d.footerNote ?? 'ShRiAh Group', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 10)),
           ]),
         ),
       ]),

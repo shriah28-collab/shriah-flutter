@@ -136,9 +136,9 @@ class _ShopTab extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(child: Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-              Text(fmtDate(date), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(fmtDate(date), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
-            if (s['entryCount'] == 0) Text(tr('No entries recorded for this date.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            if (s['entryCount'] == 0) Text(tr('No entries recorded for this date.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             KV('POS Sale', sar(s['pos'])),
             KV('Cash Sale', sar(s['cash'])),
             KV('Bank Sale', sar(s['bank'])),
@@ -250,7 +250,7 @@ class _WholesaleTab extends StatelessWidget {
         final sales = r[0] as List<Map<String, dynamic>>, purchases = r[1] as List<Map<String, dynamic>>, expenses = r[2] as List<Map<String, dynamic>>;
         final names = r[3] as Map<String, String>;
         return ListView(padding: const EdgeInsets.all(12), children: [
-          Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           const SizedBox(height: 6),
           _Section(label: 'Sale', icon: Icons.trending_up, total: _sum(sales, 'total'), count: sales.length, tone: 'success', children: [
             for (final s in sales)

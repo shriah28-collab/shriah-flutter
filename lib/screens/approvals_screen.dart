@@ -162,8 +162,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${it['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text('${it['who']} · ${fmtDateTime(it['at'])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                if ('${it['detail']}'.isNotEmpty) Text('${it['detail']}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${it['who']} · ${fmtDateTime(it['at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                if ('${it['detail']}'.isNotEmpty) Text('${it['detail']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 if (it['reason'] != null)
                   Container(
                     margin: const EdgeInsets.only(top: 4),
@@ -181,7 +181,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                       TextSpan(text: _show(c.key, (c.value as Map?)?['new']), style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
                     ])),
                   ),
-                if (changes.isEmpty && (it['extra'] as List?)?.isNotEmpty == true) Text((it['extra'] as List).join(' · '), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                if (changes.isEmpty && (it['extra'] as List?)?.isNotEmpty == true) Text((it['extra'] as List).join(' · '), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             if (!pending) Pill(tr(it['status'] == 'approved' ? 'Approved' : 'Rejected'), color: it['status'] == 'approved' ? AppColors.success : AppColors.danger),

@@ -761,7 +761,7 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
         title: Text(tr(mode == 'renew' ? 'Renew Document' : 'Replace File')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${doc['name']} — ${tr('previous version is kept in history')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('${doc['name']} — ${tr('previous version is kept in history')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             OutlinedButton.icon(
               onPressed: () async {
                 final f = await pickAttachment(c);

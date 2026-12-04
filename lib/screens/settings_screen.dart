@@ -78,7 +78,7 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _group(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
-        child: Text(tr(t), style: const TextStyle(fontSize: 11, letterSpacing: 1, color: AppColors.muted, fontWeight: FontWeight.w600)),
+        child: Text(tr(t), style: TextStyle(fontSize: 11, letterSpacing: 1, color: AppColors.muted, fontWeight: FontWeight.w600)),
       );
 
   Widget _tile(BuildContext context, IconData i, String t, String sub, WidgetBuilder b) => Card(

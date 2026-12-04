@@ -147,90 +147,91 @@ class _SummaryViewState extends State<_SummaryView> {
     final toneColor = tone == 'short' ? AppColors.danger : (tone == 'extra' ? AppColors.warning : AppColors.success);
     final toneLabel = tone == 'short' ? 'Cash Shortage' : (tone == 'extra' ? 'Extra Cash Found' : 'Perfect Match');
 
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      Card(
-        color: const Color(0xFFF0FDFA),
-        child: ListTile(
-          leading: const Icon(Icons.account_balance_wallet, color: AppColors.primary),
-          title: Text(tr('Total Cash In App').toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 1, color: AppColors.primary)),
-          subtitle: Text(sar(d.cashInApp, decimals: false), key: const Key('cash-in-app'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.foreground)),
-          trailing: IconButton(
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => _info('Total Cash In App',
-                'Total Invest:        ${num2(d.totalInvest)}\n− Wholesale Value:   ${num2(d.wholesaleValue)}\n− Employee Outstand: ${num2(d.employeeOutstanding)}\n──────────\n= Cash In App:       ${num2(d.cashInApp)}'),
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+      Panel(
+        key: const Key('cash-in-app-card'),
+        padding: const EdgeInsets.all(14),
+        borderColor: AppColors.primary.withValues(alpha: .3),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.accent.withValues(alpha: .9), AppColors.card]),
+        onTap: () => _info('Total Cash In App',
+            'Total Invest:        ${num2(d.totalInvest)}\n− Wholesale Value:   ${num2(d.wholesaleValue)}\n− Employee Outstand: ${num2(d.employeeOutstanding)}\n──────────\n= Cash In App:       ${num2(d.cashInApp)}'),
+        child: Row(children: [
+          IconTile(Icons.account_balance_wallet_outlined, size: 38, bg: AppColors.accent, color: AppColors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('Total Cash In App').toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.primary)),
+              const SizedBox(height: 2),
+              Money(d.cashInApp, key: const Key('cash-in-app'), size: 27, color: AppColors.accentFg),
+            ]),
           ),
-        ),
+        ]),
       ),
-      if (a.hasPage('ai-insights')) ...[
-        const SizedBox(height: 8),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.auto_awesome, color: AppColors.primary),
-            title: Text(tr('Ask ShRiAh AI')),
-            subtitle: Text(tr('Get insights on demand')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => goRoute(context, 'ai-insights'),
-          ),
+      if (a.hasPage('ai-insights'))
+        Panel(
+          color: AppColors.soft,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          onTap: () => goRoute(context, 'ai-insights'),
+          child: Row(children: [
+            IconTile(Icons.auto_awesome_outlined, size: 38, bg: AppColors.border.withValues(alpha: .6), color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('Ask ShRiAh AI').toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                Text(tr('Get insights on demand'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+              ]),
+            ),
+            Icon(Icons.chevron_right, color: AppColors.muted),
+          ]),
         ),
-      ],
-      const SizedBox(height: 12),
       SectionCard(
         title: '01 · Company Foundation',
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(children: [
           _row('Company Opening Balance', d.companyOpening,
-              trailing: a.isSuperAdmin
-                  ? IconButton(icon: const Icon(Icons.edit, size: 16), onPressed: () => _editOpening(d.companyOpening))
-                  : null),
-          const Divider(),
+              trailing: a.isSuperAdmin ? InkWell(onTap: () => _editOpening(d.companyOpening), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.edit_outlined, size: 15, color: AppColors.muted))) : null),
+          Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
           _row('Total Shop Cash Position', d.totalShopCash, onTap: _shopsDrill),
-          const Divider(),
+          Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
           _row('Total Invest', d.totalInvest, bold: true,
               onTap: () => _info('Total Invest', '${num2(d.companyOpening)} + ${num2(d.totalShopCash)} + ${num2(d.companyBalance)} = ${num2(d.totalInvest)}')),
         ]),
       ),
-      const SizedBox(height: 12),
-      SectionCard(
-        title: '02 · Wholesale & Employee',
-        child: Column(children: [
-          StatTile('Wholesale Current Value', d.wholesaleValue, icon: Icons.inventory_2_outlined, onTap: _whDrill),
-          const SizedBox(height: 8),
-          StatTile('Employee Outstanding', d.employeeOutstanding, icon: Icons.paid_outlined),
-          const SizedBox(height: 8),
-          StatTile('Current Company Balance', d.companyBalance, icon: Icons.apartment,
-              onTap: () => _info('Current Company Balance', 'Opening ${num2(d.companyOpeningMonth)} + Income − Expense = ${num2(d.companyBalance)}')),
-        ]),
-      ),
-      const SizedBox(height: 12),
+      const Eyebrow('Wholesale & Employee', number: '02'),
+      StatTile('Wholesale Current Value', d.wholesaleValue, icon: Icons.inventory_2_outlined, onTap: _whDrill),
+      StatTile('Employee Outstanding', d.employeeOutstanding, icon: Icons.link),
+      StatTile('Current Company Balance', d.companyBalance, icon: Icons.apartment_outlined,
+          onTap: () => _info('Current Company Balance', 'Opening ${num2(d.companyOpeningMonth)} + Income − Expense = ${num2(d.companyBalance)}')),
       SectionCard(
         title: '04 · Cash In Hand',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(tr('Real-world cash holders'), style: const TextStyle(fontWeight: FontWeight.w600)),
-          Text(tr('Add every person or location that physically holds cash.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-          const SizedBox(height: 8),
+          Text(tr('Real-world cash holders'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          Text(tr('Add every person or location that physically holds cash.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 10),
           for (var i = 0; i < holders.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(children: [
                 Expanded(
                   child: TextFormField(
                     key: ValueKey('h-name-$i-${holders.length}'),
                     initialValue: holders[i].name,
-                    decoration: InputDecoration(hintText: '${tr('Holder')} ${i + 1}'),
+                    decoration: InputDecoration(hintText: '${tr('Holder')} ${i + 1}', filled: true, fillColor: AppColors.soft),
                     onChanged: (v) {
                       holders[i].name = v;
                       _persist();
                     },
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 SizedBox(
-                  width: 120,
+                  width: 115,
                   child: TextFormField(
                     key: ValueKey('h-amt-$i-${holders.length}'),
                     initialValue: holders[i].amount == 0 ? '' : num2(holders[i].amount).replaceAll(',', ''),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     textAlign: TextAlign.end,
-                    decoration: const InputDecoration(hintText: '0'),
+                    decoration: InputDecoration(hintText: '0', filled: true, fillColor: AppColors.soft),
                     onChanged: (v) {
                       setState(() => holders[i].amount = double.tryParse(v) ?? 0);
                       _persist();
@@ -238,7 +239,7 @@ class _SummaryViewState extends State<_SummaryView> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline),
+                  icon: Icon(Icons.delete_outline, color: AppColors.muted, size: 20),
                   onPressed: holders.length <= 1
                       ? null
                       : () {
@@ -248,26 +249,35 @@ class _SummaryViewState extends State<_SummaryView> {
                 ),
               ]),
             ),
-          OutlinedButton.icon(
-            onPressed: () => setState(() => holders.add(_Holder('', 0))),
-            icon: const Icon(Icons.add),
-            label: Text(tr('Add Holder')),
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => setState(() => holders.add(_Holder('', 0))),
+            child: DottedBox(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Add Holder'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))])),
           ),
-          const SizedBox(height: 8),
-          KV('Total Cash In Hand', sar(cashInHand), bold: true),
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: saving ? null : _saveSnapshot,
-            icon: const Icon(Icons.save_outlined),
-            label: Text(saving ? tr('Saving...') : '${tr('Save Today')} (${WorkingDate.instance.date})'),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              Expanded(child: Text(tr('Total Cash In Hand').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
+              Money(cashInHand, size: 20),
+            ]),
           ),
+          const SizedBox(height: 10),
+          GradientButton('${tr('Save Today')} (${WorkingDate.instance.date})', icon: Icons.save_outlined, onPressed: saving ? null : _saveSnapshot),
         ]),
       ),
-      const SizedBox(height: 12),
       SectionCard(
         title: '04b · Cash In Hand History',
         child: d.snapshots.isEmpty
-            ? Text(tr('No saved snapshots yet. Save your first daily cash count above.'), style: const TextStyle(color: AppColors.muted, fontSize: 12))
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: Column(children: [
+                  Icon(Icons.history, color: AppColors.muted, size: 20),
+                  const SizedBox(height: 6),
+                  Text(tr('No saved snapshots yet. Save your first daily cash count above.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                ]),
+              )
             : Column(children: [
                 for (final s in d.snapshots)
                   ListTile(
@@ -288,35 +298,39 @@ class _SummaryViewState extends State<_SummaryView> {
                   ),
               ]),
       ),
-      const SizedBox(height: 12),
-      Card(
-        color: toneColor.withValues(alpha: 0.08),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('05 · Verification').toUpperCase(), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-            const SizedBox(height: 6),
-            Pill(toneLabel, color: toneColor),
-            const SizedBox(height: 4),
-            Text(tr('Cash In Hand − Cash In App'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-            const SizedBox(height: 8),
-            Text(sar(diff.abs()), style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: toneColor)),
-          ]),
-        ),
+      const Eyebrow('Verification', number: '05'),
+      Panel(
+        color: toneColor == AppColors.warning ? const Color(0xFFFFFBEB) : toneColor.withValues(alpha: .07),
+        borderColor: toneColor.withValues(alpha: .35),
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(color: toneColor.withValues(alpha: .15), borderRadius: BorderRadius.circular(999)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(tone == 'short' ? Icons.trending_down : tone == 'extra' ? Icons.trending_up : Icons.check_circle_outline, size: 13, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+              const SizedBox(width: 4),
+              Text(tr(toneLabel).toUpperCase(), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: .4, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor)),
+            ]),
+          ),
+          const SizedBox(height: 6),
+          Text(tr('Cash In Hand − Cash In App'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 8),
+          Money(diff.abs(), size: 28, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+        ]),
       ),
-      const SizedBox(height: 24),
     ]);
   }
 
   Widget _row(String label, double v, {bool bold = false, VoidCallback? onTap, Widget? trailing}) => InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 11),
           child: Row(children: [
-            Expanded(child: Text(tr(label), style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.normal))),
+            Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w700 : FontWeight.w400))),
             if (trailing != null) trailing,
-            Text(sar(v), style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: v < 0 ? AppColors.danger : null)),
-            if (onTap != null) const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+            Money(v, size: bold ? 17 : 13.5, decimals: !bold, color: bold ? AppColors.primary : null),
+            if (onTap != null && !bold) Icon(Icons.chevron_right, size: 16, color: AppColors.muted),
           ]),
         ),
       );

@@ -200,7 +200,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             ? '${or(s?['lowestCompany'], or(s?['lowestMarket'], '—'))} · ${or(s?['lowestDate'], '—')}'
             : tr('No price records yet.')),
         trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(tr('Lowest'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+          Text(tr('Lowest'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
           Text(lowest > 0 ? sar(lowest) : '—', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success)),
         ]),
         onTap: () => setState(() => product = p),
@@ -344,8 +344,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${p['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text([if (p['barcode'] != null) '${p['barcode']}', if (p['brand'] != null) '${p['brand']}'].join(' · '), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-                      Text(lastUpdated.isNotEmpty ? '${tr('Updated')} $lastUpdated' : tr('No records yet'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text([if (p['barcode'] != null) '${p['barcode']}', if (p['brand'] != null) '${p['brand']}'].join(' · '), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text(lastUpdated.isNotEmpty ? '${tr('Updated')} $lastUpdated' : tr('No records yet'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
                     ]),
                   ),
                   TextButton(onPressed: () => setState(() => product = null), child: Text(tr('Change'))),
@@ -403,7 +403,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             Row(children: [
               Text(tr('Suppliers'), style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(width: 6),
-              Text(tr('Cheapest first'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(tr('Cheapest first'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
             ]),
             if (recs.isEmpty) ...[
               EmptyState('No price records yet.'),
@@ -447,9 +447,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(label), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(tr(label), style: TextStyle(fontSize: 11, color: AppColors.muted)),
             Text(sar(r == null ? (fallback ?? 0) : r['purchase_price']), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
-            if (r != null) Text('${or(r['supplier_name'], or(r['market_name'], '—'))} · ${r['record_date']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+            if (r != null) Text('${or(r['supplier_name'], or(r['market_name'], '—'))} · ${r['record_date']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
           ]),
         ),
       );
@@ -677,7 +677,7 @@ class _ProductFormState extends State<_ProductForm> {
         body: ListView(padding: const EdgeInsets.all(16), children: [
           FieldLabel('Product name *'),
           TextField(key: const Key('pp-name'), controller: name),
-          Text(tr('Include exact name and size; for cartons add pieces per carton (e.g. Pringles Original 40g*12Pcs)'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Include exact name and size; for cartons add pieces per carton (e.g. Pringles Original 40g*12Pcs)'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel('Barcode'), TextField(controller: barcode)])),
             const SizedBox(width: 8),

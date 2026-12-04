@@ -311,7 +311,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           title: '05 · Expected Cash In Hand',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(sar(expected), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: expected < 0 ? AppColors.danger : null)),
-            Text(tr('(Opening + Withdraw + Other Income + Employee Received) − (Tomorrow Distribution + Expense + Employee Given)'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(tr('(Opening + Withdraw + Other Income + Employee Received) − (Tomorrow Distribution + Expense + Employee Given)'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]),
         ),
         const SizedBox(height: 8),
@@ -347,7 +347,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('07 · Difference').toUpperCase(), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(tr('07 · Difference').toUpperCase(), style: TextStyle(fontSize: 11, color: AppColors.muted)),
               Pill(toneLabel, color: toneColor),
               Text('${diff > 0 ? '+' : ''}${sar(diff)}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: toneColor)),
             ]),

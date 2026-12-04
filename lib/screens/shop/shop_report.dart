@@ -57,7 +57,7 @@ Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, d
       padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(tr('Shop Report Preview'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        Text('${tr(scope)} · ${tr(rangeLabel)}', style: const TextStyle(color: AppColors.muted)),
+        Text('${tr(scope)} · ${tr(rangeLabel)}', style: TextStyle(color: AppColors.muted)),
         const SizedBox(height: 8),
         RepaintBoundary(
           key: key,
@@ -66,7 +66,7 @@ Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, d
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('ShRiAh Group · ${tr(scope)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text(tr(rangeLabel), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              Text(tr(rangeLabel), style: TextStyle(color: AppColors.muted, fontSize: 12)),
               const SizedBox(height: 8),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final x in cards)
@@ -75,7 +75,7 @@ Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, d
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(10)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr(x[0] as String).toUpperCase(), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+                      Text(tr(x[0] as String).toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
                       Text(num2(x[1]), style: TextStyle(fontWeight: FontWeight.w700, color: x[0] == 'Plus / Minus' ? ((x[1] as double) >= 0 ? AppColors.success : AppColors.danger) : null)),
                     ]),
                   ),

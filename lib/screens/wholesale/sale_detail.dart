@@ -24,7 +24,7 @@ Future<void> showSaleDetail(BuildContext context, String saleId) async {
         final items = (r['items'] as List? ?? []).cast<Map>();
         return ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
           Text('${tr('Invoice')} #${r['invoice_number'] ?? ''}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          Text('${fmtDate(r['txn_date'])} · ${r['customer_name'] ?? tr('Walk-in Customer')}', style: const TextStyle(color: AppColors.muted)),
+          Text('${fmtDate(r['txn_date'])} · ${r['customer_name'] ?? tr('Walk-in Customer')}', style: TextStyle(color: AppColors.muted)),
           const SizedBox(height: 8),
           for (final it in items)
             ListTile(
@@ -234,7 +234,7 @@ Future<void> showPurchaseDetail(BuildContext context, String purchaseId) async {
         final items = (r['items'] as List? ?? []).cast<Map>();
         return ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
           Text('${tr('Purchase')} #${r['invoice_number'] ?? ''}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          Text('${fmtDate(r['txn_date'])} · ${r['supplier_name'] ?? tr('Supplier')}', style: const TextStyle(color: AppColors.muted)),
+          Text('${fmtDate(r['txn_date'])} · ${r['supplier_name'] ?? tr('Supplier')}', style: TextStyle(color: AppColors.muted)),
           const SizedBox(height: 8),
           for (final it in items)
             ListTile(

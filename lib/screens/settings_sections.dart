@@ -3,7 +3,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/i18n.dart';
@@ -24,24 +23,13 @@ const _generalDefault = {
   'numberLocale': 'en-GB', 'currencyDisplay': 'code', 'landingPage': 'summary',
 };
 
-/// Per-user display preferences (font size) kept on the device and in app_user_preferences.
-class UiPrefs extends ChangeNotifier {
-  UiPrefs._();
-  static final UiPrefs instance = UiPrefs._();
-  String fontSize = 'standard';
-  double get scale => fontSize == 'small' ? .9 : fontSize == 'large' ? 1.15 : 1;
-
-  Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    fontSize = p.getString('ui_font_size') ?? 'standard';
-  }
-
-  Future<void> setFont(String v) async {
-    fontSize = v;
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.setString('ui_font_size', v);
-  }
+/// Pull this login's appearance (Classic / New UI, palette, text size) from app_user_preferences.
+Future<void> syncUiPrefs() async {
+  try {
+    final p = await loadUserPrefs();
+    final ap = (p['appearance'] as Map?) ?? {};
+    await UiPrefs.instance.apply(ui: '${ap['ui'] ?? 'classic'}', palette: '${ap['palette'] ?? 'default'}', fontSize: '${ap['fontSize'] ?? UiPrefs.instance.fontSize}');
+  } catch (_) {}
 }
 
 Future<Map<String, dynamic>> loadUserPrefs() async {
@@ -149,7 +137,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         SectionCard(
           title: 'Regional format',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('How dates, times, numbers and money are shown across the app.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(tr('How dates, times, numbers and money are shown across the app.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 8),
             _select('Default language', '${draft['language']}', const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']], admin ? (v) => ch('language', v) : null),
             _select('Display timezone', '${draft['timezone']}', [for (final z in ['Asia/Riyadh', 'Asia/Dhaka', 'UTC', 'Europe/London', 'America/New_York']) [z, z]], admin ? (v) => ch('timezone', v) : null),
@@ -163,12 +151,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('PREVIEW'), style: const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
+              Text(tr('PREVIEW'), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text(draft['dateFormat'] == 'yyyy-MM-dd' ? '2026-11-01, 07:16 pm' : '01/11/2026, 07:16 pm', style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(draft['currencyDisplay'] == 'symbol' ? '﷼ 12,345.67' : 'SAR 12,345.67'),
               const SizedBox(height: 4),
-              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
             ]),
           ),
         ),
@@ -206,6 +194,19 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
     }
   }
 
+  Future<void> _setAppearance(String k, String v) async {
+    await UiPrefs.instance.apply(ui: k == 'ui' ? v : null, palette: k == 'palette' ? v : null);
+    try {
+      final ap = {...((prefs?['appearance'] as Map?) ?? {}).cast<String, dynamic>(), k: v};
+      final next = {...?prefs, 'appearance': ap};
+      await saveUserPrefs(next);
+      safeSet(() => prefs = next);
+      toast('Display preferences saved');
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
   Future<void> _setFont(String v) async {
     await UiPrefs.instance.setFont(v);
     try {
@@ -232,8 +233,44 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
               ChoiceChip(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
           ]),
           const SizedBox(height: 4),
-          Text(tr('Only for your login. Default follows the company language.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(tr('Only for your login. Default follows the company language.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
+      ),
+      const SizedBox(height: 8),
+      SectionCard(
+        title: 'Interface style',
+        child: ListenableBuilder(
+          listenable: UiPrefs.instance,
+          builder: (_, __) => Row(children: [
+            for (final o in const [['classic', 'Classic', 'Current look'], ['new', 'New UI', 'Aurora · modern']])
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: ChoiceChip(
+                    label: Column(children: [Text(tr(o[1])), Text(tr(o[2]), style: const TextStyle(fontSize: 10))]),
+                    selected: UiPrefs.instance.ui == o[0],
+                    onSelected: (_) => _setAppearance('ui', o[0]),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 8),
+      SectionCard(
+        title: 'Colour palette',
+        child: ListenableBuilder(
+          listenable: UiPrefs.instance,
+          builder: (_, __) => Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final o in const [['default', 'Default'], ['plum', 'Plum & Cream'], ['sage', 'Sage'], ['ocean', 'Ocean Teal'], ['terracotta', 'Terracotta'], ['slate', 'Slate Blue'], ['rose', 'Rose Wine']])
+              ChoiceChip(
+                avatar: CircleAvatar(backgroundColor: palettes[o[0]]?.primary ?? const Color(0xFF14B8A6), radius: 8),
+                label: Text(tr(o[1])),
+                selected: UiPrefs.instance.palette == o[0],
+                onSelected: (_) => _setAppearance('palette', o[0]),
+              ),
+          ]),
+        ),
       ),
       const SizedBox(height: 8),
       SectionCard(
@@ -247,7 +284,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         ),
       ),
       const SizedBox(height: 8),
-      Text(tr('Font size changes the whole app at once.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text(tr('Font size changes the whole app at once.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ]);
   }
 }
@@ -308,7 +345,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 IconButton(tooltip: tr('Mark all as read'), icon: const Icon(Icons.done_all), onPressed: o.markAllRead),
                 IconButton(tooltip: tr('Clear device notification history'), icon: const Icon(Icons.delete_outline), onPressed: o.clear),
               ]),
-              if (o.items.isEmpty) Text(tr('No order notifications on this device.'), style: const TextStyle(color: AppColors.muted)),
+              if (o.items.isEmpty) Text(tr('No order notifications on this device.'), style: TextStyle(color: AppColors.muted)),
               for (final n in o.items.take(25))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -321,7 +358,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         ),
       ),
       const SizedBox(height: 8),
-      Text(tr('Phone push alerts (when the app is closed) are not set up in this app yet.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+      Text(tr('Phone push alerts (when the app is closed) are not set up in this app yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ]);
   }
 }
@@ -359,7 +396,7 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('This app needs internet'), style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text(tr('Entries are saved straight to the server. Offline entry (saving on the phone and sending later) works only in the web app for now.'), style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+              Text(tr('Entries are saved straight to the server. Offline entry (saving on the phone and sending later) works only in the web app for now.'), style: TextStyle(color: AppColors.muted, fontSize: 13)),
             ]),
           ),
         ),

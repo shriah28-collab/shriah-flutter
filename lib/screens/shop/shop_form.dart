@@ -267,7 +267,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           for (final e in dup.details.entries.where((e) => e.key != 'Entry' && e.value != null)) KV(e.key, e.value!),
           if (hard && a.isAdmin) ...[
             const SizedBox(height: 8),
-            Text(tr('Admin override will be recorded in the audit log.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(tr('Admin override will be recorded in the audit log.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ],
         ]),
         actions: [
@@ -426,7 +426,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr(editing != null || editingDlv != null ? 'Edit Entry' : 'New Entry'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          Text(currentShop?['name']?.toString() ?? tr('Select a shop'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(currentShop?['name']?.toString() ?? tr('Select a shop'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       ),
       body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -590,7 +590,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(file?.name ?? (attachmentUrl != null ? '${tr('Current')}: ${attachmentUrl!.split('/').last}' : ''),
-                  overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
           ]),
         ],

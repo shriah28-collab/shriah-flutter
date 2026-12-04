@@ -73,7 +73,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
                   : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(tr('Active session'), style: const TextStyle(color: AppColors.success, fontSize: 11, fontWeight: FontWeight.w700)),
                       Text('${active['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text('${tr('Started')} ${fmtDateTime(active['created_at'])} · ${active['counted_products'] ?? 0}/${active['total_products'] ?? 0}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text('${tr('Started')} ${fmtDateTime(active['created_at'])} · ${active['counted_products'] ?? 0}/${active['total_products'] ?? 0}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       const SizedBox(height: 8),
                       Row(children: [
                         Expanded(child: FilledButton(onPressed: () => _open(active), child: Text(tr('Continue counting')))),

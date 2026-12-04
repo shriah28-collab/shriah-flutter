@@ -476,7 +476,7 @@ Future<bool> paymentInDialog(BuildContext context, SdPerms sd, {Map<String, dyna
               TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
               if (amt > 0) KV('Due after', sar(bal.currentDue - amt)),
               if (amt > bal.currentDue && bal.currentDue >= 0 && amt > 0)
-                Text('${tr('Overpayment of')} ${sar(amt - bal.currentDue)} ${tr('will be kept as credit balance.')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                Text('${tr('Overpayment of')} ${sar(amt - bal.currentDue)} ${tr('will be kept as credit balance.')}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
             ]),
           ),
           actions: [
@@ -582,7 +582,7 @@ class _CustomersTabState extends State<CustomersTab> {
             child: Row(children: [
               FilterChip(label: Text(tr('Due only')), selected: dueOnly, onSelected: (v) => setState(() => dueOnly = v)),
               const Spacer(),
-              Text('${list.length} · ${tr('Total due')} ${sar(totalDue)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('${list.length} · ${tr('Total due')} ${sar(totalDue)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           Expanded(
@@ -732,7 +732,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
                     subtitle: Text('${fmtDate(e['ts'])} · ${e['sub']}'),
                     trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text(toNum(e['debit']) > 0 ? '+${num2(e['debit'])}' : '−${num2(e['credit'])}', style: TextStyle(fontWeight: FontWeight.w700, color: toNum(e['debit']) > 0 ? AppColors.danger : AppColors.primary)),
-                      Text(num2(e['balance']), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text(num2(e['balance']), style: TextStyle(fontSize: 11, color: AppColors.muted)),
                     ]),
                     onTap: '${e['key']}'.startsWith('sale:') ? () => showSaleDetail(context, '${e['key']}'.substring(5)) : null,
                   ),

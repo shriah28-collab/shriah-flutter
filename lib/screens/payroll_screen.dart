@@ -224,9 +224,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
             padding: EdgeInsets.fromLTRB(14, 14, 14, MediaQuery.of(ctx).viewInsets.bottom + 14),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('${s['employee_name']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              Text('${s['shop_name'] ?? ''} · ${monthLabelIso('${s['month']}')} · Basic ${num2(basic)}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              Text('${s['shop_name'] ?? ''} · ${monthLabelIso('${s['month']}')} · Basic ${num2(basic)}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
               Row(children: [f('absent', 'Absent days'), const SizedBox(width: 8), f('pen', 'Penalty')]),
-              Text('− ${num2(absence)}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text('− ${num2(absence)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               Row(children: [f('oth', 'Overtime hours'), const SizedBox(width: 8), f('ota', 'Overtime amount')]),
               Row(children: [f('bonus', 'Bonus'), const SizedBox(width: 8), f('adv', 'Advance deduction')]),
               if (b != null)

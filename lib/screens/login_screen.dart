@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 const Text('ShRiAh Group ERP', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text(tr('Sign in to continue'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                Text(tr('Sign in to continue'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
                 const SizedBox(height: 24),
                 FieldLabel('Username, mobile or email'),
                 TextField(

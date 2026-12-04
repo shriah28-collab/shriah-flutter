@@ -26,19 +26,26 @@ class WorkingDateChip extends StatelessWidget {
       builder: (context, _) {
         final w = WorkingDate.instance;
         final d = DateTime.parse(w.date);
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: ActionChip(
+        return Tooltip(
+          message: '${tr('Working date')}: ${DateFormat('d MMM yyyy').format(d)}',
+          child: InkWell(
             key: const Key('working-date'),
-            tooltip: '${tr('Working date')}: ${DateFormat('d MMM yyyy').format(d)}',
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            labelPadding: const EdgeInsets.only(left: 2, right: 4),
-            avatar: Icon(Icons.circle, size: 8, color: w.isToday ? AppColors.success : AppColors.warning),
-            backgroundColor: w.isToday ? null : const Color(0xFFFFFBEB),
-            side: BorderSide(color: w.isToday ? AppColors.border : const Color(0xFFFCD34D)),
-            label: Text('${d.day}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: w.isToday ? null : const Color(0xFF92400E))),
-            onPressed: () => _open(context),
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => _open(context),
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: w.isToday ? AppColors.soft.withValues(alpha: .4) : const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: w.isToday ? AppColors.border.withValues(alpha: .6) : const Color(0xFFFCD34D)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: w.isToday ? const Color(0xFF16A34A) : AppColors.warning)),
+                const SizedBox(width: 6),
+                Text('${d.day}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: w.isToday ? AppColors.foreground : const Color(0xFF92400E))),
+              ]),
+            ),
           ),
         );
       },
@@ -55,7 +62,7 @@ class WorkingDateChip extends StatelessWidget {
       }
 
       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(tr('WORKING DATE'), style: const TextStyle(fontSize: 11, letterSpacing: 1.2, color: AppColors.muted, fontWeight: FontWeight.w600)),
+        Text(tr('WORKING DATE'), style: TextStyle(fontSize: 11, letterSpacing: 1.2, color: AppColors.muted, fontWeight: FontWeight.w600)),
         Text(tr('All dashboard cards refresh for this date.')),
         if (!w.isToday) Padding(padding: const EdgeInsets.only(top: 4), child: Pill(tr('Viewing Historical Data'), color: AppColors.warning)),
         const SizedBox(height: 10),
@@ -73,7 +80,7 @@ class WorkingDateChip extends StatelessWidget {
           onDateChanged: pick,
         ),
         Row(children: [
-          Expanded(child: Text('${tr('Today')}: ${DateFormat('d MMM yyyy').format(now)}', style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+          Expanded(child: Text('${tr('Today')}: ${DateFormat('d MMM yyyy').format(now)}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
           TextButton.icon(
             onPressed: w.isToday ? null : () { w.resetToToday(); Navigator.pop(c); },
             icon: const Icon(Icons.restart_alt, size: 16),
@@ -242,12 +249,10 @@ class NotificationBell extends StatelessWidget {
     final o = OrderNotifications.instance;
     return ListenableBuilder(
       listenable: o,
-      builder: (context, _) => IconButton(
+      builder: (context, _) => _BellButton(
         key: const Key('bell'),
-        visualDensity: VisualDensity.compact,
-        tooltip: tr('Notifications'),
-        icon: Badge(isLabelVisible: o.unread > 0, label: Text(o.unread > 99 ? '99+' : '${o.unread}'), child: const Icon(Icons.notifications_outlined)),
-        onPressed: () => showSheet(context, (c) => ListenableBuilder(listenable: o, builder: (c, _) => _panel(c))),
+        unread: o.unread,
+        onTap: () => showSheet(context, (c) => ListenableBuilder(listenable: o, builder: (c, _) => _panel(c))),
       ),
     );
   }
@@ -271,9 +276,9 @@ class NotificationBell extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 30),
           child: Column(children: [
-            const Icon(Icons.notifications_none, size: 34, color: AppColors.muted),
-            Text(tr('No notifications yet'), style: const TextStyle(color: AppColors.muted)),
-            Text(tr('New orders will appear here instantly.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Icon(Icons.notifications_none, size: 34, color: AppColors.muted),
+            Text(tr('No notifications yet'), style: TextStyle(color: AppColors.muted)),
+            Text(tr('New orders will appear here instantly.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]),
         )
       else
@@ -290,11 +295,11 @@ class NotificationBell extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    if (!n.read) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+                    if (!n.read) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
                     Expanded(child: Text('🛒 ${tr('Order')} #${n.orderNumber}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                    Text(timeAgo(n.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(timeAgo(n.createdAt), style: TextStyle(fontSize: 11, color: AppColors.muted)),
                   ]),
-                  Text('${n.customer} — ${n.itemCount} ${tr('items')} · SAR ${n.total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text('${n.customer} — ${n.itemCount} ${tr('items')} · SAR ${n.total.toStringAsFixed(2)}', style: TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   Wrap(spacing: 6, children: [
                     FilledButton.tonalIcon(
@@ -479,4 +484,39 @@ class _GlobalSearchState extends State<GlobalSearch> {
                 ),
     );
   }
+}
+
+
+class _BellButton extends StatelessWidget {
+  final int unread;
+  final VoidCallback onTap;
+  const _BellButton({super.key, required this.unread, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tr('Notifications'),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: SizedBox(
+            width: 38,
+            height: 41,
+            child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+              Icon(Icons.notifications_none_rounded, size: 21, color: AppColors.foreground),
+              if (unread > 0)
+                Positioned(
+                  right: 3,
+                  top: 4,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    height: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(9), border: Border.all(color: AppColors.card, width: 1.5)),
+                    child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      );
 }

@@ -16,8 +16,8 @@ class TutorialButton extends StatelessWidget {
   const TutorialButton(this.id, {super.key});
   @override
   Widget build(BuildContext context) => ActionChip(
-        avatar: const Icon(Icons.play_circle_outline, size: 18, color: AppColors.primary),
-        label: Text(tr('Tutorial'), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12)),
+        avatar: Icon(Icons.play_circle_outline, size: 18, color: AppColors.primary),
+        label: Text(tr('Tutorial'), style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12)),
         side: BorderSide(color: AppColors.primary.withValues(alpha: .4)),
         backgroundColor: AppColors.primary.withValues(alpha: .08),
         onPressed: () => launchUrl(Uri.parse(tutorials[id]!), mode: LaunchMode.externalApplication),

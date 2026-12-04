@@ -287,7 +287,7 @@ class ProfitReportView extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = report['totals'] as Map, c = report['company'] as Map;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('${report['period_label']} · ${report['period_days']} ${tr('days')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+      Text('${report['period_label']} · ${report['period_days']} ${tr('days')}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
       Card(
         color: AppColors.primary.withValues(alpha: .08),
         child: Padding(
@@ -295,7 +295,7 @@ class ProfitReportView extends StatelessWidget {
           child: Column(children: [
             Text(tr('Final Business Profit'), style: const TextStyle(fontSize: 12)),
             Text(sar(report['final_business_profit']), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: toNum(report['final_business_profit']) < 0 ? AppColors.danger : AppColors.primary)),
-            Text('${tr('Shops')} ${num2(t['net_profit'])} + ${tr('Company')} ${num2(c['net'])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('${tr('Shops')} ${num2(t['net_profit'])} + ${tr('Company')} ${num2(c['net'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
       ),

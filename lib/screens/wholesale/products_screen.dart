@@ -82,7 +82,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ),
               ]),
             ),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Align(alignment: Alignment.centerLeft, child: Text('${list.length} ${tr('products')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Align(alignment: Alignment.centerLeft, child: Text('${list.length} ${tr('products')}', style: TextStyle(color: AppColors.muted, fontSize: 12)))),
             Expanded(
               child: list.isEmpty
                   ? EmptyState('No products')
@@ -105,7 +105,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           subtitle: Text('${sar(p['price'])}${p['purchase_price'] != null ? ' · ${tr('Buy')} ${num2(p['purchase_price'])}' : ''}${p['item_code'] != null ? ' · ${p['item_code']}' : ''}'),
                           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                             Text(num2(st), style: TextStyle(fontWeight: FontWeight.w700, color: st <= 0 ? AppColors.danger : null)),
-                            Text(tr('stock'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                            Text(tr('stock'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
                           ]),
                           onTap: !canEdit
                               ? null

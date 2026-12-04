@@ -8,6 +8,7 @@ import '../ui/topbar.dart';
 import '../ui/widgets.dart';
 import 'wholesale/wholesale_screen.dart';
 import 'pages.dart';
+import 'settings_sections.dart' show syncUiPrefs;
 
 class _Nav {
   final String route, label;
@@ -21,8 +22,8 @@ class _Nav {
 const _bottom = [
   _Nav('summary', 'Home', Icons.home_outlined, pageKey: 'summary'),
   _Nav('shop', 'Shop', Icons.storefront_outlined, pageKey: 'shop'),
-  _Nav('store-admin', 'Wholesale', Icons.public, pageKey: 'store-admin'),
-  _Nav('reports', 'Reports', Icons.bar_chart, pageKey: 'reports'),
+  _Nav('store-admin', 'WholeSale', Icons.language, pageKey: 'store-admin'),
+  _Nav('reports', 'Reports', Icons.description_outlined, pageKey: 'reports'),
 ];
 
 const _groups = <String, List<_Nav>>{
@@ -80,6 +81,7 @@ class ShellState extends State<Shell> {
     _route = AppSession.instance.access?.primaryRoute ?? 'summary';
     WorkingDate.instance.addListener(_dateChanged);
     OrderNotifications.instance.start();
+    syncUiPrefs();
   }
 
   @override
@@ -132,28 +134,38 @@ class ShellState extends State<Shell> {
       },
       child: Scaffold(
         key: _scaffold,
-        appBar: AppBar(
-          title: Text(tr(routeLabel(_route)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
-          titleSpacing: 0,
-          actions: [
-            const WorkingDateChip(),
-            IconButton(key: const Key('search'), visualDensity: VisualDensity.compact, tooltip: tr('Search anything'), icon: const Icon(Icons.search), onPressed: () => GlobalSearch.open(context, _searchPages, go)),
-            IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Refresh'), icon: const Icon(Icons.refresh), onPressed: () => setState(() => _refresh++)),
-            NotificationBell(onGo: go),
-          ],
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(57),
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: 57,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 11),
+                child: Stack(alignment: Alignment.center, children: [
+                  Row(children: [
+                    HeaderButton(key: const Key('menu'), icon: Icons.menu, tooltip: tr('Menu'), onTap: () => _scaffold.currentState?.openDrawer()),
+                    const SizedBox(width: 5),
+                    const WorkingDateChip(),
+                    const Spacer(),
+                    HeaderButton(key: const Key('search'), icon: Icons.auto_awesome_outlined, tooltip: tr('Search anything'), shadow: true, onTap: () => GlobalSearch.open(context, _searchPages, go)),
+                    const SizedBox(width: 4),
+                    NotificationBell(onGo: go),
+                  ]),
+                  GestureDetector(
+                    onTap: () => go(a.primaryRoute),
+                    child: Semantics(label: tr(routeLabel(_route)), child: Image.asset('assets/logo.png', width: 36, height: 38, fit: BoxFit.contain)),
+                  ),
+                ]),
+              ),
+            ),
+          ),
         ),
         drawer: _drawer(a.isAdmin),
         body: allowed
             ? KeyedSubtree(key: ValueKey('$_route-$_refresh'), child: buildScreen(context, _route))
             : EmptyState("You don't have permission to access this page.", icon: Icons.lock_outline),
-        bottomNavigationBar: bottom.length < 2
-            ? null
-            : NavigationBar(
-                selectedIndex: idx < 0 ? 0 : idx,
-                indicatorColor: AppColors.primary.withValues(alpha: 0.15),
-                onDestinationSelected: (i) => go(bottom[i].route),
-                destinations: [for (final n in bottom) NavigationDestination(icon: Icon(n.icon), label: tr(n.label))],
-              ),
+        bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),
     );
   }
@@ -173,7 +185,7 @@ class ShellState extends State<Shell> {
           for (final g in _groups.entries) ...[
             if (g.value.any(_ok)) ...[
               if (g.key.trim().isNotEmpty)
-                Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: Text(tr(g.key), style: const TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600))),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: Text(tr(g.key), style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600))),
               for (final n in g.value.where(_ok)) _tile(n),
             ],
           ],
@@ -206,5 +218,88 @@ class ShellState extends State<Shell> {
         leading: Icon(n.icon, size: 20),
         title: Text(tr(n.label)),
         onTap: () => go(n.route),
+      );
+}
+
+
+/// Square header button (rounded-xl, card background, 1px border) — mobile header in _app.tsx.
+class HeaderButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool shadow;
+  final Widget? badge;
+  const HeaderButton({super.key, required this.icon, required this.tooltip, required this.onTap, this.shadow = false, this.badge});
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            width: 38,
+            height: 41,
+            decoration: BoxDecoration(
+              color: shadow || badge == null ? AppColors.card : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: shadow || badge == null ? AppColors.border : Colors.transparent),
+              boxShadow: shadow ? softShadow() : null,
+            ),
+            child: badge == null ? Icon(icon, size: 19, color: AppColors.foreground) : Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [Icon(icon, size: 20, color: AppColors.foreground), Positioned(right: 4, top: 4, child: badge!)]),
+          ),
+        ),
+      );
+}
+
+/// Floating bottom bar (rounded card, gradient icon tile for the active tab).
+class FloatingNav extends StatelessWidget {
+  final List<({IconData icon, String label, String key})> items;
+  final int index;
+  final ValueChanged<int> onTap;
+  const FloatingNav({super.key, required this.items, required this.index, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Container(
+        color: AppColors.background,
+        child: SafeArea(
+          top: false,
+          child: Container(
+            height: 75,
+            margin: const EdgeInsets.fromLTRB(11, 4, 11, 10),
+            decoration: BoxDecoration(
+              color: AppColors.card.withValues(alpha: .98),
+              borderRadius: BorderRadius.circular(22.5),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(color: (UiPrefs.instance.aurora ? const Color(0xFF3C1EA0) : Colors.black).withValues(alpha: UiPrefs.instance.aurora ? .3 : .12), blurRadius: 32, spreadRadius: -12, offset: const Offset(0, 12)),
+                const BoxShadow(color: Color(0x0F140A3C), blurRadius: 6, offset: Offset(0, 2)),
+              ],
+            ),
+            child: Row(children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: InkWell(
+                    key: Key(items[i].key),
+                    borderRadius: BorderRadius.circular(22),
+                    onTap: () => onTap(i),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 37,
+                        height: 37,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          gradient: i == index ? primaryGradient() : null,
+                          boxShadow: i == index ? [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 30, spreadRadius: -10, offset: const Offset(0, 10))] : null,
+                        ),
+                        child: Icon(items[i].icon, size: 21, color: i == index ? Colors.white : AppColors.muted),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(items[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: i == index ? AppColors.primary : AppColors.muted)),
+                    ]),
+                  ),
+                ),
+            ]),
+          ),
+        ),
       );
 }

@@ -45,7 +45,7 @@ class EmptyState extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 40, color: AppColors.muted),
             const SizedBox(height: 8),
-            Text(tr(text), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+            Text(tr(text), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
           ]),
         ),
       );
@@ -110,29 +110,158 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
       );
 }
 
+/// White card used everywhere on the web (rounded-2xl, 1px border, --shadow-soft).
+class Panel extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final Color? color;
+  final Gradient? gradient;
+  final Color? borderColor;
+  final EdgeInsetsGeometry margin;
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.onTap, this.color, this.gradient, this.borderColor, this.margin = const EdgeInsets.symmetric(vertical: 5)});
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(UiPrefs.instance.radius - 2);
+    return Padding(
+      padding: margin,
+      child: Container(
+        decoration: BoxDecoration(
+          color: gradient == null ? (color ?? AppColors.card) : null,
+          gradient: gradient,
+          borderRadius: r,
+          border: Border.all(color: borderColor ?? AppColors.border.withValues(alpha: .7)),
+          boxShadow: softShadow(),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(borderRadius: r, onTap: onTap, child: Padding(padding: padding, child: child)),
+        ),
+      ),
+    );
+  }
+}
+
+/// "01  COMPANY FOUNDATION ———" section header.
+class Eyebrow extends StatelessWidget {
+  final String? number;
+  final String title;
+  final Widget? trailing;
+  const Eyebrow(this.title, {super.key, this.number, this.trailing});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
+        child: Row(children: [
+          if (number != null) ...[
+            Text(number!, style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, color: AppColors.muted.withValues(alpha: .8))),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          const SizedBox(width: 8),
+          Expanded(child: Container(height: 1, color: AppColors.border.withValues(alpha: .8))),
+          if (trailing != null) ...[const SizedBox(width: 6), trailing!],
+        ]),
+      );
+}
+
+/// "SAR 86,362" — small muted currency, bold figure.
+class Money extends StatelessWidget {
+  final dynamic value;
+  final double size;
+  final Color? color;
+  final bool decimals;
+  final FontWeight weight;
+  const Money(this.value, {super.key, this.size = 22, this.color, this.decimals = false, this.weight = FontWeight.w800});
+  @override
+  Widget build(BuildContext context) {
+    final v = toNum(value);
+    final txt = sar(v, decimals: decimals).replaceFirst('SAR ', '').replaceFirst('SAR', '').trim();
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: 'SAR ', style: TextStyle(fontSize: (size * .5).clamp(9, 13).toDouble(), fontWeight: FontWeight.w500, color: AppColors.muted)),
+        TextSpan(text: txt, style: TextStyle(fontSize: size, fontWeight: weight, letterSpacing: -.4, color: color ?? (v < 0 ? AppColors.danger : AppColors.foreground))),
+      ]),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+/// Small round icon badge (bg-muted / bg-primary/10).
+class IconTile extends StatelessWidget {
+  final IconData icon;
+  final Color? color, bg;
+  final double size;
+  const IconTile(this.icon, {super.key, this.color, this.bg, this.size = 28});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: bg ?? AppColors.soft),
+        child: Icon(icon, size: size * .52, color: color ?? AppColors.muted),
+      );
+}
+
+/// Primary gradient button (bg-primary in the New UI).
+class GradientButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+  final double height;
+  const GradientButton(this.label, {super.key, this.icon, this.onPressed, this.height = 42});
+  @override
+  Widget build(BuildContext context) => Opacity(
+        opacity: onPressed == null ? .55 : 1,
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(gradient: primaryGradient(), borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .35), blurRadius: 30, spreadRadius: -10, offset: const Offset(0, 10))]),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onPressed,
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (icon != null) ...[Icon(icon, size: 17, color: Colors.white), const SizedBox(width: 6)],
+                Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13.5))),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+final _numbered = RegExp(r'^(\d+\w?)\s*·\s*(.+)$');
+
 class SectionCard extends StatelessWidget {
   final String? title;
   final Widget child;
   final Widget? trailing;
   final EdgeInsets padding;
-  const SectionCard({super.key, this.title, required this.child, this.trailing, this.padding = const EdgeInsets.all(12)});
+  const SectionCard({super.key, this.title, required this.child, this.trailing, this.padding = const EdgeInsets.all(14)});
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: padding,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (title != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  Expanded(child: Text(tr(title!).toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 0.8, color: AppColors.muted, fontWeight: FontWeight.w600))),
-                  if (trailing != null) trailing!,
-                ]),
-              ),
-            child,
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final m = title == null ? null : _numbered.firstMatch(title!);
+    if (m != null) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Eyebrow(m.group(2)!, number: m.group(1)!.padLeft(2, '0'), trailing: trailing),
+        Panel(padding: padding, child: child),
+      ]);
+    }
+    return Panel(
+      padding: padding,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              Expanded(child: Text(tr(title!).toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: .7, color: AppColors.muted, fontWeight: FontWeight.w700))),
+              if (trailing != null) trailing!,
+            ]),
+          ),
+        child,
+      ]),
+    );
+  }
 }
 
 class StatTile extends StatelessWidget {
@@ -144,28 +273,25 @@ class StatTile extends StatelessWidget {
   final VoidCallback? onTap;
   const StatTile(this.label, this.value, {super.key, this.money = true, this.icon, this.color, this.onTap});
   @override
-  Widget build(BuildContext context) => Card(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                if (icon != null) ...[Icon(icon, size: 16, color: AppColors.primary), const SizedBox(width: 6)],
-                Expanded(child: Text(tr(label), style: const TextStyle(fontSize: 11, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ]),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(money ? sar(value, decimals: false) : '$value',
-                    maxLines: 1,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: color ?? (toNum(value) < 0 ? AppColors.danger : AppColors.foreground))),
-              ),
-            ]),
+  Widget build(BuildContext context) => Panel(
+        onTap: onTap,
+        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: icon != null ? 12 : 10),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            if (icon != null) ...[IconTile(icon!), const SizedBox(width: 8)],
+            Expanded(child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            if (onTap != null && icon != null) Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+          ]),
+          SizedBox(height: icon != null ? 10 : 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: money
+                ? Money(value, size: icon != null ? 22 : 16, color: color)
+                : Text('$value', maxLines: 1, style: TextStyle(fontSize: icon != null ? 22 : 16, fontWeight: FontWeight.w800, color: color ?? AppColors.foreground)),
           ),
-        ),
+        ]),
       );
 }
 
@@ -253,14 +379,14 @@ class FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 4, top: 8),
-        child: Text(tr(text), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        child: Text(tr(text), style: TextStyle(fontSize: 12, color: AppColors.muted)),
       );
 }
 
 class Pill extends StatelessWidget {
   final String text;
   final Color color;
-  const Pill(this.text, {super.key, this.color = AppColors.primary});
+  Pill(this.text, {super.key, this.color = AppColors.primary});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -278,4 +404,37 @@ extension SafeSet on State {
       setState(f);
     }
   }
+}
+
+
+/// Dashed outline box (border-dashed) for "Add …" rows.
+class DottedBox extends StatelessWidget {
+  final Widget child;
+  const DottedBox({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _DashPainter(AppColors.border),
+        child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: child),
+      );
+}
+
+class _DashPainter extends CustomPainter {
+  final Color color;
+  _DashPainter(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)));
+    for (final m in path.computeMetrics()) {
+      for (double d = 0; d < m.length; d += 7) {
+        canvas.drawPath(m.extractPath(d, d + 4), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashPainter old) => old.color != color;
 }

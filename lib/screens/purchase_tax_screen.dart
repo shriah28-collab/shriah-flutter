@@ -279,7 +279,7 @@ class _DayViewState extends State<_DayView> {
               ]),
               if (widget.verify && d.entries.isNotEmpty) ...[
                 Text('${d.entries.where((e) => e['status'] == 'verified').length}/${d.entries.length} ${tr('verified')} · ${d.entries.where((e) => e['status'] == 'pending').length} ${tr('pending')}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 if (eligible.isNotEmpty)
                   Align(
                     alignment: Alignment.centerRight,
@@ -310,7 +310,7 @@ class _DayViewState extends State<_DayView> {
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(children: [
-          Text(tr(widget.date == riyadhToday() ? "Today's Financial Summary" : "Day's Financial Summary"), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
+          Text(tr(widget.date == riyadhToday() ? "Today's Financial Summary" : "Day's Financial Summary"), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
           if (showCash) KV('Total Cash Received', fsar(bal['received'])),
           KV('Cash Purchase', fsar(bal['cash_purchases'])),
           KV('Bank Purchase', fsar(bal['bank_purchases'])),
@@ -613,7 +613,7 @@ class _DayViewState extends State<_DayView> {
       title: 'Daily Closing',
       trailing: Pill(tr(d.locked ? 'Verified & Locked' : (ready ? 'Ready to Close' : 'Open')), color: d.locked ? AppColors.success : (ready ? AppColors.primary : AppColors.warning)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${bal['verified']} ${tr('verified')} · ${bal['pending']} ${tr('pending')} · ${bal['rejected']} ${tr('rejected')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text('${bal['verified']} ${tr('verified')} · ${bal['pending']} ${tr('pending')} · ${bal['rejected']} ${tr('rejected')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (!d.locked && !ready) Text(tr('Verify every purchase and resolve rejected entries before closing this day.'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
         if (!d.locked && canClose)
           FilledButton.icon(
@@ -703,7 +703,7 @@ class _FinalVerificationState extends State<_FinalVerification> {
           if (f != null) ...[
             Text(v['status'] == 'review_required' ? tr('Review Required — entries changed after Final Verification') : tr('Final Verified'),
                 style: TextStyle(fontWeight: FontWeight.w700, color: v['status'] == 'review_required' ? AppColors.danger : AppColors.success)),
-            Text('${tr('By')} ${names.data?['${f['final_by']}'] ?? ''} · ${fmtDateTime(f['final_at'])} · ${f['total_entries']} ${tr('entries')} · ${tr('revision')} ${f['revision']}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('${tr('By')} ${names.data?['${f['final_by']}'] ?? ''} · ${fmtDateTime(f['final_at'])} · ${f['total_entries']} ${tr('entries')} · ${tr('revision')} ${f['revision']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             Wrap(spacing: 8, children: [
               if (v['can_view_image'] == true)
                 OutlinedButton.icon(
@@ -777,7 +777,7 @@ class _FinalVerificationState extends State<_FinalVerification> {
               child: Text(tr('Final Verify Day')),
             ),
           ] else
-            Text(tr('Final Verification is not available for your account.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(tr('Final Verification is not available for your account.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       ),
     );
@@ -1057,7 +1057,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
             if (waiting > 0)
               Card(
                 color: AppColors.warning.withValues(alpha: .08),
-                child: ListTile(title: Text('$waiting ${tr('waiting for your review')}'), trailing: Text(tr('Open Review →'), style: const TextStyle(color: AppColors.primary))),
+                child: ListTile(title: Text('$waiting ${tr('waiting for your review')}'), trailing: Text(tr('Open Review →'), style: TextStyle(color: AppColors.primary))),
               ),
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search name, VAT, CR, mobile')), onChanged: (v) => setState(() => q = v.trim())),
             Wrap(spacing: 6, children: [for (final s in const [['active', 'Active'], ['inactive', 'Inactive'], ['all', 'All']]) ChoiceChip(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))]),
@@ -1277,7 +1277,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                 isThreeLine: true,
                 trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(fsar(r['gross_halalas']), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text('VAT ${fsar(r['vat_halalas'])}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text('VAT ${fsar(r['vat_halalas'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                 ]),
                 onTap: () => showSheet(
                   context,
@@ -1326,7 +1326,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                 },
               ),
           ]),
-          if (period == 'custom') Text('$from → $to', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          if (period == 'custom') Text('$from → $to', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           Row(children: [
             Expanded(
               child: DropdownButton<String>(
@@ -1515,7 +1515,7 @@ class _CompanyDocsState extends State<_CompanyDocs> {
           const SizedBox(width: 6),
           OutlinedButton.icon(onPressed: busy ? null : _upload, icon: const Icon(Icons.upload, size: 16), label: Text(tr('Upload'))),
         ]),
-      if (docs!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(tr('No documents attached yet.'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+      if (docs!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(tr('No documents attached yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
       for (final d in docs!)
         ListTile(
           dense: true,

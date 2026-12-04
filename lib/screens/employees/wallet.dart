@@ -141,7 +141,7 @@ class _MyWalletState extends State<MyWallet> {
             ),
             body: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 100), children: [
               Text(tr('My Wallet'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              Text('${emp['name']}${emp['shop_name'] != null ? ' · ${emp['shop_name']}' : ''}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('${emp['name']}${emp['shop_name'] != null ? ' · ${emp['shop_name']}' : ''}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: StatTile('Balance', t.balance, icon: Icons.account_balance_wallet_outlined)),
@@ -424,9 +424,9 @@ class _AllWalletsState extends State<AllWallets> {
           String nameOf(dynamic id) => '${emps['$id']?['name'] ?? '—'}';
           return ListView(padding: const EdgeInsets.all(12), children: [
             Row(children: [
-              Expanded(child: Text(tr('Tracking only — never affects company accounting.'), style: const TextStyle(fontSize: 11, color: AppColors.muted))),
+              Expanded(child: Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 11, color: AppColors.muted))),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(tr('BALANCE'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                Text(tr('BALANCE'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
                 Text(sar(t.balance), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)),
               ]),
               PopupMenuButton<String>(
@@ -487,7 +487,7 @@ class _AllWalletsState extends State<AllWallets> {
               final order = per.entries.toList()..sort((a, b) => b.value.total.compareTo(a.value.total));
               if (order.isEmpty) return <Widget>[];
               return <Widget>[
-                Text(tr('BY EMPLOYEE'), style: const TextStyle(fontSize: 11, color: AppColors.muted, letterSpacing: 1)),
+                Text(tr('BY EMPLOYEE'), style: TextStyle(fontSize: 11, color: AppColors.muted, letterSpacing: 1)),
                 for (final e in order)
                   () {
                     final em = emps[e.key];
@@ -495,14 +495,14 @@ class _AllWalletsState extends State<AllWallets> {
                     final bal = w.dep - w.exp;
                     return Card(
                       child: ListTile(
-                        leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Text('${em?['name'] ?? '?'}'.characters.first, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
+                        leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Text('${em?['name'] ?? '?'}'.characters.first, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
                         title: Row(children: [
                           Flexible(child: Text('${em?['name'] ?? 'Unknown'}', overflow: TextOverflow.ellipsis)),
                           if (w.pending > 0) Padding(padding: const EdgeInsets.only(left: 6), child: Pill('${w.pending} ${tr('pending')}', color: AppColors.warning)),
                         ]),
                         subtitle: Text('${em?['shop_name'] ?? '—'} · ${e.value.count} ${tr('in range')}', style: const TextStyle(fontSize: 11)),
                         trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Text(tr('WALLET'), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+                          Text(tr('WALLET'), style: TextStyle(fontSize: 9, color: AppColors.muted)),
                           Text(sar(bal), style: TextStyle(fontWeight: FontWeight.w700, color: bal >= 0 ? AppColors.primary : AppColors.danger)),
                         ]),
                         onTap: () => setState(() => emp = e.key),
@@ -512,7 +512,7 @@ class _AllWalletsState extends State<AllWallets> {
                 const SizedBox(height: 8),
               ];
             }(),
-            Text('${tr('All transactions')} (${list.length})', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text('${tr('All transactions')} (${list.length})', style: TextStyle(fontSize: 11, color: AppColors.muted)),
             if (list.isEmpty) EmptyState('No transactions match these filters.'),
             for (final x in list)
               walletRow(

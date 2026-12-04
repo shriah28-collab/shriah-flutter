@@ -224,13 +224,13 @@ class _ShopScreenState extends State<ShopScreen> {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(8)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Synced to Transactions'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(tr('Synced to Transactions'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
               Text(tr(switch (t) {
                 'sale' => 'Cash sale → Cash In · Bank sale → Bank balance · Credit → no cash effect',
                 'purchase' => 'Recorded as Warehouse Purchase (Cash Out)',
                 'expense' => 'Recorded as Shop Expense (Cash Out)',
                 _ => 'Recorded as Bank Withdraw (adds to Cash in Hand)',
-              }), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              }), style: TextStyle(fontSize: 11, color: AppColors.muted)),
               if (synced != 0) Text('${tr('Cash effect')}: ${synced > 0 ? '+' : ''}${sar(synced)}', style: const TextStyle(fontSize: 12)),
             ]),
           ),
@@ -477,7 +477,7 @@ class _ShopScreenState extends State<ShopScreen> {
               Expanded(child: _dateBtn('To', customTo, (v) => setState(() => customTo = v))),
             ]),
           const SizedBox(height: 8),
-          Text(tr('Per-shop summary').toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
+          Text(tr('Per-shop summary').toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted)),
           const SizedBox(height: 6),
           GridView.count(
             crossAxisCount: 2,
@@ -501,7 +501,7 @@ class _ShopScreenState extends State<ShopScreen> {
             clipBehavior: Clip.antiAlias,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ListTile(
-                leading: const Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary),
+                leading: Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary),
                 title: Text(shopFilter == 'all' ? tr('All Shops · Recent Entries') : '${d.shopName(shopFilter)} · ${tr('Recent Entries')}',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 trailing: Text('${list.length}'),
@@ -550,8 +550,8 @@ class _ShopScreenState extends State<ShopScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(total.label.toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                        Text('${tr(label)} · ${list.length} ${tr(list.length == 1 ? 'entry' : 'entries')}', style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                        Text(total.label.toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        Text('${tr(label)} · ${list.length} ${tr(list.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
                       ]),
                     ),
                     Text(sar(total.value), key: const Key('filter-total'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: total.color)),
@@ -625,7 +625,7 @@ class _ShopScreenState extends State<ShopScreen> {
           ]),
           const Spacer(),
           if (simple) ...[
-            Text(tr('Balance').toUpperCase(), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+            Text(tr('Balance').toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
             Text(sar(t.cashIn - t.simpleExpense), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.position >= 0 ? AppColors.success : AppColors.danger)),
             const Divider(),
             Row(children: [
@@ -635,14 +635,14 @@ class _ShopScreenState extends State<ShopScreen> {
               Text(num2(t.simpleExpense), style: const TextStyle(fontSize: 11, color: AppColors.danger)),
             ]),
           ] else if (viewCash) ...[
-            Text(tr('Shop Cash Position').toUpperCase(), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+            Text(tr('Shop Cash Position').toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
             Text('${cashPos > 0 ? '+' : ''}${sar(cashPos)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: cashPos >= 0 ? AppColors.success : AppColors.danger)),
             const SizedBox(height: 4),
-            Text(tr('Expected Bank Balance').toUpperCase(), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+            Text(tr('Expected Bank Balance').toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
             Text('${expectedBank > 0 ? '+' : ''}${sar(expectedBank)}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: expectedBank >= 0 ? AppColors.primary : AppColors.warning)),
           ],
           const SizedBox(height: 4),
-          Text(last != null ? '${tr('Last activity')} · $last' : tr('No activity'), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+          Text(last != null ? '${tr('Last activity')} · $last' : tr('No activity'), style: TextStyle(fontSize: 9, color: AppColors.muted)),
         ]),
       ),
     );
@@ -682,13 +682,13 @@ class _ShopScreenState extends State<ShopScreen> {
               ]),
               const SizedBox(height: 2),
               Text('${e['txn_date']}${(e['notes'] ?? '').toString().isNotEmpty ? ' · ${e['notes']}' : ''}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(sar(shownAmt), style: const TextStyle(fontWeight: FontWeight.w700)),
             if (applicable.isNotEmpty)
-              Text(applicable.map((f) => tr(filterField[f]![1])).join(' + ').toUpperCase(), style: const TextStyle(fontSize: 9, color: AppColors.muted)),
+              Text(applicable.map((f) => tr(filterField[f]![1])).join(' + ').toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
           ]),
         ]),
       ),
@@ -713,12 +713,12 @@ class _ShopScreenState extends State<ShopScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(spacing: 4, children: [_badge(data!.shopName('${r['shop_id']}'), _tone('${r['shop_id']}'), solid: true), _badge('DELIVERY', AppColors.primary)]),
-                Text('${r['entry_date']}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${r['entry_date']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(sar(r['total_amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text('${r['total_count']} ${tr('deliveries')}', style: const TextStyle(fontSize: 11, color: AppColors.primary)),
+              Text('${r['total_count']} ${tr('deliveries')}', style: TextStyle(fontSize: 11, color: AppColors.primary)),
             ]),
           ]),
         ),
@@ -744,7 +744,7 @@ class _ShopScreenState extends State<ShopScreen> {
         Row(children: [
           Expanded(child: Text('${tr('Total Delivery')}\n${tr(label)} · ${rowsL.length} ${tr(rowsL.length == 1 ? 'entry' : 'entries')}', style: const TextStyle(fontSize: 11))),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('$total', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.primary)),
+            Text('$total', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.primary)),
             Text('${tr('Amount')} ${sar(amount)}', style: const TextStyle(fontSize: 11)),
           ]),
         ]),

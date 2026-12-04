@@ -236,7 +236,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
                 padding: const EdgeInsets.all(10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(l.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Already returned')} ${num2(l.already)} · ${sar(l.price)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Already returned')} ${num2(l.already)} · ${sar(l.price)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   Row(children: [
                     Expanded(
                       child: TextFormField(

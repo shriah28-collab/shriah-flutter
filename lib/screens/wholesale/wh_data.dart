@@ -93,7 +93,7 @@ class _CustomerPickerState extends State<_CustomerPicker> {
       ),
       if (widget.allowAdd)
         ListTile(
-          leading: const Icon(Icons.person_add_alt, color: AppColors.primary),
+          leading: Icon(Icons.person_add_alt, color: AppColors.primary),
           title: Text(q.trim().isEmpty ? tr('Add new customer') : '${tr('Add')} "${q.trim()}"'),
           onTap: () async {
             final created = await addCustomerDialog(context, name: q.trim());

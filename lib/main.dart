@@ -9,7 +9,6 @@ import 'core/session.dart';
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/register.dart';
-import 'screens/settings_sections.dart';
 import 'screens/shell.dart';
 import 'ui/widgets.dart';
 

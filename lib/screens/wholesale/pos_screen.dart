@@ -402,7 +402,7 @@ class _PosScreenState extends State<PosScreen> {
             child: ListView(children: [
               if (search.text.trim().isNotEmpty && !loading && products.isEmpty)
                 ListTile(
-                  leading: const Icon(Icons.add_circle_outline, color: AppColors.primary),
+                  leading: Icon(Icons.add_circle_outline, color: AppColors.primary),
                   title: Text('${tr('No Match Found')} — ${tr('Add')} "${search.text.trim()}" ${tr('as new product')}'),
                   onTap: () => _quickAdd(search.text.trim()),
                 ),
@@ -421,14 +421,14 @@ class _PosScreenState extends State<PosScreen> {
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: lines.isEmpty
-                  ? Text(tr('Tap a product to add it to the cart'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted))
+                  ? Text(tr('Tap a product to add it to the cart'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted))
                   : Row(children: [
                       CircleAvatar(radius: 14, child: Text('${lines.length}', style: const TextStyle(fontSize: 12))),
                       const SizedBox(width: 8),
                       Expanded(child: Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${tr('Qty')} ${lines.fold<double>(0, (s, l) => s + l.qty).toStringAsFixed(0)}')),
                       Text(sar(total), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                       const SizedBox(width: 8),
-                      Text(tr('Review'), style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                      Text(tr('Review'), style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
                     ]),
             ),
           ),
@@ -449,7 +449,7 @@ class _PosScreenState extends State<PosScreen> {
       subtitle: Text('${sar(unit)} · ${tr('Stock')} ${num2(stock)}${sd!.can('view_purchase_rate') && sale ? ' · ${tr('Buy')} ${num2(p['purchase_price'])}' : ''}',
           style: TextStyle(color: stock <= 0 ? AppColors.danger : null)),
       trailing: inCart == null
-          ? IconButton(icon: const Icon(Icons.add_circle, color: AppColors.primary), onPressed: () => _addOrInc(p))
+          ? IconButton(icon: Icon(Icons.add_circle, color: AppColors.primary), onPressed: () => _addOrInc(p))
           : Row(mainAxisSize: MainAxisSize.min, children: [
               IconButton(icon: const Icon(Icons.remove_circle_outline), onPressed: () => _setQty('${p['id']}', inCart.qty - 1)),
               Text(inCart.qty.toStringAsFixed(0), style: const TextStyle(fontWeight: FontWeight.w700)),

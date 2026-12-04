@@ -69,7 +69,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
           ),
           body: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
             Row(children: [
-              Expanded(child: Text(tr('Head office income & expenses — not linked to any shop.'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+              Expanded(child: Text(tr('Head office income & expenses — not linked to any shop.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
               OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: Text(tr('Export PDF'))),
             ]),
             const SizedBox(height: 8),
@@ -92,27 +92,27 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                 const SizedBox(width: 8),
                 Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(ct)); if (x != null) setState(() => ct = ymd(x)); }, child: Text(ct))),
               ]),
-            Text('${tr('Showing')} ${p.from} → ${p.to}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
             const SizedBox(height: 8),
             SectionCard(
               title: 'Opening Balance',
               trailing: a.isAdmin ? IconButton(icon: const Icon(Icons.edit, size: 18), onPressed: () => _opening(monthKey, opening)) : null,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(sar(opening), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(height: 8),
             SectionCard(
               title: 'Final Business Profit',
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('—', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.muted)),
+                Text('—', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.muted)),
                 const SizedBox(height: 4),
                 Wrap(spacing: 16, children: [
-                  Text('${tr('Shop Profit')}  —', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                  Text('${tr('Company Net')}  —', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text('${tr('Shop Profit')}  —', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text('${tr('Company Net')}  —', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
-                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(height: 8),
@@ -120,7 +120,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               title: 'Current Company Balance',
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? AppColors.success : AppColors.danger)),
-                Text(tr('Opening + Company Income − Company Expense'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(tr('Opening + Company Income − Company Expense'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(height: 8),

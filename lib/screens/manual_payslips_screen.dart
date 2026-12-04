@@ -179,7 +179,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Manual pay slips')),
-          Text('${slipMonthLabel(widget.month)} · ${current != null ? '${tr('list')}: ${current!['title']} · ${tr('saved')} ✓' : tr('not saved yet')}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text('${slipMonthLabel(widget.month)} · ${current != null ? '${tr('list')}: ${current!['title']} · ${tr('saved')} ✓' : tr('not saved yet')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
         ]),
         actions: [
           PopupMenuButton<String>(
@@ -250,7 +250,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
               const SizedBox(height: 6),
               TextField(key: const Key('mp-pass'), decoration: const InputDecoration(hintText: 'Open'), autocorrect: false, onChanged: (v) => setState(() => pass = v)),
               const SizedBox(height: 4),
-              Text(tr('Saved lists are closed. Type the word above to see them.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(tr('Saved lists are closed. Type the word above to see them.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
         ),
@@ -282,7 +282,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             padding: const EdgeInsets.all(10),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${(b['title'] ?? '').toString().isEmpty ? b['month'] : b['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Icons.calendar_month, size: 16), label: Text(tr('Next month')))),
@@ -311,7 +311,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       child: Column(children: [
         ListTile(
           onTap: () => _edit(r),
-          leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .15), child: Text(ini, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
+          leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .15), child: Text(ini, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
           title: Text(nm.isEmpty ? tr('New employee') : nm, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text([shopName(r), r['iqama']].where((x) => x!.isNotEmpty).join(' · ').isEmpty ? tr('tap to fill details') : [shopName(r), r['iqama']].where((x) => x!.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: has

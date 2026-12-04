@@ -86,7 +86,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
     return ListView(padding: const EdgeInsets.all(12), children: [
       Card(
         child: ListTile(
-          leading: const Icon(Icons.verified_outlined, color: AppColors.primary),
+          leading: Icon(Icons.verified_outlined, color: AppColors.primary),
           title: Text(tr('ZATCA e-invoicing (FATOORA)')),
           subtitle: Text(tr('Device setup, signed invoices and credit / debit notes run on the server — open the web app.')),
           trailing: const Icon(Icons.open_in_new),

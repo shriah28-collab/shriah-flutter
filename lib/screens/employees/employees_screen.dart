@@ -120,7 +120,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 ),
               ]),
               const SizedBox(height: 6),
-              Text('${list.length} ${tr('employees')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('${list.length} ${tr('employees')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               if (list.isEmpty) EmptyState(emps.isEmpty ? 'No employees yet' : 'No matching employees', icon: Icons.people_outline),
               for (final e in list)
                 Card(
@@ -134,7 +134,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       if (e['shop_name'] != null) '${e['shop_name']}',
                     ].join(' · ')),
                     trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(tr('Outstanding'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                      Text(tr('Outstanding'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
                       Text(sar(toNum(e['balance']) > 0 ? e['balance'] : 0, decimals: false), style: const TextStyle(fontWeight: FontWeight.w700)),
                     ]),
                     onTap: () async {
@@ -236,7 +236,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 Expanded(child: StatTile('Outstanding', sumEmployeeOutstanding(emps))),
               ]),
             ),
-            if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]);
         },
       ),
@@ -247,7 +247,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         width: 150,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), style: const TextStyle(fontSize: 11, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), style: TextStyle(fontSize: 11, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
       );
 }
 

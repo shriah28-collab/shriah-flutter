@@ -73,7 +73,7 @@ class AttachmentView extends StatelessWidget {
         if (url == null) return const SizedBox.shrink();
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(tr('Attachment'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+            Expanded(child: Text(tr('Attachment'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             TextButton.icon(
               onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
               icon: const Icon(Icons.open_in_new, size: 16),
