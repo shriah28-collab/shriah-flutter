@@ -1,6 +1,10 @@
+import 'company_transactions_screen.dart';
+import 'daily_closing_screen.dart';
 import 'daily_report_screen.dart';
+import 'employees/employees_screen.dart';
 import 'employees/wallet.dart';
 import 'pages.dart';
+import 'price_compare_screen.dart';
 import 'shop/shop_screen.dart';
 import 'summary_screen.dart';
 
@@ -11,5 +15,9 @@ void registerScreens() {
     'shop': (c) => const ShopScreen(),
     'daily-report': (c) => const DailyReportScreen(),
     'my-expenses': (c) => const WalletScreen(),
+    'employees': (c) => const EmployeesScreen(),
+    'daily-closing': (c) => const DailyClosingScreen(),
+    'company-transactions': (c) => const CompanyTransactionsScreen(),
+    'price-compare': (c) => const PriceCompareScreen(),
   });
 }

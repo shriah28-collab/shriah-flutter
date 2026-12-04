@@ -189,3 +189,41 @@ Future<void> showEditHistory(BuildContext context, String entityType, String ent
     ]),
   );
 }
+
+// ---------------- Delivery & Sales permissions (app_settings.sales_delivery_permissions) ----------------
+const sdDefaults = <String, dynamic>{
+  'allow_price_change': false, 'max_discount_pct': 0, 'allow_negative_stock': false, 'allow_credit_sale': false,
+  'allow_customer_create': true, 'allow_customer_edit': false, 'allow_invoice_edit': false, 'allow_invoice_delete': false,
+  'allow_backdated': false, 'allow_sales_return': false, 'allow_return_without_invoice': false, 'allow_free_products': false,
+  'view_purchase_rate': false, 'view_other_sales': false, 'allow_expense': false, 'allow_due_collection': true,
+};
+
+class SdPerms {
+  final bool restricted;
+  final Map<String, dynamic> perms;
+  SdPerms(this.restricted, this.perms);
+  bool can(String key) => restricted ? perms[key] == true : true;
+  double get maxDiscount => restricted ? (perms['max_discount_pct'] as num? ?? 0).toDouble() : 100;
+}
+
+Future<SdPerms> salesDeliveryPerms() async {
+  final a = AppSession.instance.access!;
+  final restricted = a.isSalesDelivery && !a.isAdmin && !a.isManager;
+  final r = await db.from('app_settings').select('id, sales_delivery_permissions').eq('id', 1).maybeSingle();
+  final raw = (r?['sales_delivery_permissions'] as Map?) ?? {};
+  return SdPerms(restricted, {for (final k in sdDefaults.keys) k: raw.containsKey(k) ? raw[k] : sdDefaults[k]});
+}
+
+/// requireDeleteReason() from entry-rules.tsx. Returns false when the user cancelled.
+Future<bool> requireDeleteReason(BuildContext context, String table, String rowId, String module) async {
+  final r = await db.rpc('er_my_rules');
+  if (r is! Map || r['admin'] == true || (r['modules'] as Map?)?[module]?['delete_reason'] != true) return true;
+  if (!context.mounted) return false;
+  final reason = await promptText(context, 'Why are you deleting this?');
+  if (reason == null || reason.trim().length < 3) {
+    toast('Delete cancelled: a reason is required', error: true);
+    return false;
+  }
+  await db.rpc('er_log_delete_reason', params: {'_table': table, '_row': rowId, '_reason': reason.trim()});
+  return true;
+}
