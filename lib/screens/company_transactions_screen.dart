@@ -57,73 +57,98 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
         final income = list.where((r) => r['txn_type'] == 'income').fold<double>(0, (s, r) => s + toNum(r['amount']));
         final expense = list.where((r) => r['txn_type'] == 'expense').fold<double>(0, (s, r) => s + toNum(r['amount']));
         final current = opening + income - expense;
+        Widget tinted({required Color c, required IconData icon, required String title, Widget? trailing, required List<Widget> body}) => Panel(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .10), AppColors.card]),
+              borderColor: c.withValues(alpha: .25),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icon, size: 14, color: c),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.foreground))),
+                  if (trailing != null) trailing,
+                ]),
+                const SizedBox(height: 6),
+                ...body,
+              ]),
+            );
         return Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton.extended(heroTag: null, 
-            key: const Key('ct-add'),
-            onPressed: () async {
-              if (await _form(context)) setState(() => reload++);
-            },
-            icon: const Icon(Icons.add),
-            label: Text(tr('Add')),
-          ),
-          body: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
+          body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
+            if (!UiPrefs.instance.aurora) Text(tr('Head office income & expenses — not linked to any shop.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             Row(children: [
-              Expanded(child: Text(tr('Head office income & expenses — not linked to any shop.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
-              OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: Text(tr('Export PDF'))),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
+              Expanded(child: OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Icons.description_outlined, size: 17), label: Text(tr('Export PDF')))),
+              const SizedBox(width: 8),
               Expanded(
-                child: DropdownButtonFormField<String>(isExpanded: true, 
+                child: GradientButton('Add', key: const Key('ct-add'), icon: Icons.add, height: 46, onPressed: () async {
+                  if (await _form(context)) setState(() => reload++);
+                }),
+              ),
+            ]),
+            Panel(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(tr('Period').toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
+                const SizedBox(height: 4),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: mode,
-                  decoration: InputDecoration(labelText: tr('Period')),
                   items: [for (final o in [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
                   onChanged: (v) => setState(() => mode = v ?? 'monthly'),
                 ),
-              ),
-              const SizedBox(width: 8),
-              if (mode != 'custom')
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(anchor)); if (x != null) setState(() => anchor = ymd(x)); }, child: Text(anchor))),
-            ]),
-            if (mode == 'custom')
-              Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(cf)); if (x != null) setState(() => cf = ymd(x)); }, child: Text(cf))),
-                const SizedBox(width: 8),
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(ct)); if (x != null) setState(() => ct = ymd(x)); }, child: Text(ct))),
+                const SizedBox(height: 10),
+                if (mode != 'custom')
+                  DateField(label: 'Anchor date', value: anchor, onChanged: (v) => setState(() => anchor = v))
+                else
+                  Row(children: [
+                    Expanded(child: DateField(label: 'From', value: cf, onChanged: (v) => setState(() => cf = v))),
+                    const SizedBox(width: 8),
+                    Expanded(child: DateField(label: 'To', value: ct, onChanged: (v) => setState(() => ct = v))),
+                  ]),
+                const SizedBox(height: 6),
+                Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
-            Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-            const SizedBox(height: 8),
-            SectionCard(
+            ),
+            tinted(
+              c: const Color(0xFFF59E0B),
+              icon: Icons.savings_outlined,
               title: 'Opening Balance',
-              trailing: a.isAdmin ? IconButton(icon: const Icon(Icons.edit, size: 18), onPressed: () => _opening(monthKey, opening)) : null,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(sar(opening), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              trailing: a.isAdmin ? InkWell(onTap: () => _opening(monthKey, opening), child: Icon(Icons.edit_outlined, size: 17, color: AppColors.foreground)) : null,
+              body: [
+                Text(sar(opening), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFC2410C))),
                 Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-              ]),
+              ],
             ),
-            const SizedBox(height: 8),
-            SectionCard(
+            tinted(
+              c: AppColors.primary,
+              icon: Icons.account_balance_wallet_outlined,
               title: 'Final Business Profit',
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('—', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.muted)),
-                const SizedBox(height: 4),
-                Wrap(spacing: 16, children: [
-                  Text('${tr('Shop Profit')}  —', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                  Text('${tr('Company Net')}  —', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              body: [
+                Text('—', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.muted)),
+                const SizedBox(height: 6),
+                Row(children: [
+                  for (final l in ['Shop Profit', 'Company Net']) ...[
+                    if (l == 'Company Net') const SizedBox(width: 8),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(8)),
+                        child: Row(children: [Expanded(child: Text(tr(l), style: TextStyle(fontSize: 11, color: AppColors.muted))), Text('—', style: TextStyle(fontSize: 11, color: AppColors.muted))]),
+                      ),
+                    ),
+                  ],
                 ]),
-                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-              ]),
+                const SizedBox(height: 6),
+                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+              ],
             ),
-            const SizedBox(height: 8),
-            SectionCard(
+            tinted(
+              c: const Color(0xFF10B981),
+              icon: Icons.account_balance_outlined,
               title: 'Current Company Balance',
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? AppColors.success : AppColors.danger)),
+              body: [
+                Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? const Color(0xFF059669) : AppColors.danger)),
                 Text(tr('Opening + Company Income − Company Expense'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
-              ]),
+              ],
             ),
-            const SizedBox(height: 8),
             Row(children: [
               Expanded(child: StatTile('Income', income, color: AppColors.success)),
               const SizedBox(width: 6),

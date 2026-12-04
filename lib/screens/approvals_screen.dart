@@ -126,12 +126,16 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can open Review.');
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.all(12),
-        child: SegmentedButton<bool>(
-          segments: [ButtonSegment(value: true, label: Text(tr('Waiting'))), ButtonSegment(value: false, label: Text(tr('History')))],
-          selected: {pending},
-          onSelectionChanged: (s) => setState(() => pending = s.first),
-        ),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Icon(Icons.fact_check_outlined, size: 20, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 19, fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 10),
+          SegmentTabs(items: const [['1', 'Waiting'], ['0', 'History']], value: pending ? '1' : '0', onChanged: (v) => setState(() => pending = v == '1')),
+        ]),
       ),
       Expanded(
         child: AsyncBody<List<Map<String, dynamic>>>(
@@ -189,7 +193,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           if (pending) ...[
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: FilledButton.icon(onPressed: b ? null : () => _decide(it, true), icon: const Icon(Icons.check), label: Text(tr(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve')))),
+              Expanded(child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve', icon: Icons.check, height: 40, onPressed: b ? null : () => _decide(it, true))),
               const SizedBox(width: 8),
               Expanded(child: OutlinedButton.icon(onPressed: b ? null : () => _decide(it, false), icon: const Icon(Icons.close), label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
             ]),
