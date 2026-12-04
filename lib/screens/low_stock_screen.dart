@@ -73,7 +73,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
                     TextSpan(text: v, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
                   ]));
               return Panel(
-                color: orange.withValues(alpha: .06),
+                color: const Color(0xFFFFF7ED),
                 borderColor: orange.withValues(alpha: .35),
                 padding: const EdgeInsets.all(10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

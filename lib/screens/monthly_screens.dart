@@ -149,21 +149,20 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                 const SizedBox(height: 10),
                 Text(tr('MONTH'), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
                 const SizedBox(height: 4),
-                Row(children: [
-                  Expanded(
-                    child: Container(
+                LayoutBuilder(builder: (context, c) {
+                  final monthBox = Container(
                       height: 44,
                       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                       child: Row(children: [
                         InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_left, size: 18))),
-                        Expanded(child: Center(child: FittedBox(child: Text(monthLabelIso(sel), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))))),
+                        Expanded(child: Center(child: Text(monthLabelIso(sel), maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)))),
                         InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_right, size: 18))),
                       ]),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(width: 150, child: GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Icons.add, height: 44, onPressed: busy || exists ? null : doCreate)),
-                ]),
+                    );
+                  final btn = GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Icons.add, height: 44, onPressed: busy || exists ? null : doCreate);
+                  if (c.maxWidth < 330) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [monthBox, const SizedBox(height: 8), btn]);
+                  return Row(children: [Expanded(child: monthBox), const SizedBox(width: 8), SizedBox(width: 150, child: btn)]);
+                }),
               ]),
             ),
           const Eyebrow('Saved snapshots'),
