@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/calc.dart';
+import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -14,10 +15,10 @@ class WebsiteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Column(children: [
-        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: tr('General')), Tab(text: tr('Banners')), Tab(text: tr('Banner Ads')), Tab(text: tr('Popup Ads'))]),
-        const Expanded(child: TabBarView(children: [_General(), _Items(table: 'shop_banners'), _Items(table: 'shop_ads'), _Items(table: 'shop_popup_ads')])),
+        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: tr('General')), Tab(text: tr('Banners')), Tab(text: tr('Banner Ads')), Tab(text: tr('Popup Ads')), Tab(text: tr('Alert'))]),
+        const Expanded(child: TabBarView(children: [_General(), _Items(table: 'shop_banners'), _Items(table: 'shop_ads'), _Items(table: 'shop_popup_ads'), _Alerts()])),
       ]),
     );
   }
@@ -238,4 +239,107 @@ class _ItemsState extends State<_Items> {
     ));
     return r == true;
   }
+}
+
+
+/// NotificationsTab (components/store-admin/notifications-tab.tsx) — storefront alerts in shop_notifications.
+const _alertTypes = {'offer': 'Offer', 'stock': 'Stock update', 'new_product': 'New product', 'important': 'Important'};
+
+class _Alerts extends StatefulWidget {
+  const _Alerts();
+  @override
+  State<_Alerts> createState() => _AlertsState();
+}
+
+class _AlertsState extends State<_Alerts> {
+  final _k = GlobalKey<AsyncBodyState>();
+
+  Future<void> _form([Map<String, dynamic>? n]) async {
+    final x = n ?? {};
+    final title = TextEditingController(text: '${x['title'] ?? ''}'), msg = TextEditingController(text: '${x['message'] ?? ''}');
+    var type = '${x['type'] ?? 'important'}';
+    var active = x['is_active'] != false, pinned = x['is_pinned'] == true;
+    String? expires = x['expires_at']?.toString().substring(0, 10);
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => Scaffold(
+          appBar: AppBar(title: Text(tr(n == null ? 'Add' : 'Edit'))),
+          body: ListView(padding: const EdgeInsets.all(12), children: [
+            TextField(controller: title, decoration: InputDecoration(labelText: tr('Title'))),
+            TextField(controller: msg, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: tr('Message'))),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _alertTypes.containsKey(type) ? type : 'important',
+              decoration: InputDecoration(labelText: tr('Type')),
+              items: [for (final e in _alertTypes.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))],
+              onChanged: (v) => set(() => type = v ?? type),
+            ),
+            OutlinedButton(
+              onPressed: () async {
+                final d = await pickDate(ctx, DateTime.now());
+                set(() => expires = d == null ? null : ymd(d));
+              },
+              child: Text('${tr('Expires')}: ${expires ?? '—'}'),
+            ),
+            SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
+            SwitchListTile(title: Text(tr('Pinned')), value: pinned, onChanged: (v) => set(() => pinned = v)),
+            FilledButton(
+              onPressed: () async {
+                if (title.text.trim().isEmpty) return toast('Title required', error: true);
+                final payload = {'title': title.text.trim(), 'message': msg.text.trim().isEmpty ? null : msg.text.trim(), 'type': type, 'is_active': active, 'is_pinned': pinned, 'expires_at': expires};
+                try {
+                  if (n == null) {
+                    await db.from('shop_notifications').insert(payload);
+                  } else {
+                    await db.from('shop_notifications').update(payload).eq('id', n['id']);
+                  }
+                  toast('Saved');
+                  if (ctx.mounted) Navigator.pop(ctx, true);
+                } catch (e) {
+                  toastError(e);
+                }
+              },
+              child: Text(tr('Save')),
+            ),
+          ]),
+        ),
+      ),
+    ));
+    if (ok == true) _k.currentState?.reload();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        floatingActionButton: FloatingActionButton(heroTag: null, onPressed: () => _form(), child: const Icon(Icons.add)),
+        body: AsyncBody<List<Map<String, dynamic>>>(
+          key: _k,
+          load: () async => rows(await db.from('shop_notifications').select().order('created_at', ascending: false)),
+          builder: (context, list, reload) {
+            if (list.isEmpty) return EmptyState('No alerts yet');
+            return ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 80), children: [
+              for (final n in list)
+                Card(
+                  child: ListTile(
+                    leading: Icon(n['is_pinned'] == true ? Icons.push_pin : Icons.notifications_outlined, color: AppColors.primary),
+                    title: Text('${n['title']}'),
+                    subtitle: Text([tr(_alertTypes[n['type']] ?? '${n['type']}'), if (n['is_active'] == false) tr('Inactive'), if (n['expires_at'] != null) '→ ${'${n['expires_at']}'.substring(0, 10)}', if ('${n['message'] ?? ''}'.isNotEmpty) '${n['message']}'].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    onTap: () => _form(n),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                      onPressed: () async {
+                        if (!await confirm(context, 'Delete?', danger: true)) return;
+                        try {
+                          await db.from('shop_notifications').delete().eq('id', n['id']);
+                          reload();
+                        } catch (e) {
+                          toastError(e);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+            ]);
+          },
+        ),
+      );
 }
