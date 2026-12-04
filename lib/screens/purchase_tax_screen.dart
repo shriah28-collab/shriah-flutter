@@ -1,5 +1,6 @@
 // Port of src/routes/_app/purchase-tax.tsx + components/purchase-tax/* (daily entries, verification, companies, tax ledger).
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
@@ -14,6 +15,7 @@ import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/tutorial.dart';
 import '../ui/widgets.dart';
+import '../ui/share_card.dart';
 
 const _treat = {'standard': 'Standard', 'zero': 'Zero-rated', 'exempt': 'Exempt', 'out_of_scope': 'Out of scope'};
 const _class = {'domestic': 'Domestic', 'import': 'Import', 'reverse_charge': 'Reverse charge'};
@@ -493,7 +495,51 @@ class _DayViewState extends State<_DayView> {
               ], text: title).catchError((e) => toastError(e));
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.image_outlined),
+            title: Text(tr('Share as Images')),
+            onTap: () async {
+              Navigator.pop(c);
+              const per = 18;
+              for (var i = 0; i < list.length || i == 0; i += per) {
+                final part = list.skip(i).take(per).toList();
+                await shareCardImage(
+                  context,
+                  ShareCardData(
+                    subtitle: title,
+                    subtitleSecondary: '${widget.shopName}${list.length > per ? ' · ${i ~/ per + 1}/${(list.length / per).ceil()}' : ''}',
+                    amount: fsar(sumPay('cash') + sumPay('bank') + sumPay('due')),
+                    amountLabel: 'Total Purchase',
+                    date: widget.date,
+                    badge: '${list.length} ${tr('entries')}',
+                    rows: [
+                      if (i == 0) ...[
+                        ShareRow('Cash Received', fsar(inSum)),
+                        ShareRow('Cash Purchase', fsar(sumPay('cash'))),
+                        ShareRow('Bank Purchase', fsar(sumPay('bank'))),
+                        ShareRow('Due Purchase', fsar(sumPay('due'))),
+                      ],
+                      for (final e in part)
+                        ShareRow('${fmtDateTime(e['created_at']).split(' ').last} · ${e['entry_type'] == 'purchase' ? ((e['purchaser_companies'] as Map?)?['name'] ?? '—') : 'Cash Received'}', '${fsar(e['gross_halalas'])} · ${e['status']}'),
+                    ],
+                    footerNote: 'Purchase Tax By ShRiAh Group',
+                    caption: title,
+                  ),
+                );
+                if (list.isEmpty) break;
+              }
+            },
+          ),
           ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
+          ListTile(
+            leading: const Icon(Icons.copy_outlined),
+            title: Text(tr('Copy Summary')),
+            onTap: () async {
+              Navigator.pop(c);
+              await Clipboard.setData(ClipboardData(text: b.toString()));
+              toast('Summary copied');
+            },
+          ),
         ]));
   }
 

@@ -19,6 +19,7 @@ import 'shop_data.dart';
 import 'shop_export.dart';
 import 'shop_form.dart';
 import 'shop_report.dart';
+import 'shop_import.dart';
 
 const _shopTones = [
   Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
@@ -450,6 +451,7 @@ class _ShopScreenState extends State<ShopScreen> {
               onSelected: (v) {
                 if (v == 'new') _openForm();
                 if (v == 'mgmt') goRoute(context, 'shop-management');
+                if (v == 'import') showShopImport(context).then((ok) => ok ? _load() : null);
                 if (v == 'report') showShopReport(context, d, list, shopFilter, label);
                 if (v == 'xlsx') exportShopExcel(d, list, label).catchError((e) => toastError(e));
                 if (v == 'pdf') exportShopLedgerPdf(d, list, shopFilter, label).catchError((e) => toastError(e));
@@ -457,6 +459,7 @@ class _ShopScreenState extends State<ShopScreen> {
               itemBuilder: (c) => [
                 PopupMenuItem(value: 'new', child: Text(tr('New Entry'))),
                 PopupMenuItem(value: 'mgmt', child: Text(tr('Shop Management'))),
+                if (AppSession.instance.access!.isAdmin) PopupMenuItem(value: 'import', child: Text(tr('Import Sales'))),
                 if (rules?.canExport ?? true) ...[
                   PopupMenuItem(value: 'report', child: Text(tr('Generate Report'))),
                   PopupMenuItem(value: 'xlsx', child: Text(tr('Export Excel'))),
