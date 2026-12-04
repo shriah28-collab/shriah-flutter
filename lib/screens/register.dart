@@ -11,6 +11,7 @@ import 'pages.dart';
 import 'price_compare_screen.dart';
 import 'shop/shop_screen.dart';
 import 'summary_screen.dart';
+import 'vault_screen.dart';
 import 'wholesale/wholesale_screen.dart';
 
 /// Every finished screen is registered here by its web route name.
@@ -26,6 +27,7 @@ void registerScreens() {
     'price-compare': (c) => const PriceCompareScreen(),
     'store-admin': (c) => const WholesaleScreen(),
     'approvals': (c) => const ApprovalsScreen(),
+    'company-vault': (c) => const VaultScreen(),
     'low-stock': (c) => const LowStockScreen(),
     'sales-return': (c) => const SalesReturnScreen(),
     'products': (c) => const ProductsScreen(),
