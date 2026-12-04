@@ -25,21 +25,21 @@ if [ -f tools/android_permissions.txt ]; then
   done < tools/android_permissions.txt
 fi
 
-# Some plugins (file_picker) still compile against android-34; androidx needs 36+. Force it for every library module.
+# Some plugins (file_picker) still compile against android-34; androidx needs 36+.
+# Raise every library module's compileSdk while AGP finalizes its DSL (Groovy keeps it untyped).
 ROOT=android/build.gradle.kts
-if ! grep -q 'shriah-compile-sdk' "$ROOT"; then
-  cat > /tmp/sdkfix.kts <<'KTS'
-// shriah-compile-sdk
+cat > android/sdkfix.gradle <<'GRADLE'
 subprojects {
-    plugins.withId("com.android.library") {
-        afterEvaluate {
-            val a = extensions.getByName("android")
-            a.javaClass.getMethod("compileSdkVersion", Int::class.javaPrimitiveType).invoke(a, 36)
+    plugins.withId('com.android.library') {
+        def comps = project.extensions.findByName('androidComponents')
+        if (comps != null) {
+            comps.finalizeDsl { ext -> if ((ext.compileSdk ?: 0) < 36) ext.compileSdk = 36 }
         }
     }
 }
-KTS
-  cat /tmp/sdkfix.kts "$ROOT" > /tmp/root.kts && mv /tmp/root.kts "$ROOT"
+GRADLE
+if ! grep -q 'sdkfix.gradle' "$ROOT"; then
+  { echo 'apply(from = "sdkfix.gradle")'; cat "$ROOT"; } > /tmp/root.kts && mv /tmp/root.kts "$ROOT"
 fi
 
 # App icon from assets/logo.png
