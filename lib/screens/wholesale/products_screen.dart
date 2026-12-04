@@ -8,6 +8,7 @@ import '../../core/rules.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
+import '../../ui/scanner.dart';
 import '../../ui/widgets.dart';
 import '../price_compare_screen.dart' show uploadProductFile;
 
@@ -213,7 +214,15 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
           TextField(key: const Key('prod-name'), controller: name, decoration: InputDecoration(labelText: tr('Name *'))),
           TextField(controller: nameAr, decoration: InputDecoration(labelText: tr('Arabic name'))),
           TextField(controller: nameBn, decoration: InputDecoration(labelText: tr('Bangla name'))),
-          Row(children: [Expanded(child: TextField(controller: code, decoration: InputDecoration(labelText: tr('Item code')))), const SizedBox(width: 8), Expanded(child: TextField(controller: barcode, decoration: InputDecoration(labelText: tr('Barcode'))))]),
+          Row(children: [Expanded(child: TextField(controller: code, decoration: InputDecoration(labelText: tr('Item code')))), const SizedBox(width: 8), Expanded(
+                  child: TextField(
+                    controller: barcode,
+                    decoration: InputDecoration(
+                      labelText: tr('Barcode'),
+                      suffixIcon: IconButton(icon: const Icon(Icons.qr_code_scanner), onPressed: () async { final c = await scanBarcode(context); if (c != null) barcode.text = c; }),
+                    ),
+                  ),
+                )]),
           Row(children: [Expanded(child: num(price, 'Sale price', key: const Key('prod-price'))), const SizedBox(width: 8), Expanded(child: num(cost, 'Purchase price'))]),
           Row(children: [Expanded(child: num(compare, 'Compare price')), const SizedBox(width: 8), Expanded(child: num(tax, 'Tax rate %'))]),
           Row(children: [Expanded(child: num(stock, 'Stock')), const SizedBox(width: 8), Expanded(child: num(minStock, 'Min stock'))]),

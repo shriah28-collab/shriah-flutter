@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../ui/scanner.dart';
 import '../../ui/widgets.dart';
 
 const reasonOptions = ['Damage', 'Expired', 'Missing', 'Counting Error', 'Supplier Issue', 'Other'];
@@ -266,7 +267,7 @@ class _StockCountSessionState extends State<StockCountSession> {
   }
 
   Future<void> _scan() async {
-    final code = await promptText(context, 'Barcode', hint: 'Type or paste the barcode');
+    final code = await scanBarcode(context);
     if (code == null) return;
     final it = await db.from('stock_count_items').select('id,session_id,product_id,barcode,name,category,purchase_price,frozen_qty,physical_qty,counted_at,counted_by').eq('session_id', widget.sessionId).eq('barcode', code.trim()).maybeSingle();
     if (it == null) return toast('No product matches this barcode', error: true);

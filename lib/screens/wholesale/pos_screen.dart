@@ -11,6 +11,7 @@ import '../../core/rules.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
+import '../../ui/scanner.dart';
 import '../../ui/widgets.dart';
 import 'invoice.dart';
 import 'wh_data.dart';
@@ -194,7 +195,7 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   Future<void> _scan() async {
-    final code = await promptText(context, 'Barcode', hint: 'Type or paste the barcode');
+    final code = await scanBarcode(context);
     if (code == null) return;
     final p = await lookupScannedProduct(code);
     if (p == null) {

@@ -12,6 +12,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
+import '../ui/scanner.dart';
 import '../ui/widgets.dart';
 import 'employees/wallet.dart' show addDaysYmd;
 
@@ -97,7 +98,18 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             final cats = d[1] as List<String>;
             final sums = d[2] as Map<String, Map<String, dynamic>>;
             return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
+              OutlinedButton.icon(
+                key: const Key('pc-scan'),
+                onPressed: () async {
+                  final code = await scanBarcode(context);
+                  if (code != null) setState(() => query = code);
+                },
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(tr('Scan Barcode')),
+              ),
+              const SizedBox(height: 6),
               TextFormField(
+                key: ValueKey('pc-q-$query'),
                 initialValue: query,
                 decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search name, barcode or brand')),
                 onFieldSubmitted: (v) => setState(() => query = v),
