@@ -34,7 +34,7 @@ pw.Widget ptext(String s, {double size = 9, bool bold = false, PdfColor? color, 
       style: pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, color: color),
     );
 
-String money(dynamic v) => NumberFormat('#,##0.00').format(toNum(v));
+String xMoney(dynamic v) => NumberFormat('#,##0.00').format(toNum(v));
 
 pw.Widget pdfHeader(String title, {String? subtitle, String branch = 'Head Office'}) {
   final now = DateFormat('dd/MM/yyyy, hh:mm a').format(riyadhNow());

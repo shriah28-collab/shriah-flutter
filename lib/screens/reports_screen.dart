@@ -50,7 +50,7 @@ void shareSummary(BuildContext context, String title, String meta, List<(String,
             Navigator.pop(c);
             sharePdf('$file.pdf', [
               pdfHeader(title, subtitle: meta),
-              pdfSummary([for (final s in summary) [s.$1, money(s.$2)]], title: 'Summary'),
+              pdfSummary([for (final s in summary) [s.$1, xMoney(s.$2)]], title: 'Summary'),
               if (lines.isNotEmpty) ...[
                 pw.SizedBox(height: 12),
                 ptext('Details', size: 12, bold: true),

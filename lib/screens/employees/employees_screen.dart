@@ -158,13 +158,13 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             final e = l[i];
             g += toNum(e['total_given']).toDouble();
             r += toNum(e['total_received']).toDouble();
-            return ['${i + 1}', '${e['name']}', money(e['total_received']), money(e['total_given']), money(toNum(e['total_given']) - toNum(e['total_received']))];
+            return ['${i + 1}', '${e['name']}', xMoney(e['total_received']), xMoney(e['total_given']), xMoney(toNum(e['total_given']) - toNum(e['total_received']))];
           }(),
       ];
       await sharePdf('Employee_Balance_${riyadhToday()}.pdf', [
         pdfHeader('Employee Balance Report'),
         if (l.isEmpty) ptext('No data available.', size: 12) else pdfTable(['#', 'Employee Name', 'Receivable', 'Money Given', 'Outstanding'], body, right: {2, 3, 4}, widths: {0: .5, 1: 3, 2: 1.4, 3: 1.4, 4: 1.4}),
-        if (l.isNotEmpty) pdfSummary([['Total Employees', '${l.length}'], ['Total Receivable', money(r)], ['Total Money Given', money(g)], ['Total Outstanding', money(g - r)]]),
+        if (l.isNotEmpty) pdfSummary([['Total Employees', '${l.length}'], ['Total Receivable', xMoney(r)], ['Total Money Given', xMoney(g)], ['Total Outstanding', xMoney(g - r)]]),
       ], text: 'Employee Balance Report');
     } catch (e) {
       toastError(e);
@@ -484,10 +484,10 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                     () {
                       final g = e['entry_type'] == 'given';
                       run += g ? toNum(e['amount']).toDouble() : -toNum(e['amount']).toDouble();
-                      return ['${e['txn_date']}', g ? 'Money Given' : 'Money Received', '${e['notes'] ?? ''}', g ? money(e['amount']) : '', g ? '' : money(e['amount']), money(run)];
+                      return ['${e['txn_date']}', g ? 'Money Given' : 'Money Received', '${e['notes'] ?? ''}', g ? xMoney(e['amount']) : '', g ? '' : xMoney(e['amount']), xMoney(run)];
                     }(),
                 ], right: {3, 4, 5}, widths: {0: 1.2, 1: 1.4, 2: 2.6, 3: 1.1, 4: 1.1, 5: 1.2}),
-                pdfSummary([['Total Given', money(given)], ['Total Received', money(received)], ['Outstanding', money(given - received)]]),
+                pdfSummary([['Total Given', xMoney(given)], ['Total Received', xMoney(received)], ['Outstanding', xMoney(given - received)]]),
               ], text: '${emp['name']} — Statement').catchError((e) => toastError(e));
               toast('Making PDF…');
             },

@@ -645,10 +645,10 @@ class _CustomerStatementState extends State<CustomerStatement> {
       await sharePdf('statement-${'${c['name']}'.replaceAll(RegExp(r'[^\w-]+'), '_')}-${riyadhToday()}.pdf', [
         pdfHeader('Customer Statement', subtitle: '${c['name']}${c['phone'] != null ? ' · ${c['phone']}' : ''}', branch: 'Wholesale'),
         pdfTable(['Date', 'Details', 'Note', 'Debit', 'Credit', 'Balance'], [
-          ['', 'Opening balance', '', '', '', money(b.opening)],
-          for (final e in ledger) [fmtDate(e['ts']), '${e['label']}', '${e['sub'] ?? ''}', toNum(e['debit']) > 0 ? money(e['debit']) : '', toNum(e['credit']) > 0 ? money(e['credit']) : '', money(e['balance'])],
+          ['', 'Opening balance', '', '', '', xMoney(b.opening)],
+          for (final e in ledger) [fmtDate(e['ts']), '${e['label']}', '${e['sub'] ?? ''}', toNum(e['debit']) > 0 ? xMoney(e['debit']) : '', toNum(e['credit']) > 0 ? xMoney(e['credit']) : '', xMoney(e['balance'])],
         ], right: {3, 4, 5}, widths: {0: 1.2, 1: 1.6, 2: 2.2, 3: 1.1, 4: 1.1, 5: 1.2}),
-        pdfSummary([['Opening', money(b.opening)], ['Total sales', money(b.totalSales)], ['Total paid', money(b.totalPaid)], ['Current due', money(b.currentDue)]]),
+        pdfSummary([['Opening', xMoney(b.opening)], ['Total sales', xMoney(b.totalSales)], ['Total paid', xMoney(b.totalPaid)], ['Current due', xMoney(b.currentDue)]]),
       ], text: 'Statement · ${c['name']}');
     } catch (e) {
       toastError(e);

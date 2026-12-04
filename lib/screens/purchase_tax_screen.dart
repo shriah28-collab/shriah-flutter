@@ -1363,7 +1363,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                               pdfHeader('Purchase Tax Ledger', subtitle: '$f → $t'),
                               pdfTable(['Date', 'Company', 'VAT No.', 'Invoice', 'Shop', 'Before tax', 'VAT', 'After tax'], [
                                 for (final r in list)
-                                  ['${r['entry_date']}', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}', '${r['supplier_vat_no'] ?? '—'}', '${r['invoice_no'] ?? '—'}', shopName(r['shop_id']), money(toNum(r['net_halalas']) / 100), money(toNum(r['vat_halalas']) / 100), money(toNum(r['gross_halalas']) / 100)],
+                                  ['${r['entry_date']}', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}', '${r['supplier_vat_no'] ?? '—'}', '${r['invoice_no'] ?? '—'}', shopName(r['shop_id']), xMoney(toNum(r['net_halalas']) / 100), xMoney(toNum(r['vat_halalas']) / 100), xMoney(toNum(r['gross_halalas']) / 100)],
                               ], right: {5, 6, 7}, widths: {0: 1.2, 1: 2.2, 2: 1.6, 3: 1.1, 4: 1.3, 5: 1.1, 6: 1, 7: 1.1}, size: 7.5),
                               pdfSummary([['Invoices', '${list.length}'], ['Total Before Tax', fsar(net)], ['Total Input VAT', fsar(vat)], ['Total After Tax', fsar(gross)]]),
                             ], landscape: true, text: 'Purchase Tax Ledger').catchError((e) => toastError(e));

@@ -170,9 +170,9 @@ class _StockCountScreenState extends State<StockCountScreen> {
                     pdfHeader('Stock Count Report', subtitle: '${s['name']} · ${s['count_date']}'),
                     pdfSummary([
                       ['Products', '${sum['counted']}/${sum['total']}'], ['Previous qty', num2(sum['prev_total_qty'])], ['Counted qty', num2(sum['curr_total_qty'])],
-                      ['Previous value', money(sum['prev_total_value'])], ['Counted value', money(sum['curr_total_value'])],
-                      ['Extra', '${sum['extra_products']} · ${money(sum['extra_value'])}'], ['Missing', '${sum['missing_products']} · ${money(sum['missing_value'])}'],
-                      ['Difference value', money(sum['diff_value'])],
+                      ['Previous value', xMoney(sum['prev_total_value'])], ['Counted value', xMoney(sum['curr_total_value'])],
+                      ['Extra', '${sum['extra_products']} · ${xMoney(sum['extra_value'])}'], ['Missing', '${sum['missing_products']} · ${xMoney(sum['missing_value'])}'],
+                      ['Difference value', xMoney(sum['diff_value'])],
                     ]),
                     pw.SizedBox(height: 10),
                     if (adj.isNotEmpty)

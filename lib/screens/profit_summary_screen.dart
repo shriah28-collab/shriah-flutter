@@ -251,11 +251,11 @@ void shareProfitReport(BuildContext context, Map r) {
             sharePdf('$file.pdf', [
               pdfHeader('Profit Summary', subtitle: '${r['period_label']}'),
               pdfTable(['Shop', 'Cash position', 'Expense', 'Net profit'], [
-                for (final s in shops) ['${s['shop_name']}', money(s['cash_position']), money(s['total_expense']), money(s['net_profit'])],
+                for (final s in shops) ['${s['shop_name']}', xMoney(s['cash_position']), xMoney(s['total_expense']), xMoney(s['net_profit'])],
               ], right: {1, 2, 3}),
               pdfSummary([
-                ['Shops net profit', money(t['net_profit'])], ['Company income', money(c['income'])], ['Company expense', money(c['expense'])],
-                ['Final Business Profit', money(r['final_business_profit'])],
+                ['Shops net profit', xMoney(t['net_profit'])], ['Company income', xMoney(c['income'])], ['Company expense', xMoney(c['expense'])],
+                ['Final Business Profit', xMoney(r['final_business_profit'])],
               ]),
             ], text: 'Profit Summary').catchError((e) => toastError(e));
           },

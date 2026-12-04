@@ -301,18 +301,18 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           Future<void> pdf() => sharePdf('price-compare-${safe.length > 40 ? safe.substring(0, 40) : safe}-${riyadhToday()}.pdf', [
                 pdfHeader('Price Compare Report', subtitle: '${p['name']}'),
                 pdfSummary([
-                  ['Current purchase', 'SAR ${money(latest?['purchase_price'])}'], ['Lowest', 'SAR ${money(lowest)}'], ['Highest', 'SAR ${money(highest)}'],
-                  ['Average', 'SAR ${money(prices.isEmpty ? 0 : prices.reduce((a, b) => a + b) / prices.length)}'], ['Records', '${recs.length}'], ['Current Sell', 'SAR ${money(currentSell)}'],
+                  ['Current purchase', 'SAR ${xMoney(latest?['purchase_price'])}'], ['Lowest', 'SAR ${xMoney(lowest)}'], ['Highest', 'SAR ${xMoney(highest)}'],
+                  ['Average', 'SAR ${xMoney(prices.isEmpty ? 0 : prices.reduce((a, b) => a + b) / prices.length)}'], ['Records', '${recs.length}'], ['Current Sell', 'SAR ${xMoney(currentSell)}'],
                 ]),
                 pw.SizedBox(height: 10),
                 ptext('Price Records', size: 12, bold: true),
                 pdfTable(['Date', 'Market', 'Supplier', 'Purchase', 'Sell', 'Offer', 'Δ'], [
-                  for (final r in hist) ['${r['record_date']}', '${r['market_name'] ?? '—'}', '${r['supplier_name'] ?? '—'}', money(r['purchase_price']), r['selling_price'] == null ? '' : money(r['selling_price']), r['offer_price'] == null ? '' : money(r['offer_price']), money(r['delta'])],
+                  for (final r in hist) ['${r['record_date']}', '${r['market_name'] ?? '—'}', '${r['supplier_name'] ?? '—'}', xMoney(r['purchase_price']), r['selling_price'] == null ? '' : xMoney(r['selling_price']), r['offer_price'] == null ? '' : xMoney(r['offer_price']), xMoney(r['delta'])],
                 ], right: {3, 4, 5, 6}),
                 pw.SizedBox(height: 10),
                 ptext('Suppliers', size: 12, bold: true),
                 pdfTable(['Supplier', 'Last', 'Lowest', 'Highest', 'Average', 'Records', 'Last Date'], [
-                  for (final x in supRows) ['${x['supplier']}', money(x['last']), money(x['lowest']), money(x['highest']), money(x['average']), '${x['count']}', '${x['lastDate']}'],
+                  for (final x in supRows) ['${x['supplier']}', xMoney(x['last']), xMoney(x['lowest']), xMoney(x['highest']), xMoney(x['average']), '${x['count']}', '${x['lastDate']}'],
                 ], right: {1, 2, 3, 4, 5}),
               ]);
           Future<void> xlsx() => shareExcel('price-compare-${safe.length > 40 ? safe.substring(0, 40) : safe}-${riyadhToday()}.xlsx', {

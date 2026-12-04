@@ -43,7 +43,7 @@ Future<void> exportShopLedgerPdf(ShopData d, List<Map<String, dynamic>> entries,
           final due = v('credit_sale');
           final total = v('pos_sale') + v('cash_sale') + v('bank_sale') + v('credit_sale') - v('purchase_amount') - v('expense_amount');
           running += total;
-          return ['${e['txn_date']}', _time(e['created_at']), d.cashierName(e['cashier_id']?.toString()) ?? '', _type(e), '${e['notes'] ?? ''}', money(cashAmt), money(bankAmt), money(total), due != 0 ? money(due) : '', money(running)];
+          return ['${e['txn_date']}', _time(e['created_at']), d.cashierName(e['cashier_id']?.toString()) ?? '', _type(e), '${e['notes'] ?? ''}', xMoney(cashAmt), xMoney(bankAmt), xMoney(total), due != 0 ? xMoney(due) : '', xMoney(running)];
         }(),
     ];
     final t = shopTotals(l);
@@ -56,9 +56,9 @@ Future<void> exportShopLedgerPdf(ShopData d, List<Map<String, dynamic>> entries,
       pdfTable(['Date', 'Time', 'Cashier', 'Type', 'Notes', 'Cash', 'Bank', 'Total', 'Due', 'Running'], rowsL,
           right: {5, 6, 7, 8, 9}, widths: {0: 1.3, 1: .8, 2: 1.2, 3: 1.1, 4: 2.2, 5: 1.1, 6: 1.1, 7: 1.1, 8: 1, 9: 1.2}, size: 7.5),
       pdfSummary([
-        ['Total POS Sale', money(t['pos'])], ['Total Cash Sale', money(t['cash'])], ['Total Bank Sale', money(t['bank'])], ['Total Due Sale', money(t['credit'])],
-        ['Total Sale', money(t['totalSale'])], ['Total Purchase', money(t['purchase'])], ['Total Expense', money(t['expense'])], ['Total Withdraw', money(t['withdraw'])],
-        ['Difference', money(t['difference'])], ['Grand Total', money(t['grand'])], ['Net Cash', money(t['netCash'])], ['Net Bank', money(t['netBank'])],
+        ['Total POS Sale', xMoney(t['pos'])], ['Total Cash Sale', xMoney(t['cash'])], ['Total Bank Sale', xMoney(t['bank'])], ['Total Due Sale', xMoney(t['credit'])],
+        ['Total Sale', xMoney(t['totalSale'])], ['Total Purchase', xMoney(t['purchase'])], ['Total Expense', xMoney(t['expense'])], ['Total Withdraw', xMoney(t['withdraw'])],
+        ['Difference', xMoney(t['difference'])], ['Grand Total', xMoney(t['grand'])], ['Net Cash', xMoney(t['netCash'])], ['Net Bank', xMoney(t['netBank'])],
       ], title: 'Totals — ${shop['name']}'),
     ]);
   }

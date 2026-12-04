@@ -44,7 +44,7 @@ class _ScanPageState extends State<_ScanPage> {
         body: Stack(children: [
           MobileScanner(
             controller: ctrl,
-            errorBuilder: (c, e) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('${tr('Camera not available')}\n${e.errorCode.name}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)))),
+            errorBuilder: (c, e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('${tr('Camera not available')}\n${e.errorCode.name}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)))),
             onDetect: (cap) {
               if (done) return;
               final v = cap.barcodes.map((b) => b.rawValue).whereType<String>().where((s) => s.trim().isNotEmpty).firstOrNull;

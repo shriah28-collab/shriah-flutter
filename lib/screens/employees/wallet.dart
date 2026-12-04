@@ -558,9 +558,9 @@ class _AllWalletsState extends State<AllWallets> {
         await sharePdf('employee-wallet-$from-$to.pdf', [
           pdfHeader('Employee Wallet Report', subtitle: '$from → $to'),
           pdfTable(['Date', 'Employee', 'Type', 'Category', 'Amount', 'Note'], [
-            for (final r in list) ['${r['txn_date']}', nameOf(r['employee_id']), r['kind'] == 'deposit' ? 'Deposit' : 'Expense', '${r['category'] ?? '-'}', money(r['amount']), '${r['note'] ?? ''}'],
+            for (final r in list) ['${r['txn_date']}', nameOf(r['employee_id']), r['kind'] == 'deposit' ? 'Deposit' : 'Expense', '${r['category'] ?? '-'}', xMoney(r['amount']), '${r['note'] ?? ''}'],
           ], right: {4}, widths: {0: 1.2, 1: 1.6, 2: 1, 3: 1.2, 4: 1, 5: 2.5}),
-          pdfSummary([['Total Deposit', 'SAR ${money(t.deposit)}'], ['Total Expense', 'SAR ${money(t.expense)}'], ['Wallet Balance', 'SAR ${money(t.balance)}']]),
+          pdfSummary([['Total Deposit', 'SAR ${xMoney(t.deposit)}'], ['Total Expense', 'SAR ${xMoney(t.expense)}'], ['Wallet Balance', 'SAR ${xMoney(t.balance)}']]),
         ]);
       } else if (how == 'xlsx') {
         await shareExcel('employee-wallet-$from-$to.xlsx', {
@@ -572,9 +572,9 @@ class _AllWalletsState extends State<AllWallets> {
       } else {
         final b = StringBuffer('*Employee Wallet Report*\n$from → $to\n\n');
         for (final r in list) {
-          b.writeln('${r['txn_date']} · ${nameOf(r['employee_id'])} · ${r['kind'] == 'deposit' ? 'Deposit' : (r['category'] ?? 'Expense')} · SAR ${money(r['amount'])}');
+          b.writeln('${r['txn_date']} · ${nameOf(r['employee_id'])} · ${r['kind'] == 'deposit' ? 'Deposit' : (r['category'] ?? 'Expense')} · SAR ${xMoney(r['amount'])}');
         }
-        b.writeln('\nDeposit: SAR ${money(t.deposit)}\nExpense: SAR ${money(t.expense)}\nBalance: SAR ${money(t.balance)}');
+        b.writeln('\nDeposit: SAR ${xMoney(t.deposit)}\nExpense: SAR ${xMoney(t.expense)}\nBalance: SAR ${xMoney(t.balance)}');
         await Share.share(b.toString());
       }
     } catch (e) {

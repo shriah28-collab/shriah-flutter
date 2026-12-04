@@ -192,15 +192,15 @@ class _SnapshotView extends StatelessWidget {
           label: const Text('PDF'),
           onPressed: () => sharePdf('monthly-snapshot-${p['month'] ?? p['period_label'] ?? riyadhToday()}.pdf', [
             pdfHeader('Monthly Snapshot', subtitle: '${p['month'] ?? p['period_label'] ?? ''}'),
-            pdfSummary([['Total Cash Position', money(c['total_cash_position'])], ['Total Bank Balance', money(c['total_bank_balance'])], ['Total Invest', money(c['total_invest'])], ['Wholesale Value', money(c['wholesale_value'])]], title: 'Company'),
+            pdfSummary([['Total Cash Position', xMoney(c['total_cash_position'])], ['Total Bank Balance', xMoney(c['total_bank_balance'])], ['Total Invest', xMoney(c['total_invest'])], ['Wholesale Value', xMoney(c['wholesale_value'])]], title: 'Company'),
             pw.SizedBox(height: 10),
             pdfTable(['Shop', 'Total Sale', 'Cash', 'Bank', 'Credit', 'Purchase', 'Expense', 'Withdraw', 'Expected', 'Cash Position'], [
               for (final s in shops)
-                ['${s['shop_name']}', money(s['total_sale']), money(s['cash_sale']), money(s['bank_sale']), money(s['credit_sale']), money(s['purchase']), money(s['expense']), money(s['withdraw']), money(s['expected_balance']), money(s['cash_position'])],
+                ['${s['shop_name']}', xMoney(s['total_sale']), xMoney(s['cash_sale']), xMoney(s['bank_sale']), xMoney(s['credit_sale']), xMoney(s['purchase']), xMoney(s['expense']), xMoney(s['withdraw']), xMoney(s['expected_balance']), xMoney(s['cash_position'])],
             ], right: {1, 2, 3, 4, 5, 6, 7, 8, 9}, widths: {0: 1.8}, size: 7.5),
-            pdfSummary([['Current Stock', money(w['current_stock'])], ['Receivable', money(w['receivable'])], ['Value', money(w['value'])]], title: 'Wholesale'),
-            pdfSummary([['Given', money(e['given'])], ['Received', money(e['received'])], ['Balance', money(e['balance'])]], title: 'Employees'),
-            pdfSummary([['Total Due', money((p['suppliers'] as Map?)?['total_due'])]], title: 'Suppliers'),
+            pdfSummary([['Current Stock', xMoney(w['current_stock'])], ['Receivable', xMoney(w['receivable'])], ['Value', xMoney(w['value'])]], title: 'Wholesale'),
+            pdfSummary([['Given', xMoney(e['given'])], ['Received', xMoney(e['received'])], ['Balance', xMoney(e['balance'])]], title: 'Employees'),
+            pdfSummary([['Total Due', xMoney((p['suppliers'] as Map?)?['total_due'])]], title: 'Suppliers'),
           ], landscape: true, text: 'Monthly Snapshot').catchError((err) => toastError(err)),
         ),
       ),

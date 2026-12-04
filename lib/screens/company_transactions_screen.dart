@@ -225,14 +225,14 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
         }
         final t = DateTime.tryParse('${x['created_at']}')?.toUtc().add(const Duration(hours: 3));
         body.add(['${i + 1}', '${x['txn_date']}', t == null ? '' : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}', isInc ? 'Income' : 'Expense',
-          '${x['category'] ?? ''}', '${x['notes'] ?? ''}', names['${x['created_by']}'] ?? '—', isInc ? money(amt) : '', isInc ? '' : money(amt)]);
+          '${x['category'] ?? ''}', '${x['notes'] ?? ''}', names['${x['created_by']}'] ?? '—', isInc ? xMoney(amt) : '', isInc ? '' : xMoney(amt)]);
       }
       if (r.isEmpty) toast('No data available.');
       await sharePdf('Company_Transactions_${riyadhToday()}.pdf', [
         pdfHeader('Company Transaction Details Report'),
         if (r.isEmpty) ptext('No data available.', size: 11)
         else pdfTable(['#', 'Date', 'Time', 'Type', 'Category', 'Notes', 'User', 'Income', 'Expense'], body, right: {7, 8}, widths: {0: .5, 1: 1.3, 2: .8, 3: 1, 4: 1.4, 5: 2.4, 6: 1.2, 7: 1.2, 8: 1.2}),
-        if (r.isNotEmpty) pdfSummary([['Total Number of Transactions', '${r.length}'], ['Total Income', money(inc)], ['Total Expense', money(exp)], ['Net (Income − Expense)', money(inc - exp)]]),
+        if (r.isNotEmpty) pdfSummary([['Total Number of Transactions', '${r.length}'], ['Total Income', xMoney(inc)], ['Total Expense', xMoney(exp)], ['Net (Income − Expense)', xMoney(inc - exp)]]),
       ], text: 'Company Transactions');
     } catch (e) {
       toastError(e);
