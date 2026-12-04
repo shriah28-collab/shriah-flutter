@@ -54,7 +54,13 @@ Future<void> login(WidgetTester t, String user) async {
   await t.enterText(find.byKey(const Key('login-id')), user);
   await t.enterText(find.byKey(const Key('login-pw')), accounts[user]!);
   await tapSubmit(t);
-  await waitFor(t, find.byIcon(Icons.menu), seconds: 30);
+  try {
+    await waitFor(t, find.byType(NavigationBar), seconds: 40);
+  } catch (e) {
+    final texts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(40).join(' | ');
+    debugPrint('LOGIN-DEBUG user=$user signedIn=${AppSession.instance.user != null} access=${AppSession.instance.access != null} screen: $texts');
+    rethrow;
+  }
   await pumpFor(t, const Duration(seconds: 3));
 }
 
