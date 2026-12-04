@@ -43,36 +43,81 @@ class _LowStockScreenState extends State<LowStockScreen> {
           if (bucket == 'low' && !(st > 0 && min > 0 && st <= min)) return false;
           return t.isEmpty || '${p['name']}'.toLowerCase().contains(t);
         }).toList();
-        return Column(children: [
-          Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim()))),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
+          Panel(
             padding: const EdgeInsets.all(8),
             child: Row(children: [
-              for (final b in [['all', 'All', all.length], ['negative', 'Negative', neg], ['zero', 'Out of stock', zero], ['low', 'Low', low]])
-                Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
+              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: tr('Search by product')), onChanged: (v) => setState(() => q = v.trim()))),
+              const SizedBox(width: 6),
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    for (final b in [['all', 'All', all.length], ['negative', 'Negative', neg], ['zero', 'Out of stock', zero], ['low', 'Low', low]])
+                      Padding(padding: const EdgeInsets.only(right: 4), child: ChoiceChip(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
+                  ]),
+                ),
+              ),
             ]),
           ),
-          Expanded(
-            child: list.isEmpty
-                ? EmptyState('All stock levels look good.')
-                : ListView.builder(
-                    itemCount: list.length,
-                    itemBuilder: (c, i) {
-                      final p = list[i];
-                      final st = toNum(p['stock']);
-                      final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
-                      return ListTile(
-                        title: Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis),
-                        subtitle: Text('${tr('Min')} ${num2(p['min_stock'])} · ${tr('Value')} ${sar((st < 0 ? 0 : st) * cost)}'),
-                        trailing: TextButton(
-                          onPressed: () => _edit(p, reload),
-                          child: Text(num2(st), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: st < 0 ? AppColors.danger : (st == 0 ? AppColors.warning : null))),
-                        ),
-                      );
-                    },
+          const SizedBox(height: 4),
+          if (list.isEmpty) EmptyState('All stock levels look good.'),
+          for (final p in list)
+            () {
+              final st = toNum(p['stock']);
+              final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
+              const orange = Color(0xFFEA580C);
+              final badge = st < 0 ? 'Negative' : (st == 0 ? 'Out of stock' : 'Low stock');
+              Widget kv(String k, String v) => Text.rich(TextSpan(children: [
+                    TextSpan(text: '${tr(k)}: ', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    TextSpan(text: v, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                  ]));
+              return Panel(
+                color: orange.withValues(alpha: .06),
+                borderColor: orange.withValues(alpha: .35),
+                padding: const EdgeInsets.all(10),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        color: AppColors.soft,
+                        child: '${p['image_url'] ?? ''}'.startsWith('http')
+                            ? Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.inventory_2_outlined, color: AppColors.muted))
+                            : Icon(Icons.inventory_2_outlined, color: AppColors.muted),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(child: Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(color: st < 0 ? AppColors.danger : orange, borderRadius: BorderRadius.circular(999)),
+                            child: Text(tr(badge), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                          ),
+                        ]),
+                        const SizedBox(height: 4),
+                        Row(children: [
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [kv('Stock', num2(st)), kv('Cost', sar(cost))])),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [kv('Sale', sar(p['price'])), kv('Value', sar((st < 0 ? 0 : st) * cost))])),
+                        ]),
+                      ]),
+                    ),
+                  ]),
+                  const SizedBox(height: 6),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: AppColors.card),
+                    onPressed: () => _edit(p, reload),
+                    icon: const Icon(Icons.edit_outlined, size: 15),
+                    label: Text(tr('Edit stock')),
                   ),
-          ),
+                ]),
+              );
+            }(),
         ]);
       },
     );

@@ -162,7 +162,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Icons.add, height: 44, onPressed: busy || exists ? null : doCreate),
+                  SizedBox(width: 150, child: GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Icons.add, height: 44, onPressed: busy || exists ? null : doCreate)),
                 ]),
               ]),
             ),

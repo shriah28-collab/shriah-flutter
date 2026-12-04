@@ -170,55 +170,100 @@ class ShellState extends State<Shell> {
     );
   }
 
+  static const _tint = {
+    'ai-insights': Color(0xFFF59E0B), 'purchase-tax': Color(0xFFE11D48), 'price-compare': Color(0xFFF97316), 'company-vault': Color(0xFFF59E0B),
+    'company-transactions': Color(0xFF0EA5E9), 'approvals': Color(0xFF10B981), 'employees': Color(0xFF6366F1), 'daily-closing': Color(0xFFF97316),
+    'daily-report': Color(0xFF0EA5E9), 'my-expenses': Color(0xFF8B5CF6), 'monthly-snapshot': Color(0xFF14B8A6), 'profit-summary': Color(0xFF16A34A),
+    'monthly-closing': Color(0xFF64748B), 'settings': Color(0xFFE11D48), 'summary': Color(0xFF14B8A6), 'shop': Color(0xFF0EA5E9),
+    'store-admin': Color(0xFF6366F1), 'reports': Color(0xFF8B5CF6),
+  };
+  bool _wsOpen = false;
+
   Widget _drawer(bool isAdmin) {
     final s = AppSession.instance;
+    final bottomRoutes = _bottom.where(_ok).length >= 2 ? _bottom.map((n) => n.route).toSet() : <String>{};
     return Drawer(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      width: 300,
       child: SafeArea(
-        child: ListView(children: [
-          ListTile(
-            leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/logo.png', width: 40, height: 40)),
-            title: const Text('ShRiAh', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(tr('GROUP ERP')),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+          child: Container(
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), boxShadow: softShadow()),
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: [
+              Expanded(
+                child: ListView(padding: const EdgeInsets.fromLTRB(10, 14, 10, 10), children: [
+                  Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 8, bottom: 6), child: Image.asset('assets/logo.png', width: 56, height: 56, fit: BoxFit.contain))),
+                  for (final n in _bottom.where(_ok).where((n) => !bottomRoutes.contains(n.route))) _tile(n),
+                  for (final g in _groups.entries)
+                    if (g.value.any(_ok)) ...[
+                      if (g.key == 'Workspace') ...[
+                        InkWell(
+                          key: const Key('nav-group-workspace'),
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => setState(() => _wsOpen = !_wsOpen),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+                            child: Row(children: [
+                              Expanded(child: Text(tr('Workspace'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
+                              Icon(_wsOpen ? Icons.expand_more : Icons.chevron_right, size: 18),
+                            ]),
+                          ),
+                        ),
+                        if (_wsOpen || g.value.any((n) => n.route == _route)) for (final n in g.value.where(_ok)) _tile(n),
+                      ] else
+                        for (final n in g.value.where(_ok)) _tile(n),
+                    ],
+                ]),
+              ),
+              Divider(height: 1, color: AppColors.border),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(tr('Signed in as'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(s.user?.email ?? s.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('sign-out'),
+                    style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
+                    onPressed: () async {
+                      await OrderNotifications.instance.stop();
+                      await s.signOut();
+                      toast('Signed out');
+                    },
+                    icon: const Icon(Icons.logout, size: 16),
+                    label: Text(tr('Sign out')),
+                  ),
+                ]),
+              ),
+            ]),
           ),
-          const Divider(),
-          for (final n in _bottom.where(_ok)) _tile(n),
-          for (final g in _groups.entries) ...[
-            if (g.value.any(_ok)) ...[
-              if (g.key.trim().isNotEmpty)
-                Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: Text(tr(g.key), style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600))),
-              for (final n in g.value.where(_ok)) _tile(n),
-            ],
-          ],
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.account_circle_outlined),
-            title: Text(s.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(s.user?.email ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          ListTile(
-            key: const Key('sign-out'),
-            leading: const Icon(Icons.logout, color: AppColors.danger),
-            title: Text(tr('Sign out'), style: const TextStyle(color: AppColors.danger)),
-            onTap: () async {
-              await OrderNotifications.instance.stop();
-              await s.signOut();
-              toast('Signed out');
-            },
-          ),
-        ]),
+        ),
       ),
     );
   }
 
-  Widget _tile(_Nav n) => ListTile(
-        key: Key('nav-${n.route}'),
-        dense: true,
-        selected: n.route == _route,
-        selectedTileColor: AppColors.primary.withValues(alpha: 0.08),
-        leading: Icon(n.icon, size: 20),
-        title: Text(tr(n.label)),
-        onTap: () => go(n.route),
-      );
+  Widget _tile(_Nav n) {
+    final c = _tint[n.route] ?? AppColors.primary;
+    final sel = n.route == _route;
+    return InkWell(
+      key: Key('nav-${n.route}'),
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => go(n.route),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        decoration: BoxDecoration(color: sel ? AppColors.primary.withValues(alpha: .08) : null, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          Container(width: 34, height: 34, decoration: BoxDecoration(color: c.withValues(alpha: .15), shape: BoxShape.circle), child: Icon(n.icon, size: 17, color: c)),
+          const SizedBox(width: 12),
+          Expanded(child: Text(tr(n.label), style: TextStyle(fontSize: 14.5, fontWeight: sel ? FontWeight.w600 : FontWeight.w500))),
+          Icon(Icons.chevron_right, size: 16, color: AppColors.muted),
+        ]),
+      ),
+    );
+  }
 }
 
 

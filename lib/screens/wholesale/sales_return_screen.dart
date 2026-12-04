@@ -74,26 +74,69 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
             byProd['${it['name']}'] = (byProd['${it['name']}'] ?? 0) + toNum(it['line_value']);
           }
           final top = byProd.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-          return ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 90), children: [
-            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Invoice, return no, customer')), onChanged: (v) => setState(() => q = v.trim())),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, children: [
-              for (final r in const [['today', 'Today'], ['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All']])
-                ChoiceChip(label: Text(tr(r[1])), selected: range == r[0], onSelected: (_) => setState(() => range = r[0])),
-            ]),
-            Wrap(spacing: 6, children: [
-              ChoiceChip(label: Text(tr('All settlements')), selected: settlement == 'all', onSelected: (_) => setState(() => settlement = 'all')),
-              for (final e in _settle.entries) ChoiceChip(label: Text(tr(e.value)), selected: settlement == e.key, onSelected: (_) => setState(() => settlement = e.key)),
-            ]),
+          final byCust = <String, double>{};
+          final byDate = <String, double>{};
+          for (final r in list) {
+            final c = '${r['customer_name'] ?? 'Walk-in'}';
+            byCust[c] = (byCust[c] ?? 0) + toNum(r['return_value']);
+            final dkey = '${r['created_at']}'.length >= 10 ? '${r['created_at']}'.substring(0, 10) : '—';
+            byDate[dkey] = (byDate[dkey] ?? 0) + toNum(r['return_value']);
+          }
+          final topC = byCust.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+          final dates = byDate.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
+          Widget stat(IconData i, String l, Widget v, String sub) => Expanded(
+                child: Panel(
+                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                  padding: const EdgeInsets.all(10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(i, size: 13, color: AppColors.muted),
+                      const SizedBox(width: 4),
+                      Expanded(child: Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 9.5, letterSpacing: .3, color: AppColors.muted))),
+                    ]),
+                    const SizedBox(height: 4),
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: v),
+                    Text(tr(sub), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                  ]),
+                ),
+              );
+          Widget box(IconData i, String title, List<MapEntry<String, double>> e) => Panel(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [Icon(i, size: 14, color: AppColors.foreground), const SizedBox(width: 6), Text(tr(title).toUpperCase(), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: .3))]),
+                  const SizedBox(height: 6),
+                  if (e.isEmpty) Text(tr('No data'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  for (final x in e.take(8)) KV(x.key, sar(x.value)),
+                ]),
+              );
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 90), children: [
             Row(children: [
-              Expanded(child: StatTile('Returns', list.length, money: false)),
-              Expanded(child: StatTile('Qty', qty, money: false)),
-              Expanded(child: StatTile('Value', value)),
+              stat(Icons.description_outlined, 'Total return', Text(sar(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), '${list.length} ${tr('returns')}'),
+              stat(Icons.inventory_2_outlined, 'Total qty', Text(num2(qty), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'units returned'),
+              stat(Icons.bar_chart, 'Avg / return', Text(sar(list.isEmpty ? 0 : value / list.length), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'per invoice'),
             ]),
-            if (top.isNotEmpty) SectionCard(title: 'Top returned products', child: Column(children: [for (final e in top.take(8)) KV(e.key, sar(e.value))])),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              initialValue: range,
+              items: [for (final r in const [['today', 'Today'], ['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All']]) DropdownMenuItem(value: r[0], child: Text(tr(r[1])))],
+              onChanged: (v) => setState(() => range = v ?? 'month'),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: settlement,
+              items: [DropdownMenuItem(value: 'all', child: Text(tr('All settlements'))), for (final e in _settle.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))],
+              onChanged: (v) => setState(() => settlement = v ?? 'all'),
+            ),
+            const SizedBox(height: 8),
+            TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search return #, invoice, customer…')), onChanged: (v) => setState(() => q = v.trim())),
+            const SizedBox(height: 4),
+            box(Icons.people_outline, 'Top customers', topC),
+            box(Icons.inventory_2_outlined, 'Top products', top),
+            box(Icons.calendar_today_outlined, 'By date', dates),
             if (list.isEmpty) EmptyState('No returns'),
             for (final r in list)
-              Card(
+              Panel(
+                padding: EdgeInsets.zero,
+                margin: const EdgeInsets.symmetric(vertical: 4),
                 child: ListTile(
                   title: Text('${r['return_number'] ?? ''} · ${tr('Invoice')} #${r['invoice_number'] ?? ''}'),
                   subtitle: Text('${r['customer_name'] ?? 'Walk-in'} · ${tr(_settle[r['refund_type']] ?? '${r['refund_type']}')} · ${fmtDateTime(r['created_at'])}${r['reason'] != null ? '\n${r['reason']}' : ''}'),

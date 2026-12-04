@@ -64,12 +64,32 @@ class _StockCountScreenState extends State<StockCountScreen> {
       builder: (context, list, reload) {
         final active = list.where((s) => s['status'] == 'draft' || s['status'] == 'in_progress').firstOrNull;
         final history = list.where((s) => s['status'] == 'approved' || s['status'] == 'completed').toList();
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          Card(
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
+          Panel(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.zero,
               child: active == null
-                  ? FilledButton.icon(key: const Key('sc-start'), onPressed: busy ? null : _start, icon: const Icon(Icons.play_arrow), label: Text(tr('Start new stock count')))
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(tr('No active stock count. Start a new session to snapshot current wholesale stock.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.foreground)),
+                      const SizedBox(height: 12),
+                      Material(
+                        color: const Color(0xFF059669),
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          key: const Key('sc-start'),
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: busy ? null : _start,
+                          child: SizedBox(
+                            height: 46,
+                            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              const Icon(Icons.play_circle_outline, color: Colors.white, size: 18),
+                              const SizedBox(width: 8),
+                              Text(tr('Start Stock Count'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ])
                   : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(tr('Active session'), style: const TextStyle(color: AppColors.success, fontSize: 11, fontWeight: FontWeight.w700)),
                       Text('${active['name']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -115,10 +135,21 @@ class _StockCountScreenState extends State<StockCountScreen> {
                     ]),
             ),
           ),
-          FieldLabel('History'),
-          if (history.isEmpty) EmptyState('No stock counts yet'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
+            child: Row(children: [
+              Icon(Icons.history, size: 15, color: AppColors.foreground),
+              const SizedBox(width: 6),
+              Expanded(child: Text(tr('Stock Count History'), style: const TextStyle(fontWeight: FontWeight.w600))),
+              Text('${history.length} ${tr('sessions')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            ]),
+          ),
+          if (history.isEmpty)
+            Panel(padding: const EdgeInsets.symmetric(vertical: 18), child: Center(child: Text(tr('No completed stock counts yet.'), style: TextStyle(fontSize: 13, color: AppColors.muted)))),
           for (final s in history)
-            Card(
+            Panel(
+              padding: EdgeInsets.zero,
+              margin: const EdgeInsets.symmetric(vertical: 4),
               child: ListTile(
                 title: Text('${s['name']}'),
                 subtitle: Text('${s['count_date']} · ${s['counted_products'] ?? 0}/${s['total_products'] ?? 0} · ${tr('Diff')} ${num2(s['diff_qty'])}'),
