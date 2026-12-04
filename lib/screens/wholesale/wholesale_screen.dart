@@ -17,6 +17,7 @@ import 'products_screen.dart';
 import 'sales_return_screen.dart';
 import 'stock_count_screen.dart';
 import 'invoice_settings_screen.dart';
+import 'website_screen.dart';
 import 'sale_detail.dart';
 import 'wh_data.dart';
 
@@ -24,10 +25,11 @@ const _tabs = [
   ['dashboard', 'Dashboard', 'wholesale.dashboard.view'],
   ['sales', 'Sale', 'wholesale.sale.view'],
   ['purchases', 'Purchase', 'wholesale.purchase.view'],
-  ['customers', 'Customer', 'wholesale.customer.view'],
+  ['customers', 'Customer', 'wholesale.customers.view'],
   ['payments', 'Payment', 'wholesale.payment.view'],
-  ['orders', 'Order', 'wholesale.order.view'],
-  ['wexpense', 'W. Expense', 'wholesale.wexpense.view'],
+  ['orders', 'Order', 'wholesale.orders.view'],
+  ['wexpense', 'W. Expense', 'wholesale.expense.view'],
+  ['website', 'Website', 'wholesale.website.view'],
 ];
 
 class WholesaleScreen extends StatefulWidget {
@@ -56,6 +58,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       if (!a.can(t[2])) return false;
       if (t[0] == 'purchases' && !sd!.can('view_purchase_rate')) return false;
       if (t[0] == 'wexpense' && !sd!.can('allow_expense')) return false;
+      if (t[0] == 'website' && a.isSalesDelivery) return false;
       return true;
     }).toList();
     if (tabs.isEmpty) return EmptyState('No wholesale access');
@@ -111,6 +114,8 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
         );
       case 'wexpense':
         return WholesaleExpenses(sd: sd!);
+      case 'website':
+        return const WebsiteScreen();
     }
     return ComingSoon(k);
   }
