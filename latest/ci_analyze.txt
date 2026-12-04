@@ -60,8 +60,6 @@ warning • A value for optional parameter 'icon' isn't ever given. Try removing
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/login_screen.dart:81:17 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/low_stock_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/low_stock_screen.dart:64:29 • prefer_const_constructors
-  error • The name '_' is already defined. Try renaming one of the declarations • lib/screens/low_stock_screen.dart:88:103 • duplicate_definition
-  error • The name '_' is already defined. Try renaming one of the declarations • lib/screens/low_stock_screen.dart:88:106 • duplicate_definition
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/manual_payslips_screen.dart:5:1 • deprecated_member_use
    info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/manual_payslips_screen.dart:21:41 • unnecessary_string_interpolations
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/manual_payslips_screen.dart:235:30 • prefer_const_constructors
@@ -198,4 +196,4 @@ warning • The declaration '_dateBtn' isn't referenced. Try removing the declar
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/tutorial.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/widgets.dart:1:1 • deprecated_member_use
 
-197 issues found. (ran in 13.7s)
+195 issues found. (ran in 14.8s)
