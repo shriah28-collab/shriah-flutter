@@ -38,6 +38,11 @@ Finder _keyPrefix(String p) => find.byWidgetPredicate((w) => w.key is ValueKey<S
 Future<void> _tap(WidgetTester t, Finder f) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await _pump(t, 1);
+  if (f.evaluate().isEmpty) {
+    try {
+      await t.scrollUntilVisible(f, 250, scrollable: find.byType(Scrollable).last, maxScrolls: 30);
+    } catch (_) {}
+  }
   try {
     await t.ensureVisible(f.first);
     await t.pump();

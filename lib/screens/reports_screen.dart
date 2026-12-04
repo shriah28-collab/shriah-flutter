@@ -119,7 +119,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         const SizedBox(width: 6),
         Expanded(child: _dateBtn('To', to, (v) => setState(() => to = v))),
       ]),
-      Row(children: [
+      Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
         for (final n in const [7, 30])
           Padding(
             padding: const EdgeInsets.only(right: 6),
@@ -134,7 +134,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
               child: Text('${n}d'),
             ),
           ),
-        const Spacer(),
         if (gTab != null) TextButton(onPressed: () => _generate(force: true), child: Text(tr('Refresh'))),
         FilledButton(key: const Key('rep-generate'), onPressed: () => _generate(), child: Text(tr(gTab == null ? 'Generate Report' : (changed ? 'Generate' : 'Re-generate')))),
       ]),
