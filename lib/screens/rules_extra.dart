@@ -232,7 +232,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
                         child: Text(tr(_auditLabel[r['action_type']] ?? '${r['action_type']}'.replaceAll('_', ' ')),
                             style: TextStyle(fontWeight: FontWeight.w600, color: '${r['action_type']}'.contains('removed') || '${r['action_type']}'.contains('deleted') ? AppColors.danger : null)),
                       ),
-                      Text(fmtDateTime('${r['created_at']}'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+                      Text(_fmtDt('${r['created_at']}'), style: const TextStyle(fontSize: 10, color: AppColors.muted)),
                     ]),
                     if (r['target_user_id'] != null) Text('${tr('For')} ${names['${r['target_user_id']}'] ?? tr('Unknown user')}', style: const TextStyle(fontSize: 12)),
                     Text(_auditDetail(r), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -245,7 +245,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
       );
 }
 
-String fmtDateTime(String iso) {
+String _fmtDt(String iso) {
   final t = DateTime.tryParse(iso);
   if (t == null) return '';
   final r = t.toUtc().add(const Duration(hours: 3));

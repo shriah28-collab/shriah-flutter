@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
@@ -381,7 +382,25 @@ class _DayViewState extends State<_DayView> {
     for (final e in list) {
       b.writeln('${fmtDateTime(e['created_at'])} · ${e['entry_type'] == 'purchase' ? ((e['purchaser_companies'] as Map?)?['name'] ?? '—') : 'Cash Received'} · ${fsar(e['gross_halalas'])} · ${e['status']}');
     }
-    Share.share(b.toString());
+    final title = widget.verify ? 'Purchase Tax Verification Statement' : 'Purchase Tax Daily Statement';
+    showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: Text(tr('Share as PDF')),
+            onTap: () {
+              Navigator.pop(c);
+              sharePdf('purchase-tax-${widget.date}.pdf', [
+                pdfHeader(title, subtitle: '${widget.shopName} · ${widget.date}', branch: widget.shopName),
+                pdfTable(['Time', 'Type', 'Company', 'Invoice', 'Payment', 'Amount', 'Status'], [
+                  for (final e in list)
+                    [fmtDateTime(e['created_at']), e['entry_type'] == 'purchase' ? 'Purchase' : 'Cash Received', '${(e['purchaser_companies'] as Map?)?['name'] ?? '—'}', '${e['invoice_no'] ?? ''}', '${e['payment_type'] ?? ''}'.toUpperCase(), fsar(e['gross_halalas']), '${e['status']}'],
+                ], right: {5}),
+                pdfSummary([['Entries', '${list.length}'], ['Cash Received', fsar(inSum)], ['Cash Purchase', fsar(sumPay('cash'))], ['Bank Purchase', fsar(sumPay('bank'))], ['Due Purchase', fsar(sumPay('due'))]]),
+              ], text: title).catchError((e) => toastError(e));
+            },
+          ),
+          ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
+        ]));
   }
 
   Future<void> _bulk(List<Map<String, dynamic>> rowsPicked) async {
@@ -1329,13 +1348,49 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
               icon: const Icon(Icons.share),
               onPressed: list.isEmpty
                   ? null
-                  : () {
-                      final b = StringBuffer('*Purchase Tax Ledger* $f → $t\nBefore tax: ${fsar(net)}\nInput VAT: ${fsar(vat)}\nAfter tax: ${fsar(gross)}\n\n');
-                      for (final r in list) {
-                        b.writeln('${r['entry_date']} · ${(r['purchaser_companies'] as Map?)?['name'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'} · VAT ${fsar(r['vat_halalas'])} · ${fsar(r['gross_halalas'])}');
-                      }
-                      Share.share(b.toString());
-                    },
+                  : () => showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
+                        ListTile(
+                          leading: const Icon(Icons.picture_as_pdf_outlined),
+                          title: Text(tr('Tax Ledger PDF')),
+                          onTap: () {
+                            Navigator.pop(c);
+                            sharePdf('tax-ledger-$f-$t.pdf', [
+                              pdfHeader('Purchase Tax Ledger', subtitle: '$f → $t'),
+                              pdfTable(['Date', 'Company', 'VAT No.', 'Invoice', 'Shop', 'Before tax', 'VAT', 'After tax'], [
+                                for (final r in list)
+                                  ['${r['entry_date']}', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}', '${r['supplier_vat_no'] ?? '—'}', '${r['invoice_no'] ?? '—'}', shopName(r['shop_id']), money(toNum(r['net_halalas']) / 100), money(toNum(r['vat_halalas']) / 100), money(toNum(r['gross_halalas']) / 100)],
+                              ], right: {5, 6, 7}, widths: {0: 1.2, 1: 2.2, 2: 1.6, 3: 1.1, 4: 1.3, 5: 1.1, 6: 1, 7: 1.1}, size: 7.5),
+                              pdfSummary([['Invoices', '${list.length}'], ['Total Before Tax', fsar(net)], ['Total Input VAT', fsar(vat)], ['Total After Tax', fsar(gross)]]),
+                            ], landscape: true, text: 'Purchase Tax Ledger').catchError((e) => toastError(e));
+                          },
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.table_chart_outlined),
+                          title: Text(tr('Excel')),
+                          onTap: () {
+                            Navigator.pop(c);
+                            shareExcel('tax-ledger-$f-$t.xlsx', {
+                              'Tax Ledger': [
+                                ['Date', 'Company', 'VAT No.', 'Invoice', 'Invoice date', 'Shop', 'Treatment', 'Before tax', 'VAT', 'After tax', 'Payment'],
+                                for (final r in list)
+                                  [r['entry_date'], (r['purchaser_companies'] as Map?)?['name'], r['supplier_vat_no'], r['invoice_no'], r['invoice_date'], shopName(r['shop_id']), r['vat_treatment'], toNum(r['net_halalas']) / 100, toNum(r['vat_halalas']) / 100, toNum(r['gross_halalas']) / 100, r['payment_type']],
+                              ],
+                            }).catchError((e) => toastError(e));
+                          },
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.text_snippet_outlined),
+                          title: Text(tr('Share as text')),
+                          onTap: () {
+                            Navigator.pop(c);
+                            final b = StringBuffer('*Purchase Tax Ledger* $f → $t\nBefore tax: ${fsar(net)}\nInput VAT: ${fsar(vat)}\nAfter tax: ${fsar(gross)}\n\n');
+                            for (final r in list) {
+                              b.writeln('${r['entry_date']} · ${(r['purchaser_companies'] as Map?)?['name'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'} · VAT ${fsar(r['vat_halalas'])} · ${fsar(r['gross_halalas'])}');
+                            }
+                            Share.share(b.toString());
+                          },
+                        ),
+                      ])),
             ),
           ]),
           if (list.isEmpty) EmptyState('No verified purchases for these filters.'),
