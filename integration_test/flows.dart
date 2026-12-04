@@ -251,6 +251,23 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   await simpleAdd('admin company transaction', 'company_transactions', 'company-transactions', [('ct-add', null), ('ct-amount', '500'), ('ct-save', null)]);
   await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)], openFirst: 'emp-');
   await simpleAdd('admin vault document', 'vault_documents', 'company-vault', [('vault-add', null), ('vd-name', 'E2E Document'), ('vd-save', null)]);
+  await simpleAdd('admin price compare product', 'price_compare_products', 'price-compare', [('pc-add-product', null), ('pp-name', 'E2E Product ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('pp-save', null)]);
+
+  await _step('admin daily closing save', () async {
+    await _go(t, 'daily-closing');
+    if (!await _waitFor(t, find.byKey(const Key('holder-0')))) throw 'closing form missing';
+    await t.enterText(find.byKey(const Key('holder-0')), '1000');
+    await _pump(t, 1);
+    await _tap(t, find.byKey(const Key('closing-save')));
+    await _pump(t, 3);
+    for (final w in ['Save', 'Confirm', 'Update']) {
+      final f = find.widgetWithText(FilledButton, w);
+      if (find.byType(AlertDialog).evaluate().isNotEmpty && f.evaluate().isNotEmpty) await _tap(t, f.last);
+    }
+    await _pump(t, 4);
+    if ((await db.from('daily_closings').select('id').limit(1)).isEmpty) throw 'closing not saved';
+  });
+
   await simpleAdd('admin shop management add', 'shops', 'shop-management', [('shop-add', null), ('shop-name', 'E2E Shop ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('shop-save', null)]);
 
   await _back(t);
