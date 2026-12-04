@@ -7,6 +7,7 @@ import 'company_transactions_screen.dart';
 import 'low_stock_screen.dart';
 import 'live_tracking_screen.dart';
 import 'wholesale/website_settings_screen.dart';
+import 'wholesale/invoice_settings_screen.dart';
 import 'wholesale/products_screen.dart';
 import 'wholesale/stock_count_screen.dart';
 import 'wholesale/sales_return_screen.dart';
@@ -56,5 +57,6 @@ void registerScreens() {
     'products': (c) => const ProductsScreen(),
     'live-tracking': (c) => const LiveTrackingScreen(),
     'website-settings': (c) => const WebsiteSettingsBody(),
+    'invoice-settings': (c) => const InvoiceSettingsScreen(),
   });
 }

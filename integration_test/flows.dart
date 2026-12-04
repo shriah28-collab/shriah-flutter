@@ -342,6 +342,16 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'website settings error';
     await shot(b, t, 'admin_97_website_delivery');
   });
+  await _step('admin invoice settings', () async {
+    await _go(t, 'invoice-settings');
+    await _pump(t, 3);
+    for (final k in ['business', 'columns']) {
+      await _tap(t, find.byKey(Key('is-sec-$k')));
+      await _pump(t, 2);
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'invoice settings error';
+      await shot(b, t, 'admin_97_invoice_$k');
+    }
+  });
   await _step('admin settings sections', () async {
     for (final sec in ['General Settings', 'Appearance & Display', 'Notification Center', 'Offline Mode']) {
       await _go(t, 'settings');

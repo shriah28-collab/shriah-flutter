@@ -131,7 +131,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       ['qa-ledger', Icons.people_outline, 'Customer Ledger', () => WholesaleScreen.goTab(context, 'customers')],
       ['qa-alerts', Icons.notifications_none, 'Alert', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
       ['qa-products', Icons.inventory_2_outlined, 'Products', () => openPage(context, 'Products', (_) => const ProductsScreen())],
-      if (admin) ['qa-invoice', Icons.receipt_long_outlined, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())],
+      if (admin || AppSession.instance.access!.hasPage('invoice-settings')) ['qa-invoice', Icons.receipt_long_outlined, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())],
       ['qa-suppliers', Icons.local_shipping_outlined, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())],
       ['qa-stockcount', Icons.fact_check_outlined, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())],
       ['qa-lowstock', Icons.warning_amber_outlined, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())],
