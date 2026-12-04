@@ -85,7 +85,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
                         height: 50,
                         color: AppColors.soft,
                         child: '${p['image_url'] ?? ''}'.startsWith('http')
-                            ? Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.inventory_2_outlined, color: AppColors.muted))
+                            ? Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.inventory_2_outlined, color: AppColors.muted))
                             : Icon(Icons.inventory_2_outlined, color: AppColors.muted),
                       ),
                     ),
