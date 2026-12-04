@@ -47,3 +47,10 @@ String fmtDateTime(dynamic v) {
 }
 
 String ymd(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+/// JS-style `v || fallback`: null, empty string, 0 and false fall back.
+String or(dynamic v, String fallback) {
+  if (v == null || v == false) return fallback;
+  final s = v.toString();
+  return s.isEmpty ? fallback : s;
+}

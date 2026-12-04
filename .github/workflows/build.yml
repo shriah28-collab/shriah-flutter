@@ -29,6 +29,13 @@ jobs:
           channel: stable
           cache: true
 
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v1
+
       - name: Generate Android project
         run: bash tools/ci_prepare_android.sh
 
@@ -44,7 +51,7 @@ jobs:
         id: build
         if: steps.analyze.outcome == 'success'
         continue-on-error: true
-        run: flutter build apk --release --dart-define=SB_ENV=test 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=test 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
 
       - name: Signing key (kept in the Actions cache)
         if: steps.build.outcome == 'success'
@@ -59,8 +66,16 @@ jobs:
         continue-on-error: true
         run: bash tools/ci_sign_apk.sh 2>&1 | tee ci_sign.txt; exit ${PIPESTATUS[0]}
 
+      - name: Enable KVM
+        if: steps.sign.outcome == 'success'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
       - name: Integration test on emulator
         id: e2e
+        timeout-minutes: 25
         if: steps.sign.outcome == 'success' && hashFiles('integration_test/*.dart') != ''
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2

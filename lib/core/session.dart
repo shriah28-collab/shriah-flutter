@@ -103,3 +103,16 @@ class AppSession extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// Calls a Flutter edge function action (server-side twin of a web createServerFn).
+Future<dynamic> callServer(String function, String action, [Map<String, dynamic> data = const {}]) async {
+  try {
+    final r = await db.functions.invoke(function, body: {'action': action, 'data': data});
+    final body = r.data;
+    if (body is Map && body['error'] != null) throw Exception(body['error']);
+    return body is Map ? body['result'] : body;
+  } on FunctionException catch (e) {
+    final d = e.details;
+    throw Exception(d is Map && d['error'] != null ? d['error'] : (e.reasonPhrase ?? 'Request failed'));
+  }
+}
