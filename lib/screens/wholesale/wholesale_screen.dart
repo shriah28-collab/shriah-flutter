@@ -34,6 +34,9 @@ const _tabs = [
 
 class WholesaleScreen extends StatefulWidget {
   const WholesaleScreen({super.key});
+
+  /// One-shot tab to open next time (e.g. 'orders' from the notification bell).
+  static String? initialTab;
   @override
   State<WholesaleScreen> createState() => _WholesaleScreenState();
 }
@@ -62,8 +65,11 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       return true;
     }).toList();
     if (tabs.isEmpty) return EmptyState('No wholesale access');
+    final start = tabs.indexWhere((t) => t[0] == WholesaleScreen.initialTab);
+    WholesaleScreen.initialTab = null;
     return DefaultTabController(
       length: tabs.length,
+      initialIndex: start < 0 ? 0 : start,
       child: Column(children: [
         Material(
           color: Theme.of(context).colorScheme.surface,

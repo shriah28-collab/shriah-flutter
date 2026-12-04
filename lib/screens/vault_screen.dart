@@ -220,7 +220,8 @@ class VaultScreen extends StatefulWidget {
 
 class _VaultScreenState extends State<VaultScreen> {
   final _k = GlobalKey<AsyncBodyState>();
-  String tab = 'all', q = '', card = '';
+  String tab = 'all', q = '', sort = 'urgent', fStatus = '', fCat = '', fShop = '', fWho = '';
+  bool showFilters = false;
 
   void _reload() => _k.currentState?.reload();
 
@@ -233,26 +234,57 @@ class _VaultScreenState extends State<VaultScreen> {
         if (!d.perms.can('view')) return EmptyState('You do not have access to Company Vault.');
         final att = attentionItems(d.docs, d.actions, d.versions);
         final live = d.docs.where((x) => x['is_archived'] != true).toList();
-        final counts = {
-          'expired': live.where((x) => docStatus(x) == 'expired').length,
-          'expiring': live.where((x) => docStatus(x) == 'expiring').length,
-          'valid': live.where((x) => docStatus(x) == 'valid' || docStatus(x) == 'no_expiry').length,
-        };
+        int? dd(Map x) => daysUntil(x['expiry_date']);
         final t = q.toLowerCase();
+        final txns = d.txns.where((x) => (tab != 'shops' || fShop.isEmpty || x['shop_id'] == fShop) &&
+            (t.isEmpty || '${x['title']} ${x['party'] ?? ''} ${x['reference'] ?? ''} ${x['notes'] ?? ''} ${x['payment_method'] ?? ''} ${x['amount']} ${d.shopName(x['shop_id'])}'.toLowerCase().contains(t))).toList();
         var docs = d.docs.where((x) {
           if (tab == 'archived') {
             if (x['is_archived'] != true) return false;
-          } else if (x['is_archived'] == true) {
+          } else if (x['is_archived'] == true && !(t.isNotEmpty && tab == 'all')) {
             return false;
           }
           if (tab == 'favorites' && !d.favorites.contains(x['id'])) return false;
-          if (card.isNotEmpty) {
-            final s = docStatus(x);
-            if (card == 'valid' ? !(s == 'valid' || s == 'no_expiry') : s != card) return false;
+          if (tab == 'expiring') {
+            final n = dd(x);
+            if (n == null || n < 0 || n > 90) return false;
           }
-          return t.isEmpty || '${x['name']} ${x['doc_number'] ?? ''} ${x['issued_by'] ?? ''} ${(x['tags'] as List? ?? []).join(' ')} ${d.catName(x['category_id'])}'.toLowerCase().contains(t);
+          if (tab == 'expired' && docStatus(x) != 'expired') return false;
+          if (tab == 'noexp' && x['expiry_date'] != null) return false;
+          if (fStatus.isNotEmpty && docStatus(x) != fStatus) return false;
+          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat) return false;
+          if (fShop.isNotEmpty && x['shop_id'] != fShop) return false;
+          if (fWho.isNotEmpty && x['responsible_user_id'] != fWho) return false;
+          return t.isEmpty || '${x['name']} ${x['doc_number'] ?? ''} ${x['issued_by'] ?? ''} ${(x['tags'] as List? ?? []).join(' ')} ${d.catName(x['category_id'])} ${d.shopName(x['shop_id'])} ${x['notes'] ?? ''}'.toLowerCase().contains(t);
         }).toList();
-        docs.sort((a, b) => (daysUntil(a['expiry_date']) ?? 99999).compareTo(daysUntil(b['expiry_date']) ?? 99999));
+        docs.sort((a, b) => switch (sort) {
+              'expiry' => '${a['expiry_date'] ?? '9999'}'.compareTo('${b['expiry_date'] ?? '9999'}'),
+              'added' => '${b['created_at']}'.compareTo('${a['created_at']}'),
+              'updated' => '${b['updated_at']}'.compareTo('${a['updated_at']}'),
+              'name' => '${a['name']}'.compareTo('${b['name']}'),
+              _ => (dd(a) ?? 99999).compareTo(dd(b) ?? 99999),
+            });
+        docs = [...docs.where((x) => d.favorites.contains(x['id'])), ...docs.where((x) => !d.favorites.contains(x['id']))];
+        final tabs = [
+          ['all', 'All Papers', live.length],
+          ['expiring', 'Expiring Soon', live.where((x) { final n = dd(x); return n != null && n >= 0 && n <= 90; }).length],
+          ['expired', 'Expired', live.where((x) => docStatus(x) == 'expired').length],
+          ['attention', 'Needs Attention', att.map((a) => (a['doc'] as Map)['id']).toSet().length],
+          ['shops', 'Shops', 0],
+          if (d.perms.can('view_transactions')) ['txns', 'Transactions', d.txns.length],
+          ['favorites', 'Favorites', d.favorites.length],
+          ['noexp', 'No Expiry', live.where((x) => x['expiry_date'] == null).length],
+          ['archived', 'Archived', d.docs.where((x) => x['is_archived'] == true).length],
+        ];
+        DropdownButtonFormField<String> sel(String label, String v, List<List<String>> opts, ValueChanged<String> on) => DropdownButtonFormField<String>(
+              key: ValueKey('$label/$v'),
+              isExpanded: true,
+              initialValue: v,
+              decoration: InputDecoration(isDense: true, labelText: tr(label)),
+              items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
+              onChanged: (x) => setState(() => on(x ?? '')),
+            );
+        final shopOpts = [['', 'All Shops'], for (final s in d.shops) ['${s['id']}', '${s['name']}']];
         return Scaffold(
           floatingActionButton: tab == 'txns'
               ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(heroTag: null, onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add Transaction'))) : null)
@@ -260,34 +292,45 @@ class _VaultScreenState extends State<VaultScreen> {
           body: RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 90), children: [
-              Row(children: [
-                for (final c in [['expired', 'Expired', AppColors.danger], ['expiring', 'Expiring', AppColors.warning], ['valid', 'Valid', AppColors.success]])
-                  Expanded(
-                    child: Card(
-                      color: card == c[0] ? (c[2] as Color).withValues(alpha: .12) : null,
-                      child: InkWell(
-                        onTap: () => setState(() => card = card == c[0] ? '' : '${c[0]}'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(children: [
-                            Text('${counts[c[0]]}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c[2] as Color)),
-                            Text(tr('${c[1]}'), style: const TextStyle(fontSize: 12)),
-                          ]),
-                        ),
-                      ),
-                    ),
-                  ),
-              ]),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
-                  for (final x in [['all', 'All'], ['attention', 'Needs attention (${att.length})'], ['favorites', 'Favorites'], if (d.perms.can('view_transactions')) ['txns', 'Transactions'], ['archived', 'Archived']])
-                    Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(x[1])), selected: tab == x[0], onSelected: (_) => setState(() => tab = x[0]))),
+                  for (final x in tabs)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoiceChip(
+                        label: Text((x[2] as int) > 0 ? '${tr('${x[1]}')} ${x[2]}' : tr('${x[1]}')),
+                        selected: tab == x[0],
+                        onSelected: (_) => setState(() => tab = '${x[0]}'),
+                      ),
+                    ),
                 ]),
               ),
+              if (tab == 'shops') Padding(padding: const EdgeInsets.only(top: 6), child: sel('Shop', fShop, shopOpts, (v) => fShop = v)),
               const SizedBox(height: 6),
-              if (tab != 'txns' && tab != 'attention')
-                TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search documents')), onChanged: (v) => setState(() => q = v.trim())),
+              Row(children: [
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
+                if (tab != 'txns' && tab != 'attention')
+                  IconButton(tooltip: tr('Filters'), isSelected: showFilters, icon: const Icon(Icons.tune), onPressed: () => setState(() => showFilters = !showFilters)),
+              ]),
+              if (showFilters && tab != 'txns' && tab != 'attention')
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(children: [
+                      sel('Sort', sort, [['urgent', 'Most urgent'], ['expiry', 'Expiry date'], ['added', 'Recently added'], ['updated', 'Recently updated'], ['name', 'Name']], (v) => sort = v.isEmpty ? 'urgent' : v),
+                      const SizedBox(height: 8),
+                      sel('Status', fStatus, [['', 'All statuses'], ['valid', 'Valid'], ['expiring', 'Expiring soon'], ['expired', 'Expired'], ['no_expiry', 'No expiry'], ['archived', 'Archived']], (v) => fStatus = v),
+                      const SizedBox(height: 8),
+                      sel('Category', fCat, [['', 'All categories'], for (final c in d.categories.where((c) => c['kind'] == null || c['kind'] == 'document')) ['${c['id']}', '${c['parent_id'] != null ? '— ' : ''}${c['name']}']], (v) => fCat = v),
+                      const SizedBox(height: 8),
+                      sel('Shop', fShop, shopOpts, (v) => fShop = v),
+                      const SizedBox(height: 8),
+                      sel('Responsible', fWho, [['', 'Anyone responsible'], for (final e in d.users.entries) [e.key, e.value]], (v) => fWho = v),
+                      Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => setState(() { fStatus = ''; fCat = ''; fShop = ''; fWho = ''; }), child: Text(tr('Clear filters')))),
+                    ]),
+                  ),
+                ),
               if (tab == 'attention') ...[
                 if (att.isEmpty) EmptyState('Nothing needs attention.'),
                 for (final a in att)
@@ -309,8 +352,8 @@ class _VaultScreenState extends State<VaultScreen> {
                     ),
                   ),
               ] else if (tab == 'txns') ...[
-                if (d.txns.isEmpty) EmptyState('No transactions'),
-                for (final x in d.txns)
+                if (txns.isEmpty) EmptyState('No transactions'),
+                for (final x in txns)
                   ListTile(
                     leading: Icon(x['txn_type'] == 'receipt' ? Icons.call_received : Icons.call_made, color: x['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger),
                     title: Text('${x['title']}'),
@@ -319,7 +362,12 @@ class _VaultScreenState extends State<VaultScreen> {
                     onTap: () => _txnDetail(d, x),
                   ),
               ] else ...[
-                if (docs.isEmpty) EmptyState('No documents'),
+                if (docs.isEmpty) EmptyState('No documents yet. Tap Add to store your first paper.'),
+                if (tab == 'shops' && txns.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(tr('Transactions'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  for (final x in txns) ListTile(title: Text('${x['title']}'), subtitle: Text('${x['txn_date']} · ${d.shopName(x['shop_id'])}'), trailing: Text(sar(x['amount'])), onTap: () => _txnDetail(d, x)),
+                ],
                 for (final x in docs) _docTile(d, x),
               ],
             ]),

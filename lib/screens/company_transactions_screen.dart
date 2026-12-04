@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
@@ -67,7 +68,10 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             label: Text(tr('Add')),
           ),
           body: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
-            Text(tr('Head office income & expenses — not linked to any shop.'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Row(children: [
+              Expanded(child: Text(tr('Head office income & expenses — not linked to any shop.'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+              OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: Text(tr('Export PDF'))),
+            ]),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
@@ -96,6 +100,20 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(sar(opening), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            SectionCard(
+              title: 'Final Business Profit',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('—', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.muted)),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Expanded(child: KV('Shop Profit', '—')),
+                  const SizedBox(width: 8),
+                  Expanded(child: KV('Company Net', '—')),
+                ]),
+                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(height: 8),
@@ -185,6 +203,42 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
       setState(() => reload++);
     } catch (e) {
       toastError(e);
+    }
+  }
+
+  bool _exporting = false;
+  Future<void> _exportPdf() async {
+    if (_exporting) return;
+    _exporting = true;
+    try {
+      final r = rows(await db.from('company_transactions').select().eq('is_deleted', false).order('txn_date').order('created_at'));
+      final names = await profileNames();
+      double inc = 0, exp = 0;
+      final body = <List<String>>[];
+      for (var i = 0; i < r.length; i++) {
+        final x = r[i];
+        final amt = toNum(x['amount']).toDouble();
+        final isInc = x['txn_type'] == 'income';
+        if (isInc) {
+          inc += amt;
+        } else {
+          exp += amt;
+        }
+        final t = DateTime.tryParse('${x['created_at']}')?.toUtc().add(const Duration(hours: 3));
+        body.add(['${i + 1}', '${x['txn_date']}', t == null ? '' : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}', isInc ? 'Income' : 'Expense',
+          '${x['category'] ?? ''}', '${x['notes'] ?? ''}', names['${x['created_by']}'] ?? '—', isInc ? money(amt) : '', isInc ? '' : money(amt)]);
+      }
+      if (r.isEmpty) toast('No data available.');
+      await sharePdf('Company_Transactions_${riyadhToday()}.pdf', [
+        pdfHeader('Company Transaction Details Report'),
+        if (r.isEmpty) ptext('No data available.', size: 11)
+        else pdfTable(['#', 'Date', 'Time', 'Type', 'Category', 'Notes', 'User', 'Income', 'Expense'], body, right: {7, 8}, widths: {0: .5, 1: 1.3, 2: .8, 3: 1, 4: 1.4, 5: 2.4, 6: 1.2, 7: 1.2, 8: 1.2}),
+        if (r.isNotEmpty) pdfSummary([['Total Number of Transactions', '${r.length}'], ['Total Income', money(inc)], ['Total Expense', money(exp)], ['Net (Income − Expense)', money(inc - exp)]]),
+      ], text: 'Company Transactions');
+    } catch (e) {
+      toastError(e);
+    } finally {
+      _exporting = false;
     }
   }
 

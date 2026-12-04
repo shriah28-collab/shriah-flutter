@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../core/calc.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../ui/topbar.dart';
 import '../ui/widgets.dart';
+import 'wholesale/wholesale_screen.dart';
 import 'pages.dart';
 
 class _Nav {
@@ -69,12 +72,34 @@ class ShellState extends State<Shell> {
   void initState() {
     super.initState();
     _route = AppSession.instance.access?.primaryRoute ?? 'summary';
+    WorkingDate.instance.addListener(_dateChanged);
+    OrderNotifications.instance.start();
   }
 
+  @override
+  void dispose() {
+    WorkingDate.instance.removeListener(_dateChanged);
+    super.dispose();
+  }
+
+  void _dateChanged() => safeSet(() => _refresh++);
+
   void go(String route) {
-    setState(() => _route = route);
+    final i = route.indexOf(':');
+    if (i > 0) {
+      if (route.startsWith('store-admin')) WholesaleScreen.initialTab = route.substring(i + 1);
+      route = route.substring(0, i);
+    }
+    setState(() {
+      if (_route == route) _refresh++;
+      _route = route;
+    });
     _scaffold.currentState?.closeDrawer();
   }
+
+  List<({String route, String label, IconData icon})> get _searchPages => [
+        for (final n in [..._bottom, ..._groups.values.expand((e) => e)].where(_ok)) (route: n.route, label: n.label, icon: n.icon),
+      ];
 
   bool _ok(_Nav n) {
     final a = AppSession.instance.access!;
@@ -102,9 +127,13 @@ class ShellState extends State<Shell> {
       child: Scaffold(
         key: _scaffold,
         appBar: AppBar(
-          title: Text(tr(routeLabel(_route)), style: const TextStyle(fontWeight: FontWeight.w600)),
+          title: Text(tr(routeLabel(_route)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
+          titleSpacing: 0,
           actions: [
+            const WorkingDateChip(),
+            IconButton(key: const Key('search'), tooltip: tr('Search anything'), icon: const Icon(Icons.search), onPressed: () => GlobalSearch.open(context, _searchPages, go)),
             IconButton(tooltip: tr('Refresh'), icon: const Icon(Icons.refresh), onPressed: () => setState(() => _refresh++)),
+            NotificationBell(onGo: go),
           ],
         ),
         drawer: _drawer(a.isAdmin),
@@ -153,6 +182,7 @@ class ShellState extends State<Shell> {
             leading: const Icon(Icons.logout, color: AppColors.danger),
             title: Text(tr('Sign out'), style: const TextStyle(color: AppColors.danger)),
             onTap: () async {
+              await OrderNotifications.instance.stop();
               await s.signOut();
               toast('Signed out');
             },
