@@ -1,0 +1,227 @@
+12-04 09:16:02.258  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:16:02.273  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:16:02.311  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:16:02.328  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:16:02.329  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:16:02.489  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:16:02.516   801  2371 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 09:16:07.013  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:16:07.038  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:16:07.041  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:16:08.111  2162  2162 I flutter : E2E OK   admin global search
+12-04 09:16:17.028  2162  2162 I flutter : E2E OK   admin notification bell
+12-04 09:16:25.595  2162  2162 I flutter : E2E OK   admin working date chip
+12-04 09:16:35.343  2162  2162 I flutter : E2E OK   admin vault tabs
+12-04 09:17:06.859  2162  2162 I flutter : E2E OK   admin rules tabs
+12-04 09:17:54.208  2162  2162 I flutter : E2E OK   admin settings sections
+12-04 09:18:04.028  2162  2162 I flutter : E2E OK   admin closing assistant
+12-04 09:18:13.028  2162  2162 I flutter : E2E OK   admin manual payslips
+12-04 09:18:14.112  2162  2162 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 09:18:16.995  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:18:17.034  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:18:17.047  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:18:17.048  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:18:17.112  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:18:17.139  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:18:17.139  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:18:17.145  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:18:17.163  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:18:17.164  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:18:30.906  2162  2162 I flutter : E2E OK   cashier visits summary
+12-04 09:18:37.377  2162  2162 I flutter : E2E OK   cashier visits shop
+12-04 09:18:44.025  2162  2162 I flutter : E2E OK   cashier visits store-admin
+12-04 09:18:50.660  2162  2162 I flutter : E2E OK   cashier visits reports
+12-04 09:18:57.325  2162  2162 I flutter : E2E OK   cashier visits purchase-tax
+12-04 09:19:03.959  2162  2162 I flutter : E2E OK   cashier visits my-expenses
+12-04 09:19:10.592  2162  2162 I flutter : E2E OK   cashier visits daily-report
+12-04 09:19:17.243  2162  2162 I flutter : E2E OK   cashier visits settings
+12-04 09:19:25.261  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:19:25.342  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:19:25.396  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:25.411  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:25.414  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:25.592   801  2371 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 09:19:26.806  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:26.818  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:26.819  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:37.282  2162  2162 I flutter : E2E OK   cashier adds a shop cash-in entry
+12-04 09:19:37.282  2162  2162 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 09:19:40.051  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:19:40.055  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:19:40.102  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:19:40.103  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{e8568f4 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-04 09:19:40.112  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:40.128  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:40.129  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:40.183  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:40.195  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:40.198  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 09:19:54.240  2162  2162 I flutter : E2E OK   wholesaler visits summary
+12-04 09:20:00.874  2162  2162 I flutter : E2E OK   wholesaler visits shop
+12-04 09:20:07.326  2162  2162 I flutter : E2E OK   wholesaler visits store-admin
+12-04 09:20:13.976  2162  2162 I flutter : E2E OK   wholesaler visits reports
+12-04 09:20:20.608  2162  2162 I flutter : E2E OK   wholesaler visits purchase-tax
+12-04 09:20:27.258  2162  2162 I flutter : E2E OK   wholesaler visits my-expenses
+12-04 09:20:33.892  2162  2162 I flutter : E2E OK   wholesaler visits daily-report
+12-04 09:20:40.559  2162  2162 I flutter : E2E OK   wholesaler visits settings
+12-04 09:20:40.560  2162  2162 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-04 09:20:43.079  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+12-04 09:20:43.079  2162  2162 I flutter : The following _TypeError was thrown building EntryRulesTab(dirty, state: _EntryRulesTabState#324ef):
+12-04 09:20:43.079  2162  2162 I flutter : type 'Null' is not a subtype of type 'Map<String, dynamic>' in type cast
+12-04 09:20:43.080  2162  2162 I flutter : 
+12-04 09:20:43.080  2162  2162 I flutter : When the exception was thrown, this was the stack:
+12-04 09:20:43.080  2162  2162 I flutter : #0      _EntryRulesTabState.m (package:shriah_erp/screens/rules_extra.dart:312:64)
+12-04 09:20:43.080  2162  2162 I flutter : #1      _EntryRulesTabState.build (package:shriah_erp/screens/rules_extra.dart:377:22)
+12-04 09:20:43.080  2162  2162 I flutter : #2      StatefulElement.build (package:flutter/src/widgets/framework.dart:5949:27)
+12-04 09:20:43.080  2162  2162 I flutter : #3      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5835:15)
+12-04 09:20:43.080  2162  2162 I flutter : #4      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:6000:11)
+12-04 09:20:43.080  2162  2162 I flutter : #5      Element.rebuild (package:flutter/src/widgets/framework.dart:5547:7)
+12-04 09:20:43.080  2162  2162 I flutter : #6      BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2768:15)
+12-04 09:20:43.080  2162  2162 I flutter : #7      BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2825:11)
+12-04 09:20:43.080  2162  2162 I flutter : #8      BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3129:18)
+12-04 09:20:43.080  2162  2162 I flutter : #9      WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1585:21)
+12-04 09:20:43.080  2162  2162 I flutter : #10     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+12-04 09:20:43.080  2162  2162 I flutter : #11     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+12-04 09:20:43.080  2162  2162 I flutter : #12     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+12-04 09:20:43.081  2162  2162 I flutter : #13     LiveTestWidgetsFlutterBinding._handleDrawFrame (package:flutter_test/src/binding.dart:2941:13)
+12-04 09:20:43.081  2162  2162 I flutter : #15     LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2930:18)
+12-04 09:20:43.081  2162  2162 I flutter : #16     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1201:5)
+12-04 09:20:43.081  2162  2162 I flutter : #18     _invoke (dart:ui/hooks.dart:443:10)
+12-04 09:20:43.081  2162  2162 I flutter : #19     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:453:5)
+12-04 09:20:43.081  2162  2162 I flutter : #20     _drawFrame (dart:ui/hooks.dart:413:31)
+12-04 09:20:43.081  2162  2162 I flutter : (elided 2 frames from dart:async)
+12-04 09:20:43.081  2162  2162 I flutter : 
+12-04 09:20:43.082  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 09:20:43.095  2162  2162 I flutter : 11:53 +0: ShRiAh ERP flows [E]
+12-04 09:20:43.095  2162  2162 I flutter :   Test failed. See exception logs above.
+12-04 09:20:43.095  2162  2162 I flutter :   The test description was: ShRiAh ERP flows
+12-04 09:20:43.096  2162  2162 I flutter :   
+12-04 09:20:43.097  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+12-04 09:20:43.098  2162  2162 I flutter : The following assertion was thrown:
+12-04 09:20:43.100  2162  2162 I flutter : Looking up a deactivated widget's ancestor is unsafe.
+12-04 09:20:43.101  2162  2162 I flutter : At this point the state of the widget's element tree is no longer stable.
+12-04 09:20:43.101  2162  2162 I flutter : To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+12-04 09:20:43.101  2162  2162 I flutter : calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+12-04 09:20:43.101  2162  2162 I flutter : 
+12-04 09:20:43.102  2162  2162 I flutter : When the exception was thrown, this was the stack:
+12-04 09:20:43.103  2162  2162 I flutter : #0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+12-04 09:20:43.103  2162  2162 I flutter : #1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+12-04 09:20:43.103  2162  2162 I flutter : #2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+12-04 09:20:43.104  2162  2162 I flutter : #3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+12-04 09:20:43.104  2162  2162 I flutter : #4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+12-04 09:20:43.104  2162  2162 I flutter : #5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+12-04 09:20:43.104  2162  2162 I flutter : #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+12-04 09:20:43.104  2162  2162 I flutter : #7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2938:68)
+12-04 09:20:43.104  2162  2162 I flutter : #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1267:63)
+12-04 09:20:43.104  2162  2162 I flutter : #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+12-04 09:20:43.104  2162  2162 I flutter : #10     DiagnosticsNode.toStringDeep.<anonymous closure> (package:flutter/src/foundation/diagnostics.dart:1815:75)
+12-04 09:20:43.104  2162  2162 I flutter : #11     DiagnosticsNode.toStringDeep (package:flutter/src/foundation/diagnostics.dart:1822:6)
+12-04 09:20:43.104  2162  2162 I flutter : #12     FlutterErrorDetails.toString (package:flutter/src/foundation/assertions.dart:737:65)
+12-04 09:20:43.105  2162  2162 I flutter : #13     new IntegrationTestWidgetsFlutterBinding.<anonymous closure> (package:integration_test/integration_test.dart:90:67)
+12-04 09:20:43.105  2162  2162 I flutter : #14     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+12-04 09:20:43.105  2162  2162 I flutter : <asynchronous suspension>
+12-04 09:20:43.105  2162  2162 I flutter : (elided 4 frames from dart:async)
+12-04 09:20:43.105  2162  2162 I flutter : 
+12-04 09:20:43.105  2162  2162 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
+12-04 09:20:43.105  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 09:20:43.106  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+12-04 09:20:43.106  2162  2162 I flutter : The following assertion was thrown:
+12-04 09:20:43.106  2162  2162 I flutter : Looking up a deactivated widget's ancestor is unsafe.
+12-04 09:20:43.106  2162  2162 I flutter : At this point the state of the widget's element tree is no longer stable.
+12-04 09:20:43.106  2162  2162 I flutter : To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+12-04 09:20:43.106  2162  2162 I flutter : calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+12-04 09:20:43.106  2162  2162 I flutter : 
+12-04 09:20:43.106  2162  2162 I flutter : When the exception was thrown, this was the stack:
+12-04 09:20:43.106  2162  2162 I flutter : #0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+12-04 09:20:43.106  2162  2162 I flutter : #1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+12-04 09:20:43.106  2162  2162 I flutter : #2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+12-04 09:20:43.106  2162  2162 I flutter : #3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+12-04 09:20:43.106  2162  2162 I flutter : #4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+12-04 09:20:43.106  2162  2162 I flutter : #5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+12-04 09:20:43.106  2162  2162 I flutter : #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+12-04 09:20:43.106  2162  2162 I flutter : #7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+12-04 09:20:43.106  2162  2162 I flutter : #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+12-04 09:20:43.106  2162  2162 I flutter : #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+12-04 09:20:43.106  2162  2162 I flutter : #10     DiagnosticsNode.toStringDeep.<anonymous closure> (package:flutter/src/foundation/diagnostics.dart:1815:75)
+12-04 09:20:43.106  2162  2162 I flutter : #11     DiagnosticsNode.toStringDeep (package:flutter/src/foundation/diagnostics.dart:1822:6)
+12-04 09:20:43.106  2162  2162 I flutter : #12     FlutterErrorDetails.toString (package:flutter/src/foundation/assertions.dart:737:65)
+12-04 09:20:43.106  2162  2162 I flutter : #13     new IntegrationTestWidgetsFlutterBinding.<anonymous closure> (package:integration_test/integration_test.dart:90:67)
+12-04 09:20:43.106  2162  2162 I flutter : #14     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+12-04 09:20:43.106  2162  2162 I flutter : <asynchronous suspension>
+12-04 09:20:43.106  2162  2162 I flutter : (elided 4 frames from dart:async)
+12-04 09:20:43.106  2162  2162 I flutter : 
+12-04 09:20:43.106  2162  2162 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
+12-04 09:20:43.106  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 09:20:43.108  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+12-04 09:20:43.108  2162  2162 I flutter : The following assertion was thrown:
+12-04 09:20:43.108  2162  2162 I flutter : Looking up a deactivated widget's ancestor is unsafe.
+12-04 09:20:43.108  2162  2162 I flutter : At this point the state of the widget's element tree is no longer stable.
+12-04 09:20:43.108  2162  2162 I flutter : To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+12-04 09:20:43.108  2162  2162 I flutter : calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+12-04 09:20:43.108  2162  2162 I flutter : 
+12-04 09:20:43.108  2162  2162 I flutter : When the exception was thrown, this was the stack:
+12-04 09:20:43.108  2162  2162 I flutter : #0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+12-04 09:20:43.108  2162  2162 I flutter : #1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+12-04 09:20:43.108  2162  2162 I flutter : #2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+12-04 09:20:43.108  2162  2162 I flutter : #3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+12-04 09:20:43.108  2162  2162 I flutter : #4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+12-04 09:20:43.108  2162  2162 I flutter : #5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+12-04 09:20:43.108  2162  2162 I flutter : #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+12-04 09:20:43.108  2162  2162 I flutter : #7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2938:68)
+12-04 09:20:43.108  2162  2162 I flutter : #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1267:63)
+12-04 09:20:43.108  2162  2162 I flutter : #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+12-04 09:20:43.108  2162  2162 I flutter : #10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+12-04 09:20:43.108  2162  2162 I flutter : #11     _defaultTestExceptionReporter (package:flutter_test/src/test_exception_reporter.dart:29:16)
+12-04 09:20:43.108  2162  2162 I flutter : #12     new IntegrationTestWidgetsFlutterBinding.<anonymous closure> (package:integration_test/integration_test.dart:91:31)
+12-04 09:20:43.108  2162  2162 I flutter : #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+12-04 09:20:43.108  2162  2162 I flutter : <asynchronous suspension>
+12-04 09:20:43.108  2162  2162 I flutter : (elided 4 frames from dart:async)
+12-04 09:20:43.108  2162  2162 I flutter : 
+12-04 09:20:43.108  2162  2162 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
+12-04 09:20:43.108  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 09:20:43.109  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+12-04 09:20:43.109  2162  2162 I flutter : The following assertion was thrown:
+12-04 09:20:43.110  2162  2162 I flutter : Looking up a deactivated widget's ancestor is unsafe.
+12-04 09:20:43.110  2162  2162 I flutter : At this point the state of the widget's element tree is no longer stable.
+12-04 09:20:43.110  2162  2162 I flutter : To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+12-04 09:20:43.110  2162  2162 I flutter : calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+12-04 09:20:43.110  2162  2162 I flutter : 
+12-04 09:20:43.110  2162  2162 I flutter : When the exception was thrown, this was the stack:
+12-04 09:20:43.110  2162  2162 I flutter : #0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+12-04 09:20:43.110  2162  2162 I flutter : #1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+12-04 09:20:43.110  2162  2162 I flutter : #2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+12-04 09:20:43.110  2162  2162 I flutter : #3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+12-04 09:20:43.110  2162  2162 I flutter : #4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+12-04 09:20:43.110  2162  2162 I flutter : #5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+12-04 09:20:43.112  2162  2162 I flutter : #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+12-04 09:20:43.112  2162  2162 I flutter : #7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+12-04 09:20:43.112  2162  2162 I flutter : #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+12-04 09:20:43.112  2162  2162 I flutter : #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+12-04 09:20:43.112  2162  2162 I flutter : #10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+12-04 09:20:43.114  2162  2162 I flutter : #11     _defaultTestExceptionReporter (package:flutter_test/src/test_exception_reporter.dart:29:16)
+12-04 09:20:43.114  2162  2162 I flutter : #12     new IntegrationTestWidgetsFlutterBinding.<anonymous closure> (package:integration_test/integration_test.dart:91:31)
+12-04 09:20:43.114  2162  2162 I flutter : #13     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+12-04 09:20:43.114  2162  2162 I flutter : <asynchronous suspension>
+12-04 09:20:43.114  2162  2162 I flutter : (elided 4 frames from dart:async)
+12-04 09:20:43.114  2162  2162 I flutter : 
+12-04 09:20:43.114  2162  2162 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
+12-04 09:20:43.114  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-04 09:20:43.128  2162  2162 I flutter : 11:53 +0 -1: (tearDownAll)
+12-04 09:20:43.289  2162  2162 I flutter : 11:53 +1 -1: Some tests failed.
+12-04 09:20:43.804   559   576 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 3727
+12-04 09:20:43.806   559   576 I ActivityManager: Killing 2162:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 3727
+12-04 09:20:43.811   559   576 W ActivityTaskManager: Force removing ActivityRecord{547a18e u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-04 09:20:43.819   559   576 W InputManager-JNI: Input channel object 'a7374ca com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-04 09:20:43.847   996   996 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-04 09:20:43.893   559   596 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-04 09:20:43.918   559   618 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-04 09:20:43.937   559  1584 V ActivityManager: Got obituary of 2162:com.shriahgroup.erp.flutter
+12-04 09:20:43.994   559  1839 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 09:20:43.997   559   618 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-04 09:20:44.013   559  1839 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 09:20:44.024  1380  1380 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
+12-04 09:20:44.045   559   662 V StorageManagerService: Package com.shriahgroup.erp.flutter does not have legacy storage
+12-04 09:20:44.048   996   996 D CarrierSvcBindHelper: onPackageRemoved: com.shriahgroup.erp.flutter
+12-04 09:20:44.048   559   740 W WifiService: Couldn't get PackageInfo for package:com.shriahgroup.erp.flutter
+12-04 09:20:44.048   559   740 D WifiService: Remove settings for package:com.shriahgroup.erp.flutter
+12-04 09:20:44.048   559   740 D WifiConfigManager: Remove all networks for app ApplicationInfo{ee4d0e6 com.shriahgroup.erp.flutter}
