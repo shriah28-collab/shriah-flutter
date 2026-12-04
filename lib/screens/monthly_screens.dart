@@ -375,21 +375,55 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
         final (list, names) = d;
         final cur = list.where((c) => '${c['month']}'.startsWith(month)).firstOrNull;
         final closed = cur?['status'] == 'closed';
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          monthPicker(month, (v) => setState(() => month = v)),
-          Center(child: Pill(tr(closed ? 'Closed' : (cur?['status'] == 'reopened' ? 'Reopened' : 'Open')), color: closed ? AppColors.success : AppColors.warning)),
-          if (!closed) ...[
-            TextField(controller: bank, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Bank balance (optional)'))),
-            const SizedBox(height: 6),
-            FilledButton.icon(onPressed: busy ? null : _close, icon: const Icon(Icons.lock), label: Text(tr('Close Month'))),
-          ] else
-            OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Icons.lock_open), label: Text(tr('Reopen'))),
-          const SizedBox(height: 12),
-          FieldLabel('Closing History'),
-          if (list.isEmpty) EmptyState('No closings yet'),
+        final reopened = cur?['status'] == 'reopened';
+        Widget lbl(String t) => Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(tr(t), style: TextStyle(fontSize: 12, color: AppColors.muted)));
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+          Panel(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Icon(Icons.calendar_month_outlined, size: 15, color: AppColors.muted),
+                const SizedBox(width: 6),
+                Expanded(child: Text(tr('SELECT MONTH'), style: TextStyle(fontSize: 11, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(color: closed ? AppColors.danger : (reopened ? AppColors.warning : const Color(0xFF10B981)), borderRadius: BorderRadius.circular(999)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(closed ? Icons.lock : Icons.lock_open, size: 11, color: Colors.white),
+                    const SizedBox(width: 3),
+                    Text(tr(closed ? 'CLOSED' : (reopened ? 'REOPENED' : 'OPEN')), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ]),
+              lbl('Month'),
+              Container(
+                height: 44,
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                child: monthPicker(month, (v) => setState(() => month = v)),
+              ),
+              if (!closed) ...[
+                lbl('Bank balance (SAR)'),
+                TextField(controller: bank, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0.00')),
+                const SizedBox(height: 12),
+                GradientButton(tr('Close Month'), icon: Icons.lock_outline, height: 42, onPressed: busy ? null : _close),
+              ] else ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Icons.lock_open), label: Text(tr('Reopen'))),
+              ],
+            ]),
+          ),
+          Panel(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [Icon(Icons.history, size: 15, color: AppColors.foreground), const SizedBox(width: 6), Text(tr('Closing History'), style: const TextStyle(fontWeight: FontWeight.w600))]),
+              const SizedBox(height: 4),
+              if (list.isEmpty) Text(tr('No closings yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            ]),
+          ),
           for (final c in list)
-            Card(
+            Panel(
+              padding: EdgeInsets.zero,
+              margin: const EdgeInsets.symmetric(vertical: 4),
               child: ExpansionTile(
+                shape: const Border(),
                 title: Text(monthLabelIso('${c['month']}')),
                 subtitle: Text('${tr('${c['status']}')} · ${tr('Final Business Profit')} ${sar(c['final_business_profit'])}'),
                 childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),

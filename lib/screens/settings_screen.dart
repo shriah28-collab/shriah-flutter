@@ -22,50 +22,95 @@ const softDeletableTables = {
   'pos_customers': 'Customer', 'company_transactions': 'Company transaction', 'vault_documents': 'Vault document', 'vault_transactions': 'Vault transaction',
 };
 
-class SettingsScreen extends StatelessWidget {
+typedef _Item = (IconData, String, String, WidgetBuilder, bool);
+
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  String q = '';
+
   @override
   Widget build(BuildContext context) {
     final a = AppSession.instance.access!;
     final full = a.isAdmin || a.hasPage('settings');
-    final p = AppSession.instance.profile;
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      Card(
-        child: ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.person)),
-          title: Text('${p?['full_name'] ?? p?['username'] ?? ''}'),
-          subtitle: Text('${p?['username'] ?? ''} · ${a.roles.join(', ')}'),
-        ),
+    final groups = <(String, List<_Item>)>[
+      ('Application', [
+        if (full) (Icons.tune, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen(), false),
+        (Icons.palette_outlined, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen(), false),
+      ]),
+      ('Notifications', [
+        (Icons.notifications_outlined, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen(), false),
+      ]),
+      if (full)
+        ('Data Management', [
+          (Icons.backup_outlined, 'Backup', 'Make or download a backup (opens the web app).',
+              (_) => const WebSectionScreen(section: 'backup', title: 'Backup', text: 'Backups are made on the server. Open the web app to back up, download or restore.'), false),
+          (Icons.delete_sweep_outlined, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen(), false),
+          if (a.isAdmin)
+            (Icons.delete_forever_outlined, 'Delete All Data', 'Danger zone (opens the web app).',
+                (_) => const WebSectionScreen(section: 'delete', title: 'Delete All Data', text: 'Deleting all data is done only in the web app, with extra checks.'), true),
+        ]),
+      if (full)
+        ('Security & Monitoring', [
+          (Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
+        ]),
+      ('Connectivity', [
+        (Icons.wifi_off_outlined, 'Offline Mode', 'Connection status for this phone.', (_) => const OfflineSettingsScreen(), false),
+        if (full) ...[
+          (Icons.table_chart_outlined, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
+              (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.'), false),
+          (Icons.image_search_outlined, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
+              (_) => const WebSectionScreen(section: 'find-image', title: 'Find Image & Hosting', text: 'Image search and hosting keys are managed on the server. Open the web app to change them.'), false),
+        ],
+      ]),
+      if (full)
+        ('Workspace & Account', [
+          (Icons.store_mall_directory_outlined, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen(), false),
+          (Icons.admin_panel_settings_outlined, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen(), false),
+          if (a.isAdmin) (Icons.payments_outlined, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen(), false),
+        ]),
+    ];
+    final needle = q.trim().toLowerCase();
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
+      TextField(
+        decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search settings')),
+        onChanged: (v) => setState(() => q = v),
       ),
-      _group('APPLICATION'),
-      if (full) _tile(context, Icons.tune, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen()),
-      _tile(context, Icons.palette_outlined, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen()),
-      _group('NOTIFICATIONS'),
-      _tile(context, Icons.notifications_outlined, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen()),
-      if (full) ...[
-        _group('DATA MANAGEMENT'),
-        _tile(context, Icons.backup_outlined, 'Backup', 'Make or download a backup (opens the web app).',
-            (_) => const WebSectionScreen(section: 'backup', title: 'Backup', text: 'Backups are made on the server. Open the web app to back up, download or restore.')),
-        _tile(context, Icons.delete_sweep_outlined, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen()),
-        if (a.isAdmin)
-          _tile(context, Icons.delete_forever_outlined, 'Delete All Data', 'Danger zone (opens the web app).',
-              (_) => const WebSectionScreen(section: 'delete', title: 'Delete All Data', text: 'Deleting all data is done only in the web app, with extra checks.')),
-        _group('SECURITY & MONITORING'),
-        _tile(context, Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen()),
-      ],
-      _group('CONNECTIVITY'),
-      _tile(context, Icons.wifi_off_outlined, 'Offline Mode', 'Connection status for this phone.', (_) => const OfflineSettingsScreen()),
-      if (full) ...[
-        _tile(context, Icons.table_chart_outlined, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
-            (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.')),
-        _tile(context, Icons.image_search_outlined, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
-            (_) => const WebSectionScreen(section: 'find-image', title: 'Find Image & Hosting', text: 'Image search and hosting keys are managed on the server. Open the web app to change them.')),
-        _group('WORKSPACE & ACCOUNT'),
-        _tile(context, Icons.store_mall_directory_outlined, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen()),
-        _tile(context, Icons.admin_panel_settings_outlined, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen()),
-        if (a.isAdmin) _tile(context, Icons.payments_outlined, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen()),
-      ],
-      const SizedBox(height: 12),
+      for (final (g, items) in groups)
+        ...() {
+          final shown = items.where((i) => needle.isEmpty || '${tr(i.$2)} ${tr(i.$3)}'.toLowerCase().contains(needle)).toList();
+          if (shown.isEmpty) return <Widget>[];
+          return <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 16, 6, 6),
+              child: Text(tr(g), style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
+            ),
+            Panel(
+              padding: EdgeInsets.zero,
+              margin: EdgeInsets.zero,
+              child: Column(children: [
+                for (var k = 0; k < shown.length; k++) ...[
+                  if (k > 0) Divider(height: 1, color: AppColors.border),
+                  InkWell(
+                    onTap: () => openPage(context, shown[k].$2, shown[k].$4),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                      child: Row(children: [
+                        Expanded(child: Text(tr(shown[k].$2), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: shown[k].$5 ? AppColors.danger : AppColors.foreground))),
+                        Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+                      ]),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
+          ];
+        }(),
+      const SizedBox(height: 18),
       OutlinedButton.icon(
         key: const Key('settings-signout'),
         style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
@@ -75,21 +120,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     ]);
   }
-
-  Widget _group(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
-        child: Text(tr(t), style: TextStyle(fontSize: 11, letterSpacing: 1, color: AppColors.muted, fontWeight: FontWeight.w600)),
-      );
-
-  Widget _tile(BuildContext context, IconData i, String t, String sub, WidgetBuilder b) => Card(
-        child: ListTile(
-          leading: Icon(i, color: AppColors.primary),
-          title: Text(tr(t)),
-          subtitle: Text(tr(sub)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => openPage(context, t, b),
-        ),
-      );
 }
 
 class RecycleBinScreen extends StatefulWidget {

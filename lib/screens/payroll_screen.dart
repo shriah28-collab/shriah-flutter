@@ -114,34 +114,68 @@ class _PayrollScreenState extends State<PayrollScreen> {
         }
         final total = slips.fold<num>(0, (a, s) => a + toNum(s['net']));
         final pending = slips.where((s) => s['status'] == 'pending').toList();
-        return ListView(padding: const EdgeInsets.all(12), children: [
-          Row(children: [
-            IconButton(icon: const Icon(Icons.chevron_left), onPressed: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }),
-            Expanded(child: Center(child: Text(monthLabelIso(month), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)))),
-            IconButton(icon: const Icon(Icons.chevron_right), onPressed: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }),
-          ]),
-          Card(
-            color: AppColors.primary.withValues(alpha: .08),
-            child: ListTile(title: Text(tr('Total to pay')), subtitle: Text('${slips.length} ${tr('employees')} · ${pending.length} ${tr('pending')}'), trailing: Text(sar(total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              height: 38,
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_left, size: 16))),
+                Text(monthLabelIso(month), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13)),
+                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_right, size: 16))),
+              ]),
+            ),
           ),
-          OutlinedButton.icon(
-            key: const Key('pay-manual'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualPayslipsScreen(shops: _shops, month: month))),
-            icon: const Icon(Icons.print_outlined),
-            label: Text(tr('Manual pay slips (type yourself)')),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .15), borderRadius: BorderRadius.circular(16)),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr('TOTAL TO PAY'), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.foreground)),
+                  Text('${slips.length} ${tr('employees')} · ${pending.length} ${tr('pending')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                ]),
+              ),
+              Money(total, size: 20, decimals: false),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const Key('pay-manual'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualPayslipsScreen(shops: _shops, month: month))),
+              icon: const Icon(Icons.print_outlined, size: 16),
+              label: Text(tr('Manual pay slips (type yourself)')),
+            ),
           ),
           const SizedBox(height: 6),
           if (slips.isEmpty) ...[
             EmptyState('${tr('No payslips for')} ${monthLabelIso(month)}'),
-            FilledButton(key: const Key('pay-gen'), onPressed: busy ? null : _generate, child: Text(tr('Create payslips'))),
+            GradientButton(tr('Create payslips'), key: const Key('pay-gen'), icon: Icons.add, onPressed: busy ? null : _generate),
           ] else ...[
             for (final g in groups.entries)
-              Card(
+              Panel(
+                padding: EdgeInsets.zero,
                 child: Column(children: [
-                  ListTile(
-                    title: Text(g.key, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('${g.value.length} ${tr('employees')}'),
-                    trailing: Text(sar(g.value.fold<num>(0, (a, s) => a + toNum(s['net']))), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Container(
+                    color: AppColors.soft,
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(g.key, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text('${g.value.length} ${tr('employees')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                        ]),
+                      ),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Money(g.value.fold<num>(0, (a, s) => a + toNum(s['net'])), size: 14, decimals: false),
+                        if (g.value.any((s) => s['status'] == 'pending'))
+                          Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 11, color: AppColors.warning)),
+                      ]),
+                    ]),
                   ),
                   for (final s in g.value)
                     ListTile(
@@ -160,7 +194,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(g.value), icon: const Icon(Icons.print_outlined, size: 16), label: Text(tr('Slips PDF')))),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: FilledButton(
+                        child: GradientButton(
+                          tr('Mark all paid'),
+                          icon: Icons.check,
                           onPressed: busy || !g.value.any((s) => s['status'] == 'pending')
                               ? null
                               : () async {
@@ -168,7 +204,6 @@ class _PayrollScreenState extends State<PayrollScreen> {
                                   if (!await confirm(context, 'Mark ${pend.length} paid?', message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}')) return;
                                   await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');
                                 },
-                          child: Text(tr('Mark all paid')),
                         ),
                       ),
                     ]),
