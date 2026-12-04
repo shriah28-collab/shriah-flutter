@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
+import '../../core/rules.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -43,10 +44,183 @@ Future<void> showSaleDetail(BuildContext context, String saleId) async {
           KV('Payment', '${r['payment_method'] ?? '—'}'),
           KV('Status', '${r['status'] ?? '—'}'),
           if ((r['notes'] ?? '').toString().isNotEmpty) KV('Notes', '${r['notes']}'),
+          if (AppSession.instance.access!.can('wholesale.sale.edit') && r['status'] != 'cancelled')
+            OutlinedButton.icon(
+              key: const Key('sale-edit'),
+              onPressed: () async {
+                final sd = await salesDeliveryPerms();
+                if (!sd.can('allow_invoice_edit')) return toast('You do not have permission to edit invoices.', error: true);
+                if (!c.mounted) return;
+                Navigator.pop(c);
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SaleEditScreen(sale: r)));
+              },
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(tr('Edit')),
+            ),
         ]);
       },
     ),
   );
+}
+
+/// Port of the edit mode in pos-sale-details-dialog.tsx.
+class SaleEditScreen extends StatefulWidget {
+  final Map<String, dynamic> sale;
+  const SaleEditScreen({super.key, required this.sale});
+  @override
+  State<SaleEditScreen> createState() => _SaleEditScreenState();
+}
+
+class _SaleEditScreenState extends State<SaleEditScreen> {
+  late List<Map<String, dynamic>> items = [for (final it in (widget.sale['items'] as List? ?? [])) Map<String, dynamic>.from(it as Map)];
+  late final discount = TextEditingController(text: num2(widget.sale['discount']).replaceAll(',', ''));
+  late final paid = TextEditingController(text: num2(widget.sale['paid_amount']).replaceAll(',', ''));
+  late final notes = TextEditingController(text: '${widget.sale['notes'] ?? ''}');
+  late String method = '${widget.sale['payment_method'] ?? 'cash'}';
+  List<Map<String, dynamic>> products = [];
+  String q = '';
+  bool saving = false;
+  int fk = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    db.from('shop_products').select('id,name,barcode,price,purchase_price,image_url').eq('is_deleted', false).neq('is_active', false).order('name').limit(3000)
+        .then((r) => safeSet(() => products = [for (final p in r) Map<String, dynamic>.from(p)]))
+        .catchError((_) {});
+  }
+
+  ({double subtotal, double tax, double total}) get totals {
+    final sub = items.fold<double>(0, (s, l) => s + chargeableQty(l) * toNum(l['price']).toDouble());
+    final tax = sub - sub / 1.15;
+    final tot = sub - (double.tryParse(discount.text) ?? 0);
+    return (subtotal: sub, tax: tax < 0 ? 0 : tax, total: tot < 0 ? 0 : tot);
+  }
+
+  void _add(Map p) {
+    final i = items.indexWhere((x) => x['product_id'] == p['id']);
+    setState(() {
+      if (i >= 0) {
+        items[i]['qty'] = toNum(items[i]['qty']) + 1;
+      } else {
+        items.add({'product_id': p['id'], 'name': p['name'], 'qty': 1, 'price': toNum(p['price']), 'cost': toNum(p['purchase_price']), 'image_url': p['image_url']});
+      }
+      q = '';
+      fk++;
+    });
+  }
+
+  Future<void> _save() async {
+    if (items.isEmpty) return toast('Add at least one item', error: true);
+    setState(() => saving = true);
+    final o = widget.sale, t = totals;
+    final paidV = double.tryParse(paid.text) ?? 0, discV = double.tryParse(discount.text) ?? 0;
+    final diff = <String, dynamic>{};
+    void cmp(String f, dynamic v) {
+      if ('${o[f] ?? ''}' != '${v ?? ''}' && !(toNum(o[f]) == toNum(v) && v is num)) diff[f] = {'from': o[f], 'to': v};
+    }
+    cmp('payment_method', method);
+    cmp('paid_amount', paidV);
+    cmp('notes', notes.text.trim().isEmpty ? null : notes.text.trim());
+    cmp('discount', discV);
+    final oItems = (o['items'] as List? ?? []).cast<Map>();
+    String key(Map i) => '${i['product_id'] ?? i['name']}';
+    final oIds = oItems.map(key).toSet(), nIds = items.map(key).toSet();
+    if (oItems.length != items.length || oItems.asMap().entries.any((e) => e.key >= items.length || toNum(e.value['qty']) != toNum(items[e.key]['qty']) || toNum(e.value['price']) != toNum(items[e.key]['price']) || key(e.value) != key(items[e.key]))) {
+      diff['items'] = {
+        'from': {'count': oItems.length, 'total': toNum(o['total'])},
+        'to': {'count': items.length, 'total': t.total, 'added': items.where((i) => !oIds.contains(key(i))).map((i) => i['name']).toList(), 'removed': oItems.where((i) => !nIds.contains(key(i))).map((i) => i['name']).toList()},
+      };
+    }
+    if (toNum(o['total']) != t.total) diff['total'] = {'from': toNum(o['total']), 'to': t.total};
+    final due = t.total - paidV;
+    try {
+      await db.from('shop_sales').update({
+        'items': items, 'subtotal': t.subtotal, 'tax': t.tax, 'total': t.total, 'discount': discV, 'paid_amount': paidV, 'due_amount': due < 0 ? 0 : due,
+        'payment_method': method, 'payment_breakdown': {method: paidV}, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        'edit_count': toNum(o['edit_count']).toInt() + 1,
+      }).eq('id', o['id']);
+      if (diff.isNotEmpty) await db.from('pos_sale_edits').insert({'sale_id': o['id'], 'diff': diff, 'note': 'Edited'});
+      toast('Sale updated');
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      toastError(e);
+    }
+    safeSet(() => saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = totals;
+    final ql = q.toLowerCase();
+    final hits = ql.isEmpty ? <Map<String, dynamic>>[] : products.where((p) => '${p['name']} ${p['barcode'] ?? ''}'.toLowerCase().contains(ql)).take(8).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text('${tr('Edit')} #${widget.sale['invoice_number'] ?? ''}')),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: FilledButton(key: const Key('sale-edit-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save changes'))),
+        ),
+      ),
+      body: ListView(padding: const EdgeInsets.all(12), children: [
+        TextField(
+          key: ValueKey('add-$fk'),
+          decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.add), hintText: tr('Add product…')),
+          onChanged: (v) => setState(() => q = v.trim()),
+        ),
+        for (final p in hits) ListTile(dense: true, title: Text('${p['name']}'), trailing: Text(sar(p['price'])), onTap: () => _add(p)),
+        const SizedBox(height: 6),
+        for (var i = 0; i < items.length; i++)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(children: [
+                Row(children: [
+                  Expanded(child: Text('${items[i]['name']}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                  IconButton(icon: const Icon(Icons.delete_outline, color: AppColors.danger), onPressed: () => setState(() => items.removeAt(i))),
+                ]),
+                Row(children: [
+                  for (final f in const [['qty', 'Qty'], ['price', 'Price'], ['free_qty', 'Free']]) ...[
+                    Expanded(
+                      child: TextFormField(
+                        key: ValueKey('${items[i]['product_id'] ?? i}-${f[0]}-$fk'),
+                        initialValue: toNum(items[i][f[0]]) == 0 && f[0] == 'free_qty' ? '' : num2(items[i][f[0]]).replaceAll(',', ''),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(isDense: true, labelText: tr(f[1])),
+                        onChanged: (v) => setState(() => items[i][f[0]] = double.tryParse(v) ?? 0),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ]),
+                Align(alignment: Alignment.centerRight, child: Text(sar(chargeableQty(items[i]) * toNum(items[i]['price'])), style: const TextStyle(fontWeight: FontWeight.w700))),
+              ]),
+            ),
+          ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: TextField(controller: discount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Discount')), onChanged: (_) => setState(() {}))),
+          const SizedBox(width: 8),
+          Expanded(child: TextField(controller: paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Paid')), onChanged: (_) => setState(() {}))),
+        ]),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          isExpanded: true,
+          initialValue: ['cash', 'bank', 'card', 'due'].contains(method) ? method : 'cash',
+          decoration: InputDecoration(labelText: tr('Payment')),
+          items: [for (final m in ['cash', 'bank', 'card', 'due']) DropdownMenuItem(value: m, child: Text(tr(m[0].toUpperCase() + m.substring(1))))],
+          onChanged: (v) => setState(() => method = v ?? 'cash'),
+        ),
+        const SizedBox(height: 8),
+        TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+        const SizedBox(height: 8),
+        KV('Subtotal', sar(t.subtotal)),
+        KV('VAT (included)', sar(t.tax)),
+        KV('Total', sar(t.total), bold: true),
+        KV('Due', sar((t.total - (double.tryParse(paid.text) ?? 0)).clamp(0, double.infinity)), color: AppColors.danger),
+      ]),
+    );
+  }
 }
 
 Future<void> showPurchaseDetail(BuildContext context, String purchaseId) async {
