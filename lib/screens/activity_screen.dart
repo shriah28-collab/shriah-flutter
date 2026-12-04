@@ -259,7 +259,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 );
             final visibleIds = [for (final h in list) '${h['id']}'];
             final allSel = visibleIds.isNotEmpty && visibleIds.every(selected.contains);
-            return Column(children: [
+            final headers = <Widget>[
               Padding(
                 padding: const EdgeInsets.fromLTRB(9, 8, 9, 4),
                 child: Row(children: [
@@ -287,11 +287,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     ),
                   ]),
                 ),
-              Expanded(child: list.isEmpty ? EmptyState('No activity in this period.') : RefreshIndicator(
-              onRefresh: reload,
-              child: ListView.builder(
-                itemCount: list.length,
-                itemBuilder: (c, i) {
+            ];
+            return ListView.builder(
+                itemCount: headers.length + (list.isEmpty ? 1 : list.length),
+                itemBuilder: (c, i0) {
+                  if (i0 < headers.length) return headers[i0];
+                  if (list.isEmpty) return EmptyState('No activity in this period.');
+                  final i = i0 - headers.length;
                   final h = list[i];
                   final ch = (h['changes'] as Map?) ?? {};
                   final act = '${h['action']}';
@@ -320,9 +322,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     onTap: () => selected.isNotEmpty ? setState(() => selected.contains(hid) ? selected.remove(hid) : selected.add(hid)) : _detail(h, names, shops),
                   );
                 },
-              ),
-            )),
-            ]);
+            );
           },
         ),
       ),
