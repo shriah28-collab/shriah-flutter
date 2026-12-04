@@ -1,7 +1,176 @@
-// Per-module checks are added here as screens are finished.
+// Per-module end-to-end checks (TEST database only).
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shriah_erp/core/session.dart';
+import 'package:shriah_erp/screens/shell.dart';
+import 'package:shriah_erp/ui/widgets.dart';
 
 typedef Shot = Future<void> Function(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String name);
 
-Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String user, Shot shot) async {}
+const adminRoutes = [
+  'summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'price-compare', 'company-vault', 'company-transactions', 'approvals',
+  'employees', 'daily-closing', 'daily-report', 'my-expenses', 'monthly-snapshot', 'profit-summary', 'monthly-closing', 'settings',
+  'payroll', 'stock-count', 'low-stock', 'sales-return', 'shop-management', 'activity', 'rules-by-ahsan',
+];
+const staffRoutes = ['summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'my-expenses', 'daily-report', 'settings'];
+
+final failures = <String>[];
+
+Future<void> _pump(WidgetTester t, int seconds) async {
+  final end = DateTime.now().add(Duration(seconds: seconds));
+  while (DateTime.now().isBefore(end)) {
+    await t.pump(const Duration(milliseconds: 200));
+  }
+}
+
+Future<bool> _waitFor(WidgetTester t, Finder f, {int seconds = 20}) async {
+  final end = DateTime.now().add(Duration(seconds: seconds));
+  while (DateTime.now().isBefore(end)) {
+    await t.pump(const Duration(milliseconds: 250));
+    if (f.evaluate().isNotEmpty) return true;
+  }
+  return false;
+}
+
+Finder _keyPrefix(String p) => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith(p));
+
+Future<void> _go(WidgetTester t, String route) async {
+  final st = t.state<ShellState>(find.byType(Shell));
+  st.go(route);
+  await _pump(t, 5);
+}
+
+Future<int> _count(String table) async => (await db.from(table).select('id')).length;
+
+Future<void> _step(String name, Future<void> Function() body) async {
+  try {
+    await body();
+    debugPrint('E2E OK   $name');
+  } catch (e) {
+    debugPrint('E2E FAIL $name: $e');
+    failures.add('$name: $e');
+  }
+}
+
+Future<void> _back(WidgetTester t) async {
+  final nav = find.byType(Navigator).evaluate();
+  if (nav.isNotEmpty) {
+    final s = t.state<NavigatorState>(find.byType(Navigator).first);
+    if (s.canPop()) s.pop();
+  }
+  await _pump(t, 1);
+}
+
+Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String user, Shot shot) async {
+  final routes = user == 'admin' ? adminRoutes : staffRoutes;
+  var i = 2;
+  for (final r in routes) {
+    await _step('$user visits $r', () async {
+      await _go(t, r);
+      await shot(b, t, '${user}_${(i++).toString().padLeft(2, '0')}_$r');
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
+    });
+  }
+  if (user != 'admin') return;
+
+  await _step('admin new wholesale sale', () async {
+    final before = await _count('shop_sales');
+    await _go(t, 'store-admin');
+    await t.tap(find.byKey(const Key('qa-sale')));
+    if (!await _waitFor(t, _keyPrefix('pos-p-'))) throw 'no products listed';
+    await t.tap(_keyPrefix('pos-p-').first);
+    await _pump(t, 1);
+    await t.tap(find.byKey(const Key('pos-customer')));
+    if (!await _waitFor(t, find.text('Test Customer Two'))) throw 'customer picker empty';
+    await t.tap(find.text('Test Customer Two').last);
+    await _pump(t, 2);
+    await t.tap(find.byKey(const Key('pos-cart')));
+    await _pump(t, 2);
+    await t.tap(find.text('Full').last);
+    await _pump(t, 1);
+    await shot(b, t, 'admin_90_pos_review');
+    await t.tap(find.byKey(const Key('pos-complete')));
+    await _pump(t, 6);
+    final after = await _count('shop_sales');
+    if (after != before + 1) throw 'sale not saved ($before → $after)';
+  });
+
+  await _step('admin payment in', () async {
+    final before = await _count('pos_payments');
+    await _go(t, 'store-admin');
+    await t.tap(find.byKey(const Key('qa-payin')));
+    if (!await _waitFor(t, find.text('Test Customer One'))) throw 'customer picker empty';
+    await t.tap(find.text('Test Customer One').last);
+    if (!await _waitFor(t, find.byKey(const Key('payin-amount')))) throw 'payment dialog missing';
+    await t.enterText(find.byKey(const Key('payin-amount')), '50');
+    await t.tap(find.byKey(const Key('payin-save')));
+    await _pump(t, 5);
+    if (await _count('pos_payments') != before + 1) throw 'payment not saved';
+  });
+
+  await _step('admin wholesale expense', () async {
+    final before = await _count('wholesale_expenses');
+    await _go(t, 'store-admin');
+    await t.tap(find.byKey(const Key('wh-tab-wexpense')));
+    await _pump(t, 3);
+    await t.tap(find.byKey(const Key('wexp-add')));
+    if (!await _waitFor(t, find.byKey(const Key('wexp-cat')))) throw 'expense form missing';
+    await t.tap(find.byKey(const Key('wexp-cat')));
+    await _pump(t, 2);
+    await t.tap(find.byType(DropdownMenuItem<String>).last);
+    await _pump(t, 1);
+    await t.enterText(find.byKey(const Key('wexp-amount')), '20');
+    await t.tap(find.byKey(const Key('wexp-save')));
+    await _pump(t, 5);
+    if (await _count('wholesale_expenses') != before + 1) throw 'expense not saved';
+  });
+
+  await _step('admin purchase tax entry', () async {
+    final before = await _count('pt_entries');
+    await _go(t, 'purchase-tax');
+    if (!await _waitFor(t, find.byKey(const Key('pt-new')))) throw 'no new-entry button';
+    await t.tap(find.byKey(const Key('pt-new')));
+    if (!await _waitFor(t, find.byKey(const Key('pt-company')))) throw 'entry form missing';
+    await t.tap(find.byKey(const Key('pt-company')));
+    await _pump(t, 2);
+    await t.tap(find.text('Test Supplier Alpha').last);
+    await _pump(t, 1);
+    await t.enterText(find.byKey(const Key('pt-invoice')), 'E2E-${DateTime.now().millisecondsSinceEpoch}');
+    await t.enterText(find.byKey(const Key('pt-amount')), '115');
+    await _pump(t, 1);
+    await shot(b, t, 'admin_91_pt_form');
+    await t.tap(find.byKey(const Key('pt-save')));
+    await _pump(t, 6);
+    if (await _count('pt_entries') != before + 1) throw 'purchase tax entry not saved';
+  });
+
+  await _step('admin payroll generate', () async {
+    await _go(t, 'payroll');
+    final gen = find.byKey(const Key('pay-gen'));
+    if (gen.evaluate().isNotEmpty) {
+      await t.tap(gen);
+      await _pump(t, 5);
+    }
+    await shot(b, t, 'admin_92_payroll');
+    if ((await db.from('payslips').select('id')).isEmpty) throw 'no payslips created';
+  });
+
+  await _step('admin reports generate', () async {
+    await _go(t, 'reports');
+    await t.tap(find.byKey(const Key('rep-generate')));
+    await _pump(t, 6);
+    await shot(b, t, 'admin_93_reports');
+    if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'report error';
+  });
+
+  await _step('admin profit summary', () async {
+    await _go(t, 'profit-summary');
+    await t.tap(find.byKey(const Key('ps-generate')));
+    await _pump(t, 6);
+    await shot(b, t, 'admin_94_profit');
+  });
+
+  await _back(t);
+  if (failures.isNotEmpty) debugPrint('E2E FAILURES:\n${failures.join('\n')}');
+}

@@ -80,5 +80,6 @@ void main() {
       await runFlows(binding, t, user, shot);
       await logout(t);
     }
+    expect(failures, isEmpty, reason: failures.join('\n'));
   });
 }
