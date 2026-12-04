@@ -1,14 +1,16 @@
-// Port of src/routes/_app/payroll.tsx (PDF slips are shared as text summaries).
+// Port of src/routes/_app/payroll.tsx
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import 'manual_payslips_screen.dart';
 import 'monthly_screens.dart' show monthLabelIso;
+import 'payslip_pdf.dart';
 
 double _num(String v) {
   final n = double.tryParse(v) ?? 0;
@@ -66,13 +68,30 @@ class _PayrollScreenState extends State<PayrollScreen> {
     if (mounted) setState(() => busy = false);
   }
 
-  void _share(List<Map<String, dynamic>> slips) {
-    final b = StringBuffer('*Payroll — ${monthLabelIso(month)}*\n');
-    for (final s in slips) {
-      b.writeln('${s['employee_name']} (${s['shop_name'] ?? ''}) · Basic ${num2(s['basic'])} · Net ${num2(s['net'])} · ${s['status']}');
+  List<Map<String, dynamic>> _shops = [];
+
+  Future<void> _pdf(List<Map<String, dynamic>> slips) async {
+    toast('Making PDF…');
+    try {
+      await sharePayslips(await withAdvanceDue(slips), _shops, 'payslips-${month.substring(0, 7)}.pdf');
+    } catch (e) {
+      toastError(e);
     }
-    b.writeln('\nTotal: ${sar(slips.fold<num>(0, (a, s) => a + toNum(s['net'])))}');
-    Share.share(b.toString());
+  }
+
+  Future<void> _xlsx(List<Map<String, dynamic>> slips) async {
+    try {
+      await shareExcel('payroll-${month.substring(0, 7)}.xlsx', {
+        'Payroll': [
+          ['Shop', 'Employee', 'Iqama', 'Basic', 'Absent days', 'Absence deduction', 'OT hours', 'OT amount', 'Bonus', 'Advance', 'Penalty', 'Net', 'Status'],
+          for (final s in slips)
+            [s['shop_name'], s['employee_name'], s['iqama'], toNum(s['basic']), toNum(s['absent_days']), toNum(s['absence_deduction']), toNum(s['overtime_hours']), toNum(s['overtime_amount']),
+              toNum(s['bonus']), toNum(s['advance_deduction']), toNum(s['penalty']), toNum(s['net']), s['status']],
+        ],
+      });
+    } catch (e) {
+      toastError(e);
+    }
   }
 
   @override
@@ -80,7 +99,14 @@ class _PayrollScreenState extends State<PayrollScreen> {
     if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can see payroll.');
     return AsyncBody<List<Map<String, dynamic>>>(
       key: ValueKey(month),
-      load: () async => rows(await db.from('payslips').select().eq('month', month).order('shop_name').order('employee_name')),
+      load: () async {
+        final r = await Future.wait<dynamic>([
+          db.from('payslips').select().eq('month', month).order('shop_name').order('employee_name'),
+          db.from('shops').select('id,name').eq('is_deleted', false).order('name'),
+        ]);
+        _shops = rows(r[1]);
+        return rows(r[0]);
+      },
       builder: (context, slips, reload) {
         final groups = <String, List<Map<String, dynamic>>>{};
         for (final s in slips) {
@@ -98,6 +124,13 @@ class _PayrollScreenState extends State<PayrollScreen> {
             color: AppColors.primary.withValues(alpha: .08),
             child: ListTile(title: Text(tr('Total to pay')), subtitle: Text('${slips.length} ${tr('employees')} · ${pending.length} ${tr('pending')}'), trailing: Text(sar(total), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
           ),
+          OutlinedButton.icon(
+            key: const Key('pay-manual'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualPayslipsScreen(shops: _shops, month: month))),
+            icon: const Icon(Icons.print_outlined),
+            label: Text(tr('Manual pay slips (type yourself)')),
+          ),
+          const SizedBox(height: 6),
           if (slips.isEmpty) ...[
             EmptyState('${tr('No payslips for')} ${monthLabelIso(month)}'),
             FilledButton(key: const Key('pay-gen'), onPressed: busy ? null : _generate, child: Text(tr('Create payslips'))),
@@ -124,7 +157,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Row(children: [
-                      Expanded(child: OutlinedButton.icon(onPressed: () => _share(g.value), icon: const Icon(Icons.share, size: 16), label: Text(tr('Share')))),
+                      Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(g.value), icon: const Icon(Icons.print_outlined, size: 16), label: Text(tr('Slips PDF')))),
                       const SizedBox(width: 8),
                       Expanded(
                         child: FilledButton(
@@ -157,7 +190,11 @@ class _PayrollScreenState extends State<PayrollScreen> {
                 ),
               ),
             ]),
-            OutlinedButton.icon(onPressed: () => _share(slips), icon: const Icon(Icons.share), label: Text(tr('Share all'))),
+            Row(children: [
+              Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(slips), icon: const Icon(Icons.print_outlined), label: Text(tr('All slips PDF')))),
+              const SizedBox(width: 8),
+              Expanded(child: OutlinedButton.icon(onPressed: () => _xlsx(slips), icon: const Icon(Icons.download), label: Text(tr('Excel')))),
+            ]),
           ],
         ]);
       },
