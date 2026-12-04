@@ -15,6 +15,7 @@ import '../../core/session.dart';
 import '../../ui/widgets.dart';
 import 'wh_data.dart';
 import '../../logic/vat.dart';
+import '../../core/log.dart';
 
 String money(num v) => fmtMoney(v);
 String fmtMoney(num v) {
@@ -80,12 +81,17 @@ Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
       final v = '${c?['vat_number'] ?? ''}'.trim();
       if (v.isNotEmpty) d.customerVat = v;
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logError('invoice:83', e, st);
+  }
   double currentDue = 0;
   if (cid != null) {
     try {
       currentDue = (await fetchCustomerBalance(cid)).currentDue;
-    } catch (_) {}
+    } catch (e, st) {
+      logError('invoice customer balance', e, st);
+      toast('Could not load the customer balance — previous due is not shown on this invoice.', error: true);
+    }
   }
   d.previousDue = (currentDue - toNum(r['due_amount'])).clamp(0, double.infinity).toDouble();
   d.newDue = currentDue;
@@ -94,7 +100,10 @@ Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
     for (final x in rows(await db.from('sale_returned_qty_v').select('item_key,returned_qty').eq('sale_id', saleId))) {
       ret['${x['item_key']}'] = toNum(x['returned_qty']).toDouble();
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logError('invoice returned qty', e, st);
+    toast('Could not load returns — returned quantities are not shown on this invoice.', error: true);
+  }
   d.items = [
     for (final it in (r['items'] as List? ?? []))
       InvoiceItem('${it['name'] ?? ''}', toNum(it['qty']).toDouble(), toNum(it['price']).toDouble(), toNum(it['free_qty']).toDouble(),
@@ -112,7 +121,9 @@ Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
       d.sellerPhone = '${s['phone'] ?? ''}';
       d.logoUrl = s['logo_url']?.toString();
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logError('invoice:121', e, st);
+  }
   final t = saleVatTotals([for (final it in d.items) (price: it.price, qty: it.qty, freeQty: it.freeQty)], d.total);
   d.taxable = t.taxable / 100;
   d.vat = t.vat / 100;

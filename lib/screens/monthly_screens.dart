@@ -10,6 +10,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import '../core/log.dart';
 
 const _mn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 String monthLabelIso(String iso) {
@@ -341,7 +342,10 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
       final d = DateTime.parse(month);
       try {
         await db.from('company_opening_balances').upsert({'month': _first(DateTime(d.year, d.month + 1, 1)), 'amount': snap['final_business_profit'], 'notes': 'Auto: carried from ${month.substring(0, 7)}', 'created_by': uid}, onConflict: 'month');
-      } catch (_) {}
+      } catch (e, st) {
+        logError('monthly close carry-forward', e, st);
+        toast('Month closed, but next month\'s opening balance could not be saved. Set it in Company Transactions → Opening Balance.', error: true);
+      }
       toast('${monthLabelIso(month)} closed');
       bank.clear();
       _k.currentState?.reload();

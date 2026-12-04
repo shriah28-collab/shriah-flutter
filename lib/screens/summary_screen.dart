@@ -11,6 +11,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'shell.dart';
+import '../core/log.dart';
 
 class _HomeData {
   final double companyOpening, totalShopCash, wholesaleValue, employeeOutstanding, companyBalance, companyOpeningMonth;
@@ -96,7 +97,9 @@ class _SummaryViewState extends State<_SummaryView> {
       try {
         final l = (jsonDecode(raw) as List).map((e) => _Holder('${e['name'] ?? ''}', toNum(e['amount']).toDouble())).toList();
         if (l.isNotEmpty && mounted) setState(() => holders = l);
-      } catch (_) {}
+      } catch (e, st) {
+        logError('summary_screen:99', e, st);
+      }
     });
   }
 

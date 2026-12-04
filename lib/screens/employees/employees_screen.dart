@@ -16,6 +16,7 @@ import '../../ui/widgets.dart';
 import '../pages.dart';
 import '../shell.dart';
 import 'wallet.dart';
+import '../../core/log.dart';
 
 String employeeReference(String id) => 'EMP-${id.substring(0, 8).toUpperCase()}';
 const _fnEmp = 'flutter-employee';
@@ -631,7 +632,9 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
     if (a.isAdmin && emp['user_id'] != null) {
       try {
         login = await callServer(_fnEmp, 'getEmployeeLogin', {'user_id': emp['user_id']}) as Map?;
-      } catch (_) {}
+      } catch (e, st) {
+        logError('employees_screen:634', e, st);
+      }
     }
     if (!mounted) return;
     await showSheet(

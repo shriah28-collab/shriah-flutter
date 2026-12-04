@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
+import '../core/log.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -96,7 +97,9 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
     });
     try {
       await f;
-    } catch (_) {}
+    } catch (e, st) {
+      logError('widgets:99', e, st);
+    }
   }
 
   @override

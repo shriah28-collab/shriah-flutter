@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'session.dart';
+import 'log.dart';
 
 /// Sends this user's location while an admin has switched tracking on for them
 /// (same rules as the web app: 25 m / 20 s filter, queued, flushed every 30 s).
@@ -47,10 +48,14 @@ class LocationTracker extends ChangeNotifier {
     try {
       final r = await db.from('emp_tracking').select('tracking_enabled').eq('user_id', uid).maybeSingle();
       enabled = r?['tracking_enabled'] == true;
-    } catch (_) {}
+    } catch (e, st) {
+      logError('location_tracker:50', e, st);
+    }
     try {
       permission = await Geolocator.checkPermission();
-    } catch (_) {}
+    } catch (e, st) {
+      logError('location_tracker:53', e, st);
+    }
     if (enabled && permitted) {
       await _startWatch();
     } else {
@@ -68,7 +73,9 @@ class LocationTracker extends ChangeNotifier {
         final p = await Geolocator.requestPermission();
         if (p == LocationPermission.always) permission = p;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      logError('location_tracker:71', e, st);
+    }
     await refresh();
     return permitted;
   }

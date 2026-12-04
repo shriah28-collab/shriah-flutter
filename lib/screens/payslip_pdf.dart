@@ -8,6 +8,8 @@ import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../logic/payroll.dart';
+import '../core/log.dart';
+import '../ui/widgets.dart' show toast;
 
 String _f(num n) => NumberFormat('#,##0.00').format(n);
 String _f0(num n) => NumberFormat('#,##0.##').format(n);
@@ -218,7 +220,10 @@ Future<List<Map<String, dynamic>>> withAdvanceDue(List<Map<String, dynamic>> lis
     for (final b in rows(await db.rpc('employee_advance_balance', params: {'_ids': ids}))) {
       bal['${b['employee_id']}'] = toNum(b['balance']).toDouble();
     }
-  } catch (_) {}
+  } catch (e, st) {
+    logError('payslip advance balance', e, st);
+    toast('Could not load advance balances — "Advance due" on these slips may show 0. Check the connection and try again.', error: true);
+  }
   return [
     for (final r in list)
       if (r['advance_due_after'] != null)

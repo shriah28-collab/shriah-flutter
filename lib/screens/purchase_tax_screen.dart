@@ -17,6 +17,7 @@ import '../ui/tutorial.dart';
 import '../ui/widgets.dart';
 import '../ui/share_card.dart';
 import '../logic/purchase_tax_math.dart';
+import '../core/log.dart';
 export '../logic/purchase_tax_math.dart';
 
 const _treat = {'standard': 'Standard', 'zero': 'Zero-rated', 'exempt': 'Exempt', 'out_of_scope': 'Out of scope'};
@@ -1543,7 +1544,9 @@ class _CompanyDocsState extends State<_CompanyDocs> {
         await db.from('pt_company_documents').update(meta).eq('id', replace['id']);
         try {
           await db.storage.from(bucket).remove(['${replace['file_path']}']);
-        } catch (_) {}
+        } catch (e, st) {
+          logError('purchase_tax_screen:1546', e, st);
+        }
         toast('Document replaced');
       } else {
         await db.from('pt_company_documents').insert({'company_id': widget.companyId, 'doc_type': docType, ...meta});
@@ -1571,7 +1574,9 @@ class _CompanyDocsState extends State<_CompanyDocs> {
       await db.from('pt_company_documents').delete().eq('id', d['id']);
       try {
         await db.storage.from(bucket).remove(['${d['file_path']}']);
-      } catch (_) {}
+      } catch (e, st) {
+        logError('purchase_tax_screen:1574', e, st);
+      }
       toast('Document removed');
       await _load();
     } catch (e) {

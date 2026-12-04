@@ -13,6 +13,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
+import '../core/log.dart';
 
 const vaultBucket = 'company-vault';
 const reminderOptions = [90, 60, 30, 15, 7, 1];
@@ -169,7 +170,9 @@ Future<void> openVaultFile(String path, {String? docId}) async {
     if (docId != null) {
       try {
         await db.rpc('vault_log_event', params: {'_doc': docId, '_action': 'preview', '_info': {}});
-      } catch (_) {}
+      } catch (e, st) {
+        logError('vault_screen:172', e, st);
+      }
     }
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   } catch (e) {
@@ -1093,7 +1096,9 @@ Future<bool> _permsSheet(BuildContext context, VaultData d) async {
                   try {
                     try {
                       await db.rpc('ensure_app_settings');
-                    } catch (_) {}
+                    } catch (e, st) {
+                      logError('vault_screen:1096', e, st);
+                    }
                     await db.from('app_settings').update({'vault_permissions': {for (final e in draft.entries) e.key: e.value.toList()}}).eq('id', 1);
                     toast('Company Vault permissions saved');
                     saved = true;
