@@ -15,6 +15,8 @@ import 'pages.dart';
 import 'price_compare_screen.dart';
 import 'purchase_tax_screen.dart';
 import 'reports_screen.dart';
+import 'profit_summary_screen.dart';
+import 'monthly_screens.dart';
 import 'shop/shop_screen.dart';
 import 'summary_screen.dart';
 import 'vault_screen.dart';
@@ -35,6 +37,9 @@ void registerScreens() {
     'approvals': (c) => const ApprovalsScreen(),
     'purchase-tax': (c) => const PurchaseTaxScreen(),
     'reports': (c) => const ReportsScreen(),
+    'profit-summary': (c) => const ProfitSummaryScreen(),
+    'monthly-snapshot': (c) => const MonthlySnapshotScreen(),
+    'monthly-closing': (c) => const MonthlyClosingScreen(),
     'settings': (c) => const SettingsScreen(),
     'shop-management': (c) => const ShopManagementScreen(),
     'activity': (c) => const ActivityScreen(),
