@@ -85,15 +85,13 @@ warning • A value for optional parameter 'icon' isn't ever given. Try removing
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:352:15 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:354:15 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:356:15 • prefer_const_constructors
-  error • Conditions must have a static type of 'bool'. Try changing the condition • lib/screens/purchase_tax_screen.dart:382:86 • non_bool_condition
-warning • The left operand can't be null, so the right operand is never executed. Try removing the operator and the right operand • lib/screens/purchase_tax_screen.dart:382:133 • dead_null_aware_expression
-  error • Expected an identifier • lib/screens/purchase_tax_screen.dart:382:154 • missing_identifier
-  error • Expected to find ':' • lib/screens/purchase_tax_screen.dart:382:154 • expected_token
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:492:13 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:543:13 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:908:13 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:1043:31 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:1341:29 • prefer_const_constructors
+   info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/reports_screen.dart:2:1 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/reports_screen.dart:144:9 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/rules_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/rules_screen.dart:73:54 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/rules_screen.dart:189:25 • prefer_const_constructors
@@ -166,4 +164,4 @@ warning • The left operand can't be null, so the right operand is never execut
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/ui/share_card.dart:100:15 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/widgets.dart:1:1 • deprecated_member_use
 
-165 issues found. (ran in 12.5s)
+163 issues found. (ran in 9.6s)
