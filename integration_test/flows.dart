@@ -40,7 +40,7 @@ Future<void> _tap(WidgetTester t, Finder f) async {
   await _pump(t, 1);
   if (f.evaluate().isEmpty) {
     try {
-      await t.scrollUntilVisible(f, 250, scrollable: find.byType(Scrollable).last, maxScrolls: 30);
+      await t.scrollUntilVisible(f, 250, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
     } catch (_) {}
   }
   try {
@@ -104,7 +104,12 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await _pump(t, 1);
       await shot(b, t, 'cashier_90_entry_form');
       await _tap(t, find.byKey(const Key('f-save')));
-      await _pump(t, 6);
+      await _pump(t, 3);
+      final dup = find.textContaining('Create');
+      if (find.textContaining('Duplicate').evaluate().isNotEmpty && dup.evaluate().isNotEmpty) {
+        await _tap(t, dup.last);
+      }
+      await _pump(t, 5);
       final after = await _count('shop_entries');
       if (after != before + 1) throw 'entry not saved ($before → $after)';
     });
