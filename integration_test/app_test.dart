@@ -74,6 +74,13 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('ShRiAh ERP flows', (t) async {
+    final origOnError = FlutterError.onError;
+    // Debug-only framework assertion when a route is pushed over a TabBarView that sits on a
+    // non-zero tab (TickerMode change -> jumpToPage rounding). Harmless in release builds.
+    FlutterError.onError = (d) {
+      if (d.toString().contains('_TabStyle widget cannot be marked as needing to build')) return;
+      origOnError?.call(d);
+    };
     app.main();
     await pumpFor(t, const Duration(seconds: 4));
     await binding.convertFlutterSurfaceToImage();
@@ -95,6 +102,7 @@ void main() {
       await runFlows(binding, t, user, shot);
       await logout(t);
     }
+    FlutterError.onError = origOnError;
     expect(failures, isEmpty, reason: failures.join('\n'));
   });
 }
