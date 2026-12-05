@@ -28,10 +28,10 @@
 00:01 +24: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: never below zero
 00:01 +25: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: rounded to halalas
 00:01 +26: loading /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart
-00:02 +26: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: daily (Saudi day)
-00:02 +27: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: monthly (1st .. working date)
-00:02 +28: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: all time
-00:02 +29: loading /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart
+00:01 +26: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: daily (Saudi day)
+00:01 +27: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: monthly (1st .. working date)
+00:01 +28: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: all time
+00:01 +29: loading /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart
 00:02 +29: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: unallocatedPaymentAmount subtracts in halalas (no float drift)
 00:02 +30: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeWholesaleFinancials stock, receivable, value, converted, expenses
 00:02 +31: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeWholesaleFinancials receivable never goes below zero
