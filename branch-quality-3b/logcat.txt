@@ -1,0 +1,129 @@
+12-05 00:57:02.082   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:02.083   911  2262 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 9ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:02.083   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:02.087   911  2261 D NetworkMonitor/100: PROBE_DNS www.google.com 13ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:02.100   911  2261 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+12-05 00:57:02.102  1392  1642 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-05 00:57:02.102  1392  1642 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-05 00:57:02.110   911  2262 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "connectivitycheck.gstatic.com": No address associated with hostname
+12-05 00:57:02.134   911  2260 D NetworkMonitor/100: PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "play.googleapis.com": No address associated with hostname
+12-05 00:57:02.343  2221  2221 D FlutterGeolocator: Attaching Geolocator to activity
+12-05 00:57:02.377  2221  2221 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
+12-05 00:57:02.377  2221  2221 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
+12-05 00:57:02.377  2221  2221 W oup.erp.flutter: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
+12-05 00:57:02.377  2221  2221 W oup.erp.flutter: Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
+12-05 00:57:02.386  2221  2221 D FlutterRenderer: Width is zero. 0,0
+12-05 00:57:02.398   556   905 D CoreBackPreview: Window{f09f481 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7a8f967, mPriority=0}
+12-05 00:57:02.416  2221  2221 D FlutterRenderer: Width is zero. 0,0
+12-05 00:57:02.424  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:02.432  2221  2237 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 00:57:02.504  2221  2221 D FlutterGeolocator: Creating service.
+12-05 00:57:02.505  2221  2221 D FlutterGeolocator: Binding to location service.
+12-05 00:57:02.515  2221  2221 D FlutterGeolocator: Geolocator foreground service connected
+12-05 00:57:02.515  2221  2221 D FlutterGeolocator: Initializing Geolocator services
+12-05 00:57:02.516  2221  2221 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-05 00:57:02.526  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:03.251  2221  2228 I oup.erp.flutter: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+12-05 00:57:03.661   556  1816 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 00:57:05.908  2221  2221 I flutter : 00:00 +0: ShRiAh ERP flows
+12-05 00:57:06.147   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:06.147   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:06.147   911  2317 D NetworkMonitor/100: PROBE_DNS www.google.com 9ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:06.147   911  2318 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 9ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:06.156   911  2318 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "connectivitycheck.gstatic.com": No address associated with hostname
+12-05 00:57:06.160   911  2317 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+12-05 00:57:06.180   911  2316 D NetworkMonitor/100: PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "play.googleapis.com": No address associated with hostname
+12-05 00:57:06.326  2221  2221 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+12-05 00:57:06.500   556   580 W ziparchive: Unable to open '/data/app/~~YXS7lH3mD2ewy4TVcwCfKg==/com.shriahgroup.erp.flutter-KYmHqQQU_lHe22SwrYRliA==/base.dm': No such file or directory
+12-05 00:57:06.501   556   576 W ziparchive: Unable to open '/data/app/~~YXS7lH3mD2ewy4TVcwCfKg==/com.shriahgroup.erp.flutter-KYmHqQQU_lHe22SwrYRliA==/base.dm': No such file or directory
+12-05 00:57:06.501   556   576 I ActivityTaskManager: Displayed com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +5s870ms
+12-05 00:57:06.503   556   576 I ActivityTaskManager: Fully drawn com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +5s870ms
+12-05 00:57:06.524   556   905 W InputManager-JNI: Input channel object '63400bf Splash Screen com.shriahgroup.erp.flutter (client)' was disposed without first being removed with the input manager!
+12-05 00:57:06.525   556  1574 D CoreBackPreview: Window{63400bf u0 Splash Screen com.shriahgroup.erp.flutter EXITING}: Setting back callback null
+12-05 00:57:07.746  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:07.950  2221  2353 D ProfileInstaller: Installing profile for com.shriahgroup.erp.flutter
+12-05 00:57:09.209   556   615 I AppsFilter: interaction: PackageSetting{f58a95b com.shriahgroup.erp.flutter/10126} -> PackageSetting{3bc05f8 com.android.inputmethod.latin/10090} BLOCKED
+12-05 00:57:09.210   556   615 I AppsFilter: interaction: PackageSetting{f58a95b com.shriahgroup.erp.flutter/10126} -> PackageSetting{6b04ad1 com.android.remoteprovisioner/10104} BLOCKED
+12-05 00:57:11.354  2221  2221 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{a529fa3 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 00:57:11.366  2221  2221 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{a529fa3 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 00:57:11.385  2221  2221 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{a529fa3 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 00:57:11.386  2221  2221 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{a529fa3 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 00:57:11.517  1328  1393 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 00:57:11.988   800  2383 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 00:57:12.152  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:12.162  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:12.165  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:12.294  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:12.367  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:12.368  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:14.192   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:14.192   911  2404 D NetworkMonitor/100: PROBE_DNS www.google.com 3ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:14.195   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:14.195   911  2405 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 6ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:14.197   911  2404 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+12-05 00:57:14.197   911  2405 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "connectivitycheck.gstatic.com": No address associated with hostname
+12-05 00:57:14.198   911  2403 D NetworkMonitor/100: PROBE_FALLBACK http://play.googleapis.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "play.googleapis.com": No address associated with hostname
+12-05 00:57:17.922  2221  2221 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{a529fa3 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 00:57:17.994  2221  2221 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{a529fa3 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 00:57:18.044  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:18.060  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:18.063  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:18.094  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:18.125  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:18.125  2221  2221 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:57:30.213   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:30.213   911  2420 D NetworkMonitor/100: PROBE_DNS www.google.com 3ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:30.215   911   911 W DnsResolver: resNetworkResult:android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:30.216   911  2421 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 6ms FAIL in type ADDRCONFIG android.net.DnsResolver$DnsException: android.system.ErrnoException: resNetworkResult failed: ECONNREFUSED (Connection refused)
+12-05 00:57:30.216   911  2420 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+12-05 00:57:30.217   911  2421 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "connectivitycheck.gstatic.com": No address associated with hostname
+12-05 00:57:30.218   911  2419 D NetworkMonitor/100: PROBE_FALLBACK http://www.google.com/gen_204 Probe failed with exception java.net.UnknownHostException: Unable to resolve host "www.google.com": No address associated with hostname
+12-05 00:57:36.270   556   742 E WifiHealthMonitor:  Hit PackageManager exception
+12-05 00:57:36.270   556   742 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: No module info for package: com.android.wifi
+12-05 00:57:53.071   556   837 W BatteryExternalStatsWorker: error reading Bluetooth stats: 11
+12-05 00:57:59.117  2221  2221 I flutter : LOGIN-DEBUG user=admin pwLength=14 pwAllAlnum=true signedIn=false access=false screen: ShRiAh Group ERP | Sign in to continue | Username, mobile or email | Password | Remember me | Sign in | English | বাংলা | العربية
+12-05 00:57:59.493  2221  2221 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-05 00:57:59.494  2221  2221 I flutter : The following TestFailure was thrown running a test:
+12-05 00:57:59.494  2221  2221 I flutter : Timed out waiting for Found 0 widgets with type "Shell": []
+12-05 00:57:59.494  2221  2221 I flutter : 
+12-05 00:57:59.494  2221  2221 I flutter : When the exception was thrown, this was the stack:
+12-05 00:57:59.495  2221  2221 I flutter : #0      waitFor (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:33:3)
+12-05 00:57:59.495  2221  2221 I flutter : <asynchronous suspension>
+12-05 00:57:59.495  2221  2221 I flutter : #1      login (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:59:5)
+12-05 00:57:59.495  2221  2221 I flutter : <asynchronous suspension>
+12-05 00:57:59.495  2221  2221 I flutter : #2      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:101:7)
+12-05 00:57:59.495  2221  2221 I flutter : <asynchronous suspension>
+12-05 00:57:59.495  2221  2221 I flutter : #3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+12-05 00:57:59.495  2221  2221 I flutter : <asynchronous suspension>
+12-05 00:57:59.496  2221  2221 I flutter : #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+12-05 00:57:59.497  2221  2221 I flutter : <asynchronous suspension>
+12-05 00:57:59.497  2221  2221 I flutter : #5      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+12-05 00:57:59.497  2221  2221 I flutter : <asynchronous suspension>
+12-05 00:57:59.497  2221  2221 I flutter : 
+12-05 00:57:59.497  2221  2221 I flutter : The test description was:
+12-05 00:57:59.497  2221  2221 I flutter :   ShRiAh ERP flows
+12-05 00:57:59.497  2221  2221 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-05 00:57:59.499  2221  2221 I flutter : 00:53 +0: ShRiAh ERP flows [E]
+12-05 00:57:59.499  2221  2221 I flutter :   Test failed. See exception logs above.
+12-05 00:57:59.499  2221  2221 I flutter :   The test description was: ShRiAh ERP flows
+12-05 00:57:59.500  2221  2221 I flutter :   
+12-05 00:57:59.511  2221  2221 I flutter : 00:53 +0 -1: (tearDownAll)
+12-05 00:57:59.532  2221  2221 I flutter : 00:53 +1 -1: Some tests failed.
+12-05 00:57:59.667   556  2417 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2437
+12-05 00:57:59.668   556  2417 I ActivityManager: Killing 2221:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2437
+12-05 00:57:59.672   556  2417 W ActivityTaskManager: Force removing ActivityRecord{4bafe65 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-05 00:57:59.674   556  2417 W InputManager-JNI: Input channel object 'f09f481 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-05 00:57:59.715   974   974 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-05 00:57:59.796   556  1572 V ActivityManager: Got obituary of 2221:com.shriahgroup.erp.flutter
+12-05 00:57:59.809   556   837 W InputMethodManagerService: Got RemoteException sending setActive(false) notification to pid 2221 uid 10126
+12-05 00:57:59.840   556   590 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-05 00:57:59.871   556   615 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-05 00:57:59.911   556  1816 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 00:57:59.914   556   615 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-05 00:57:59.930   556  1816 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 00:57:59.974   556   742 W WifiService: Couldn't get PackageInfo for package:com.shriahgroup.erp.flutter
+12-05 00:57:59.975   556   742 D WifiService: Remove settings for package:com.shriahgroup.erp.flutter
+12-05 00:57:59.975   556   742 D WifiConfigManager: Remove all networks for app ApplicationInfo{94aadeb com.shriahgroup.erp.flutter}
+12-05 00:57:59.975   556   663 V StorageManagerService: Package com.shriahgroup.erp.flutter does not have legacy storage
+12-05 00:57:59.979   556   641 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.shriahgroup.erp.flutter
+12-05 00:57:59.982  1392  1392 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
