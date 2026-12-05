@@ -80,8 +80,10 @@ jobs:
         id: testapk
         if: steps.sign.outcome == 'success'
         continue-on-error: true
+        env:
+          E2E_ACCOUNTS: ${{ secrets.E2E_ACCOUNTS }}
         run: |
-          flutter build apk --debug --target=integration_test/app_test.dart --target-platform android-x64 --dart-define=SB_ENV=test 2>&1 | tail -60 > ci_testapk.txt
+          flutter build apk --debug --target=integration_test/app_test.dart --target-platform android-x64 --dart-define=SB_ENV=test --dart-define=E2E_ACCOUNTS="$E2E_ACCOUNTS" 2>&1 | tail -60 > ci_testapk.txt
           (cd android && ./gradlew --stop) || true
           ls -la build/app/outputs/flutter-apk/ >> ci_testapk.txt
 

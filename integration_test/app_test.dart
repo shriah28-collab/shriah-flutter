@@ -9,12 +9,12 @@ import 'package:shriah_erp/screens/shell.dart';
 
 import 'flows.dart';
 
-const accounts = {
-  'admin': 'hOen5xYACw',
-  'cashier': '3cMxoPjPkV',
-  'wholesaler': '3Tcb8oSEUz',
-  'purchaser': 'NdrLhVH4FN',
-  'verifier': 'soTBY2mzJD',
+// Test-account passwords come from the E2E_ACCOUNTS GitHub secret ("admin:pw,cashier:pw,...")
+// passed with --dart-define. They are not kept in the code.
+const _accountsDefine = String.fromEnvironment('E2E_ACCOUNTS');
+final Map<String, String> accounts = {
+  for (final pair in _accountsDefine.split(',').where((x) => x.contains(':')))
+    pair.substring(0, pair.indexOf(':')).trim(): pair.substring(pair.indexOf(':') + 1).trim(),
 };
 
 Future<void> pumpFor(WidgetTester t, Duration d) async {
@@ -74,6 +74,8 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('ShRiAh ERP flows', (t) async {
+    expect(accounts.keys.toSet(), {'admin', 'cashier', 'wholesaler', 'purchaser', 'verifier'},
+        reason: 'E2E_ACCOUNTS secret is missing or incomplete (Settings → Secrets and variables → Actions).');
     final origOnError = FlutterError.onError;
     // Debug-only framework assertion when a route is pushed over a TabBarView that sits on a
     // non-zero tab (TickerMode change -> jumpToPage rounding). Harmless in release builds.

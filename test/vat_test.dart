@@ -46,6 +46,11 @@ void main() {
       final t = saleVatTotals([], 50);
       expect((t.lineNet, t.taxable, t.vat, t.grand), (0, 0, 0, 0));
     });
+    test('fractional qty: price is rounded to halalas first (same as web)', () {
+      // web: excl(125 × 0.333 = 41.625) = 36; rounding price × qty first would give 37
+      final t = saleVatTotals([(price: 1.25, qty: 0.333, freeQty: 0)], 0.42);
+      expect(t.lineNet, 36);
+    });
     test('several lines are rounded per line', () {
       final t = saleVatTotals([(price: 1, qty: 1, freeQty: 0), (price: 1, qty: 1, freeQty: 0)], 2);
       // each line: excl(100) = 87 -> lines 174; taxable excl(200) = 174
