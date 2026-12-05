@@ -1,0 +1,82 @@
+12-05 00:27:03.476  1405  1858 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=0, duration=4383, is_ringtone=0, album_artist=null, resolution=null, orientation=null, artist=pdx, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=1, bitrate=96000, cd_track_number=0, xmp=[], year=null, _data=/product/media/audio/notifications/vega.ogg, _size=29476, album=Unknown, genre=Unknown, is_alarm=0, title=Vega, track=0, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-05 00:27:03.476  1405  1858 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-05 00:27:03.809  1405  1858 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=10170, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=192000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Perseus.ogg, _size=236343, album=ringtones, genre=null, is_alarm=0, title=Perseus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-05 00:27:03.809  1405  1858 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-05 00:27:03.911  2197  2264 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+12-05 00:27:03.911  2197  2264 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+12-05 00:27:03.986  2197  2264 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+12-05 00:27:03.991  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/app/Activity;->getLaunchedFromUid()I (blocked, linking, denied)
+12-05 00:27:03.992  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/app/Activity;->getLaunchedFromUid()I (blocked, linking, denied)
+12-05 00:27:03.992  2197  2197 W IntentUtils: Intent verification failed: The intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x30000000 cmp=com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (has extras) } (with extras: android.util.MapCollections$KeySet@22ca2960) sent to com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity was not sent by this app. This intent will be IGNORED in release builds to prevent security vulnerabilities. If this launch was internal, see https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification for migration options.
+12-05 00:27:03.997  1405  1858 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=3000, is_ringtone=1, album_artist=null, resolution=null, orientation=null, artist=<unknown>, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1697119769, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=0, bitrate=80000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/ringtones/Andromeda.ogg, _size=24973, album=ringtones, genre=null, is_alarm=0, title=Andromeda, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-05 00:27:03.997  1405  1858 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-05 00:27:04.003  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/window/BackEvent;->getTouchX()F (blocked, linking, denied)
+12-05 00:27:04.003  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/window/BackEvent;->getTouchY()F (blocked, linking, denied)
+12-05 00:27:04.003  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/window/BackEvent;->getProgress()F (blocked, linking, denied)
+12-05 00:27:04.003  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/window/BackEvent;->getSwipeEdge()I (blocked, linking, denied)
+12-05 00:27:04.003  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/window/BackEvent;->getProgress()F (blocked, linking, denied)
+12-05 00:27:04.003  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/window/BackEvent;->getSwipeEdge()I (blocked, linking, denied)
+12-05 00:27:04.004  2197  2197 W oup.erp.flutter: type=1400 audit(0.0:15): avc: denied { read } for name="max_map_count" dev="proc" ino=50959 scontext=u:r:untrusted_app:s0:c126,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.shriahgroup.erp.flutter
+12-05 00:27:04.042  2197  2273 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-05 00:27:04.204  2197  2281 I flutter : The Dart VM service is listening on http://127.0.0.1:36967/ZdMSSB9qALM=/
+12-05 00:27:04.603  2197  2197 D FlutterGeolocator: Attaching Geolocator to activity
+12-05 00:27:04.661  1405  1699 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android
+12-05 00:27:04.662  1405  1699 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media
+12-05 00:27:04.702  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
+12-05 00:27:04.702  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
+12-05 00:27:04.702  2197  2197 W oup.erp.flutter: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
+12-05 00:27:04.702  2197  2197 W oup.erp.flutter: Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
+12-05 00:27:04.723  2197  2197 D FlutterRenderer: Width is zero. 0,0
+12-05 00:27:04.747   557   954 D CoreBackPreview: Window{39e8719 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cf889bf, mPriority=0}
+12-05 00:27:04.776  2197  2197 D FlutterRenderer: Width is zero. 0,0
+12-05 00:27:04.873  2197  2197 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:27:05.000  2197  2259 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 00:27:05.081  2197  2197 D FlutterGeolocator: Creating service.
+12-05 00:27:05.083  2197  2197 D FlutterGeolocator: Binding to location service.
+12-05 00:27:05.116  2197  2197 D FlutterGeolocator: Geolocator foreground service connected
+12-05 00:27:05.116  2197  2197 D FlutterGeolocator: Initializing Geolocator services
+12-05 00:27:05.116  2197  2197 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-05 00:27:05.137  2197  2197 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 00:27:05.844   557  1824 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 00:27:05.973  2197  2205 I oup.erp.flutter: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+12-05 00:27:09.134  2197  2197 I flutter : 00:00 +0: ShRiAh ERP flows
+12-05 00:27:09.460  2197  2197 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+12-05 00:27:09.460  2197  2197 I flutter : The following TestFailure was thrown running a test:
+12-05 00:27:09.460  2197  2197 I flutter : Expected: Set:['admin', 'cashier', 'wholesaler', 'purchaser', 'verifier']
+12-05 00:27:09.460  2197  2197 I flutter :   Actual: Set:[]
+12-05 00:27:09.460  2197  2197 I flutter :    Which: does not contain 'admin'
+12-05 00:27:09.460  2197  2197 I flutter : E2E_ACCOUNTS secret is missing or incomplete (Settings → Secrets and variables → Actions).
+12-05 00:27:09.460  2197  2197 I flutter : 
+12-05 00:27:09.460  2197  2197 I flutter : When the exception was thrown, this was the stack:
+12-05 00:27:09.460  2197  2197 I flutter : #4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:77:5)
+12-05 00:27:09.460  2197  2197 I flutter : #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+12-05 00:27:09.460  2197  2197 I flutter : <asynchronous suspension>
+12-05 00:27:09.460  2197  2197 I flutter : #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+12-05 00:27:09.461  2197  2197 I flutter : <asynchronous suspension>
+12-05 00:27:09.461  2197  2197 I flutter : #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+12-05 00:27:09.461  2197  2197 I flutter : <asynchronous suspension>
+12-05 00:27:09.461  2197  2197 I flutter : 
+12-05 00:27:09.461  2197  2197 I flutter : This was caught by the test expectation on the following line:
+12-05 00:27:09.461  2197  2197 I flutter :   file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart line 77
+12-05 00:27:09.461  2197  2197 I flutter : The test description was:
+12-05 00:27:09.461  2197  2197 I flutter :   ShRiAh ERP flows
+12-05 00:27:09.461  2197  2197 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
+12-05 00:27:09.466  2197  2197 I flutter : 00:00 +0: ShRiAh ERP flows [E]
+12-05 00:27:09.466  2197  2197 I flutter :   Test failed. See exception logs above.
+12-05 00:27:09.466  2197  2197 I flutter :   The test description was: ShRiAh ERP flows
+12-05 00:27:09.467  2197  2197 I flutter :   
+12-05 00:27:09.482  2197  2197 I flutter : 00:00 +0 -1: (tearDownAll)
+12-05 00:27:09.502  2197  2197 I flutter : 00:00 +1 -1: Some tests failed.
+12-05 00:27:09.631   557  1581 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 2310
+12-05 00:27:09.631   557  1581 I ActivityManager: Killing 2197:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 2310
+12-05 00:27:09.634   557  1581 W ActivityTaskManager: Force removing ActivityRecord{c83c98d u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-05 00:27:09.657   557  1581 W InputManager-JNI: Input channel object 'ebe0bbb Splash Screen com.shriahgroup.erp.flutter (client)' was disposed without first being removed with the input manager!
+12-05 00:27:09.658   557  1581 W InputManager-JNI: Input channel object '39e8719 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-05 00:27:09.729   966   966 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-05 00:27:09.775   557   889 V ActivityManager: Got obituary of 2197:com.shriahgroup.erp.flutter
+12-05 00:27:09.813   557   589 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-05 00:27:09.864   557   615 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-05 00:27:09.991   557  1824 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 00:27:09.991   557   615 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-05 00:27:10.025   557  1824 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 00:27:10.043  1405  1405 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED

@@ -1,0 +1,116 @@
+Resolving dependencies...
+Downloading packages...
+  archive 3.6.1 (4.7.1 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_picker 8.3.7 (13.4.1 available)
+  flutter_lints 4.0.0 (6.0.0 available)
+  geolocator 14.0.2 (14.1.2 available)
+  geolocator_linux 0.2.4 (0.2.6 available)
+  gsettings 0.2.8 (0.2.9 available)
+  image 4.3.0 (4.13.1 available)
+  latlong2 0.9.1 (0.10.1 available)
+  lints 4.0.0 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  mgrs_dart 2.0.0 (3.0.0 available)
+  mobile_scanner 6.0.11 (7.5.0 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  pdf 3.12.0 (3.13.1 available)
+  proj4dart 2.1.0 (3.0.1 available)
+  qr 3.0.3 (4.0.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  test_api 0.7.14 (0.7.15 available)
+  unicode 0.3.1 (1.1.9 available)
+  vector_math 2.4.3 (2.4.4 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.2.0 available)
+Got dependencies!
+27 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Installing build/app/outputs/flutter-apk/app-debug.apk...           3.8s
+D/FlutterGeolocator( 2197): Attaching Geolocator to activity
+D/FlutterRenderer( 2197): Width is zero. 0,0
+D/FlutterRenderer( 2197): Width is zero. 0,0
+D/FlutterJNI( 2197): Sending viewport metrics to the engine.
+I/Gralloc4( 2197): mapper 4.x is not supported
+D/HostConnection( 2197): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+W/OpenGLRenderer( 2197): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+D/EGL_emulation( 2197): eglCreateContext: 0x727a18df5290: maj 3 min 0 rcv 3
+D/EGL_emulation( 2197): eglMakeCurrent: 0x727a18df5290: ver 3 0 (tinfo 0x727c3b7c9180) (first time)
+W/Gralloc4( 2197): allocator 4.x is not supported
+D/HostConnection( 2197): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+D/FlutterGeolocator( 2197): Creating service.
+D/FlutterGeolocator( 2197): Binding to location service.
+D/FlutterGeolocator( 2197): Geolocator foreground service connected
+D/FlutterGeolocator( 2197): Initializing Geolocator services
+D/FlutterGeolocator( 2197): Flutter engine connected. Connected engine count 1
+D/FlutterJNI( 2197): Sending viewport metrics to the engine.
+I/oup.erp.flutter( 2197): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:44591/QBiiRTPTWIE=/
+VMServiceFlutterDriver: Isolate found with number: 3548939105560907
+VMServiceFlutterDriver: Isolate 3548939105560907 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 2197): 00:00 +0: ShRiAh ERP flows
+VMServiceFlutterDriver: Connected to Flutter application.
+I/flutter ( 2197): ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+I/flutter ( 2197): The following TestFailure was thrown running a test:
+I/flutter ( 2197): Expected: Set:['admin', 'cashier', 'wholesaler', 'purchaser', 'verifier']
+I/flutter ( 2197):   Actual: Set:[]
+I/flutter ( 2197):    Which: does not contain 'admin'
+I/flutter ( 2197): E2E_ACCOUNTS secret is missing or incomplete (Settings → Secrets and variables → Actions).
+I/flutter ( 2197): 
+I/flutter ( 2197): When the exception was thrown, this was the stack:
+I/flutter ( 2197): #4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:77:5)
+I/flutter ( 2197): #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+I/flutter ( 2197): <asynchronous suspension>
+I/flutter ( 2197): #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+I/flutter ( 2197): <asynchronous suspension>
+I/flutter ( 2197): #7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+I/flutter ( 2197): <asynchronous suspension>
+I/flutter ( 2197): 
+I/flutter ( 2197): This was caught by the test expectation on the following line:
+I/flutter ( 2197):   file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart line 77
+I/flutter ( 2197): The test description was:
+I/flutter ( 2197):   ShRiAh ERP flows
+I/flutter ( 2197): ════════════════════════════════════════════════════════════════════════════════════════════════════
+I/flutter ( 2197): 00:00 +0: ShRiAh ERP flows [E]
+I/flutter ( 2197):   Test failed. See exception logs above.
+I/flutter ( 2197):   The test description was: ShRiAh ERP flows
+I/flutter ( 2197):   
+I/flutter ( 2197): 00:00 +0 -1: (tearDownAll)
+I/flutter ( 2197): 00:00 +1 -1: Some tests failed.
+Failure Details:
+Failure in method: ShRiAh ERP flows
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Expected: Set:['admin', 'cashier', 'wholesaler', 'purchaser',
+'verifier']
+  Actual: Set:[]
+   Which: does not contain 'admin'
+E2E_ACCOUNTS secret is missing or incomplete (Settings → Secrets
+and variables → Actions).
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:77:5)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+<asynchronous suspension>
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart line 77
+The test description was:
+  ShRiAh ERP flows
+═════════════════════════════════════════════════════════════════
+
+end of failure 1
+
+
+
+exit=1
