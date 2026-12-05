@@ -113,15 +113,25 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci_e2e.sh
 
-      - name: Publish release (main only, and only when every check passed)
+      - name: Build LIVE APK (main only, same code as the tested APK, only the database differs)
+        id: live
         if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success'
+        continue-on-error: true
+        run: |
+          cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
+          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=live 2>&1 | tail -20
+          bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
+
+      - name: Publish release (main only, and only when every check passed)
+        if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success' && steps.live.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/app/outputs/flutter-apk/shriah-erp-signed.apk "ShRiAh-ERP-test-${{ github.run_number }}.apk"
-          gh release create "build-${{ github.run_number }}" "ShRiAh-ERP-test-${{ github.run_number }}.apk" \
-            --prerelease --title "Test build ${{ github.run_number }}" \
-            --notes "Commit $(git rev-parse HEAD). Connected to the TEST database."
+          cp /tmp/shriah-erp-test-signed.apk "ShRiAh-ERP-test-${{ github.run_number }}.apk"
+          cp /tmp/shriah-erp-live-signed.apk "ShRiAh-ERP-LIVE-${{ github.run_number }}.apk"
+          gh release create "build-${{ github.run_number }}" "ShRiAh-ERP-test-${{ github.run_number }}.apk" "ShRiAh-ERP-LIVE-${{ github.run_number }}.apk" \
+            --prerelease --title "Build ${{ github.run_number }}" \
+            --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database (for trying things). ShRiAh-ERP-LIVE: LIVE database (real business data, for staff)."
 
       - name: Save results for Claude
         if: always()
@@ -150,3 +160,4 @@ jobs:
           for x in "analyze:${{ steps.analyze.outcome }}" "unit:${{ steps.unit.outcome }}" "build:${{ steps.build.outcome }}" "sign:${{ steps.sign.outcome }}" "e2e:${{ steps.e2e.outcome }}"; do
             [ "${x#*:}" = success ] || { echo "::error::${x%%:*} did not pass (${x#*:})"; exit 1; }
           done
+          if [ "${{ github.ref_name }}" = main ] && [ "${{ steps.live.outcome }}" != success ]; then echo "::error::live APK did not build"; exit 1; fi

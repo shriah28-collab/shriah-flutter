@@ -13,8 +13,8 @@ if [ ! -f ci-keystore/release.jks ]; then
 fi
 pass=$(cat ci-keystore/pass.txt)
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-IN=build/app/outputs/flutter-apk/app-release.apk
-OUT=build/app/outputs/flutter-apk/shriah-erp-signed.apk
+IN=${1:-build/app/outputs/flutter-apk/app-release.apk}
+OUT=${2:-build/app/outputs/flutter-apk/shriah-erp-signed.apk}
 "$BT/zipalign" -f -p 4 "$IN" /tmp/aligned.apk
 "$BT/apksigner" sign --ks ci-keystore/release.jks --ks-pass "pass:$pass" --key-pass "pass:$pass" --ks-key-alias shriah --out "$OUT" /tmp/aligned.apk
 "$BT/apksigner" verify "$OUT"

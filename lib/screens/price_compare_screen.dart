@@ -430,7 +430,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                     final list = rows(await db.from('price_compare_records').select('supplier_name').not('supplier_name', 'is', null).limit(2000)).map((r) => '${r['supplier_name']}').toSet().toList()..sort();
                     if (!mounted) return;
                     final v = await showModalBottomSheet<String>(
-                      context: context,
+                      context: this.context,
                       builder: (c) => SafeArea(
                         child: ListView(shrinkWrap: true, children: [
                           ListTile(title: Text(tr('All suppliers')), onTap: () => Navigator.pop(c, '')),
