@@ -1,0 +1,21 @@
+# The APK signing key lives in the GitHub Actions cache. GitHub deletes a cache that nobody
+# reads for 7 days, and a lost key means every phone must uninstall the app to update.
+# This reads the cache twice a week so it stays alive even when no build runs.
+name: Keep signing key alive
+on:
+  schedule:
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        id: key
+        with:
+          path: ci-keystore
+          key: shriah-signing-keystore-v1
+      - name: Check
+        run: |
+          if [ "${{ steps.key.outputs.cache-hit }}" != "true" ]; then echo "::error::Signing key cache is missing"; exit 1; fi
+          echo "signing key cache present"
