@@ -39,18 +39,18 @@
 00:03 +33: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeShopPositions date range is inclusive
 00:03 +34: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: employee balances given minus received, last activity, outstanding ignores negatives
 00:03 +35: loading /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart
-00:04 +35: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers toHalalas rounds SAR to whole halalas
-00:04 +36: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers exclOfIncl removes 15% VAT
-00:04 +37: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers vatOfNet is 15%, rounded
-00:04 +38: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals plain sale
-00:04 +39: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty is not charged
-00:04 +40: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty above qty is capped at qty
-00:04 +41: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals discounted total: taxable comes from the sale total
-00:04 +42: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals taxable never exceeds the lines
-00:04 +43: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals no items
-00:04 +44: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals fractional qty: price is rounded to halalas first (same as web)
-00:04 +45: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals several lines are rounded per line
-00:04 +46: loading /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart
+00:03 +35: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers toHalalas rounds SAR to whole halalas
+00:03 +36: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers exclOfIncl removes 15% VAT
+00:03 +37: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers vatOfNet is 15%, rounded
+00:03 +38: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals plain sale
+00:03 +39: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty is not charged
+00:03 +40: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty above qty is capped at qty
+00:03 +41: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals discounted total: taxable comes from the sale total
+00:03 +42: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals taxable never exceeds the lines
+00:03 +43: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals no items
+00:03 +44: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals fractional qty: price is rounded to halalas first (same as web)
+00:03 +45: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals several lines are rounded per line
+00:03 +46: loading /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart
 00:04 +46: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: received / given / expected
 00:04 +47: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: shortage and extra beyond 1 halala
 00:04 +48: All tests passed!
