@@ -11,6 +11,8 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
+import 'live_tracking_screen.dart';
+import 'pages.dart' show openPage;
 import 'rules_screen.dart';
 
 // ---------------- Overview ----------------
@@ -141,8 +143,8 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
               child: ListTile(
                 leading: Icon(Icons.location_on_outlined, color: AppColors.primary),
                 title: Text(tr('Location tracking')),
-                subtitle: Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked. The live map opens in the web app.')}'),
-                trailing: TextButton(onPressed: () => launchUrl(Uri.parse('https://shriah.shop/live-tracking'), mode: LaunchMode.externalApplication), child: Text(tr('Open map'))),
+                subtitle: Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked.')}'),
+                trailing: TextButton(key: const Key('tracking-open-map'), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
               ),
             ),
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search people')), onChanged: (v) => setState(() => q = v.trim())),
