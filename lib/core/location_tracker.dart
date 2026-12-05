@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'session.dart';
@@ -11,17 +13,26 @@ import 'log.dart';
 
 /// Sends this user's location while an admin has switched tracking on for them
 /// (same rules as the web app: 25 m / 20 s filter, queued, flushed every 30 s).
-class LocationTracker extends ChangeNotifier {
+/// On Android it runs as a foreground service (notification + wake lock), so it keeps
+/// sending while the phone is locked; a standing-still phone still sends a point
+/// every minute so the admin's live view keeps showing it online.
+class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
   LocationTracker._();
   static final instance = LocationTracker._();
 
   static const _queueKey = 'erp_loc_queue';
   static const _minMeters = 25.0;
   static const _minMs = 20000;
+  static const _heartbeatMs = 60000; // live view marks a user offline after 3 min without a point
 
   bool enabled = false; // admin switched tracking on for this user
   LocationPermission permission = LocationPermission.denied;
   bool get permitted => permission == LocationPermission.always || permission == LocationPermission.whileInUse;
+  bool get background => permission == LocationPermission.always;
+
+  /// False when Android battery optimisation may stop tracking while the phone is locked.
+  bool batteryUnrestricted = true;
+  bool _observing = false;
 
   StreamSubscription<Position>? _sub;
   Timer? _flush, _poll;
@@ -29,12 +40,26 @@ class LocationTracker extends ChangeNotifier {
   int _lastAt = 0;
 
   Future<void> start() async {
+    if (!_observing) {
+      WidgetsBinding.instance.addObserver(this);
+      _observing = true;
+    }
     _poll?.cancel();
     await refresh();
     _poll = Timer.periodic(const Duration(minutes: 2), (_) => refresh());
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // A watch that could not start in the background (Android blocks that) starts on return.
+    if (state == AppLifecycleState.resumed && db.auth.currentUser != null) refresh();
+  }
+
   Future<void> stopAll() async {
+    if (_observing) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observing = false;
+    }
     _poll?.cancel();
     _poll = null;
     await _stopWatch();
@@ -56,6 +81,13 @@ class LocationTracker extends ChangeNotifier {
     } catch (e, st) {
       logError('location_tracker:53', e, st);
     }
+    if (enabled && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        batteryUnrestricted = await ph.Permission.ignoreBatteryOptimizations.isGranted;
+      } catch (e, st) {
+        logError('location_tracker:batt', e, st);
+      }
+    }
     if (enabled && permitted) {
       await _startWatch();
     } else {
@@ -73,6 +105,10 @@ class LocationTracker extends ChangeNotifier {
         final p = await Geolocator.requestPermission();
         if (p == LocationPermission.always) permission = p;
       }
+      if (permitted && defaultTargetPlatform == TargetPlatform.android) {
+        await ph.Permission.notification.request(); // Android 13+: shows the tracking notification
+        await requestBatteryUnrestricted();
+      }
     } catch (e, st) {
       logError('location_tracker:71', e, st);
     }
@@ -80,25 +116,76 @@ class LocationTracker extends ChangeNotifier {
     return permitted;
   }
 
+  /// Asks Android to stop battery optimisation for this app, so the phone's power saver
+  /// does not kill tracking while it is locked.
+  Future<void> requestBatteryUnrestricted() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      if (!await ph.Permission.ignoreBatteryOptimizations.isGranted) {
+        await ph.Permission.ignoreBatteryOptimizations.request();
+      }
+      batteryUnrestricted = await ph.Permission.ignoreBatteryOptimizations.isGranted;
+    } catch (e, st) {
+      logError('location_tracker:batt-req', e, st);
+    }
+    notifyListeners();
+  }
+
   Future<void> _startWatch() async {
     if (_sub != null) return;
     final settings = defaultTargetPlatform == TargetPlatform.android
         ? AndroidSettings(
             accuracy: LocationAccuracy.high,
-            distanceFilter: 15,
+            // No distance filter: a phone standing still must keep reporting, or the live
+            // view shows it offline. _onFix thins the fixes (25 m / 20 s, 1 per minute idle).
+            distanceFilter: 0,
+            intervalDuration: const Duration(seconds: 15),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
               notificationTitle: 'ShRiAh ERP',
               notificationText: 'Location tracking is active',
               enableWakeLock: true,
+              enableWifiLock: true,
+              setOngoing: true,
             ),
           )
-        : const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 15);
+        : const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 0);
     try {
-      _sub = Geolocator.getPositionStream(locationSettings: settings).listen(_onFix, onError: (_) {});
-    } catch (_) {
+      _sub = Geolocator.getPositionStream(locationSettings: settings).listen(_onFix, onError: _onStreamError);
+    } catch (e, st) {
+      logError('location_tracker:stream', e, st);
+      _sub = null;
       return;
     }
-    _flush = Timer.periodic(const Duration(seconds: 30), (_) => flush());
+    _flush = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
+  }
+
+  // E.g. Android refused to start the service from the background, or GPS was switched off:
+  // drop the watch so the next refresh (every 2 min, or on app resume) starts it again.
+  void _onStreamError(Object e, StackTrace st) {
+    logError('location_tracker:stream', e, st);
+    _sub?.cancel();
+    _sub = null;
+    _flush?.cancel();
+    _flush = null;
+  }
+
+  bool _beating = false;
+  Future<void> _tick() async {
+    // Heartbeat: some phones deliver no fixes while lying still; ask for one directly.
+    if (!_beating && DateTime.now().millisecondsSinceEpoch - _lastAt > _heartbeatMs + 15000) {
+      _beating = true;
+      try {
+        final p = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
+        );
+        await _onFix(p);
+      } catch (_) {
+        // no fix right now (GPS off / indoors); try again next tick
+      } finally {
+        _beating = false;
+      }
+    }
+    await flush();
   }
 
   Future<void> _stopWatch() async {
@@ -118,7 +205,7 @@ class LocationTracker extends ChangeNotifier {
   Future<void> _onFix(Position p) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final l = _last;
-    if (l != null && _dist(l.latitude, l.longitude, p.latitude, p.longitude) < _minMeters && now - _lastAt < _minMs * 3) return;
+    if (l != null && _dist(l.latitude, l.longitude, p.latitude, p.longitude) < _minMeters && now - _lastAt < _heartbeatMs) return;
     if (l != null && now - _lastAt < _minMs) return;
     _last = p;
     _lastAt = now;
