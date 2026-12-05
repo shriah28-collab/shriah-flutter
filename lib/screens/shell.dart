@@ -175,11 +175,55 @@ class ShellState extends State<Shell> {
         body: LocationTracker.instance.enabled && !LocationTracker.instance.permitted && !_skipLoc
             ? _locationGate(a.isAdmin)
             : allowed
-            ? KeyedSubtree(key: ValueKey('$_route-$_refresh'), child: buildScreen(context, _route))
+            ? _withBackgroundHint(KeyedSubtree(key: ValueKey('$_route-$_refresh'), child: buildScreen(context, _route)))
             : EmptyState("You don't have permission to access this page.", icon: Icons.lock_outline),
         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),
     );
+  }
+
+  bool _hideBgHint = false;
+
+  /// Tracking is on but may stop when the phone is locked: location is "only while using
+  /// the app" or battery optimisation can kill it. One tap fixes each.
+  Widget _withBackgroundHint(Widget body) {
+    final t = LocationTracker.instance;
+    if (_hideBgHint || !t.enabled || !t.permitted || (t.background && t.batteryUnrestricted)) return body;
+    return Column(children: [
+      Container(
+        key: const Key('loc-bg-hint'),
+        margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          const Icon(Icons.location_off_outlined, color: AppColors.warning, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              tr(!t.background
+                  ? 'Location stops when the phone is locked. Tap Fix and choose "Allow all the time".'
+                  : 'Battery saver may stop location when the phone is locked. Tap Fix and allow.'),
+              style: const TextStyle(fontSize: 12.5),
+            ),
+          ),
+          TextButton(
+            key: const Key('loc-bg-fix'),
+            onPressed: () async {
+              if (!t.background) {
+                await t.requestPermission();
+                // Android shows "Allow all the time" only once; after that it lives in app settings.
+                if (!t.background) await Geolocator.openAppSettings();
+              } else {
+                await t.requestBatteryUnrestricted();
+              }
+            },
+            child: Text(tr('Fix')),
+          ),
+          IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => _hideBgHint = true)),
+        ]),
+      ),
+      Expanded(child: body),
+    ]);
   }
 
   Widget _locationGate(bool admin) => Center(
