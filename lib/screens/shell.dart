@@ -37,6 +37,7 @@ const _groups = <String, List<_Nav>>{
     _Nav('company-transactions', 'Company Transactions', Icons.apartment, pageKey: 'company-transactions'),
     _Nav('approvals', 'Review', Icons.fact_check_outlined, adminOnly: true),
     _Nav('employees', 'Employees', Icons.people_outline, pageKey: 'employees'),
+    _Nav('live-tracking', 'Live Tracking', Icons.location_on_outlined, adminOnly: true),
     _Nav('daily-closing', 'Daily Closing', Icons.event_available, pageKey: 'daily-closing'),
     _Nav('daily-report', 'Daily Report', Icons.assignment_outlined, pageKey: 'daily-report'),
     _Nav('my-expenses', 'My Wallet', Icons.account_balance_wallet_outlined, pageKey: 'my-expenses'),
