@@ -1,1 +1,1 @@
-{"run": 110, "branch": "main", "sha": "fbde31d091aa745ad64a4db3877194afacb59c7e", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "failure"}
+{"run": 110, "branch": "main", "sha": "fbde31d091aa745ad64a4db3877194afacb59c7e", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "success"}
