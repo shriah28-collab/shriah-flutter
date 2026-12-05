@@ -1,300 +1,102 @@
-12-05 12:16:56.446  2162  2162 I flutter : #6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
-12-05 12:16:56.446  2162  2162 I flutter : #7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
-12-05 12:16:56.446  2162  2162 I flutter : #8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
-12-05 12:16:56.446  2162  2162 I flutter : #9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
-12-05 12:16:56.446  2162  2162 I flutter : #10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
-12-05 12:16:56.446  2162  2162 I flutter : #11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
-12-05 12:16:56.447  2162  2162 I flutter : #12     main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:84:20)
-12-05 12:16:56.447  2162  2162 I flutter : #13     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
-12-05 12:16:56.447  2162  2162 I flutter : #14     DebugOverflowIndicatorMixin._reportOverflow (package:flutter/src/rendering/debug_overflow_indicator.dart:259:18)
-12-05 12:16:56.447  2162  2162 I flutter : #15     DebugOverflowIndicatorMixin.paintOverflowIndicator (package:flutter/src/rendering/debug_overflow_indicator.dart:329:7)
-12-05 12:16:57.448  2162  2162 I flutter : #16     RenderFlex.paint.<anonymous closure> (package:flutter/src/rendering/flex.dart:1441:7)
-12-05 12:16:57.449  2162  2162 I flutter : #17     RenderFlex.paint (package:flutter/src/rendering/flex.dart:1449:6)
-12-05 12:16:57.449  2162  2162 I flutter : #18     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.449  2162  2162 I flutter : #19     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.449  2162  2162 I flutter : #20     RenderShiftedBox.paint (package:flutter/src/rendering/shifted_box.dart:98:15)
-12-05 12:16:57.449  2162  2162 I flutter : #21     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.450  2162  2162 I flutter : #22     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.450  2162  2162 I flutter : #23     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.450  2162  2162 I flutter : #24     RenderDecoratedBox.paint (package:flutter/src/rendering/proxy_box.dart:2508:11)
-12-05 12:16:57.450  2162  2162 I flutter : #25     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.450  2162  2162 I flutter : #26     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.450  2162  2162 I flutter : #27     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.450  2162  2162 I flutter : #28     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.450  2162  2162 I flutter : #29     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.450  2162  2162 I flutter : #30     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.450  2162  2162 I flutter : #31     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.450  2162  2162 I flutter : #32     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.450  2162  2162 I flutter : #33     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.450  2162  2162 I flutter : #34     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.450  2162  2162 I flutter : #35     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.450  2162  2162 I flutter : #36     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.450  2162  2162 I flutter : #37     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.451  2162  2162 I flutter : #38     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.451  2162  2162 I flutter : #39     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.451  2162  2162 I flutter : #40     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.451  2162  2162 I flutter : #41     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
-12-05 12:16:57.451  2162  2162 I flutter : #42     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
-12-05 12:16:57.451  2162  2162 I flutter : #43     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
-12-05 12:16:57.451  2162  2162 I flutter : #44     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
-12-05 12:16:57.451  2162  2162 I flutter : #45     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.451  2162  2162 I flutter : #46     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.451  2162  2162 I flutter : #47     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.451  2162  2162 I flutter : #48     RenderSliverMultiBoxAdaptor.paint (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:741:17)
-12-05 12:16:57.451  2162  2162 I flutter : #49     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.452  2162  2162 I flutter : #50     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.452  2162  2162 I flutter : #51     RenderSliverEdgeInsetsPadding.paint (package:flutter/src/rendering/sliver_padding.dart:270:15)
-12-05 12:16:57.452  2162  2162 I flutter : #52     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.452  2162  2162 I flutter : #53     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.452  2162  2162 I flutter : #54     RenderViewportBase._paintContents (package:flutter/src/rendering/viewport.dart:996:17)
-12-05 12:16:57.452  2162  2162 I flutter : #55     RenderViewportBase.paint (package:flutter/src/rendering/viewport.dart:981:7)
-12-05 12:16:57.452  2162  2162 I flutter : #56     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.452  2162  2162 I flutter : #57     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
-12-05 12:16:57.452  2162  2162 I flutter : #58     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
-12-05 12:16:57.452  2162  2162 I flutter : #59     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
-12-05 12:16:57.452  2162  2162 I flutter : #60     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
-12-05 12:16:57.452  2162  2162 I flutter : #61     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #62     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #63     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.453  2162  2162 I flutter : #64     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #65     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #66     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.453  2162  2162 I flutter : #67     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #68     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #69     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.453  2162  2162 I flutter : #70     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #71     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #72     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.453  2162  2162 I flutter : #73     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #74     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #75     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.453  2162  2162 I flutter : #76     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #77     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #78     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.453  2162  2162 I flutter : #79     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.453  2162  2162 I flutter : #80     RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
-12-05 12:16:57.453  2162  2162 I flutter : #81     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.453  2162  2162 I flutter : #82     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.454  2162  2162 I flutter : #83     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.454  2162  2162 I flutter : #84     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.454  2162  2162 I flutter : #85     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.455  2162  2162 I flutter : #86     RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
-12-05 12:16:57.455  2162  2162 I flutter : #87     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.455  2162  2162 I flutter : #88     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.455  2162  2162 I flutter : #89     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.455  2162  2162 I flutter : #90     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.455  2162  2162 I flutter : #91     PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
-12-05 12:16:57.455  2162  2162 I flutter : #92     PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
-12-05 12:16:57.455  2162  2162 I flutter : #93     PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
-12-05 12:16:57.455  2162  2162 I flutter : #94     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
-12-05 12:16:57.455  2162  2162 I flutter : #95     RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.455  2162  2162 I flutter : #96     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.455  2162  2162 I flutter : #97     PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.455  2162  2162 I flutter : #98     RenderSliverMultiBoxAdaptor.paint (package:flutter/src/rendering/sliver_multi_box_adaptor.dart:741:17)
-12-05 12:16:57.455  2162  2162 I flutter : #99     RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.455  2162  2162 I flutter : #100    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.457  2162  2162 I flutter : #101    RenderSliverEdgeInsetsPadding.paint (package:flutter/src/rendering/sliver_padding.dart:270:15)
-12-05 12:16:57.457  2162  2162 I flutter : #102    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.457  2162  2162 I flutter : #103    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.457  2162  2162 I flutter : #104    RenderViewportBase._paintContents (package:flutter/src/rendering/viewport.dart:996:17)
-12-05 12:16:57.457  2162  2162 I flutter : #105    PaintingContext.pushLayer (package:flutter/src/rendering/object.dart:523:12)
-12-05 12:16:57.457  2162  2162 I flutter : #106    PaintingContext.pushClipRect (package:flutter/src/rendering/object.dart:590:7)
-12-05 12:16:57.457  2162  2162 I flutter : #107    RenderViewportBase.paint (package:flutter/src/rendering/viewport.dart:971:38)
-12-05 12:16:57.457  2162  2162 I flutter : #108    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.457  2162  2162 I flutter : #109    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
-12-05 12:16:57.457  2162  2162 I flutter : #110    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
-12-05 12:16:57.457  2162  2162 I flutter : #111    PaintingContext._compositeChild (package:flutter/src/rendering/object.dart:277:7)
-12-05 12:16:57.457  2162  2162 I flutter : #112    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:258:7)
-12-05 12:16:57.457  2162  2162 I flutter : #113    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.457  2162  2162 I flutter : #114    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.457  2162  2162 I flutter : #115    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.457  2162  2162 I flutter : #116    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.457  2162  2162 I flutter : #117    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.457  2162  2162 I flutter : #118    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.457  2162  2162 I flutter : #119    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.458  2162  2162 I flutter : #120    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.458  2162  2162 I flutter : #121    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.459  2162  2162 I flutter : #122    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.459  2162  2162 I flutter : #123    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.459  2162  2162 I flutter : #124    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.459  2162  2162 I flutter : #125    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.459  2162  2162 I flutter : #126    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #127    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #128    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.461  2162  2162 I flutter : #129    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #130    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #131    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.461  2162  2162 I flutter : #132    RenderCustomPaint.paint (package:flutter/src/rendering/custom_paint.dart:641:11)
-12-05 12:16:57.461  2162  2162 I flutter : #133    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #134    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #135    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.461  2162  2162 I flutter : #136    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #137    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #138    RenderClipRect.paint (package:flutter/src/rendering/proxy_box.dart:1658:17)
-12-05 12:16:57.461  2162  2162 I flutter : #139    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #140    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #141    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
-12-05 12:16:57.461  2162  2162 I flutter : #142    RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
-12-05 12:16:57.461  2162  2162 I flutter : #143    RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
-12-05 12:16:57.461  2162  2162 I flutter : #144    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #145    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #146    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
-12-05 12:16:57.461  2162  2162 I flutter : #147    RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
-12-05 12:16:57.461  2162  2162 I flutter : #148    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.461  2162  2162 I flutter : #149    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.461  2162  2162 I flutter : #150    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.461  2162  2162 I flutter : #151    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
-12-05 12:16:57.462  2162  2162 I flutter : #152    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:57.462  2162  2162 I flutter : #153    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:57.462  2162  2162 I flutter : #154    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:57.462  2162  2162 I flutter : #155    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
-12-05 12:16:58.463  2162  2162 I flutter : #156    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
-12-05 12:16:58.464  2162  2162 I flutter : #157    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
-12-05 12:16:58.464  2162  2162 I flutter : #158    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.464  2162  2162 I flutter : #159    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:58.464  2162  2162 I flutter : #160    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
-12-05 12:16:58.464  2162  2162 I flutter : #161    RenderCustomMultiChildLayoutBox.paint (package:flutter/src/rendering/custom_layout.dart:419:5)
-12-05 12:16:58.464  2162  2162 I flutter : #162    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.464  2162  2162 I flutter : #163    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:58.464  2162  2162 I flutter : #164    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:58.464  2162  2162 I flutter : #165    _RenderInkFeatures.paint (package:flutter/src/material/material.dart:634:11)
-12-05 12:16:58.464  2162  2162 I flutter : #166    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.464  2162  2162 I flutter : #167    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:58.464  2162  2162 I flutter : #168    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:58.464  2162  2162 I flutter : #169    RenderPhysicalModel.paint.<anonymous closure> (package:flutter/src/rendering/proxy_box.dart:2251:15)
-12-05 12:16:58.464  2162  2162 I flutter : #170    PaintingContext.pushClipRRect (package:flutter/src/rendering/object.dart:627:14)
-12-05 12:16:58.464  2162  2162 I flutter : #171    RenderPhysicalModel.paint (package:flutter/src/rendering/proxy_box.dart:2238:21)
-12-05 12:16:58.465  2162  2162 I flutter : #172    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.465  2162  2162 I flutter : #173    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:58.465  2162  2162 I flutter : #174    RenderBoxContainerDefaultsMixin.defaultPaint (package:flutter/src/rendering/box.dart:3395:15)
-12-05 12:16:58.465  2162  2162 I flutter : #175    RenderStack.paintStack (package:flutter/src/rendering/stack.dart:710:5)
-12-05 12:16:58.465  2162  2162 I flutter : #176    RenderStack.paint (package:flutter/src/rendering/stack.dart:726:7)
-12-05 12:16:58.465  2162  2162 I flutter : #177    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.465  2162  2162 I flutter : #178    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:58.465  2162  2162 I flutter : #179    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:58.465  2162  2162 I flutter : #180    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.465  2162  2162 I flutter : #181    PaintingContext.paintChild (package:flutter/src/rendering/object.dart:266:13)
-12-05 12:16:58.465  2162  2162 I flutter : #182    RenderProxyBoxMixin.paint (package:flutter/src/rendering/proxy_box.dart:141:13)
-12-05 12:16:58.465  2162  2162 I flutter : #183    RenderObject._paintWithContext (package:flutter/src/rendering/object.dart:3586:7)
-12-05 12:16:58.465  2162  2162 I flutter : #184    PaintingContext._repaintCompositedChild (package:flutter/src/rendering/object.dart:181:11)
-12-05 12:16:58.465  2162  2162 I flutter : #185    PaintingContext.repaintCompositedChild (package:flutter/src/rendering/object.dart:126:5)
-12-05 12:16:58.465  2162  2162 I flutter : #186    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1326:31)
-12-05 12:16:58.465  2162  2162 I flutter : #187    PipelineOwner.flushPaint (package:flutter/src/rendering/object.dart:1336:15)
-12-05 12:16:58.465  2162  2162 I flutter : #188    RendererBinding.drawFrame (package:flutter/src/rendering/binding.dart:694:23)
-12-05 12:16:58.465  2162  2162 I flutter : #189    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1587:13)
-12-05 12:16:58.465  2162  2162 I flutter : #190    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-12-05 12:16:58.466  2162  2162 I flutter : #191    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
-12-05 12:16:58.466  2162  2162 I flutter : #192    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
-12-05 12:16:58.466  2162  2162 I flutter : #193    LiveTestWidgetsFlutterBinding._handleDrawFrame (package:flutter_test/src/binding.dart:2941:13)
-12-05 12:16:58.466  2162  2162 I flutter : #195    LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2930:18)
-12-05 12:16:58.466  2162  2162 I flutter : #196    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1201:5)
-12-05 12:16:58.467  2162  2162 I flutter : #198    _invoke (dart:ui/hooks.dart:443:10)
-12-05 12:16:58.467  2162  2162 I flutter : #199    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:453:5)
-12-05 12:16:58.467  2162  2162 I flutter : #200    _drawFrame (dart:ui/hooks.dart:413:31)
-12-05 12:16:58.467  2162  2162 I flutter : (elided 2 frames from dart:async)
-12-05 12:16:58.467  2162  2162 I flutter : 
-12-05 12:16:58.467  2162  2162 I flutter : This exception was caught while trying to describe the user-relevant code of another error.
-12-05 12:16:58.468  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-05 12:17:00.147  2162  2162 I flutter : E2E OK   cashier visits shop
-12-05 12:17:06.827  2162  2162 I flutter : E2E OK   cashier visits store-admin
-12-05 12:17:13.476  2162  2162 I flutter : E2E OK   cashier visits reports
-12-05 12:17:20.125  2162  2162 I flutter : E2E OK   cashier visits purchase-tax
-12-05 12:17:26.777  2162  2162 I flutter : E2E OK   cashier visits my-expenses
-12-05 12:17:33.427  2162  2162 I flutter : E2E OK   cashier visits daily-report
-12-05 12:17:40.094  2162  2162 I flutter : E2E OK   cashier visits settings
-12-05 12:17:43.444  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
-12-05 12:17:43.444  2162  2162 I flutter : The following assertion was thrown during layout:
-12-05 12:17:43.444  2162  2162 I flutter : A RenderFlex overflowed by 0.00244 pixels on the bottom.
-12-05 12:17:43.444  2162  2162 I flutter : 
-12-05 12:17:43.445  2162  2162 I flutter : The relevant error-causing widget was:
-12-05 12:17:43.445  2162  2162 I flutter :   Column
-12-05 12:17:43.445  2162  2162 I flutter :   Column:file:///home/runner/work/shriah-flutter/shriah-flutter/lib/screens/shop/shop_screen.dart:765:16
-12-05 12:17:43.445  2162  2162 I flutter : 
-12-05 12:17:43.445  2162  2162 I flutter : The overflowing RenderFlex has an orientation of Axis.vertical.
-12-05 12:17:43.445  2162  2162 I flutter : The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
-12-05 12:17:43.445  2162  2162 I flutter : black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
-12-05 12:17:43.445  2162  2162 I flutter : Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
-12-05 12:17:43.445  2162  2162 I flutter : RenderFlex to fit within the available space instead of being sized to their natural size.
-12-05 12:17:43.445  2162  2162 I flutter : This is considered an error condition because it indicates that there is content that cannot be
-12-05 12:17:43.445  2162  2162 I flutter : seen. If the content is legitimately bigger than the available space, consider clipping it with a
-12-05 12:17:43.445  2162  2162 I flutter : ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
-12-05 12:17:43.445  2162  2162 I flutter : like a ListView.
-12-05 12:17:43.445  2162  2162 I flutter : The specific RenderFlex in question is: RenderFlex#080bb OVERFLOWING:
-12-05 12:17:43.446  2162  2162 I flutter :   creator: Column ← Padding ← DecoratedBox ← Container ← Listener ← RawGestureDetector ←
-12-05 12:17:43.446  2162  2162 I flutter :     GestureDetector ← Semantics ← DefaultSelectionStyle ← Builder ← MouseRegion ← Semantics ← ⋯
-12-05 12:17:43.446  2162  2162 I flutter :   parentData: offset=Offset(13.0, 13.0) (can use size)
-12-05 12:17:43.446  2162  2162 I flutter :   constraints: BoxConstraints(w=115.0, h=154.8)
-12-05 12:17:43.446  2162  2162 I flutter :   size: Size(115.0, 154.8)
-12-05 12:17:43.446  2162  2162 I flutter :   direction: vertical
-12-05 12:17:43.446  2162  2162 I flutter :   mainAxisAlignment: start
-12-05 12:17:43.446  2162  2162 I flutter :   mainAxisSize: max
-12-05 12:17:43.446  2162  2162 I flutter :   crossAxisAlignment: start
-12-05 12:17:43.446  2162  2162 I flutter :   textDirection: ltr
-12-05 12:17:43.446  2162  2162 I flutter :   verticalDirection: down
-12-05 12:17:43.446  2162  2162 I flutter :   spacing: 0.0
-12-05 12:17:43.446  2162  2162 I flutter : ◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
-12-05 12:17:43.446  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-05 12:17:48.272  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{479925f VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-05 12:17:48.282  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{479925f VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-05 12:17:48.346  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:17:48.365  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:17:48.366  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:17:48.564   805  2358 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-05 12:17:49.847  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:17:49.868  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:17:49.869  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:00.412  2162  2162 I flutter : E2E OK   cashier adds a shop cash-in entry
-12-05 12:18:00.413  2162  2162 I flutter : supabase.auth: INFO: Signing out user with scope: local 
-12-05 12:18:03.174  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{479925f VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-05 12:18:03.177  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{479925f VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-05 12:18:03.208  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{479925f VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-05 12:18:03.210  2162  2162 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{479925f VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-12-05 12:18:03.250  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:03.264  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:03.268  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:03.313  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:03.330  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:03.330  2162  2162 D FlutterJNI: Sending viewport metrics to the engine.
-12-05 12:18:16.593  2162  2162 I flutter : E2E OK   wholesaler visits summary
-12-05 12:18:23.246  2162  2162 I flutter : E2E OK   wholesaler visits shop
-12-05 12:18:29.747  2162  2162 I flutter : E2E OK   wholesaler visits store-admin
-12-05 12:18:36.417  2162  2162 I flutter : E2E OK   wholesaler visits reports
-12-05 12:18:43.057  2162  2162 I flutter : E2E OK   wholesaler visits purchase-tax
-12-05 12:18:49.693  2162  2162 I flutter : E2E OK   wholesaler visits my-expenses
-12-05 12:18:56.342  2162  2162 I flutter : E2E OK   wholesaler visits daily-report
-12-05 12:19:03.009  2162  2162 I flutter : E2E OK   wholesaler visits settings
-12-05 12:19:03.009  2162  2162 I flutter : supabase.auth: INFO: Signing out user with scope: local 
-12-05 12:19:05.884  2162  2162 I flutter : ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-12-05 12:19:05.884  2162  2162 I flutter : The following message was thrown:
-12-05 12:19:05.884  2162  2162 I flutter : Multiple exceptions (5) were detected during the running of the current test, and at least one was
-12-05 12:19:05.884  2162  2162 I flutter : unexpected.
-12-05 12:19:05.884  2162  2162 I flutter : ════════════════════════════════════════════════════════════════════════════════════════════════════
-12-05 12:19:05.886  2162  2162 I flutter : 13:03 +0: ShRiAh ERP flows [E]
-12-05 12:19:05.887  2162  2162 I flutter :   Test failed. See exception logs above.
-12-05 12:19:05.887  2162  2162 I flutter :   The test description was: ShRiAh ERP flows
-12-05 12:19:05.888  2162  2162 I flutter :   
-12-05 12:19:05.898  2162  2162 I flutter : 13:03 +0 -1: (tearDownAll)
-12-05 12:19:06.265  2162  2162 I flutter : 13:04 +1 -1: Some tests failed.
-12-05 12:19:07.273   560  2342 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 3867
-12-05 12:19:07.274   560  2342 I ActivityManager: Killing 2162:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 3867
-12-05 12:19:07.283   560  2342 W ActivityTaskManager: Force removing ActivityRecord{b67d6d4 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
-12-05 12:19:07.289   560  2342 W InputManager-JNI: Input channel object 'af69bb0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
-12-05 12:19:07.372   560  2342 V ActivityManager: Got obituary of 2162:com.shriahgroup.erp.flutter
-12-05 12:19:07.419   989   989 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
-12-05 12:19:07.486   560   596 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
-12-05 12:19:07.511   560   619 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
-12-05 12:19:07.552   560  1895 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-05 12:19:07.555   560   619 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
-12-05 12:19:07.596  1400  1400 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
-12-05 12:19:07.616   560   746 W WifiService: Couldn't get PackageInfo for package:com.shriahgroup.erp.flutter
-12-05 12:19:07.616   560   746 D WifiService: Remove settings for package:com.shriahgroup.erp.flutter
-12-05 12:19:07.616   560   746 D WifiConfigManager: Remove all networks for app ApplicationInfo{3c6239f com.shriahgroup.erp.flutter}
-12-05 12:19:07.617   560  1895 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-05 12:19:07.622   560   664 V StorageManagerService: Package com.shriahgroup.erp.flutter does not have legacy storage
-12-05 12:19:07.639   989   989 D CarrierSvcBindHelper: onPackageRemoved: com.shriahgroup.erp.flutter
-12-05 12:19:07.648   560   644 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.shriahgroup.erp.flutter
-12-05 12:19:07.672   560   746 I PasspointManager: No app ops listener found for com.shriahgroup.erp.flutter
-12-05 12:19:07.672   560   746 W WifiService: Couldn't get PackageInfo for package:com.shriahgroup.erp.flutter
-12-05 12:19:07.672   560   746 D WifiService: Remove settings for package:com.shriahgroup.erp.flutter
-12-05 12:19:07.672   560   746 D WifiConfigManager: Remove all networks for app ApplicationInfo{1ac68ab com.shriahgroup.erp.flutter}
-12-05 12:19:07.678   560   746 I PasspointManager: No app ops listener found for com.shriahgroup.erp.flutter
+12-05 13:21:42.577  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:21:42.582  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:21:42.638  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:42.650  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:42.657  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:42.878   808  2365 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 13:21:43.984  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:44.007  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:44.009  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:51.625  2243  2243 I flutter : E2E OK   admin shop management add
+12-05 13:21:59.000  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:21:59.007  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:21:59.050  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:59.070  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:59.073  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:21:59.160  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:21:59.261   808  2365 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 13:22:03.692  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:22:03.718  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:22:03.720  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:22:04.783  2243  2243 I flutter : E2E OK   admin global search
+12-05 13:22:13.700  2243  2243 I flutter : E2E OK   admin notification bell
+12-05 13:22:22.300  2243  2243 I flutter : E2E OK   admin working date chip
+12-05 13:22:32.077  2243  2243 I flutter : E2E OK   admin vault tabs
+12-05 13:23:03.909  2243  2243 I flutter : E2E OK   admin rules tabs
+12-05 13:23:05.218  2243  2243 I flutter :   [1m[flutter_map][0m
+12-05 13:23:05.218  2243  2243 I flutter :     We want to help keep OpenStreetMap available for everyone. Our examples
+12-05 13:23:05.218  2243  2243 I flutter :     and demo app use the public tile servers, but they are NOT free to use by
+12-05 13:23:05.218  2243  2243 I flutter :     everyone! Please review whether the OpenStreetMap tile servers are suitable
+12-05 13:23:05.218  2243  2243 I flutter :     for your project.
+12-05 13:23:05.218  2243  2243 I flutter :     See:
+12-05 13:23:05.218  2243  2243 I flutter :       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+12-05 13:23:05.218  2243  2243 I flutter :       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+12-05 13:23:29.994  2243  2243 I flutter : E2E OK   admin live tracking
+12-05 13:23:42.880  2243  2243 I flutter : E2E OK   admin website settings
+12-05 13:23:59.226  2243  2243 I flutter : E2E OK   admin invoice settings
+12-05 13:24:46.457  2243  2243 I flutter : E2E OK   admin settings sections
+12-05 13:24:56.467  2243  2243 I flutter : E2E OK   admin closing assistant
+12-05 13:25:05.416  2243  2243 I flutter : E2E OK   admin manual payslips
+12-05 13:25:06.507  2243  2243 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-05 13:25:09.259  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:25:09.298  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:25:09.330  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:25:09.333  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:25:09.436  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:25:09.451  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:25:09.452  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:25:09.533  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:25:09.573  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:25:09.575  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:25:24.782  2243  2243 I flutter : E2E OK   cashier visits summary
+12-05 13:25:31.344  2243  2243 I flutter : E2E OK   cashier visits shop
+12-05 13:25:38.006  2243  2243 I flutter : E2E OK   cashier visits store-admin
+12-05 13:25:44.657  2243  2243 I flutter : E2E OK   cashier visits reports
+12-05 13:25:51.429  2243  2243 I flutter : E2E OK   cashier visits purchase-tax
+12-05 13:25:58.090  2243  2243 I flutter : E2E OK   cashier visits my-expenses
+12-05 13:26:04.737  2243  2243 I flutter : E2E OK   cashier visits daily-report
+12-05 13:26:11.408  2243  2243 I flutter : E2E OK   cashier visits settings
+12-05 13:26:20.065  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:26:20.076  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:26:20.209  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:20.229  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:20.233  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:20.398   808  2365 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-05 13:26:21.832  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:21.853  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:21.854  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:32.507  2243  2243 I flutter : E2E OK   cashier adds a shop cash-in entry
+12-05 13:26:32.508  2243  2243 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-05 13:26:35.215  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:26:35.231  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:26:35.254  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:26:35.255  2243  2243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{5c48829 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-05 13:26:35.303  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:35.319  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:35.320  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:35.352  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:35.376  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:35.376  2243  2243 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 13:26:50.020  2243  2243 I flutter : E2E OK   wholesaler visits summary
+12-05 13:26:56.673  2243  2243 I flutter : E2E OK   wholesaler visits shop
+12-05 13:27:03.176  2243  2243 I flutter : E2E OK   wholesaler visits store-admin
+12-05 13:27:09.822  2243  2243 I flutter : E2E OK   wholesaler visits reports
+12-05 13:27:16.472  2243  2243 I flutter : E2E OK   wholesaler visits purchase-tax
+12-05 13:27:23.123  2243  2243 I flutter : E2E OK   wholesaler visits my-expenses
+12-05 13:27:29.772  2243  2243 I flutter : E2E OK   wholesaler visits daily-report
+12-05 13:27:36.243  2243  2243 I flutter : E2E OK   wholesaler visits settings
+12-05 13:27:36.244  2243  2243 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-05 13:27:39.211  2243  2243 I flutter : 13:18 +1: (tearDownAll)
+12-05 13:27:39.875  2243  2243 I flutter : 13:19 +2: All tests passed!
+12-05 13:27:41.423   559  1846 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 3752
+12-05 13:27:41.424   559  1846 I ActivityManager: Killing 2243:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 3752
+12-05 13:27:41.428   559  1846 W ActivityTaskManager: Force removing ActivityRecord{92caf53 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-05 13:27:41.443   559  1846 W InputManager-JNI: Input channel object '38525f1 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-05 13:27:41.470  1003  1003 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-05 13:27:41.579   559   595 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-05 13:27:41.609   559   895 V ActivityManager: Got obituary of 2243:com.shriahgroup.erp.flutter
+12-05 13:27:41.678   559   618 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-05 13:27:41.732   559  1900 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 13:27:41.737   559   618 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-05 13:27:41.809  1407  1407 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
+12-05 13:27:41.843   559  1900 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
