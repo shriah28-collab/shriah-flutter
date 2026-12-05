@@ -520,7 +520,7 @@ class _ShopScreenState extends State<ShopScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.78,
+              childAspectRatio: 0.76, // 0.78 left the card a hair too short on some phones (overflow by 0.002 px)
               children: [for (final s in d.shops) _summaryCard(s, pos, b)],
             ),
           ],
