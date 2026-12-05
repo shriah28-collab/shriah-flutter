@@ -63,6 +63,12 @@ Future<void> login(WidgetTester t, String user) async {
     rethrow;
   }
   await pumpFor(t, const Duration(seconds: 3));
+  // Someone may have switched location tracking on for this test user (the emulator has no
+  // location permission): an admin can skip the "Allow location" screen.
+  if (find.byKey(const Key('loc-skip')).evaluate().isNotEmpty) {
+    await t.tap(find.byKey(const Key('loc-skip')));
+    await pumpFor(t, const Duration(seconds: 1));
+  }
 }
 
 Future<void> logout(WidgetTester t) async {
