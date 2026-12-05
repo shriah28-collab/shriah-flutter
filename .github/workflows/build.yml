@@ -113,9 +113,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci_e2e.sh
 
-      - name: Build LIVE APK (main only, same code as the tested APK, only the database differs)
+      - name: Build LIVE APK (same code as the tested APK, only the database differs)
         id: live
-        if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success'
+        if: steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success'
         continue-on-error: true
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
@@ -160,4 +160,4 @@ jobs:
           for x in "analyze:${{ steps.analyze.outcome }}" "unit:${{ steps.unit.outcome }}" "build:${{ steps.build.outcome }}" "sign:${{ steps.sign.outcome }}" "e2e:${{ steps.e2e.outcome }}"; do
             [ "${x#*:}" = success ] || { echo "::error::${x%%:*} did not pass (${x#*:})"; exit 1; }
           done
-          if [ "${{ github.ref_name }}" = main ] && [ "${{ steps.live.outcome }}" != success ]; then echo "::error::live APK did not build"; exit 1; fi
+          if [ "${{ steps.e2e.outcome }}" = success ] && [ "${{ steps.live.outcome }}" != success ]; then echo "::error::live APK did not build"; exit 1; fi
