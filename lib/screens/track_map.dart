@@ -232,7 +232,7 @@ class _TrackMapState extends State<TrackMap> {
         initialZoom: 11,
         onMapReady: _onReady,
         onLongPress: (_, p) => widget.onLongPress?.call(p.latitude, p.longitude),
-        onTap: (_, _) {
+        onTap: (_, __) {
           if (_sel != null) setState(() => _sel = null);
         },
       ),
