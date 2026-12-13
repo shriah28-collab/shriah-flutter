@@ -58,8 +58,21 @@ class _Day {
   _Day(this.d, this.r, this.color);
 }
 
+/// One trip played from the report table: Start (left the previous stop) -> STOP.
+class _Clip {
+  final String id;
+  final List<Pt> pts;
+  final int a, b; // indexes into pts
+  final String from, to;
+  final int n;
+  _Clip(this.id, this.pts, this.a, this.b, this.from, this.to, this.n);
+}
+
 class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   final mapCtl = TrackMapController();
+  final _scroll = ScrollController();
+  _Clip? clip;
+  double clipPos = 0; // fractional index between clip.a and clip.b
   bool mapReady = false;
   String tab = 'live';
   String? sel;
@@ -104,6 +117,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     PlaceNames.instance.removeListener(_refresh);
     _poll?.cancel();
     _play?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -186,6 +200,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   void _setTab(String t) {
     _stopPlay();
+    clip = null;
     setState(() {
       tab = t;
       idx = 0;
@@ -202,6 +217,79 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     _play?.cancel();
     _play = null;
     playing = false;
+  }
+
+  /// Plays one trip of the report on the map (about 8 seconds, whatever its length).
+  void _playClip(_Clip c) {
+    _stopPlay();
+    setState(() {
+      clip = c;
+      clipPos = c.a.toDouble();
+      playing = true;
+    });
+    mapCtl.select(null);
+    mapCtl.fit([for (final p in c.pts.sublist(c.a, c.b + 1)) (p.lat, p.lng)]);
+    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    final step = math.max(0.02, (c.b - c.a) / 80);
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (!mounted || clip != c || !playing) return;
+      _play = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        if (!mounted) return;
+        setState(() {
+          clipPos += step;
+          if (clipPos >= c.b) {
+            clipPos = c.b.toDouble();
+            _stopPlay();
+          }
+        });
+      });
+    });
+  }
+
+  void _toggleClip() {
+    final c = clip;
+    if (c == null) return;
+    if (playing) {
+      setState(_stopPlay);
+    } else if (clipPos >= c.b) {
+      _playClip(c);
+    } else {
+      final step = math.max(0.02, (c.b - c.a) / 80);
+      setState(() => playing = true);
+      _play = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        if (!mounted) return;
+        setState(() {
+          clipPos += step;
+          if (clipPos >= c.b) {
+            clipPos = c.b.toDouble();
+            _stopPlay();
+          }
+        });
+      });
+    }
+  }
+
+  void _resetClip() {
+    _stopPlay();
+    clip = null;
+  }
+
+  void _closeClip() {
+    setState(() {
+      _stopPlay();
+      clip = null;
+    });
+    _fit(force: true);
+  }
+
+  /// Position and time between two fixes, so the car moves smoothly even with sparse fixes.
+  (double, double, DateTime) _at(List<Pt> pts, double pos) {
+    final i = pos.floor().clamp(0, pts.length - 1);
+    final j = math.min(i + 1, pts.length - 1);
+    final f = (pos - i).clamp(0.0, 1.0);
+    final a = pts[i], b = pts[j];
+    final ms = a.t.millisecondsSinceEpoch + ((b.t.millisecondsSinceEpoch - a.t.millisecondsSinceEpoch) * f).round();
+    return (a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f, DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true));
   }
 
   void _togglePlay() {
@@ -258,7 +346,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   void _fit({bool force = false}) {
-    if (!mapReady) return;
+    if (!mapReady || (clip != null && !force)) return;
     _analyze();
     final key = '$tab|$sel|$date|$week|${route.length}';
     if (!force && _fitKey == key) return;
@@ -322,7 +410,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           final s = ev.stop;
           final name = _placeName(s.lat, s.lng);
           final now = day.d == _today() && i == r.events.length - 1 && DateTime.now().difference(s.end).inMinutes < 5;
-          marks.add(TMark('s-${day.d}-${ev.n}', s.lat, s.lng, MarkKind.stop,
+          marks.add(TMark('s-${day.d}-${ev.n}', s.lat, s.lng, MarkKind.stop, n: ev.n,
               title: '$prefix${tr('Stop')} ${ev.n} · $name',
               body: now
                   ? '${tr('Stopped at')} ${fmtTime(s.start)} · ${tr('still here')} (${fmtDur(DateTime.now().difference(s.start).inSeconds.toDouble())})'
@@ -339,6 +427,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   '${tr('Drove')} ${ev.km.toStringAsFixed(1)} km · ${fmtDur(ev.end.difference(ev.start).inSeconds.toDouble())}${toName != null ? ' → $toName' : ''}'));
         }
       }
+    }
+    final c = clip;
+    if (tab == 'report' && c != null) {
+      final (lat, lng, _) = _at(c.pts, clipPos);
+      final i = clipPos.floor();
+      lines.add(TLine('clip-all', [for (final p in c.pts.sublist(c.a, c.b + 1)) (p.lat, p.lng)], _routeColor.withValues(alpha: .35), width: 7));
+      lines.add(TLine('clip', [for (final p in c.pts.sublist(c.a, i + 1)) (p.lat, p.lng), (lat, lng)], _routeColor, width: 7));
+      marks.add(TMark('playhead', lat, lng, MarkKind.playhead));
     }
     final pts = _all?.pts ?? const <Pt>[];
     if (tab == 'play' && pts.isNotEmpty) {
@@ -373,7 +469,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   Widget _body(List<TMark> marks, List<TLine> lines) {
-    return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 28), children: [
+    return ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(14, 10, 14, 28), children: [
       Container(
         height: tab == 'live' ? 430 : 380,
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
@@ -402,7 +498,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ),
           if (loadingRoute) const Positioned(right: 12, top: 12, child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
           if (tab == 'live') Positioned(left: 10, right: 10, bottom: 10, child: _liveSheet()),
-          if (tab == 'report') Positioned(left: 10, bottom: 10, child: _legend()),
+          if (tab == 'report' && clip == null) Positioned(left: 10, bottom: 10, child: _legend()),
+          if (tab == 'report' && clip != null) Positioned(left: 10, right: 10, bottom: 10, child: _clipBar()),
           if (tab == 'play') Positioned(left: 10, right: 10, bottom: 10, child: _playCard()),
           if (tab == 'maps')
             Positioned(
@@ -491,6 +588,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           todayRoute = [];
         });
         mapCtl.select(null);
+        _resetClip();
         _loadToday();
         if (tab == 'report' || tab == 'play') _loadRoute();
       },
@@ -583,11 +681,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return Row(children: [
       seg('Day', !week, () {
         setState(() => week = false);
+        _resetClip();
         _loadRoute();
       }),
       const SizedBox(width: 6),
       seg('7 days', week, () {
         setState(() => week = true);
+        _resetClip();
         _loadRoute();
       }),
       const Spacer(),
@@ -597,7 +697,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2024), lastDate: DateTime.parse(_today()));
           if (d == null) return;
           setState(() => date = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}');
-          _loadRoute();
+          _resetClip();
+        _loadRoute();
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
@@ -766,6 +867,147 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
+  Widget _clipBar() {
+    final c = clip!;
+    final (_, _, t) = _at(c.pts, clipPos);
+    final done = (clipPos - c.a) / math.max(1, c.b - c.a);
+    return _glass(
+      padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+      Row(children: [
+        SizedBox(
+          width: 40,
+          height: 40,
+          child: FilledButton(
+            key: const Key('lt-clip-play'),
+            style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: EdgeInsets.zero),
+            onPressed: _toggleClip,
+            child: Icon(playing ? Icons.pause_rounded : (clipPos >= c.b ? Icons.replay_rounded : Icons.play_arrow_rounded)),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              const MarkWidget(kind: MarkKind.start, small: true),
+              const SizedBox(width: 4),
+              Flexible(child: Text(c.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.arrow_forward_rounded, size: 13, color: AppColors.muted)),
+              const MarkWidget(kind: MarkKind.stop, small: true),
+              const SizedBox(width: 4),
+              Flexible(child: Text('${c.n}. ${c.to}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
+            ]),
+            const SizedBox(height: 5),
+            ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: done.clamp(0.0, 1.0), minHeight: 5, color: AppColors.primaryGlow, backgroundColor: AppColors.soft)),
+            const SizedBox(height: 4),
+            Row(children: [
+              Text(fmtTime(c.pts[c.a].t), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+              const Spacer(),
+              Text(fmtTime(t), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+              const Spacer(),
+              Text(fmtTime(c.pts[c.b].t), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+            ]),
+          ]),
+        ),
+        IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Close'), onPressed: _closeClip, icon: Icon(Icons.close_rounded, size: 19, color: AppColors.muted)),
+      ]),
+    );
+  }
+
+  /// Stop table: one row per STOP. Tap a row to play the trip that ended there.
+  Widget _stopTable() {
+    final days = _days;
+    TextStyle h() => TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.muted);
+    final rows = <Widget>[];
+    for (final d in days.reversed) {
+      final r = d.r;
+      if (days.length > 1) {
+        rows.add(Padding(
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+          child: Text(_niceDay(d.d), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+        ));
+      }
+      final evs = r.events;
+      var prevStopEnd = -1; // index of the point where the previous stop ended
+      var any = false;
+      for (var i = 0; i < evs.length; i++) {
+        final ev = evs[i];
+        if (ev is! StopEvent) continue;
+        any = true;
+        final s = ev.stop;
+        final now = d.d == _today() && i == evs.length - 1 && DateTime.now().difference(s.end).inMinutes < 5;
+        // Trip into this stop: from where the previous stop ended (or the day's first fix) to arrival.
+        final a = prevStopEnd >= 0 ? prevStopEnd : 0;
+        final b = s.from;
+        final drives = evs.take(i).whereType<DriveEvent>().where((e) => e.from >= a && e.to <= b).toList();
+        final km = drives.fold<double>(0, (x, e) => x + e.km);
+        final driveSec = drives.fold<double>(0, (x, e) => x + e.end.difference(e.start).inSeconds);
+        final canPlay = b > a;
+        final fromName = prevStopEnd >= 0 ? _placeName(r.pts[a].lat, r.pts[a].lng) : tr('Day start');
+        final toName = _placeName(s.lat, s.lng);
+        final id = 's-${d.d}-${ev.n}';
+        final active = clip?.id == id;
+        prevStopEnd = s.to;
+        rows.add(InkWell(
+          key: Key('lt-row-${ev.n}'),
+          borderRadius: BorderRadius.circular(10),
+          onTap: canPlay ? () => _playClip(_Clip(id, r.pts, a, b, fromName, toName, ev.n)) : () => mapCtl.select(id),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: BoxDecoration(
+              color: active ? AppColors.accent.withValues(alpha: .6) : null,
+              borderRadius: BorderRadius.circular(10),
+              border: Border(bottom: BorderSide(color: AppColors.soft)),
+            ),
+            child: Row(children: [
+              SizedBox(width: 30, height: 30, child: MarkWidget(kind: MarkKind.stop, n: ev.n)),
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 5,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(toName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+                  if (canPlay && km > 0)
+                    Text('🚗 ${fmtDur(driveSec)} · ${km.toStringAsFixed(1)} km', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                ]),
+              ),
+              SizedBox(width: 44, child: Text(fmtTime(s.start), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+              SizedBox(width: 44, child: Text(now ? tr('now') : fmtTime(s.end), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: now ? AppColors.success : null))),
+              SizedBox(
+                width: 52,
+                child: Text(fmtDur(now ? DateTime.now().difference(s.start).inSeconds.toDouble() : s.seconds), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+              ),
+              SizedBox(
+                width: 28,
+                child: canPlay ? Icon(active && playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded, size: 22, color: AppColors.primaryGlow) : null,
+              ),
+            ]),
+          ),
+        ));
+      }
+      if (!any) rows.add(Padding(padding: const EdgeInsets.all(8), child: Text(tr('No stops yet.'), style: TextStyle(color: AppColors.muted))));
+    }
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+          child: Row(children: [
+            const SizedBox(width: 36),
+            Expanded(flex: 5, child: Text(tr('Place'), style: h())),
+            SizedBox(width: 44, child: Text(tr('Arrived'), textAlign: TextAlign.center, style: h())),
+            SizedBox(width: 44, child: Text(tr('Left'), textAlign: TextAlign.center, style: h())),
+            SizedBox(width: 52, child: Text(tr('Stayed'), textAlign: TextAlign.end, style: h())),
+            const SizedBox(width: 28),
+          ]),
+        ),
+        ...rows,
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(tr('Tap a row to play the trip to that stop on the map.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        ),
+      ]),
+    );
+  }
+
   List<Widget> _reportBelow() {
     final r = _all;
     if (route.isEmpty || r == null) {
@@ -785,6 +1027,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final distance = days.fold<double>(0, (a, d) => a + d.r.distanceKm);
     final stopped = days.fold<double>(0, (a, d) => a + d.r.stoppedSec);
     return [
+      const SizedBox(height: 10),
+      _stopTable(),
       const SizedBox(height: 10),
       Row(children: [
         Expanded(child: _stat('Distance', distance.toStringAsFixed(1), unit: 'km', bg: AppColors.card)),

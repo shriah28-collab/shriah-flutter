@@ -22,7 +22,8 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
 
   static const _queueKey = 'erp_loc_queue';
   static const _minMeters = 25.0;
-  static const _minMs = 20000;
+  static const _minMs = 12000;
+  static const _movingMs = 15000; // while driving: a fix every 15 s, so stops and starts are timed to the minute
   static const _heartbeatMs = 60000; // live view marks a user offline after 3 min without a point
 
   bool enabled = false; // admin switched tracking on for this user
@@ -38,6 +39,8 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _flush, _poll;
   Position? _last;
   int _lastAt = 0;
+  bool _moving = false;
+  int _ticks = 0;
 
   Future<void> start() async {
     if (!_observing) {
@@ -156,7 +159,9 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
       _sub = null;
       return;
     }
-    _flush = Timer.periodic(const Duration(seconds: 30), (_) => _tick());
+    // Many phones throttle the location stream in the background (seen: one fix per 90 s while
+    // driving), so every 15 s the app also asks for a fix itself when one is due.
+    _flush = Timer.periodic(const Duration(seconds: 15), (_) => _tick());
   }
 
   // E.g. Android refused to start the service from the background, or GPS was switched off:
@@ -171,12 +176,13 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
 
   bool _beating = false;
   Future<void> _tick() async {
-    // Heartbeat: some phones deliver no fixes while lying still; ask for one directly.
-    if (!_beating && DateTime.now().millisecondsSinceEpoch - _lastAt > _heartbeatMs + 15000) {
+    // Ask for a fix directly when one is due: every 15 s while moving, every minute when still.
+    final due = _moving ? _movingMs : _heartbeatMs + 15000;
+    if (!_beating && DateTime.now().millisecondsSinceEpoch - _lastAt > due - 1000) {
       _beating = true;
       try {
         final p = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 12)),
         );
         await _onFix(p);
       } catch (_) {
@@ -185,7 +191,8 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
         _beating = false;
       }
     }
-    await flush();
+    _ticks++;
+    if (_ticks.isEven) await flush();
   }
 
   Future<void> _stopWatch() async {
@@ -207,6 +214,9 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
     final l = _last;
     if (l != null && _dist(l.latitude, l.longitude, p.latitude, p.longitude) < _minMeters && now - _lastAt < _heartbeatMs) return;
     if (l != null && now - _lastAt < _minMs) return;
+    final secs = (now - _lastAt) / 1000;
+    final jump = l == null || secs <= 0 ? 0.0 : _dist(l.latitude, l.longitude, p.latitude, p.longitude) / secs;
+    _moving = p.speed > 2 || (jump > 2 && secs < 300);
     _last = p;
     _lastAt = now;
     final q = await _load();

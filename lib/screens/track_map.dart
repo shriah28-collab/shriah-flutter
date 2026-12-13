@@ -23,7 +23,8 @@ class TMark {
   final String title, body;
   final Color? color;
   final bool beside; // drawn up-right of its point, so a START never hides the STOP at the same spot
-  const TMark(this.id, this.lat, this.lng, this.kind, {this.label, this.title = '', this.body = '', this.color, this.beside = false});
+  final int? n; // stop number, shown as a badge (matches the report table)
+  const TMark(this.id, this.lat, this.lng, this.kind, {this.label, this.title = '', this.body = '', this.color, this.beside = false, this.n});
 }
 
 class TLine {
@@ -209,14 +210,14 @@ class _TrackMapState extends State<TrackMap> {
     );
   }
 
-  String _iconKey(TMark m) => '${m.kind.name}|${m.label ?? ''}|${m.color?.toARGB32() ?? 0}';
+  String _iconKey(TMark m) => '${m.kind.name}|${m.label ?? ''}|${m.color?.toARGB32() ?? 0}|${m.n ?? ''}';
 
   Future<void> _paint(TMark m, String key) async {
     if (_painting.contains(key)) return;
     _painting.add(key);
     try {
       final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 3.0;
-      final bytes = await paintMarker(m.kind, dpr, label: m.label, color: m.color);
+      final bytes = await paintMarker(m.kind, dpr, label: m.label, color: m.color, n: m.n);
       _icons[key] = gm.BitmapDescriptor.bytes(bytes, imagePixelRatio: dpr);
       if (mounted) setState(() {});
     } finally {
@@ -260,7 +261,7 @@ class _TrackMapState extends State<TrackMap> {
                 onTap: () => _tap(m),
                 child: m.beside
                     ? Transform.translate(offset: const Offset(20, -17), child: MarkWidget(kind: m.kind, label: m.label, color: m.color))
-                    : MarkWidget(kind: m.kind, label: m.label, color: m.color),
+                    : MarkWidget(kind: m.kind, label: m.label, color: m.color, n: m.n),
               ),
             ),
         ]),
@@ -328,7 +329,8 @@ class MarkWidget extends StatelessWidget {
   final String? label;
   final bool small;
   final Color? color;
-  const MarkWidget({super.key, required this.kind, this.label, this.small = false, this.color});
+  final int? n;
+  const MarkWidget({super.key, required this.kind, this.label, this.small = false, this.color, this.n});
 
   Widget _dot(Color c, double s) => Container(
         width: s,
@@ -365,6 +367,29 @@ class MarkWidget extends StatelessWidget {
       MarkKind.person => _dot(color ?? _personBlue, small ? 16 : 18),
       MarkKind.personOff => _dot(_offGrey, small ? 16 : 18),
     };
+    if (n != null && !small) {
+      return Center(
+        child: SizedBox(
+          width: 34,
+          height: 34,
+          child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+            icon,
+            Positioned(
+              right: -2,
+              top: -3,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 15),
+                height: 15,
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 1.5)),
+                child: Text('$n', style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800, height: 1)),
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
     if (label == null || small) return Center(child: icon);
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
@@ -379,7 +404,7 @@ class MarkWidget extends StatelessWidget {
 }
 
 /// PNG bytes for a Google Maps marker icon, drawn at the screen's pixel ratio.
-Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? color}) async {
+Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? color, int? n}) async {
   final rec = ui.PictureRecorder();
   final c = Canvas(rec);
   const iconSize = 28.0;
@@ -414,6 +439,14 @@ Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? 
       c.drawPath(_octagon(r.deflate(2)), Paint()..color = stopRed);
       final t = TextPainter(text: const TextSpan(text: 'STOP', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w900)), textDirection: TextDirection.ltr)..layout();
       t.paint(c, r.center - Offset(t.width / 2, t.height / 2));
+      if (n != null) {
+        final nt = TextPainter(text: TextSpan(text: '$n', style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800)), textDirection: TextDirection.ltr)..layout();
+        final bw = math.max(14.0, nt.width + 6);
+        final badge = RRect.fromRectAndRadius(Rect.fromLTWH(r.right - bw + 3, r.top - 1.5, bw, 14), const Radius.circular(7));
+        c.drawRRect(badge.inflate(1.5), Paint()..color = Colors.white);
+        c.drawRRect(badge, Paint()..color = const Color(0xFF0F172A));
+        nt.paint(c, badge.center - Offset(nt.width / 2, nt.height / 2));
+      }
     case MarkKind.start:
       final rr = r.deflate(1);
       c.drawCircle(rr.center + const Offset(0, 1), rr.width / 2, shadow);
