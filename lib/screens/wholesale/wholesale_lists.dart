@@ -157,9 +157,15 @@ class _RecentEntriesState extends State<RecentEntries> {
           Text('$sign SAR ${NumberFormat('#,##0.##').format(toNum(e['amount']))}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sign == '+' ? const Color(0xFF059669) : const Color(0xFFE11D48))),
           if (k == 'sale') ...[
             const SizedBox(width: 6),
-            InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => shareSaleInvoice(context, '${e['id']}'),
+            PopupMenuButton<String>(
+              key: Key('wa-${e['id']}'),
+              tooltip: tr('Share invoice on WhatsApp'),
+              padding: EdgeInsets.zero,
+              onSelected: (v) => sendSaleInvoiceToWhatsApp(context, '${e['id']}', v),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'image', child: Text(tr('Invoice as picture'))),
+                PopupMenuItem(value: 'pdf', child: Text(tr('Invoice as PDF'))),
+              ],
               child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Icons.chat_outlined, size: 14, color: Color(0xFF25D366))),
             ),
           ],

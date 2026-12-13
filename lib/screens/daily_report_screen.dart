@@ -11,8 +11,8 @@ import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'wholesale/sale_detail.dart';
 
-/// Business date in Asia/Dhaka (UTC+6) — same as dhakaToday() on the web.
-String dhakaToday() => ymd(DateTime.now().toUtc().add(const Duration(hours: 6)));
+/// Saudi business date — same as reportBusinessDate() on the web (audit BUG-10; was Asia/Dhaka).
+String dhakaToday() => riyadhToday();
 
 /// Reads every page of a query (1000 rows per page), like fetchAll() on the web.
 

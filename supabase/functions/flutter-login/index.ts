@@ -31,13 +31,18 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // 3 wrong passwords lock the account for 5 minutes, even for the right password (same as the web).
+  const { data: lockedUntil } = await admin.rpc("erp_login_locked_until", { _identifier: identifier });
+  if (lockedUntil) return json({ ok: false, reason: "locked", until: String(lockedUntil) });
+
   const { data: matches, error } = await admin.rpc("verify_erp_login", { _identifier: identifier, _password: password });
   if (error) return json({ ok: false, reason: "error" }, 500);
 
   const match = Array.isArray(matches) ? matches[0] : null;
   if (!match?.email) {
-    await admin.rpc("bump_failed_login", { _identifier: identifier });
-    return json({ ok: false });
+    const { data: fail } = await admin.rpc("erp_login_failed", { _identifier: identifier });
+    if (fail?.locked_until) return json({ ok: false, reason: "locked", until: String(fail.locked_until) });
+    return json({ ok: false, tries_left: typeof fail?.tries_left === "number" ? fail.tries_left : null });
   }
 
   const { data: prof } = await admin.from("profiles").select("id").ilike("email", match.email).maybeSingle();

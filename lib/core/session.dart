@@ -12,7 +12,9 @@ SupabaseClient get db => Supabase.instance.client;
 class LoginResult {
   final bool ok;
   final String? reason;
-  const LoginResult(this.ok, [this.reason]);
+  final String? until;
+  final int? triesLeft;
+  const LoginResult(this.ok, [this.reason, this.until, this.triesLeft]);
 }
 
 /// Signed-in user, profile and access. One instance for the whole app.
@@ -81,7 +83,10 @@ class AppSession extends ChangeNotifier {
   Future<LoginResult> signIn(String identifier, String password) async {
     final res = await db.functions.invoke('flutter-login', body: {'identifier': identifier.trim(), 'password': password});
     final data = res.data is Map ? res.data as Map : {};
-    if (data['ok'] != true) return LoginResult(false, data['reason']?.toString());
+    if (data['ok'] != true) {
+      final left = data['tries_left'];
+      return LoginResult(false, data['reason']?.toString(), data['until']?.toString(), left is num ? left.toInt() : null);
+    }
     final tokenHash = data['token_hash']?.toString();
     if (tokenHash == null || tokenHash.isEmpty) return const LoginResult(false, 'error');
     await db.auth.verifyOTP(type: OtpType.magiclink, tokenHash: tokenHash);
