@@ -333,7 +333,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           final name = from != null ? _placeName(from.lat, from.lng) : _placeName(ev.startLat, ev.startLng);
           final next = i + 1 < r.events.length ? r.events[i + 1] : null;
           final toName = next is StopEvent ? _placeName(next.stop.lat, next.stop.lng) : null;
-          marks.add(TMark('st-${day.d}-${ev.from}', from?.lat ?? ev.startLat, from?.lng ?? ev.startLng, MarkKind.start,
+          marks.add(TMark('st-${day.d}-${ev.from}', from?.lat ?? ev.startLat, from?.lng ?? ev.startLng, MarkKind.start, beside: from != null,
               title: '$prefix${tr('Start')} · $name',
               body: '${tr('Started at')} ${fmtTime(ev.start)}${from != null ? ' · ${tr('after')} ${fmtDur(from.seconds)} ${tr('stop')}' : ''}\n'
                   '${tr('Drove')} ${ev.km.toStringAsFixed(1)} km · ${fmtDur(ev.end.difference(ev.start).inSeconds.toDouble())}${toName != null ? ' → $toName' : ''}'));

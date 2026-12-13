@@ -22,7 +22,8 @@ class TMark {
   final String? label; // pill text above the marker (live view)
   final String title, body;
   final Color? color;
-  const TMark(this.id, this.lat, this.lng, this.kind, {this.label, this.title = '', this.body = '', this.color});
+  final bool beside; // drawn up-right of its point, so a START never hides the STOP at the same spot
+  const TMark(this.id, this.lat, this.lng, this.kind, {this.label, this.title = '', this.body = '', this.color, this.beside = false});
 }
 
 class TLine {
@@ -170,7 +171,7 @@ class _TrackMapState extends State<TrackMap> {
         markerId: gm.MarkerId(m.id),
         position: gm.LatLng(m.lat, m.lng),
         icon: icon,
-        anchor: m.label != null ? const Offset(.5, 1) : const Offset(.5, .5),
+        anchor: m.label != null ? const Offset(.5, 1) : (m.beside ? const Offset(-.15, 1.05) : const Offset(.5, .5)),
         consumeTapEvents: true,
         onTap: () => _tap(m),
       ));
@@ -255,7 +256,12 @@ class _TrackMapState extends State<TrackMap> {
               width: m.label != null ? 170 : 34,
               height: m.label != null ? 48 : 34,
               alignment: m.label != null ? Alignment.topCenter : Alignment.center,
-              child: GestureDetector(onTap: () => _tap(m), child: MarkWidget(kind: m.kind, label: m.label, color: m.color)),
+              child: GestureDetector(
+                onTap: () => _tap(m),
+                child: m.beside
+                    ? Transform.translate(offset: const Offset(20, -17), child: MarkWidget(kind: m.kind, label: m.label, color: m.color))
+                    : MarkWidget(kind: m.kind, label: m.label, color: m.color),
+              ),
             ),
         ]),
         const fm.SimpleAttributionWidget(source: Text('OpenStreetMap'), alignment: Alignment.topRight),
