@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, 'quality-*', 'port-*']
+    branches: [main, 'quality-*', 'port-*', 'feat-*']
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,8 @@ jobs:
           key: gradle-${{ runner.os }}-v1
 
       - name: Generate Android project
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: bash tools/ci_prepare_android.sh
 
       - name: Get packages
@@ -61,7 +63,7 @@ jobs:
         id: build
         if: steps.unit.outcome == 'success'
         continue-on-error: true
-        run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=test 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=test --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
 
       - name: Signing key (kept in the Actions cache)
         if: steps.build.outcome == 'success'
@@ -119,7 +121,7 @@ jobs:
         continue-on-error: true
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
-          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=live 2>&1 | tail -20
+          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
           bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
 
       - name: Publish release (main only, and only when every check passed)

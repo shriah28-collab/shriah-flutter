@@ -1217,3 +1217,61 @@ Scan Barcode	مسح الباركود	বারকোড স্ক্যান
 Location stops when the phone is locked. Tap Fix and choose "Allow all the time".	يتوقف الموقع عند قفل الهاتف. اضغط إصلاح واختر "السماح طوال الوقت".	ফোন লক হলে লোকেশন বন্ধ হয়ে যায়। ঠিক করুন চাপুন এবং "সবসময় অনুমতি দিন" বেছে নিন।
 Battery saver may stop location when the phone is locked. Tap Fix and allow.	قد يوقف توفير البطارية الموقع عند قفل الهاتف. اضغط إصلاح واسمح.	ফোন লক হলে ব্যাটারি সেভার লোকেশন বন্ধ করে দিতে পারে। ঠিক করুন চাপুন এবং অনুমতি দিন।
 Fix	إصلاح	ঠিক করুন
+Places	الأماكن	জায়গা
+Choose a person	اختر شخصاً	একজন বাছাই করুন
+updated	تحديث	আপডেট
+Tracking is off for this person.	التتبع متوقف لهذا الشخص.	এই ব্যক্তির ট্র্যাকিং বন্ধ।
+Speed	السرعة	স্পিড
+Stops	التوقفات	থামা
+Last fix	آخر موقع	শেষ লোকেশন
+of	من	এর মধ্যে
+online	متصل	অনলাইন
+Who is tracked	من يتم تتبعه	কে ট্র্যাক হচ্ছে
+Rules	القواعد	Rules
+Tracking	التتبع	ট্র্যাকিং
+No route for this period.	لا يوجد مسار لهذه الفترة.	এই সময়ে কোনো রুট নেই।
+Stop	توقف	স্টপ
+No signal	لا إشارة	সিগন্যাল নেই
+No data for this period.	لا توجد بيانات لهذه الفترة.	এই সময়ে কোনো ডাটা নেই।
+Distance	المسافة	দূরত্ব
+Driving	القيادة	চালানো
+Stopped	متوقف	থেমে আছে
+Max speed	أقصى سرعة	সর্বোচ্চ স্পিড
+Average speed	متوسط السرعة	গড় স্পিড
+stops	توقفات	বার থামা
+Tap a row to see it on the map. Tap ✎ to name a place.	اضغط على سطر لرؤيته على الخريطة. اضغط ✎ لتسمية المكان.	লাইনে ট্যাপ করলে ম্যাপে দেখাবে। ✎ চাপলে জায়গার নাম দিন।
+now	الآن	এখন
+here now	هنا الآن	এখন এখানে
+stopped	توقف	থেমেছিল
+No stops yet.	لا توقفات بعد.	এখনও থামেনি।
+Named places	الأماكن المسماة	নাম দেওয়া জায়গা
+Add my location	أضف موقعي	আমার লোকেশন যোগ
+Long-press on the map to add a place here.	اضغط مطولاً على الخريطة لإضافة مكان.	ম্যাপে চেপে ধরে রাখলে সেখানে জায়গা যোগ হবে।
+Shops, warehouse and places visited often. A stop inside a place shows its name in reports.	المحلات والمستودع والأماكن المتكررة. التوقف داخل المكان يظهر باسمه في التقارير.	দোকান, গুদাম আর যেখানে বেশি যাওয়া হয়। এর ভেতরে থামলে রিপোর্টে এই নাম দেখাবে।
+No places yet.	لا أماكن بعد.	এখনও কোনো জায়গা নেই।
+Radius	النطاق	রেডিয়াস
+Delete place?	حذف المكان؟	জায়গাটা মুছবেন?
+Name this place	سمِّ هذا المكان	এই জায়গার নাম দিন
+Edit place	تعديل المكان	জায়গা এডিট
+Place name	اسم المكان	জায়গার নাম
+e.g. Shop 1 – Waly Al Ahd	مثال: محل 1 – ولي العهد	যেমন: Shop 1 – Waly Al Ahd
+Stops within this distance get this name.	التوقفات ضمن هذه المسافة تأخذ هذا الاسم.	এই দূরত্বের মধ্যে থামলে এই নাম দেখাবে।
+Enter a name	أدخل اسماً	একটা নাম লিখুন
+Place saved	تم حفظ المكان	জায়গা সেভ হয়েছে
+Stopped at	توقف عند	থামল
+still here	لا يزال هنا	এখনও এখানে
+left at	غادر عند	ছাড়ল
+Stayed	بقي	ছিল
+Started at	انطلق عند	স্টার্ট
+after	بعد	পরে
+stop	توقف	থামার
+Drove	قاد	চালিয়েছে
+Moving	يتحرك	চলছে
+min ago	دقيقة مضت	মিনিট আগে
+just now	الآن	এইমাত্র
+never	أبداً	কখনো না
+Live Now	مباشر الآن	এখন লাইভ
+Route Play	تشغيل المسار	রুট প্লে
+Travel Report	تقرير الرحلات	যাতায়াত রিপোর্ট
+Recenter	توسيط	মাঝে আনুন
+Full screen	ملء الشاشة	ফুল স্ক্রিন
