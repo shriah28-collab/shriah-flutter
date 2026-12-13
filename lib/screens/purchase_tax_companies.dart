@@ -184,7 +184,11 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
         body: ListView(padding: const EdgeInsets.all(12), children: [
           DropdownButtonFormField<String>(isExpanded: true, initialValue: type, decoration: InputDecoration(labelText: tr('Company Type')), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type)),
           DropdownButtonFormField<String>(isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(labelText: tr('VAT Status')), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus)),
-          for (final f in fields) TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration(labelText: tr(f[1]))),
+          for (final f in fields) ...[
+            TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration(labelText: tr(f[1]))),
+            if (const {'code': 'code', 'legal_name': 'name', 'arabic_name': 'arabic_name'}[f[0]] case final field?)
+              _NameMatches(field: field, controller: ctl[f[0]]!, selfId: row?['id']?.toString()),
+          ],
           DropdownButtonFormField<String>(isExpanded: true, initialValue: verif, decoration: InputDecoration(labelText: tr('Verification')), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif)),
           if (row == null) SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
           if (row != null && needsReason) TextField(controller: reason, decoration: InputDecoration(labelText: tr('Reason for this edit *'))),
@@ -410,4 +414,86 @@ class _CompanyDocs extends StatefulWidget {
   const _CompanyDocs({required this.companyId, required this.canEdit});
   @override
   State<_CompanyDocs> createState() => _CompanyDocsState();
+}
+
+
+/// As you type a name, lists existing companies whose name contains those letters (web supplier-form NameMatches).
+class _NameMatches extends StatefulWidget {
+  final String field;
+  final TextEditingController controller;
+  final String? selfId;
+  const _NameMatches({required this.field, required this.controller, this.selfId});
+  @override
+  State<_NameMatches> createState() => _NameMatchesState();
+}
+
+class _NameMatchesState extends State<_NameMatches> {
+  List<Map<String, dynamic>> found = [];
+  String q = '';
+  Timer? t;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    t?.cancel();
+    widget.controller.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    final v = widget.controller.text.trim();
+    if (v == q) return;
+    q = v;
+    t?.cancel();
+    if (v.isEmpty) return setState(() => found = []);
+    t = Timer(const Duration(milliseconds: 250), () async {
+      try {
+        final r = await db.rpc('company_directory', params: {'_q': v.replaceAll(RegExp(r'[%_]'), ''), '_field': widget.field});
+        if (!mounted || q != v) return;
+        setState(() => found = [for (final x in (r as List? ?? [])) if ('${x['id']}' != widget.selfId) Map<String, dynamic>.from(x as Map)]);
+      } catch (e, st) {
+        logError('company name matches', e, st);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (q.isEmpty || found.isEmpty) return const SizedBox.shrink();
+    final exact = found.any((r) => [r['code'], r['name'], r['arabic_name']].any((v) => '${v ?? ''}'.trim().toLowerCase() == q.toLowerCase()));
+    final fg = exact ? AppColors.danger : const Color(0xFFB45309);
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 4),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(color: fg.withValues(alpha: .06), borderRadius: BorderRadius.circular(12), border: Border.all(color: fg.withValues(alpha: .4))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 4), child: Text(exact ? tr('This name already exists') : '${tr('Existing companies with')} “$q”', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg))),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 160),
+          child: ListView(shrinkWrap: true, children: [
+            for (final r in found)
+              Container(
+                margin: const EdgeInsets.only(bottom: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .7), borderRadius: BorderRadius.circular(8)),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${(r['code'] ?? '').toString().trim().isNotEmpty ? r['code'] : r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      if ((r['code'] ?? '').toString().trim().isNotEmpty && r['code'] != r['name']) Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                    ]),
+                  ),
+                  if (r['is_active'] == false) Text(tr('inactive'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                ]),
+              ),
+          ]),
+        ),
+      ]),
+    );
+  }
 }
