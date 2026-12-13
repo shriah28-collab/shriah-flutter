@@ -84,7 +84,15 @@ class PlaceNames extends ChangeNotifier {
       await sp.setString('geo:$k', name);
       notifyListeners();
     } catch (e, st) {
-      logError('track_places:geocode', e, st);
+      // No address for this spot (or no network): do not ask again in this session.
+      _area[k] = '';
+      if ('$e'.contains('NOT_FOUND')) {
+        try {
+          (await SharedPreferences.getInstance()).setString('geo:$k', '');
+        } catch (_) {}
+      } else {
+        logError('track_places:geocode', e, st);
+      }
     } finally {
       _asking.remove(k);
     }

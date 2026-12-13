@@ -259,6 +259,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   void _fit({bool force = false}) {
     if (!mapReady) return;
+    _analyze();
     final key = '$tab|$sel|$date|$week|${route.length}';
     if (!force && _fitKey == key) return;
     final pts = _boundsPoints();
@@ -269,7 +270,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   bool _online(Map? t) => t?['tracking_enabled'] == true && t?['last_at'] != null && DateTime.now().difference(DateTime.parse('${t!['last_at']}')).inMilliseconds < _onlineMs;
 
-  String _placeName(double lat, double lng) => PlaceNames.instance.nameAt(lat, lng) ?? '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}';
+  String _placeName(double lat, double lng) => PlaceNames.instance.nameAt(lat, lng) ?? tr('Unnamed place');
 
   // ---------------------------------------------------------------- map data
   (List<TMark>, List<TLine>) _mapData() {
@@ -356,12 +357,23 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     _analyze();
     final (marks, lines) = _mapData();
 
+    // Person, tabs and dates stay at the top; the map and lists scroll below them.
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+        child: Column(children: [
+          if (tab != 'maps') _personCard(),
+          if (tab != 'maps') const SizedBox(height: 10),
+          _tabs(),
+          if (tab == 'report' || tab == 'play') ...[const SizedBox(height: 10), _dateRow()],
+        ]),
+      ),
+      Expanded(child: _body(marks, lines)),
+    ]);
+  }
+
+  Widget _body(List<TMark> marks, List<TLine> lines) {
     return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 28), children: [
-      if (tab != 'maps') _personCard(),
-      if (tab != 'maps') const SizedBox(height: 10),
-      _tabs(),
-      if (tab == 'report' || tab == 'play') ...[const SizedBox(height: 10), _dateRow()],
-      const SizedBox(height: 10),
       Container(
         height: tab == 'live' ? 430 : 380,
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border), boxShadow: softShadow()),

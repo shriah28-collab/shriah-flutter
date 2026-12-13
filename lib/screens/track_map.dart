@@ -258,7 +258,7 @@ class _TrackMapState extends State<TrackMap> {
               child: GestureDetector(onTap: () => _tap(m), child: MarkWidget(kind: m.kind, label: m.label, color: m.color)),
             ),
         ]),
-        const fm.SimpleAttributionWidget(source: Text('OpenStreetMap')),
+        const fm.SimpleAttributionWidget(source: Text('OpenStreetMap'), alignment: Alignment.topRight),
       ],
     );
   }
