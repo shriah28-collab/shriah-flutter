@@ -64,6 +64,17 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   double get totalSale => n(cash) + n(bank) + n(credit) - n(due);
   double get difference => totalSale - n(pos);
 
+  // Shop's running customer baki = opening credit + all credit sales − all due received (saved entries). Same RPC as the web.
+  final Map<String, Future<double?>> _creditBal = {};
+  Future<double?> creditBalance(String sid) => _creditBal[sid] ??= () async {
+        try {
+          return toNum(await db.rpc('shop_credit_balance', params: {'_shop': sid})).toDouble();
+        } catch (e, st) {
+          logError('shop credit balance', e, st);
+          return null;
+        }
+      }();
+
   @override
   void initState() {
     super.initState();
@@ -522,6 +533,30 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               Expanded(child: _amount('Credit Sale', credit, hint: 'Sale given on due / baki', key: const Key('f-credit'))),
             ]),
             _amount('Due Receivable', due, hint: 'Received from previous due / baki', key: const Key('f-due')),
+            if (shopId.isNotEmpty)
+              FutureBuilder<double?>(
+                future: creditBalance(shopId),
+                builder: (context, snap) {
+                  final bal = snap.data;
+                  if (bal == null) return const SizedBox.shrink();
+                  final changes = editing == null && (n(credit) != 0 || n(due) != 0);
+                  String f(double v) => num2(v);
+                  return Container(
+                    key: const Key('f-credit-balance'),
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                    child: Row(children: [
+                      Expanded(child: Text(tr('Total customer baki (opening + credit − received)'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                      const SizedBox(width: 8),
+                      Text.rich(TextSpan(style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), children: [
+                        TextSpan(text: 'SAR ${f(bal)}'),
+                        if (changes) TextSpan(text: ' → ${f(bal + n(credit) - n(due))}', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                      ])),
+                    ]),
+                  );
+                },
+              ),
             const SizedBox(height: 10),
             Card(color: AppColors.primary.withValues(alpha: 0.06), child: Padding(padding: const EdgeInsets.all(12), child: KV('Total Sale', sar(totalSale), bold: true))),
             const SizedBox(height: 6),

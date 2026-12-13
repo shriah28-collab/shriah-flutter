@@ -157,6 +157,7 @@ class _ShopDetailState extends State<ShopDetail> {
         KV('Status', tr(_statusLabel[s['status']] ?? '')),
         KV('Type', s['shop_type'] == 'simple_cash' ? tr('Simple Cash') : tr('Full ERP')),
         KV('Opening cash', sar(s['opening_cash'])),
+        KV('Opening Credit / Baki (SAR)', sar(s['opening_credit'])),
         _Cashiers(key: ValueKey('c$_v'), shopId: '${s['id']}'),
         if (admin) _DeliveryMen(key: ValueKey('d$_v'), shopId: '${s['id']}'),
         for (final g in _groups.entries)
@@ -300,6 +301,7 @@ Future<bool> shopForm(BuildContext context, {Map<String, dynamic>? shop}) async 
       for (final f in g) f[0]: TextEditingController(text: e[f[0]] == null ? '' : '${e[f[0]]}'),
   };
   final opening = TextEditingController(text: '${e['opening_cash'] ?? 0}');
+  final openingCredit = TextEditingController(text: '${e['opening_credit'] ?? 0}');
   var status = '${e['status'] ?? 'active'}', type = '${e['shop_type'] ?? 'full_erp'}';
   PickedFile? logo;
   final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
@@ -312,7 +314,7 @@ Future<bool> shopForm(BuildContext context, {Map<String, dynamic>? shop}) async 
         if (v('cr_number').isNotEmpty && !RegExp(r'^\d{10}$').hasMatch(v('cr_number'))) return toast('CR numbers are 10 digits.', error: true);
         final payload = <String, dynamic>{
           for (final k in ctl.keys) k: v(k).isEmpty ? null : v(k),
-          'name': v('name'), 'status': status, 'opening_cash': double.tryParse(opening.text) ?? 0, 'shop_type': type,
+          'name': v('name'), 'status': status, 'opening_cash': double.tryParse(opening.text) ?? 0, 'opening_credit': double.tryParse(openingCredit.text) ?? 0, 'shop_type': type,
         };
         try {
           String id;
@@ -353,6 +355,16 @@ Future<bool> shopForm(BuildContext context, {Map<String, dynamic>? shop}) async 
             for (final t in const [['full_erp', 'Full ERP'], ['simple_cash', 'Simple Cash']]) ChoiceChip(label: Text(tr(t[1])), selected: type == t[0], onSelected: (_) => set(() => type = t[0])),
           ]),
           TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Opening cash'))),
+          TextField(
+            key: const Key('shop-opening-credit'),
+            controller: openingCredit,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: tr('Opening Credit / Baki (SAR)'),
+              helperText: tr('Total customer baki before this shop started using the app. Credit Sale adds to it, Due Receivable reduces it. Not counted as sale.'),
+              helperMaxLines: 4,
+            ),
+          ),
           for (final g in _groups.entries)
             ExpansionTile(
               initiallyExpanded: g.key == 'Identity',

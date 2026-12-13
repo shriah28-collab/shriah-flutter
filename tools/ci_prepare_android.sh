@@ -25,6 +25,22 @@ if [ -f tools/android_permissions.txt ]; then
   done < tools/android_permissions.txt
 fi
 
+# WhatsApp invoice share (native, same as the web app's WaShare plugin): MainActivity with a method channel + FileProvider.
+KT=android/app/src/main/kotlin/com/shriahgroup/shriah_erp
+mkdir -p "$KT" android/app/src/main/res/xml
+cp tools/android/MainActivity.kt "$KT/MainActivity.kt"
+cp tools/android/wa_share_paths.xml android/app/src/main/res/xml/wa_share_paths.xml
+if ! grep -q 'washare' "$MAN"; then
+  sed -i 's#</application>#    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.washare" android:exported="false" android:grantUriPermissions="true">\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/wa_share_paths"/>\n        </provider>\n    </application>#' "$MAN"
+fi
+if ! grep -q 'androidx.core:core' "$GRADLE"; then
+  printf '\ndependencies {\n    implementation("androidx.core:core-ktx:1.13.1")\n}\n' >> "$GRADLE"
+fi
+# Android 11+: let the app open WhatsApp directly.
+if ! grep -q 'com.whatsapp' "$MAN"; then
+  sed -i 's#<application#<queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/></queries>\n    <application#' "$MAN"
+fi
+
 # Some plugins (file_picker) still compile against android-34; androidx needs 36+.
 # Raise every library module's compileSdk while AGP finalizes its DSL (Groovy keeps it untyped).
 ROOT=android/build.gradle.kts

@@ -1114,6 +1114,106 @@ Start next month from this list	ابدأ الشهر القادم من هذه ا�
 To open type	للفتح اكتب	খুলতে লিখুন
 Saved lists are closed. Type the word above to see them.	القوائم المحفوظة مغلقة. اكتب الكلمة أعلاه لعرضها.	সেভ করা লিস্ট বন্ধ আছে। দেখতে উপরের শব্দটি লিখুন।
 Close	إغلاق	বন্ধ করুন
+Opening Credit / Baki (SAR)	الرصيد الافتتاحي للآجل (ريال)	আগের মোট বাকি / Opening Credit (SAR)
+Total customer baki before this shop started using the app. Credit Sale adds to it, Due Receivable reduces it. Not counted as sale.	إجمالي ديون العملاء قبل بدء استخدام التطبيق. البيع الآجل يزيده، والمحصّل يخفضه. لا يُحسب كمبيعات.	অ্যাপ ব্যবহার শুরুর আগে দোকানের কাস্টমারদের মোট বাকি। Credit Sale এতে যোগ হয়, Due Receivable এ কমে। সেল হিসেবে ধরা হয় না।
+Total customer baki (opening + credit − received)	إجمالي ديون العملاء (افتتاحي + آجل − محصّل)	কাস্টমারদের মোট বাকি (আগের + ক্রেডিট − আদায়)
+Invoice as picture	الفاتورة كصورة	ইনভয়েস ছবি হিসেবে
+Invoice as PDF	الفاتورة كملف PDF	ইনভয়েস PDF হিসেবে
+Share invoice on WhatsApp	مشاركة الفاتورة عبر واتساب	হোয়াটসঅ্যাপে ইনভয়েস শেয়ার
+WhatsApp opened with the invoice link — press Send	تم فتح واتساب مع رابط الفاتورة — اضغط إرسال	ইনভয়েসের লিংকসহ হোয়াটসঅ্যাপ খুলেছে — Send চাপুন
+My account	حسابي	আমার অ্যাকাউন্ট
+Online now	متصل الآن	এখন অনলাইন
+Devices	الأجهزة	ডিভাইস
+Search staff name or email…	ابحث باسم الموظف أو البريد…	স্টাফের নাম বা ইমেইল খুঁজুন…
+Active now	نشط الآن	এখন সক্রিয়
+New password	كلمة مرور جديدة	নতুন পাসওয়ার্ড
+Save password	حفظ كلمة المرور	পাসওয়ার্ড সেভ
+Sign out from all devices	تسجيل الخروج من كل الأجهزة	সব ডিভাইস থেকে সাইন আউট
+Not saved yet — set a new password once	غير محفوظة — عيّن كلمة مرور جديدة مرة واحدة	এখনো সেভ নেই — একবার নতুন পাসওয়ার্ড দিন
+Show password	إظهار كلمة المرور	পাসওয়ার্ড দেখুন
+Hide password	إخفاء كلمة المرور	পাসওয়ার্ড লুকান
+Some figures could not be loaded, so the numbers below may be too low. Check the internet and press Refresh.	تعذر تحميل بعض الأرقام، لذلك قد تكون الأرقام أدناه أقل من الحقيقة. تحقق من الإنترنت واضغط تحديث.	কিছু হিসাব লোড হয়নি, তাই নিচের সংখ্যা কম দেখাতে পারে। ইন্টারনেট দেখে Refresh চাপুন।
+Sale saved, but the website order could not be marked Delivered — mark it from Orders.	تم حفظ البيع، لكن تعذر تعليم طلب الموقع كمُسلَّم — علّمه من الطلبات.	সেল সেভ হয়েছে, কিন্তু ওয়েবসাইট অর্ডার Delivered করা যায়নি — Order থেকে করে দিন।
+Could not change the order	تعذر تغيير الترتيب	ক্রম বদলানো যায়নি
+Type or pick a company	اكتب أو اختر شركة	লিখুন বা কোম্পানি বেছে নিন
+Companies	الشركات	কোম্পানি
+All companies	كل الشركات	সব কোম্পানি
+Add Company	إضافة شركة	কোম্পানি যোগ করুন
+Add new company	إضافة شركة جديدة	নতুন কোম্পানি যোগ করুন
+Search or type company	ابحث أو اكتب اسم الشركة	কোম্পানি খুঁজুন বা লিখুন
+This name already exists	هذا الاسم موجود بالفعل	এই নাম আগে থেকেই আছে
+Add Another Company	إضافة شركة أخرى	আরেকটি কোম্পানি যোগ করুন
+Add First Record	إضافة أول سجل	প্রথম রেকর্ড যোগ করুন
+Add Price Record	إضافة سجل سعر	দামের রেকর্ড যোগ করুন
+Add Another Company Price	إضافة سعر شركة أخرى	আরেকটি কোম্পানির দাম যোগ করুন
+Edit Company Price	تعديل سعر الشركة	কোম্পানির দাম এডিট করুন
+Company price added	تمت إضافة سعر الشركة	কোম্পানির দাম যোগ হয়েছে
+Company price updated	تم تحديث سعر الشركة	কোম্পানির দাম আপডেট হয়েছে
+Add Product	إضافة منتج	প্রোডাক্ট যোগ করুন
+Attach image or PDF	إرفاق صورة أو PDF	ছবি বা PDF যুক্ত করুন
+Attached	مرفق	যুক্ত হয়েছে
+Barcode	الباركود	বারকোড
+Camera, Gallery, or Find online	الكاميرا أو المعرض أو البحث على الإنترنت	ক্যামেরা, গ্যালারি বা অনলাইনে খুঁজুন
+Cheapest first	الأرخص أولاً	সবচেয়ে কম দাম আগে
+Company name is required for each purchase	اسم الشركة مطلوب لكل عملية شراء	প্রতিটি কেনার জন্য কোম্পানির নাম দিতে হবে
+Date is required	التاريخ مطلوب	তারিখ দিতে হবে
+Delete Product	حذف المنتج	প্রোডাক্ট মুছুন
+Delete this price record?	حذف سجل السعر هذا؟	এই দামের রেকর্ড মুছবেন?
+Edit Product	تعديل المنتج	প্রোডাক্ট এডিট করুন
+End of list	نهاية القائمة	লিস্ট শেষ
+Enter Product Name first	أدخل اسم المنتج أولاً	আগে প্রোডাক্টের নাম লিখুন
+Entered once per product	يُدخل مرة واحدة لكل منتج	প্রতি প্রোডাক্টে একবার দিতে হয়
+Favorites	المفضلة	প্রিয়
+Find & compare product prices	ابحث وقارن أسعار المنتجات	প্রোডাক্টের দাম খুঁজুন ও তুলনা করুন
+Highest Purchase	أعلى سعر شراء	সর্বোচ্চ কেনা দাম
+Latest Purchase	آخر سعر شراء	সর্বশেষ কেনা দাম
+Loaded existing product	تم تحميل منتج موجود	আগের প্রোডাক্ট খোলা হয়েছে
+Lowest	الأقل	সর্বনিম্ন
+Lowest Purchase	أقل سعر شراء	সর্বনিম্ন কেনা দাম
+Market / Shop	السوق / المحل	মার্কেট / দোকান
+Memo (Image or PDF)	المذكرة (صورة أو PDF)	মেমো (ছবি বা PDF)
+Memo date is required for each purchase	تاريخ المذكرة مطلوب لكل عملية شراء	প্রতিটি কেনার জন্য মেমোর তারিখ দিতে হবে
+No price records	لا توجد سجلات أسعار	কোনো দামের রেকর্ড নেই
+No price records yet.	لا توجد سجلات أسعار بعد.	এখনো কোনো দামের রেকর্ড নেই।
+No products available.	لا توجد منتجات.	কোনো প্রোডাক্ট নেই।
+No products found.	لم يتم العثور على منتجات.	কোনো প্রোডাক্ট পাওয়া যায়নি।
+No products yet. Tap	لا توجد منتجات بعد. اضغط	এখনো কোনো প্রোডাক্ট নেই। চাপুন
+Photo uploaded	تم رفع الصورة	ছবি আপলোড হয়েছে
+Price Compare shows purchase rates, so it is not available for your account.	مقارنة الأسعار تعرض أسعار الشراء، لذلك غير متاحة لحسابك.	Price Compare-এ কেনা দাম দেখায়, তাই আপনার অ্যাকাউন্টে এটা খোলা নেই।
+Product Image	صورة المنتج	প্রোডাক্টের ছবি
+Product Information	معلومات المنتج	প্রোডাক্টের তথ্য
+Product Photo	صورة المنتج	প্রোডাক্টের ছবি
+Product name is required	اسم المنتج مطلوب	প্রোডাক্টের নাম দিতে হবে
+Purchase Information	معلومات الشراء	কেনার তথ্য
+Purchase Price	سعر الشراء	কেনা দাম
+Purchase price is required	سعر الشراء مطلوب	কেনা দাম দিতে হবে
+Purchase price is required for each purchase	سعر الشراء مطلوب لكل عملية شراء	প্রতিটি কেনার জন্য কেনা দাম দিতে হবে
+Recently Compared	تمت مقارنتها مؤخراً	সাম্প্রতিক তুলনা
+Record deleted	تم حذف السجل	রেকর্ড মুছে ফেলা হয়েছে
+Save product details once, then add unlimited company prices.	احفظ تفاصيل المنتج مرة واحدة، ثم أضف أسعار الشركات بلا حدود.	প্রোডাক্টের তথ্য একবার সেভ করুন, তারপর যত খুশি কোম্পানির দাম যোগ করুন।
+Saving…	جارٍ الحفظ…	সেভ হচ্ছে…
+Scan or enter	امسح أو أدخل	স্ক্যান করুন বা লিখুন
+Search by name or barcode…	ابحث بالاسم أو الباركود…	নাম বা বারকোড দিয়ে খুঁজুন…
+Search name, barcode, brand…	ابحث بالاسم أو الباركود أو العلامة…	নাম, বারকোড, ব্র্যান্ড খুঁজুন…
+Search or type new name	ابحث أو اكتب اسماً جديداً	খুঁজুন বা নতুন নাম লিখুন
+Selling	البيع	বিক্রি
+Tap the	اضغط على	চাপুন
+This action cannot be undone.	لا يمكن التراجع عن هذا الإجراء.	এটা আর ফেরানো যাবে না।
+Try a different search or add this product using the + button.	جرّب بحثاً آخر أو أضف المنتج بزر +.	অন্যভাবে খুঁজুন বা + বাটন দিয়ে প্রোডাক্টটি যোগ করুন।
+View PDF	عرض PDF	PDF দেখুন
+Back to products	العودة إلى المنتجات	প্রোডাক্ট লিস্টে ফিরুন
+Camera permission denied. Allow Camera for this app (or browser) in phone Settings, or type the barcode below.	تم رفض إذن الكاميرا. اسمح بالكاميرا لهذا التطبيق (أو المتصفح) من إعدادات الهاتف، أو اكتب الباركود بالأسفل.	ক্যামেরার অনুমতি নেই। ফোনের Settings থেকে এই অ্যাপকে (বা ব্রাউজারকে) Camera অনুমতি দিন, অথবা নিচে বারকোড লিখুন।
+No camera found. Use manual entry below.	لم يتم العثور على كاميرا. استخدم الإدخال اليدوي بالأسفل.	কোনো ক্যামেরা পাওয়া যায়নি। নিচে নিজে লিখুন।
+Close Scanner	إغلاق الماسح	স্ক্যানার বন্ধ করুন
+Product prices	أسعار المنتجات	পণ্যের দাম
+Lowest purchase price	أقل سعر شراء	সবচেয়ে কম কেনা দাম
+Latest	الأحدث	সর্বশেষ
+Highest	الأعلى	সর্বোচ্চ
+Week	أسبوع	সপ্তাহ
+Best price	أفضل سعر	সেরা দাম
+All Products	كل المنتجات	সব পণ্য
+Results	النتائج	ফলাফল
+Scan Barcode	مسح الباركود	বারকোড স্ক্যান
 Location stops when the phone is locked. Tap Fix and choose "Allow all the time".	يتوقف الموقع عند قفل الهاتف. اضغط إصلاح واختر "السماح طوال الوقت".	ফোন লক হলে লোকেশন বন্ধ হয়ে যায়। ঠিক করুন চাপুন এবং "সবসময় অনুমতি দিন" বেছে নিন।
 Battery saver may stop location when the phone is locked. Tap Fix and allow.	قد يوقف توفير البطارية الموقع عند قفل الهاتف. اضغط إصلاح واسمح.	ফোন লক হলে ব্যাটারি সেভার লোকেশন বন্ধ করে দিতে পারে। ঠিক করুন চাপুন এবং অনুমতি দিন।
 Fix	إصلاح	ঠিক করুন

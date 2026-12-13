@@ -5,7 +5,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -245,4 +248,75 @@ Future<void> shareSaleInvoice(BuildContext context, String saleId) async {
       ),
     ]),
   );
+}
+
+
+/// Same as the web's normalizeMobile (lib/whatsapp.ts): digits only, 00 → drop, leading 0 → 966.
+String normalizeMobile(String input) {
+  final d = input.replaceAll(RegExp(r'\D'), '');
+  if (d.isEmpty) return '';
+  if (d.startsWith('00')) return d.substring(2);
+  if (d.startsWith('0')) return '966${d.substring(1)}';
+  return d;
+}
+
+const _waShare = MethodChannel('shriah/wa_share');
+
+/// Wholesale → Recent entries WhatsApp button (web sendAm80ToWhatsApp): sends the 80mm invoice as a picture
+/// or a PDF straight into the customer's WhatsApp chat, file attached. Falls back to the share sheet.
+Future<void> sendSaleInvoiceToWhatsApp(BuildContext context, String saleId, String kind) async {
+  final d = await buildInvoiceFromSale(saleId);
+  if (d == null) {
+    toast('Sale not found', error: true);
+    return;
+  }
+  if (!context.mounted) return;
+  final key = GlobalKey();
+  Future<void> send(BuildContext c) async {
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      final ro = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final img = await ro.toImage(pixelRatio: 3);
+      final png = (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      final dir = await getTemporaryDirectory();
+      final base = 'invoice_${d.invoiceNumber.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}';
+      late File f;
+      late String mime;
+      if (kind == 'pdf') {
+        final doc = pw.Document();
+        final pic = pw.MemoryImage(png);
+        const w = 80 * PdfPageFormat.mm;
+        doc.addPage(pw.Page(pageFormat: PdfPageFormat(w, w * img.height / img.width), margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pic, fit: pw.BoxFit.fill)));
+        f = File('${dir.path}/$base.pdf');
+        await f.writeAsBytes(await doc.save());
+        mime = 'application/pdf';
+      } else {
+        f = File('${dir.path}/$base.png');
+        await f.writeAsBytes(png);
+        mime = 'image/png';
+      }
+      final cap = 'Invoice #${d.invoiceNumber} — ${d.customerName.isEmpty ? 'Customer' : d.customerName}';
+      if (c.mounted) Navigator.of(c).pop();
+      try {
+        await _waShare.invokeMethod('share', {'path': f.path, 'mime': mime, 'text': cap, 'phone': normalizeMobile(d.customerMobile ?? '')});
+      } catch (e, st) {
+        logError('whatsapp invoice share', e, st);
+        await Share.shareXFiles([XFile(f.path, mimeType: mime)], text: cap);
+      }
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  var started = false;
+  await showSheet(context, (c) {
+    if (!started) {
+      started = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => send(c));
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Flexible(child: SingleChildScrollView(child: Center(child: RepaintBoundary(key: key, child: InvoiceReceipt(d))))),
+      const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
+    ]);
+  });
 }
