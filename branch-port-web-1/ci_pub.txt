@@ -5,7 +5,7 @@ Downloading packages...
   cross_file 0.3.5+5 (0.4.0 available)
   dbus 0.7.15 (0.8.1 available)
   equatable 2.1.0 (3.0.0 available)
-  file_picker 8.3.7 (13.6.2 available)
+  file_picker 8.3.7 (13.6.3 available)
   flutter_lints 4.0.0 (6.0.0 available)
   geolocator 14.0.2 (14.2.0 available)
   geolocator_linux 0.2.4 (0.3.0 available)
