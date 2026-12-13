@@ -49,6 +49,9 @@ void main() {
       expect(parsePayment('1,000'), 100000);
       expect(parsePayment('-5'), isNull);
       expect(parsePayment('1.999'), isNull);
+      expect(parsePayment('1,234.5'), 123450);
+      expect(parsePayment('1,23'), isNull);
+      expect(parsePayment('12,3456'), isNull);
     });
   });
 

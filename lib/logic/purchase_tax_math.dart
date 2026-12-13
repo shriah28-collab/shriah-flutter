@@ -26,7 +26,10 @@ int? parseSAR(String input) {
 }
 
 int? parsePayment(String input) {
-  final s = input.trim().replaceAll(',', '');
+  final raw = input.trim();
+  // Commas only as thousands separators (web audit BUG-26): "1,234.5" ok, "1,23" or "12,3456" rejected.
+  if (raw.contains(',') && !RegExp(r'^\d{1,3}(,\d{3})+(\.\d{1,2})?$').hasMatch(raw)) return null;
+  final s = raw.replaceAll(',', '');
   if (s.isEmpty) return 0;
   if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(s)) return null;
   final p = s.split('.');

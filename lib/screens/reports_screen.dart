@@ -79,25 +79,28 @@ void shareSummary(BuildContext context, String title, String meta, List<(String,
 class ReportData {
   final List<Map<String, dynamic>> txns, shops, cashiers, parties, wh, shopEntries, categories, employees, employeeEntries;
   final Map<String, dynamic>? settings;
-  ReportData(this.txns, this.shops, this.cashiers, this.parties, this.wh, this.shopEntries, this.categories, this.settings, this.employees, this.employeeEntries);
+  /// Current wholesale balances (web audit phase 2: Master Summary shows current, not historical, warehouse value and due).
+  final WholesaleFinancials wholesale;
+  ReportData(this.txns, this.shops, this.cashiers, this.parties, this.wh, this.shopEntries, this.categories, this.settings, this.employees, this.employeeEntries, this.wholesale);
   String shopName(dynamic id) => id == null ? '—' : '${shops.where((s) => s['id'] == id).firstOrNull?['name'] ?? '—'}';
   String cashierName(dynamic id) => id == null ? '—' : '${cashiers.where((s) => s['id'] == id).firstOrNull?['name'] ?? '—'}';
 }
 
 Future<ReportData> loadReportData() async {
   final r = await Future.wait<dynamic>([
-    db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false),
+    fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
     db.from('shops').select().eq('is_deleted', false),
     db.from('cashiers').select().eq('is_deleted', false),
     db.from('parties').select().eq('is_deleted', false).order('name'),
-    db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false),
+    fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
     fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
     db.from('categories').select().eq('is_deleted', false),
     db.from('app_settings').select().eq('id', 1).maybeSingle(),
     db.from('employees').select().eq('is_deleted', false).order('name'),
     fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
+    fetchWholesaleFinancials(),
   ]);
-  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]));
+  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]), r[10] as WholesaleFinancials);
 }
 
 class ReportsScreen extends StatefulWidget {
@@ -261,28 +264,11 @@ class AllReport extends StatelessWidget {
     final cashInHand = opening + cashIn + bankWithdraw - cashOut - purchases - expenses + adjustments;
     final bankBalance = -bankWithdraw;
     final totalExpense = cashOut + purchases + expenses;
-    final openingStock = toNum(d.settings?['opening_stock_value']).toDouble(), openingDue = toNum(d.settings?['opening_due_receivable']).toDouble();
-    final partyDue = d.parties.fold<double>(0, (s, p) => s + toNum(p['opening_due'])), partyAdv = d.parties.fold<double>(0, (s, p) => s + toNum(p['opening_advance']));
-    double whP = 0, whS = 0, whDue = 0;
-    for (final e in d.wh) {
-      final amt = toNum(e['amount']).toDouble(), due = toNum(e['remaining_due']).toDouble();
-      if (e['entry_type'] == 'warehouse_purchase') {
-        whP += amt;
-      } else if (e['entry_type'] == 'warehouse_sale') {
-        whS += amt;
-        if (e['payment_status'] == 'credit') {
-          whDue += amt;
-        } else if (e['payment_status'] == 'partial') {
-          whDue += due;
-        }
-      } else if (e['entry_type'] == 'payment_received') {
-        whDue -= amt;
-      }
-    }
-    final dueRecv = (openingDue + partyDue + whDue - partyAdv).clamp(0, double.infinity).toDouble();
-    final whValue = openingStock + dueRecv + whP - whS;
+    // Current balances, not historical stock at the selected end date (same as web reports.tsx).
+    final dueRecv = d.wholesale.receivable.toDouble();
+    final whValue = d.wholesale.warehouseValue.toDouble();
     final net = cashInHand + bankBalance + whValue - totalExpense;
-    final summary = <(String, num)>[('Cash In Hand', cashInHand), ('Bank Balance', bankBalance), ('Warehouse Value', whValue), ('Total Expense', totalExpense), ('Due Receivable', dueRecv), ('Net Position', net)];
+    final summary = <(String, num)>[('Cash In Hand', cashInHand), ('Bank Balance', bankBalance), ('Current Warehouse Value', whValue), ('Total Expense', totalExpense), ('Current Due Receivable', dueRecv), ('Net Position', net)];
     final recent = <Map<String, dynamic>>[
       for (final t in d.txns.where((t) => inRange(t['txn_date'])))
         {'date': t['txn_date'], 'kind': 'Transaction', 'label': '${txnLabels[t['type']] ?? t['type']} · ${d.shopName(t['shop_id'])}', 'amount': toNum(t['amount']), 'sign': t['type'] == 'cash_in' ? 1 : -1},
@@ -358,7 +344,7 @@ class _ShopReportState extends State<ShopReport> {
     final cashierOpts = d.cashiers.where((c) => shopIds.isEmpty || shopIds.contains('${c['shop_id']}')).toList();
     final summary = <(String, num)>[
       ('Cash Sale', s('cash_sale')), ('Bank Sale', s('bank_sale')), ('POS Sale', s('pos_sale')), ('Credit Sale', s('credit_sale')),
-      ('Due Receivable', s('due_receivable')), ('Difference', s('difference')), ('Total Sale', total),
+      ('Current Due Receivable', s('due_receivable')), ('Difference', s('difference')), ('Total Sale', total),
       ('Withdraw', x('withdraw', 'withdraw_amount')), ('Purchase', x('purchase', 'purchase_amount')), ('Expense', x('expense', 'expense_amount')), ('Cash Position', cashPos),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
