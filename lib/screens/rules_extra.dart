@@ -10,6 +10,7 @@ import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
+import '../core/location_tracker.dart';
 import '../core/log.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
@@ -165,6 +166,15 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
                     try {
                       await db.from('emp_tracking').upsert({'user_id': p['user_id'], 'tracking_enabled': v, 'updated_at': DateTime.now().toUtc().toIso8601String()});
                       toast('${tr(v ? 'Tracking on' : 'Tracking off')}: ${p['name']}');
+                      // Own switch: start/stop this phone's tracking now, not at the next 2-min check.
+                      if (p['user_id'] == AppSession.instance.user?.id) {
+                        final t = LocationTracker.instance;
+                        if (v && !t.permitted) {
+                          await t.requestPermission();
+                        } else {
+                          await t.refresh();
+                        }
+                      }
                       reload();
                     } catch (e) {
                       toastError(e);
