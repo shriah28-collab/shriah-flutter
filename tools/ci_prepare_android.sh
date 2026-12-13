@@ -28,8 +28,8 @@ fi
 # WhatsApp invoice share (native, same as the web app's WaShare plugin): MainActivity with a method channel + FileProvider.
 KT=android/app/src/main/kotlin/com/shriahgroup/shriah_erp
 mkdir -p "$KT" android/app/src/main/res/xml
-cp tools/android/MainActivity.kt "$KT/MainActivity.kt"
-cp tools/android/wa_share_paths.xml android/app/src/main/res/xml/wa_share_paths.xml
+cp tools/android_src/MainActivity.kt "$KT/MainActivity.kt"
+cp tools/android_src/wa_share_paths.xml android/app/src/main/res/xml/wa_share_paths.xml
 if ! grep -q 'washare' "$MAN"; then
   sed -i 's#</application>#    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.washare" android:exported="false" android:grantUriPermissions="true">\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/wa_share_paths"/>\n        </provider>\n    </application>#' "$MAN"
 fi

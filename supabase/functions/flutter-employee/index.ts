@@ -2,6 +2,7 @@
 // createServerFn (same checks, same writes). Call: POST { action, data } with the user's JWT.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { employeeActions } from "./employee.ts";
+import { securityActions } from "./security.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +16,7 @@ export type Action = (data: any, ctx: Ctx) => Promise<unknown>;
 
 const actions: Record<string, Action> = {
   ...employeeActions,
+  ...securityActions,
 };
 
 Deno.serve(async (req) => {

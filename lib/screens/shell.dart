@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/calc.dart';
 import '../core/i18n.dart';
+import '../core/log.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/topbar.dart';
@@ -87,6 +88,15 @@ class ShellState extends State<Shell> {
     syncUiPrefs();
     LocationTracker.instance.addListener(_trk);
     LocationTracker.instance.start();
+    _pingActive();
+  }
+
+  // "Last activity" for Login & Security (same as web _app.tsx): mark this user active when they use the app, at most once a minute.
+  DateTime _lastPing = DateTime(2000);
+  void _pingActive() {
+    if (DateTime.now().difference(_lastPing).inSeconds < 60) return;
+    _lastPing = DateTime.now();
+    db.rpc('touch_last_active').then((_) {}, onError: (Object e, StackTrace st) => logError('touch_last_active', e, st));
   }
 
   bool _skipLoc = false;
@@ -138,7 +148,9 @@ class ShellState extends State<Shell> {
       return true;
     })();
 
-    return PopScope(
+    return Listener(
+      onPointerDown: (_) => _pingActive(),
+      child: PopScope(
       canPop: _route == a.primaryRoute,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) go(a.primaryRoute);
@@ -180,6 +192,7 @@ class ShellState extends State<Shell> {
             : EmptyState("You don't have permission to access this page.", icon: Icons.lock_outline),
         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),
+    ),
     );
   }
 

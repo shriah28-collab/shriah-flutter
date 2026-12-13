@@ -1,14 +1,16 @@
 // Rules & Permission extra tabs: Overview (role/user × module), Tracking (who is tracked), Activity (rba_audit_logs),
-// Entry Rules (entry-rules-settings.tsx) and Login & Security (own password; account list stays on the web).
+// Entry Rules (entry-rules-settings.tsx) and Login & Security (login-security-settings.tsx).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show UserAttributes;
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart';
 
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
+import '../core/log.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'live_tracking_screen.dart';
@@ -552,63 +554,367 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
       );
 }
 
-// ---------------- Login & Security ----------------
+// ---------------- Login & Security (port of web components/settings/login-security-settings.tsx) ----------------
 class LoginSecurityTab extends StatefulWidget {
   const LoginSecurityTab({super.key});
   @override
   State<LoginSecurityTab> createState() => _LoginSecurityTabState();
 }
 
-class _LoginSecurityTabState extends State<LoginSecurityTab> {
-  final cur = TextEditingController(), pw = TextEditingController(), pw2 = TextEditingController();
-  bool busy = false;
+String _ago(dynamic v) {
+  final t = DateTime.tryParse('${v ?? ''}');
+  if (v == null) return 'never';
+  if (t == null) return '—';
+  final m = (DateTime.now().difference(t).inSeconds / 60).round();
+  if (m < 2) return 'just now';
+  if (m < 60) return '$m min ago';
+  final h = (m / 60).round();
+  if (h < 24) return '$h h ago';
+  final d = (h / 24).round();
+  if (d < 7) return '$d day${d == 1 ? '' : 's'} ago';
+  return fmtDate(v).substring(0, 6);
+}
 
-  Future<void> _change() async {
-    if (pw.text.length < 6) return toast('At least 6 characters', error: true);
-    if (pw.text != pw2.text) return toast('Passwords do not match', error: true);
-    setState(() => busy = true);
-    try {
-      final me = AppSession.instance.user!;
-      final res = await db.functions.invoke('flutter-login', body: {'identifier': me.email ?? AppSession.instance.profile?['username'] ?? '', 'password': cur.text});
-      final ok = res.data is Map && (res.data as Map)['ok'] == true;
-      if (!ok) {
-        toast('Current password is wrong', error: true);
-      } else {
-        await db.auth.updateUser(UserAttributes(password: pw.text));
-        toast('Password changed');
-        cur.clear();
-        pw.clear();
-        pw2.clear();
-      }
-    } catch (e) {
-      toastError(e);
+bool _online(dynamic v) {
+  final t = DateTime.tryParse('${v ?? ''}');
+  return t != null && DateTime.now().difference(t).inMinutes < 10;
+}
+
+String _device(dynamic ua) {
+  final s = '${ua ?? ''}';
+  if (s.isEmpty) return 'Unknown device';
+  bool has(String p) => RegExp(p, caseSensitive: false).hasMatch(s);
+  final os = has('Android') ? 'Android' : has(r'iPhone|iPad|iOS') ? 'iPhone' : has('Windows') ? 'Windows' : has('Mac OS') ? 'Mac' : has('Linux') ? 'Linux' : 'Unknown';
+  final app = has(r'; wv\)|Capacitor|Dart/') ? 'ShRiAh app' : RegExp(r'Edg/').hasMatch(s) ? 'Edge' : RegExp(r'Chrome/').hasMatch(s) ? 'Chrome' : RegExp(r'Firefox/').hasMatch(s) ? 'Firefox' : RegExp(r'Safari/').hasMatch(s) ? 'Safari' : 'Browser';
+  return '$app · $os';
+}
+
+String _initials(String s) {
+  final w = s.trim().split(RegExp(r'[\s@._]+')).where((x) => x.isNotEmpty).take(2).map((x) => x[0].toUpperCase()).join();
+  return w.isEmpty ? '?' : w;
+}
+
+String _riyadhTime(dynamic v) {
+  final t = DateTime.tryParse('${v ?? ''}')?.toUtc().add(const Duration(hours: 3));
+  if (t == null) return '';
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+}
+
+class _LoginSecurityTabState extends State<LoginSecurityTab> {
+  Map<String, dynamic>? data;
+  bool loading = true, failed = false;
+  String q = '';
+  String? openDev;
+  final Map<String, String?> shown = {};
+  Timer? _timer;
+
+  bool get isAdmin => AppSession.instance.access?.isAdmin == true;
+  bool get isSuper => AppSession.instance.access?.isSuperAdmin == true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (isAdmin) {
+      _load();
+      _timer = Timer.periodic(const Duration(seconds: 60), (_) => _load());
+    } else {
+      loading = false;
     }
-    safeSet(() => busy = false);
   }
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(12), children: [
-        SectionCard(
-          title: 'Change my password',
-          child: Column(children: [
-            TextField(controller: cur, obscureText: true, autofillHints: const [AutofillHints.password], decoration: InputDecoration(labelText: tr('Current password'))),
-            const SizedBox(height: 8),
-            TextField(controller: pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: InputDecoration(labelText: tr('New password'))),
-            const SizedBox(height: 8),
-            TextField(controller: pw2, obscureText: true, decoration: InputDecoration(labelText: tr('Repeat new password'))),
-            const SizedBox(height: 10),
-            SizedBox(width: double.infinity, child: FilledButton(onPressed: busy ? null : _change, child: Text(tr('Change password')))),
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await callServer('flutter-employee', 'getLoginSecurity');
+      safeSet(() {
+        data = Map<String, dynamic>.from(r as Map);
+        failed = false;
+      });
+    } catch (e, st) {
+      logError('login security', e, st);
+      safeSet(() => failed = true);
+    }
+    safeSet(() => loading = false);
+  }
+
+  List<Map<String, dynamic>> get users => [for (final u in (data?['users'] as List? ?? [])) Map<String, dynamic>.from(u as Map)];
+
+  Future<void> _passwordSheet({required bool mine, String? userId, required String title}) async {
+    final cur = TextEditingController(), pw = TextEditingController(), pw2 = TextEditingController();
+    var out = true, busy = false;
+    await showSheet(context, (c) => StatefulBuilder(builder: (c, set) {
+          Future<void> go() async {
+            if (pw.text.length < 6) return toast('At least 6 characters', error: true);
+            if (pw.text != pw2.text) return toast('Passwords do not match', error: true);
+            set(() => busy = true);
+            try {
+              if (mine) {
+                await callServer('flutter-employee', 'changeMyPassword', {'current': cur.text, 'password': pw.text});
+              } else {
+                await callServer('flutter-employee', 'adminSetPassword', {'userId': userId, 'password': pw.text});
+                if (out) {
+                  try {
+                    await callServer('flutter-employee', 'forceLogoutUser', {'userId': userId});
+                  } catch (e, st) {
+                    logError('force logout after password', e, st);
+                  }
+                }
+              }
+              toast('Password saved');
+              if (c.mounted) Navigator.of(c).pop();
+              _load();
+            } catch (e) {
+              toastError(e);
+            }
+            if (c.mounted) set(() => busy = false);
+          }
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(c).viewInsets.bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(tr(title), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              if (mine) ...[
+                TextField(key: const Key('ls-current'), controller: cur, obscureText: true, autofillHints: const [AutofillHints.password], decoration: InputDecoration(hintText: tr('Current password')), onChanged: (_) => set(() {})),
+                const SizedBox(height: 10),
+              ],
+              TextField(key: const Key('ls-new'), controller: pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: InputDecoration(hintText: tr('New password')), onChanged: (_) => set(() {})),
+              const SizedBox(height: 10),
+              TextField(key: const Key('ls-new2'), controller: pw2, obscureText: true, decoration: InputDecoration(hintText: tr('Repeat new password'))),
+              if (!mine) CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: out, onChanged: (v) => set(() => out = v ?? true), title: Text(tr('Sign out from all devices'))),
+              const SizedBox(height: 10),
+              FilledButton(key: const Key('ls-save'), onPressed: busy || pw.text.length < 6 || (mine && cur.text.isEmpty) ? null : go, child: Text(tr('Save password'))),
+              if (!mine) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(12)),
+                  child: Text(tr('Only a Super Admin can see it. Passwords set from now on can be shown; older ones are locked and nobody can read them.'), style: const TextStyle(fontSize: 11, color: Color(0xFF92400E))),
+                ),
+              ],
+            ]),
+          );
+        }));
+  }
+
+  Future<void> _logout(Map<String, dynamic> u) async {
+    final name = '${u['full_name'] ?? u['email'] ?? ''}';
+    if (!await confirm(context, 'Sign out this user?', message: '$name ${tr('will be signed out from all devices and must log in again.')}', ok: 'Sign out', danger: true)) return;
+    try {
+      final r = await callServer('flutter-employee', 'forceLogoutUser', {'userId': u['user_id']});
+      final n = toNum((r as Map)['sessions']).toInt();
+      toast('${tr('Signed out')} ($n device${n == 1 ? '' : 's'})');
+      _load();
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Future<void> _reveal(String userId) async {
+    if (shown[userId] != null) return setState(() => shown[userId] = null);
+    try {
+      final r = await callServer('flutter-employee', 'revealUserPassword', {'userId': userId});
+      final pw = (r as Map)['password']?.toString();
+      if (pw == null) toast('Not saved yet', error: true);
+      safeSet(() => shown[userId] = pw);
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Widget _stat(String label, String value, {Color? color}) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: .4, color: AppColors.muted)),
+            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
           ]),
         ),
-        const SizedBox(height: 8),
-        Card(
-          child: ListTile(
-            leading: Icon(Icons.devices_other, color: AppColors.primary),
-            title: Text(tr('Accounts, devices & sign-out')),
-            subtitle: Text(tr('Last login, active devices, setting a password for staff and signing them out run on the server — open the web app.')),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: () => launchUrl(Uri.parse('https://shriah.shop/rules-by-ahsan'), mode: LaunchMode.externalApplication),
+      );
+
+  Widget _passwordView(Map<String, dynamic> u) {
+    final id = '${u['user_id']}';
+    if (u['has_password_copy'] != true) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [Icon(Icons.lock_outline, size: 14, color: AppColors.muted), const SizedBox(width: 8), Expanded(child: Text(tr('Not saved yet — set a new password once'), style: TextStyle(fontSize: 11, color: AppColors.muted)))]),
+      );
+    }
+    final pw = shown[id];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        Icon(Icons.lock_outline, size: 14, color: AppColors.muted),
+        const SizedBox(width: 8),
+        Expanded(child: Text(pw ?? '••••••••', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'monospace', fontSize: 14, letterSpacing: 1.2))),
+        if (isSuper) IconButton(tooltip: tr(pw == null ? 'Show password' : 'Hide password'), icon: Icon(pw == null ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18), onPressed: () => _reveal(id)),
+        if (pw != null)
+          IconButton(
+            tooltip: tr('Copy password'),
+            icon: const Icon(Icons.copy, size: 18),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: pw));
+              toast('Copied');
+            },
           ),
+      ]),
+    );
+  }
+
+  Widget _user(Map<String, dynamic> u) {
+    final id = '${u['user_id']}';
+    final on = _online(u['last_active']);
+    final devs = [for (final d in (u['devices'] as List? ?? [])) Map<String, dynamic>.from(d as Map)];
+    final name = '${u['full_name'] ?? ''}'.isNotEmpty ? '${u['full_name']}' : '${u['email'] ?? ''}';
+    final failedN = toNum(u['failed_logins']).toInt();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Stack(clipBehavior: Clip.none, children: [
+            CircleAvatar(radius: 20, backgroundColor: AppColors.primary.withValues(alpha: .15), child: Text(_initials(name), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary))),
+            Positioned(right: -1, bottom: -1, child: Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? const Color(0xFF10B981) : AppColors.muted.withValues(alpha: .4), border: Border.all(color: AppColors.card, width: 2)))),
+          ]),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text('${on ? tr('Active now') : '${tr('Last activity')} ${_ago(u['last_active'])}'}${devs.isNotEmpty ? ' · ${_device(devs.first['agent'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            ]),
+          ),
+          if (u['banned'] == true)
+            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(999)), child: Text(tr('Blocked'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.danger)))
+          else
+            InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: devs.isEmpty ? null : () => setState(() => openDev = openDev == id ? null : id),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: devs.isEmpty ? AppColors.soft : const Color(0x1A10B981), borderRadius: BorderRadius.circular(999)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(devs.isEmpty ? tr('offline') : '${devs.length} device${devs.length == 1 ? '' : 's'}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: devs.isEmpty ? AppColors.muted : const Color(0xFF047857))),
+                  if (devs.isNotEmpty) Icon(openDev == id ? Icons.expand_less : Icons.expand_more, size: 12, color: const Color(0xFF047857)),
+                ]),
+              ),
+            ),
+        ]),
+        if (openDev == id && devs.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+            child: Column(children: [
+              for (final d in devs)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(children: [
+                    Icon(RegExp(r'Android|iPhone|iPad', caseSensitive: false).hasMatch('${d['agent'] ?? ''}') ? Icons.smartphone : Icons.desktop_windows_outlined, size: 14, color: AppColors.muted),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: _device(d['agent']), style: const TextStyle(fontWeight: FontWeight.w500)),
+                          if ('${d['ip'] ?? ''}'.isNotEmpty) TextSpan(text: ' · ${d['ip']}', style: TextStyle(color: AppColors.muted)),
+                        ]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                    Text(_ago(d['last']), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  ]),
+                ),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 10),
+        _passwordView(u),
+        if (u['locked_until'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Login locked until')} ${_riyadhTime(u['locked_until'])} (${tr('3 wrong passwords')})', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger))),
+        if (failedN > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Failed password attempts')}: $failedN${u['last_failed_at'] != null ? ' (last ${_ago(u['last_failed_at'])})' : ''}', style: const TextStyle(fontSize: 11, color: AppColors.warning))),
+        if (isSuper) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(onPressed: () => _passwordSheet(mine: false, userId: id, title: '${tr('New password')} — $name'), icon: const Icon(Icons.key, size: 16), label: Text(tr('New password')))),
+            if (toNum(u['sessions']) > 0) ...[
+              const SizedBox(width: 8),
+              Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: () => _logout(u), icon: const Icon(Icons.logout, size: 16), label: Text(tr('Sign out')))),
+            ],
+          ]),
+        ],
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final meId = data?['me'];
+    final all = users;
+    final mine = all.where((u) => u['user_id'] == meId).toList();
+    final me = mine.isEmpty ? null : mine.first;
+    final ql = q.trim().toLowerCase();
+    final list = all.where((u) => u['user_id'] != meId && (ql.isEmpty || '${u['full_name'] ?? ''} ${u['email'] ?? ''}'.toLowerCase().contains(ql))).toList();
+    final onlineCount = all.where((u) => _online(u['last_active'])).length;
+    final devCount = all.fold<int>(0, (a, u) => a + toNum(u['sessions']).toInt());
+    final myEmail = me?['email'] ?? AppSession.instance.user?.email ?? '';
+    final myName = '${me?['full_name'] ?? ''}'.isNotEmpty ? '${me!['full_name']}' : '$myEmail';
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(padding: const EdgeInsets.all(12), children: [
+        if (isAdmin) Row(children: [_stat('Accounts', '${all.length}'), const SizedBox(width: 8), _stat('Online now', '$onlineCount', color: const Color(0xFF059669)), const SizedBox(width: 8), _stat('Devices', '$devCount')]),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(gradient: primaryGradient(), borderRadius: BorderRadius.circular(16)),
+          child: Row(children: [
+            CircleAvatar(radius: 20, backgroundColor: Colors.white.withValues(alpha: .2), child: Text(_initials(myName.isEmpty ? 'Me' : myName), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white))),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('My account'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                Text('$myEmail${me != null ? ' · ${me['sessions']} device${toNum(me['sessions']) == 1 ? '' : 's'}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+              ]),
+            ),
+            FilledButton.icon(
+              key: const Key('ls-change-mine'),
+              style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .2), foregroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 10)),
+              onPressed: () => _passwordSheet(mine: true, title: 'Change my password'),
+              icon: const Icon(Icons.key, size: 16),
+              label: Text(tr('Change password')),
+            ),
+          ]),
         ),
-      ]);
+        if (isAdmin) ...[
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search staff name or email…')), onChanged: (v) => setState(() => q = v))),
+            const SizedBox(width: 8),
+            IconButton.outlined(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh)),
+          ]),
+          const SizedBox(height: 10),
+          if (loading) Text(tr('Loading…'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          if (failed) Text(tr('Could not load login information.'), style: const TextStyle(fontSize: 13, color: AppColors.danger)),
+          for (final u in list) _user(u),
+          if (!loading && list.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+              child: Text(tr('No match'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            ),
+          const SizedBox(height: 8),
+          Text(tr('Signing a user out ends their sessions on all devices. They can log in again with their password. To stop a person for good, deactivate them from Employees or Rules & Permission.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        ],
+      ]),
+    );
+  }
 }

@@ -39,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final r = await AppSession.instance.signIn(id, _pw.text);
       if (!r.ok) {
-        toast(r.reason == 'inactive' ? 'Your employee account is inactive. Please contact an administrator.' : 'Wrong username or password.', error: true);
+        toast(loginErrorText(r), error: true);
       } else {
         final p = await SharedPreferences.getInstance();
         if (_remember) {
@@ -116,4 +116,17 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+
+/// Same messages as the web login page (routes/login.tsx).
+String loginErrorText(LoginResult r) {
+  if (r.reason == 'inactive') return 'Your employee account is inactive. Please contact an administrator.';
+  if (r.reason == 'locked') {
+    final t = DateTime.tryParse(r.until ?? '')?.toUtc().add(const Duration(hours: 3));
+    final at = t == null ? '' : ' (try again after ${t.hour % 12 == 0 ? 12 : t.hour % 12}:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'})';
+    return 'Too many wrong passwords. Login is locked for 5 minutes$at.';
+  }
+  if (r.triesLeft == 1) return 'Wrong username or password. 1 try left before a 5-minute lock.';
+  return 'Wrong username or password.';
 }
