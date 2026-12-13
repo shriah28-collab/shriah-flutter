@@ -25,6 +25,12 @@ if [ -f tools/android_permissions.txt ]; then
   done < tools/android_permissions.txt
 fi
 
+# Google Maps key (GitHub secret MAPS_API_KEY). Never committed: written only into the CI-generated manifest.
+if [ -n "${MAPS_API_KEY:-}" ] && ! grep -q 'com.google.android.geo.API_KEY' "$MAN"; then
+  sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"${MAPS_API_KEY}\"/>\n    </application>#" "$MAN"
+  echo "google maps key added"
+fi
+
 # WhatsApp invoice share (native, same as the web app's WaShare plugin): MainActivity with a method channel + FileProvider.
 KT=android/app/src/main/kotlin/com/shriahgroup/shriah_erp
 mkdir -p "$KT" android/app/src/main/res/xml
