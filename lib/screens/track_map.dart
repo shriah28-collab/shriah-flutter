@@ -56,6 +56,7 @@ class TrackMapController {
   void fit(List<(double, double)> pts) => _s?._fit(pts);
   void moveTo(double lat, double lng, {double? zoom}) => _s?._moveTo(lat, lng, zoom: zoom);
   void select(String? id) => _s?._selectId(id);
+  void zoomBy(double d) => _s?._zoomBy(d);
 }
 
 class TrackMap extends StatefulWidget {
@@ -148,6 +149,16 @@ class _TrackMapState extends State<TrackMap> {
     } else {
       final c = _osm.camera;
       if (zoom != null || !c.visibleBounds.contains(ll.LatLng(lat, lng))) _osm.move(ll.LatLng(lat, lng), zoom ?? c.zoom);
+    }
+  }
+
+  void _zoomBy(double d) {
+    if (!_ready) return;
+    if (kGoogleMaps) {
+      _g?.animateCamera(gm.CameraUpdate.zoomBy(d));
+    } else {
+      final c = _osm.camera;
+      _osm.move(c.center, (c.zoom + d).clamp(3, 19).toDouble());
     }
   }
 

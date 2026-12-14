@@ -85,6 +85,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Map<String, _Trip> _trips = {};
   Timer? _drawT;
   bool showNames = true; // named places on the map
+  // Map window: sits under the tabs ('dock') or floats over the page like picture-in-picture ('float').
+  final _stackKey = GlobalKey();
+  final _mapKey = GlobalKey();
+  String _win = 'dock';
+  bool _winMin = false;
+  bool _dragging = false;
+  double _dockH = 0; // 0 = default height
+  Rect _fl = Rect.zero; // floating window, in page coordinates
   Map<String, int> weekVisits = {};
   List<(double, double, int)> weekSpots = [];
   bool mapReady = false;
@@ -119,7 +127,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     PlaceNames.instance.loadPlaces();
     SharedPreferences.getInstance().then((p) {
       final v = p.getBool('lt_show_names');
-      if (v != null && mounted) setState(() => showNames = v);
+      final w = p.getString('lt_win')?.split(',');
+      if (!mounted) return;
+      setState(() {
+        if (v != null) showNames = v;
+        if (w != null && w.length == 6) {
+          _win = w[0] == 'float' ? 'float' : 'dock';
+          _dockH = double.tryParse(w[1]) ?? 0;
+          final n = [for (final x in w.sublist(2)) double.tryParse(x) ?? 0];
+          if (n[2] > 0 && n[3] > 0) _fl = Rect.fromLTWH(n[0], n[1], n[2], n[3]);
+        }
+      });
     });
     _loadPeople();
     _poll = Timer.periodic(const Duration(seconds: 15), (_) {
@@ -274,8 +292,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       });
       if (!busy) t.cancel();
     });
+    final only = selTrips.contains(key) ? [key] : selTrips;
     final pts = [
-      for (final k in selTrips)
+      for (final k in only)
         if (_trips[k] case final tr?) ...[for (final p in tr.pts.sublist(tr.a, tr.b + 1)) (p.lat, p.lng)],
     ];
     if (pts.isNotEmpty) {
@@ -546,31 +565,132 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       if (mounted) _rev.value++;
     });
 
-    // Person, tabs, dates and the map stay put; only the lists below the map scroll,
-    // so a tapped timeline card and its trip on the map are seen together.
-    final h = MediaQuery.sizeOf(context).height;
-    final mapH = (tab == 'live' || tab == 'play' ? h * .40 : h * .32).clamp(220.0, 420.0);
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-        child: Column(children: [
-          if (tab != 'maps') _personCard(),
-          if (tab != 'maps') const SizedBox(height: 10),
-          _tabs(),
-          if (tab == 'report' || tab == 'play') ...[const SizedBox(height: 10), _dateRow()],
+    // Name + tabs on one line, then the map (docked under them, or floating like picture-in-picture),
+    // the date filter, and the lists. Only the lists scroll.
+    return LayoutBuilder(builder: (context, c) {
+      final pageW = c.maxWidth, pageH = c.maxHeight;
+      final dockH = (_dockH > 0 ? _dockH : pageH * .34).clamp(150.0, math.max(150.0, pageH * .7)).toDouble();
+      if (_fl == Rect.zero) {
+        final w = pageW * .62;
+        _fl = Rect.fromLTWH(pageW - w - 10, pageH - w * .72 - 14, w, w * .72);
+      }
+      final fl = _clampWin(_fl, pageW, pageH);
+      final docked = _win == 'dock';
+      final map = KeyedSubtree(key: _mapKey, child: _mapBox(marks, lines, docked: docked, width: docked ? pageW - 24 : fl.width));
+      return Stack(key: _stackKey, children: [
+        Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Row(children: [_personCard(), const SizedBox(width: 6), Expanded(child: _tabs())]),
+          ),
+          if (docked) Offstage(offstage: _winMin, child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: SizedBox(height: dockH, child: map))),
+          if (tab == 'report' || tab == 'play') Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: _dateRow()),
+          if (tab == 'report' && selTrips.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(12, 6, 12, 0), child: _selBar()),
+          Expanded(
+            child: ListView(controller: _scroll, padding: EdgeInsets.fromLTRB(12, 6, 12, docked ? 28 : pageH * .45), children: [
+              if (tab == 'live') ...[_liveSheet(), ..._liveBelow()],
+              if (tab == 'play') _playCard(),
+              if (tab == 'report') ..._reportTop(),
+              if (tab == 'report') ..._reportBelow(),
+              if (tab == 'maps') ..._placesBelow(),
+            ]),
+          ),
         ]),
-      ),
-      Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 0), child: SizedBox(height: mapH, child: _mapBox(marks, lines))),
-      if (tab == 'report') Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 0), child: _selBar()),
-      Expanded(
-        child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(14, 8, 14, 28), children: [
-          if (tab == 'live') ..._liveBelow(),
-          if (tab == 'report') ..._reportTop(),
-          if (tab == 'report') ..._reportBelow(),
-          if (tab == 'maps') ..._placesBelow(),
-        ]),
-      ),
-    ]);
+        if (!docked)
+          AnimatedPositioned(
+            duration: _dragging ? Duration.zero : const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            left: fl.left,
+            top: fl.top,
+            width: fl.width,
+            height: fl.height,
+            child: Offstage(offstage: _winMin, child: map),
+          ),
+        if (_winMin)
+          Positioned(
+            right: 12,
+            top: docked ? 54 : fl.top,
+            child: Material(
+              key: const Key('lt-map-show'),
+              color: AppColors.primary,
+              elevation: 6,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => setState(() => _winMin = false),
+                child: Tooltip(message: tr('Show map'), child: const SizedBox(width: 52, height: 52, child: Icon(Icons.map_rounded, color: Colors.white))),
+              ),
+            ),
+          ),
+      ]);
+    });
+  }
+
+  Rect _clampWin(Rect r, double pageW, double pageH) {
+    final w = r.width.clamp(140.0, math.max(140.0, pageW - 8)).toDouble();
+    final h = r.height.clamp(100.0, math.max(100.0, pageH - 20)).toDouble();
+    return Rect.fromLTWH(r.left.clamp(4.0, math.max(4.0, pageW - w - 4)).toDouble(), r.top.clamp(4.0, math.max(4.0, pageH - h - 4)).toDouble(), w, h);
+  }
+
+  RenderBox? get _page => _stackKey.currentContext?.findRenderObject() as RenderBox?;
+
+  void _saveWin() => SharedPreferences.getInstance().then((p) => p.setString('lt_win', '$_win,${_dockH.round()},${_fl.left.round()},${_fl.top.round()},${_fl.width.round()},${_fl.height.round()}'));
+
+  /// Drag by the bar on top: a docked map comes loose and floats; a floating one moves.
+  void _moveStart(DragStartDetails d) {
+    _dragging = true;
+    if (_win != 'dock') return;
+    final box = _mapKey.currentContext?.findRenderObject() as RenderBox?;
+    final page = _page;
+    if (box == null || page == null) return;
+    final o = page.globalToLocal(box.localToGlobal(Offset.zero));
+    final w = math.min(box.size.width, page.size.width * .75);
+    setState(() {
+      _win = 'float';
+      _fl = Rect.fromLTWH(o.dx, o.dy, w, w * .72);
+    });
+  }
+
+  void _moveUpdate(DragUpdateDetails d) {
+    final page = _page;
+    if (page == null) return;
+    setState(() => _fl = _clampWin(_fl.shift(d.delta), page.size.width, page.size.height));
+  }
+
+  void _resizeUpdate(DragUpdateDetails d) {
+    final page = _page;
+    if (page == null) return;
+    setState(() {
+      if (_win == 'dock') {
+        final cur = _dockH > 0 ? _dockH : page.size.height * .34;
+        _dockH = (cur + d.delta.dy).clamp(150.0, page.size.height * .7).toDouble();
+      } else {
+        _fl = _clampWin(Rect.fromLTWH(_fl.left, _fl.top, _fl.width + d.delta.dx, _fl.height + d.delta.dy), page.size.width, page.size.height);
+      }
+    });
+  }
+
+  void _dragEnd([_]) {
+    setState(() => _dragging = false);
+    _saveWin();
+  }
+
+  void _dock() {
+    setState(() => _win = 'dock');
+    _saveWin();
+  }
+
+  /// Before a trip is drawn: show the map again and, if it floats over the tapped card, move it aside.
+  void _mapForCard(BuildContext card) {
+    setState(() => _winMin = false);
+    if (_win != 'float') return;
+    final page = _page, box = card.findRenderObject() as RenderBox?;
+    if (page == null || box == null) return;
+    final r = page.globalToLocal(box.localToGlobal(Offset.zero)) & box.size;
+    if (!r.overlaps(_fl)) return;
+    final top = r.center.dy < page.size.height / 2 ? page.size.height - _fl.height - 12 : 52.0;
+    setState(() => _fl = _clampWin(Rect.fromLTWH(_fl.left, top, _fl.width, _fl.height), page.size.width, page.size.height));
+    _saveWin();
   }
 
   Widget _namesSwitch(VoidCallback after) => Material(
@@ -605,52 +725,117 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         ),
       );
 
-  Widget _mapBox(List<TMark> marks, List<TLine> lines) => Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(children: [
-          Positioned.fill(
-            child: TrackMap(
-              marks: marks,
-              lines: lines,
-              circles: _circles(),
-              controller: mapCtl,
-              onLongPress: tab == 'maps' ? (lat, lng) => _editPlace(lat: lat, lng: lng) : null,
-              onReady: () {
-                mapReady = true;
-                _fit(force: true);
-              },
+  Widget _mapBox(List<TMark> marks, List<TLine> lines, {required bool docked, required double width}) {
+    final small = width < 190;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: docked ? AppColors.border : Colors.white, width: docked ? 1 : 2),
+        boxShadow: docked ? softShadow() : const [BoxShadow(color: Color(0x55000000), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(children: [
+        Positioned.fill(
+          child: TrackMap(
+            marks: marks,
+            lines: lines,
+            circles: _circles(),
+            controller: mapCtl,
+            onLongPress: tab == 'maps' ? (lat, lng) => _editPlace(lat: lat, lng: lng) : null,
+            onReady: () {
+              mapReady = true;
+              _fit(force: true);
+            },
+          ),
+        ),
+        // Bar on top: drag to move the map window, double-tap for full screen.
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: 28,
+          child: GestureDetector(
+            key: const Key('lt-map-move'),
+            behavior: HitTestBehavior.opaque,
+            onPanStart: _moveStart,
+            onPanUpdate: _moveUpdate,
+            onPanEnd: _dragEnd,
+            onDoubleTap: _openFull,
+            child: Container(
+              alignment: Alignment.topCenter,
+              padding: const EdgeInsets.only(top: 8),
+              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF2B2433).withValues(alpha: docked ? .4 : .75), const Color(0x002B2433)])),
+              child: Container(width: 44, height: 5, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5))),
             ),
           ),
+        ),
+        if (!small)
           Positioned(
-            left: 10,
-            top: 10,
+            left: 8,
+            top: 34,
             child: Column(children: [
-              _iconBtn(Icons.fullscreen, 'Full screen', () => _openFull(), key: const Key('lt-full')),
-              const SizedBox(height: 8),
-              _iconBtn(Icons.my_location, 'Live location', () => _recenter(), key: const Key('lt-recenter')),
+              _iconBtn(Icons.add, 'Zoom in', () => mapCtl.zoomBy(1), key: const Key('lt-zoom-in')),
+              const SizedBox(height: 6),
+              _iconBtn(Icons.remove, 'Zoom out', () => mapCtl.zoomBy(-1), key: const Key('lt-zoom-out')),
             ]),
           ),
-          if (tab != 'maps') Positioned(right: 10, top: 10, child: _namesSwitch(() {})),
-          if (loadingRoute) const Positioned(right: 16, top: 50, child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
-          if (tab == 'live') Positioned(left: 10, right: 10, bottom: 10, child: _liveSheet()),
-          if (tab == 'report' && selTrips.isEmpty) Positioned(left: 10, bottom: 10, child: _legend()),
-          if (tab == 'play') Positioned(left: 10, right: 10, bottom: 10, child: _playCard()),
-          if (tab == 'maps')
-            Positioned(
-              left: 10,
-              right: 10,
-              bottom: 10,
-              child: _glass(Text(tr('Long-press on the map to add a place here.'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)))),
-            ),
-        ]),
-      );
+        if (tab != 'maps' && !small) Positioned(right: 8, top: 34, child: _namesSwitch(() {})),
+        if (loadingRoute) const Positioned(right: 16, top: 74, child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
+        Positioned(
+          left: 8,
+          bottom: 8,
+          child: Row(children: [
+            _iconBtn(Icons.keyboard_arrow_down_rounded, 'Hide map', () => setState(() => _winMin = true), key: const Key('lt-map-hide')),
+            if (!docked && width >= 200) ...[
+              const SizedBox(width: 6),
+              Material(
+                key: const Key('lt-map-dock'),
+                color: Colors.white.withValues(alpha: .94),
+                elevation: 2,
+                shadowColor: Colors.black26,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: _dock,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    child: Text('📌 ${tr('Put back')}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ),
+        Positioned(
+          right: 28,
+          bottom: 8,
+          child: Row(children: [
+            if (width >= 150) ...[_iconBtn(Icons.my_location, 'Live location', () => _recenter(), key: const Key('lt-recenter')), const SizedBox(width: 6)],
+            _iconBtn(Icons.fullscreen, 'Full screen', () => _openFull(), key: const Key('lt-full')),
+          ]),
+        ),
+        // Corner handle: drag to make the map taller/shorter (docked) or bigger/smaller (floating).
+        Positioned(
+          right: 0,
+          bottom: 0,
+          width: 26,
+          height: 26,
+          child: GestureDetector(
+            key: const Key('lt-map-resize'),
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (_) => _dragging = true,
+            onPanUpdate: _resizeUpdate,
+            onPanEnd: _dragEnd,
+            child: CustomPaint(painter: _CornerPainter()),
+          ),
+        ),
+      ]),
+    );
+  }
 
   /// Picked trips as coloured chips under the map (✕ drops one), or a hint.
   Widget _selBar() {
-    if (selTrips.isEmpty) {
-      return Text(tr('Tap a card: the trip to that place is drawn on the map. You can pick several.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted));
-    }
+    if (selTrips.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       height: 34,
       child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -734,13 +919,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final selEmp = people.where((e) => e['user_id'] == sel).firstOrNull;
     final t = sel == null ? null : tracks[sel];
     final on = _online(t);
-    final status = selEmp == null
-        ? tr('Choose a person')
-        : t?['tracking_enabled'] != true
-            ? tr('Tracking off')
-            : on
-                ? '${tr('Online')} · ${tr('updated')} ${fmtTime(DateTime.parse('${t!['last_at']}'))}'
-                : '${tr('Offline')} · ${_ago(t?['last_at']?.toString())}';
     final name = '${selEmp?['name'] ?? tr('Select')}';
     return PopupMenuButton<String>(
       key: const Key('lt-person'),
@@ -762,39 +940,22 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           PopupMenuItem(value: '${e['user_id']}', child: Text('${e['name']}${e['user_id'] == me ? ' (${tr('You')})' : ''}${tracks['${e['user_id']}']?['tracking_enabled'] == true ? '' : ' (${tr('off')})'}')),
       ],
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
-        child: Row(children: [
-          Stack(clipBehavior: Clip.none, children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryGlow], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-              child: Text(name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
-            ),
-            Positioned(
-              right: -2,
-              bottom: -2,
-              child: Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? AppColors.success : const Color(0xFF9CA3AF), border: Border.all(color: AppColors.card, width: 2))),
-            ),
-          ]),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$name${selEmp?['user_id'] == me && selEmp != null ? ' (${tr('You')})' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 1),
-              Text(status, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: on ? AppColors.success : AppColors.muted, fontWeight: FontWeight.w500)),
-            ]),
-          ),
+        height: 34,
+        constraints: const BoxConstraints(maxWidth: 118),
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(tr('Change'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
-              Icon(Icons.expand_more, size: 15, color: AppColors.muted),
-            ]),
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: on ? AppColors.success : const Color(0xFF9CA3AF),
+              boxShadow: on ? [BoxShadow(color: AppColors.success.withValues(alpha: .3), spreadRadius: 3)] : null,
+            ),
           ),
+          const SizedBox(width: 7),
+          Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
         ]),
       ),
     );
@@ -809,12 +970,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           onTap: () => _setTab(k),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            height: 38,
-            decoration: BoxDecoration(color: on ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(11), boxShadow: on ? softShadow() : null),
+            height: 30,
+            decoration: BoxDecoration(color: on ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(9), boxShadow: on ? softShadow() : null),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 15, color: on ? AppColors.primaryGlow : AppColors.muted),
-              const SizedBox(width: 4),
-              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: on ? AppColors.foreground : AppColors.muted))),
+              Icon(icon, size: 13, color: on ? AppColors.primaryGlow : AppColors.muted),
+              const SizedBox(width: 3),
+              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: on ? AppColors.foreground : AppColors.muted))),
             ]),
           ),
         ),
@@ -822,8 +983,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(11)),
       child: Row(children: [
         b('live', 'Live', Icons.sensors),
         b('play', 'Play', Icons.play_arrow_rounded),
@@ -834,49 +995,49 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   Widget _dateRow() {
-    Widget seg(String label, bool on, VoidCallback tap) => GestureDetector(
+    final today = _today();
+    final yesterday = _dayOf(DateTime.parse('${today}T12:00:00+03:00').subtract(const Duration(days: 1)));
+    final which = week ? 'Weekly' : date == today ? 'Today' : date == yesterday ? 'Yesterday' : 'Custom';
+    void pick(String d, bool w) {
+      setState(() {
+        date = d;
+        week = w;
+      });
+      _clearSel();
+      _loadRoute();
+    }
+
+    Widget seg(String k, String label, VoidCallback tap) {
+      final on = which == k;
+      return Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: GestureDetector(
+          key: Key('lt-range-$k'),
           onTap: tap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
-            child: Text(tr(label), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: on ? Colors.white : AppColors.muted)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+            child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? Colors.white : AppColors.muted)),
           ),
-        );
-    final label = week ? '${_niceDay(_dayOf(DateTime.parse('${date}T12:00:00+03:00').subtract(const Duration(days: 6))))} – ${_niceDay(date)}' : (date == _today() ? '${tr('Today')} · ${_niceDay(date)}' : _niceDay(date));
-    return Row(children: [
-      seg('Day', !week, () {
-        setState(() => week = false);
-        _clearSel();
-        _loadRoute();
-      }),
-      const SizedBox(width: 6),
-      seg('7 days', week, () {
-        setState(() => week = true);
-        _clearSel();
-        _loadRoute();
-      }),
-      const Spacer(),
-      InkWell(
-        borderRadius: BorderRadius.circular(11),
-        onTap: () async {
-          final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2024), lastDate: DateTime.parse(_today()));
-          if (d == null) return;
-          setState(() => date = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}');
-          _clearSel();
-        _loadRoute();
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.muted),
-            const SizedBox(width: 6),
-            Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-            Icon(Icons.expand_more, size: 15, color: AppColors.muted),
-          ]),
         ),
-      ),
-    ]);
+      );
+    }
+
+    final label = week ? '${_niceDay(_dayOf(DateTime.parse('${date}T12:00:00+03:00').subtract(const Duration(days: 6))))} – ${_niceDay(date)}' : _niceDay(date);
+    return SizedBox(
+      height: 34,
+      child: ListView(scrollDirection: Axis.horizontal, children: [
+        seg('Today', tr('Today'), () => pick(today, false)),
+        seg('Yesterday', tr('Yesterday'), () => pick(yesterday, false)),
+        seg('Weekly', tr('Weekly'), () => pick(today, true)),
+        seg('Custom', '${tr('Custom')} 📅', () async {
+          final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2024), lastDate: DateTime.parse(today));
+          if (d == null) return;
+          pick('${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}', false);
+        }),
+        Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)))),
+      ]),
+    );
   }
 
   // ---------------------------------------------------------------- live
@@ -1033,14 +1194,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   Widget _tile(String icon, String label, String value) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-        child: Column(children: [
-          Text(icon, style: const TextStyle(fontSize: 16)),
-          const SizedBox(height: 2),
-          Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
-          const SizedBox(height: 1),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
+        child: Row(children: [
+          Text(icon, style: const TextStyle(fontSize: 14)),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9.5, color: AppColors.muted, height: 1.1)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.2))),
+            ]),
+          ),
         ]),
       );
 
@@ -1058,15 +1222,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return [
       Row(children: [
         Expanded(child: _tile('🛑', 'Stops', '$stopCount')),
-        const SizedBox(width: 6),
+        const SizedBox(width: 5),
         Expanded(child: _tile('⏱', 'Stopped', fmtDur(stopped))),
-        const SizedBox(width: 6),
+        const SizedBox(width: 5),
         Expanded(child: _tile('🚗', 'Driving', fmtDur(driveSec))),
-        const SizedBox(width: 6),
+        const SizedBox(width: 5),
         Expanded(child: _tile('📏', 'Distance', '${distance.toStringAsFixed(1)} km')),
       ]),
-      const SizedBox(height: 2),
-      const SizedBox(height: 10),
+      const SizedBox(height: 6),
     ];
   }
 
@@ -1080,24 +1243,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
     final days = _days;
     return [
-      const SizedBox(height: 10),
       Panel(
-        padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+        padding: const EdgeInsets.fromLTRB(7, 8, 7, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Text(tr('Trip timeline'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            Text(tr('Trip timeline'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
             const SizedBox(width: 6),
-            if (days.length == 1) Text(_niceDay(days.first.d), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-            const Spacer(),
-            const SizedBox(width: 12, height: 12, child: MarkWidget(kind: MarkKind.stop, small: true)),
-            const SizedBox(width: 3),
-            Text(tr('Arrived'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
-            const SizedBox(width: 8),
-            const SizedBox(width: 12, height: 12, child: MarkWidget(kind: MarkKind.start, small: true)),
-            const SizedBox(width: 3),
-            Text(tr('Left'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+            Expanded(child: Text(tr('Tap a card: the trip to that place is drawn on the map. You can pick several.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted))),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           for (final d in days.reversed) ...[
             if (days.length > 1)
               Padding(
@@ -1112,10 +1266,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               ),
             ..._timeline(d),
           ],
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(tr('▶ Play = the trip to that place on the map · 📍 = open in Google Maps'), textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
-          ),
         ]),
       ),
       const SizedBox(height: 8),
@@ -1152,15 +1302,25 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return out;
   }
 
-  Widget _timeChip(Widget icon, String t, {Color? color}) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(9)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(width: 12, height: 12, child: icon),
-          const SizedBox(width: 4),
-          Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color)),
-        ]),
-      );
+  /// "STOP 16:31" / "START 16:37" box inside a timeline card.
+  Widget _signBox({required bool stop, required String time, bool now = false}) {
+    final bg = stop ? const Color(0xFFFEE2E2) : (now ? AppColors.success : const Color(0xFFDCFCE7));
+    final fg = stop ? const Color(0xFFB91C1C) : (now ? Colors.white : const Color(0xFF15803D));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(7)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (!now) ...[SizedBox(width: 10, height: 10, child: _MiniSign(stop: stop)), const SizedBox(width: 4)],
+        if (now)
+          Text(tr('still here'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: fg))
+        else
+          Text.rich(TextSpan(children: [
+            TextSpan(text: stop ? 'STOP ' : 'START ', style: const TextStyle(fontSize: 9.5, letterSpacing: .2)),
+            TextSpan(text: time, style: const TextStyle(fontSize: 11.5)),
+          ]), style: TextStyle(fontWeight: FontWeight.w800, color: fg)),
+      ]),
+    );
+  }
 
   Widget _stopCard(_Day day, StopEvent ev, {required bool now}) {
     final s = ev.stop;
@@ -1171,87 +1331,107 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final stayed = now ? DateTime.now().difference(s.start).inSeconds.toDouble() : s.seconds;
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
-        width: 24,
-        height: 24,
-        margin: const EdgeInsets.only(top: 12),
+        width: 19,
+        height: 19,
+        margin: const EdgeInsets.only(top: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-        child: Text('${ev.n}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        child: Text('${ev.n}', style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: 5),
       Expanded(
-        child: InkWell(
-          key: Key('lt-stop-${ev.n}'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            if (_trips.containsKey(key)) {
-              _toggleTrip(key);
-            } else {
-              toast(tr('First stop of the day – no trip before it.'));
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: pc != null
-                  ? Border(left: BorderSide(color: pc, width: 6), top: BorderSide(color: pc, width: 1.5), right: BorderSide(color: pc, width: 1.5), bottom: BorderSide(color: pc, width: 1.5))
-                  : Border.all(color: now ? AppColors.success : AppColors.border, width: now ? 1.5 : 1),
-              boxShadow: pc != null ? [BoxShadow(color: pc.withValues(alpha: .25), blurRadius: 0, spreadRadius: 3)] : null,
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text.rich(
-                      TextSpan(children: [
-                        TextSpan(text: l.title),
-                        if (pc != null)
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: Container(
-                              margin: const EdgeInsets.only(left: 6),
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                              decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(7)),
-                              child: Text('${tr(_selColorNames[pick % _selColorNames.length])} ${tr('line')}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+        child: Builder(
+          builder: (cardCtx) => InkWell(
+            key: Key('lt-stop-${ev.n}'),
+            borderRadius: BorderRadius.circular(11),
+            onTap: () {
+              if (_trips.containsKey(key)) {
+                if (!selTrips.contains(key)) _mapForCard(cardCtx);
+                _toggleTrip(key);
+              } else {
+                toast(tr('First stop of the day – no trip before it.'));
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(9, 5, 6, 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(11),
+                border: pc != null
+                    ? Border(left: BorderSide(color: pc, width: 5), top: BorderSide(color: pc, width: 1.5), right: BorderSide(color: pc, width: 1.5), bottom: BorderSide(color: pc, width: 1.5))
+                    : Border.all(color: now ? AppColors.success : AppColors.border, width: now ? 1.5 : 1),
+                boxShadow: pc != null ? [BoxShadow(color: pc.withValues(alpha: .25), blurRadius: 0, spreadRadius: 3)] : null,
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: l.title),
+                          if (pc != null)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Container(
+                                margin: const EdgeInsets.only(left: 6),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(7)),
+                                child: Text('${tr(_selColorNames[pick % _selColorNames.length])} ${tr('line')}', style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                              ),
                             ),
-                          ),
-                      ]),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                    ),
-                    if (l.sub.isNotEmpty) Text(l.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                    if (l.place == null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: InkWell(
-                          onTap: () => _editPlace(lat: s.lat, lng: s.lng, suggestion: PlaceNames.instance.nameAt(s.lat, s.lng)),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(8)),
-                            child: Text('✎ ${tr('Name this place')}', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.accentFg)),
-                          ),
-                        ),
+                        ]),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.25),
                       ),
-                  ]),
-                ),
-                _gmapsBtn(s.lat, s.lng, key: Key('lt-gmaps-${ev.n}')),
+                      Text.rich(
+                        TextSpan(children: [
+                          if (l.sub.isNotEmpty) TextSpan(text: l.sub),
+                          if (l.place == null)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: GestureDetector(
+                                onTap: () => _editPlace(lat: s.lat, lng: s.lng, suggestion: PlaceNames.instance.nameAt(s.lat, s.lng)),
+                                child: Container(
+                                  margin: EdgeInsets.only(left: l.sub.isEmpty ? 0 : 5),
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(6)),
+                                  child: Text('✎ ${tr('Name this place')}', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.accentFg)),
+                                ),
+                              ),
+                            ),
+                        ]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.3),
+                      ),
+                    ]),
+                  ),
+                  _gmapsBtn(s.lat, s.lng, key: Key('lt-gmaps-${ev.n}')),
+                ]),
+                const SizedBox(height: 5),
+                // STOP time ── how long it stood ── START time
+                Row(children: [
+                  _signBox(stop: true, time: fmtTime(s.start)),
+                  Expanded(
+                    child: Stack(alignment: Alignment.center, children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: now
+                            ? Row(children: [for (var k = 0; k < 12; k++) Expanded(child: Container(height: 2, margin: const EdgeInsets.symmetric(horizontal: 1.5), color: k.isEven ? AppColors.success : Colors.transparent))])
+                            : Container(height: 2, color: const Color(0xFFB8AFA6)),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(7)),
+                        child: Text('⏱ ${fmtDur(stayed)} ${tr('stopped')}', maxLines: 1, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.accentFg)),
+                      ),
+                    ]),
+                  ),
+                  _signBox(stop: false, time: fmtTime(s.end), now: now),
+                ]),
               ]),
-              const SizedBox(height: 8),
-              Row(children: [
-                _timeChip(const _MiniSign(stop: true), fmtTime(s.start)),
-                const SizedBox(width: 5),
-                _timeChip(const _MiniSign(stop: false), now ? tr('now') : fmtTime(s.end), color: now ? AppColors.success : null),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(9)),
-                  child: Text('⏱ ${fmtDur(stayed)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.accentFg)),
-                ),
-              ]),
-            ]),
+            ),
           ),
         ),
       ),
@@ -1265,7 +1445,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(9),
           onTap: () => openInGoogleMaps(lat, lng),
-          child: Tooltip(message: tr('Open in Google Maps'), child: const SizedBox(width: 34, height: 34, child: Icon(Icons.location_on_rounded, size: 19, color: Color(0xFFEA4335)))),
+          child: Tooltip(message: tr('Open in Google Maps'), child: const SizedBox(width: 30, height: 30, child: Icon(Icons.location_on_rounded, size: 17, color: Color(0xFFEA4335)))),
         ),
       );
 
@@ -1273,18 +1453,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       IntrinsicHeight(
         child: Row(children: [
           SizedBox(
-            width: 24,
+            width: 19,
             child: Center(
               child: dashed
-                  ? Column(children: [for (var k = 0; k < 5; k++) Container(width: 2, height: 4, margin: const EdgeInsets.symmetric(vertical: 2), color: _gapColor)])
+                  ? Column(children: [for (var k = 0; k < 3; k++) Container(width: 2, height: 4, margin: const EdgeInsets.symmetric(vertical: 2), color: _gapColor)])
                   : Container(width: 2, color: AppColors.primary.withValues(alpha: .35)),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Text.rich(TextSpan(style: TextStyle(fontSize: 11.5, color: AppColors.muted), children: [
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text.rich(TextSpan(style: TextStyle(fontSize: 10.5, color: AppColors.muted), children: [
                 TextSpan(text: '$icon $text'),
                 TextSpan(text: bold, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
                 if (moving) TextSpan(text: ' · ${tr('driving now')}', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
@@ -1348,7 +1528,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       ]),
       const SizedBox(height: 4),
       Text(
-        '${tr('Shops, warehouse and places visited often. A stop inside the circle shows its name in reports.')}${who != null ? '\n${tr('Visits')}: $who · ${tr('last 7 days')}' : ''}',
+        '${tr('Long-press on the map to add a place here.')} ${tr('Shops, warehouse and places visited often. A stop inside the circle shows its name in reports.')}${who != null ? '\n${tr('Visits')}: $who · ${tr('last 7 days')}' : ''}',
         style: TextStyle(fontSize: 11.5, color: AppColors.muted),
       ),
       const SizedBox(height: 8),
@@ -1632,4 +1812,21 @@ class _MiniSign extends StatelessWidget {
                 child: const Icon(Icons.play_arrow_rounded, size: 10, color: Colors.white),
               ),
       );
+}
+
+/// Resize grip in the map's bottom-right corner.
+class _CornerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0xAA2B2433)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final r = size.width - 7, b = size.height - 7;
+    canvas.drawPath(Path()..moveTo(r, b - 11)..lineTo(r, b)..lineTo(r - 11, b), p);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
 }
