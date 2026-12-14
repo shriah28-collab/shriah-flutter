@@ -941,7 +941,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       ],
       child: Container(
         height: 34,
-        constraints: const BoxConstraints(maxWidth: 118),
+        constraints: const BoxConstraints(maxWidth: 104),
         padding: const EdgeInsets.symmetric(horizontal: 9),
         decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -973,8 +973,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             height: 30,
             decoration: BoxDecoration(color: on ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(9), boxShadow: on ? softShadow() : null),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 13, color: on ? AppColors.primaryGlow : AppColors.muted),
-              const SizedBox(width: 3),
+              if (on) ...[Icon(icon, size: 12, color: AppColors.primaryGlow), const SizedBox(width: 2)],
               Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: on ? AppColors.foreground : AppColors.muted))),
             ]),
           ),

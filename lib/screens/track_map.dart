@@ -329,7 +329,7 @@ class _TrackMapState extends State<TrackMap> {
               ),
             ),
         ]),
-        const fm.SimpleAttributionWidget(source: Text('OpenStreetMap'), alignment: Alignment.topRight),
+        const fm.SimpleAttributionWidget(source: Text('OpenStreetMap'), alignment: Alignment.bottomCenter),
       ],
     );
   }
