@@ -37,7 +37,8 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-v1
+          key: gradle-${{ runner.os }}-${{ hashFiles('pubspec.yaml', 'tools/ci_prepare_android.sh') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Generate Android project
         env:
@@ -63,7 +64,7 @@ jobs:
         id: build
         if: steps.unit.outcome == 'success'
         continue-on-error: true
-        run: flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=test --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=test --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
 
       - name: Signing key (kept in the Actions cache)
         if: steps.build.outcome == 'success'
@@ -77,6 +78,20 @@ jobs:
         if: steps.build.outcome == 'success'
         continue-on-error: true
         run: bash tools/ci_sign_apk.sh 2>&1 | tee ci_sign.txt; exit ${PIPESTATUS[0]}
+
+      - name: Publish TEST app early (main only; the LIVE app waits for the emulator tests)
+        id: early
+        if: github.ref_name == 'main' && steps.sign.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          E2E_ACCOUNTS: ${{ secrets.E2E_ACCOUNTS }}
+        run: |
+          cp build/app/outputs/flutter-apk/shriah-erp-signed.apk "ShRiAh-ERP-test-${{ github.run_number }}.apk"
+          gh release create "build-${{ github.run_number }}" "ShRiAh-ERP-test-${{ github.run_number }}.apk" \
+            --prerelease --title "Build ${{ github.run_number }} (testing…)" \
+            --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database. The LIVE app is added here after the emulator tests pass."
+          bash tools/ci_publish_apk.sh test build/app/outputs/flutter-apk/shriah-erp-signed.apk ${{ github.run_number }} 2>&1 | tee ci_publish.txt
 
       - name: Build test APK (before the emulator starts, to keep memory free)
         id: testapk
@@ -121,19 +136,27 @@ jobs:
         continue-on-error: true
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
-          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
           bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
 
-      - name: Publish release (main only, and only when every check passed)
+      - name: Publish LIVE app (main only, and only when every check passed)
         if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success' && steps.live.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          E2E_ACCOUNTS: ${{ secrets.E2E_ACCOUNTS }}
         run: |
           cp /tmp/shriah-erp-test-signed.apk "ShRiAh-ERP-test-${{ github.run_number }}.apk"
           cp /tmp/shriah-erp-live-signed.apk "ShRiAh-ERP-LIVE-${{ github.run_number }}.apk"
-          gh release create "build-${{ github.run_number }}" "ShRiAh-ERP-test-${{ github.run_number }}.apk" "ShRiAh-ERP-LIVE-${{ github.run_number }}.apk" \
-            --prerelease --title "Build ${{ github.run_number }}" \
-            --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database (for trying things). ShRiAh-ERP-LIVE: LIVE database (real business data, for staff)."
+          if gh release view "build-${{ github.run_number }}" >/dev/null 2>&1; then
+            gh release upload "build-${{ github.run_number }}" "ShRiAh-ERP-LIVE-${{ github.run_number }}.apk" --clobber
+            gh release edit "build-${{ github.run_number }}" --title "Build ${{ github.run_number }}" \
+              --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database (for trying things). ShRiAh-ERP-LIVE: LIVE database (real business data, for staff)."
+          else
+            gh release create "build-${{ github.run_number }}" "ShRiAh-ERP-test-${{ github.run_number }}.apk" "ShRiAh-ERP-LIVE-${{ github.run_number }}.apk" \
+              --prerelease --title "Build ${{ github.run_number }}" \
+              --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database (for trying things). ShRiAh-ERP-LIVE: LIVE database (real business data, for staff)."
+          fi
+          bash tools/ci_publish_apk.sh live /tmp/shriah-erp-live-signed.apk ${{ github.run_number }} 2>&1 | tee -a ci_publish.txt || echo "::warning::in-app update upload failed"
 
       - name: Save results for Claude
         if: always()

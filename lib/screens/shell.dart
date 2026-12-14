@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_update.dart';
 import '../core/calc.dart';
 import '../core/i18n.dart';
 import '../core/log.dart';
@@ -89,6 +90,9 @@ class ShellState extends State<Shell> {
     LocationTracker.instance.addListener(_trk);
     LocationTracker.instance.start();
     _pingActive();
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) offerUpdate(context);
+    });
   }
 
   // "Last activity" for Login & Security (same as web _app.tsx): mark this user active when they use the app, at most once a minute.
