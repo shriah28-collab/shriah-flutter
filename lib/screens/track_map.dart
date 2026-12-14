@@ -13,7 +13,7 @@ import '../core/i18n.dart';
 /// otherwise OpenStreetMap, so a build without the key still works.
 const kGoogleMaps = bool.fromEnvironment('GMAPS');
 
-enum MarkKind { person, personOff, stop, start, end, playhead }
+enum MarkKind { person, personOff, stop, start, end, playhead, place, num }
 
 class TMark {
   final String id;
@@ -23,8 +23,9 @@ class TMark {
   final String title, body;
   final Color? color;
   final bool beside; // drawn up-right of its point, so a START never hides the STOP at the same spot
-  final int? n; // stop number, shown as a badge (matches the report table)
-  const TMark(this.id, this.lat, this.lng, this.kind, {this.label, this.title = '', this.body = '', this.color, this.beside = false, this.n});
+  final String? n; // stop numbers ("1, 6"), shown as a badge (matches the report timeline)
+  final String? short; // place label when zoomed far out (icon only)
+  const TMark(this.id, this.lat, this.lng, this.kind, {this.label, this.title = '', this.body = '', this.color, this.beside = false, this.n, this.short});
 }
 
 class TLine {
@@ -75,6 +76,7 @@ class _TrackMapState extends State<TrackMap> {
   gm.GoogleMapController? _g;
   bool _ready = false;
   TMark? _sel;
+  bool _far = false; // zoomed out: place labels shrink to their icon
   final Map<String, gm.BitmapDescriptor> _icons = {};
   final Set<String> _painting = {};
 
@@ -149,6 +151,16 @@ class _TrackMapState extends State<TrackMap> {
     }
   }
 
+  void _zoomed(double z) {
+    final far = z < 14.5;
+    if (far == _far) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _far = far);
+    });
+  }
+
+  String? _labelOf(TMark m) => m.kind == MarkKind.place && _far ? (m.short ?? m.label) : m.label;
+
   void _tap(TMark m) {
     if (m.title.isEmpty) return;
     setState(() => _sel = _sel?.id == m.id ? null : m);
@@ -172,10 +184,10 @@ class _TrackMapState extends State<TrackMap> {
   Widget _google() {
     final markers = <gm.Marker>{};
     for (final m in [...widget.marks]..sort((a, b) => _z(a).compareTo(_z(b)))) {
-      final key = _iconKey(m);
+      final key = _iconKey(m, _labelOf(m));
       final icon = _icons[key];
       if (icon == null) {
-        _paint(m, key);
+        _paint(m, key, _labelOf(m));
         continue;
       }
       markers.add(gm.Marker(
@@ -216,7 +228,10 @@ class _TrackMapState extends State<TrackMap> {
             strokeWidth: 2,
           ),
       },
-      onCameraMove: (p) => widget.onCameraMove?.call(p.target.latitude, p.target.longitude),
+      onCameraMove: (p) {
+        _zoomed(p.zoom);
+        widget.onCameraMove?.call(p.target.latitude, p.target.longitude);
+      },
       myLocationButtonEnabled: false,
       mapToolbarEnabled: false,
       zoomControlsEnabled: false,
@@ -232,14 +247,14 @@ class _TrackMapState extends State<TrackMap> {
     );
   }
 
-  String _iconKey(TMark m) => '${m.kind.name}|${m.label ?? ''}|${m.color?.toARGB32() ?? 0}|${m.n ?? ''}';
+  String _iconKey(TMark m, String? label) => '${m.kind.name}|${label ?? ''}|${m.color?.toARGB32() ?? 0}|${m.n ?? ''}';
 
-  Future<void> _paint(TMark m, String key) async {
+  Future<void> _paint(TMark m, String key, String? label) async {
     if (_painting.contains(key)) return;
     _painting.add(key);
     try {
       final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 3.0;
-      final bytes = await paintMarker(m.kind, dpr, label: m.label, color: m.color, n: m.n);
+      final bytes = await paintMarker(m.kind, dpr, label: label, color: m.color, n: m.n);
       _icons[key] = gm.BitmapDescriptor.bytes(bytes, imagePixelRatio: dpr);
       if (mounted) setState(() {});
     } finally {
@@ -256,7 +271,10 @@ class _TrackMapState extends State<TrackMap> {
         initialZoom: 11,
         onMapReady: _onReady,
         onLongPress: (_, p) => widget.onLongPress?.call(p.latitude, p.longitude),
-        onPositionChanged: (camera, _) => widget.onCameraMove?.call(camera.center.latitude, camera.center.longitude),
+        onPositionChanged: (camera, _) {
+          _zoomed(camera.zoom);
+          widget.onCameraMove?.call(camera.center.latitude, camera.center.longitude);
+        },
         onTap: (_, __) {
           if (_sel != null) setState(() => _sel = null);
         },
@@ -289,14 +307,14 @@ class _TrackMapState extends State<TrackMap> {
           for (final m in [...widget.marks]..sort((a, b) => _z(a).compareTo(_z(b))))
             fm.Marker(
               point: ll.LatLng(m.lat, m.lng),
-              width: m.label != null ? 170 : 34,
-              height: m.label != null ? 48 : 34,
+              width: m.kind == MarkKind.place ? 190 : (m.label != null ? 170 : 34),
+              height: m.kind == MarkKind.place ? 26 : (m.label != null ? 48 : 34),
               alignment: m.label != null ? Alignment.topCenter : Alignment.center,
               child: GestureDetector(
                 onTap: () => _tap(m),
                 child: m.beside
                     ? Transform.translate(offset: const Offset(20, -17), child: MarkWidget(kind: m.kind, label: m.label, color: m.color))
-                    : MarkWidget(kind: m.kind, label: m.label, color: m.color, n: m.n),
+                    : MarkWidget(kind: m.kind, label: _labelOf(m), color: m.color, n: m.n),
               ),
             ),
         ]),
@@ -305,7 +323,7 @@ class _TrackMapState extends State<TrackMap> {
     );
   }
 
-  int _z(TMark m) => switch (m.kind) { MarkKind.playhead => 5, MarkKind.start => 3, MarkKind.stop => 2, _ => 1 };
+  int _z(TMark m) => switch (m.kind) { MarkKind.playhead => 6, MarkKind.num => 5, MarkKind.start => 3, MarkKind.stop => 2, MarkKind.place => 0, _ => 1 };
 }
 
 class _InfoCard extends StatelessWidget {
@@ -364,7 +382,7 @@ class MarkWidget extends StatelessWidget {
   final String? label;
   final bool small;
   final Color? color;
-  final int? n;
+  final String? n;
   const MarkWidget({super.key, required this.kind, this.label, this.small = false, this.color, this.n});
 
   Widget _dot(Color c, double s) => Container(
@@ -398,10 +416,28 @@ class MarkWidget extends StatelessWidget {
           child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: small ? 12 : 15),
         ),
       MarkKind.end => _dot(color ?? _personBlue, small ? 16 : 18),
+      MarkKind.place => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: color ?? const Color(0xFF4A3F5C), width: 1.2),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)],
+          ),
+          child: Text(label ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF2B2433))),
+        ),
+      MarkKind.num => Container(
+          width: small ? 16 : 20,
+          height: small ? 16 : 20,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: color ?? _personBlue, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.6), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)]),
+          child: Text(n ?? '', style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, height: 1)),
+        ),
       MarkKind.playhead => _dot(_playOrange, small ? 16 : 24),
       MarkKind.person => _dot(color ?? _personBlue, small ? 16 : 18),
       MarkKind.personOff => _dot(_offGrey, small ? 16 : 18),
     };
+    if (kind == MarkKind.place || kind == MarkKind.num) return Center(child: icon);
     if (n != null && !small) {
       return Center(
         child: SizedBox(
@@ -439,7 +475,8 @@ class MarkWidget extends StatelessWidget {
 }
 
 /// PNG bytes for a Google Maps marker icon, drawn at the screen's pixel ratio.
-Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? color, int? n}) async {
+Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? color, String? n}) async {
+  if (kind == MarkKind.place || kind == MarkKind.num) return _paintSimple(kind, dpr, label ?? n ?? '', color);
   final rec = ui.PictureRecorder();
   final c = Canvas(rec);
   const iconSize = 28.0;
@@ -500,6 +537,36 @@ Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? 
       c.drawCircle(r.center, rad, Paint()..color = Colors.white);
       c.drawCircle(r.center, rad - 3, Paint()..color = col);
   }
+  final img = await rec.endRecording().toImage((w * dpr).ceil(), (h * dpr).ceil());
+  final data = await img.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
+}
+
+/// Place name pill or trip number circle for Google Maps.
+Future<Uint8List> _paintSimple(MarkKind kind, double dpr, String text, Color? color) async {
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: TextStyle(color: kind == MarkKind.num ? Colors.white : const Color(0xFF2B2433), fontSize: kind == MarkKind.num ? 9.5 : 10.5, fontWeight: FontWeight.w800)),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+    ellipsis: '…',
+  )..layout(maxWidth: 170);
+  final w = kind == MarkKind.num ? 22.0 : tp.width + 18, h = kind == MarkKind.num ? 22.0 : tp.height + 8;
+  c.scale(dpr);
+  final r = Rect.fromLTWH(1, 1, w - 2, h - 2);
+  if (kind == MarkKind.num) {
+    c.drawCircle(r.center, r.width / 2, Paint()..color = Colors.white);
+    c.drawCircle(r.center, r.width / 2 - 1.6, Paint()..color = color ?? _personBlue);
+  } else {
+    final rr = RRect.fromRectAndRadius(r, const Radius.circular(9));
+    c.drawRRect(rr, Paint()..color = Colors.white);
+    c.drawRRect(rr, Paint()
+      ..color = color ?? const Color(0xFF4A3F5C)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2);
+  }
+  tp.paint(c, r.center - Offset(tp.width / 2, tp.height / 2));
   final img = await rec.endRecording().toImage((w * dpr).ceil(), (h * dpr).ceil());
   final data = await img.toByteData(format: ui.ImageByteFormat.png);
   return data!.buffer.asUint8List();

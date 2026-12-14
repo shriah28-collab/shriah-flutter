@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/i18n.dart';
 import '../core/log.dart';
@@ -58,24 +59,34 @@ class _Day {
   _Day(this.d, this.r, this.color);
 }
 
-/// One trip played from the report table: Start (left the previous stop) -> STOP.
-class _Clip {
-  final String id;
+/// The trip that ended at a STOP: from where the previous stop ended (or the day's first fix) to arrival.
+class _Trip {
+  final String key, day;
+  final int n; // number of the stop it ends at
   final List<Pt> pts;
   final int a, b; // indexes into pts
-  final String from, to;
-  final int n;
-  _Clip(this.id, this.pts, this.a, this.b, this.from, this.to, this.n);
+  final bool gap; // part of it had no signal
+  final double km, sec;
+  final Stop? from;
+  final Stop to;
+  _Trip(this.key, this.day, this.n, this.pts, this.a, this.b, this.gap, this.km, this.sec, this.from, this.to);
 }
+
+/// Colours of selected trips, in the order they were picked.
+const _selColors = [Color(0xFF2563EB), Color(0xFF9333EA), Color(0xFF0D9488), Color(0xFFDB2777), Color(0xFF65A30D)];
+const _selColorNames = ['Blue', 'Purple', 'Teal', 'Pink', 'Green'];
 
 class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   final mapCtl = TrackMapController();
   final _scroll = ScrollController();
-  _Clip? clip;
-  bool reportMap = false; // Report: map folded away until opened or a trip is played
+  final _rev = ValueNotifier<int>(0); // bumps after each build so the full-screen map follows
+  List<String> selTrips = []; // Report: picked trips (keys of _trips), each drawn in its own colour
+  final Map<String, double> prog = {}; // how much of each picked trip is drawn (0..1)
+  Map<String, _Trip> _trips = {};
+  Timer? _drawT;
+  bool showNames = true; // named places on the map
   Map<String, int> weekVisits = {};
   List<(double, double, int)> weekSpots = [];
-  double clipPos = 0; // fractional index between clip.a and clip.b
   bool mapReady = false;
   String tab = 'live';
   String? sel;
@@ -106,6 +117,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     super.initState();
     PlaceNames.instance.addListener(_refresh);
     PlaceNames.instance.loadPlaces();
+    SharedPreferences.getInstance().then((p) {
+      final v = p.getBool('lt_show_names');
+      if (v != null && mounted) setState(() => showNames = v);
+    });
     _loadPeople();
     _poll = Timer.periodic(const Duration(seconds: 15), (_) {
       _tick++;
@@ -120,7 +135,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     PlaceNames.instance.removeListener(_refresh);
     _poll?.cancel();
     _play?.cancel();
+    _drawT?.cancel();
     _scroll.dispose();
+    _rev.dispose();
     super.dispose();
   }
 
@@ -203,7 +220,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   void _setTab(String t) {
     _stopPlay();
-    clip = null;
+    selTrips = [];
     setState(() {
       tab = t;
       idx = 0;
@@ -223,79 +240,62 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     playing = false;
   }
 
-  /// Plays one trip of the report on the map (about 8 seconds, whatever its length).
-  void _playClip(_Clip c) {
-    _stopPlay();
-    setState(() {
-      clip = c;
-      clipPos = c.a.toDouble();
-      playing = true;
-      reportMap = true;
-    });
-    mapCtl.select(null);
-    // The map may just have been opened: fit once it is ready.
-    Future.delayed(Duration(milliseconds: mapReady ? 0 : 500), () => mapCtl.fit([for (final p in c.pts.sublist(c.a, c.b + 1)) (p.lat, p.lng)]));
-    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
-    final step = math.max(0.02, (c.b - c.a) / 80);
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (!mounted || clip != c || !playing) return;
-      _play = Timer.periodic(const Duration(milliseconds: 100), (_) {
-        if (!mounted) return;
-        setState(() {
-          clipPos += step;
-          if (clipPos >= c.b) {
-            clipPos = c.b.toDouble();
-            _stopPlay();
-          }
-        });
-      });
-    });
+  void _clearSel() {
+    _drawT?.cancel();
+    selTrips = [];
+    prog.clear();
   }
 
-  void _toggleClip() {
-    final c = clip;
-    if (c == null) return;
-    if (playing) {
-      setState(_stopPlay);
-    } else if (clipPos >= c.b) {
-      _playClip(c);
-    } else {
-      final step = math.max(0.02, (c.b - c.a) / 80);
-      setState(() => playing = true);
-      _play = Timer.periodic(const Duration(milliseconds: 100), (_) {
-        if (!mounted) return;
-        setState(() {
-          clipPos += step;
-          if (clipPos >= c.b) {
-            clipPos = c.b.toDouble();
-            _stopPlay();
+  /// Pick or drop a trip; a new pick is drawn from its start in about a second.
+  void _toggleTrip(String key) {
+    setState(() {
+      if (selTrips.contains(key)) {
+        selTrips.remove(key);
+      } else {
+        selTrips.add(key);
+        prog[key] = 0;
+      }
+    });
+    _drawT?.cancel();
+    _drawT = Timer.periodic(const Duration(milliseconds: 40), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      var busy = false;
+      setState(() {
+        for (final k in selTrips) {
+          final v = prog[k] ?? 1;
+          if (v < 1) {
+            prog[k] = math.min(1, v + .04);
+            busy = true;
           }
-        });
+        }
       });
+      if (!busy) t.cancel();
+    });
+    final pts = [
+      for (final k in selTrips)
+        if (_trips[k] case final tr?) ...[for (final p in tr.pts.sublist(tr.a, tr.b + 1)) (p.lat, p.lng)],
+    ];
+    if (pts.isNotEmpty) {
+      mapCtl.fit(pts);
+    } else {
+      _fit(force: true);
     }
   }
 
-  void _resetClip() {
-    _stopPlay();
-    clip = null;
-  }
-
-  void _closeClip() {
-    setState(() {
-      _stopPlay();
-      clip = null;
-    });
-    _fit(force: true);
-  }
-
-  /// Position and time between two fixes, so the car moves smoothly even with sparse fixes.
-  (double, double, DateTime) _at(List<Pt> pts, double pos) {
-    final i = pos.floor().clamp(0, pts.length - 1);
-    final j = math.min(i + 1, pts.length - 1);
-    final f = (pos - i).clamp(0.0, 1.0);
-    final a = pts[i], b = pts[j];
-    final ms = a.t.millisecondsSinceEpoch + ((b.t.millisecondsSinceEpoch - a.t.millisecondsSinceEpoch) * f).round();
-    return (a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f, DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true));
+  /// "Live location" button: the selected person's last position, from any tab.
+  void _recenter([TrackMapController? ctl]) {
+    final t = sel == null ? null : tracks[sel];
+    final lat = (t?['last_lat'] as num?)?.toDouble(), lng = (t?['last_lng'] as num?)?.toDouble();
+    if (lat != null && lng != null) {
+      (ctl ?? mapCtl).moveTo(lat, lng, zoom: 16);
+    } else if (ctl != null) {
+      ctl.fit(_boundsPoints());
+    } else {
+      _fit(force: true);
+    }
   }
 
   void _togglePlay() {
@@ -332,6 +332,27 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       }
       final keys = grouped.keys.toList()..sort();
       _days = [for (final (i, k) in keys.indexed) _Day(k, keys.length == 1 ? _all! : analyze(grouped[k]!), _dayColors[i % _dayColors.length])];
+      _trips = {};
+      for (final day in _days) {
+        final evs = day.r.events;
+        Stop? prev;
+        var since = 0; // first event index after the previous stop
+        for (var i = 0; i < evs.length; i++) {
+          final ev = evs[i];
+          if (ev is! StopEvent) continue;
+          final a = prev?.to ?? 0, b = ev.stop.from;
+          if (b > a) {
+            final between = evs.sublist(since, i);
+            final drives = between.whereType<DriveEvent>();
+            final key = '${day.d}|${ev.n}';
+            _trips[key] = _Trip(key, day.d, ev.n, day.r.pts, a, b, between.any((e) => e is GapEvent), drives.fold(0.0, (x, d) => x + d.km),
+                drives.fold(0.0, (x, d) => x + d.end.difference(d.start).inSeconds), prev, ev.stop);
+          }
+          prev = ev.stop;
+          since = i + 1;
+        }
+      }
+      selTrips = [for (final k in selTrips) if (_trips.containsKey(k)) k];
     }
     if (!identical(_todayFor, todayRoute)) {
       _todayFor = todayRoute;
@@ -352,7 +373,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   void _fit({bool force = false}) {
-    if (!mapReady || (clip != null && !force)) return;
+    if (!mapReady || (selTrips.isNotEmpty && !force)) return;
     _analyze();
     final key = '$tab|$sel|$date|$week|${route.length}';
     if (!force && _fitKey == key) return;
@@ -367,10 +388,34 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   String _placeName(double lat, double lng) => PlaceNames.instance.label(lat, lng).title;
 
   // ---------------------------------------------------------------- map data
+  /// Named places as circles (all tabs, when the names switch is on); Places tab adds often-visited unnamed spots.
+  List<TCircle> _circles() => [
+        if (showNames || tab == 'maps')
+          for (final p in PlaceNames.instance.places) TCircle('c-${p.id}', p.lat, p.lng, p.radius.toDouble(), _routeColor),
+        if (tab == 'maps')
+          for (final x in weekSpots) TCircle('cw-${x.$1}-${x.$2}', x.$1, x.$2, 40, _driveColor),
+      ];
+
+  void _placeMarks(List<TMark> marks) {
+    if (!showNames && tab != 'maps') return;
+    for (final p in PlaceNames.instance.places) {
+      // Label just above the circle (1° latitude ≈ 111 km).
+      marks.add(TMark('pl-${p.id}', p.lat + p.radius / 111320, p.lng, MarkKind.place,
+          label: '${p.icon} ${p.name}', short: p.icon, title: '${p.icon} ${p.name}', body: '${tr('Radius')} ${p.radius} m'));
+    }
+    if (tab == 'maps') {
+      for (final x in weekSpots) {
+        marks.add(TMark('ws-${x.$1}-${x.$2}', x.$1 + 40 / 111320, x.$2, MarkKind.place,
+            label: '${tr('No name')} · ${x.$3} ${tr('stops')}', short: '❓', title: _placeName(x.$1, x.$2), body: '${x.$3} ${tr('stops')} · ${tr('last 7 days')}', color: _driveColor));
+      }
+    }
+  }
+
   (List<TMark>, List<TLine>) _mapData() {
     final marks = <TMark>[];
     final lines = <TLine>[];
     final me = AppSession.instance.user?.id;
+    _placeMarks(marks);
     if (tab == 'live') {
       for (final e in people) {
         final t = tracks['${e['user_id']}'];
@@ -386,65 +431,69 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           on ? MarkKind.person : MarkKind.personOff,
           label: '${e['name']}${at.isNotEmpty ? ' · $at' : ''}',
           title: '${e['name']}${e['user_id'] == me ? ' (${tr('You')})' : ''}',
-          body: '${on ? (kmh != null && kmh > 3 ? '${tr('Moving')} · ${kmh.round()} km/h' : tr('Stopped')) : '${tr('Offline')} · ${_ago(t['last_at']?.toString())}'}\n${_placeName(lat, lng)}',
+          body: '${on ? (kmh != null && kmh > 3 ? '${tr('Moving')} · ${kmh.round()} km/h' : tr('Stopped')) : '${tr('Offline')} · ${_ago(t['last_at']?.toString())}'}\n${_hereText(lat, lng)}',
         ));
       }
       return (marks, lines);
     }
-    if (tab == 'maps') {
-      for (final p in PlaceNames.instance.places) {
-        marks.add(TMark('pl-${p.id}', p.lat, p.lng, MarkKind.end, label: '${p.icon} ${p.name} · ${p.radius} m', title: '${p.icon} ${p.name}', body: '${tr('Radius')} ${p.radius} m', color: _routeColor));
-      }
-      for (final x in weekSpots) {
-        marks.add(TMark('ws-${x.$1}-${x.$2}', x.$1, x.$2, MarkKind.end,
-            label: '${tr('No name')} · ${x.$3} ${tr('stops')}', title: _placeName(x.$1, x.$2), body: '${x.$3} ${tr('stops')} · ${tr('last 7 days')}', color: _driveColor));
-      }
-      return (marks, lines);
-    }
+    if (tab == 'maps') return (marks, lines);
 
     final multi = _days.length > 1;
+    final picked = tab == 'report' && selTrips.isNotEmpty;
     for (final day in _days) {
       final r = day.r;
-      final col = multi ? day.color : _driveColor;
+      final col = (multi ? day.color : _driveColor).withValues(alpha: picked ? .3 : 1);
       final prefix = multi ? '${_niceDay(day.d)} · ' : '';
       for (final ev in r.events) {
         if (ev is DriveEvent) {
-          lines.add(TLine('d-${day.d}-${ev.from}', [for (final p in r.pts.sublist(ev.from, ev.to + 1)) (p.lat, p.lng)], tab == 'play' ? _gapColor : col, width: 5));
+          lines.add(TLine('d-${day.d}-${ev.from}', [for (final p in r.pts.sublist(ev.from, ev.to + 1)) (p.lat, p.lng)], tab == 'play' ? _gapColor : col, width: picked ? 4 : 5));
         } else if (ev is GapEvent) {
           final a = r.pts[ev.before], b = r.pts[ev.after];
-          lines.add(TLine('g-${day.d}-${ev.before}', [(a.lat, a.lng), (b.lat, b.lng)], _gapColor, width: 3, dashed: true));
+          lines.add(TLine('g-${day.d}-${ev.before}', [(a.lat, a.lng), (b.lat, b.lng)], _gapColor.withValues(alpha: picked ? .4 : 1), width: 3, dashed: true));
         }
+      }
+      // One STOP sign per spot; numbers of every visit on it ("1, 6").
+      final groups = <(Stop, List<int>)>[];
+      for (final ev in r.events.whereType<StopEvent>()) {
+        final g = groups.where((x) => meters(x.$1.lat, x.$1.lng, ev.stop.lat, ev.stop.lng) < 40).firstOrNull;
+        if (g == null) {
+          groups.add((ev.stop, [ev.n]));
+        } else {
+          g.$2.add(ev.n);
+        }
+      }
+      for (final (s, ns) in groups) {
+        final visits = [for (final ev in r.events.whereType<StopEvent>()) if (ns.contains(ev.n)) ev];
+        marks.add(TMark('s-${day.d}-${ns.first}', s.lat, s.lng, MarkKind.stop, n: ns.join(', '),
+            title: '$prefix${tr('Stop')} ${ns.join(', ')} · ${_placeName(s.lat, s.lng)}',
+            body: [
+              for (final v in visits)
+                '${v.n}. ${fmtTime(v.stop.start)} → ${day.d == _today() && v == r.events.last && DateTime.now().difference(v.stop.end).inMinutes < 5 ? tr('now') : fmtTime(v.stop.end)} · ${fmtDur(v.stop.seconds)}',
+            ].join('\n')));
       }
       for (final (i, ev) in r.events.indexed) {
-        if (ev is StopEvent) {
-          final s = ev.stop;
-          final name = _placeName(s.lat, s.lng);
-          final now = day.d == _today() && i == r.events.length - 1 && DateTime.now().difference(s.end).inMinutes < 5;
-          marks.add(TMark('s-${day.d}-${ev.n}', s.lat, s.lng, MarkKind.stop, n: ev.n,
-              title: '$prefix${tr('Stop')} ${ev.n} · $name',
-              body: now
-                  ? '${tr('Stopped at')} ${fmtTime(s.start)} · ${tr('still here')} (${fmtDur(DateTime.now().difference(s.start).inSeconds.toDouble())})'
-                  : '${tr('Stopped at')} ${fmtTime(s.start)} → ${tr('left at')} ${fmtTime(s.end)}\n${tr('Stayed')} ${fmtDur(s.seconds)}'));
-        } else if (ev is DriveEvent) {
-          final prev = i > 0 ? r.events[i - 1] : null;
-          final from = prev is StopEvent ? prev.stop : null;
-          final name = from != null ? _placeName(from.lat, from.lng) : _placeName(ev.startLat, ev.startLng);
-          final next = i + 1 < r.events.length ? r.events[i + 1] : null;
-          final toName = next is StopEvent ? _placeName(next.stop.lat, next.stop.lng) : null;
-          marks.add(TMark('st-${day.d}-${ev.from}', from?.lat ?? ev.startLat, from?.lng ?? ev.startLng, MarkKind.start, beside: from != null,
-              title: '$prefix${tr('Start')} · $name',
-              body: '${tr('Started at')} ${fmtTime(ev.start)}${from != null ? ' · ${tr('after')} ${fmtDur(from.seconds)} ${tr('stop')}' : ''}\n'
-                  '${tr('Drove')} ${ev.km.toStringAsFixed(1)} km · ${fmtDur(ev.end.difference(ev.start).inSeconds.toDouble())}${toName != null ? ' → $toName' : ''}'));
-        }
+        if (ev is! DriveEvent) continue;
+        final prev = i > 0 ? r.events[i - 1] : null;
+        final from = prev is StopEvent ? prev.stop : null;
+        final name = from != null ? _placeName(from.lat, from.lng) : _placeName(ev.startLat, ev.startLng);
+        marks.add(TMark('st-${day.d}-${ev.from}', from?.lat ?? ev.startLat, from?.lng ?? ev.startLng, MarkKind.start, beside: from != null,
+            title: '$prefix${tr('Start')} · $name',
+            body: '${tr('Started at')} ${fmtTime(ev.start)}\n${tr('Drove')} ${ev.km.toStringAsFixed(1)} km · ${fmtDur(ev.end.difference(ev.start).inSeconds.toDouble())}'));
       }
     }
-    final c = clip;
-    if (tab == 'report' && c != null) {
-      final (lat, lng, _) = _at(c.pts, clipPos);
-      final i = clipPos.floor();
-      lines.add(TLine('clip-all', [for (final p in c.pts.sublist(c.a, c.b + 1)) (p.lat, p.lng)], _routeColor.withValues(alpha: .35), width: 7));
-      lines.add(TLine('clip', [for (final p in c.pts.sublist(c.a, i + 1)) (p.lat, p.lng), (lat, lng)], _routeColor, width: 7));
-      marks.add(TMark('playhead', lat, lng, MarkKind.playhead));
+    if (tab == 'report') {
+      for (final (i, k) in selTrips.indexed) {
+        final t = _trips[k];
+        if (t == null) continue;
+        final c = _selColors[i % _selColors.length];
+        final all = [for (final p in t.pts.sublist(t.a, t.b + 1)) (p.lat, p.lng)];
+        lines.add(TLine('selbg-$k', all, c.withValues(alpha: .18), width: 11));
+        lines.add(TLine('sel-$k', _part(all, prog[k] ?? 1), c, width: 6, dashed: t.gap && all.length <= 3));
+        final mid = _part(all, .5).last;
+        marks.add(TMark('num-$k', mid.$1, mid.$2, MarkKind.num, n: '${t.n}', color: c,
+            title: '${t.n}. ${t.from != null ? _placeName(t.from!.lat, t.from!.lng) : tr('Day start')} → ${_placeName(t.to.lat, t.to.lng)}',
+            body: t.gap ? tr('No signal for part of this trip') : '${fmtDur(t.sec)} · ${t.km.toStringAsFixed(1)} km'));
+      }
     }
     final pts = _all?.pts ?? const <Pt>[];
     if (tab == 'play' && pts.isNotEmpty) {
@@ -455,6 +504,37 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return (marks, lines);
   }
 
+  /// First [t] (0..1) of a line, by length.
+  List<(double, double)> _part(List<(double, double)> pts, double t) {
+    if (t >= 1 || pts.length < 2) return pts;
+    final seg = <double>[];
+    var tot = 0.0;
+    for (var i = 1; i < pts.length; i++) {
+      final d = meters(pts[i - 1].$1, pts[i - 1].$2, pts[i].$1, pts[i].$2);
+      seg.add(d);
+      tot += d;
+    }
+    var want = tot * math.max(0, t);
+    final out = [pts.first];
+    for (var i = 1; i < pts.length; i++) {
+      if (want >= seg[i - 1]) {
+        out.add(pts[i]);
+        want -= seg[i - 1];
+        continue;
+      }
+      final f = seg[i - 1] == 0 ? 0.0 : want / seg[i - 1];
+      out.add((pts[i - 1].$1 + (pts[i].$1 - pts[i - 1].$1) * f, pts[i - 1].$2 + (pts[i].$2 - pts[i - 1].$2) * f));
+      break;
+    }
+    return out;
+  }
+
+  /// "🏪 Azzouz-এ আছে" style text for a live position inside a named place, else the area.
+  String _hereText(double lat, double lng) {
+    final p = PlaceNames.instance.placeAt(lat, lng);
+    return p != null ? '${p.icon} ${p.name} · ${tr('here')}' : _placeName(lat, lng);
+  }
+
   // ---------------------------------------------------------------- build
   @override
   Widget build(BuildContext context) {
@@ -462,8 +542,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     if (err != null && people.isEmpty) return ErrorView(err!, onRetry: _loadPeople);
     _analyze();
     final (marks, lines) = _mapData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _rev.value++;
+    });
 
-    // Person, tabs and dates stay at the top; the map and lists scroll below them.
+    // Person, tabs, dates and the map stay put; only the lists below the map scroll,
+    // so a tapped timeline card and its trip on the map are seen together.
+    final h = MediaQuery.sizeOf(context).height;
+    final mapH = (tab == 'live' || tab == 'play' ? h * .40 : h * .32).clamp(220.0, 420.0);
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
@@ -474,31 +560,60 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           if (tab == 'report' || tab == 'play') ...[const SizedBox(height: 10), _dateRow()],
         ]),
       ),
-      Expanded(child: _body(marks, lines)),
+      Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 0), child: SizedBox(height: mapH, child: _mapBox(marks, lines))),
+      if (tab == 'report') Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 0), child: _selBar()),
+      Expanded(
+        child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(14, 8, 14, 28), children: [
+          if (tab == 'live') ..._liveBelow(),
+          if (tab == 'report') ..._reportTop(),
+          if (tab == 'report') ..._reportBelow(),
+          if (tab == 'maps') ..._placesBelow(),
+        ]),
+      ),
     ]);
   }
 
-  Widget _body(List<TMark> marks, List<TLine> lines) {
-    final showMap = tab != 'report' || reportMap || clip != null;
-    if (!showMap) mapReady = false;
-    return ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(14, 10, 14, 28), children: [
-      if (tab == 'report') ..._reportTop(),
-      if (showMap)
-      Container(
-        height: tab == 'live' ? 430 : (tab == 'report' ? 340 : 380),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
+  Widget _namesSwitch(VoidCallback after) => Material(
+        color: Colors.white.withValues(alpha: .94),
+        borderRadius: BorderRadius.circular(11),
+        elevation: 2,
+        shadowColor: Colors.black26,
+        child: InkWell(
+          key: const Key('lt-names'),
+          borderRadius: BorderRadius.circular(11),
+          onTap: () {
+            setState(() => showNames = !showNames);
+            SharedPreferences.getInstance().then((p) => p.setBool('lt_show_names', showNames));
+            after();
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(tr('Place names'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF2B2433))),
+              const SizedBox(width: 4),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 30,
+                height: 17,
+                padding: const EdgeInsets.all(2),
+                alignment: showNames ? Alignment.centerRight : Alignment.centerLeft,
+                decoration: BoxDecoration(color: showNames ? AppColors.primary : const Color(0xFF9CA3AF), borderRadius: BorderRadius.circular(9)),
+                child: Container(width: 13, height: 13, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+              ),
+            ]),
+          ),
+        ),
+      );
+
+  Widget _mapBox(List<TMark> marks, List<TLine> lines) => Container(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
         clipBehavior: Clip.antiAlias,
         child: Stack(children: [
           Positioned.fill(
             child: TrackMap(
               marks: marks,
               lines: lines,
-              circles: tab == 'maps'
-                  ? [
-                      for (final p in PlaceNames.instance.places) TCircle('c-${p.id}', p.lat, p.lng, p.radius.toDouble(), _routeColor),
-                      for (final x in weekSpots) TCircle('cw-${x.$1}-${x.$2}', x.$1, x.$2, 40, _driveColor),
-                    ]
-                  : const [],
+              circles: _circles(),
               controller: mapCtl,
               onLongPress: tab == 'maps' ? (lat, lng) => _editPlace(lat: lat, lng: lng) : null,
               onReady: () {
@@ -513,13 +628,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             child: Column(children: [
               _iconBtn(Icons.fullscreen, 'Full screen', () => _openFull(), key: const Key('lt-full')),
               const SizedBox(height: 8),
-              _iconBtn(Icons.my_location, 'Recenter', () => _fit(force: true)),
+              _iconBtn(Icons.my_location, 'Live location', () => _recenter(), key: const Key('lt-recenter')),
             ]),
           ),
-          if (loadingRoute) const Positioned(right: 12, top: 12, child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
+          if (tab != 'maps') Positioned(right: 10, top: 10, child: _namesSwitch(() {})),
+          if (loadingRoute) const Positioned(right: 16, top: 50, child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
           if (tab == 'live') Positioned(left: 10, right: 10, bottom: 10, child: _liveSheet()),
-          if (tab == 'report' && clip == null) Positioned(left: 10, bottom: 10, child: _legend()),
-          if (tab == 'report' && clip != null) Positioned(left: 10, right: 10, bottom: 10, child: _clipBar()),
+          if (tab == 'report' && selTrips.isEmpty) Positioned(left: 10, bottom: 10, child: _legend()),
           if (tab == 'play') Positioned(left: 10, right: 10, bottom: 10, child: _playCard()),
           if (tab == 'maps')
             Positioned(
@@ -529,11 +644,41 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               child: _glass(Text(tr('Long-press on the map to add a place here.'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF334155)))),
             ),
         ]),
-      ),
-      if (tab == 'live') ..._liveBelow(),
-      if (tab == 'report') ..._reportBelow(),
-      if (tab == 'maps') ..._placesBelow(),
-    ]);
+      );
+
+  /// Picked trips as coloured chips under the map (✕ drops one), or a hint.
+  Widget _selBar() {
+    if (selTrips.isEmpty) {
+      return Text(tr('Tap a card: the trip to that place is drawn on the map. You can pick several.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted));
+    }
+    return SizedBox(
+      height: 34,
+      child: ListView(scrollDirection: Axis.horizontal, children: [
+        ActionChip(
+          key: const Key('lt-sel-clear'),
+          label: Text(tr('Clear all'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+          visualDensity: VisualDensity.compact,
+          onPressed: () {
+            setState(_clearSel);
+            _fit(force: true);
+          },
+        ),
+        for (final (i, k) in selTrips.indexed)
+          if (_trips[k] case final t?)
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: InputChip(
+                visualDensity: VisualDensity.compact,
+                side: BorderSide(color: _selColors[i % _selColors.length], width: 1.5),
+                backgroundColor: AppColors.card,
+                avatar: CircleAvatar(radius: 6, backgroundColor: _selColors[i % _selColors.length]),
+                label: Text('${t.n} → ${PlaceNames.instance.label(t.to.lat, t.to.lng).title}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                onDeleted: () => _toggleTrip(k),
+                onPressed: () => mapCtl.fit([for (final p in t.pts.sublist(t.a, t.b + 1)) (p.lat, p.lng)]),
+              ),
+            ),
+      ]),
+    );
   }
 
   Widget _glass(Widget child, {EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 9)}) => Container(
@@ -608,7 +753,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           todayRoute = [];
         });
         mapCtl.select(null);
-        _resetClip();
+        _clearSel();
         _loadToday();
         if (tab == 'report' || tab == 'play') _loadRoute();
       },
@@ -701,13 +846,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return Row(children: [
       seg('Day', !week, () {
         setState(() => week = false);
-        _resetClip();
+        _clearSel();
         _loadRoute();
       }),
       const SizedBox(width: 6),
       seg('7 days', week, () {
         setState(() => week = true);
-        _resetClip();
+        _clearSel();
         _loadRoute();
       }),
       const Spacer(),
@@ -717,7 +862,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2024), lastDate: DateTime.parse(_today()));
           if (d == null) return;
           setState(() => date = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}');
-          _resetClip();
+          _clearSel();
         _loadRoute();
         },
         child: Container(
@@ -754,7 +899,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           _chip(on ? tr('Online') : tr('Offline'), on ? const Color(0x1A16A34A) : const Color(0xFFF1F5F9), on ? const Color(0xFF15803D) : const Color(0xFF64748B)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(lat == null ? '' : _placeName(lat, lng!), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w500)),
+            child: Text(lat == null ? '' : _hereText(lat, lng!), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w500)),
           ),
         ]),
         const SizedBox(height: 9),
@@ -887,52 +1032,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  Widget _clipBar() {
-    final c = clip!;
-    final (_, _, t) = _at(c.pts, clipPos);
-    final done = (clipPos - c.a) / math.max(1, c.b - c.a);
-    return _glass(
-      padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
-      Row(children: [
-        SizedBox(
-          width: 40,
-          height: 40,
-          child: FilledButton(
-            key: const Key('lt-clip-play'),
-            style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: EdgeInsets.zero),
-            onPressed: _toggleClip,
-            child: Icon(playing ? Icons.pause_rounded : (clipPos >= c.b ? Icons.replay_rounded : Icons.play_arrow_rounded)),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              const _MiniSign(stop: false),
-              const SizedBox(width: 4),
-              Flexible(child: Text(c.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.arrow_forward_rounded, size: 13, color: AppColors.muted)),
-              const _MiniSign(stop: true),
-              const SizedBox(width: 4),
-              Flexible(child: Text(c.n > 0 ? '${c.n}. ${c.to}' : c.to, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
-            ]),
-            const SizedBox(height: 5),
-            ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: done.clamp(0.0, 1.0), minHeight: 5, color: AppColors.primaryGlow, backgroundColor: AppColors.soft)),
-            const SizedBox(height: 4),
-            Row(children: [
-              Text(fmtTime(c.pts[c.a].t), style: TextStyle(fontSize: 10, color: AppColors.muted)),
-              const Spacer(),
-              Text(fmtTime(t), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-              const Spacer(),
-              Text(fmtTime(c.pts[c.b].t), style: TextStyle(fontSize: 10, color: AppColors.muted)),
-            ]),
-          ]),
-        ),
-        IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Close'), onPressed: _closeClip, icon: Icon(Icons.close_rounded, size: 19, color: AppColors.muted)),
-      ]),
-    );
-  }
-
   Widget _tile(String icon, String label, String value) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
         decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
@@ -956,7 +1055,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final stopCount = days.fold<int>(0, (a, d) => a + d.r.stops.length);
     final distance = days.fold<double>(0, (a, d) => a + d.r.distanceKm);
     final stopped = days.fold<double>(0, (a, d) => a + d.r.stoppedSec);
-    final open = reportMap || clip != null;
     return [
       Row(children: [
         Expanded(child: _tile('🛑', 'Stops', '$stopCount')),
@@ -967,39 +1065,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         const SizedBox(width: 6),
         Expanded(child: _tile('📏', 'Distance', '${distance.toStringAsFixed(1)} km')),
       ]),
-      const SizedBox(height: 8),
-      Material(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          key: const Key('lt-map-toggle'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            setState(() {
-              reportMap = !open;
-              if (!reportMap) {
-                _stopPlay();
-                clip = null;
-                mapReady = false;
-              }
-            });
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
-            child: Row(children: [
-              Icon(Icons.map_outlined, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Expanded(child: Text(tr('Whole day route on the map'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(9)),
-                child: Text('${tr(open ? 'Hide' : 'Show')} ${open ? '▴' : '▾'}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted)),
-              ),
-            ]),
-          ),
-        ),
-      ),
+      const SizedBox(height: 2),
       const SizedBox(height: 10),
     ];
   }
@@ -1066,25 +1132,16 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final r = day.r;
     final evs = r.events;
     final out = <Widget>[];
-    Stop? prev; // last stop before the current event
     for (var i = 0; i < evs.length; i++) {
       final ev = evs[i];
       final last = i == evs.length - 1;
       if (ev is StopEvent) {
         out.add(_stopCard(day, ev, now: day.d == _today() && last && DateTime.now().difference(ev.stop.end).inMinutes < 5));
-        prev = ev.stop;
       } else if (ev is DriveEvent) {
-        final next = evs.skip(i + 1).whereType<StopEvent>().firstOrNull;
-        final from = prev != null ? PlaceNames.instance.label(prev.lat, prev.lng).title : tr('Day start');
-        final to = next != null ? PlaceNames.instance.label(next.stop.lat, next.stop.lng).title : tr('now');
-        final id = 'd-${day.d}-${ev.from}';
-        final c = _Clip(id, r.pts, ev.from, ev.to, from, to, next?.n ?? 0);
         out.add(_connector(
           icon: '🚗',
           text: '${tr('Drove')} ',
           bold: '${fmtDur(ev.end.difference(ev.start).inSeconds.toDouble())} · ${ev.km.toStringAsFixed(1)} km',
-          onPlay: ev.to > ev.from ? () => _playClip(c) : null,
-          active: clip?.id == id,
           moving: last,
         ));
       } else if (ev is GapEvent) {
@@ -1108,7 +1165,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Widget _stopCard(_Day day, StopEvent ev, {required bool now}) {
     final s = ev.stop;
     final l = PlaceNames.instance.label(s.lat, s.lng);
-    final id = 's-${day.d}-${ev.n}';
+    final key = '${day.d}|${ev.n}';
+    final pick = selTrips.indexOf(key);
+    final pc = pick >= 0 ? _selColors[pick % _selColors.length] : null;
     final stayed = now ? DateTime.now().difference(s.start).inSeconds.toDouble() : s.seconds;
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
@@ -1124,19 +1183,45 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         child: InkWell(
           key: Key('lt-stop-${ev.n}'),
           borderRadius: BorderRadius.circular(14),
-          onTap: () => _showOnMap(id),
+          onTap: () {
+            if (_trips.containsKey(key)) {
+              _toggleTrip(key);
+            } else {
+              toast(tr('First stop of the day – no trip before it.'));
+            }
+          },
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: now ? AppColors.success : AppColors.border, width: now ? 1.5 : 1),
+              border: pc != null
+                  ? Border(left: BorderSide(color: pc, width: 6), top: BorderSide(color: pc, width: 1.5), right: BorderSide(color: pc, width: 1.5), bottom: BorderSide(color: pc, width: 1.5))
+                  : Border.all(color: now ? AppColors.success : AppColors.border, width: now ? 1.5 : 1),
+              boxShadow: pc != null ? [BoxShadow(color: pc.withValues(alpha: .25), blurRadius: 0, spreadRadius: 3)] : null,
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: l.title),
+                        if (pc != null)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Container(
+                              margin: const EdgeInsets.only(left: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(7)),
+                              child: Text('${tr(_selColorNames[pick % _selColorNames.length])} ${tr('line')}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                            ),
+                          ),
+                      ]),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
                     if (l.sub.isNotEmpty) Text(l.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
                     if (l.place == null)
                       Padding(
@@ -1184,7 +1269,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         ),
       );
 
-  Widget _connector({required String icon, required String text, required String bold, VoidCallback? onPlay, bool active = false, bool dashed = false, bool moving = false}) =>
+  Widget _connector({required String icon, required String text, required String bold, bool dashed = false, bool moving = false}) =>
       IntrinsicHeight(
         child: Row(children: [
           SizedBox(
@@ -1206,31 +1291,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               ])),
             ),
           ),
-          if (onPlay != null)
-            Material(
-              color: AppColors.primaryGlow,
-              borderRadius: BorderRadius.circular(10),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: active && playing ? _toggleClip : onPlay,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(active && playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 16, color: Colors.white),
-                    const SizedBox(width: 2),
-                    Text(tr('Play'), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-              ),
-            ),
         ]),
       );
-
-  void _showOnMap(String markId) {
-    setState(() => reportMap = true);
-    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
-    Future.delayed(const Duration(milliseconds: 700), () => mapCtl.select(markId));
-  }
 
   // ---------------------------------------------------------------- places
   /// Last 7 days of the selected person: visits per named place and often-visited unnamed spots.
@@ -1374,11 +1436,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final selEmp = people.where((e) => e['user_id'] == sel).firstOrNull;
     await Navigator.of(context).push(MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (ctx) {
+      builder: (ctx) => ValueListenableBuilder<int>(
+        valueListenable: _rev,
+        builder: (ctx, _, __) {
         final (marks, lines) = _mapData();
         return Scaffold(
           body: Stack(children: [
-            Positioned.fill(child: TrackMap(marks: marks, lines: lines, controller: ctl, onReady: () => ctl.fit(_boundsPoints()))),
+            Positioned.fill(child: TrackMap(marks: marks, lines: lines, circles: _circles(), controller: ctl, onReady: () => ctl.fit(_boundsPoints()))),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -1399,15 +1463,22 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => Navigator.pop(ctx), child: const SizedBox(width: 44, height: 44, child: Icon(Icons.close, color: Colors.white))),
                     ),
                   ]),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    _iconBtn(Icons.my_location, 'Live location', () => _recenter(ctl), key: const Key('lt-full-recenter')),
+                    const Spacer(),
+                    if (tab != 'maps') _namesSwitch(() => _rev.value++),
+                  ]),
                   const Spacer(),
-                  Align(alignment: Alignment.centerLeft, child: _iconBtn(Icons.my_location, 'Recenter', () => ctl.fit(_boundsPoints()))),
-                  if (tab == 'report') ...[const SizedBox(height: 10), Align(alignment: Alignment.centerLeft, child: _legend())],
+                  if (tab == 'report' && selTrips.isEmpty) Align(alignment: Alignment.centerLeft, child: _legend()),
+                  if (tab == 'play') _playCard(),
                 ]),
               ),
             ),
           ]),
         );
-      },
+        },
+      ),
     ));
     if (mounted) setState(() {});
   }
