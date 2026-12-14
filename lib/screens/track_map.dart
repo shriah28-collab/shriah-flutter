@@ -36,6 +36,14 @@ class TLine {
   const TLine(this.id, this.pts, this.color, {this.width = 4, this.dashed = false});
 }
 
+/// Area of a named place (radius in metres), drawn as a circle.
+class TCircle {
+  final String id;
+  final double lat, lng, radius;
+  final Color color;
+  const TCircle(this.id, this.lat, this.lng, this.radius, this.color);
+}
+
 const stopRed = Color(0xFFDC2626);
 const startGreen = Color(0xFF16A34A);
 const _personBlue = Color(0xFF2563EB);
@@ -45,7 +53,7 @@ const _playOrange = Color(0xFFF97316);
 class TrackMapController {
   _TrackMapState? _s;
   void fit(List<(double, double)> pts) => _s?._fit(pts);
-  void moveTo(double lat, double lng) => _s?._moveTo(lat, lng);
+  void moveTo(double lat, double lng, {double? zoom}) => _s?._moveTo(lat, lng, zoom: zoom);
   void select(String? id) => _s?._selectId(id);
 }
 
@@ -55,7 +63,9 @@ class TrackMap extends StatefulWidget {
   final TrackMapController controller;
   final VoidCallback? onReady;
   final void Function(double lat, double lng)? onLongPress;
-  const TrackMap({super.key, required this.marks, required this.lines, required this.controller, this.onReady, this.onLongPress});
+  final void Function(double lat, double lng)? onCameraMove; // map centre while the user pans
+  final List<TCircle> circles;
+  const TrackMap({super.key, required this.marks, required this.lines, required this.controller, this.onReady, this.onLongPress, this.onCameraMove, this.circles = const []});
   @override
   State<TrackMap> createState() => _TrackMapState();
 }
@@ -195,6 +205,18 @@ class _TrackMapState extends State<TrackMap> {
       initialCameraPosition: const gm.CameraPosition(target: gm.LatLng(21.39, 39.82), zoom: 11),
       markers: markers,
       polylines: lines,
+      circles: {
+        for (final c in widget.circles)
+          gm.Circle(
+            circleId: gm.CircleId(c.id),
+            center: gm.LatLng(c.lat, c.lng),
+            radius: c.radius,
+            fillColor: c.color.withValues(alpha: .15),
+            strokeColor: c.color,
+            strokeWidth: 2,
+          ),
+      },
+      onCameraMove: (p) => widget.onCameraMove?.call(p.target.latitude, p.target.longitude),
       myLocationButtonEnabled: false,
       mapToolbarEnabled: false,
       zoomControlsEnabled: false,
@@ -234,12 +256,25 @@ class _TrackMapState extends State<TrackMap> {
         initialZoom: 11,
         onMapReady: _onReady,
         onLongPress: (_, p) => widget.onLongPress?.call(p.latitude, p.longitude),
+        onPositionChanged: (camera, _) => widget.onCameraMove?.call(camera.center.latitude, camera.center.longitude),
         onTap: (_, __) {
           if (_sel != null) setState(() => _sel = null);
         },
       ),
       children: [
         fm.TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.shriahgroup.erp.flutter'),
+        if (widget.circles.isNotEmpty)
+          fm.CircleLayer(circles: [
+            for (final c in widget.circles)
+              fm.CircleMarker(
+                point: ll.LatLng(c.lat, c.lng),
+                radius: c.radius,
+                useRadiusInMeter: true,
+                color: c.color.withValues(alpha: .15),
+                borderColor: c.color,
+                borderStrokeWidth: 2,
+              ),
+          ]),
         fm.PolylineLayer(polylines: [
           for (final l in widget.lines)
             if (l.pts.length > 1)

@@ -72,6 +72,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   final mapCtl = TrackMapController();
   final _scroll = ScrollController();
   _Clip? clip;
+  bool reportMap = false; // Report: map folded away until opened or a trip is played
+  Map<String, int> weekVisits = {};
+  List<(double, double, int)> weekSpots = [];
   double clipPos = 0; // fractional index between clip.a and clip.b
   bool mapReady = false;
   String tab = 'live';
@@ -206,6 +209,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       idx = 0;
     });
     mapCtl.select(null);
+    if (t == 'maps') _loadWeek();
     if (t == 'report' || t == 'play') {
       _loadRoute();
     } else {
@@ -226,9 +230,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       clip = c;
       clipPos = c.a.toDouble();
       playing = true;
+      reportMap = true;
     });
     mapCtl.select(null);
-    mapCtl.fit([for (final p in c.pts.sublist(c.a, c.b + 1)) (p.lat, p.lng)]);
+    // The map may just have been opened: fit once it is ready.
+    Future.delayed(Duration(milliseconds: mapReady ? 0 : 500), () => mapCtl.fit([for (final p in c.pts.sublist(c.a, c.b + 1)) (p.lat, p.lng)]));
     if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
     final step = math.max(0.02, (c.b - c.a) / 80);
     Future.delayed(const Duration(milliseconds: 600), () {
@@ -358,7 +364,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   bool _online(Map? t) => t?['tracking_enabled'] == true && t?['last_at'] != null && DateTime.now().difference(DateTime.parse('${t!['last_at']}')).inMilliseconds < _onlineMs;
 
-  String _placeName(double lat, double lng) => PlaceNames.instance.nameAt(lat, lng) ?? tr('Unnamed place');
+  String _placeName(double lat, double lng) => PlaceNames.instance.label(lat, lng).title;
 
   // ---------------------------------------------------------------- map data
   (List<TMark>, List<TLine>) _mapData() {
@@ -387,7 +393,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
     if (tab == 'maps') {
       for (final p in PlaceNames.instance.places) {
-        marks.add(TMark('pl-${p.id}', p.lat, p.lng, MarkKind.end, label: p.name, title: p.name, body: '${tr('Radius')} ${p.radius} m', color: _routeColor));
+        marks.add(TMark('pl-${p.id}', p.lat, p.lng, MarkKind.end, label: '${p.icon} ${p.name} · ${p.radius} m', title: '${p.icon} ${p.name}', body: '${tr('Radius')} ${p.radius} m', color: _routeColor));
+      }
+      for (final x in weekSpots) {
+        marks.add(TMark('ws-${x.$1}-${x.$2}', x.$1, x.$2, MarkKind.end,
+            label: '${tr('No name')} · ${x.$3} ${tr('stops')}', title: _placeName(x.$1, x.$2), body: '${x.$3} ${tr('stops')} · ${tr('last 7 days')}', color: _driveColor));
       }
       return (marks, lines);
     }
@@ -469,9 +479,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   Widget _body(List<TMark> marks, List<TLine> lines) {
+    final showMap = tab != 'report' || reportMap || clip != null;
+    if (!showMap) mapReady = false;
     return ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(14, 10, 14, 28), children: [
+      if (tab == 'report') ..._reportTop(),
+      if (showMap)
       Container(
-        height: tab == 'live' ? 430 : 380,
+        height: tab == 'live' ? 430 : (tab == 'report' ? 340 : 380),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
         clipBehavior: Clip.antiAlias,
         child: Stack(children: [
@@ -479,6 +493,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             child: TrackMap(
               marks: marks,
               lines: lines,
+              circles: tab == 'maps'
+                  ? [
+                      for (final p in PlaceNames.instance.places) TCircle('c-${p.id}', p.lat, p.lng, p.radius.toDouble(), _routeColor),
+                      for (final x in weekSpots) TCircle('cw-${x.$1}-${x.$2}', x.$1, x.$2, 40, _driveColor),
+                    ]
+                  : const [],
               controller: mapCtl,
               onLongPress: tab == 'maps' ? (lat, lng) => _editPlace(lat: lat, lng: lng) : null,
               onReady: () {
@@ -894,7 +914,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.arrow_forward_rounded, size: 13, color: AppColors.muted)),
               const MarkWidget(kind: MarkKind.stop, small: true),
               const SizedBox(width: 4),
-              Flexible(child: Text('${c.n}. ${c.to}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
+              Flexible(child: Text(c.n > 0 ? '${c.n}. ${c.to}' : c.to, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
             ]),
             const SizedBox(height: 5),
             ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: done.clamp(0.0, 1.0), minHeight: 5, color: AppColors.primaryGlow, backgroundColor: AppColors.soft)),
@@ -913,99 +933,75 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     );
   }
 
-  /// Stop table: one row per STOP. Tap a row to play the trip that ended there.
-  Widget _stopTable() {
+  Widget _tile(String icon, String label, String value) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+        child: Column(children: [
+          Text(icon, style: const TextStyle(fontSize: 16)),
+          const SizedBox(height: 2),
+          Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
+          const SizedBox(height: 1),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+        ]),
+      );
+
+  List<Widget> _reportTop() {
     final days = _days;
-    TextStyle h() => TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.muted);
-    final rows = <Widget>[];
-    for (final d in days.reversed) {
-      final r = d.r;
-      if (days.length > 1) {
-        rows.add(Padding(
-          padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-          child: Text(_niceDay(d.d), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
-        ));
+    var driveSec = 0.0;
+    for (final d in days) {
+      for (final e in d.r.events.whereType<DriveEvent>()) {
+        driveSec += e.end.difference(e.start).inSeconds;
       }
-      final evs = r.events;
-      var prevStopEnd = -1; // index of the point where the previous stop ended
-      var any = false;
-      for (var i = 0; i < evs.length; i++) {
-        final ev = evs[i];
-        if (ev is! StopEvent) continue;
-        any = true;
-        final s = ev.stop;
-        final now = d.d == _today() && i == evs.length - 1 && DateTime.now().difference(s.end).inMinutes < 5;
-        // Trip into this stop: from where the previous stop ended (or the day's first fix) to arrival.
-        final a = prevStopEnd >= 0 ? prevStopEnd : 0;
-        final b = s.from;
-        final drives = evs.take(i).whereType<DriveEvent>().where((e) => e.from >= a && e.to <= b).toList();
-        final km = drives.fold<double>(0, (x, e) => x + e.km);
-        final driveSec = drives.fold<double>(0, (x, e) => x + e.end.difference(e.start).inSeconds);
-        final canPlay = b > a;
-        final fromName = prevStopEnd >= 0 ? _placeName(r.pts[a].lat, r.pts[a].lng) : tr('Day start');
-        final toName = _placeName(s.lat, s.lng);
-        final id = 's-${d.d}-${ev.n}';
-        final active = clip?.id == id;
-        prevStopEnd = s.to;
-        rows.add(InkWell(
-          key: Key('lt-row-${ev.n}'),
-          borderRadius: BorderRadius.circular(10),
-          onTap: canPlay ? () => _playClip(_Clip(id, r.pts, a, b, fromName, toName, ev.n)) : () => mapCtl.select(id),
+    }
+    final stopCount = days.fold<int>(0, (a, d) => a + d.r.stops.length);
+    final distance = days.fold<double>(0, (a, d) => a + d.r.distanceKm);
+    final stopped = days.fold<double>(0, (a, d) => a + d.r.stoppedSec);
+    final open = reportMap || clip != null;
+    return [
+      Row(children: [
+        Expanded(child: _tile('🛑', 'Stops', '$stopCount')),
+        const SizedBox(width: 6),
+        Expanded(child: _tile('⏱', 'Stopped', fmtDur(stopped))),
+        const SizedBox(width: 6),
+        Expanded(child: _tile('🚗', 'Driving', fmtDur(driveSec))),
+        const SizedBox(width: 6),
+        Expanded(child: _tile('📏', 'Distance', '${distance.toStringAsFixed(1)} km')),
+      ]),
+      const SizedBox(height: 8),
+      Material(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          key: const Key('lt-map-toggle'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            setState(() {
+              reportMap = !open;
+              if (!reportMap) {
+                _stopPlay();
+                clip = null;
+                mapReady = false;
+              }
+            });
+          },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            decoration: BoxDecoration(
-              color: active ? AppColors.accent.withValues(alpha: .6) : null,
-              borderRadius: BorderRadius.circular(10),
-              border: Border(bottom: BorderSide(color: AppColors.soft)),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
             child: Row(children: [
-              SizedBox(width: 30, height: 30, child: MarkWidget(kind: MarkKind.stop, n: ev.n)),
-              const SizedBox(width: 6),
-              Expanded(
-                flex: 5,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(toName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                  if (canPlay && km > 0)
-                    Text('🚗 ${fmtDur(driveSec)} · ${km.toStringAsFixed(1)} km', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
-                ]),
-              ),
-              SizedBox(width: 44, child: Text(fmtTime(s.start), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-              SizedBox(width: 44, child: Text(now ? tr('now') : fmtTime(s.end), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: now ? AppColors.success : null))),
-              SizedBox(
-                width: 52,
-                child: Text(fmtDur(now ? DateTime.now().difference(s.start).inSeconds.toDouble() : s.seconds), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-              ),
-              SizedBox(
-                width: 28,
-                child: canPlay ? Icon(active && playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded, size: 22, color: AppColors.primaryGlow) : null,
+              Icon(Icons.map_outlined, size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(tr('Whole day route on the map'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(9)),
+                child: Text('${tr(open ? 'Hide' : 'Show')} ${open ? '▴' : '▾'}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted)),
               ),
             ]),
           ),
-        ));
-      }
-      if (!any) rows.add(Padding(padding: const EdgeInsets.all(8), child: Text(tr('No stops yet.'), style: TextStyle(color: AppColors.muted))));
-    }
-    return Panel(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-          child: Row(children: [
-            const SizedBox(width: 36),
-            Expanded(flex: 5, child: Text(tr('Place'), style: h())),
-            SizedBox(width: 44, child: Text(tr('Arrived'), textAlign: TextAlign.center, style: h())),
-            SizedBox(width: 44, child: Text(tr('Left'), textAlign: TextAlign.center, style: h())),
-            SizedBox(width: 52, child: Text(tr('Stayed'), textAlign: TextAlign.end, style: h())),
-            const SizedBox(width: 28),
-          ]),
         ),
-        ...rows,
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(tr('Tap a row to play the trip to that stop on the map.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
-        ),
-      ]),
-    );
+      ),
+      const SizedBox(height: 10),
+    ];
   }
 
   List<Widget> _reportBelow() {
@@ -1017,42 +1013,29 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       ];
     }
     final days = _days;
-    var driveSec = 0.0;
-    for (final d in days) {
-      for (final e in d.r.events.whereType<DriveEvent>()) {
-        driveSec += e.end.difference(e.start).inSeconds;
-      }
-    }
-    final stopCount = days.fold<int>(0, (a, d) => a + d.r.stops.length);
-    final distance = days.fold<double>(0, (a, d) => a + d.r.distanceKm);
-    final stopped = days.fold<double>(0, (a, d) => a + d.r.stoppedSec);
     return [
       const SizedBox(height: 10),
-      _stopTable(),
-      const SizedBox(height: 10),
-      Row(children: [
-        Expanded(child: _stat('Distance', distance.toStringAsFixed(1), unit: 'km', bg: AppColors.card)),
-        const SizedBox(width: 7),
-        Expanded(child: _stat('Driving', fmtDur(driveSec), bg: AppColors.card)),
-        const SizedBox(width: 7),
-        Expanded(child: _stat('Stopped', fmtDur(stopped), bg: AppColors.card)),
-        const SizedBox(width: 7),
-        Expanded(child: _stat('Stops', '$stopCount', bg: AppColors.card)),
-      ]),
-      const SizedBox(height: 7),
-      Row(children: [
-        Expanded(child: _stat('Max speed', '${r.maxKmh.round()}', unit: 'km/h', bg: AppColors.card)),
-        const SizedBox(width: 7),
-        Expanded(child: _stat('Average speed', '${r.avgKmh.round()}', unit: 'km/h', bg: AppColors.card)),
-      ]),
-      const SizedBox(height: 10),
       Panel(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Text(tr('Trip timeline'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            const SizedBox(width: 6),
+            if (days.length == 1) Text(_niceDay(days.first.d), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            const Spacer(),
+            const SizedBox(width: 12, height: 12, child: MarkWidget(kind: MarkKind.stop, small: true)),
+            const SizedBox(width: 3),
+            Text(tr('Arrived'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+            const SizedBox(width: 8),
+            const SizedBox(width: 12, height: 12, child: MarkWidget(kind: MarkKind.start, small: true)),
+            const SizedBox(width: 3),
+            Text(tr('Left'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+          ]),
+          const SizedBox(height: 8),
           for (final d in days.reversed) ...[
             if (days.length > 1)
               Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 8),
+                padding: const EdgeInsets.only(top: 6, bottom: 6),
                 child: Row(children: [
                   Container(width: 10, height: 10, decoration: BoxDecoration(color: d.color, shape: BoxShape.circle)),
                   const SizedBox(width: 6),
@@ -1064,129 +1047,228 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ..._timeline(d),
           ],
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(tr('Tap a row to see it on the map. Tap ✎ to name a place.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(tr('▶ Play = the trip to that place on the map · 📍 = open in Google Maps'), textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
           ),
         ]),
       ),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: _stat('Max speed', '${r.maxKmh.round()}', unit: 'km/h', bg: AppColors.card)),
+        const SizedBox(width: 7),
+        Expanded(child: _stat('Average speed', '${r.avgKmh.round()}', unit: 'km/h', bg: AppColors.card)),
+      ]),
     ];
   }
 
+  /// One day as cards: STOP card, then how the car got to the next one (drive or no signal).
   List<Widget> _timeline(_Day day) {
     final r = day.r;
-    final out = <Widget>[];
     final evs = r.events;
+    final out = <Widget>[];
+    Stop? prev; // last stop before the current event
     for (var i = 0; i < evs.length; i++) {
       final ev = evs[i];
       final last = i == evs.length - 1;
-      switch (ev) {
-        case StopEvent e:
-          final s = e.stop;
-          final place = PlaceNames.instance.placeAt(s.lat, s.lng);
-          final name = _placeName(s.lat, s.lng);
-          final now = day.d == _today() && last && DateTime.now().difference(s.end).inMinutes < 5;
-          out.add(_evRow(
-            id: 's-${day.d}-${e.n}',
-            icon: const MarkWidget(kind: MarkKind.stop),
-            title: name,
-            sub: now ? '${fmtTime(s.start)} → ${tr('now')}' : '${fmtTime(s.start)} → ${fmtTime(s.end)}',
-            right: now ? tr('here now') : fmtDur(s.seconds),
-            rightSub: now ? fmtDur(DateTime.now().difference(s.start).inSeconds.toDouble()) : tr('stopped'),
-            rightColor: now ? AppColors.success : null,
-            line: !last,
-            onName: () => _editPlace(lat: s.lat, lng: s.lng, place: place, suggestion: place == null ? PlaceNames.instance.nameAt(s.lat, s.lng) : null),
-            named: place != null,
-          ));
-        case DriveEvent d:
-          final prev = i > 0 ? evs[i - 1] : null;
-          final from = prev is StopEvent ? prev.stop : null;
-          out.add(_evRow(
-            id: 'st-${day.d}-${d.from}',
-            icon: const MarkWidget(kind: MarkKind.start),
-            title: '${tr('Start')} · ${from != null ? _placeName(from.lat, from.lng) : _placeName(d.startLat, d.startLng)}',
-            sub: fmtTime(d.start),
-            line: true,
-          ));
-          out.add(_note(Icons.directions_car_filled_outlined, '${fmtDur(d.end.difference(d.start).inSeconds.toDouble())} · ${d.km.toStringAsFixed(1)} km'));
-        case GapEvent g:
-          out.add(_note(Icons.signal_cellular_off_outlined, '${tr('No signal')} · ${fmtTime(g.start)} → ${fmtTime(g.end)}', dashed: true));
+      if (ev is StopEvent) {
+        out.add(_stopCard(day, ev, now: day.d == _today() && last && DateTime.now().difference(ev.stop.end).inMinutes < 5));
+        prev = ev.stop;
+      } else if (ev is DriveEvent) {
+        final next = evs.skip(i + 1).whereType<StopEvent>().firstOrNull;
+        final from = prev != null ? PlaceNames.instance.label(prev.lat, prev.lng).title : tr('Day start');
+        final to = next != null ? PlaceNames.instance.label(next.stop.lat, next.stop.lng).title : tr('now');
+        final id = 'd-${day.d}-${ev.from}';
+        final c = _Clip(id, r.pts, ev.from, ev.to, from, to, next?.n ?? 0);
+        out.add(_connector(
+          icon: '🚗',
+          text: '${tr('Drove')} ',
+          bold: '${fmtDur(ev.end.difference(ev.start).inSeconds.toDouble())} · ${ev.km.toStringAsFixed(1)} km',
+          onPlay: ev.to > ev.from ? () => _playClip(c) : null,
+          active: clip?.id == id,
+          moving: last,
+        ));
+      } else if (ev is GapEvent) {
+        out.add(_connector(icon: '📵', text: '${tr('No signal')} ', bold: '${fmtTime(ev.start)} → ${fmtTime(ev.end)}', dashed: true));
       }
     }
-    if (out.isEmpty) out.add(Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(tr('No stops yet.'), style: TextStyle(color: AppColors.muted))));
+    if (out.isEmpty) out.add(Padding(padding: const EdgeInsets.all(8), child: Text(tr('No stops yet.'), style: TextStyle(color: AppColors.muted))));
     return out;
   }
 
-  Widget _evRow({required String id, required Widget icon, required String title, required String sub, String? right, String? rightSub, Color? rightColor, bool line = true, VoidCallback? onName, bool named = false}) =>
-      InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () {
-          mapCtl.select(id);
-        },
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SizedBox(
-              width: 28,
-              child: Column(children: [
-                SizedBox(width: 28, height: 28, child: icon),
-                if (line) Expanded(child: Container(width: 2, margin: const EdgeInsets.only(top: 2), color: AppColors.soft)),
-              ]),
+  Widget _timeChip(Widget icon, String t, {Color? color}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(9)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(width: 12, height: 12, child: icon),
+          const SizedBox(width: 4),
+          Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color)),
+        ]),
+      );
+
+  Widget _stopCard(_Day day, StopEvent ev, {required bool now}) {
+    final s = ev.stop;
+    final l = PlaceNames.instance.label(s.lat, s.lng);
+    final id = 's-${day.d}-${ev.n}';
+    final stayed = now ? DateTime.now().difference(s.start).inSeconds.toDouble() : s.seconds;
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        width: 24,
+        height: 24,
+        margin: const EdgeInsets.only(top: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+        child: Text('${ev.n}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: InkWell(
+          key: Key('lt-stop-${ev.n}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _showOnMap(id),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: now ? AppColors.success : AppColors.border, width: now ? 1.5 : 1),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12, top: 2),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
-                    if (onName != null)
-                      InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: onName,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          child: Icon(named ? Icons.edit_outlined : Icons.edit_location_alt_outlined, size: 16, color: AppColors.primary),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    if (l.sub.isNotEmpty) Text(l.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    if (l.place == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: InkWell(
+                          onTap: () => _editPlace(lat: s.lat, lng: s.lng, suggestion: PlaceNames.instance.nameAt(s.lat, s.lng)),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(8)),
+                            child: Text('✎ ${tr('Name this place')}', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.accentFg)),
+                          ),
                         ),
                       ),
                   ]),
-                  Text(sub, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-                ]),
-              ),
-            ),
-            if (right != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2, left: 8),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(right, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: rightColor)),
-                  if (rightSub != null) Text(rightSub, style: TextStyle(fontSize: 10, color: AppColors.muted)),
-                ]),
-              ),
-          ]),
-        ),
-      );
-
-  Widget _note(IconData i, String t, {bool dashed = false}) => Padding(
-        padding: const EdgeInsets.only(left: 38, bottom: 10),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: dashed ? null : AppColors.soft,
-              borderRadius: BorderRadius.circular(8),
-              border: dashed ? Border.all(color: _gapColor) : null,
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(i, size: 14, color: AppColors.muted),
-              const SizedBox(width: 5),
-              Text(t, style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
+                ),
+                _gmapsBtn(s.lat, s.lng, key: Key('lt-gmaps-${ev.n}')),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                _timeChip(const MarkWidget(kind: MarkKind.stop, small: true), fmtTime(s.start)),
+                const SizedBox(width: 5),
+                _timeChip(const MarkWidget(kind: MarkKind.start, small: true), now ? tr('now') : fmtTime(s.end), color: now ? AppColors.success : null),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(9)),
+                  child: Text('⏱ ${fmtDur(stayed)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.accentFg)),
+                ),
+              ]),
             ]),
           ),
         ),
+      ),
+    ]);
+  }
+
+  Widget _gmapsBtn(double lat, double lng, {Key? key}) => Material(
+        key: key,
+        color: const Color(0xFFE8F0FE),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9), side: const BorderSide(color: Color(0xFFC6D7FB))),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(9),
+          onTap: () => openInGoogleMaps(lat, lng),
+          child: Tooltip(message: tr('Open in Google Maps'), child: const SizedBox(width: 34, height: 34, child: Icon(Icons.location_on_rounded, size: 19, color: Color(0xFFEA4335)))),
+        ),
       );
 
+  Widget _connector({required String icon, required String text, required String bold, VoidCallback? onPlay, bool active = false, bool dashed = false, bool moving = false}) =>
+      IntrinsicHeight(
+        child: Row(children: [
+          SizedBox(
+            width: 24,
+            child: Center(
+              child: dashed
+                  ? Column(children: [for (var k = 0; k < 5; k++) Container(width: 2, height: 4, margin: const EdgeInsets.symmetric(vertical: 2), color: _gapColor)])
+                  : Container(width: 2, color: AppColors.primary.withValues(alpha: .35)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Text.rich(TextSpan(style: TextStyle(fontSize: 11.5, color: AppColors.muted), children: [
+                TextSpan(text: '$icon $text'),
+                TextSpan(text: bold, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                if (moving) TextSpan(text: ' · ${tr('driving now')}', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
+              ])),
+            ),
+          ),
+          if (onPlay != null)
+            Material(
+              color: AppColors.primaryGlow,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: active && playing ? _toggleClip : onPlay,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(active && playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 16, color: Colors.white),
+                    const SizedBox(width: 2),
+                    Text(tr('Play'), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+      );
+
+  void _showOnMap(String markId) {
+    setState(() => reportMap = true);
+    if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    Future.delayed(const Duration(milliseconds: 700), () => mapCtl.select(markId));
+  }
+
   // ---------------------------------------------------------------- places
+  /// Last 7 days of the selected person: visits per named place and often-visited unnamed spots.
+  Future<void> _loadWeek() async {
+    final u = sel;
+    if (u == null) return;
+    try {
+      final start = _dayOf(DateTime.now().subtract(const Duration(days: 6)));
+      final pts = await _fetch(u, start, 7);
+      if (!mounted || sel != u) return;
+      final stops = analyze(pts).stops;
+      final visits = <String, int>{};
+      final spots = <(double, double, int)>[];
+      for (final s in stops) {
+        final p = PlaceNames.instance.placeAt(s.lat, s.lng);
+        if (p != null) {
+          visits[p.id] = (visits[p.id] ?? 0) + 1;
+          continue;
+        }
+        final k = spots.indexWhere((x) => meters(x.$1, x.$2, s.lat, s.lng) < 60);
+        if (k < 0) {
+          spots.add((s.lat, s.lng, 1));
+        } else {
+          spots[k] = (spots[k].$1, spots[k].$2, spots[k].$3 + 1);
+        }
+      }
+      setState(() {
+        weekVisits = visits;
+        weekSpots = [for (final x in spots) if (x.$3 >= 3) x]..sort((a, b) => b.$3.compareTo(a.$3));
+      });
+    } catch (e, st) {
+      logError('live_tracking_screen:week', e, st);
+    }
+  }
+
   List<Widget> _placesBelow() {
     final places = PlaceNames.instance.places;
+    final who = people.where((e) => e['user_id'] == sel).firstOrNull?['name'];
     return [
       const SizedBox(height: 10),
       Row(children: [
@@ -1194,40 +1276,41 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         FilledButton.icon(
           key: const Key('lt-place-add'),
           onPressed: () async {
-            final here = (tracks[AppSession.instance.user?.id]);
+            final here = tracks[AppSession.instance.user?.id];
             final lat = (here?['last_lat'] as num?)?.toDouble(), lng = (here?['last_lng'] as num?)?.toDouble();
-            if (lat == null || lng == null) {
-              toast(tr('Long-press on the map to add a place here.'));
-              return;
-            }
-            await _editPlace(lat: lat, lng: lng);
+            await _editPlace(lat: lat ?? 21.3891, lng: lng ?? 39.8579);
           },
           icon: const Icon(Icons.add_location_alt_outlined, size: 18),
-          label: Text(tr('Add my location')),
+          label: Text(tr('Add place')),
         ),
       ]),
       const SizedBox(height: 4),
-      Text(tr('Shops, warehouse and places visited often. A stop inside a place shows its name in reports.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+      Text(
+        '${tr('Shops, warehouse and places visited often. A stop inside the circle shows its name in reports.')}${who != null ? '\n${tr('Visits')}: $who · ${tr('last 7 days')}' : ''}',
+        style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+      ),
       const SizedBox(height: 8),
-      if (places.isEmpty) Panel(child: Text(tr('No places yet.'), style: TextStyle(color: AppColors.muted))),
+      if (places.isEmpty && weekSpots.isEmpty) Panel(child: Text(tr('No places yet.'), style: TextStyle(color: AppColors.muted))),
       for (final p in places)
         Panel(
-          padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+          padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
           onTap: () => mapCtl.select('pl-${p.id}'),
           child: Row(children: [
             Container(
-              width: 34,
-              height: 34,
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
               decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(10)),
-              child: Icon(Icons.storefront_outlined, size: 18, color: AppColors.accentFg),
+              child: Text(p.icon, style: const TextStyle(fontSize: 18)),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text('${tr('Radius')} ${p.radius} m · ${p.lat.toStringAsFixed(5)}, ${p.lng.toStringAsFixed(5)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Radius')} ${p.radius} m${weekVisits[p.id] != null ? ' · ${weekVisits[p.id]} ${tr('stops')}' : ''}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ]),
             ),
+            _gmapsBtn(p.lat, p.lng),
             IconButton(tooltip: tr('Edit'), onPressed: () => _editPlace(lat: p.lat, lng: p.lng, place: p), icon: Icon(Icons.edit_outlined, size: 19, color: AppColors.muted)),
             IconButton(
               tooltip: tr('Delete'),
@@ -1244,58 +1327,45 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             ),
           ]),
         ),
+      for (final x in weekSpots)
+        Panel(
+          padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+          onTap: () => mapCtl.select('ws-${x.$1}-${x.$2}'),
+          child: Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: const Color(0xFFFDE2E2), borderRadius: BorderRadius.circular(10)),
+              child: const Text('❓', style: TextStyle(fontSize: 17)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(PlaceNames.instance.label(x.$1, x.$2).title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('${tr('No name')} · ${x.$3} ${tr('stops')}', style: TextStyle(fontSize: 11, color: AppColors.accentFg, fontWeight: FontWeight.w600)),
+              ]),
+            ),
+            _gmapsBtn(x.$1, x.$2),
+            const SizedBox(width: 6),
+            FilledButton.tonal(
+              onPressed: () => _editPlace(lat: x.$1, lng: x.$2, suggestion: PlaceNames.instance.nameAt(x.$1, x.$2)),
+              child: Text(tr('Name it')),
+            ),
+          ]),
+        ),
     ];
   }
 
   Future<void> _editPlace({required double lat, required double lng, TrackPlace? place, String? suggestion}) async {
-    final name = TextEditingController(text: place?.name ?? suggestion ?? '');
-    var radius = (place?.radius ?? 80).toDouble();
-    final saved = await showSheet<bool>(
-      context,
-      (ctx) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr(place == null ? 'Name this place' : 'Edit place'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-            const SizedBox(height: 4),
-            Text('${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('lt-place-name'),
-              controller: name,
-              autofocus: true,
-              maxLength: 80,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: tr('Place name'), hintText: tr('e.g. Shop 1 – Waly Al Ahd')),
-            ),
-            Row(children: [
-              Text(tr('Radius'), style: const TextStyle(fontWeight: FontWeight.w600)),
-              Expanded(child: Slider(value: radius, min: 30, max: 300, divisions: 27, label: '${radius.round()} m', onChanged: (v) => set(() => radius = v))),
-              SizedBox(width: 52, child: Text('${radius.round()} m', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
-            ]),
-            Text(tr('Stops within this distance get this name.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
-            const SizedBox(height: 14),
-            FilledButton(
-              key: const Key('lt-place-save'),
-              onPressed: () async {
-                if (name.text.trim().isEmpty) {
-                  toast(tr('Enter a name'), error: true);
-                  return;
-                }
-                try {
-                  await PlaceNames.instance.save(id: place?.id, name: name.text, lat: place?.lat ?? lat, lng: place?.lng ?? lng, radius: radius.round());
-                  if (ctx.mounted) Navigator.pop(ctx, true);
-                } catch (e) {
-                  toastError(e);
-                }
-              },
-              child: Text(tr('Save')),
-            ),
-          ]),
-        ),
-      ),
-    );
-    if (saved == true) toast(tr('Place saved'));
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => _PlaceEditor(lat: place?.lat ?? lat, lng: place?.lng ?? lng, place: place, suggestion: suggestion),
+    ));
+    if (saved == true) {
+      toast(tr('Place saved'));
+      _loadWeek();
+    }
   }
 
   // ---------------------------------------------------------------- full screen
@@ -1340,5 +1410,138 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       },
     ));
     if (mounted) setState(() {});
+  }
+}
+
+/// Name a place: the pin stays in the middle, move the map under it; the circle shows the radius live.
+class _PlaceEditor extends StatefulWidget {
+  final double lat, lng;
+  final TrackPlace? place;
+  final String? suggestion;
+  const _PlaceEditor({required this.lat, required this.lng, this.place, this.suggestion});
+  @override
+  State<_PlaceEditor> createState() => _PlaceEditorState();
+}
+
+class _PlaceEditorState extends State<_PlaceEditor> {
+  final ctl = TrackMapController();
+  late final name = TextEditingController(text: widget.place?.name ?? widget.suggestion ?? '');
+  late double lat = widget.lat, lng = widget.lng;
+  late double radius = (widget.place?.radius ?? 80).toDouble();
+  late String kind = widget.place?.kind ?? 'shop';
+  bool saving = false;
+
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (name.text.trim().isEmpty) {
+      toast(tr('Enter a name'), error: true);
+      return;
+    }
+    setState(() => saving = true);
+    try {
+      await PlaceNames.instance.save(id: widget.place?.id, name: name.text, lat: lat, lng: lng, radius: radius.round(), kind: kind);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      toastError(e);
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final addr = PlaceNames.instance.label(lat, lng);
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(widget.place == null ? 'Name this place' : 'Edit place'))),
+      body: Column(children: [
+        Expanded(
+          child: Stack(children: [
+            Positioned.fill(
+              child: TrackMap(
+                marks: const [],
+                lines: const [],
+                circles: [TCircle('edit', lat, lng, radius, _routeColor)],
+                controller: ctl,
+                onReady: () => ctl.moveTo(widget.lat, widget.lng, zoom: 17),
+                onCameraMove: (a, b) {
+                  if (a == lat && b == lng) return;
+                  // Can fire while the map lays out: update after this frame.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    setState(() {
+                      lat = a;
+                      lng = b;
+                    });
+                  });
+                },
+              ),
+            ),
+            // Fixed pin in the middle: its tip marks the place.
+            const IgnorePointer(child: Center(child: Padding(padding: EdgeInsets.only(bottom: 40), child: Icon(Icons.location_on, size: 44, color: Color(0xFFEA4335))))),
+            Positioned(
+              left: 10,
+              right: 10,
+              top: 10,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .94), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                  child: Text(tr('Move the map to put the pin on the place. Stops inside the circle get this name.'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                ),
+              ),
+            ),
+          ]),
+        ),
+        Material(
+          color: AppColors.card,
+          elevation: 8,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.viewInsetsOf(context).bottom),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(addr.place == null && addr.title != tr('Unnamed place') ? [addr.title, addr.sub].where((x) => x.isNotEmpty).join(' · ') : '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('lt-place-name'),
+                  controller: name,
+                  maxLength: 80,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(labelText: tr('Place name'), hintText: tr('e.g. Shop 1 – Waly Al Ahd'), counterText: ''),
+                ),
+                const SizedBox(height: 8),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final k in placeKinds)
+                    ChoiceChip(
+                      label: Text('${placeKindIcon[k]} ${tr(placeKindLabel[k]!)}'),
+                      selected: kind == k,
+                      onSelected: (_) => setState(() => kind = k),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                ]),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Text(tr('Radius'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Expanded(child: Slider(value: radius, min: 30, max: 300, divisions: 27, label: '${radius.round()} m', onChanged: (v) => setState(() => radius = v))),
+                  SizedBox(width: 52, child: Text('${radius.round()} m', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w800))),
+                ]),
+                Text(tr('Small shop ≈ 50 m · market ≈ 150 m'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                const SizedBox(height: 10),
+                FilledButton(
+                  key: const Key('lt-place-save'),
+                  onPressed: saving ? null : _save,
+                  child: Text(tr('Save')),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
   }
 }

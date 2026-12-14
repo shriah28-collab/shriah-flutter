@@ -18,3 +18,7 @@ create policy "track_places admin all" on public.track_places
   for all using (public.emp_is_admin()) with check (public.emp_is_admin());
 
 grant select, insert, update, delete on public.track_places to authenticated;
+
+-- Place type (icon in reports).
+alter table public.track_places add column if not exists kind text not null default 'shop'
+  check (kind in ('shop','warehouse','customer','fuel','other'));
