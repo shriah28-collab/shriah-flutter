@@ -877,9 +877,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       DefaultTextStyle(
         style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          item(const MarkWidget(kind: MarkKind.start, small: true), 'Start'),
+          item(const _MiniSign(stop: false), 'Start'),
           const SizedBox(width: 10),
-          item(const MarkWidget(kind: MarkKind.stop, small: true), 'Stop'),
+          item(const _MiniSign(stop: true), 'Stop'),
           const SizedBox(width: 10),
           item(const Center(child: Text('···', style: TextStyle(color: _gapColor, fontWeight: FontWeight.w900, fontSize: 14, height: .8))), 'No signal'),
         ]),
@@ -908,11 +908,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              const MarkWidget(kind: MarkKind.start, small: true),
+              const _MiniSign(stop: false),
               const SizedBox(width: 4),
               Flexible(child: Text(c.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Icon(Icons.arrow_forward_rounded, size: 13, color: AppColors.muted)),
-              const MarkWidget(kind: MarkKind.stop, small: true),
+              const _MiniSign(stop: true),
               const SizedBox(width: 4),
               Flexible(child: Text(c.n > 0 ? '${c.n}. ${c.to}' : c.to, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
             ]),
@@ -1156,9 +1156,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               ]),
               const SizedBox(height: 8),
               Row(children: [
-                _timeChip(const MarkWidget(kind: MarkKind.stop, small: true), fmtTime(s.start)),
+                _timeChip(const _MiniSign(stop: true), fmtTime(s.start)),
                 const SizedBox(width: 5),
-                _timeChip(const MarkWidget(kind: MarkKind.start, small: true), now ? tr('now') : fmtTime(s.end), color: now ? AppColors.success : null),
+                _timeChip(const _MiniSign(stop: false), now ? tr('now') : fmtTime(s.end), color: now ? AppColors.success : null),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -1544,4 +1544,21 @@ class _PlaceEditorState extends State<_PlaceEditor> {
       ]),
     );
   }
+}
+
+/// Tiny STOP / START sign for chips and legends (12 px).
+class _MiniSign extends StatelessWidget {
+  final bool stop;
+  const _MiniSign({required this.stop});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 12,
+        height: 12,
+        child: stop
+            ? ClipPath(clipper: const OctagonClipper(), child: Container(color: stopRed))
+            : Container(
+                decoration: const BoxDecoration(color: startGreen, shape: BoxShape.circle),
+                child: const Icon(Icons.play_arrow_rounded, size: 10, color: Colors.white),
+              ),
+      );
 }
