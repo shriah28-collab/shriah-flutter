@@ -1,0 +1,1297 @@
+Resolving dependencies...
+Downloading packages...
+  archive 3.6.1 (4.7.1 available)
+  bidi 2.0.13 (3.0.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_picker 8.3.7 (13.6.3 available)
+  flutter_lints 4.0.0 (6.0.0 available)
+  geocoding 3.0.0 (5.1.0 available)
+  geocoding_android 3.3.1 (5.1.1 available)
+  geocoding_platform_interface 3.2.0 (5.1.0 available)
+  geolocator 14.0.2 (14.2.0 available)
+  geolocator_linux 0.2.4 (0.3.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  gsettings 0.2.8 (0.2.9 available)
+  image 4.3.0 (4.13.1 available)
+  latlong2 0.9.1 (0.10.1 available)
+  lints 4.0.0 (6.1.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  mgrs_dart 2.0.0 (3.0.0 available)
+  mobile_scanner 6.0.11 (7.5.1 available)
+  package_info_plus 9.0.1 (10.2.2 available)
+  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
+  pdf 3.12.0 (3.13.1 available)
+  permission_handler 12.0.3 (13.1.1 available)
+  permission_handler_android 13.0.1 (14.2.1 available)
+  proj4dart 2.1.0 (3.0.1 available)
+  qr 3.0.3 (4.0.1 available)
+  share_plus 10.1.4 (13.3.1 available)
+  share_plus_platform_interface 5.0.2 (7.2.0 available)
+  test_api 0.7.14 (0.7.16 available)
+  unicode 0.3.1 (1.1.9 available)
+  vector_math 2.4.3 (2.4.4 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 6.6.1 (7.2.0 available)
+Got dependencies!
+34 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Installing build/app/outputs/flutter-apk/app-debug.apk...           6.8s
+I/flutter ( 2237): The Dart VM service is listening on http://127.0.0.1:46009/bh1_-uJWTp4=/
+D/FlutterGeolocator( 2237): Attaching Geolocator to activity
+W/oup.erp.flutter( 2237): Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
+W/oup.erp.flutter( 2237): Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
+W/oup.erp.flutter( 2237): Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
+W/oup.erp.flutter( 2237): Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
+D/AccessibilityBridge( 2237): Setting not found: accessibility_display_inversion_enabled, using default: 0
+D/FlutterRenderer( 2237): Width is zero. 0,0
+I/Choreographer( 2237): Skipped 183 frames!  The application may be doing too much work on its main thread.
+D/FlutterRenderer( 2237): Width is zero. 0,0
+D/HostConnection( 2237): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+W/OpenGLRenderer( 2237): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+D/EGL_emulation( 2237): eglCreateContext: 0x71dd2809b750: maj 3 min 0 rcv 3
+D/EGL_emulation( 2237): eglMakeCurrent: 0x71dd2809b750: ver 3 0 (tinfo 0x71df4eff0180) (first time)
+I/Gralloc4( 2237): mapper 4.x is not supported
+W/Gralloc4( 2237): allocator 4.x is not supported
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/HostConnection( 2237): HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+D/FlutterGeolocator( 2237): Creating service.
+D/FlutterGeolocator( 2237): Binding to location service.
+I/Choreographer( 2237): Skipped 52 frames!  The application may be doing too much work on its main thread.
+D/FlutterGeolocator( 2237): Geolocator foreground service connected
+D/FlutterGeolocator( 2237): Initializing Geolocator services
+D/FlutterGeolocator( 2237): Flutter engine connected. Connected engine count 1
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+I/oup.erp.flutter( 2237): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+D/ProfileInstaller( 2237): Installing profile for com.shriahgroup.erp.flutter
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:43157/TlSAfqPul8U=/
+VMServiceFlutterDriver: Isolate found with number: 2357963947286235
+VMServiceFlutterDriver: Isolate 2357963947286235 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 2237): 00:00 +0: ShRiAh ERP flows
+VMServiceFlutterDriver: Connected to Flutter application.
+I/flutter ( 2237): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+I/Choreographer( 2237): Skipped 52 frames!  The application may be doing too much work on its main thread.
+W/Parcel  ( 2237): Expecting binder but got null!
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=539.18ms min=18.75ms max=2100.91ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=1867.98ms min=1846.82ms max=1889.15ms count=2
+VMServiceFlutterDriver: request_data message is taking a long time to complete...
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/EGL_emulation( 2237): app_time_stats: avg=667.71ms min=454.34ms max=881.08ms count=2
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+D/EGL_emulation( 2237): app_time_stats: avg=272.07ms min=94.11ms max=563.55ms count=5
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=339.52ms min=204.13ms max=480.27ms count=4
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=2145.63ms min=2145.63ms max=2145.63ms count=1
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/EGL_emulation( 2237): app_time_stats: avg=258.06ms min=27.53ms max=733.38ms count=4
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=235.33ms min=197.60ms max=325.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.90ms min=211.34ms max=222.99ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=262.64ms min=207.81ms max=339.72ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=206.65ms min=107.26ms max=266.27ms count=6
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=1265.84ms min=24.64ms max=4523.11ms count=4
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=171.81ms min=51.53ms max=253.30ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=129.48ms min=12.33ms max=268.00ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=267.89ms min=260.38ms max=273.10ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=270.41ms min=260.29ms max=279.09ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=306.56ms min=261.23ms max=373.67ms count=4
+I/flutter ( 2237): [ShRiAh][offline:cache-put] PathNotFoundException: Cannot rename file to '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/d7f68849890c8adc8f.json', path = '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/d7f68849890c8adc8f.json.tmp' (OS Error: No such file or directory, errno = 2)
+I/flutter ( 2237): #0      _checkForErrorResponse (dart:io/common.dart:58:9)
+I/flutter ( 2237): #1      _File.rename.<anonymous closure> (dart:io/file_impl.dart:373:7)
+I/flutter ( 2237): <asynchronous suspension>
+I/flutter ( 2237): #2      FileReadCache.put (package:shriah_erp/core/offline.dart:393:5)
+I/flutter ( 2237): <asynchronous suspension>
+I/flutter ( 2237): 
+I/flutter ( 2237): [ShRiAh][offline:cache-put] PathNotFoundException: Cannot rename file to '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/b33d1173ce6f5f339c.json', path = '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/b33d1173ce6f5f339c.json.tmp' (OS Error: No such file or directory, errno = 2)
+I/flutter ( 2237): #0      _checkForErrorResponse (dart:io/common.dart:58:9)
+I/flutter ( 2237): #1      _File.rename.<anonymous closure> (dart:io/file_impl.dart:373:7)
+I/flutter ( 2237): <asynchronous suspension>
+I/flutter ( 2237): #2      FileReadCache.put (package:shriah_erp/core/offline.dart:393:5)
+I/flutter ( 2237): <asynchronous suspension>
+I/flutter ( 2237): 
+D/EGL_emulation( 2237): app_time_stats: avg=666.67ms min=263.97ms max=1069.36ms count=2
+D/EGL_emulation( 2237): app_time_stats: avg=181.48ms min=24.12ms max=285.55ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=215.43ms min=211.93ms max=221.05ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=144.98ms min=28.17ms max=285.00ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=2720.65ms min=13.24ms max=10763.74ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=340.58ms min=35.66ms max=769.26ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=228.19ms min=208.57ms max=281.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=239.66ms min=208.58ms max=293.89ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.54ms min=216.54ms max=222.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.62ms min=210.10ms max=221.33ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.15ms min=210.10ms max=224.71ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6602.47ms min=6602.47ms max=6602.47ms count=1
+I/flutter ( 2237): E2E OK   admin visits summary
+D/EGL_emulation( 2237): app_time_stats: avg=254.63ms min=215.37ms max=333.50ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=221.53ms min=208.81ms max=247.18ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=548.87ms min=219.01ms max=1515.55ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=162.70ms min=26.81ms max=244.57ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=216.64ms min=213.47ms max=220.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6584.35ms min=6584.35ms max=6584.35ms count=1
+I/flutter ( 2237): E2E OK   admin visits shop
+D/EGL_emulation( 2237): app_time_stats: avg=262.33ms min=215.22ms max=324.54ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.05ms min=212.90ms max=224.44ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=307.82ms min=230.82ms max=425.89ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=230.61ms min=184.96ms max=317.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.94ms min=207.33ms max=227.65ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.18ms min=214.26ms max=217.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6694.54ms min=6694.54ms max=6694.54ms count=1
+I/flutter ( 2237): E2E OK   admin visits store-admin
+D/EGL_emulation( 2237): app_time_stats: avg=258.76ms min=213.52ms max=319.40ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=237.80ms min=211.43ms max=321.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.79ms min=210.07ms max=218.91ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=213.56ms max=220.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.87ms min=214.27ms max=221.38ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.54ms min=208.23ms max=223.01ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6549.55ms min=6549.55ms max=6549.55ms count=1
+I/flutter ( 2237): E2E OK   admin visits reports
+D/EGL_emulation( 2237): app_time_stats: avg=256.60ms min=209.01ms max=323.31ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=221.55ms min=216.06ms max=236.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=308.11ms min=215.32ms max=393.25ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=214.02ms min=203.79ms max=224.47ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.35ms min=216.87ms max=222.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.94ms min=211.45ms max=225.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6641.88ms min=6641.88ms max=6641.88ms count=1
+I/flutter ( 2237): E2E OK   admin visits purchase-tax
+D/EGL_emulation( 2237): app_time_stats: avg=258.09ms min=217.78ms max=312.84ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=218.28ms min=214.68ms max=223.84ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=287.63ms min=225.68ms max=503.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=231.50ms min=208.36ms max=267.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.57ms min=203.84ms max=223.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.90ms min=214.08ms max=249.26ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6474.58ms min=6474.58ms max=6474.58ms count=1
+I/flutter ( 2237): E2E OK   admin visits price-compare
+D/EGL_emulation( 2237): app_time_stats: avg=262.39ms min=224.34ms max=318.37ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=232.90ms min=218.45ms max=276.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=260.80ms min=212.03ms max=393.32ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.05ms min=209.98ms max=223.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.15ms min=208.82ms max=227.81ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.28ms min=206.87ms max=230.26ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6505.61ms min=6505.61ms max=6505.61ms count=1
+I/flutter ( 2237): E2E OK   admin visits company-vault
+D/EGL_emulation( 2237): app_time_stats: avg=257.65ms min=211.25ms max=324.50ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=245.03ms min=214.88ms max=325.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.11ms min=194.51ms max=227.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.84ms min=210.41ms max=219.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.03ms min=199.50ms max=236.92ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.45ms min=206.88ms max=223.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6571.52ms min=6571.52ms max=6571.52ms count=1
+I/flutter ( 2237): E2E OK   admin visits company-transactions
+D/EGL_emulation( 2237): app_time_stats: avg=264.39ms min=217.20ms max=319.91ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=220.10ms min=213.36ms max=223.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.08ms min=204.04ms max=226.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.31ms min=212.72ms max=218.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.78ms min=214.01ms max=220.42ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.76ms min=203.47ms max=228.82ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6483.17ms min=6483.17ms max=6483.17ms count=1
+I/flutter ( 2237): E2E OK   admin visits approvals
+D/EGL_emulation( 2237): app_time_stats: avg=257.53ms min=199.90ms max=315.29ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=220.59ms min=213.14ms max=231.01ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=233.28ms min=201.01ms max=291.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.61ms min=211.73ms max=218.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.06ms min=212.52ms max=222.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.55ms min=209.70ms max=227.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6557.69ms min=6557.69ms max=6557.69ms count=1
+I/flutter ( 2237): E2E OK   admin visits employees
+D/EGL_emulation( 2237): app_time_stats: avg=257.21ms min=212.07ms max=316.29ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=222.15ms min=212.49ms max=233.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=302.73ms min=216.66ms max=538.00ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.57ms min=213.01ms max=222.38ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.67ms min=214.16ms max=219.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.56ms min=213.80ms max=232.89ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6606.53ms min=6606.53ms max=6606.53ms count=1
+I/flutter ( 2237): E2E OK   admin visits daily-closing
+D/EGL_emulation( 2237): app_time_stats: avg=257.24ms min=209.61ms max=303.49ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=221.26ms min=205.17ms max=239.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=241.82ms min=197.46ms max=345.71ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=212.38ms max=219.82ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.23ms min=211.27ms max=220.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.75ms min=213.09ms max=220.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6611.19ms min=6611.19ms max=6611.19ms count=1
+I/flutter ( 2237): E2E OK   admin visits daily-report
+D/EGL_emulation( 2237): app_time_stats: avg=257.08ms min=212.77ms max=317.57ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=218.60ms min=208.03ms max=240.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=224.63ms min=141.91ms max=327.62ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.27ms min=212.34ms max=221.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.17ms min=213.96ms max=218.82ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.48ms min=212.64ms max=223.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6495.72ms min=6495.72ms max=6495.72ms count=1
+I/flutter ( 2237): E2E OK   admin visits my-expenses
+D/EGL_emulation( 2237): app_time_stats: avg=253.02ms min=217.91ms max=315.38ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=227.61ms min=192.14ms max=271.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.82ms min=214.52ms max=222.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.25ms min=212.61ms max=220.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.78ms min=211.08ms max=222.41ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.39ms min=215.05ms max=218.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6492.84ms min=6492.84ms max=6492.84ms count=1
+I/flutter ( 2237): E2E OK   admin visits monthly-snapshot
+D/EGL_emulation( 2237): app_time_stats: avg=258.68ms min=219.39ms max=317.19ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=242.11ms min=193.58ms max=306.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.06ms min=210.88ms max=220.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.62ms min=200.78ms max=229.18ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.22ms min=208.76ms max=224.61ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.36ms min=212.19ms max=220.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6582.58ms min=6582.58ms max=6582.58ms count=1
+I/flutter ( 2237): E2E OK   admin visits profit-summary
+D/EGL_emulation( 2237): app_time_stats: avg=258.40ms min=215.08ms max=318.39ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=230.78ms min=210.23ms max=288.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.34ms min=194.26ms max=232.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.68ms min=211.52ms max=221.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=195.23ms max=237.82ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.93ms min=204.89ms max=228.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6511.94ms min=6511.94ms max=6511.94ms count=1
+I/flutter ( 2237): E2E OK   admin visits monthly-closing
+D/EGL_emulation( 2237): app_time_stats: avg=258.48ms min=213.57ms max=321.34ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=230.15ms min=197.33ms max=295.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=206.97ms max=222.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.95ms min=205.08ms max=224.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.93ms min=211.52ms max=221.80ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.40ms min=211.76ms max=219.99ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6514.42ms min=6514.42ms max=6514.42ms count=1
+I/flutter ( 2237): E2E OK   admin visits settings
+D/EGL_emulation( 2237): app_time_stats: avg=257.58ms min=212.54ms max=315.84ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=252.35ms min=218.02ms max=372.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=201.20ms min=132.56ms max=219.97ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=228.71ms min=216.53ms max=241.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=210.63ms min=191.69ms max=221.15ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=237.99ms min=212.15ms max=323.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6579.91ms min=6579.91ms max=6579.91ms count=1
+I/flutter ( 2237): E2E OK   admin visits payroll
+D/EGL_emulation( 2237): app_time_stats: avg=234.13ms min=210.73ms max=299.16ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=220.47ms min=199.84ms max=245.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.25ms min=210.95ms max=219.42ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.39ms min=210.57ms max=221.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.11ms min=209.03ms max=221.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6502.44ms min=6502.44ms max=6502.44ms count=1
+I/flutter ( 2237): E2E OK   admin visits stock-count
+D/EGL_emulation( 2237): app_time_stats: avg=249.77ms min=214.12ms max=327.73ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.96ms min=207.98ms max=227.08ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=259.91ms min=207.69ms max=387.81ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.68ms min=212.09ms max=221.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=221.04ms min=210.87ms max=236.42ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.08ms min=205.78ms max=221.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6630.97ms min=6630.97ms max=6630.97ms count=1
+I/flutter ( 2237): E2E OK   admin visits low-stock
+D/EGL_emulation( 2237): app_time_stats: avg=250.47ms min=213.58ms max=320.47ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.87ms min=206.40ms max=236.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=243.03ms min=193.48ms max=304.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.03ms min=212.15ms max=220.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.07ms min=209.80ms max=221.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.07ms min=214.23ms max=218.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6607.11ms min=6607.11ms max=6607.11ms count=1
+I/flutter ( 2237): E2E OK   admin visits sales-return
+D/EGL_emulation( 2237): app_time_stats: avg=258.88ms min=217.52ms max=319.40ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.78ms min=214.30ms max=249.44ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=291.27ms min=200.17ms max=498.50ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=215.96ms min=202.58ms max=226.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.84ms min=207.30ms max=222.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.32ms min=210.94ms max=221.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6565.21ms min=6565.21ms max=6565.21ms count=1
+I/flutter ( 2237): E2E OK   admin visits shop-management
+D/EGL_emulation( 2237): app_time_stats: avg=263.70ms min=213.14ms max=320.31ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=239.03ms min=209.78ms max=330.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.36ms min=201.41ms max=269.50ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.52ms min=213.22ms max=219.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.68ms min=215.41ms max=218.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.46ms min=209.62ms max=222.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6607.72ms min=6607.72ms max=6607.72ms count=1
+I/flutter ( 2237): E2E OK   admin visits activity
+D/EGL_emulation( 2237): app_time_stats: avg=254.35ms min=213.74ms max=317.36ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=227.23ms min=209.36ms max=275.54ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=232.78ms min=209.68ms max=278.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.63ms min=201.76ms max=234.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.52ms min=213.49ms max=218.86ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.26ms min=208.95ms max=225.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6576.47ms min=6576.47ms max=6576.47ms count=1
+I/flutter ( 2237): E2E OK   admin visits rules-by-ahsan
+D/EGL_emulation( 2237): app_time_stats: avg=262.29ms min=211.21ms max=335.27ms count=4
+I/flutter ( 2237):   [1m[flutter_map][0m
+I/flutter ( 2237):     We want to help keep OpenStreetMap available for everyone. Our examples
+I/flutter ( 2237):     and demo app use the public tile servers, but they are NOT free to use by
+I/flutter ( 2237):     everyone! Please review whether the OpenStreetMap tile servers are suitable
+I/flutter ( 2237):     for your project.
+I/flutter ( 2237):     See:
+I/flutter ( 2237):       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+I/flutter ( 2237):       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+D/EGL_emulation( 2237): app_time_stats: avg=301.06ms min=207.17ms max=642.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=387.27ms min=163.17ms max=705.70ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=174.92ms min=33.75ms max=232.55ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=216.52ms min=211.89ms max=222.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=225.73ms min=213.04ms max=239.73ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6544.00ms min=6544.00ms max=6544.00ms count=1
+I/flutter ( 2237): E2E OK   admin visits live-tracking
+D/EGL_emulation( 2237): app_time_stats: avg=349.26ms min=206.09ms max=523.87ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=221.10ms min=216.02ms max=227.60ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=269.72ms min=225.69ms max=302.35ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=210.94ms max=221.01ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.77ms min=207.81ms max=229.33ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.79ms min=212.50ms max=220.31ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.44ms min=212.59ms max=248.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=141.41ms min=32.04ms max=316.64ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=215.93ms min=210.98ms max=219.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.85ms min=211.87ms max=219.84ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.85ms min=207.30ms max=220.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=143.21ms min=22.14ms max=425.66ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=12688.53ms min=12688.53ms max=12688.53ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=222.01ms min=215.88ms max=235.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=124.10ms min=10.93ms max=226.44ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=219.83ms min=214.69ms max=231.55ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+I/oup.erp.flutter( 2237): Background concurrent copying GC freed 17350(827KB) AllocSpace objects, 40(2028KB) LOS objects, 49% free, 3014KB/6028KB, paused 32us,12us total 121.397ms
+D/EGL_emulation( 2237): app_time_stats: avg=135.70ms min=10.85ms max=332.47ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=129.86ms min=18.58ms max=258.22ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=222.31ms min=214.97ms max=234.67ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.02ms min=206.95ms max=229.55ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=146.61ms min=18.06ms max=270.37ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=217.66ms min=184.57ms max=255.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.25ms min=211.67ms max=234.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=124.86ms min=18.37ms max=220.56ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=12868.92ms min=12868.92ms max=12868.92ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=251.81ms min=204.84ms max=316.86ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=169.50ms min=29.90ms max=228.53ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=161.72ms min=19.44ms max=276.80ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=215.48ms min=198.96ms max=236.61ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.71ms min=212.06ms max=221.34ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=211.20ms max=220.83ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.74ms min=213.93ms max=222.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.75ms min=203.06ms max=226.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.15ms min=212.93ms max=222.11ms count=5
+I/flutter ( 2237): E2E OK   admin new wholesale sale
+D/EGL_emulation( 2237): app_time_stats: avg=365.76ms min=217.01ms max=658.88ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=222.90ms min=212.23ms max=234.87ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=277.95ms min=228.90ms max=331.05ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=224.75ms min=209.93ms max=261.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.81ms min=208.86ms max=225.52ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.89ms min=212.57ms max=221.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.78ms min=210.60ms max=221.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=133.96ms min=26.29ms max=269.58ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.94ms min=199.57ms max=233.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.61ms min=203.11ms max=225.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.70ms min=212.69ms max=221.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=124.82ms min=13.33ms max=249.56ms count=8
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=22138.58ms min=22138.58ms max=22138.58ms count=1
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=134.39ms min=25.61ms max=238.18ms count=8
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=291.67ms min=12.70ms max=777.34ms count=4
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=201.98ms min=51.17ms max=271.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=130.04ms min=20.08ms max=288.29ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=220.98ms min=208.23ms max=237.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.06ms min=213.16ms max=231.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.44ms min=212.99ms max=230.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.97ms min=208.44ms max=223.14ms count=5
+I/flutter ( 2237): E2E OK   admin payment in
+D/EGL_emulation( 2237): app_time_stats: avg=362.50ms min=215.96ms max=654.57ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=244.89ms min=213.64ms max=288.54ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=253.59ms min=198.59ms max=323.18ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.91ms min=202.53ms max=230.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.94ms min=216.49ms max=226.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.28ms min=201.22ms max=228.86ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.01ms min=206.29ms max=223.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=130.34ms min=35.21ms max=291.07ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=215.32ms min=206.93ms max=227.28ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.14ms min=212.84ms max=219.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.33ms min=212.63ms max=220.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=169.96ms min=27.64ms max=843.14ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=112.48ms min=55.29ms max=214.51ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.55ms min=209.58ms max=228.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.65ms min=211.76ms max=263.74ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=125.78ms min=22.53ms max=234.23ms count=9
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=6105.49ms min=29.60ms max=24234.94ms count=4
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=197.53ms min=55.62ms max=267.36ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=130.18ms min=26.74ms max=230.04ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=225.42ms min=210.23ms max=256.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.84ms min=214.94ms max=220.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.85ms min=215.66ms max=218.27ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.51ms min=204.00ms max=233.96ms count=5
+I/flutter ( 2237): E2E OK   admin wholesale expense
+D/EGL_emulation( 2237): app_time_stats: avg=371.57ms min=212.85ms max=680.84ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=218.65ms min=212.54ms max=224.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=263.39ms min=226.07ms max=295.25ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.91ms min=211.44ms max=221.02ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.55ms min=210.40ms max=227.93ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.85ms min=214.39ms max=218.84ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.83ms min=213.02ms max=265.61ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=145.25ms min=17.21ms max=385.40ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=238.79ms min=204.75ms max=298.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=123.46ms min=15.57ms max=220.63ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.10ms min=213.63ms max=219.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=220.86ms min=216.04ms max=226.31ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=120.87ms min=8.82ms max=221.77ms count=9
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=5182.74ms min=19.01ms max=20655.77ms count=4
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/EGL_emulation( 2237): app_time_stats: avg=191.83ms min=32.28ms max=350.53ms count=6
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=343.54ms min=26.06ms max=967.42ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=223.54ms min=210.95ms max=252.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=125.97ms min=15.19ms max=217.67ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=2517.82ms min=2517.82ms max=2517.82ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=257.84ms min=214.28ms max=317.00ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=126.28ms min=16.80ms max=232.53ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=236.29ms min=189.69ms max=307.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.98ms min=210.10ms max=224.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.89ms min=208.88ms max=221.62ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.47ms min=207.99ms max=229.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.90ms min=211.45ms max=228.62ms count=5
+I/flutter ( 2237): E2E OK   admin purchase tax entry
+D/EGL_emulation( 2237): app_time_stats: avg=262.50ms min=215.19ms max=403.39ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=228.23ms min=214.43ms max=270.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.86ms min=202.50ms max=239.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.09ms min=213.46ms max=218.17ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.92ms min=214.07ms max=219.99ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.44ms min=212.29ms max=220.32ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=14016.35ms min=14016.35ms max=14016.35ms count=1
+I/flutter ( 2237): E2E OK   admin payroll generate
+D/EGL_emulation( 2237): app_time_stats: avg=332.87ms min=216.91ms max=459.92ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=231.88ms min=206.25ms max=305.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.86ms min=210.58ms max=223.17ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.33ms min=210.78ms max=218.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.08ms min=203.01ms max=230.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=213.57ms max=218.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.13ms min=214.35ms max=223.05ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=143.63ms min=44.02ms max=348.07ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=220.84ms min=211.16ms max=239.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.94ms min=214.97ms max=219.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.53ms min=209.50ms max=220.87ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.45ms min=201.91ms max=228.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=13868.27ms min=13868.27ms max=13868.27ms count=1
+I/flutter ( 2237): E2E OK   admin reports generate
+D/EGL_emulation( 2237): app_time_stats: avg=249.41ms min=212.98ms max=316.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=225.19ms min=215.52ms max=258.06ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=227.26ms min=210.72ms max=273.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.71ms min=212.63ms max=220.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.72ms min=212.39ms max=221.57ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.13ms min=208.89ms max=227.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.36ms min=207.51ms max=231.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=149.97ms min=26.71ms max=266.04ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=341.33ms min=225.51ms max=543.47ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=214.28ms min=207.77ms max=222.16ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.36ms min=205.05ms max=226.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.27ms min=209.82ms max=220.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.50ms min=203.04ms max=228.28ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=13754.67ms min=13754.67ms max=13754.67ms count=1
+I/flutter ( 2237): E2E OK   admin profit summary
+D/EGL_emulation( 2237): app_time_stats: avg=299.47ms min=215.26ms max=438.05ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=234.10ms min=210.55ms max=283.28ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.77ms min=213.31ms max=233.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.43ms min=193.60ms max=220.97ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.83ms min=212.96ms max=218.33ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.10ms min=212.26ms max=221.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=228.49ms min=213.69ms max=266.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=122.40ms min=10.56ms max=219.60ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.56ms min=215.12ms max=218.25ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=10341.89ms min=10341.89ms max=10341.89ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=200.39ms min=32.62ms max=267.90ms count=6
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=659.54ms min=5.89ms max=1313.19ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+E/AccessibilityBridge( 2237): Scroll index is out of bounds.
+D/EGL_emulation( 2237): app_time_stats: avg=236.47ms min=215.41ms max=281.83ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=128.18ms min=18.94ms max=254.92ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=232.33ms min=163.12ms max=354.28ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.43ms min=211.56ms max=220.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.91ms min=209.65ms max=222.41ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.26ms min=211.69ms max=221.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.24ms min=206.75ms max=225.32ms count=5
+I/flutter ( 2237): E2E OK   admin company transaction
+D/EGL_emulation( 2237): app_time_stats: avg=350.15ms min=219.12ms max=607.82ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=215.23ms min=209.79ms max=219.99ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=225.51ms min=216.00ms max=259.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.61ms min=212.66ms max=218.27ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.04ms min=213.97ms max=219.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.70ms min=213.47ms max=217.70ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=230.24ms min=214.17ms max=268.65ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=132.85ms min=3.28ms max=297.62ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.73ms min=201.58ms max=225.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.66ms min=215.95ms max=217.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=225.08ms min=210.47ms max=264.47ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=221.81ms min=41.59ms max=554.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=157.48ms min=7.80ms max=218.24ms count=7
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=11125.91ms min=22.36ms max=22229.46ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=197.67ms min=27.34ms max=269.08ms count=6
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=672.77ms min=28.53ms max=1317.01ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=232.54ms min=210.65ms max=285.41ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=123.93ms min=9.32ms max=216.44ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=241.76ms min=210.07ms max=295.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.97ms min=211.72ms max=220.38ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.95ms min=212.59ms max=220.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.02ms min=210.79ms max=223.36ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.58ms min=214.23ms max=238.38ms count=5
+I/flutter ( 2237): E2E OK   admin employee entry
+D/EGL_emulation( 2237): app_time_stats: avg=518.72ms min=214.72ms max=1117.78ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=233.63ms min=214.43ms max=278.91ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=242.03ms min=217.22ms max=317.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.09ms min=211.82ms max=218.13ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.52ms min=213.63ms max=222.15ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.36ms min=212.10ms max=222.67ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=225.33ms min=210.78ms max=271.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=132.02ms min=12.13ms max=223.58ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=218.51ms min=214.56ms max=226.36ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=9143.85ms min=39.69ms max=18248.01ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=200.07ms min=34.37ms max=271.55ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=224.05ms min=203.98ms max=261.13ms count=5
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=678.16ms min=19.58ms max=1336.74ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=223.82ms min=216.56ms max=247.11ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=140.69ms min=7.96ms max=317.38ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=217.94ms min=213.49ms max=224.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.55ms min=212.38ms max=233.31ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.25ms min=205.26ms max=225.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=207.68ms max=229.58ms count=5
+I/flutter ( 2237): E2E OK   admin vault document
+D/EGL_emulation( 2237): app_time_stats: avg=333.81ms min=215.58ms max=678.66ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=222.42ms min=213.25ms max=230.93ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=261.13ms min=203.36ms max=412.91ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.76ms min=211.00ms max=237.11ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.24ms min=212.32ms max=220.15ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.22ms min=213.85ms max=218.91ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.65ms min=215.05ms max=267.15ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=168.50ms min=17.24ms max=218.45ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=144.69ms min=21.87ms max=253.10ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=216.28ms min=213.75ms max=221.81ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=9042.28ms min=13.93ms max=18070.63ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=203.14ms min=24.08ms max=268.86ms count=5
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=693.02ms min=21.27ms max=1364.78ms count=2
+D/EGL_emulation( 2237): app_time_stats: avg=229.53ms min=213.13ms max=268.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=134.46ms min=11.29ms max=290.16ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=253.63ms min=216.71ms max=347.10ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=217.16ms min=213.83ms max=220.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.12ms min=211.03ms max=219.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.40ms min=214.03ms max=226.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.66ms min=213.70ms max=224.02ms count=5
+I/flutter ( 2237): E2E OK   admin price compare product
+D/EGL_emulation( 2237): app_time_stats: avg=261.59ms min=215.20ms max=400.13ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.22ms min=213.08ms max=225.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=250.38ms min=216.02ms max=312.61ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=215.73ms min=207.67ms max=228.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.83ms min=210.97ms max=223.18ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=212.98ms max=220.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.03ms min=213.25ms max=223.62ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.71ms min=208.03ms max=226.97ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.31ms min=210.24ms max=221.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=64.34ms min=24.24ms max=231.51ms count=18
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=8947.79ms min=14.01ms max=17881.58ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=235.35ms min=48.32ms max=381.28ms count=5
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=530.37ms min=10.61ms max=1050.14ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=224.43ms min=212.18ms max=233.18ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=98.73ms min=20.90ms max=286.76ms count=12
+D/EGL_emulation( 2237): app_time_stats: avg=215.16ms min=206.62ms max=219.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.91ms min=200.96ms max=229.87ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=212.68ms max=224.05ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.62ms min=204.67ms max=226.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.64ms min=202.74ms max=225.83ms count=5
+I/flutter ( 2237): E2E OK   admin daily closing save
+D/EGL_emulation( 2237): app_time_stats: avg=300.36ms min=211.43ms max=638.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.06ms min=211.10ms max=226.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=278.00ms min=216.43ms max=449.45ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=215.78ms min=213.83ms max=218.11ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.03ms min=211.74ms max=222.67ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=220.82ms min=206.75ms max=235.80ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.61ms min=196.33ms max=271.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=183.69ms min=41.50ms max=300.42ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=159.09ms min=12.58ms max=221.78ms count=7
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/EGL_emulation( 2237): app_time_stats: avg=9521.36ms min=46.24ms max=18996.47ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=196.66ms min=22.06ms max=271.29ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=230.88ms min=216.28ms max=267.32ms count=5
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=668.44ms min=12.35ms max=1324.53ms count=2
+D/EGL_emulation( 2237): app_time_stats: avg=223.19ms min=211.80ms max=253.13ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=152.10ms min=11.76ms max=485.15ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=216.34ms min=208.94ms max=225.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.81ms min=212.63ms max=222.04ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.10ms min=213.50ms max=218.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=221.98ms min=213.09ms max=241.11ms count=5
+I/flutter ( 2237): E2E OK   admin shop management add
+D/EGL_emulation( 2237): app_time_stats: avg=262.99ms min=195.34ms max=423.80ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=225.71ms min=209.01ms max=257.52ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.19ms min=196.02ms max=264.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.40ms min=199.82ms max=233.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.40ms min=212.86ms max=219.52ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=213.35ms max=221.54ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.89ms min=207.90ms max=221.80ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=7440.03ms min=19.80ms max=14860.27ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/EGL_emulation( 2237): app_time_stats: avg=118.59ms min=8.19ms max=234.01ms count=10
+D/EGL_emulation( 2237): app_time_stats: avg=227.96ms min=217.13ms max=251.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.45ms min=214.17ms max=217.79ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.33ms min=215.55ms max=221.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=2354.02ms min=24.59ms max=4683.46ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=286.29ms min=204.03ms max=396.92ms count=4
+I/flutter ( 2237): E2E OK   admin global search
+D/EGL_emulation( 2237): app_time_stats: avg=216.18ms min=207.70ms max=223.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.72ms min=207.61ms max=221.33ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.52ms min=201.54ms max=246.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.26ms min=211.69ms max=221.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.86ms min=209.99ms max=223.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.64ms min=213.74ms max=219.61ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.21ms min=208.98ms max=221.07ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=135.79ms min=27.89ms max=331.97ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=3010.50ms min=37.48ms max=8909.31ms count=3
+I/flutter ( 2237): E2E OK   admin notification bell
+D/EGL_emulation( 2237): app_time_stats: avg=236.80ms min=214.57ms max=302.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=210.86ms max=219.08ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.74ms min=213.90ms max=226.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=207.90ms max=224.69ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.13ms min=195.60ms max=236.92ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.05ms min=214.83ms max=221.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.35ms min=212.13ms max=255.81ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=134.11ms min=30.61ms max=217.84ms count=8
+I/flutter ( 2237): E2E OK   admin working date chip
+D/EGL_emulation( 2237): app_time_stats: avg=225.37ms min=212.27ms max=240.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.46ms min=212.84ms max=217.71ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=216.71ms min=201.29ms max=235.35ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=238.13ms min=213.70ms max=319.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.90ms min=206.16ms max=226.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.72ms min=210.20ms max=221.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.83ms min=215.22ms max=220.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=126.36ms min=22.05ms max=225.67ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=215.20ms min=208.96ms max=219.93ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=19734.69ms min=19734.69ms max=19734.69ms count=1
+I/flutter ( 2237): E2E OK   admin vault tabs
+D/EGL_emulation( 2237): app_time_stats: avg=250.96ms min=215.56ms max=320.27ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.18ms min=210.13ms max=247.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=231.00ms min=213.77ms max=266.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.85ms min=211.26ms max=221.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.88ms min=196.95ms max=227.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.75ms min=213.07ms max=225.76ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.07ms min=198.06ms max=231.01ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.70ms min=214.33ms max=225.69ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.35ms min=213.14ms max=222.87ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.99ms min=213.20ms max=222.02ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=136.09ms min=26.87ms max=282.27ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.49ms min=215.43ms max=217.98ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=215.04ms max=218.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=237.17ms min=213.74ms max=322.41ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=14721.92ms min=14721.92ms max=14721.92ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=227.90ms min=215.43ms max=274.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=133.92ms min=11.75ms max=267.48ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.71ms min=212.35ms max=219.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.93ms min=213.75ms max=218.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=237.02ms min=211.66ms max=321.52ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=5686.01ms min=5686.01ms max=5686.01ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=225.02ms min=213.55ms max=260.98ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=133.64ms min=19.85ms max=269.08ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.30ms min=214.12ms max=219.17ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.44ms min=213.21ms max=219.06ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=236.90ms min=209.60ms max=322.93ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=5683.63ms min=5683.63ms max=5683.63ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=226.02ms min=213.66ms max=262.32ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=127.25ms min=19.69ms max=244.78ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.15ms min=213.57ms max=217.73ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.26ms min=214.35ms max=243.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=234.69ms min=207.54ms max=316.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=5645.54ms min=5645.54ms max=5645.54ms count=1
+I/flutter ( 2237): E2E OK   admin rules tabs
+D/EGL_emulation( 2237): app_time_stats: avg=230.39ms min=214.61ms max=283.39ms count=5
+I/flutter ( 2237):   [1m[flutter_map][0m
+I/flutter ( 2237):     We want to help keep OpenStreetMap available for everyone. Our examples
+I/flutter ( 2237):     and demo app use the public tile servers, but they are NOT free to use by
+I/flutter ( 2237):     everyone! Please review whether the OpenStreetMap tile servers are suitable
+I/flutter ( 2237):     for your project.
+I/flutter ( 2237):     See:
+I/flutter ( 2237):       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+I/flutter ( 2237):       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+D/EGL_emulation( 2237): app_time_stats: avg=256.74ms min=234.93ms max=274.17ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=220.90ms min=213.62ms max=227.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.61ms min=208.80ms max=220.41ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.19ms min=211.17ms max=221.69ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.71ms min=211.66ms max=218.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.87ms min=212.21ms max=223.46ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.39ms min=202.95ms max=232.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.47ms min=208.26ms max=224.99ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=130.72ms min=23.93ms max=270.64ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=217.45ms min=213.92ms max=219.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.20ms min=210.18ms max=222.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.30ms min=212.34ms max=217.65ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=14968.87ms min=14968.87ms max=14968.87ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=265.95ms min=222.71ms max=314.68ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=170.28ms min=39.49ms max=215.00ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=147.03ms min=35.02ms max=238.61ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=217.12ms min=213.21ms max=219.97ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.17ms min=211.00ms max=219.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=236.58ms min=212.49ms max=313.02ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=5704.59ms min=5704.59ms max=5704.59ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=232.63ms min=209.84ms max=282.81ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=127.08ms min=24.69ms max=254.52ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=216.58ms min=210.94ms max=222.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=206.50ms max=221.60ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=239.51ms min=214.22ms max=321.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=5541.87ms min=5541.87ms max=5541.87ms count=1
+I/flutter ( 2237): E2E OK   admin live tracking
+D/EGL_emulation( 2237): app_time_stats: avg=230.95ms min=211.15ms max=284.57ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=252.00ms min=215.75ms max=339.89ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=211.40ms min=194.38ms max=219.04ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.29ms min=213.49ms max=240.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.98ms min=209.73ms max=224.87ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.95ms min=214.38ms max=218.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.81ms min=211.19ms max=222.01ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.24ms min=204.14ms max=227.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.66ms min=212.52ms max=217.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=150.35ms min=35.62ms max=225.52ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=215.68ms min=210.99ms max=220.46ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=13018.29ms min=13018.29ms max=13018.29ms count=1
+I/flutter ( 2237): E2E OK   admin website settings
+D/EGL_emulation( 2237): app_time_stats: avg=253.13ms min=209.71ms max=324.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.77ms min=214.06ms max=221.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=240.64ms min=206.33ms max=324.09ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.09ms min=205.28ms max=227.13ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=209.51ms max=221.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.15ms min=211.76ms max=223.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.77ms min=211.19ms max=221.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.48ms min=213.66ms max=221.93ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.03ms min=211.92ms max=218.21ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.53ms min=211.24ms max=220.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=151.23ms min=36.52ms max=261.60ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=210.03ms min=198.23ms max=223.50ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=12736.00ms min=12736.00ms max=12736.00ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=257.16ms min=209.66ms max=318.20ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=153.19ms min=23.78ms max=319.47ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=216.12ms min=208.04ms max=222.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=3618.78ms min=3618.78ms max=3618.78ms count=1
+I/flutter ( 2237): E2E OK   admin invoice settings
+D/EGL_emulation( 2237): app_time_stats: avg=258.31ms min=209.09ms max=315.80ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=221.99ms min=205.30ms max=249.41ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=222.50ms min=213.09ms max=248.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.87ms min=210.26ms max=224.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.87ms min=202.80ms max=241.97ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.78ms min=214.03ms max=217.27ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.92ms min=209.88ms max=220.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=128.61ms min=3.14ms max=223.03ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=235.62ms min=215.39ms max=304.74ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=213.50ms min=201.52ms max=217.63ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.69ms min=214.85ms max=218.86ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=11860.80ms min=11860.80ms max=11860.80ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=256.51ms min=217.56ms max=316.90ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=260.17ms min=215.48ms max=381.39ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=223.13ms min=211.23ms max=252.04ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.07ms min=201.98ms max=232.50ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.07ms min=213.15ms max=221.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=213.13ms max=222.46ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.13ms min=210.00ms max=223.54ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=130.57ms min=15.24ms max=343.82ms count=8
+D/EGL_emulation( 2237): app_time_stats: avg=214.88ms min=206.64ms max=223.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.96ms min=212.70ms max=219.31ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.81ms min=213.98ms max=219.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=12027.69ms min=12027.69ms max=12027.69ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=262.94ms min=214.87ms max=321.29ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=230.58ms min=212.23ms max=240.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.73ms min=209.24ms max=225.60ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.74ms min=211.16ms max=223.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.44ms min=214.72ms max=222.65ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.77ms min=215.04ms max=227.33ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.60ms min=205.65ms max=229.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=126.28ms min=9.85ms max=257.07ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=216.65ms min=214.46ms max=219.49ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.64ms min=214.11ms max=218.80ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.38ms min=213.91ms max=219.65ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=11815.40ms min=11815.40ms max=11815.40ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=259.47ms min=215.32ms max=317.54ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=235.12ms min=215.79ms max=272.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.68ms min=210.15ms max=222.98ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.35ms min=214.83ms max=218.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.15ms min=210.23ms max=219.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.94ms min=213.73ms max=221.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.40ms min=204.37ms max=230.08ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=89.16ms min=17.83ms max=234.37ms count=12
+D/EGL_emulation( 2237): app_time_stats: avg=217.93ms min=214.21ms max=219.86ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.63ms min=214.01ms max=220.33ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.60ms min=213.40ms max=218.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=11947.41ms min=11947.41ms max=11947.41ms count=1
+I/flutter ( 2237): E2E OK   admin settings sections
+D/EGL_emulation( 2237): app_time_stats: avg=260.16ms min=218.28ms max=317.97ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.50ms min=214.48ms max=221.40ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=234.42ms min=207.03ms max=293.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.79ms min=210.00ms max=223.88ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.30ms min=213.64ms max=223.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.11ms min=210.52ms max=225.02ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.55ms min=196.92ms max=244.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=54.45ms min=23.62ms max=224.87ms count=19
+D/EGL_emulation( 2237): app_time_stats: avg=128.87ms min=25.83ms max=219.81ms count=9
+I/flutter ( 2237): E2E OK   admin closing assistant
+D/EGL_emulation( 2237): app_time_stats: avg=217.99ms min=212.63ms max=224.77ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.85ms min=211.30ms max=221.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.12ms min=214.11ms max=247.73ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.02ms min=215.16ms max=218.88ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.02ms min=209.14ms max=222.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.46ms min=215.11ms max=221.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.00ms min=208.87ms max=219.61ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=148.45ms min=21.08ms max=343.37ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=18304.88ms min=18304.88ms max=18304.88ms count=1
+I/flutter ( 2237): E2E OK   admin manual payslips
+D/EGL_emulation( 2237): app_time_stats: avg=236.09ms min=214.14ms max=275.49ms count=5
+I/flutter ( 2237): supabase.auth: INFO: Signing out user with scope: local 
+D/EGL_emulation( 2237): app_time_stats: avg=216.43ms min=210.65ms max=219.72ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=372.84ms min=217.72ms max=651.39ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=218.97ms min=212.44ms max=234.08ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=5176.56ms min=5176.56ms max=5176.56ms count=1
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=167.40ms min=32.62ms max=267.60ms count=6
+D/EGL_emulation( 2237): app_time_stats: avg=134.80ms min=6.72ms max=265.59ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=266.40ms min=264.08ms max=268.71ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=266.43ms min=263.34ms max=270.50ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=272.11ms min=265.01ms max=284.08ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=282.59ms min=217.42ms max=373.17ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=235.69ms min=214.95ms max=309.11ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.41ms min=214.20ms max=218.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=2110.02ms min=25.88ms max=8286.92ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=258.56ms min=208.48ms max=313.83ms count=4
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=215.78ms min=212.90ms max=224.29ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.74ms min=213.56ms max=220.16ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.03ms min=213.93ms max=218.47ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.23ms min=211.24ms max=224.66ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.13ms min=215.14ms max=219.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6675.75ms min=6675.75ms max=6675.75ms count=1
+I/flutter ( 2237): E2E OK   cashier visits summary
+D/EGL_emulation( 2237): app_time_stats: avg=253.47ms min=212.83ms max=317.71ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=219.78ms min=216.25ms max=224.87ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=257.69ms min=216.88ms max=332.90ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.84ms min=205.97ms max=226.55ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.47ms min=213.68ms max=221.07ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.34ms min=212.61ms max=218.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6612.20ms min=6612.20ms max=6612.20ms count=1
+I/flutter ( 2237): E2E OK   cashier visits shop
+D/EGL_emulation( 2237): app_time_stats: avg=255.10ms min=213.87ms max=320.87ms count=4
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=218.37ms min=211.21ms max=233.46ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.00ms min=215.83ms max=218.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.32ms min=214.12ms max=218.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.14ms min=206.40ms max=229.95ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.38ms min=213.58ms max=219.57ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6456.89ms min=6456.89ms max=6456.89ms count=1
+I/flutter ( 2237): E2E OK   cashier visits store-admin
+D/EGL_emulation( 2237): app_time_stats: avg=253.59ms min=215.41ms max=319.20ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=217.59ms min=216.18ms max=219.57ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.77ms min=211.41ms max=218.50ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.82ms min=214.47ms max=218.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.56ms min=213.99ms max=218.92ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.32ms min=214.80ms max=220.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6644.49ms min=6644.49ms max=6644.49ms count=1
+I/flutter ( 2237): E2E OK   cashier visits reports
+D/EGL_emulation( 2237): app_time_stats: avg=245.48ms min=211.01ms max=314.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.48ms min=206.96ms max=227.13ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.93ms min=211.01ms max=219.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.78ms min=214.67ms max=219.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.36ms min=215.04ms max=217.81ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.20ms min=214.20ms max=218.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6650.74ms min=6650.74ms max=6650.74ms count=1
+I/flutter ( 2237): E2E OK   cashier visits purchase-tax
+D/EGL_emulation( 2237): app_time_stats: avg=246.37ms min=215.78ms max=320.85ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.21ms min=215.20ms max=229.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.87ms min=202.62ms max=231.73ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.63ms min=215.10ms max=218.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.82ms min=215.12ms max=219.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.75ms min=213.83ms max=231.38ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6470.28ms min=6470.28ms max=6470.28ms count=1
+I/flutter ( 2237): E2E OK   cashier visits my-expenses
+D/EGL_emulation( 2237): app_time_stats: avg=253.59ms min=214.24ms max=313.94ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=217.70ms min=209.74ms max=222.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.93ms min=212.09ms max=229.24ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.42ms min=214.95ms max=219.59ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.73ms min=211.22ms max=217.38ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.63ms min=215.24ms max=219.94ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6443.50ms min=6443.50ms max=6443.50ms count=1
+I/flutter ( 2237): E2E OK   cashier visits daily-report
+D/EGL_emulation( 2237): app_time_stats: avg=253.79ms min=217.71ms max=313.08ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=225.14ms min=214.48ms max=256.54ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.35ms min=211.87ms max=218.32ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.28ms min=214.47ms max=223.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.71ms min=207.87ms max=225.60ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.53ms min=214.67ms max=221.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6472.62ms min=6472.62ms max=6472.62ms count=1
+I/flutter ( 2237): E2E OK   cashier visits settings
+D/EGL_emulation( 2237): app_time_stats: avg=470.22ms min=211.19ms max=1134.23ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=216.53ms min=206.17ms max=225.57ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=256.71ms min=216.54ms max=348.30ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=215.96ms min=213.79ms max=217.45ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.12ms min=213.79ms max=218.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.70ms min=212.52ms max=224.56ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=226.29ms min=214.38ms max=264.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=177.37ms min=27.95ms max=221.73ms count=6
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2237): The input method toggled cursor monitoring on
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/InsetsController( 2237): show(ime(), fromIme=true)
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=9025.15ms min=9025.15ms max=9025.15ms count=1
+D/EGL_emulation( 2237): app_time_stats: avg=144.21ms min=13.02ms max=306.18ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=596.20ms min=8.70ms max=1183.69ms count=2
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/FlutterJNI( 2237): Sending viewport metrics to the engine.
+D/EGL_emulation( 2237): app_time_stats: avg=257.94ms min=213.97ms max=316.12ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=124.14ms min=13.82ms max=223.03ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=256.71ms min=243.78ms max=285.77ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=213.88ms min=195.71ms max=221.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=232.56ms min=213.32ms max=282.58ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.94ms min=213.20ms max=230.69ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=221.74ms min=211.78ms max=238.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.41ms min=214.82ms max=221.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.11ms min=213.66ms max=218.91ms count=5
+I/flutter ( 2237): E2E OK   cashier adds a shop cash-in entry
+I/flutter ( 2237): supabase.auth: INFO: Signing out user with scope: local 
+D/EGL_emulation( 2237): app_time_stats: avg=548.43ms min=218.65ms max=878.21ms count=2
+D/EGL_emulation( 2237): app_time_stats: avg=219.60ms min=213.00ms max=236.52ms count=5
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2237): showSoftInput() view=io.flutter.embedding.android.FlutterView{cddb1c7 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2237): getTextBeforeCursor on inactive InputConnection
+D/EGL_emulation( 2237): app_time_stats: avg=170.20ms min=23.19ms max=268.38ms count=7
+D/EGL_emulation( 2237): app_time_stats: avg=127.35ms min=7.23ms max=219.72ms count=9
+D/EGL_emulation( 2237): app_time_stats: avg=265.94ms min=262.55ms max=269.14ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=270.87ms min=265.64ms max=277.30ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=281.65ms min=210.58ms max=348.92ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=227.32ms min=194.66ms max=288.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.19ms min=210.68ms max=222.74ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6686.07ms min=23.32ms max=19976.23ms count=3
+D/EGL_emulation( 2237): app_time_stats: avg=257.53ms min=210.34ms max=323.69ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=214.08ms min=204.31ms max=218.71ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=218.57ms min=215.74ms max=226.03ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.50ms min=214.35ms max=218.64ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.57ms min=214.64ms max=217.90ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.68ms min=212.33ms max=219.15ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6653.18ms min=6653.18ms max=6653.18ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits summary
+D/EGL_emulation( 2237): app_time_stats: avg=246.87ms min=215.12ms max=318.88ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.96ms min=212.91ms max=219.75ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.12ms min=211.55ms max=219.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=219.94ms min=212.07ms max=238.88ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.70ms min=215.21ms max=228.23ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.07ms min=209.37ms max=229.52ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6464.96ms min=6464.96ms max=6464.96ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits shop
+D/EGL_emulation( 2237): app_time_stats: avg=254.58ms min=204.30ms max=317.88ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=217.48ms min=213.94ms max=225.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=232.72ms min=216.85ms max=286.14ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=229.73ms min=212.29ms max=254.48ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.07ms min=212.37ms max=217.67ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.55ms min=202.25ms max=232.96ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6581.98ms min=6581.98ms max=6581.98ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits store-admin
+D/EGL_emulation( 2237): app_time_stats: avg=258.11ms min=214.14ms max=317.49ms count=4
+D/EGL_emulation( 2237): app_time_stats: avg=214.24ms min=196.04ms max=222.68ms count=5
+W/OnBackInvokedCallback( 2237): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2237): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2237): app_time_stats: avg=219.23ms min=213.26ms max=229.78ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.92ms min=212.45ms max=218.79ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.63ms min=215.55ms max=217.10ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.35ms min=213.78ms max=218.53ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6672.78ms min=6672.78ms max=6672.78ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits reports
+D/EGL_emulation( 2237): app_time_stats: avg=246.66ms min=211.74ms max=322.79ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.59ms min=216.38ms max=219.79ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.05ms min=207.89ms max=222.17ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.01ms min=215.10ms max=217.37ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.51ms min=215.30ms max=219.88ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.98ms min=213.41ms max=217.25ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6655.47ms min=6655.47ms max=6655.47ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits purchase-tax
+D/EGL_emulation( 2237): app_time_stats: avg=249.93ms min=215.67ms max=317.19ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=218.14ms min=214.11ms max=223.02ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.39ms min=211.60ms max=217.81ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.53ms min=214.32ms max=218.84ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.39ms min=214.73ms max=217.12ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.66ms min=214.88ms max=219.61ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6656.99ms min=6656.99ms max=6656.99ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits my-expenses
+D/EGL_emulation( 2237): app_time_stats: avg=246.18ms min=212.21ms max=317.00ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.96ms min=210.48ms max=223.50ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.08ms min=208.78ms max=219.40ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.28ms min=214.97ms max=218.22ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.28ms min=213.18ms max=220.43ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.31ms min=215.23ms max=220.73ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6648.58ms min=6648.58ms max=6648.58ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits daily-report
+D/EGL_emulation( 2237): app_time_stats: avg=245.83ms min=212.14ms max=317.26ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=223.57ms min=215.19ms max=252.68ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=214.07ms min=206.46ms max=218.30ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=217.27ms min=213.30ms max=219.39ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=215.94ms min=210.48ms max=220.51ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=216.19ms min=212.27ms max=219.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=6665.23ms min=6665.23ms max=6665.23ms count=1
+I/flutter ( 2237): E2E OK   wholesaler visits settings
+I/flutter ( 2237): supabase.auth: INFO: Signing out user with scope: local 
+D/EGL_emulation( 2237): app_time_stats: avg=301.77ms min=214.70ms max=541.20ms count=5
+D/EGL_emulation( 2237): app_time_stats: avg=220.38ms min=212.85ms max=233.42ms count=5
+I/flutter ( 2237): 13:14 +1: (tearDownAll)
+D/EGL_emulation( 2237): app_time_stats: avg=2892.85ms min=2892.85ms max=2892.85ms count=1
+I/flutter ( 2237): 13:15 +2: All tests passed!
+All tests passed.
+exit=0
