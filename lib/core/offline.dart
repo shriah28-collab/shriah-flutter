@@ -18,7 +18,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -537,6 +536,12 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  void markUsedSavedCopy() {
+    if (usedSavedCopy) return;
+    usedSavedCopy = true;
+    notifyListeners();
+  }
+
   void markOffline() {
     if (offline) return;
     offline = true;
@@ -751,10 +756,7 @@ class OfflineClient extends http.BaseClient {
       if (!isNetworkError(e)) rethrow;
       q.markOffline();
       if (saved == null) rethrow;
-      if (!q.usedSavedCopy) {
-        q.usedSavedCopy = true;
-        q.notifyListeners();
-      }
+      q.markUsedSavedCopy();
       return http.StreamedResponse(Stream.value(saved.body), saved.status,
           contentLength: saved.body.length, headers: {...saved.headers, 'x-offline-cache': '1'}, request: request);
     }
