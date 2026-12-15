@@ -1,0 +1,103 @@
+12-15 10:26:58.163  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:26:58.166  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:26:58.219  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:26:58.236  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:26:58.240  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:26:58.421   795  2397 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 10:26:59.561  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:26:59.570  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:26:59.571  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:07.139  2188  2188 I flutter : E2E OK   admin shop management add
+12-15 10:27:14.426  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:27:14.432  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:27:14.486  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:14.503  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:14.505  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:14.629  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:27:14.699   795  2397 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 10:27:19.176  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:19.186  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:19.187  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:27:20.286  2188  2188 I flutter : E2E OK   admin global search
+12-15 10:27:29.219  2188  2188 I flutter : E2E OK   admin notification bell
+12-15 10:27:37.803  2188  2188 I flutter : E2E OK   admin working date chip
+12-15 10:27:47.606  2188  2188 I flutter : E2E OK   admin vault tabs
+12-15 10:28:19.323  2188  2188 I flutter : E2E OK   admin rules tabs
+12-15 10:28:20.638  2188  2188 I flutter :   [1m[flutter_map][0m
+12-15 10:28:20.638  2188  2188 I flutter :     We want to help keep OpenStreetMap available for everyone. Our examples
+12-15 10:28:20.638  2188  2188 I flutter :     and demo app use the public tile servers, but they are NOT free to use by
+12-15 10:28:20.638  2188  2188 I flutter :     everyone! Please review whether the OpenStreetMap tile servers are suitable
+12-15 10:28:20.638  2188  2188 I flutter :     for your project.
+12-15 10:28:20.638  2188  2188 I flutter :     See:
+12-15 10:28:20.638  2188  2188 I flutter :       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+12-15 10:28:20.638  2188  2188 I flutter :       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+12-15 10:28:45.431  2188  2188 I flutter : E2E OK   admin live tracking
+12-15 10:28:58.292  2188  2188 I flutter : E2E OK   admin website settings
+12-15 10:29:14.754  2188  2188 I flutter : E2E OK   admin invoice settings
+12-15 10:30:01.752  2188  2188 I flutter : E2E OK   admin settings sections
+12-15 10:30:11.769  2188  2188 I flutter : E2E OK   admin closing assistant
+12-15 10:30:20.719  2188  2188 I flutter : E2E OK   admin manual payslips
+12-15 10:30:21.813  2188  2188 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-15 10:30:24.510  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:30:24.559  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:30:24.615  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:30:24.617  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:30:24.657  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:30:24.670  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:30:24.671  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:30:24.719  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:30:24.735  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:30:24.736  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:30:39.901  2188  2188 I flutter : E2E OK   cashier visits summary
+12-15 10:30:46.440  2188  2188 I flutter : E2E OK   cashier visits shop
+12-15 10:30:53.084  2188  2188 I flutter : E2E OK   cashier visits store-admin
+12-15 10:30:59.735  2188  2188 I flutter : E2E OK   cashier visits reports
+12-15 10:31:06.385  2188  2188 I flutter : E2E OK   cashier visits purchase-tax
+12-15 10:31:13.034  2188  2188 I flutter : E2E OK   cashier visits my-expenses
+12-15 10:31:19.684  2188  2188 I flutter : E2E OK   cashier visits daily-report
+12-15 10:31:26.354  2188  2188 I flutter : E2E OK   cashier visits settings
+12-15 10:31:34.560  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:31:34.576  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:31:34.611  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:34.624  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:34.625  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:34.828   795  2397 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 10:31:36.053  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:36.072  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:36.073  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:46.760  2188  2188 I flutter : E2E OK   cashier adds a shop cash-in entry
+12-15 10:31:46.761  2188  2188 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-15 10:31:49.345  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:31:49.348  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:31:49.368  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:31:49.384  2188  2188 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{7b89573 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-15 10:31:49.436  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:49.449  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:49.452  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:49.471  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:49.471  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:31:49.473  2188  2188 D FlutterJNI: Sending viewport metrics to the engine.
+12-15 10:32:05.486  2188  2188 I flutter : E2E OK   wholesaler visits summary
+12-15 10:32:12.138  2188  2188 I flutter : E2E OK   wholesaler visits shop
+12-15 10:32:18.655  2188  2188 I flutter : E2E OK   wholesaler visits store-admin
+12-15 10:32:25.302  2188  2188 I flutter : E2E OK   wholesaler visits reports
+12-15 10:32:31.952  2188  2188 I flutter : E2E OK   wholesaler visits purchase-tax
+12-15 10:32:38.603  2188  2188 I flutter : E2E OK   wholesaler visits my-expenses
+12-15 10:32:45.252  2188  2188 I flutter : E2E OK   wholesaler visits daily-report
+12-15 10:32:51.921  2188  2188 I flutter : E2E OK   wholesaler visits settings
+12-15 10:32:51.923  2188  2188 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-15 10:32:54.441  2188  2188 I flutter : 13:14 +1: (tearDownAll)
+12-15 10:32:54.793  2188  2188 I flutter : 13:14 +2: All tests passed!
+12-15 10:32:55.970   556  2410 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 3958
+12-15 10:32:55.970   556  2410 I ActivityManager: Killing 2188:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 3958
+12-15 10:32:55.975   556  2410 W ActivityTaskManager: Force removing ActivityRecord{412bd99 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-15 10:32:55.983   556  2410 W InputManager-JNI: Input channel object '5315d4 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-15 10:32:56.070   556   729 V ActivityManager: Got obituary of 2188:com.shriahgroup.erp.flutter
+12-15 10:32:56.071  1002  1002 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-15 10:32:56.125   556   584 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-15 10:32:56.150   556   570 W Binder  : Caught a RuntimeException from the binder stub implementation.
+12-15 10:32:56.150   556   570 W Binder  : java.lang.SecurityException: Need REGISTER_STATS_PULL_ATOM permission.: Neither user 10106 nor current process has android.permission.REGISTER_STATS_PULL_ATOM.
+12-15 10:32:56.159   556   606 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-15 10:32:56.196   556  1815 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-15 10:32:56.210   556   606 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-15 10:32:56.246  1440  1440 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.shriahgroup.erp.flutter. Reason: package android.intent.action.PACKAGE_REMOVED
