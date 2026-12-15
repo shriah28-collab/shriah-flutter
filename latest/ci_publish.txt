@@ -1,4 +1,2 @@
--rw-r--r-- 1 runner runner 35953591 Dec 14 09:24 /tmp/upd-out.apk
-published test build 133
--rw-r--r-- 1 runner runner 35953591 Dec 14 09:46 /tmp/upd-out.apk
-published live build 133
+-rw-r--r-- 1 runner runner 36019127 Dec 15 02:47 /tmp/upd-out.apk
+published test build 136
