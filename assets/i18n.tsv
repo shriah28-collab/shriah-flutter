@@ -1318,3 +1318,42 @@ Weekly	أسبوعي	সাপ্তাহিক
 Put back	أعِدها مكانها	আগের জায়গায়
 Hide map	إخفاء الخريطة	ম্যাপ লুকাও
 Show map	إظهار الخريطة	ম্যাপ দেখাও
+Saved copy	نسخة محفوظة	সেভ করা কপি
+waiting to send	بانتظار الإرسال	পাঠানোর অপেক্ষায়
+rejected	مرفوض	বাতিল
+You are offline. Entries you save are kept on this phone and sent when the internet returns.	أنت غير متصل. القيود التي تحفظها تبقى على هذا الهاتف وتُرسل عند عودة الإنترنت.	আপনি অফলাইনে আছেন। যে এন্ট্রি সেভ করবেন তা এই ফোনে থাকবে এবং ইন্টারনেট ফিরলে পাঠানো হবে।
+Entries saved while offline are sent automatically. You can also send them now.	القيود المحفوظة دون اتصال تُرسل تلقائياً. يمكنك أيضاً إرسالها الآن.	অফলাইনে সেভ করা এন্ট্রি নিজে থেকেই পাঠানো হয়। চাইলে এখনই পাঠাতে পারেন।
+Lists on screen are the copy saved on this phone and may be out of date.	القوائم المعروضة هي النسخة المحفوظة على هذا الهاتف وقد تكون قديمة.	স্ক্রিনের তালিকাগুলো এই ফোনে সেভ করা কপি, পুরনো হতে পারে।
+Discard this entry?	تجاهل هذا القيد؟	এই এন্ট্রি বাদ দেবেন?
+It was rejected by the server and will be removed from this phone. This cannot be undone.	رفضه الخادم وسيُحذف من هذا الهاتف. لا يمكن التراجع عن ذلك.	সার্ভার এটি নেয়নি, এই ফোন থেকে মুছে যাবে। এটা আর ফেরানো যাবে না।
+New	جديد	নতুন
+Shop entry	قيد المحل	শপ এন্ট্রি
+Entry warning	تحذير القيد	এন্ট্রি সতর্কতা
+Wholesale sale	بيع بالجملة	হোলসেল বিক্রি
+Customer payment	دفعة العميل	কাস্টমার পেমেন্ট
+Employee expense	مصروف الموظف	কর্মচারীর খরচ
+Employee entry	قيد الموظف	কর্মচারী এন্ট্রি
+Price Compare product	منتج مقارنة الأسعار	প্রাইস কম্পেয়ার পণ্য
+Price Compare price	سعر مقارنة الأسعار	প্রাইস কম্পেয়ার দাম
+Attachment upload	رفع مرفق	সংযুক্তি আপলোড
+No internet: saved on this phone. It will be sent automatically when the internet returns.	لا يوجد إنترنت: تم الحفظ على هذا الهاتف. سيُرسل تلقائياً عند عودة الإنترنت.	ইন্টারনেট নেই: এই ফোনে সেভ হয়েছে। ইন্টারনেট ফিরলে নিজে থেকেই পাঠানো হবে।
+offline entry was rejected by the server.	قيد دون اتصال رفضه الخادم.	টি অফলাইন এন্ট্রি সার্ভার নেয়নি।
+offline entries were rejected by the server.	قيود دون اتصال رفضها الخادم.	টি অফলাইন এন্ট্রি সার্ভার নেয়নি।
+Tap the red badge to review.	اضغط على الشارة الحمراء للمراجعة.	দেখতে লাল চিহ্নে চাপুন।
+offline entry was sent to the server	قيد دون اتصال أُرسل إلى الخادم	টি অফলাইন এন্ট্রি সার্ভারে পাঠানো হয়েছে
+offline entries were sent to the server	قيود دون اتصال أُرسلت إلى الخادم	টি অফলাইন এন্ট্রি সার্ভারে পাঠানো হয়েছে
+Offline entry is always on	الإدخال دون اتصال مفعّل دائماً	অফলাইন এন্ট্রি সবসময় চালু
+Without internet you can keep adding Shop, Wholesale, Employee expense / My Wallet and Price Compare entries. They are saved on this phone and sent automatically when the internet returns. Open the pages you need once while online so their lists are available offline.	بدون إنترنت يمكنك متابعة إضافة قيود المحل والجملة ومصروفات الموظفين / محفظتي ومقارنة الأسعار. تُحفظ على هذا الهاتف وتُرسل تلقائياً عند عودة الإنترنت. افتح الصفحات التي تحتاجها مرة واحدة وأنت متصل لتتوفر قوائمها دون اتصال.	ইন্টারনেট ছাড়াও শপ, হোলসেল, কর্মচারীর খরচ / মাই ওয়ালেট এবং প্রাইস কম্পেয়ার এন্ট্রি দিতে পারবেন। এগুলো এই ফোনে সেভ থাকে আর ইন্টারনেট ফিরলে নিজে থেকেই পাঠানো হয়। যে পেজগুলো লাগবে সেগুলো অনলাইনে একবার খুলে রাখুন, তাহলে অফলাইনেও তালিকা পাবেন।
+Anything else (reports, settings, user and permission changes, deleting records) needs internet.	أي شيء آخر (التقارير، الإعدادات، تغييرات المستخدمين والصلاحيات، حذف السجلات) يحتاج إلى إنترنت.	বাকি সব কাজে (রিপোর্ট, সেটিংস, ইউজার ও পারমিশন বদল, রেকর্ড মোছা) ইন্টারনেট লাগবে।
+Connection	الاتصال	সংযোগ
+Checking…	جارٍ التحقق…	যাচাই হচ্ছে…
+Online	متصل	অনলাইন
+Entries waiting to send	قيود بانتظار الإرسال	পাঠানোর অপেক্ষায় থাকা এন্ট্রি
+Entries rejected by the server	قيود رفضها الخادم	সার্ভার যে এন্ট্রি নেয়নি
+Saved data copy on this phone	نسخة البيانات المحفوظة على هذا الهاتف	এই ফোনে সেভ করা ডেটার কপি
+Clear saved data copy	مسح نسخة البيانات المحفوظة	সেভ করা ডেটার কপি মুছুন
+Clear saved data copy?	مسح نسخة البيانات المحفوظة؟	সেভ করা ডেটার কপি মুছবেন?
+Removes the offline copy of lists and pages data from this device. Entries still waiting to be sent are NOT removed. The copy rebuilds while you use the app online.	يزيل النسخة دون اتصال من القوائم وبيانات الصفحات من هذا الجهاز. القيود التي لم تُرسل بعد لا تُحذف. تُبنى النسخة من جديد أثناء استخدام التطبيق متصلاً.	এই ফোন থেকে তালিকা ও পেজের অফলাইন কপি মুছে যাবে। যে এন্ট্রি এখনো পাঠানো বাকি সেগুলো মুছবে না। অনলাইনে অ্যাপ ব্যবহার করলে কপি আবার তৈরি হবে।
+Clear copy	مسح النسخة	কপি মুছুন
+Offline data copy cleared	تم مسح نسخة البيانات دون اتصال	অফলাইন ডেটার কপি মুছে ফেলা হয়েছে
+Save entries without internet and send them later.	احفظ القيود بدون إنترنت وأرسلها لاحقاً.	ইন্টারনেট ছাড়া এন্ট্রি সেভ করুন, পরে পাঠানো হবে।

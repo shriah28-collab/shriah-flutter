@@ -4,10 +4,16 @@ import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 import '../core/log.dart';
+import '../core/offline.dart';
 
 final messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 void toast(String msg, {bool error = false}) {
+  // A form that just saved without internet says "Saved"; tell the truth: it waits on the phone.
+  if (!error && OfflineQueue.instance.justSavedOffline) {
+    OfflineQueue.instance.lastQueuedOffline = null;
+    msg = 'No internet: saved on this phone. It will be sent automatically when the internet returns.';
+  }
   messengerKey.currentState
     ?..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -28,6 +34,15 @@ String friendlyError(Object e) {
 }
 
 void toastError(Object e) => toast(friendlyError(e), error: true);
+
+/// After saved offline entries were sent (or rejected) by the server.
+void announceOfflineSync(int sent, int failed) {
+  if (failed > 0) {
+    toast('$failed ${tr(failed == 1 ? 'offline entry was rejected by the server.' : 'offline entries were rejected by the server.')} ${tr('Tap the red badge to review.')}', error: true);
+  } else if (sent > 0) {
+    toast('$sent ${tr(sent == 1 ? 'offline entry was sent to the server' : 'offline entries were sent to the server')}');
+  }
+}
 
 class Loading extends StatelessWidget {
   const Loading({super.key});

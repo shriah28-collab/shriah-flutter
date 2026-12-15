@@ -60,7 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           (Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
         ]),
       ('Connectivity', [
-        (Icons.wifi_off_outlined, 'Offline Mode', 'Connection status for this phone.', (_) => const OfflineSettingsScreen(), false),
+        (Icons.wifi_off_outlined, 'Offline Mode', 'Save entries without internet and send them later.', (_) => const OfflineSettingsScreen(), false),
         if (full) ...[
           (Icons.table_chart_outlined, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
               (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.'), false),

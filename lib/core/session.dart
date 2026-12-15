@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'access.dart';
 import 'location_tracker.dart';
 import 'log.dart';
+import 'offline.dart';
 
 SupabaseClient get db => Supabase.instance.client;
 
@@ -31,6 +32,7 @@ class AppSession extends ChangeNotifier {
 
   Future<void> start() async {
     _sub = db.auth.onAuthStateChange.listen((s) async {
+      OfflineQueue.instance.setOwner(user?.id);
       if (s.event == AuthChangeEvent.signedIn || s.event == AuthChangeEvent.initialSession) {
         if (user != null && access == null) await refresh();
       } else if (s.event == AuthChangeEvent.signedOut) {
@@ -39,6 +41,7 @@ class AppSession extends ChangeNotifier {
         notifyListeners();
       }
     });
+    OfflineQueue.instance.setOwner(user?.id);
     if (user != null) {
       await refresh();
     } else {
@@ -103,6 +106,13 @@ class AppSession extends ChangeNotifier {
   Future<void> signOut() async {
     await LocationTracker.instance.stopAll();
     await db.auth.signOut();
+    // The saved copy of lists goes; entries still waiting stay on the phone for that account.
+    try {
+      await OfflineQueue.instance.clearCache();
+    } catch (e, st) {
+      logError('session:offline-cache', e, st);
+    }
+    await OfflineQueue.instance.setOwner(null);
     profile = null;
     access = null;
     notifyListeners();
@@ -118,6 +128,21 @@ class AppSession extends ChangeNotifier {
     _sub?.cancel();
     super.dispose();
   }
+}
+
+/// Access token for sending saved offline entries; refreshed first when it has expired.
+Future<String?> freshAccessToken() async {
+  var s = db.auth.currentSession;
+  if (s == null) return null;
+  if (s.isExpired) {
+    try {
+      s = (await db.auth.refreshSession()).session;
+    } catch (e, st) {
+      logError('session:refresh-token', e, st);
+      return null;
+    }
+  }
+  return s?.accessToken;
 }
 
 /// Calls a Flutter edge function action (server-side twin of a web createServerFn).

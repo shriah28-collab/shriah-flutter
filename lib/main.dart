@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/calc.dart';
 import 'core/config.dart';
 import 'core/i18n.dart';
+import 'core/offline.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/register.dart';
 import 'screens/shell.dart';
+import 'ui/offline_bar.dart';
 import 'ui/widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
+  // Offline entry: writes are kept on the phone without internet and sent later; reads keep a copy.
+  final offline = OfflineQueue.instance;
+  await offline.init(inner: http.Client(), supabaseUrl: supabaseUrl, apiKey: supabaseAnonKey);
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey, httpClient: OfflineClient(offline));
+  offline.tokenProvider = freshAccessToken;
+  offline.onFlushed = announceOfflineSync;
+  offline.start();
   await I18n.instance.load();
   await WorkingDate.instance.load();
   await UiPrefs.instance.load();
@@ -72,6 +81,7 @@ class _Root extends StatelessWidget {
     }
     return Stack(children: [
       const Shell(),
+      const OfflinePill(),
       if (!isLiveDb)
         const Positioned(
           top: 0, right: 0,
