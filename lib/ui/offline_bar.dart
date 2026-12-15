@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/offline.dart';
+import '../core/offline_query.dart';
+import '../core/session.dart';
 import '../core/theme.dart';
 import 'widgets.dart';
 
@@ -64,6 +66,118 @@ class OfflinePill extends StatelessWidget {
       );
 }
 
+/// Small "Not sent yet" mark for a row that is only on this phone.
+class OfflineTag extends StatelessWidget {
+  const OfflineTag({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .16), borderRadius: BorderRadius.circular(6)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.cloud_upload_outlined, size: 11, color: Color(0xFFB45309)),
+          const SizedBox(width: 3),
+          Text(tr('Not sent yet'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFB45309))),
+        ]),
+      );
+}
+
+/// [OfflineTag] when [row] waits to be sent, else nothing.
+Widget offlineTagFor(Map? row, {EdgeInsets padding = EdgeInsets.zero}) =>
+    isOfflinePending(row) ? Padding(padding: padding, child: const OfflineTag()) : const SizedBox.shrink();
+
+/// "Download for offline": whole lists for offline use, plus the start-up / pick-list answers.
+Future<void> downloadForOffline() async {
+  final q = OfflineQueue.instance;
+  try {
+    final r = await q.download();
+    final uid = db.auth.currentUser?.id;
+    for (final call in <Future<dynamic> Function()>[
+      () => db.rpc('my_access_basics'),
+      if (uid != null) () => db.rpc('rba_access_of', params: {'_uid': uid}),
+      () => db.rpc('er_my_rules'),
+      () => db.rpc('company_directory', params: {'_q': null, '_field': null}),
+      () => db.rpc('price_compare_company_names'),
+      () => db.rpc('pt_list_shops'),
+    ]) {
+      try {
+        await call();
+      } catch (e) {
+        debugPrint('offline:warm ${e.toString().split('\n').first}');
+      }
+    }
+    if (r.errors.isEmpty) {
+      toast('${tr('Ready for offline')}: ${r.tables} ${tr('lists')}, ${r.rows} ${tr('rows')}');
+    } else {
+      debugPrint('offline:download ${r.errors.join(' | ')}');
+      toast('${tr('Ready for offline')}: ${r.tables} ${tr('lists')}, ${r.rows} ${tr('rows')}. ${r.errors.length} ${tr('lists could not be downloaded (no permission).')}');
+    }
+  } catch (e) {
+    toast(isNetworkError(e) ? 'No internet. Connect and try again.' : friendlyError(e), error: true);
+  }
+}
+
+/// Card with the "Download for offline" button and when it was last done.
+class OfflineDownloadCard extends StatefulWidget {
+  const OfflineDownloadCard({super.key});
+  @override
+  State<OfflineDownloadCard> createState() => _OfflineDownloadCardState();
+}
+
+class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
+  DateTime? last;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final l = await OfflineQueue.instance.lastDownload();
+    if (mounted) setState(() => last = l);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: OfflineQueue.instance,
+        builder: (context, _) {
+          final q = OfflineQueue.instance;
+          return Container(
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .05), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('Download for offline'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(
+                tr('Keeps shops, products, customers, employees and the last 90 days of entries on this phone, so every entry page and list works without internet.'),
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                last == null ? tr('Not downloaded yet.') : '${tr('Last downloaded')}: ${fmtDateTime(last)}',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: last == null ? const Color(0xFFB45309) : AppColors.success),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                key: const Key('offline-download'),
+                onPressed: q.downloading
+                    ? null
+                    : () async {
+                        await downloadForOffline();
+                        await _load();
+                      },
+                icon: q.downloading
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.download_for_offline_outlined),
+                label: Text(q.downloading ? '${tr('Downloading')}… ${q.downloadStep ?? ''}' : tr(last == null ? 'Download for offline' : 'Download again')),
+              ),
+            ]),
+          );
+        },
+      );
+}
+
 Future<void> showOfflineEntries(BuildContext context) => showSheet<void>(context, (c) => const _OfflineList());
 
 class _OfflineList extends StatelessWidget {
@@ -87,7 +201,7 @@ class _OfflineList extends StatelessWidget {
               const SizedBox(height: 6),
               Text(tr('Lists on screen are the copy saved on this phone and may be out of date.'), style: const TextStyle(fontSize: 12, color: Color(0xFFB45309))),
             ],
-            const SizedBox(height: 10),
+            const OfflineDownloadCard(),
             if (q.pending > 0)
               FilledButton.icon(
                 key: const Key('offline-send-now'),

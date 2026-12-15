@@ -23,6 +23,7 @@ import '../ui/widgets.dart';
 import 'employees/wallet.dart' show addDaysYmd;
 import 'purchase_tax_screen.dart' show supplierForm;
 import 'package:url_launcher/url_launcher.dart';
+import '../ui/offline_bar.dart';
 
 const _pcCols = 'id,name,barcode,category,brand,unit,notes,image_url,sale_price,user_id,created_by_name,created_by_role,created_at';
 const productImagesBucket = 'shop-product-images';
@@ -692,6 +693,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             const SizedBox(height: 4),
             Row(children: [
               Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              offlineTagFor(r, padding: const EdgeInsets.only(left: 6)),
               if (editor.isNotEmpty) ...[
                 Container(width: 3, height: 3, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.muted.withValues(alpha: .5))),
                 const Icon(Icons.edit, size: 12, color: Color(0xFFB45309)),

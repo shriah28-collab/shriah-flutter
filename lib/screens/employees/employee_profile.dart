@@ -118,6 +118,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                             title: Row(children: [
                               Text(tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received'), style: const TextStyle(fontWeight: FontWeight.w600)),
                               if (e['attachment_url'] != null) const Icon(Icons.attach_file, size: 14),
+                              offlineTagFor(e, padding: const EdgeInsets.only(left: 6)),
                             ]),
                             subtitle: Text('${fmtDateTime(e['created_at'] ?? e['txn_date'])}\n${or(e['notes'], 'Ref ${'${e['id']}'.substring(0, 8).toUpperCase()}')}', maxLines: 2),
                             trailing: Text('${e['entry_type'] == 'given' ? '−' : '+'}${sar(e['amount'])}',

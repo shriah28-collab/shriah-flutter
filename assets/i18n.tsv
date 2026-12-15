@@ -1357,3 +1357,16 @@ Removes the offline copy of lists and pages data from this device. Entries still
 Clear copy	مسح النسخة	কপি মুছুন
 Offline data copy cleared	تم مسح نسخة البيانات دون اتصال	অফলাইন ডেটার কপি মুছে ফেলা হয়েছে
 Save entries without internet and send them later.	احفظ القيود بدون إنترنت وأرسلها لاحقاً.	ইন্টারনেট ছাড়া এন্ট্রি সেভ করুন, পরে পাঠানো হবে।
+Not sent yet	لم يُرسل بعد	এখনো পাঠানো হয়নি
+Ready for offline	جاهز للعمل دون اتصال	অফলাইনের জন্য তৈরি
+lists	قوائم	টি তালিকা
+rows	صفوف	টি সারি
+lists could not be downloaded (no permission).	قوائم لم يتم تنزيلها (لا توجد صلاحية).	টি তালিকা নামানো যায়নি (পারমিশন নেই)।
+No internet. Connect and try again.	لا يوجد إنترنت. اتصل وحاول مرة أخرى.	ইন্টারনেট নেই। সংযোগ দিয়ে আবার চেষ্টা করুন।
+Download for offline	تنزيل للعمل دون اتصال	অফলাইনের জন্য ডাউনলোড
+Keeps shops, products, customers, employees and the last 90 days of entries on this phone, so every entry page and list works without internet.	يحفظ المحلات والمنتجات والعملاء والموظفين وقيود آخر 90 يوماً على هذا الهاتف، لتعمل كل صفحات الإدخال والقوائم بدون إنترنت.	শপ, পণ্য, কাস্টমার, কর্মচারী আর শেষ ৯০ দিনের এন্ট্রি এই ফোনে রেখে দেয়, যাতে ইন্টারনেট ছাড়াও সব এন্ট্রি পেজ আর তালিকা চলে।
+Not downloaded yet.	لم يتم التنزيل بعد.	এখনো ডাউনলোড করা হয়নি।
+Last downloaded	آخر تنزيل	শেষ ডাউনলোড
+Downloading	جارٍ التنزيل	ডাউনলোড হচ্ছে
+Download again	تنزيل مرة أخرى	আবার ডাউনলোড
+Without internet you can keep adding Shop, Wholesale, Employee expense / My Wallet and Price Compare entries. They are saved on this phone and sent automatically when the internet returns. Tap Download for offline once a day while online so every list is available offline.	بدون إنترنت يمكنك متابعة إضافة قيود المحل والجملة ومصروفات الموظفين / محفظتي ومقارنة الأسعار. تُحفظ على هذا الهاتف وتُرسل تلقائياً عند عودة الإنترنت. اضغط "تنزيل للعمل دون اتصال" مرة يومياً وأنت متصل لتتوفر كل القوائم دون اتصال.	ইন্টারনেট ছাড়াও শপ, হোলসেল, কর্মচারীর খরচ / মাই ওয়ালেট এবং প্রাইস কম্পেয়ার এন্ট্রি দিতে পারবেন। এগুলো এই ফোনে সেভ থাকে আর ইন্টারনেট ফিরলে নিজে থেকেই পাঠানো হয়। অনলাইনে থাকার সময় দিনে একবার "অফলাইনের জন্য ডাউনলোড" চাপুন, তাহলে অফলাইনেও সব তালিকা পাবেন।

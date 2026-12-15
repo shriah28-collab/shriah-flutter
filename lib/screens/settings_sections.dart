@@ -397,7 +397,7 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
       safeSet(() => online = false);
     }
     try {
-      final b = await q.cache.size();
+      final b = await q.savedCopySize();
       safeSet(() => copyBytes = b);
     } catch (e, st) {
       logError('settings:offline-size', e, st);
@@ -417,13 +417,14 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
                   Text(tr('Offline entry is always on'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
-                      tr('Without internet you can keep adding Shop, Wholesale, Employee expense / My Wallet and Price Compare entries. They are saved on this phone and sent automatically when the internet returns. Open the pages you need once while online so their lists are available offline.'),
+                      tr('Without internet you can keep adding Shop, Wholesale, Employee expense / My Wallet and Price Compare entries. They are saved on this phone and sent automatically when the internet returns. Tap Download for offline once a day while online so every list is available offline.'),
                       style: TextStyle(color: AppColors.muted, fontSize: 13)),
                   const SizedBox(height: 6),
                   Text(tr('Anything else (reports, settings, user and permission changes, deleting records) needs internet.'), style: TextStyle(color: AppColors.muted, fontSize: 12)),
                 ]),
               ),
             ),
+            const OfflineDownloadCard(),
             KV('Connection', online == null ? tr('Checking…') : tr(online! ? 'Online' : 'Offline'), bold: true, color: online == false ? AppColors.danger : AppColors.success),
             KV('Entries waiting to send', '${q.pending}'),
             KV('Entries rejected by the server', '${q.failed}', color: q.failed > 0 ? AppColors.danger : null),

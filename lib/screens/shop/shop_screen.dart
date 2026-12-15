@@ -20,6 +20,8 @@ import 'shop_export.dart';
 import 'shop_form.dart';
 import 'shop_report.dart';
 import 'shop_import.dart';
+import '../../core/offline_query.dart';
+import '../../ui/offline_bar.dart';
 
 const _shopTones = [
   Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
@@ -830,6 +832,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 _badge(data!.shopName('${e['shop_id']}'), _tone('${e['shop_id']}'), solid: true),
                 _badge(t.toUpperCase(), color),
                 if (t == 'sale') _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA)),
+                if (isOfflinePending(e)) const OfflineTag(),
               ]),
               const SizedBox(height: 2),
               Text('${e['txn_date']}${(e['notes'] ?? '').toString().isNotEmpty ? ' · ${e['notes']}' : ''}',

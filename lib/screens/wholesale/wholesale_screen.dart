@@ -24,6 +24,7 @@ import 'sale_detail.dart';
 import 'wh_data.dart';
 import 'wh_tools.dart';
 import '../../logic/profit.dart';
+import '../../ui/offline_bar.dart';
 
 part 'wholesale_lists.dart';
 part 'wholesale_customer_statement.dart';

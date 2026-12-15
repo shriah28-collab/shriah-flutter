@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shriah_erp/core/offline.dart';
+import 'package:shriah_erp/core/offline_query.dart';
 
 const base = 'https://abc.supabase.co';
 
@@ -28,7 +29,7 @@ class FakeServer {
 Future<(OfflineQueue, OfflineClient, FakeServer)> setup({String user = 'u1'}) async {
   final server = FakeServer();
   final q = OfflineQueue.forTest();
-  await q.init(inner: server.client, supabaseUrl: base, apiKey: 'pk', store: MemoryQueueStore(), cache: MemoryReadCache());
+  await q.init(inner: server.client, supabaseUrl: base, apiKey: 'pk', store: MemoryQueueStore(), cache: MemoryReadCache(), snapshots: MemorySnapshotStore());
   q.tokenProvider = () async => jwt(user);
   await q.setOwner(user);
   return (q, OfflineClient(q), server);
@@ -183,5 +184,98 @@ void main() {
     expect((await q.flush()).sent, 1);
     expect(server.seen.single.headers['content-type'], startsWith('multipart/form-data; boundary='));
     expect(server.seen.single.bodyBytes.length, greaterThan(3));
+  });
+
+  http.Request get(String pathAndQuery, {bool single = false}) => http.Request('GET', Uri.parse('$base/rest/v1/$pathAndQuery'))
+    ..headers['Authorization'] = 'Bearer ${jwt('u1')}'
+    ..headers.addAll({if (single) 'Accept': 'application/vnd.pgrst.object+json'});
+
+  Future<List> listOf(OfflineClient c, String pq) async => jsonDecode(await (await c.send(get(pq))).stream.bytesToString()) as List;
+
+  test('entries waiting to be sent show up in the lists, only where they belong', () async {
+    final (q, client, server) = await setup();
+    server.online = false;
+    await client.send(insert('shop_entries', {'shop_id': 'A', 'txn_date': '2026-12-15', 'entry_type': 'sale', 'cash_sale': 70}));
+    await client.send(insert('shop_entries', {'shop_id': 'B', 'txn_date': '2026-12-15', 'entry_type': 'sale', 'cash_sale': 5}));
+    server.online = true;
+    server.answer = (r) => http.Response(jsonEncode([
+          {'id': 'old', 'shop_id': 'A', 'txn_date': '2026-12-14', 'cash_sale': 10}
+        ]), 200);
+    final l = await listOf(client, 'shop_entries?select=id,shop_id,txn_date,cash_sale&shop_id=eq.A&is_deleted=eq.false&order=txn_date.desc');
+    expect(l, hasLength(2));
+    expect(l.first['cash_sale'], 70);
+    expect(isOfflinePending(l.first as Map), isTrue);
+    expect(isOfflinePending(l.last as Map), isFalse);
+    expect((l.first as Map).containsKey('entry_type'), isFalse); // only the asked columns
+    final page2 = await listOf(client, 'shop_entries?select=*&shop_id=eq.A&offset=1000&limit=1000');
+    expect(page2.where((r) => isOfflinePending(r as Map)), isEmpty);
+  });
+
+  test('an offline edit shows on the existing row; an offline delete hides it', () async {
+    final (q, client, server) = await setup();
+    server.online = false;
+    final edit = http.Request('PATCH', Uri.parse('$base/rest/v1/pos_customers?id=eq.c1'))
+      ..headers.addAll({'Authorization': 'Bearer ${jwt('u1')}', 'Content-Type': 'application/json'})
+      ..body = jsonEncode({'name': 'New name'});
+    await client.send(edit);
+    final del = http.Request('PATCH', Uri.parse('$base/rest/v1/pos_customers?id=eq.c2'))
+      ..headers.addAll({'Authorization': 'Bearer ${jwt('u1')}', 'Content-Type': 'application/json'})
+      ..body = jsonEncode({'is_deleted': true});
+    await client.send(del);
+    server.online = true;
+    server.answer = (r) => http.Response(jsonEncode([
+          {'id': 'c1', 'name': 'Old'},
+          {'id': 'c2', 'name': 'Gone'},
+          {'id': 'c3', 'name': 'Other'}
+        ]), 200);
+    final l = await listOf(client, 'pos_customers?select=id,name&is_deleted=eq.false&order=name.asc');
+    expect(l.map((r) => r['id']), ['c1', 'c3']);
+    expect(l.first['name'], 'New name');
+    expect(isOfflinePending(l.first as Map), isTrue);
+  });
+
+  test('download for offline: lists answer from the phone, but never from part of the data', () async {
+    final (q, client, server) = await setup();
+    String daysAgo(int n) => DateTime.now().subtract(Duration(days: n)).toIso8601String().substring(0, 10);
+    server.answer = (r) {
+      final t = r.url.pathSegments.last;
+      if (t == 'shops') return http.Response(jsonEncode([{'id': 'A', 'name': 'Shop A'}, {'id': 'B', 'name': 'Shop B'}]), 200);
+      if (t == 'shop_entries') {
+        expect(r.url.queryParameters.keys, contains('txn_date'));
+        return http.Response(jsonEncode([
+          {'id': 'e1', 'shop_id': 'A', 'txn_date': daysAgo(5), 'cash_sale': 5, 'is_deleted': false},
+          {'id': 'e2', 'shop_id': 'B', 'txn_date': daysAgo(4), 'cash_sale': 6, 'is_deleted': false},
+        ]), 200);
+      }
+      if (t == 'profiles') return http.Response('{"message":"permission denied"}', 403);
+      return http.Response('[]', 200);
+    };
+    final r = await q.download();
+    expect(r.errors.single, startsWith('profiles'));
+    expect(r.rows, 4);
+    expect(await q.lastDownload(), isNotNull);
+
+    server.online = false;
+    final shops = await listOf(client, 'shops?select=id,name&order=name.desc');
+    expect(shops.map((s) => s['name']), ['Shop B', 'Shop A']);
+    final since = daysAgo(30);
+    final e = await listOf(client, 'shop_entries?select=id,cash_sale,shops(name)&shop_id=eq.A&txn_date=gte.$since&is_deleted=eq.false');
+    expect(e.single['cash_sale'], 5);
+    expect(e.single['shops'], {'name': 'Shop A'});
+    // all-time totals cannot come from 90 days of data
+    await expectLater(client.send(get('shop_entries?select=cash_sale&is_deleted=eq.false')), throwsA(isA<SocketException>()));
+    // one row by id is fine
+    final one = jsonDecode(await (await client.send(get('shop_entries?select=*&id=eq.e2', single: true))).stream.bytesToString()) as Map;
+    expect(one['cash_sale'], 6);
+    // an entry saved offline lands in the downloaded list too
+    await client.send(insert('shop_entries', {'shop_id': 'A', 'txn_date': since, 'entry_type': 'sale', 'cash_sale': 9}));
+    final e2 = await listOf(client, 'shop_entries?select=id,cash_sale&shop_id=eq.A&txn_date=gte.$since&order=cash_sale.desc');
+    expect(e2.map((x) => x['cash_sale']), [9, 5]);
+    // after it is sent, the downloaded copy keeps it
+    server.online = true;
+    server.answer = (r) => http.Response('', 201);
+    expect((await q.flush()).sent, 1);
+    final snap = (await q.snapsFor('u1'))['shop_entries']!;
+    expect(snap.rows.where((x) => x['cash_sale'] == 9), hasLength(1));
   });
 }

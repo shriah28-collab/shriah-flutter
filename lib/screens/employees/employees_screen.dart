@@ -17,6 +17,7 @@ import '../pages.dart';
 import '../shell.dart';
 import 'wallet.dart';
 import '../../core/log.dart';
+import '../../ui/offline_bar.dart';
 
 part 'employee_profile.dart';
 part 'employee_wallet_tab.dart';

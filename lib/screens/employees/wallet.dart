@@ -12,6 +12,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
 import '../../ui/widgets.dart';
+import '../../ui/offline_bar.dart';
 
 String riyadhMonth() => riyadhToday().substring(0, 7);
 String addDaysYmd(String d, int n) => ymd(DateTime.parse(d).add(Duration(days: n)));
@@ -234,6 +235,7 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
           Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(sar(r['amount']), style: TextStyle(fontWeight: FontWeight.w700, color: dep ? AppColors.success : AppColors.danger)),
             if (pending) const Pill('Pending', color: AppColors.warning),
+            offlineTagFor(r),
           ]),
     ),
   );

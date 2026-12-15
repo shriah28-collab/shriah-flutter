@@ -6,6 +6,9 @@
 //    They are sent to the server in the original order when the internet returns.
 //  - Reads (lists, look-ups and a few read-only functions) keep a copy on the phone. When the phone is
 //    offline the last copy is returned, so pages and pick lists still open.
+//  - "Download for offline" keeps whole tables on the phone ([offlineDownloadTables]); offline, list
+//    queries are answered from them with [LocalQuery], so a page works even if it was never opened online.
+//  - Entries that still wait to be sent are put into every list the app loads, marked [offlineRowKey].
 //
 // Safety rules (same as the web):
 //  - Inserts get an `id` made on the phone before the first try, so sending again can never create a
@@ -25,6 +28,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'log.dart';
+import 'offline_query.dart';
 
 const offlineTables = {
   'shop_entries',
@@ -429,6 +433,127 @@ class FileReadCache implements ReadCache {
   }
 }
 
+/* ------------------------------------------------------------------ downloaded tables */
+
+/// Tables kept on the phone by "Download for offline". Tables with a date column keep only the last
+/// [offlineDownloadDays] days; a query on them is answered from the phone only when it asks for dates
+/// inside that window (so a balance or report is never worked out from part of the data).
+const offlineDownloadTables = <(String, String?)>[
+  ('shops', null),
+  ('cashiers', null),
+  ('employees', null),
+  ('profiles', null),
+  ('pos_customers', null),
+  ('shop_products_safe', null),
+  ('wholesale_expense_categories', null),
+  ('price_compare_products', null),
+  ('price_compare_records', 'record_date'),
+  ('shop_entries', 'txn_date'),
+  ('shop_sales', 'txn_date'),
+  ('pos_payments', 'txn_date'),
+  ('wholesale_expenses', 'expense_date'),
+  ('employee_expenses', 'txn_date'),
+  ('employee_entries', 'txn_date'),
+];
+const offlineDownloadDays = 90;
+
+class Snapshot {
+  final String table;
+  final List<Map<String, dynamic>> rows;
+  final int savedAt;
+  final String? dateCol, since;
+  Snapshot(this.table, this.rows, this.savedAt, {this.dateCol, this.since});
+
+  Map<String, dynamic> toJson() => {'table': table, 'rows': rows, 'savedAt': savedAt, 'dateCol': dateCol, 'since': since};
+  factory Snapshot.fromJson(Map<String, dynamic> j) => Snapshot(
+        '${j['table']}',
+        [for (final r in j['rows'] as List) Map<String, dynamic>.from(r as Map)],
+        (j['savedAt'] as num).toInt(),
+        dateCol: j['dateCol'] as String?,
+        since: j['since'] as String?,
+      );
+}
+
+abstract class SnapshotStore {
+  Future<Map<String, Snapshot>> load(String owner);
+  Future<void> save(String owner, Snapshot s);
+  Future<void> clear();
+  Future<int> size();
+}
+
+class MemorySnapshotStore implements SnapshotStore {
+  final _m = <String, Map<String, Snapshot>>{};
+  @override
+  Future<Map<String, Snapshot>> load(String owner) async => {...?_m[owner]};
+  @override
+  Future<void> save(String owner, Snapshot s) async => (_m[owner] ??= {})[s.table] = s;
+  @override
+  Future<void> clear() async => _m.clear();
+  @override
+  Future<int> size() async => _m.length;
+}
+
+/// One JSON file per table, in a folder per account.
+class FileSnapshotStore implements SnapshotStore {
+  final Directory dir;
+  FileSnapshotStore(this.dir);
+
+  @override
+  Future<Map<String, Snapshot>> load(String owner) async {
+    final d = Directory('${dir.path}/$owner');
+    final out = <String, Snapshot>{};
+    if (!await d.exists()) return out;
+    await for (final f in d.list()) {
+      if (f is! File || !f.path.endsWith('.json')) continue;
+      try {
+        final s = Snapshot.fromJson(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+        out[s.table] = s;
+      } catch (e, st) {
+        logError('offline:snapshot-read', e, st);
+      }
+    }
+    return out;
+  }
+
+  @override
+  Future<void> save(String owner, Snapshot s) async {
+    final d = Directory('${dir.path}/$owner');
+    await d.create(recursive: true);
+    final f = File('${d.path}/${s.table}.json');
+    final tmp = File('${f.path}.tmp');
+    await tmp.writeAsString(jsonEncode(s.toJson()), flush: true);
+    await tmp.rename(f.path);
+  }
+
+  @override
+  Future<void> clear() async {
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+
+  @override
+  Future<int> size() async {
+    if (!await dir.exists()) return 0;
+    var total = 0;
+    await for (final f in dir.list(recursive: true)) {
+      if (f is File) total += await f.length();
+    }
+    return total;
+  }
+}
+
+typedef LocalAnswer = ({int status, Map<String, String> headers, Uint8List body, int savedAt});
+
+String _dateOnly(String v) => v.length >= 10 ? v.substring(0, 10) : v;
+
+String? _idFromUrl(String url) {
+  final p = Uri.parse(url).queryParameters['id'];
+  return p != null && p.startsWith('eq.') ? p.substring(3) : null;
+}
+
+String? _tableFromUrl(String url) => RegExp(r'^/rest/v1/([a-z0-9_]+)$').firstMatch(Uri.parse(url).path)?.group(1);
+
+bool _wantsObject(Map<String, String> headers) => RegExp(r'vnd\.pgrst\.object', caseSensitive: false).hasMatch(_header(headers, 'accept') ?? '');
+
 /* ------------------------------------------------------------------ the queue */
 
 class FlushResult {
@@ -447,6 +572,14 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
   late String apiKey;
   late QueueStore store;
   late ReadCache cache;
+  late SnapshotStore snapshots;
+  final _snapMem = <String, Map<String, Snapshot>>{};
+  final _snapDirty = <String>{};
+  Timer? _snapSave;
+
+  /// "Download for offline" is running; [downloadStep] is the table being fetched.
+  bool downloading = false;
+  String? downloadStep;
 
   /// A valid access token for the signed-in user (refreshed if needed), or null.
   Future<String?> Function() tokenProvider = () async => null;
@@ -472,17 +605,20 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     required String apiKey,
     QueueStore? store,
     ReadCache? cache,
+    SnapshotStore? snapshots,
   }) async {
     this.inner = inner;
     base = Uri.parse(supabaseUrl);
     this.apiKey = apiKey;
-    if (store == null || cache == null) {
+    if (store == null || cache == null || snapshots == null) {
       final root = await getApplicationSupportDirectory();
       this.store = store ?? FileQueueStore(Directory('${root.path}/offline/queue'));
       this.cache = cache ?? FileReadCache(Directory('${root.path}/offline/cache'));
+      this.snapshots = snapshots ?? FileSnapshotStore(Directory('${root.path}/offline/tables'));
     } else {
       this.store = store;
       this.cache = cache;
+      this.snapshots = snapshots;
     }
   }
 
@@ -599,6 +735,7 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
         markOnline();
         if ((res.statusCode >= 200 && res.statusCode < 300) || _alreadyArrived(item, res)) {
           await store.remove(item.seq);
+          if (item.kind == ReqKind.rest) await noteWrite(owner, item.method, item.url, item.body, createdAt: item.createdAt);
           sent++;
           continue;
         }
@@ -640,7 +777,272 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     await refresh();
   }
 
-  Future<void> clearCache() => cache.clear();
+  /// Removes the saved answers and downloaded tables (not the entries waiting to be sent).
+  Future<void> clearCache() async {
+    _snapSave?.cancel();
+    _snapDirty.clear();
+    _snapMem.clear();
+    await cache.clear();
+    await snapshots.clear();
+    notifyListeners();
+  }
+
+  Future<int> savedCopySize() async => await cache.size() + await snapshots.size();
+
+  Future<Map<String, Snapshot>> snapsFor(String owner) async {
+    final mem = _snapMem[owner];
+    if (mem != null) return mem;
+    final loaded = await snapshots.load(owner);
+    return _snapMem[owner] ??= loaded;
+  }
+
+  /// When the tables were last downloaded for the signed-in account (null: never).
+  Future<DateTime?> lastDownload() async {
+    final owner = _owner;
+    if (owner == null) return null;
+    final s = await snapsFor(owner);
+    if (s.isEmpty) return null;
+    return DateTime.fromMillisecondsSinceEpoch(s.values.map((e) => e.savedAt).reduce(min));
+  }
+
+  /// "Download for offline": keeps [offlineDownloadTables] on the phone. Throws when there is no internet.
+  Future<({int tables, int rows, List<String> errors})> download() async {
+    if (downloading) return (tables: 0, rows: 0, errors: <String>[]);
+    downloading = true;
+    notifyListeners();
+    var tables = 0, total = 0;
+    final errors = <String>[];
+    try {
+      final token = await tokenProvider();
+      final owner = tokenOwner(token);
+      if (token == null || owner == null) throw StateError('Please sign in again.');
+      final since = DateTime.now().subtract(const Duration(days: offlineDownloadDays)).toIso8601String().substring(0, 10);
+      final mem = await snapsFor(owner);
+      for (final (table, dateCol) in offlineDownloadTables) {
+        downloadStep = table;
+        notifyListeners();
+        List<Map<String, dynamic>>? got = [];
+        for (var offset = 0;; offset += 1000) {
+          final uri = base.replace(path: '/rest/v1/$table', queryParameters: {
+            'select': '*',
+            'order': 'id.asc',
+            'offset': '$offset',
+            'limit': '1000',
+            if (dateCol != null) dateCol: 'gte.$since',
+          });
+          final req = http.Request('GET', uri)..headers.addAll({'apikey': apiKey, 'Authorization': 'Bearer $token', 'Accept': 'application/json'});
+          final http.Response res;
+          try {
+            res = await http.Response.fromStream(await inner.send(req).timeout(const Duration(seconds: 60)));
+          } catch (e) {
+            if (isNetworkError(e)) markOffline();
+            rethrow;
+          }
+          markOnline();
+          if (res.statusCode != 200) {
+            errors.add('$table: ${_errorText(res.statusCode, res.body)}');
+            got = null;
+            break;
+          }
+          final page = jsonDecode(res.body) as List;
+          got!.addAll([for (final r in page) Map<String, dynamic>.from(r as Map)]);
+          if (page.length < 1000) break;
+        }
+        if (got == null) continue;
+        final snap = Snapshot(table, got, DateTime.now().millisecondsSinceEpoch, dateCol: dateCol, since: dateCol == null ? null : since);
+        await snapshots.save(owner, snap);
+        mem[table] = snap;
+        tables++;
+        total += got.length;
+      }
+    } finally {
+      downloading = false;
+      downloadStep = null;
+      notifyListeners();
+    }
+    return (tables: tables, rows: total, errors: errors);
+  }
+
+  /// Keeps a downloaded table up to date with a write that reached the server.
+  Future<void> noteWrite(String owner, String method, String url, String? body, {int? createdAt}) async {
+    try {
+      final table = _tableFromUrl(url);
+      if (table == null || body == null) return;
+      final snap = (await snapsFor(owner))[table];
+      if (snap == null) return;
+      final parsed = jsonDecode(body);
+      if (method == 'POST') {
+        final now = DateTime.fromMillisecondsSinceEpoch(createdAt ?? DateTime.now().millisecondsSinceEpoch).toUtc().toIso8601String();
+        for (final r in (parsed is List ? parsed : [parsed])) {
+          if (r is! Map || r['id'] == null) continue;
+          final i = snap.rows.indexWhere((x) => '${x['id']}' == '${r['id']}');
+          final row = {'created_at': now, 'updated_at': now, 'is_deleted': false, ...Map<String, dynamic>.from(r)};
+          if (i >= 0) {
+            snap.rows[i] = {...snap.rows[i], ...row};
+          } else {
+            snap.rows.add(row);
+          }
+        }
+      } else if (method == 'PATCH' && parsed is Map) {
+        final id = _idFromUrl(url);
+        final i = id == null ? -1 : snap.rows.indexWhere((x) => '${x['id']}' == id);
+        if (i < 0) return;
+        snap.rows[i] = {...snap.rows[i], ...Map<String, dynamic>.from(parsed)};
+      } else {
+        return;
+      }
+      _snapDirty.add('$owner|$table');
+      _snapSave?.cancel();
+      _snapSave = Timer(const Duration(seconds: 2), _saveDirty);
+    } catch (e, st) {
+      logError('offline:note-write', e, st);
+    }
+  }
+
+  Future<void> _saveDirty() async {
+    final todo = _snapDirty.toList();
+    _snapDirty.clear();
+    for (final k in todo) {
+      final [owner, table] = k.split('|');
+      final s = _snapMem[owner]?[table];
+      if (s == null) continue;
+      try {
+        await snapshots.save(owner, s);
+      } catch (e, st) {
+        logError('offline:snapshot-save', e, st);
+      }
+    }
+  }
+
+  /// Answer a list query from the downloaded table, or null when that cannot be done exactly.
+  Future<LocalAnswer?> localAnswer(String owner, String table, Uri url, Map<String, String> headers) async {
+    final snaps = await snapsFor(owner);
+    final s = snaps[table];
+    if (s == null) return null;
+    final LocalQuery q;
+    try {
+      q = LocalQuery.parse(table, url);
+    } on UnsupportedQuery {
+      return null;
+    }
+    final res = q.run(s.rows, (t) => snaps[t]?.rows);
+    if (s.dateCol != null) {
+      final lb = q.lowerBound(s.dateCol!);
+      final inWindow = lb != null && _dateOnly(lb).compareTo(s.since!) >= 0;
+      final foundById = q.simple.containsKey('id|eq') && res.rows.isNotEmpty;
+      if (!inWindow && !foundById) return null;
+    }
+    final h = {'content-type': 'application/json; charset=utf-8', 'x-offline-copy': '1'};
+    final from = q.offset ?? 0;
+    h['content-range'] = res.rows.isEmpty ? '*/${res.total}' : '$from-${from + res.rows.length - 1}/${res.total}';
+    if (_wantsObject(headers)) {
+      if (res.rows.length != 1) {
+        return (
+          status: 406,
+          headers: h,
+          body: utf8.encode(jsonEncode({
+            'code': 'PGRST116',
+            'details': 'Results contain ${res.rows.length} rows, application/vnd.pgrst.object+json requires 1 row',
+            'hint': null,
+            'message': 'JSON object requested, multiple (or no) rows returned',
+          })),
+          savedAt: s.savedAt,
+        );
+      }
+      return (status: 200, headers: h, body: utf8.encode(jsonEncode(res.rows.single)), savedAt: s.savedAt);
+    }
+    return (status: 200, headers: h, body: utf8.encode(jsonEncode(res.rows)), savedAt: s.savedAt);
+  }
+
+  /// Puts entries that still wait to be sent into a list answer (new rows, and edits on existing rows).
+  /// Returns null when nothing changes.
+  Future<({int status, Uint8List body})?> mergePending(String owner, String table, Uri url, Map<String, String> headers, int status, Uint8List body) async {
+    final src = owner == _owner ? items : await store.all();
+    final pend = [for (final i in src) if (i.ownerId == owner && i.pending && i.kind == ReqKind.rest && _tableFromUrl(i.url) == table) i];
+    if (pend.isEmpty) return null;
+    final LocalQuery q;
+    try {
+      q = LocalQuery.parse(table, url);
+    } on UnsupportedQuery {
+      return null;
+    }
+    final single = _wantsObject(headers);
+    final ok = status >= 200 && status < 300;
+    if (!ok && !(single && status == 406)) return null;
+    dynamic decoded;
+    if (ok && body.isNotEmpty) {
+      try {
+        decoded = jsonDecode(utf8.decode(body));
+      } catch (_) {
+        return null;
+      }
+    }
+    final list = <Map<String, dynamic>>[
+      if (decoded is List)
+        for (final r in decoded)
+          if (r is Map) Map<String, dynamic>.from(r),
+      if (decoded is Map) Map<String, dynamic>.from(decoded),
+    ];
+
+    final news = <String, Map<String, dynamic>>{};
+    final patches = <String, Map<String, dynamic>>{};
+    for (final i in pend) {
+      dynamic parsed;
+      try {
+        parsed = jsonDecode(i.body ?? 'null');
+      } catch (_) {
+        continue;
+      }
+      if (i.method == 'POST') {
+        final at = DateTime.fromMillisecondsSinceEpoch(i.createdAt).toUtc().toIso8601String();
+        for (final r in (parsed is List ? parsed : [parsed])) {
+          if (r is Map && r['id'] != null) news['${r['id']}'] = {'created_at': at, 'updated_at': at, 'is_deleted': false, ...Map<String, dynamic>.from(r), offlineRowKey: true};
+        }
+      } else if (i.method == 'PATCH' && parsed is Map) {
+        final id = _idFromUrl(i.url);
+        if (id == null) continue;
+        final p = Map<String, dynamic>.from(parsed);
+        if (news.containsKey(id)) {
+          news[id]!.addAll(p);
+        } else {
+          patches[id] = {...?patches[id], ...p};
+        }
+      }
+    }
+
+    final snaps = (news.isEmpty) ? const <String, Snapshot>{} : await snapsFor(owner);
+    List<Map<String, dynamic>>? others(String t) => snaps[t]?.rows;
+    var changed = false;
+    final out = <Map<String, dynamic>>[];
+    for (final r in list) {
+      final id = '${r['id']}';
+      final n = news.remove(id);
+      final p = patches[id];
+      if (n == null && p == null) {
+        out.add(r);
+        continue;
+      }
+      changed = true;
+      final edit = n ?? p!;
+      final merged = {...r, for (final e in edit.entries) if (r.containsKey(e.key)) e.key: e.value, offlineRowKey: true};
+      if (q.failsOn({...edit}, edit.keys)) continue; // e.g. deleted while offline
+      out.add(merged);
+    }
+    final added = <Map<String, dynamic>>[];
+    if ((q.offset ?? 0) == 0) {
+      for (final n in news.values) {
+        if (q.matches(n)) added.add(q.project(n, others));
+      }
+    }
+    if (!changed && added.isEmpty) return null;
+    final combined = [...added.reversed, ...out];
+    q.sort(combined);
+    if (single) {
+      if (combined.length != 1) return null;
+      return (status: 200, body: utf8.encode(jsonEncode(combined.single)));
+    }
+    return (status: 200, body: utf8.encode(jsonEncode(combined)));
+  }
 }
 
 String _minimalPrefer(Map<String, String> headers) {
@@ -710,7 +1112,7 @@ class OfflineClient extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final cls = classifyRequest(request.url, request.method, q.base);
     if (cls == null) return _pass(request);
-    if (cls.kind == ReqKind.read) return _read(request);
+    if (cls.kind == ReqKind.read) return _read(request, cls);
     return _write(request, cls);
   }
 
@@ -727,9 +1129,10 @@ class OfflineClient extends http.BaseClient {
     }
   }
 
-  Future<http.StreamedResponse> _read(http.BaseRequest request) async {
+  Future<http.StreamedResponse> _read(http.BaseRequest request, Classified cls) async {
     final owner = tokenOwner(_header(request.headers, 'authorization'));
     if (owner == null) return _pass(request);
+    final isTable = !request.url.path.contains('/rpc/');
     final body = request is http.Request ? request.body : '';
     final key = '$owner|${request.method}|${request.url}|$body';
     CachedResponse? saved;
@@ -740,6 +1143,11 @@ class OfflineClient extends http.BaseClient {
     }
     final copy = http.Request(request.method, request.url)..headers.addAll(request.headers);
     if (body.isNotEmpty) copy.body = body;
+
+    int status;
+    Map<String, String> headers;
+    Uint8List bytes;
+    String? reason;
     try {
       var future = q.inner.send(copy);
       if (saved != null) future = future.timeout(const Duration(seconds: 20));
@@ -750,16 +1158,45 @@ class OfflineClient extends http.BaseClient {
             .put(key, CachedResponse(res.statusCode, res.headers, res.bodyBytes, DateTime.now().millisecondsSinceEpoch))
             .catchError((Object e, StackTrace st) => logError('offline:cache-put', e, st)));
       }
-      return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode,
-          contentLength: res.bodyBytes.length, headers: res.headers, reasonPhrase: res.reasonPhrase, request: request);
+      (status, headers, bytes, reason) = (res.statusCode, res.headers, res.bodyBytes, res.reasonPhrase);
     } catch (e) {
       if (!isNetworkError(e)) rethrow;
       q.markOffline();
-      if (saved == null) rethrow;
+      LocalAnswer? local;
+      if (isTable) {
+        try {
+          local = await q.localAnswer(owner, cls.name, request.url, request.headers);
+        } catch (e2, st) {
+          logError('offline:local-answer', e2, st);
+        }
+      }
+      if (local != null && (saved == null || local.savedAt >= saved.savedAt)) {
+        (status, headers, bytes) = (local.status, local.headers, local.body);
+      } else if (saved != null) {
+        (status, headers, bytes) = (saved.status, {...saved.headers, 'x-offline-cache': '1'}, saved.body);
+      } else {
+        rethrow;
+      }
       q.markUsedSavedCopy();
-      return http.StreamedResponse(Stream.value(saved.body), saved.status,
-          contentLength: saved.body.length, headers: {...saved.headers, 'x-offline-cache': '1'}, request: request);
     }
+
+    if (isTable) {
+      try {
+        final merged = await q.mergePending(owner, cls.name, request.url, request.headers, status, bytes);
+        if (merged != null) {
+          status = merged.status;
+          bytes = merged.body;
+          headers = {
+            for (final e in headers.entries)
+              if (!const {'content-length', 'content-encoding', 'content-range'}.contains(e.key.toLowerCase())) e.key: e.value,
+            'content-type': 'application/json; charset=utf-8',
+          };
+        }
+      } catch (e, st) {
+        logError('offline:merge', e, st);
+      }
+    }
+    return http.StreamedResponse(Stream.value(bytes), status, contentLength: bytes.length, headers: headers, reasonPhrase: reason, request: request);
   }
 
   Future<http.StreamedResponse> _write(http.BaseRequest request, Classified cls) async {
@@ -808,6 +1245,9 @@ class OfflineClient extends http.BaseClient {
     try {
       final r = await q.inner.send(send).timeout(const Duration(seconds: 30));
       q.markOnline();
+      if (cls.kind == ReqKind.rest && r.statusCode >= 200 && r.statusCode < 300) {
+        unawaited(q.noteWrite(owner, request.method.toUpperCase(), request.url.toString(), body));
+      }
       return r;
     } catch (e) {
       if (!isNetworkError(e)) rethrow;

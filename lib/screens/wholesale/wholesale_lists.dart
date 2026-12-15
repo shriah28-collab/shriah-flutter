@@ -234,6 +234,7 @@ class _TxnListState extends State<TxnList> {
                       subtitle: Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}${sale && toNum(r['due_amount']) > 0 ? ' · ${tr('Due')} ${num2(r['due_amount'])}' : ''}'),
                       trailing: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text('SAR ${toNum(r['total']).toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        offlineTagFor(r),
                         PopupMenuButton<String>(
                           padding: EdgeInsets.zero,
                           iconSize: 18,
@@ -365,7 +366,10 @@ class PaymentsTab extends StatelessWidget {
             leading: Icon(p['kind'] == 'refund' ? Icons.undo : Icons.call_received, color: p['kind'] == 'payment_in' ? AppColors.primary : null),
             title: Text('${(p['customer'] as Map?)?['name'] ?? '—'}'),
             subtitle: Text('${tr('${p['kind']}')} · ${'${p['method'] ?? ''}'.toUpperCase()} · ${fmtDateTime(p['created_at'])}${p['notes'] != null ? '\n${p['notes']}' : ''}'),
-            trailing: Text(sar(p['amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
+            trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(sar(p['amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
+              offlineTagFor(p),
+            ]),
           ),
       ]),
     );
