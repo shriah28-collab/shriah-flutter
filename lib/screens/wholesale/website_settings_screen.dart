@@ -65,12 +65,13 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
       d = {...saved};
       waSaved = '${(r[1] as Map?)?['store_whatsapp'] ?? ''}';
       wa.text = waSaved;
+      if (!mounted) return;
       setState(() {
         loaded = true;
         formKey++;
       });
     } catch (e) {
-      setState(() => err = '$e');
+      if (mounted) setState(() => err = '$e');
     }
   }
 
