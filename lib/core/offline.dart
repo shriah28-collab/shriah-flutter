@@ -41,6 +41,14 @@ const offlineTables = {
   'employee_entries',
   'price_compare_products',
   'price_compare_records',
+  // Offline start-up: these forms keep working without internet too (queued like the rest).
+  'daily_closings',
+  'company_transactions',
+  'company_opening_balances',
+  'vault_documents',
+  'vault_categories',
+  'vault_actions',
+  'vault_transactions',
 };
 const offlineBuckets = {'attachments', 'shop-product-images'};
 
@@ -57,6 +65,7 @@ const cachedRpcs = {
   'pos_customer_balance',
   'price_compare_company_names',
   'pt_list_shops',
+  'get_company_opening', // the wholesale value calculation must not fail on an offline open
 };
 
 const _tableLabel = {
@@ -70,6 +79,13 @@ const _tableLabel = {
   'employee_entries': 'Employee entry',
   'price_compare_products': 'Price Compare product',
   'price_compare_records': 'Price Compare price',
+  'daily_closings': 'Daily closing',
+  'company_transactions': 'Company transaction',
+  'company_opening_balances': 'Company opening balance',
+  'vault_documents': 'Vault document',
+  'vault_categories': 'Vault category',
+  'vault_actions': 'Vault action',
+  'vault_transactions': 'Vault transaction',
 };
 
 const _maxCachedBody = 1500000;
@@ -454,6 +470,18 @@ const offlineDownloadTables = <(String, String?)>[
   ('wholesale_expenses', 'expense_date'),
   ('employee_expenses', 'txn_date'),
   ('employee_entries', 'txn_date'),
+  // Added so Daily Closing, Company Transactions and the Vault open with no internet at all.
+  ('warehouse_ledger', 'txn_date'),
+  ('transactions', 'txn_date'),
+  // Whole table, no date window: the closing screen asks "latest closing before date" with no
+  // lower bound, which the 90-day window check would reject offline.
+  ('daily_closings', null),
+  ('company_transactions', 'txn_date'),
+  ('company_opening_balances', null),
+  ('vault_documents', null),
+  ('vault_categories', null),
+  ('vault_actions', null),
+  ('vault_transactions', 'txn_date'),
 ];
 const offlineDownloadDays = 90;
 

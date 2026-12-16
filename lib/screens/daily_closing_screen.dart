@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/log.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
@@ -52,36 +53,43 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
   }
 
   Future<void> _load() async {
-    try {
-      final r = await Future.wait<dynamic>([
-        db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', date),
-        db.from('warehouse_ledger').select().eq('is_deleted', false).eq('txn_date', date),
-        db.from('employee_entries').select().eq('is_deleted', false).eq('txn_date', date),
-        db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', nextDate).eq('entry_type', 'purchase'),
-        db.from('transactions').select().eq('is_deleted', false).eq('txn_date', date),
-        db.from('shops').select('id,name,status').eq('is_deleted', false),
-        db.from('daily_closings').select().eq('is_deleted', false).lt('closing_date', date).order('closing_date', ascending: false).limit(1).maybeSingle(),
-        db.from('daily_closings').select().eq('is_deleted', false).eq('closing_date', date).maybeSingle(),
-        db.from('daily_closings').select().eq('is_deleted', false).order('closing_date', ascending: false).limit(30),
-      ]);
-      final x = _Day()
-        ..shopEntries = rows(r[0])
-        ..whEntries = rows(r[1])
-        ..empEntries = rows(r[2])
-        ..tomorrowPurchases = rows(r[3])
-        ..txns = rows(r[4])
-        ..shops = rows(r[5])
-        ..prev = r[6] as Map<String, dynamic>?
-        ..existing = r[7] as Map<String, dynamic>?
-        ..closings = rows(r[8]);
-      setState(() {
-        d = x;
-        err = null;
-        _hydrate();
-      });
-    } catch (e) {
-      setState(() => err = e);
-    }
+    // Each query is answered on its own: while offline, a table with no local copy contributes
+    // "no data" instead of failing the whole screen (rows(null) already returns an empty list).
+    dynamic part(dynamic Function() fn) =>
+        fn().then<dynamic>(
+          (v) => v,
+          onError: (Object e, StackTrace st) {
+            logError('daily-closing:load', e, st);
+            return null;
+          },
+        );
+    final r = await Future.wait<dynamic>([
+      part(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', date)),
+      part(() => db.from('warehouse_ledger').select().eq('is_deleted', false).eq('txn_date', date)),
+      part(() => db.from('employee_entries').select().eq('is_deleted', false).eq('txn_date', date)),
+      part(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', nextDate).eq('entry_type', 'purchase')),
+      part(() => db.from('transactions').select().eq('is_deleted', false).eq('txn_date', date)),
+      part(() => db.from('shops').select('id,name,status').eq('is_deleted', false)),
+      part(() => db.from('daily_closings').select().eq('is_deleted', false).lt('closing_date', date).order('closing_date', ascending: false).limit(1).maybeSingle()),
+      part(() => db.from('daily_closings').select().eq('is_deleted', false).eq('closing_date', date).maybeSingle()),
+      part(() => db.from('daily_closings').select().eq('is_deleted', false).order('closing_date', ascending: false).limit(30)),
+    ]);
+    if (!mounted) return;
+    final x = _Day()
+      ..shopEntries = rows(r[0])
+      ..whEntries = rows(r[1])
+      ..empEntries = rows(r[2])
+      ..tomorrowPurchases = rows(r[3])
+      ..txns = rows(r[4])
+      ..shops = rows(r[5])
+      ..prev = r[6] as Map<String, dynamic>?
+      ..existing = r[7] as Map<String, dynamic>?
+      ..closings = rows(r[8]);
+    setState(() {
+      d = x;
+      err = null;
+      _hydrate();
+    });
   }
 
   List<String> get distTargets => [

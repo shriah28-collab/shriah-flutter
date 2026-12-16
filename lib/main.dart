@@ -20,7 +20,14 @@ Future<void> main() async {
   // Offline entry: writes are kept on the phone without internet and sent later; reads keep a copy.
   final offline = OfflineQueue.instance;
   await offline.init(inner: http.Client(), supabaseUrl: supabaseUrl, apiKey: supabaseAnonKey);
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey, httpClient: OfflineClient(offline));
+  // autoRefreshToken off: a token refresh that fails while the phone is offline must not sign
+  // the user out; AppSession keeps the stored session renewable instead (see core/session.dart).
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabaseAnonKey,
+    httpClient: OfflineClient(offline),
+    authOptions: FlutterAuthClientOptions(autoRefreshToken: false),
+  );
   offline.tokenProvider = freshAccessToken;
   offline.onFlushed = announceOfflineSync;
   offline.start();

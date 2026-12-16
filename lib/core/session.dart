@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding, WidgetsBindingObserver;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'access.dart';
@@ -19,7 +22,7 @@ class LoginResult {
 }
 
 /// Signed-in user, profile and access. One instance for the whole app.
-class AppSession extends ChangeNotifier {
+class AppSession extends ChangeNotifier with WidgetsBindingObserver {
   AppSession._();
   static final AppSession instance = AppSession._();
 
@@ -29,8 +32,10 @@ class AppSession extends ChangeNotifier {
   bool loading = true;
   String? loadError;
   StreamSubscription<AuthState>? _sub;
+  Timer? _tokenTimer;
 
   Future<void> start() async {
+    WidgetsBinding.instance.addObserver(this);
     _sub = db.auth.onAuthStateChange.listen((s) async {
       OfflineQueue.instance.setOwner(user?.id);
       if (s.event == AuthChangeEvent.signedIn || s.event == AuthChangeEvent.initialSession) {
@@ -41,12 +46,65 @@ class AppSession extends ChangeNotifier {
         notifyListeners();
       }
     });
+    // Renew the session on our own schedule (see _renewSession) so that while the phone is
+    // offline, a failed refresh keeps the stored session instead of signing out.
+    await _renewSession();
     OfflineQueue.instance.setOwner(user?.id);
     if (user != null) {
       await refresh();
     } else {
       loading = false;
       notifyListeners();
+    }
+  }
+
+  /// Renew the access token from the stored refresh token. Without internet this is a no-op,
+  /// so the user stays signed in on the phone until the refresh token itself has expired.
+  Future<void> _renewSession() async {
+    final s = db.auth.currentSession;
+    if (s == null) return;
+    if (s.isExpired) {
+      try {
+        await db.auth.refreshSession();
+      } catch (e, st) {
+        logError('session:renew', e, st);
+      }
+    }
+    _tokenTimer?.cancel();
+    _tokenTimer = Timer.periodic(const Duration(minutes: 40), (_) => unawaited(_renewSession()));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_renewSession());
+  }
+
+  /// Last known profile & access, kept on the phone so the app can open with no internet at all.
+  static const _localKey = 'local_access_v1';
+
+  Future<void> _saveLocal() async {
+    if (profile == null || access == null || user == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_localKey, jsonEncode({'userId': user!.id, 'profile': profile, 'access': access!.toJson()}));
+    } catch (e, st) {
+      logError('session:save-local', e, st);
+    }
+  }
+
+  Future<bool> _restoreLocal(String uid) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_localKey);
+      if (raw == null) return false;
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      if ('${j['userId']}' != uid) return false;
+      profile = Map<String, dynamic>.from(j['profile'] as Map? ?? {});
+      access = UserAccess.fromJson((j['access'] as Map).cast<String, dynamic>());
+      return true;
+    } catch (e, st) {
+      logError('session:restore-local', e, st);
+      return false;
     }
   }
 
@@ -57,15 +115,17 @@ class AppSession extends ChangeNotifier {
     loadError = null;
     notifyListeners();
     try {
+      // Each read tolerates a miss on its own: the last known profile and settings stay when
+      // the server is unreachable; the two access RPCs are kept for offline use (core/offline.dart).
       final results = await Future.wait<dynamic>([
         db.rpc('my_access_basics'),
         db.rpc('rba_access_of', params: {'_uid': u.id}),
-        db.from('profiles').select('id, full_name, email, username, mobile, avatar_url, landing_page').eq('id', u.id).maybeSingle(),
+        db.from('profiles').select('id, full_name, email, username, mobile, avatar_url, landing_page').eq('id', u.id).maybeSingle().then((v) => v, onError: (_) => profile),
         db.from('app_settings').select('presentation_preferences').eq('id', 1).maybeSingle().then<dynamic>((v) => v, onError: (_) => null),
       ]);
-      general = ((results[3] as Map?)?['presentation_preferences'] as Map?)?.cast<String, dynamic>() ?? {};
+      general = ((results[3] as Map?)?['presentation_preferences'] as Map?)?.cast<String, dynamic>() ?? general;
       final basics = (results[0] as Map?) ?? {};
-      profile = results[2] as Map<String, dynamic>?;
+      profile = (results[2] as Map<String, dynamic>?) ?? profile;
       access = UserAccess(
         userId: u.id,
         roles: [for (final r in (basics['roles'] as List? ?? [])) r.toString()],
@@ -75,8 +135,12 @@ class AppSession extends ChangeNotifier {
         globalLanding: general['landingPage']?.toString(),
         rba: RbaSelf.parse(results[1]),
       );
+      await _saveLocal();
     } catch (e) {
       loadError = e.toString();
+      // The server is unreachable: fall back to the last known copy kept on the phone so the
+      // app still opens offline; it is refreshed again on the next online attempt.
+      if (await _restoreLocal(u.id)) loadError = null;
     }
     loading = false;
     notifyListeners();
@@ -106,8 +170,10 @@ class AppSession extends ChangeNotifier {
   Future<void> signOut() async {
     await LocationTracker.instance.stopAll();
     await db.auth.signOut();
-    // The saved copy of lists goes; entries still waiting stay on the phone for that account.
+    // The saved copy of lists and access goes; entries still waiting stay on the phone for that account.
     try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_localKey);
       await OfflineQueue.instance.clearCache();
     } catch (e, st) {
       logError('session:offline-cache', e, st);
@@ -126,6 +192,8 @@ class AppSession extends ChangeNotifier {
   @override
   void dispose() {
     _sub?.cancel();
+    _tokenTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 }

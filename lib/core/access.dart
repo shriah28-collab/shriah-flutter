@@ -64,6 +64,18 @@ class RbaAssignment {
     required this.id, required this.roleId, required this.roleName, required this.scope,
     required this.allShops, required this.keys, required this.shopIds, required this.cashierIds,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id, 'roleId': roleId, 'roleName': roleName, 'scope': scope, 'allShops': allShops,
+        'keys': keys.toList(), 'shopIds': shopIds, 'cashierIds': cashierIds,
+      };
+
+  static RbaAssignment fromJson(Map<String, dynamic> j) => RbaAssignment(
+        id: '${j['id']}', roleId: '${j['roleId']}', roleName: '${j['roleName'] ?? ''}', scope: '${j['scope'] ?? ''}',
+        allShops: j['allShops'] == true, keys: {for (final k in (j['keys'] as List? ?? [])) k.toString()},
+        shopIds: [for (final s in (j['shopIds'] as List? ?? [])) s.toString()],
+        cashierIds: [for (final s in (j['cashierIds'] as List? ?? [])) s.toString()],
+      );
 }
 
 class RbaSelf {
@@ -73,6 +85,20 @@ class RbaSelf {
   final bool allShops;
   final List<RbaAssignment> assignments;
   const RbaSelf({this.enabled = false, this.keys = const {}, this.shopIds = const [], this.allShops = false, this.assignments = const []});
+
+  Map<String, dynamic> toJson() => {
+        'enabled': enabled, 'keys': keys.toList(), 'shopIds': shopIds, 'allShops': allShops,
+        'assignments': [for (final a in assignments) a.toJson()],
+      };
+
+  /// Round-trips through [toJson]; used to keep access on the phone for offline start-ups.
+  static RbaSelf fromJson(Map<String, dynamic> j) => RbaSelf(
+        enabled: j['enabled'] == true,
+        keys: {for (final k in (j['keys'] as List? ?? [])) k.toString()},
+        shopIds: [for (final s in (j['shopIds'] as List? ?? [])) s.toString()],
+        allShops: j['allShops'] == true,
+        assignments: [for (final a in (j['assignments'] as List? ?? [])) RbaAssignment.fromJson((a as Map).cast<String, dynamic>())],
+      );
 
   static RbaSelf parse(dynamic raw) {
     if (raw is! Map || raw['controlled'] != true) return const RbaSelf();
@@ -180,4 +206,20 @@ class UserAccess {
     if (a.contains('summary')) return 'summary';
     return a.isNotEmpty ? a.first : 'no-access';
   }
+
+  /// Keeps this access on the phone so the app can open with no internet at all.
+  Map<String, dynamic> toJson() => {
+        'userId': userId, 'roles': roles, 'grants': grants, 'legacyShopIds': legacyShopIds,
+        'landingPage': landingPage, 'globalLanding': globalLanding, 'rba': rba.toJson(),
+      };
+
+  factory UserAccess.fromJson(Map<String, dynamic> j) => UserAccess(
+        userId: '${j['userId']}',
+        roles: [for (final r in (j['roles'] as List? ?? [])) r.toString()],
+        grants: [for (final g in (j['grants'] as List? ?? [])) g.toString()],
+        legacyShopIds: [for (final s in (j['legacyShopIds'] as List? ?? [])) s.toString()],
+        landingPage: j['landingPage']?.toString(),
+        globalLanding: j['globalLanding']?.toString(),
+        rba: j['rba'] is Map ? RbaSelf.fromJson((j['rba'] as Map).cast<String, dynamic>()) : const RbaSelf(),
+      );
 }
