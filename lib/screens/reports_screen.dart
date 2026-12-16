@@ -7,6 +7,7 @@ import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/log.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
@@ -87,20 +88,30 @@ class ReportData {
 }
 
 Future<ReportData> loadReportData() async {
+  // Each query answers on its own: while offline, a table with no copy on the phone
+  // contributes "no data" instead of failing the whole page.
+  dynamic part(dynamic Function() fn) =>
+      fn().then<dynamic>(
+        (v) => v,
+        onError: (Object e, StackTrace st) {
+          logError('reports:load', e, st);
+          return null;
+        },
+      );
   final r = await Future.wait<dynamic>([
-    fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
-    db.from('shops').select().eq('is_deleted', false),
-    db.from('cashiers').select().eq('is_deleted', false),
-    db.from('parties').select().eq('is_deleted', false).order('name'),
-    fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
-    fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
-    db.from('categories').select().eq('is_deleted', false),
-    db.from('app_settings').select().eq('id', 1).maybeSingle(),
-    db.from('employees').select().eq('is_deleted', false).order('name'),
-    fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id')),
-    fetchWholesaleFinancials(),
+    part(() => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    part(() => db.from('shops').select().eq('is_deleted', false)),
+    part(() => db.from('cashiers').select().eq('is_deleted', false)),
+    part(() => db.from('parties').select().eq('is_deleted', false).order('name')),
+    part(() => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    part(() => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    part(() => db.from('categories').select().eq('is_deleted', false)),
+    part(() => db.from('app_settings').select().eq('id', 1).maybeSingle()),
+    part(() => db.from('employees').select().eq('is_deleted', false).order('name')),
+    part(() => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    part(() => fetchWholesaleFinancials()),
   ]);
-  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]), r[10] as WholesaleFinancials);
+  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]), (r[10] as WholesaleFinancials?) ?? WholesaleFinancials(0, 0, 0, 0, 0, 0, 0, 0, 0));
 }
 
 class ReportsScreen extends StatefulWidget {

@@ -1,6 +1,7 @@
 // Data helpers for the Shop page (src/routes/_app/shop.tsx + components/shop-delivery.tsx).
 import '../../core/calc.dart';
 import '../../core/format.dart';
+import '../../core/log.dart';
 import '../../core/session.dart';
 
 const shopKinds = ['sale', 'purchase', 'expense', 'withdraw'];
@@ -49,13 +50,23 @@ class ShopData {
 
   static Future<ShopData> load({int? viewDays}) async {
     final d = ShopData();
+    // Each query answers on its own: while offline, a table with no copy on the phone
+    // contributes "no data" instead of failing the whole page.
+    dynamic part(dynamic Function() fn) =>
+        fn().then<dynamic>(
+          (v) => v,
+          onError: (Object e, StackTrace st) {
+            logError('shop-data:load', e, st);
+            return null;
+          },
+        );
     final r = await Future.wait<dynamic>([
-      db.from('shops').select().eq('is_deleted', false),
-      db.from('cashiers').select().eq('is_deleted', false).order('name'),
-      fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('created_at', ascending: false).order('id')),
-      db.from('shop_deliveries').select().order('entry_date', ascending: false).order('created_at', ascending: false).limit(500),
-      db.from('profiles').select('id, full_name, username, email'),
-      db.from('user_roles').select('user_id, role'),
+      part(() => db.from('shops').select().eq('is_deleted', false)),
+      part(() => db.from('cashiers').select().eq('is_deleted', false).order('name')),
+      part(() => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('created_at', ascending: false).order('id'))),
+      part(() => db.from('shop_deliveries').select().order('entry_date', ascending: false).order('created_at', ascending: false).limit(500)),
+      part(() => db.from('profiles').select('id, full_name, username, email')),
+      part(() => db.from('user_roles').select('user_id, role')),
     ]);
     d.shops = sortShops(rows(r[0]));
     d.cashiers = rows(r[1]);
