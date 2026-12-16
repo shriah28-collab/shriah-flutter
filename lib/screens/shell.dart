@@ -4,12 +4,14 @@ import '../core/app_update.dart';
 import '../core/calc.dart';
 import '../core/i18n.dart';
 import '../core/log.dart';
+import '../core/offline.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/topbar.dart';
 import '../ui/widgets.dart';
 import 'wholesale/wholesale_screen.dart';
 import 'pages.dart';
+import '../ui/offline_bar.dart';
 import 'settings_sections.dart' show syncUiPrefs;
 import 'package:geolocator/geolocator.dart';
 import '../core/location_tracker.dart';
@@ -87,6 +89,8 @@ class ShellState extends State<Shell> {
     WorkingDate.instance.addListener(_dateChanged);
     OrderNotifications.instance.start();
     syncUiPrefs();
+    syncForOffline(); // keep the offline copies fresh in the background (ui/offline_bar.dart)
+    OfflineQueue.instance.addListener(syncForOffline); // re-sync the moment the connection returns
     LocationTracker.instance.addListener(_trk);
     LocationTracker.instance.start();
     _pingActive();
@@ -112,6 +116,7 @@ class ShellState extends State<Shell> {
   void dispose() {
     WorkingDate.instance.removeListener(_dateChanged);
     LocationTracker.instance.removeListener(_trk);
+    OfflineQueue.instance.removeListener(syncForOffline);
     super.dispose();
   }
 

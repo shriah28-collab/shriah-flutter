@@ -27,30 +27,40 @@ class _HomeData {
 Future<_HomeData> _load() async {
   final range = WorkingDate.instance.monthRange;
   final monthKey = '${range.from.substring(0, 7)}-01';
+  // Each query answers on its own: while offline, a table with no copy on the phone contributes
+  // "no data" instead of failing the whole page.
+  dynamic part(dynamic Function() fn) =>
+      fn().then<dynamic>(
+        (v) => v,
+        onError: (Object e, StackTrace st) {
+          logError('summary:load', e, st);
+          return null;
+        },
+      );
   final r = await Future.wait<dynamic>([
-    fetchCompanyOpening(),
-    db.from('shops').select().eq('is_deleted', false),
-    fetchAllShopEntries(),
-    fetchWholesaleFinancials(),
-    fetchEmployeeBalances(),
-    fetchAllRows(() => db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to).order('id')),
-    db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle(),
-    db.from('cash_in_hand_snapshots').select().order('snapshot_date', ascending: false).order('created_at', ascending: false).limit(60),
+    part(() => fetchCompanyOpening()),
+    part(() => db.from('shops').select().eq('is_deleted', false)),
+    part(() => fetchAllShopEntries()),
+    part(() => fetchWholesaleFinancials()),
+    part(() => fetchEmployeeBalances()),
+    part(() => fetchAllRows(() => db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to).order('id'))),
+    part(() => db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle()),
+    part(() => db.from('cash_in_hand_snapshots').select().order('snapshot_date', ascending: false).order('created_at', ascending: false).limit(60)),
   ]);
   final shops = sortShops(rows(r[1]));
-  final pos = computeShopPositions(shops, r[2] as List<Map<String, dynamic>>, from: range.from, to: range.to);
+  final pos = computeShopPositions(shops, (r[2] as List<Map<String, dynamic>>?) ?? const [], from: range.from, to: range.to);
   double income = 0, expense = 0;
   for (final t in rows(r[5])) {
     if (t['txn_type'] == 'income') income += toNum(t['amount']);
     if (t['txn_type'] == 'expense') expense += toNum(t['amount']);
   }
   final openMonth = toNum((r[6] as Map?)?['amount']).toDouble();
-  final wh = r[3] as WholesaleFinancials;
+  final wh = (r[3] as WholesaleFinancials?) ?? WholesaleFinancials(0, 0, 0, 0, 0, 0, 0, 0, 0);
   return _HomeData(
-    r[0] as double,
+    toNum(r[0]).toDouble(),
     pos.total,
     wh.warehouseValue,
-    sumEmployeeOutstanding(r[4] as List<Map<String, dynamic>>),
+    sumEmployeeOutstanding((r[4] as List<Map<String, dynamic>>?) ?? const []),
     openMonth + income - expense,
     openMonth,
     wh,

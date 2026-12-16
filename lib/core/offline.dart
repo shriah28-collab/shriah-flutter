@@ -452,8 +452,9 @@ class FileReadCache implements ReadCache {
 /* ------------------------------------------------------------------ downloaded tables */
 
 /// Tables kept on the phone by "Download for offline". Tables with a date column keep only the last
-/// [offlineDownloadDays] days; a query on them is answered from the phone only when it asks for dates
-/// inside that window (so a balance or report is never worked out from part of the data).
+/// [offlineDownloadDays] days; offline, list queries are answered from that copy (unbounded lists get
+/// the 90-day view, queries asking for older dates are still refused, and exact single-row lookups
+/// need a row inside the window).
 const offlineDownloadTables = <(String, String?)>[
   ('shops', null),
   ('cashiers', null),
@@ -482,6 +483,15 @@ const offlineDownloadTables = <(String, String?)>[
   ('vault_categories', null),
   ('vault_actions', null),
   ('vault_transactions', 'txn_date'),
+  // The remaining pages: home, shop, daily report, approvals, workspace and payroll reads.
+  ('cash_in_hand_snapshots', null),
+  ('employee_expense_categories', null),
+  ('shop_purchases', 'txn_date'),
+  ('shop_deliveries', 'entry_date'),
+  ('shop_delivery_men', null),
+  ('entry_approvals', null),
+  ('monthly_closings', null),
+  ('payslips', 'month'),
 ];
 const offlineDownloadDays = 90;
 
@@ -958,7 +968,17 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
       final lb = q.lowerBound(s.dateCol!);
       final inWindow = lb != null && _dateOnly(lb).compareTo(s.since!) >= 0;
       final foundById = q.simple.containsKey('id|eq') && res.rows.isNotEmpty;
-      if (!inWindow && !foundById) return null;
+      if (_wantsObject(headers)) {
+        // A single-object answer must be exact; partial window data would be a wrong row.
+        if (!inWindow && !foundById) return null;
+      } else {
+        if (lb != null && !inWindow) return null; // asks for dates older than the kept window
+        final ub = q.upperBound(s.dateCol!);
+        if (ub != null && _dateOnly(ub).compareTo(s.since!) <= 0) return null; // asks only for dates before the window
+      }
+      // An unbounded list read is answered with what is kept on the phone (the last 90 days);
+      // the screen already notes that lists are the saved copy, and the same query is re-
+      // answered with the full data as soon as the server is reachable.
     }
     final h = {'content-type': 'application/json; charset=utf-8', 'x-offline-copy': '1'};
     final from = q.offset ?? 0;

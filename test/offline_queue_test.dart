@@ -262,8 +262,11 @@ void main() {
     final e = await listOf(client, 'shop_entries?select=id,cash_sale,shops(name)&shop_id=eq.A&txn_date=gte.$since&is_deleted=eq.false');
     expect(e.single['cash_sale'], 5);
     expect(e.single['shops'], {'name': 'Shop A'});
-    // all-time totals cannot come from 90 days of data
-    await expectLater(client.send(get('shop_entries?select=cash_sale&is_deleted=eq.false')), throwsA(isA<SocketException>()));
+    // unbounded list reads answer with the kept 90-day copy instead of failing
+    final all90 = await listOf(client, 'shop_entries?select=cash_sale&is_deleted=eq.false');
+    expect(all90, hasLength(2));
+    // but a filter that asks for dates older than the window is still refused
+    await expectLater(client.send(get('shop_entries?select=cash_sale&txn_date=lt.2000-01-01')), throwsA(isA<SocketException>()));
     // one row by id is fine
     final one = jsonDecode(await (await client.send(get('shop_entries?select=*&id=eq.e2', single: true))).stream.bytesToString()) as Map;
     expect(one['cash_sale'], 6);
@@ -277,5 +280,39 @@ void main() {
     expect((await q.flush()).sent, 1);
     final snap = (await q.snapsFor('u1'))['shop_entries']!;
     expect(snap.rows.where((x) => x['cash_sale'] == 9), hasLength(1));
+  });
+
+  test('fresh install: offline reads fail until the first sync, then work offline', () async {
+    final (q, client, server) = await setup();
+    // A brand-new phone, no internet: nothing was downloaded yet, so list queries have no answer.
+    server.online = false;
+    await expectLater(client.send(get('shops?select=id,name&order=name.asc')), throwsA(isA<SocketException>()));
+    expect(await q.lastDownload(), isNull);
+
+    // First open with internet: the app's auto-sync keeps the tables on the phone.
+    server.online = true;
+    server.answer = (r) {
+      final t = r.url.pathSegments.last;
+      if (t == 'shops') return http.Response(jsonEncode([{'id': 'A', 'name': 'Shop A'}, {'id': 'B', 'name': 'Shop B'}]), 200);
+      if (t == 'shop_entries') return http.Response(jsonEncode([]), 200);
+      if (t == 'profiles') return http.Response('[]', 200);
+      if (t == 'daily_closings') return http.Response(jsonEncode([{'id': 'c1', 'closing_date': '2026-12-10', 'counted_cash': 100}]), 200);
+      return http.Response('[]', 200);
+    };
+    await q.download();
+
+    // Days later, still no internet: the pages that need these lists open from the phone copy.
+    server.online = false;
+    final shops = await listOf(client, 'shops?select=id,name&order=name.asc');
+    expect(shops.map((s) => s['name']), ['Shop A', 'Shop B']);
+    final closings = await listOf(client, 'daily_closings?select=id,closing_date&order=closing_date.desc');
+    expect(closings.map((c) => c['id']), ['c1']);
+    // An entry saved while offline shows up and later reaches the server in order.
+    await client.send(insert('shop_entries', {'shop_id': 'A', 'txn_date': '2026-12-15', 'entry_type': 'sale', 'cash_sale': 40}));
+    expect(q.pending, 1);
+    server.online = true;
+    server.answer = (r) => http.Response('', 201);
+    expect((await q.flush()).sent, 1);
+    expect(server.seen.last.url.path, '/rest/v1/shop_entries');
   });
 }

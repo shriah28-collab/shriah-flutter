@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/log.dart';
 import '../core/offline.dart';
 import '../core/offline_query.dart';
 import '../core/session.dart';
@@ -113,6 +114,24 @@ Future<void> downloadForOffline() async {
     }
   } catch (e) {
     toast(isNetworkError(e) ? 'No internet. Connect and try again.' : friendlyError(e), error: true);
+  }
+}
+
+/// Keeps the offline copies fresh without the user pressing the button: when the app opens
+/// with internet, the lists are re-downloaded on first open and at least every 15 minutes.
+bool _syncing = false;
+Future<void> syncForOffline() async {
+  final q = OfflineQueue.instance;
+  if (_syncing || q.downloading || q.offline || q.usedSavedCopy) return;
+  final last = await q.lastDownload();
+  if (last != null && DateTime.now().difference(last) < const Duration(minutes: 15)) return;
+  _syncing = true;
+  try {
+    await q.download();
+  } catch (e, st) {
+    logError('offline:auto-sync', e, st);
+  } finally {
+    _syncing = false;
   }
 }
 

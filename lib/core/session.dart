@@ -33,6 +33,7 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
   String? loadError;
   StreamSubscription<AuthState>? _sub;
   Timer? _tokenTimer;
+  Timer? _retryTimer;
 
   Future<void> start() async {
     WidgetsBinding.instance.addObserver(this);
@@ -142,6 +143,14 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
       // app still opens offline; it is refreshed again on the next online attempt.
       if (await _restoreLocal(u.id)) loadError = null;
     }
+    // While the access has not been resolved and nothing was restored, retry in the background
+    // so the app opens itself the moment any connection (or cache) becomes available.
+    if (access == null) {
+      _retryTimer ??= Timer.periodic(const Duration(seconds: 30), (_) => unawaited(refresh()));
+    } else {
+      _retryTimer?.cancel();
+      _retryTimer = null;
+    }
     loading = false;
     notifyListeners();
   }
@@ -193,6 +202,7 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     _sub?.cancel();
     _tokenTimer?.cancel();
+    _retryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

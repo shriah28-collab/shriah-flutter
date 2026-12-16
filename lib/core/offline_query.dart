@@ -286,6 +286,9 @@ class LocalQuery {
   /// Lowest value this query asks for on [col] (from gte / gt / eq), if any.
   String? lowerBound(String col) => simple['$col|gte']?.value ?? simple['$col|gt']?.value ?? simple['$col|eq']?.value;
 
+  /// Highest value this query asks for on [col] (from lt / lte / eq), if any.
+  String? upperBound(String col) => simple['$col|lt']?.value ?? simple['$col|lte']?.value ?? simple['$col|eq']?.value;
+
   int _sortCmp(Map a, Map b) {
     for (final (col, desc, nullsFirst) in order) {
       final x = a[col], y = b[col];
