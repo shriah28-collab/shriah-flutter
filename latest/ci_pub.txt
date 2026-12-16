@@ -12,7 +12,7 @@ Downloading packages...
   geocoding_platform_interface 3.2.0 (5.1.0 available)
   geolocator 14.0.2 (14.2.0 available)
   geolocator_linux 0.2.4 (0.3.0 available)
-  geolocator_windows 0.2.5 (0.3.0 available)
+  geolocator_windows 0.2.5 (0.3.1 available)
   gsettings 0.2.8 (0.2.9 available)
   image 4.3.0 (4.13.1 available)
   latlong2 0.9.1 (0.10.1 available)
