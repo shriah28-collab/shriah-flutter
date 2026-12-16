@@ -11,14 +11,14 @@ Note: /home/runner/.pub-cache/hosted/pub.dev/geocoding_android-3.3.1/android/src
 Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/.pub-cache/hosted/pub.dev/geolocator_android-5.3.1/android/src/main/java/com/baseflow/geolocator/location/LocationMapper.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-Running Gradle task 'assembleDebug'...                             51.9s
+Running Gradle task 'assembleDebug'...                             46.2s
 ✓ Built build/app/outputs/flutter-apk/app-debug.apk
 total 243564
-drwxr-xr-x 2 runner runner      4096 Dec 16 11:56 .
-drwxr-xr-x 8 runner runner      4096 Dec 16 11:55 ..
--rw-r--r-- 1 runner runner 106881019 Dec 16 11:56 app-debug.apk
--rw-r--r-- 1 runner runner        40 Dec 16 11:56 app-debug.apk.sha1
--rw-r--r-- 1 runner runner  70959165 Dec 16 11:55 app-release.apk
--rw-r--r-- 1 runner runner        40 Dec 16 11:55 app-release.apk.sha1
--rw-r--r-- 1 runner runner  70971264 Dec 16 11:55 shriah-erp-signed.apk
--rw-r--r-- 1 runner runner    570811 Dec 16 11:55 shriah-erp-signed.apk.idsig
+drwxr-xr-x 2 runner runner      4096 Dec 16 13:47 .
+drwxr-xr-x 8 runner runner      4096 Dec 16 13:46 ..
+-rw-r--r-- 1 runner runner 106884719 Dec 16 13:47 app-debug.apk
+-rw-r--r-- 1 runner runner        40 Dec 16 13:47 app-debug.apk.sha1
+-rw-r--r-- 1 runner runner  70959165 Dec 16 13:46 app-release.apk
+-rw-r--r-- 1 runner runner        40 Dec 16 13:46 app-release.apk.sha1
+-rw-r--r-- 1 runner runner  70971264 Dec 16 13:46 shriah-erp-signed.apk
+-rw-r--r-- 1 runner runner    570811 Dec 16 13:46 shriah-erp-signed.apk.idsig
