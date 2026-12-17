@@ -1,1 +1,1 @@
-{"run": 149, "branch": "port-web-e-docscan", "sha": "6b150d9b4bfd13f5316e41a354f06b6902585374", "analyze": "success", "unit": "success", "build": "failure", "sign": "skipped", "e2e": "skipped"}
+{"run": 150, "branch": "port-web-e-docscan", "sha": "671bf3aec1554fff779241847a8736cf5745a2d7", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "success"}
