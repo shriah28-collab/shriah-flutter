@@ -232,6 +232,33 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               }),
             ),
             KV('Company VAT Number', vatNo.isEmpty ? (companyId == null ? tr('Select a company') : tr('VAT Number not available')) : vatNo),
+            OutlinedButton.icon(
+              key: const Key('pt-qr'),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(tr('QR Reader')),
+              onPressed: () async {
+                final raw = await scanBarcode(ctx, title: 'QR Reader');
+                if (raw == null) return;
+                final q = decodeZatcaQr(raw);
+                if (q == null) return toast('This is not an invoice QR code', error: true);
+                final vatQ = (q[2] ?? '').replaceAll(RegExp(r'\D'), '');
+                final co = vatQ.isEmpty ? null : companies.where((c) => '${c['vat_number'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == vatQ).firstOrNull;
+                final day = RegExp(r'^\d{4}-\d{2}-\d{2}').firstMatch(q[3] ?? '')?.group(0);
+                final tot = double.tryParse(q[4] ?? '');
+                set(() {
+                  if (co != null) {
+                    companyId = '${co['id']}';
+                    vatNo = '${co['vat_number'] ?? ''}';
+                  }
+                  if (day != null) invDate = day;
+                  if (tot != null && tot > 0) {
+                    amount.text = tot.toStringAsFixed(2);
+                    mode = 'inclusive';
+                  }
+                });
+                toast(co == null ? 'QR read — company not found, pick it' : 'QR read: company, date and amount filled');
+              },
+            ),
             TextField(
               key: const Key('pt-invoice'),
               controller: invoice,

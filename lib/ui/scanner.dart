@@ -5,13 +5,14 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../core/i18n.dart';
 import 'widgets.dart';
 
-Future<String?> scanBarcode(BuildContext context) async {
-  final r = await Navigator.of(context).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const _ScanPage()));
+Future<String?> scanBarcode(BuildContext context, {String title = 'Scan Barcode'}) async {
+  final r = await Navigator.of(context).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => _ScanPage(title: title)));
   return r == null || r.trim().isEmpty ? null : r.trim();
 }
 
 class _ScanPage extends StatefulWidget {
-  const _ScanPage();
+  final String title;
+  const _ScanPage({this.title = 'Scan Barcode'});
   @override
   State<_ScanPage> createState() => _ScanPageState();
 }
@@ -35,7 +36,7 @@ class _ScanPageState extends State<_ScanPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
-          title: Text(tr('Scan Barcode')),
+          title: Text(tr(widget.title)),
           actions: [
             IconButton(tooltip: tr('Flash'), icon: const Icon(Icons.flash_on), onPressed: () => ctrl.toggleTorch()),
             IconButton(tooltip: tr('Switch camera'), icon: const Icon(Icons.cameraswitch), onPressed: () => ctrl.switchCamera()),
