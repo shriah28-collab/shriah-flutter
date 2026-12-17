@@ -18,7 +18,8 @@ class _DayViewState extends State<_DayView> {
     if (bal['ledger_id'] != null && bal['ledger_status'] == 'locked' && !AppSession.instance.access!.isAdmin) {
       reopen = await db.from('entry_approvals').select('id,reason').eq('entry_id', bal['ledger_id']).eq('action', 'reopen').eq('status', 'pending').maybeSingle();
     }
-    return _DayData(rows(r[0]), bal, closings, widget.verify ? (r[2] as Map?)?.cast<String, dynamic>() : null, reopen);
+    final names = await profileNames();
+    return _DayData(rows(r[0]), bal, closings, widget.verify ? (r[2] as Map?)?.cast<String, dynamic>() : null, reopen, names);
   }
 
   void _reload() => _k.currentState?.reload();
@@ -218,8 +219,10 @@ class _DayViewState extends State<_DayView> {
           return Padding(
             padding: const EdgeInsets.all(14),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FieldLabel('Type'),
-              Wrap(spacing: 6, children: [for (final x in const [['all', 'All'], ['purchase', 'Purchases'], ['cash_in', 'Cash Received']]) ChoiceChip(label: Text(tr(x[1])), selected: sub == x[0], onSelected: (_) => up(() => sub = x[0]))]),
+              if (widget.rules['can_cash_in'] != false) ...[
+                FieldLabel('Type'),
+                Wrap(spacing: 6, children: [for (final x in const [['all', 'All'], ['purchase', 'Purchases'], ['cash_in', 'Cash Received']]) ChoiceChip(label: Text(tr(x[1])), selected: sub == x[0], onSelected: (_) => up(() => sub = x[0]))]),
+              ],
               FieldLabel('Payment'),
               Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['cash', 'Cash'], ['bank', 'Bank'], ['due', 'Due']]) ChoiceChip(label: Text(tr(x[1])), selected: pay == x[0], onSelected: (_) => up(() => pay = x[0]))]),
               FieldLabel('Status'),
@@ -238,11 +241,12 @@ class _DayViewState extends State<_DayView> {
           return s + (k == 'cash' ? p.cash : k == 'bank' ? p.bank : p.outstanding);
         });
     final inSum = list.where((e) => e['entry_type'] == 'cash_in' && e['status'] != 'rejected').fold<num>(0, (s, e) => s + toNum(e['gross_halalas']));
+    final cashOn = widget.rules['can_cash_in'] != false;
     final b = StringBuffer()
       ..writeln('*${widget.verify ? 'Purchase Tax Verification Statement' : 'Purchase Tax Daily Statement'}*')
       ..writeln('${widget.shopName} · ${widget.date}')
       ..writeln('Entries: ${list.length}')
-      ..writeln('Cash Received: ${fsar(inSum)}')
+      ..writeln(cashOn ? 'Cash Received: ${fsar(inSum)}' : '')
       ..writeln('Cash Purchase: ${fsar(sumPay('cash'))}')
       ..writeln('Bank Purchase: ${fsar(sumPay('bank'))}')
       ..writeln('Due Purchase: ${fsar(sumPay('due'))}')
@@ -263,7 +267,7 @@ class _DayViewState extends State<_DayView> {
                   for (final e in list)
                     [fmtDateTime(e['created_at']), e['entry_type'] == 'purchase' ? 'Purchase' : 'Cash Received', '${(e['purchaser_companies'] as Map?)?['name'] ?? '—'}', '${e['invoice_no'] ?? ''}', '${e['payment_type'] ?? ''}'.toUpperCase(), fsar(e['gross_halalas']), '${e['status']}'],
                 ], right: {5}),
-                pdfSummary([['Entries', '${list.length}'], ['Cash Received', fsar(inSum)], ['Cash Purchase', fsar(sumPay('cash'))], ['Bank Purchase', fsar(sumPay('bank'))], ['Due Purchase', fsar(sumPay('due'))]]),
+                pdfSummary([['Entries', '${list.length}'], if (cashOn) ['Cash Received', fsar(inSum)], ['Cash Purchase', fsar(sumPay('cash'))], ['Bank Purchase', fsar(sumPay('bank'))], ['Due Purchase', fsar(sumPay('due'))]]),
               ], text: title).catchError((e) => toastError(e));
             },
           ),
@@ -286,7 +290,7 @@ class _DayViewState extends State<_DayView> {
                     badge: '${list.length} ${tr('entries')}',
                     rows: [
                       if (i == 0) ...[
-                        ShareRow('Cash Received', fsar(inSum)),
+                        if (cashOn) ShareRow('Cash Received', fsar(inSum)),
                         ShareRow('Cash Purchase', fsar(sumPay('cash'))),
                         ShareRow('Bank Purchase', fsar(sumPay('bank'))),
                         ShareRow('Due Purchase', fsar(sumPay('due'))),
@@ -341,9 +345,9 @@ class _DayViewState extends State<_DayView> {
               ? Checkbox(value: picked.contains(e['id']), onChanged: (v) => setState(() => v == true ? picked.add('${e['id']}') : picked.remove(e['id'])))
               : Icon(cashIn ? Icons.south_west : Icons.inventory_2_outlined, color: cashIn ? AppColors.success : Colors.orange),
           title: Text(cashIn ? tr('Cash Received') : '${(e['purchaser_companies'] as Map?)?['name'] ?? 'Purchase'}', maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text('${fmtDateTime(e['created_at'])}${!cashIn ? ' · ${'${e['payment_type'] ?? ''}'.toUpperCase()} · ${_treat[e['vat_treatment']] ?? ''}${e['invoice_no'] != null ? ' · Inv ${e['invoice_no']}' : ''}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text('${fmtDateTime(e['created_at'])}${!cashIn ? ' · ${'${e['payment_type'] ?? ''}'.toUpperCase()} · ${_treat[e['vat_treatment']] ?? ''}${e['invoice_no'] != null ? ' · Inv ${e['invoice_no']}' : ''}' : ''}${widget.verify && e['created_by'] != null ? ' · ${tr('by')} ${d.names[e['created_by'].toString()] ?? '—'}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${cashIn ? '+ ' : '− '}${fsar(e['gross_halalas'])}',
+            Text('${cashIn ? '+ ' : (widget.rules['can_cash_in'] != false ? '− ' : '')}${fsar(e['gross_halalas'])}',
                 style: TextStyle(fontWeight: FontWeight.w800, color: cashIn ? AppColors.success : null, decoration: st == 'rejected' ? TextDecoration.lineThrough : null)),
             Pill(tr(st), color: stColor),
           ]),
@@ -395,6 +399,7 @@ class _DayViewState extends State<_DayView> {
           Text(fsar(e['gross_halalas']), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
           KV('Business date', '${e['entry_date'] ?? '—'}'),
           KV('Created at', fmtDateTime(e['created_at'])),
+          if (e['created_by'] != null) KV('Created by', d.names[e['created_by'].toString()] ?? '—'),
           KV('Status', tr('${e['status']}')),
           if (purchase) ...[
             KV('Company', '${(e['purchaser_companies'] as Map?)?['name'] ?? '—'}'),

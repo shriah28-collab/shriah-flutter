@@ -165,7 +165,8 @@ class _DayData {
   final List<Map<String, dynamic>> closings;
   final Map<String, dynamic>? day;
   final Map<String, dynamic>? pendingReopen;
-  _DayData(this.entries, this.bal, this.closings, this.day, this.pendingReopen);
+  final Map<String, String> names;
+  _DayData(this.entries, this.bal, this.closings, this.day, this.pendingReopen, this.names);
   bool get locked => bal['ledger_status'] == 'locked';
 }
 
