@@ -161,7 +161,17 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Import from Invoice'))),
+      appBar: AppBar(
+        title: Text(tr('Import from Invoice')),
+        actions: [
+          IconButton(
+            key: const Key('pci-history'),
+            tooltip: tr('Import history'),
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceCompareImportHistory())),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -258,6 +268,37 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             child: Text(saving ? tr('Saving…') : tr('Save')),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Import history (web: listImports, newest first).
+class PriceCompareImportHistory extends StatelessWidget {
+  const PriceCompareImportHistory({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Import history'))),
+      body: AsyncBody<List<dynamic>>(
+        load: () async => (await db.from('price_compare_imports').select().order('created_at', ascending: false).limit(20)) as List,
+        builder: (context, list, reload) {
+          if (list.isEmpty) return EmptyState(tr('No imports yet'), icon: Icons.receipt_long_outlined);
+          return ListView.separated(
+            padding: const EdgeInsets.all(12),
+            itemCount: list.length,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (_, i) {
+              final r = list[i] as Map;
+              return ListTile(
+                title: Text('${r['company_name'] ?? '—'} · ${tr('Invoice No')} ${r['invoice_no'] ?? '—'}'),
+                subtitle: Text('${r['invoice_date'] ?? ''} · ${tr('Saved')}: ${r['lines_saved'] ?? 0} / ${r['lines_total'] ?? 0}'),
+                trailing: Text(toNum(r['total']).toStringAsFixed(2)),
+              );
+            },
+          );
+        },
       ),
     );
   }
