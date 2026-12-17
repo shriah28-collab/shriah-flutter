@@ -3,8 +3,6 @@ package com.shriahgroup.shriah_erp
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanner
@@ -17,26 +15,35 @@ import java.io.File
 
 /** Same as the web app's WaShare plugin: sends a file (invoice picture / PDF) straight into a WhatsApp chat, attached. */
 class MainActivity : FlutterActivity() {
+    private val DOC_SCAN_REQUEST = 4217
     private var docResult: MethodChannel.Result? = null
     /** ML Kit document scanner result: the page(s), cropped, straightened and cleaned, as JPEG bytes. */
-    private val docLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
-        val r = docResult ?: return@registerForActivityResult
+    private fun onDocScanResult(resultCode: Int, data: Intent?) {
+        val r = docResult ?: return
         docResult = null
-        val data = res.data
-        if (res.resultCode != Activity.RESULT_OK || data == null) {
+        if (resultCode != Activity.RESULT_OK || data == null) {
             r.error("CANCELLED", "cancelled", null)
-            return@registerForActivityResult
+            return
         }
         val pages = GmsDocumentScanningResult.fromActivityResultIntent(data)?.pages ?: emptyList()
         if (pages.isEmpty()) {
             r.error("EMPTY", "No page scanned", null)
-            return@registerForActivityResult
+            return
         }
         try {
             r.success(pages.map { p -> contentResolver.openInputStream(p.imageUri)!!.use { it.readBytes() } })
         } catch (e: Exception) {
             r.error("read_failed", e.message ?: "Could not read the scanned page", null)
         }
+    }
+
+    @Deprecated("Activity result API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == DOC_SCAN_REQUEST) {
+            onDocScanResult(resultCode, data)
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -54,7 +61,9 @@ class MainActivity : FlutterActivity() {
             docResult = result
             val scanner: GmsDocumentScanner = GmsDocumentScanning.getClient(options)
             scanner.getStartScanIntent(this)
-                .addOnSuccessListener { sender -> docLauncher.launch(IntentSenderRequest.Builder(sender).build()) }
+                .addOnSuccessListener { sender ->
+                    startIntentSenderForResult(sender, DOC_SCAN_REQUEST, null, 0, 0, 0)
+                }
                 .addOnFailureListener { e ->
                     docResult?.error("UNAVAILABLE", "Scanner not available: ${e.message}", null)
                     docResult = null
