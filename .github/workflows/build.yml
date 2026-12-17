@@ -79,6 +79,14 @@ jobs:
         continue-on-error: true
         run: bash tools/ci_sign_apk.sh 2>&1 | tee ci_sign.txt; exit ${PIPESTATUS[0]}
 
+      - name: Keep the signed test APK for download (branch builds)
+        if: github.ref_name != 'main' && steps.sign.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shriah-erp-test-apk-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/shriah-erp-signed.apk
+          retention-days: 14
+
       - name: Publish TEST app early (main only; the LIVE app waits for the emulator tests)
         id: early
         if: github.ref_name == 'main' && steps.sign.outcome == 'success'
