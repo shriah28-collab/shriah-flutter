@@ -18,11 +18,11 @@ import '../core/log.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/scanner.dart';
+import '../ui/share_card.dart';
 import '../ui/tutorial.dart';
 import '../ui/widgets.dart';
 import 'employees/wallet.dart' show addDaysYmd;
 import 'purchase_tax_screen.dart' show supplierForm;
-import 'package:url_launcher/url_launcher.dart';
 import '../ui/offline_bar.dart';
 
 const _pcCols = 'id,name,barcode,category,brand,unit,notes,image_url,sale_price,user_id,created_by_name,created_by_role,created_at';
@@ -85,6 +85,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   String query = '';
   String? category;
   int reload = 0;
+  /// Last loaded product list, kept on screen while the list reloads (no "No price records" flash).
+  List<dynamic>? _lastLanding;
   String preset = 'all', cf = '', ct = '', supplier = '';
   Map<String, String> people = {};
 
@@ -159,8 +161,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           case 'wa':
             wa?.call();
           case 'edit':
-            final np = await _productForm(editing: p);
-            if (np != null) setState(() { product = np; reload++; });
+            await _editProduct(p!);
           case 'del':
             await _deleteProduct(p!);
           case 'company':
@@ -170,9 +171,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         }
       },
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'pdf', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(tr('Export PDF')))),
-        PopupMenuItem(value: 'xlsx', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.table_chart_outlined), title: Text(tr('Export Excel')))),
-        PopupMenuItem(value: 'wa', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.share_outlined), title: Text(tr('Share on WhatsApp')))),
+        if (p != null) PopupMenuItem(value: 'pdf', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(tr('Export PDF')))),
+        if (p != null) PopupMenuItem(value: 'xlsx', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.table_chart_outlined), title: Text(tr('Export Excel')))),
+        if (p != null) PopupMenuItem(value: 'wa', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.share_outlined), title: Text(tr('Share on WhatsApp')))),
         if (p != null && canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Icons.edit_outlined), title: Text(tr('Edit Product')))),
         if (p != null && canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Icons.delete_outline, color: AppColors.danger), title: Text(tr('Delete Product'), style: const TextStyle(color: AppColors.danger)))),
         PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Icons.business_outlined), title: Text(tr('Add Company')))),
@@ -210,6 +211,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             : null,
         body: AsyncBody<List<dynamic>>(
           key: ValueKey('$query|$category|$reload'),
+          initialData: _lastLanding,
           load: () async {
             var q = db.from('price_compare_products').select(_pcCols);
             final term = query.trim();
@@ -220,6 +222,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 .map((r) => '${r['category']}').where((c) => c.isNotEmpty).toSet().toList()
               ..sort();
             final sums = await _summaries(products.map((p) => '${p['id']}').toList());
+            _lastLanding = [products, cats, sums];
             return [products, cats, sums];
           },
           builder: (context, d, _) {
@@ -496,17 +499,33 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               });
           void wa() {
             String f(num v) => v.toStringAsFixed(2);
-            final top = supRows.take(5).toList().asMap().entries.map((e) => '${e.key + 1}. ${e.value['supplier']} — SAR ${f(e.value['lowest'] as num)} (avg ${f(e.value['average'] as num)})').join('\n');
-            final text = [
+            final caption = [
               '*Price Compare — ${p['name']}*',
               'Current: SAR ${f(toNum(latest?['purchase_price']))}  •  Last: SAR ${f(lastPurchase)}',
               'Low: SAR ${f(lowest)}  •  High: SAR ${f(highest)}  •  Avg: SAR ${f(avg)}',
               'Records: ${recs.length}',
-              '',
-              '*Best Companies:*',
-              top.isEmpty ? '(no data)' : top,
             ].join('\n');
-            launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'), mode: LaunchMode.externalApplication);
+            shareCardImage(
+              context,
+              ShareCardData(
+                title: 'Price Compare',
+                subtitle: '${p['name']}',
+                subtitleSecondary: localName('${p['name']}') != '${p['name']}' && localName('${p['name']}').isNotEmpty ? localName('${p['name']}') : null,
+                amount: 'SAR ${f(lowest)}',
+                amountLabel: 'Lowest price',
+                date: lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'),
+                badge: '${recs.length} ${tr('records')}',
+                caption: caption,
+                rows: [
+                  ShareRow(tr('Current'), 'SAR ${f(toNum(latest?['purchase_price']))}'),
+                  ShareRow(tr('Last'), 'SAR ${f(lastPurchase)}'),
+                  ShareRow(tr('Highest'), 'SAR ${f(highest)}'),
+                  ShareRow(tr('Average'), 'SAR ${f(avg)}'),
+                  for (final e in supRows.take(5).toList().asMap().entries)
+                    ShareRow('${e.key + 1}. ${CompanyDirectory.instance.label('${e.value['supplier']}')}', 'SAR ${f(e.value['lowest'] as num)}'),
+                ],
+              ),
+            );
           }
 
           final filterCount = (preset != 'all' ? 1 : 0) + (supplier.isNotEmpty ? 1 : 0);
@@ -514,7 +533,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 16), children: [
             Row(children: [
               IconButton(key: const Key('pc-back'), tooltip: tr('Back to products'), icon: const Icon(Icons.arrow_back), onPressed: () => _open(null)),
-              Expanded(child: Text(tr('Price Compare'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+              Expanded(child: Text(tr('Product Prices'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
               const TutorialButton('price_compare'),
               _menu(p, recs: recs, pdf: pdf, xlsx: xlsx, wa: wa),
             ]),
@@ -545,7 +564,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                     ]),
                     const SizedBox(height: 6),
                     Row(children: [
-                      Flexible(child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} $lastUpdated' : tr('No price records yet.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+                      Flexible(child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
                       if ('${p['barcode'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(width: 8),
                         Icon(Icons.sell_outlined, size: 12, color: AppColors.muted),
@@ -553,7 +572,21 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                         Flexible(child: Text('${p['barcode']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
                       ],
                       const Spacer(),
-                      GestureDetector(onTap: () => _open(null), child: Text(tr('Change'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary))),
+                      if (canEdit)
+                        InkWell(
+                          key: const Key('pc-edit-full'),
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => _editProduct(p),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(Icons.edit_outlined, size: 13, color: AppColors.primary),
+                              const SizedBox(width: 4),
+                              Text(tr('Edit Full Product'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                            ]),
+                          ),
+                        ),
                     ]),
                   ]),
                 ),
@@ -735,7 +768,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         ]),
         if (canEdit || canDel)
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, size: 18, color: AppColors.muted),
+            icon: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.more_vert, size: 22),
+            ),
             padding: EdgeInsets.zero,
             onSelected: (k) async {
               if (k == 'edit' && await _recordForm(r)) setState(() => reload++);
@@ -816,7 +854,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '${p['id']}', 'price_compare')) return;
       await db.from('price_compare_products').delete().eq('id', p['id']);
       toast('Product deleted');
+      _dropFromLanding(p['id']);
       _open(null);
+      setState(() => reload++);
     } catch (e) {
       showActionError(e);
     }
@@ -826,7 +866,26 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _RecordForm('${product!['id']}', record))) == true;
 
   Future<Map<String, dynamic>?> _productForm({Map<String, dynamic>? editing}) =>
-      Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(builder: (_) => _ProductForm(editing)));
+      Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(builder: (_) => _ProductForm(editing, canDelete: canDel)));
+
+  void _dropFromLanding(dynamic id) {
+    final l = _lastLanding;
+    if (l == null) return;
+    _lastLanding = [(l[0] as List).where((x) => x['id'] != id).toList(), l[1], l[2]];
+  }
+
+  /// Edit Full Product: saved → show the product again; deleted → back to the list at once.
+  Future<void> _editProduct(Map<String, dynamic> p) async {
+    final np = await _productForm(editing: p);
+    if (np == null) return;
+    if (np['_deleted'] == true) {
+      _dropFromLanding(p['id']);
+      _open(null);
+      setState(() => reload++);
+      return;
+    }
+    setState(() { product = np; reload++; });
+  }
 }
 
 /// Add Another Company Price / Edit Company Price (web record-form-dialog.tsx): Company, Purchase Price, Memo Date, Memo.
@@ -856,7 +915,7 @@ class _RecordFormState extends State<_RecordForm> {
   Future<void> _save() async {
     if (company.trim().isEmpty) return toast('Company name is required', error: true);
     if ((double.tryParse(price.text) ?? 0) <= 0) return toast('Purchase price is required', error: true);
-    if (date.isEmpty) return toast('Memo date is required', error: true);
+    if (date.isEmpty) return toast('Invoice date is required', error: true);
     setState(() => saving = true);
     // Fields not shown here (market, selling, offer, notes) are kept as they were on old records.
     final payload = {
@@ -913,7 +972,7 @@ class _RecordFormState extends State<_RecordForm> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              FieldLabel('Memo Date *'),
+              FieldLabel('Invoice Date *'),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 onPressed: () async {
@@ -998,7 +1057,8 @@ class _Block {
 
 class _ProductForm extends StatefulWidget {
   final Map<String, dynamic>? editing;
-  const _ProductForm(this.editing);
+  final bool canDelete;
+  const _ProductForm(this.editing, {this.canDelete = false});
   @override
   State<_ProductForm> createState() => _ProductFormState();
 }
@@ -1037,6 +1097,21 @@ class _ProductFormState extends State<_ProductForm> {
     }
   }
 
+  /// Delete the product from the edit screen; pops with a marker so the list goes back at once.
+  Future<void> _delete() async {
+    final id = e?['id'];
+    if (id == null) return;
+    if (!await confirm(context, 'Delete this product?', message: 'All price records for this product will also be removed. This action cannot be undone.', danger: true, ok: 'Delete')) return;
+    try {
+      if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '$id', 'price_compare')) return;
+      await db.from('price_compare_products').delete().eq('id', id);
+      toast('Product deleted');
+      if (mounted) Navigator.pop(context, {'_deleted': true});
+    } catch (err) {
+      showActionError(err);
+    }
+  }
+
   Future<void> _save() async {
     final n = name.text.trim();
     if (n.isEmpty) return toast('Product name is required', error: true);
@@ -1044,7 +1119,7 @@ class _ProductFormState extends State<_ProductForm> {
       if (b.company.trim().isNotEmpty || (double.tryParse(b.price) ?? 0) > 0 || b.memoUrl != null) {
         if (b.company.trim().isEmpty) return toast('Company name is required for each purchase', error: true);
         if ((double.tryParse(b.price) ?? 0) <= 0) return toast('Purchase price is required for each purchase', error: true);
-        if (b.memoDate.isEmpty) return toast('Memo date is required for each purchase', error: true);
+        if (b.memoDate.isEmpty) return toast('Invoice date is required for each purchase', error: true);
       }
     }
     setState(() => saving = true);
@@ -1166,6 +1241,23 @@ class _ProductFormState extends State<_ProductForm> {
             ),
           TextButton.icon(onPressed: () => setState(() => blocks.add(_Block())), icon: const Icon(Icons.add), label: Text(tr('Add Another Company'))),
         ]),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('pp-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))))),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(children: [
+              if (e != null && widget.canDelete) ...[
+                OutlinedButton.icon(
+                  key: const Key('pp-delete'),
+                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, minimumSize: const Size(0, 48)),
+                  onPressed: saving ? null : _delete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(tr('Delete Product')),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(child: FilledButton(key: const Key('pp-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save')))),
+            ]),
+          ),
+        ),
       );
 }
