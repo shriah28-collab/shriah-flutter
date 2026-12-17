@@ -347,7 +347,7 @@ class _PosScreenState extends State<PosScreen> {
                       final d = await pickDate(context, memoDate == null ? DateTime.now() : DateTime.parse(memoDate!));
                       if (d != null) setState(() => memoDate = ymd(d));
                     },
-                    child: Text(memoDate == null ? tr('Memo date') : '${tr('Memo date')}: $memoDate'),
+                    child: Text(memoDate == null ? tr('Invoice date') : '${tr('Invoice date')}: $memoDate'),
                   ),
                 ),
                 const SizedBox(width: 8),

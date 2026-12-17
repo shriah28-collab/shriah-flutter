@@ -150,6 +150,9 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                   : 'split';
   final atts = <PickedFile>[];
   var saving = false;
+  // Same company + same invoice number already saved? Warn while typing (the database also blocks it).
+  String? dupDate;
+  Timer? dupTimer;
   final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
     builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
       final rateBp = treatment == 'standard' ? ((double.tryParse(rate.text) ?? 0) * 100).round() : 0;
@@ -195,7 +198,9 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             await db.storage.from(ptAttBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: f.contentType));
             await db.from('pt_entry_attachments').insert({'entry_id': saved['id'], 'path': path, 'file_name': f.name, 'content_type': f.contentType, 'size_bytes': f.bytes.length});
           }
-          toast(edit != null ? 'Entry updated' : 'Saved');
+          final moved = entryDay != date;
+          toast(edit != null ? 'Entry updated' : (moved ? 'Saved to $entryDay' : 'Saved'));
+          dupTimer?.cancel();
           if (ctx.mounted) Navigator.pop(ctx, true);
         } catch (e) {
           set(() => saving = false);
@@ -227,7 +232,27 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               }),
             ),
             KV('Company VAT Number', vatNo.isEmpty ? (companyId == null ? tr('Select a company') : tr('VAT Number not available')) : vatNo),
-            TextField(key: const Key('pt-invoice'), controller: invoice, decoration: InputDecoration(labelText: tr('Tax Invoice Number *'))),
+            TextField(
+              key: const Key('pt-invoice'),
+              controller: invoice,
+              decoration: InputDecoration(labelText: tr('Tax Invoice Number *'), errorText: dupDate == null ? null : '${tr('Already entered on')} $dupDate'),
+              onChanged: (v) {
+                dupTimer?.cancel();
+                dupTimer = Timer(const Duration(milliseconds: 400), () async {
+                  final q = v.trim();
+                  String? found;
+                  if (q.length >= 2 && companyId != null) {
+                    try {
+                      var qy = db.from('pt_entries').select('entry_date').eq('company_id', companyId!).eq('entry_type', 'purchase').eq('is_deleted', false).ilike('invoice_no', q.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}'));
+                      if (edit != null) qy = qy.neq('id', edit['id']);
+                      final hit = rows(await qy.limit(1));
+                      if (hit.isNotEmpty) found = '${hit.first['entry_date']}';
+                    } catch (_) {}
+                  }
+                  if (ctx.mounted) set(() => dupDate = found);
+                });
+              },
+            ),
             Row(children: [
               Expanded(
                 child: OutlinedButton(

@@ -92,7 +92,9 @@ class ErrorView extends StatelessWidget {
 class AsyncBody<T> extends StatefulWidget {
   final Future<T> Function() load;
   final Widget Function(BuildContext, T, Future<void> Function() reload) builder;
-  const AsyncBody({super.key, required this.load, required this.builder});
+  /// Shown while the first load runs, so a list stays on screen instead of flashing a spinner.
+  final T? initialData;
+  const AsyncBody({super.key, required this.load, required this.builder, this.initialData});
   @override
   State<AsyncBody<T>> createState() => AsyncBodyState<T>();
 }
@@ -121,7 +123,11 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
   Widget build(BuildContext context) => FutureBuilder<T>(
         future: _future,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Loading();
+          if (snap.connectionState != ConnectionState.done) {
+            if (snap.hasData) return widget.builder(context, snap.data as T, reload);
+            if (widget.initialData != null) return widget.builder(context, widget.initialData as T, reload);
+            return const Loading();
+          }
           if (snap.hasError) return ErrorView(snap.error!, onRetry: reload);
           return RefreshIndicator(onRefresh: reload, child: widget.builder(context, snap.data as T, reload));
         },
