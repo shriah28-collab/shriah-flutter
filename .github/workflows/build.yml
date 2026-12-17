@@ -103,7 +103,7 @@ jobs:
 
       - name: Build test APK (before the emulator starts, to keep memory free)
         id: testapk
-        if: steps.sign.outcome == 'success'
+        if: steps.sign.outcome == 'success' && github.ref_name == 'main'
         continue-on-error: true
         env:
           E2E_ACCOUNTS: ${{ secrets.E2E_ACCOUNTS }}
@@ -113,7 +113,7 @@ jobs:
           ls -la build/app/outputs/flutter-apk/ >> ci_testapk.txt
 
       - name: Enable KVM
-        if: steps.sign.outcome == 'success'
+        if: steps.sign.outcome == 'success' && github.ref_name == 'main'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -126,7 +126,7 @@ jobs:
       - name: Integration test on emulator
         id: e2e
         timeout-minutes: 25
-        if: steps.sign.outcome == 'success' && hashFiles('integration_test/*.dart') != ''
+        if: github.ref_name == 'main' && steps.sign.outcome == 'success' && hashFiles('integration_test/*.dart') != ''
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -190,7 +190,11 @@ jobs:
       - name: Fail the run when a check failed
         if: always()
         run: |
-          for x in "analyze:${{ steps.analyze.outcome }}" "unit:${{ steps.unit.outcome }}" "build:${{ steps.build.outcome }}" "sign:${{ steps.sign.outcome }}" "e2e:${{ steps.e2e.outcome }}"; do
+          for x in "analyze:${{ steps.analyze.outcome }}" "unit:${{ steps.unit.outcome }}" "build:${{ steps.build.outcome }}" "sign:${{ steps.sign.outcome }}"; do
             [ "${x#*:}" = success ] || { echo "::error::${x%%:*} did not pass (${x#*:})"; exit 1; }
           done
-          if [ "${{ steps.e2e.outcome }}" = success ] && [ "${{ steps.live.outcome }}" != success ]; then echo "::error::live APK did not build"; exit 1; fi
+          # Emulator tests and the LIVE build run on main only (branch builds stop after the signed APK).
+          if [ "${{ github.ref_name }}" = main ]; then
+            [ "${{ steps.e2e.outcome }}" = success ] || { echo "::error::e2e did not pass (${{ steps.e2e.outcome }})"; exit 1; }
+            [ "${{ steps.live.outcome }}" = success ] || { echo "::error::live APK did not build"; exit 1; }
+          fi
