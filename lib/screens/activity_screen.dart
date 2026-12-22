@@ -143,7 +143,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     return Panel(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       padding: const EdgeInsets.all(10),
-      child: SizedBox(width: double.infinity, child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(tr('Keep history for'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (admin) ...[
           DropdownButton<int>(
@@ -180,7 +180,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           ),
         ] else
           Text(lbl(retention), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-      ])),
+      ]),
     );
   }
 

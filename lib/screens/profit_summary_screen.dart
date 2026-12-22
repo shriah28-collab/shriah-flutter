@@ -332,7 +332,7 @@ class ProfitReportView extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('${report['period_label']} · ${report['period_days']} ${tr('days')}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
       Panel(
-        gradient: LinearGradient(colors: [Color.alphaBlend(AppColors.primary.withValues(alpha: .10), AppColors.card), AppColors.card], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: .10), AppColors.card], begin: Alignment.topLeft, end: Alignment.bottomRight),
         child: Padding(
           padding: EdgeInsets.zero,
           child: Column(children: [

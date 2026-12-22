@@ -58,7 +58,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
         final expense = list.where((r) => r['txn_type'] == 'expense').fold<double>(0, (s, r) => s + toNum(r['amount']));
         final current = opening + income - expense;
         Widget tinted({required Color c, required IconData icon, required String title, Widget? trailing, required List<Widget> body}) => Panel(
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.withValues(alpha: .10), AppColors.card), AppColors.card]),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .10), AppColors.card]),
               borderColor: c.withValues(alpha: .25),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [

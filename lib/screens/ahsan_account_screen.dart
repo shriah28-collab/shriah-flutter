@@ -219,7 +219,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
           ]),
         ),
         Panel(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(AppColors.primary.withValues(alpha: .15), AppColors.card), AppColors.card]),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.primary.withValues(alpha: .15), AppColors.card]),
           borderColor: AppColors.primary.withValues(alpha: .2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _eyebrow('Current balance'),

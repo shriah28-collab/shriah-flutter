@@ -169,7 +169,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                 Icon(Icons.description_outlined, color: AppColors.muted, size: 22),
                 const SizedBox(height: 8),
                 Text(tr('No snapshots yet'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text(tr('Create your first month-end snapshot above.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(tr('Create your first month-end snapshot above.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
           for (final s in list)
