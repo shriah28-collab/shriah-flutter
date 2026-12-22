@@ -1,1 +1,1 @@
-{"run": 161, "branch": "port-web-rest", "sha": "2df6ba58815fd2811e00d4990acfd65af1cf72a1", "analyze": "failure", "unit": "skipped", "build": "skipped", "sign": "skipped", "e2e": "skipped"}
+{"run": 162, "branch": "port-web-rest", "sha": "141493a1ae80aaffeaaa8433f90bc5060b6c4814", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "failure"}
