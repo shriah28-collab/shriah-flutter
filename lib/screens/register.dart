@@ -1,4 +1,5 @@
 import 'activity_screen.dart';
+import 'ahsan_account_screen.dart';
 import 'approvals_screen.dart';
 import 'rules_screen.dart';
 import 'settings_screen.dart';
@@ -37,6 +38,7 @@ void registerScreens() {
     'employees': (c) => const EmployeesScreen(),
     'daily-closing': (c) => const DailyClosingScreen(),
     'company-transactions': (c) => const CompanyTransactionsScreen(),
+    'ahsan-account': (c) => const AhsanAccountScreen(),
     'price-compare': (c) => const PriceCompareScreen(),
     'store-admin': (c) => const WholesaleScreen(),
     'approvals': (c) => const ApprovalsScreen(),

@@ -21,6 +21,7 @@ const softDeletableTables = {
   'categories': 'Category', 'sub_categories': 'Sub-category', 'parties': 'Party', 'cashiers': 'Cashier', 'shops': 'Shop', 'employees': 'Employee',
   'employee_entries': 'Employee entry', 'shop_sales': 'POS sale', 'shop_purchases': 'POS purchase', 'shop_orders': 'Website order', 'shop_products': 'Product',
   'pos_customers': 'Customer', 'company_transactions': 'Company transaction', 'vault_documents': 'Vault document', 'vault_transactions': 'Vault transaction',
+  'ahsan_account_entries': 'Ahsan Account entry',
 };
 
 typedef _Item = (IconData, String, String, WidgetBuilder, bool);
