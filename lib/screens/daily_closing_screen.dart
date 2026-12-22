@@ -12,6 +12,7 @@ import '../ui/share_card.dart';
 import '../ui/widgets.dart';
 import 'closing_assistant.dart';
 import '../logic/daily_closing.dart';
+import '../logic/money.dart';
 
 const _warehouseTarget = 'Wholesale';
 
@@ -105,7 +106,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
       final n = shopName(e['shop_id']);
       by[n] = (by[n] ?? 0) + toNum(e['purchase_amount']);
     }
-    return [for (final n in distTargets) (name: n, amount: (by[n] ?? 0).floorToDouble())];
+    return [for (final n in distTargets) (name: n, amount: round2(by[n]))];
   }
 
   void _hydrate() {
@@ -296,10 +297,10 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                   child: distLocked
                       ? Text(sar(distribution[i].amount), textAlign: TextAlign.end)
                       : TextFormField(
-                          initialValue: distribution[i].amount == 0 ? '' : distribution[i].amount.toStringAsFixed(0),
+                          initialValue: distribution[i].amount == 0 ? '' : '${distribution[i].amount}',
                           textAlign: TextAlign.end,
                           keyboardType: TextInputType.number,
-                          onChanged: (v) => setState(() => distribution[i] = (name: distribution[i].name, amount: double.tryParse(v) ?? 0)),
+                          onChanged: (v) => setState(() => distribution[i] = (name: distribution[i].name, amount: round2(v))),
                         ),
                 ),
               ]),
@@ -335,7 +336,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       initialValue: holders[i].amount == 0 ? '' : '${holders[i].amount}',
                       textAlign: TextAlign.end,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      onChanged: (v) => setState(() => holders[i].amount = double.tryParse(v) ?? 0),
+                      onChanged: (v) => setState(() => holders[i].amount = round2(v)),
                     ),
                   ),
                   IconButton(icon: const Icon(Icons.close), onPressed: holders.length > 1 ? () => setState(() { holders.removeAt(i); formKey++; }) : null),

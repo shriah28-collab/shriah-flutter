@@ -33,6 +33,8 @@ WalletTotals computeWalletTotals(List<Map<String, dynamic>> rowsL) {
         if ('${r['txn_date']}'.startsWith(m)) t.depositMonth += a;
       }
     } else {
+      // A rejected expense was not accepted, so it must not reduce the balance.
+      if (r['status'] == 'rejected') continue;
       t.expense += a;
       if ('${r['txn_date']}'.startsWith(m)) t.expenseMonth += a;
     }

@@ -12,11 +12,13 @@ import '../core/company_dir.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/pc_memos.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/log.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
+import '../ui/memo_view.dart';
 import '../ui/scanner.dart';
 import '../ui/share_card.dart';
 import '../ui/tutorial.dart';
@@ -744,13 +746,13 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: GestureDetector(
-                  onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: AttachmentView(img, bucket: productImagesBucket))),
+                  onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(img))),
                   child: Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
                     clipBehavior: Clip.antiAlias,
-                    child: isPdf ? Icon(Icons.insert_drive_file_outlined, size: 18, color: AppColors.muted) : Image.network(img, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.image_outlined, size: 18, color: AppColors.muted)),
+                    child: isPdf ? Icon(Icons.insert_drive_file_outlined, size: 18, color: AppColors.muted) : MemoThumb(img),
                   ),
                 ),
               ),
@@ -996,13 +998,13 @@ class _RecordFormState extends State<_RecordForm> {
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: Row(children: [
               GestureDetector(
-                onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: AttachmentView(memo!, bucket: productImagesBucket))),
+                onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(memo!))),
                 child: Container(
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)),
                   clipBehavior: Clip.antiAlias,
-                  child: isPdf ? Icon(Icons.description_outlined, color: AppColors.muted) : Image.network(memo!, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.image_outlined, color: AppColors.muted)),
+                  child: isPdf ? Icon(Icons.description_outlined, color: AppColors.muted) : MemoThumb(memo!),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1020,7 +1022,7 @@ class _RecordFormState extends State<_RecordForm> {
                     if (f == null) return;
                     setState(() => uploading = true);
                     try {
-                      final u = await uploadProductFile(f);
+                      final u = await uploadMemo(f);
                       safeSet(() => memo = u);
                     } catch (e) {
                       toastError(e);
@@ -1232,7 +1234,7 @@ class _ProductFormState extends State<_ProductForm> {
                         final f = await pickAttachment(context);
                         if (f == null) return;
                         try {
-                          final u = await uploadProductFile(f);
+                          final u = await uploadMemo(f);
                           setState(() => b.memoUrl = u);
                         } catch (err) {
                           toastError(err);

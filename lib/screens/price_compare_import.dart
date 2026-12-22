@@ -1,24 +1,33 @@
-// Port (first part) of src/components/price-compare/invoice-import-dialog.tsx: Import from Invoice, typed lines.
-// Scan / AI reading and Invoice Rules come in later parts. Saves the same rows the web app saves:
-// one price record per line (company, invoice date as memo date), new products created when no match,
-// and one price_compare_imports row per invoice (used for the duplicate-invoice warning).
+// Import from Invoice (web components/price-compare/invoice-import-dialog.tsx), typed lines.
+// AI reading and Invoice Rules are not here yet. The invoice page can be scanned or attached and is kept as the memo.
+// Every line is saved on its own: saved lines leave the list, lines that failed stay for another try.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
+import '../core/calc.dart' show fetchAllRows, rows;
+import '../core/company_dir.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/log.dart';
+import '../core/pc_memos.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
-import '../core/log.dart';
 import '../core/theme.dart';
+import '../logic/money.dart';
+import '../logic/price_import.dart';
+import '../ui/attachments.dart';
+import '../ui/doc_scan.dart';
+import '../ui/memo_view.dart';
 import '../ui/widgets.dart';
 import 'price_compare_screen.dart' show pcCompanyNames;
-
-/// Same matching as the web app: ignore spaces, symbols and case.
-String pcMatchKey(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9\u0600-\u06ff]+'), '');
+import 'purchase_tax_screen.dart' show supplierForm;
 
 class _ImportLine {
   final name = TextEditingController();
   final price = TextEditingController();
+  bool get isEmpty => name.text.trim().isEmpty && price.text.trim().isEmpty;
   void dispose() {
     name.dispose();
     price.dispose();
@@ -32,13 +41,14 @@ class PriceCompareImportScreen extends StatefulWidget {
 }
 
 class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
-  final company = TextEditingController();
+  String company = '';
   final invoiceNo = TextEditingController();
   String invoiceDate = riyadhToday();
   final lines = <_ImportLine>[_ImportLine()];
   List<String> companies = [];
-  String? duplicateWarning;
-  bool saving = false;
+  String? duplicateWarning, attachment;
+  bool saving = false, uploading = false, savedSome = false;
+  int _dupAsk = 0;
 
   @override
   void initState() {
@@ -48,7 +58,6 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
 
   @override
   void dispose() {
-    company.dispose();
     invoiceNo.dispose();
     for (final l in lines) {
       l.dispose();
@@ -56,221 +65,244 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     super.dispose();
   }
 
+  String? get companyId => CompanyDirectory.instance.find(company)?.id;
+
   /// Web: the same company + invoice number already imported → warn before saving.
   Future<void> _checkDuplicate() async {
-    final inv = invoiceNo.text.trim();
-    final co = company.text.trim();
+    final ask = ++_dupAsk, inv = invoiceNo.text.trim(), co = company.trim();
     if (inv.isEmpty || co.isEmpty) return safeSet(() => duplicateWarning = null);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (ask != _dupAsk) return;
     try {
-      final rows = await db
-          .from('price_compare_imports')
-          .select('invoice_date,created_at')
-          .eq('company_name', co)
-          .eq('invoice_no', inv)
-          .order('created_at', ascending: false)
-          .limit(1);
-      final list = rows as List;
-      safeSet(() => duplicateWarning = list.isEmpty
-          ? null
-          : tr('Invoice already imported on ') + '${list.first['created_at'] ?? ''}'.split('T').first);
+      final hit = findEarlierImport(
+        rows(await db.from('price_compare_imports').select('company_id,company_name,created_at').eq('invoice_no', inv).order('created_at', ascending: false).limit(50)),
+        companyId: companyId,
+        companyName: co,
+      );
+      if (ask != _dupAsk) return;
+      safeSet(() => duplicateWarning = hit == null ? null : '${tr('Invoice already imported on')} ${fmtDateTime(hit['created_at'])}');
     } catch (e, st) {
       logError('pc import dup', e, st);
     }
   }
 
-  Future<String> _productIdFor(String name, Map<String, String> known) async {
-    final key = pcMatchKey(name);
-    if (known.containsKey(key)) return known[key]!;
-    final created = await db
-        .from('price_compare_products')
-        .insert({'name': name.trim(), 'user_id': AppSession.instance.user!.id})
-        .select('id')
-        .single();
-    final id = '${created['id']}';
-    known[key] = id;
-    return id;
+  Future<void> _attach(Future<PickedFile?> Function() pick) async {
+    try {
+      final f = await pick();
+      if (f == null) return;
+      safeSet(() => uploading = true);
+      final u = await uploadMemo(f);
+      safeSet(() => attachment = u);
+    } on PlatformException catch (e) {
+      toast(e.message ?? tr('Scanner not available'), error: true);
+    } catch (e) {
+      toastError(e);
+    }
+    safeSet(() => uploading = false);
+  }
+
+  /// Document scanner: one page is kept as a picture, several pages become one PDF.
+  Future<PickedFile?> _scan() async {
+    final pages = await nativeDocScan();
+    if (pages.isEmpty) return null;
+    if (pages.length == 1) return PickedFile('invoice.jpg', pages.first);
+    final doc = pw.Document();
+    for (final p in pages) {
+      final img = pw.MemoryImage(p);
+      doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero, build: (_) => pw.Center(child: pw.Image(img, fit: pw.BoxFit.contain))));
+    }
+    return PickedFile('invoice.pdf', await doc.save());
+  }
+
+  Future<void> _saveLine(_ImportLine l, String co, Map<String, String> known) async {
+    final uid = AppSession.instance.user!.id;
+    final name = l.name.text.trim(), key = pcMatchKey(name);
+    var pid = known[key];
+    if (pid == null) {
+      final p = await db.from('price_compare_products').insert({'name': name, 'user_id': uid}).select('id').single();
+      pid = known[key] = '${p['id']}';
+    }
+    await db.from('price_compare_records').insert({
+      'product_id': pid, 'record_date': invoiceDate, 'supplier_name': co, 'purchase_price': double.parse(l.price.text.trim()), 'image_url': attachment, 'user_id': uid,
+    });
   }
 
   Future<void> _save() async {
-    final co = company.text.trim();
-    final inv = invoiceNo.text.trim();
-    if (co.isEmpty) return toast(tr('Company name is required'), error: true);
-    if (invoiceDate.isEmpty) return toast(tr('Invoice date is required'), error: true);
-    final valid = lines.where((l) => l.name.text.trim().isNotEmpty && (double.tryParse(l.price.text.trim()) ?? 0) > 0).toList();
-    if (valid.isEmpty) return toast(tr('Add at least one line with a name and price'), error: true);
-    setState(() => saving = true);
-    var saved = 0;
-    var skipped = 0;
-    var total = 0.0;
-    try {
-      // Existing products, keyed by the matching rule (no duplicate products).
-      final known = <String, String>{};
-      for (final p in (await db.from('price_compare_products').select('id,name').limit(5000)) as List) {
-        known.putIfAbsent(pcMatchKey('${p['name'] ?? ''}'), () => '${p['id']}');
-      }
-      for (final l in valid) {
-        final price = double.parse(l.price.text.trim());
-        try {
-          final pid = await _productIdFor(l.name.text, known);
-          await db.from('price_compare_records').insert({
-            'product_id': pid,
-            'record_date': invoiceDate,
-            'supplier_name': co,
-            'purchase_price': price,
-            'user_id': AppSession.instance.user!.id,
-          });
-          saved++;
-          total += price;
-        } catch (e) {
-          if (handleEntryRuleError(e)) {
-            if (mounted) {
-              setState(() => saving = false);
-              Navigator.pop(context, false);
-            }
-            return;
-          }
-          skipped++;
-          logError('pc import line', e, StackTrace.current);
-        }
-      }
-      await db.from('price_compare_imports').insert({
-        'company_id': null,
-        'company_name': co,
-        'invoice_no': inv.isEmpty ? null : inv,
-        'invoice_date': invoiceDate,
-        'total': total,
-        'lines_saved': saved,
-        'lines_skipped': skipped,
-        'lines_total': valid.length,
-        'lines_corrected': 0,
-        'attachment_url': null,
-        'created_by': AppSession.instance.user!.id,
-      });
-      toast(tr('Saved') + ': $saved');
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (handleEntryRuleError(e)) {
-        if (mounted) Navigator.pop(context, false);
-      } else {
-        toastError(e);
+    final co = company.trim(), inv = invoiceNo.text.trim();
+    if (co.isEmpty) return toast('Company name is required', error: true);
+    final todo = lines.where((l) => !l.isEmpty).toList();
+    if (todo.isEmpty) return toast('Add at least one line with a name and price', error: true);
+    for (final l in todo) {
+      if (pcMatchKey(l.name.text).isEmpty || (double.tryParse(l.price.text.trim()) ?? 0) <= 0) {
+        return toast('${tr('Every line needs a product name and a price')}${l.name.text.trim().isEmpty ? '' : ': ${l.name.text.trim()}'}', error: true);
       }
     }
-    if (mounted) setState(() => saving = false);
+    if (duplicateWarning != null && !await confirm(context, 'Save this invoice again?', message: duplicateWarning)) return;
+    if (!mounted) return;
+    setState(() => saving = true);
+    final done = <_ImportLine>[];
+    try {
+      // All products, page by page: the server returns at most 1000 rows at a time.
+      final known = productsByKey(await fetchAllRows(() => db.from('price_compare_products').select('id,name').order('created_at').order('id')));
+      for (final l in todo) {
+        try {
+          await _saveLine(l, co, known);
+          done.add(l);
+        } catch (e, st) {
+          if (!handleEntryRuleError(e)) logError('pc import line', e, st);
+        }
+      }
+    } catch (e) {
+      toastError(e);
+      return safeSet(() => saving = false);
+    }
+    if (done.isNotEmpty) {
+      savedSome = true;
+      try {
+        await db.from('price_compare_imports').insert({
+          'company_id': companyId, 'company_name': co, 'invoice_no': inv.isEmpty ? null : inv, 'invoice_date': invoiceDate,
+          'total': sumSar(done.map((l) => l.price.text.trim())), 'lines_saved': done.length, 'lines_skipped': 0, 'lines_total': done.length, 'lines_corrected': 0,
+          'attachment_url': attachment, 'created_by': AppSession.instance.user!.id,
+        });
+      } catch (e, st) {
+        logError('pc import log', e, st); // the prices are saved; only the history line is missing
+      }
+    }
+    if (!mounted) return;
+    if (done.length == todo.length) {
+      toast('${tr('Saved')}: ${done.length}');
+      Navigator.pop(context, true);
+      return;
+    }
+    setState(() {
+      lines.removeWhere(done.contains);
+      saving = false;
+    });
+    for (final l in done) {
+      l.dispose();
+    }
+    toast('${done.length} ${tr('saved')}, ${todo.length - done.length} ${tr('not saved. Check the lines left and save again.')}', error: true);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Import from Invoice')),
-        actions: [
-          IconButton(
-            key: const Key('pci-history'),
-            tooltip: tr('Import history'),
-            icon: const Icon(Icons.history),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceCompareImportHistory())),
+  Widget build(BuildContext context) => PopScope(
+        canPop: !savedSome && !saving,
+        // Some lines may already be saved: tell the list to reload.
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !saving) Navigator.pop(context, true);
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(tr('Import from Invoice')),
+            actions: [
+              IconButton(
+                key: const Key('pci-history'),
+                tooltip: tr('Import history'),
+                icon: const Icon(Icons.history),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceCompareImportHistory())),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Autocomplete<String>(
-            initialValue: TextEditingValue(text: company.text),
-            optionsBuilder: (v) => companies.where((c) => c.toLowerCase().contains(v.text.trim().toLowerCase())).take(20),
-            onSelected: (v) {
-              company.text = v;
-              _checkDuplicate();
-            },
-            fieldViewBuilder: (ctx, ctrl, node, onSubmit) => TextField(
-              controller: ctrl,
-              focusNode: node,
-              key: const Key('pci-company'),
-              decoration: InputDecoration(labelText: tr('Company')),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))),
+            ),
+          ),
+          body: ListView(padding: const EdgeInsets.all(16), children: [
+            FieldLabel('Company Name *'),
+            CompanyField(
+              fieldKey: const Key('pci-company'),
+              value: company,
+              extra: companies,
               onChanged: (v) {
-                company.text = v;
+                company = v;
                 _checkDuplicate();
               },
+              onAddNew: () async {
+                if (await supplierForm(context, needsReason: false)) await CompanyDirectory.instance.load(force: true);
+              },
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: invoiceNo,
-                key: const Key('pci-invoice-no'),
-                decoration: InputDecoration(labelText: tr('Invoice No')),
-                onChanged: (_) => _checkDuplicate(),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: TextField(key: const Key('pci-invoice-no'), controller: invoiceNo, decoration: InputDecoration(labelText: tr('Invoice No')), onChanged: (_) => _checkDuplicate()),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const Key('pci-date'),
-                icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                label: Text(invoiceDate),
-                onPressed: () async {
-                  final d = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.tryParse(invoiceDate) ?? DateTime.now(),
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime.now(),
-                  );
-                  if (d != null) setState(() => invoiceDate = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
-                },
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('pci-date'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                  label: Text(fmtDate(invoiceDate)),
+                  onPressed: () async {
+                    final d = await pickDate(context, DateTime.tryParse(invoiceDate) ?? riyadhNow());
+                    if (d != null) safeSet(() => invoiceDate = ymd(d));
+                  },
+                ),
               ),
-            ),
-          ]),
-          if (duplicateWarning != null) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
-              child: Text(duplicateWarning!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
-            ),
-          ],
-          const SizedBox(height: 16),
-          for (var i = 0; i < lines.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(children: [
+            ]),
+            if (duplicateWarning != null)
+              Container(
+                margin: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+                child: Text(duplicateWarning!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600)),
+              ),
+            const SizedBox(height: 12),
+            if (attachment == null)
+              Row(children: [
                 Expanded(
-                  flex: 3,
-                  child: TextField(controller: lines[i].name, decoration: InputDecoration(labelText: '${tr('Product')} ${i + 1}')),
+                  child: FilledButton.tonalIcon(
+                    key: const Key('pci-scan'),
+                    onPressed: uploading || saving ? null : () => _attach(_scan),
+                    icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                    label: Text(tr(uploading ? 'Uploading…' : 'Scan invoice')),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: TextField(
-                    controller: lines[i].price,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: tr('Purchase Price')),
+                  child: OutlinedButton.icon(
+                    key: const Key('pci-attach'),
+                    onPressed: uploading || saving ? null : () => _attach(() => pickAttachment(context)),
+                    icon: const Icon(Icons.attach_file, size: 18),
+                    label: Text(tr('Attach')),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: lines.length == 1
-                      ? null
-                      : () => setState(() {
-                            lines.removeAt(i).dispose();
-                          }),
-                ),
+              ])
+            else
+              Row(children: [
+                Icon(Icons.receipt_long_outlined, size: 18, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text(tr('Invoice attached'), style: const TextStyle(fontWeight: FontWeight.w600))),
+                TextButton(onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(attachment!))), child: Text(tr('View'))),
+                IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.close), onPressed: saving ? null : () => setState(() => attachment = null)),
               ]),
-            ),
-          TextButton.icon(
-            onPressed: () => setState(() => lines.add(_ImportLine())),
-            icon: const Icon(Icons.add),
-            label: Text(tr('Add Line')),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            key: const Key('pci-save'),
-            onPressed: saving ? null : _save,
-            child: Text(saving ? tr('Saving…') : tr('Save')),
-          ),
-        ],
-      ),
-    );
-  }
+            const SizedBox(height: 16),
+            for (final (i, l) in lines.indexed)
+              Padding(
+                key: ObjectKey(l),
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(children: [
+                  Expanded(flex: 3, child: TextField(key: Key('pci-name-$i'), controller: l.name, decoration: InputDecoration(labelText: '${tr('Product')} ${i + 1}'))),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: TextField(
+                      key: Key('pci-price-$i'),
+                      controller: l.price,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                      decoration: InputDecoration(labelText: tr('Price')),
+                    ),
+                  ),
+                  IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.close), onPressed: lines.length == 1 || saving ? null : () => setState(() => lines.removeAt(i).dispose())),
+                ]),
+              ),
+            TextButton.icon(key: const Key('pci-add-line'), onPressed: saving ? null : () => setState(() => lines.add(_ImportLine())), icon: const Icon(Icons.add), label: Text(tr('Add Line'))),
+          ]),
+        ),
+      );
 }
 
 /// Import history (web: listImports, newest first).

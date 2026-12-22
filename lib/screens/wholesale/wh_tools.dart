@@ -13,6 +13,7 @@ import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../logic/money.dart';
 import '../../ui/widgets.dart';
 
 // ---------------- Tab preferences ----------------
@@ -179,7 +180,7 @@ Future<void> showWholesaleReportExport(BuildContext context) async {
         Future<void> share() async {
           final now = DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now());
           final totalDue = res!.dues.fold<double>(0, (a, b) => a + b.$2);
-          final stockValue = res!.stock.fold<double>(0, (a, p) => a + toNum(p['stock']) * toNum(p['purchase_price']));
+          final stockTotal = res!.stock.fold<double>(0, (a, p) => a + stockValue(p['stock'], p['purchase_price']));
           await sharePdf('Wholesale-Report-${DateFormat('yyyy-MM-dd').format(DateTime.now())}.pdf', [
             pdfHeader('Wholesale Customer Due Report', subtitle: 'Generated $now'),
             pw.SizedBox(height: 8),
@@ -189,7 +190,7 @@ Future<void> showWholesaleReportExport(BuildContext context) async {
             pw.SizedBox(height: 8),
             pdfTable(['#', 'Product Name', 'Purchase Price', 'Sale Price', 'Stock Qty'], [
               for (final (i, p) in res!.stock.indexed) ['${i + 1}', '${p['name'] ?? '—'}', xMoney(p['purchase_price']), xMoney(p['price']), num2(p['stock'])],
-              ['', 'Stock value', xMoney(stockValue), '', ''],
+              ['', 'Stock value', xMoney(stockTotal), '', ''],
             ], right: {2, 3, 4}, widths: {0: .4, 1: 3, 2: 1, 3: 1, 4: .8}),
           ], text: 'Wholesale Report');
         }

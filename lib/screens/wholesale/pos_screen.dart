@@ -12,6 +12,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
 import '../../ui/scanner.dart';
+import '../../logic/money.dart';
 import '../../ui/widgets.dart';
 import 'invoice.dart';
 import 'wh_data.dart';
@@ -226,6 +227,9 @@ class _PosScreenState extends State<PosScreen> {
       if (sale && active == null) throw Exception('Please select customer first');
       final effName = (active?['name'] ?? party.text.trim()).toString();
       if (!sale && effName.isEmpty) throw Exception('Supplier name required');
+      if (sale && paidTooMuch(paidAmount, total)) {
+        throw Exception(tr('Paid is more than the invoice total. Enter the invoice total and record the extra as a customer advance payment.'));
+      }
       final s = sd!;
       if (sale && s.restricted) {
         if (widget.editId != null && !s.can('allow_invoice_edit')) throw Exception('Invoice edit is not allowed for your account');

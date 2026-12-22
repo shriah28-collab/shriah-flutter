@@ -1,11 +1,14 @@
 // Read-only sale / purchase detail sheets (from pos-sale-details-dialog.tsx, purchase-details-dialog.tsx).
 import 'package:flutter/material.dart';
 
+import '../../core/calc.dart' show rows;
 import '../../core/format.dart';
 import '../../core/rules.dart';
 import '../../core/i18n.dart';
+import '../../core/log.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../logic/money.dart';
 import '../../ui/widgets.dart';
 
 double chargeableQty(Map it) {
@@ -82,9 +85,16 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
   bool saving = false;
   int fk = 0;
 
+  /// Due already removed from this invoice by earlier sales returns; null until it is known.
+  double? returned;
+
+  Future<double> _loadReturned() async =>
+      returnedDue(rows(await db.from('sales_returns').select('return_value,refund_amount').eq('sale_id', widget.sale['id'])));
+
   @override
   void initState() {
     super.initState();
+    _loadReturned().then((v) => safeSet(() => returned = v), onError: (Object e, StackTrace st) => logError('sale returned due', e, st));
     db.from('shop_products').select('id,name,barcode,price,purchase_price,image_url').eq('is_deleted', false).neq('is_active', false).order('name').limit(3000)
         .then((r) => safeSet(() => products = [for (final p in r) Map<String, dynamic>.from(p)]))
         .catchError((_) {});
@@ -112,6 +122,9 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
 
   Future<void> _save() async {
     if (items.isEmpty) return toast('Add at least one item', error: true);
+    if (paidTooMuch(double.tryParse(paid.text) ?? 0, totals.total)) {
+      return toast('Paid is more than the invoice total. Enter the invoice total and record the extra as a customer advance payment.', error: true);
+    }
     setState(() => saving = true);
     final o = widget.sale, t = totals;
     final paidV = double.tryParse(paid.text) ?? 0, discV = double.tryParse(discount.text) ?? 0;
@@ -133,10 +146,11 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
       };
     }
     if (toNum(o['total']) != t.total) diff['total'] = {'from': toNum(o['total']), 'to': t.total};
-    final due = t.total - paidV;
     try {
+      // Saving without this number would bring back due that a return already removed.
+      final due = editedDue(t.total, paidV, returned ??= await _loadReturned());
       await db.from('shop_sales').update({
-        'items': items, 'subtotal': t.subtotal, 'tax': t.tax, 'total': t.total, 'discount': discV, 'paid_amount': paidV, 'due_amount': due < 0 ? 0 : due,
+        'items': items, 'subtotal': t.subtotal, 'tax': t.tax, 'total': t.total, 'discount': discV, 'paid_amount': paidV, 'due_amount': due,
         'payment_method': method, 'payment_breakdown': {method: paidV}, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
         'edit_count': toNum(o['edit_count']).toInt() + 1,
       }).eq('id', o['id']);
@@ -217,7 +231,7 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
         KV('Subtotal', sar(t.subtotal)),
         KV('VAT (included)', sar(t.tax)),
         KV('Total', sar(t.total), bold: true),
-        KV('Due', sar((t.total - (double.tryParse(paid.text) ?? 0)).clamp(0, double.infinity)), color: AppColors.danger),
+        KV('Due', sar(editedDue(t.total, double.tryParse(paid.text) ?? 0, returned ?? 0)), color: AppColors.danger),
       ]),
     );
   }
