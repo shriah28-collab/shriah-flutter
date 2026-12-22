@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
@@ -177,17 +179,17 @@ class Eyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
-        child: LayoutBuilder(builder: (context, box) => Row(children: [
+        child: Row(children: [
           if (number != null) ...[
             Text(number!, style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, color: AppColors.muted.withValues(alpha: .8))),
             const SizedBox(width: 6),
           ],
           // The title keeps its full width; the line only fills what is left.
-          ConstrainedBox(constraints: BoxConstraints(maxWidth: (box.maxWidth - (trailing == null ? 50 : 150)).clamp(60, double.infinity)), child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          ConstrainedBox(constraints: BoxConstraints(maxWidth: max(80, MediaQuery.sizeOf(context).width - (trailing == null ? 110 : 210))), child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
           const SizedBox(width: 8),
           Expanded(child: Container(height: 1, color: AppColors.border.withValues(alpha: .8))),
           if (trailing != null) ...[const SizedBox(width: 6), trailing!],
-        ])),
+        ]),
       );
 }
 

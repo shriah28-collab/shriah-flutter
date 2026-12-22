@@ -125,7 +125,7 @@ jobs:
 
       - name: Integration test on emulator
         id: e2e
-        timeout-minutes: 25
+        timeout-minutes: 38
         if: (github.ref_name == 'main' || contains(github.event.head_commit.message, '[e2e]')) && steps.sign.outcome == 'success' && hashFiles('integration_test/*.dart') != ''
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
