@@ -272,12 +272,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await shot(b, t, 'admin_90_ahsan_after');
   });
   await _step('admin print product list page', () async {
-    await _go(t, 'store-admin');
-    await _tap(t, find.text('Products').first);
-    if (!await _waitFor(t, find.byKey(const Key('prod-menu')), seconds: 8)) {
-      debugPrint('E2E NOTE products tab not reached from here');
-      return;
-    }
+    await _go(t, 'products');
+    if (!await _waitFor(t, find.byKey(const Key('prod-menu')))) throw 'products menu missing';
     await _tap(t, find.byKey(const Key('prod-menu')));
     await _pump(t, 1);
     await _tap(t, find.text('Print Product List').last);

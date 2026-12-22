@@ -694,8 +694,6 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 16), children: [
             Row(children: [
               IconButton(key: const Key('pc-back'), tooltip: tr('Back to products'), icon: const Icon(Icons.arrow_back), onPressed: () => _open(null)),
-              _titleIcon(),
-              const SizedBox(width: 10),
               Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)))),
               const TutorialButton('price_compare'),
               _menu(p, recs: recs, pdf: pdf, xlsx: xlsx, wa: wa),
@@ -882,7 +880,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CompanyName(or(r['supplier_name'], or(r['market_name'], '')), trailing: _userTag(r['user_id'])),
+            CompanyName(or(r['supplier_name'], or(r['market_name'], ''))),
+            _userTag(r['user_id']),
             const SizedBox(height: 4),
             Row(children: [
               Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
@@ -895,14 +894,6 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 Flexible(child: Text('$editor${r['updated_at'] != null ? ' · ${_riyadhClock(r['updated_at'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFB45309)))),
               ],
             ]),
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0x1A0EA5E9), borderRadius: BorderRadius.circular(6)),
-                child: Text('${tr(unit == 'pc' ? 'entered per piece' : 'entered per carton')}: ${entered.toStringAsFixed(2)}${off ? ' · ${tr('set pcs/ctn to compare')}' : ''}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
-              ),
-            ),
             if ('${r['notes'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
             if (img.isNotEmpty)
               Padding(
@@ -958,6 +949,14 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         else
           const SizedBox(width: 8),
       ]),
+      Padding(
+        padding: const EdgeInsets.only(left: 44),
+        child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0x1A0EA5E9), borderRadius: BorderRadius.circular(6)),
+                child: Text('${tr(unit == 'pc' ? 'entered per piece' : 'entered per carton')}: ${entered.toStringAsFixed(2)}${off ? ' · ${tr('set pcs/ctn to compare')}' : ''}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
+              ),
+      ),
       if (past.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(left: 44, right: 8),
