@@ -20,6 +20,8 @@ import '../ui/widgets.dart';
 import '../ui/share_card.dart';
 import '../logic/purchase_tax_math.dart';
 import '../core/log.dart';
+import '../core/zatca_qr.dart';
+import '../ui/scanner.dart';
 export '../logic/purchase_tax_math.dart';
 
 part 'purchase_tax_day.dart';
@@ -165,7 +167,8 @@ class _DayData {
   final List<Map<String, dynamic>> closings;
   final Map<String, dynamic>? day;
   final Map<String, dynamic>? pendingReopen;
-  _DayData(this.entries, this.bal, this.closings, this.day, this.pendingReopen);
+  final Map<String, String> names;
+  _DayData(this.entries, this.bal, this.closings, this.day, this.pendingReopen, this.names);
   bool get locked => bal['ledger_status'] == 'locked';
 }
 

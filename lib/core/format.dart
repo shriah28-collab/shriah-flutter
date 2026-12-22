@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:intl/intl.dart';
 
 final _money = NumberFormat('#,##0.00', 'en_US');
@@ -53,4 +55,13 @@ String or(dynamic v, String fallback) {
   if (v == null || v == false) return fallback;
   final s = v.toString();
   return s.isEmpty ? fallback : s;
+}
+
+/// Random id for a save request (UUID version 4).
+String uuidV4() {
+  final r = Random.secure(), b = List<int>.generate(16, (_) => r.nextInt(256));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
 }

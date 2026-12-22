@@ -39,6 +39,10 @@ cp tools/android_src/wa_share_paths.xml android/app/src/main/res/xml/wa_share_pa
 if ! grep -q 'washare' "$MAN"; then
   sed -i 's#</application>#    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.washare" android:exported="false" android:grantUriPermissions="true">\n            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/wa_share_paths"/>\n        </provider>\n    </application>#' "$MAN"
 fi
+# ML Kit document scanner (Import from Invoice): same scanner as the web app's Android build.
+if ! grep -q 'play-services-mlkit-document-scanner' "$GRADLE"; then
+  printf '\ndependencies {\n    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")\n}\n' >> "$GRADLE"
+fi
 if ! grep -q 'androidx.core:core' "$GRADLE"; then
   printf '\ndependencies {\n    implementation("androidx.core:core-ktx:1.13.1")\n}\n' >> "$GRADLE"
 fi

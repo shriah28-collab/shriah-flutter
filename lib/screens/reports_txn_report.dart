@@ -211,7 +211,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
         return list([('Sale Value', sale), ('Cost Value', cost), ('Profit', sale - cost)], [for (final x in arr) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${tr('Qty')} ${num2(x['qty'])} · ${tr('Profit')} ${num2(x['sale'] - x['cost'])}'), trailing: Text(sar(x['sale'])))], 'Product Sales');
       case 'stock':
         final p = rows(await fetchAllRows(() => db.from('shop_products_safe').select('name,stock,min_stock,purchase_price,price').eq('is_deleted', false).order('id')));
-        final arr = [for (final x in p) {'name': x['name'], 'stock': toNum(x['stock']), 'min': toNum(x['min_stock']), 'pv': toNum(x['stock']) * toNum(x['purchase_price']), 'sv': toNum(x['stock']) * toNum(x['price'])}]
+        final arr = [for (final x in p) {'name': x['name'], 'stock': toNum(x['stock']), 'min': toNum(x['min_stock']), 'pv': stockValue(x['stock'], x['purchase_price']), 'sv': stockValue(x['stock'], x['price'])}]
           ..sort((a, b) => (b['pv'] as num).compareTo(a['pv'] as num));
         final pv = arr.fold<num>(0, (s, x) => s + (x['pv'] as num)), sv = arr.fold<num>(0, (s, x) => s + (x['sv'] as num));
         return list([('Purchase Value', pv), ('Sale Value', sv), ('Est. Profit', sv - pv)], [for (final x in arr.take(300)) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${tr('Stock')} ${num2(x['stock'])}'), trailing: Text(sar(x['pv']), style: TextStyle(color: (x['stock'] as num) <= 0 ? AppColors.danger : null)))], 'Stock Value');

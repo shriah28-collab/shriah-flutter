@@ -10,6 +10,7 @@ import '../core/i18n.dart';
 import '../core/log.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../logic/money.dart';
 import '../ui/widgets.dart';
 
 part 'reports_txn_report.dart';

@@ -7,6 +7,7 @@ import '../../core/i18n.dart';
 import '../../core/rules.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../logic/money.dart';
 import '../../ui/widgets.dart';
 import 'wh_data.dart';
 
@@ -173,10 +174,11 @@ class SalesReturnWizard extends StatefulWidget {
 class _Line {
   final String? productId;
   final String key, name;
-  final double sold, already, price;
+  final double sold, already, free, price;
   double qty = 0;
   String reason = '';
-  _Line(this.key, this.productId, this.name, this.sold, this.already, this.price);
+  _Line(this.key, this.productId, this.name, this.sold, this.already, this.free, this.price);
+  double get value => returnLineValue(sold: sold, already: already, free: free, price: price, qty: qty);
 }
 
 class _SalesReturnWizardState extends State<SalesReturnWizard> {
@@ -213,12 +215,12 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       sale = s;
       lines = [
         for (final it in (s['items'] as List? ?? []))
-          _Line('${it['product_id'] ?? it['name']}', it['product_id']?.toString(), '${it['name']}', toNum(it['qty']).toDouble(), ret['${it['product_id'] ?? it['name']}'] ?? 0, toNum(it['price']).toDouble()),
+          _Line('${it['product_id'] ?? it['name']}', it['product_id']?.toString(), '${it['name']}', toNum(it['qty']).toDouble(), ret['${it['product_id'] ?? it['name']}'] ?? 0, toNum(it['free_qty']).toDouble(), toNum(it['price']).toDouble()),
       ];
     });
   }
 
-  double get value => lines.fold(0, (s, l) => s + l.qty * l.price);
+  double get value => sumSar(lines.map((l) => l.value));
   double get totalQty => lines.fold(0, (s, l) => s + l.qty);
   bool get canSubmit => totalQty > 0 && lines.every((l) => l.qty == 0 || (l.qty > 0 && l.qty <= l.sold - l.already && l.reason.isNotEmpty));
 
@@ -245,7 +247,8 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
   @override
   Widget build(BuildContext context) {
     final oldBal = balance?.currentDue ?? 0;
-    final newBal = refundType == 'due_reduction' ? oldBal - value : oldBal;
+    final preview = returnPreview(oldBalance: oldBal.toDouble(), value: value, saleDue: sale?['due_amount'], cash: refundType == 'cash');
+    final newBal = preview.newBalance;
     return Scaffold(
       appBar: AppBar(title: Text(tr('New Sales Return'))),
       body: ListView(padding: const EdgeInsets.all(12), children: [
@@ -299,7 +302,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
                       ),
                     ),
                   ]),
-                  if (l.qty > 0) Text('${tr('Line')}: ${sar(l.qty * l.price)}'),
+                  if (l.qty > 0) Text('${tr('Line')}: ${sar(l.value)}'),
                 ]),
               ),
             ),
@@ -312,7 +315,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
           KV('Return Value', sar(value), bold: true),
           KV('Old Balance', sar(oldBal)),
           KV('New Balance', sar(newBal), bold: true, color: newBal < 0 ? AppColors.danger : null),
-          if (refundType == 'cash') KV('Cash out to customer', sar(value), bold: true),
+          if (preview.cashOut > 0) KV('Cash out to customer', sar(preview.cashOut), bold: true),
           const SizedBox(height: 10),
           FilledButton(key: const Key('sr-submit'), onPressed: canSubmit && !busy ? _submit : null, child: Text(tr('Confirm return'))),
         ],

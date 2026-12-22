@@ -10,6 +10,7 @@ typedef Shot = Future<void> Function(IntegrationTestWidgetsFlutterBinding b, Wid
 
 const adminRoutes = [
   'summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'price-compare', 'company-vault', 'company-transactions', 'approvals',
+  'ahsan-account',
   'employees', 'daily-closing', 'daily-report', 'my-expenses', 'monthly-snapshot', 'profit-summary', 'monthly-closing', 'settings',
   'payroll', 'stock-count', 'low-stock', 'sales-return', 'shop-management', 'activity', 'rules-by-ahsan', 'live-tracking',
 ];
@@ -253,9 +254,94 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       });
 
   await simpleAdd('admin company transaction', 'company_transactions', 'company-transactions', [('ct-add', null), ('ct-amount', '500'), ('ct-save', null)]);
+  await _step('admin ahsan account entry', () async {
+    final before = await _count('ahsan_account_entries');
+    await _go(t, 'ahsan-account');
+    await _tap(t, find.byKey(const Key('aa-add')));
+    if (!await _waitFor(t, find.byKey(const Key('aa-amount')))) throw 'form missing';
+    await t.enterText(find.byKey(const Key('aa-amount')), '75.50');
+    await t.enterText(find.byKey(const Key('aa-note')), 'E2E entry');
+    await _tap(t, _keyPrefix('aa-cat-'));
+    await _pump(t, 1);
+    await _tap(t, find.text('Office Expense').last);
+    await _pump(t, 1);
+    await shot(b, t, 'admin_90_ahsan_form');
+    await _tap(t, find.byKey(const Key('aa-save')));
+    await _pump(t, 5);
+    if (await _count('ahsan_account_entries') != before + 1) throw 'entry not saved';
+    await shot(b, t, 'admin_90_ahsan_after');
+  });
+  await _step('admin print product list page', () async {
+    await _go(t, 'products');
+    if (!await _waitFor(t, find.byKey(const Key('prod-menu')))) throw 'products menu missing';
+    await _tap(t, find.byKey(const Key('prod-menu')));
+    await _pump(t, 1);
+    await _tap(t, find.text('Print Product List').last);
+    if (!await _waitFor(t, find.byKey(const Key('ppl-print')))) throw 'print page missing';
+    await shot(b, t, 'admin_90_print_list');
+  });
+  await _step('admin import from invoice', () async {
+    final before = await _count('price_compare_records'), logs = await _count('price_compare_imports');
+    final n = DateTime.now().millisecondsSinceEpoch % 1000000;
+    await _go(t, 'price-compare');
+    await shot(b, t, 'admin_90_price_list');
+    await _tap(t, find.byIcon(Icons.more_vert).first);
+    await _pump(t, 1);
+    await shot(b, t, 'admin_90_price_menu');
+    await _tap(t, find.text('Import from Invoice').last);
+    if (!await _waitFor(t, find.byKey(const Key('pci-company')))) throw 'import page missing';
+    await t.enterText(find.byKey(const Key('pci-company')), 'E2E Company');
+    await t.enterText(find.byKey(const Key('pci-invoice-no')), 'E2E-$n');
+    await t.enterText(find.byKey(const Key('pci-name-0')), 'E2E Import $n');
+    await t.enterText(find.byKey(const Key('pci-price-0')), '12.50');
+    await _tap(t, find.byKey(const Key('pci-add-line')));
+    await _pump(t, 1);
+    // Same product written differently: must use the product of line 1, not make a second one.
+    await t.enterText(find.byKey(const Key('pci-name-1')), 'e2e-import  $n');
+    await t.enterText(find.byKey(const Key('pci-price-1')), '13');
+    await _pump(t, 1);
+    await shot(b, t, 'admin_90_import');
+    await _tap(t, find.byKey(const Key('pci-save')));
+    await _pump(t, 8);
+    if (await _count('price_compare_records') != before + 2) throw 'prices not saved';
+    if (await _count('price_compare_imports') != logs + 1) throw 'import not logged';
+    final made = await db.from('price_compare_products').select('id').ilike('name', '%e2e%import%$n%');
+    if (made.length != 1) throw 'expected 1 product, found ${made.length}';
+  });
   await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)], openFirst: 'emp-');
   await simpleAdd('admin vault document', 'vault_documents', 'company-vault', [('vault-add', null), ('vd-name', 'E2E Document'), ('vd-save', null)]);
-  await simpleAdd('admin price compare product', 'price_compare_products', 'price-compare', [('pc-add-product', null), ('pp-name', 'E2E Product ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('pp-save', null)]);
+  await _step('admin price compare product', () async {
+    final n = DateTime.now().millisecondsSinceEpoch % 1000000, title = 'E2E Juice $n';
+    await _go(t, 'price-compare');
+    await _tap(t, find.byKey(const Key('pc-add-product')));
+    if (!await _waitFor(t, find.byKey(const Key('pp-name')))) throw 'form missing';
+    await t.enterText(find.byKey(const Key('pp-name')), title);
+    await t.enterText(find.byKey(const Key('pp-pcs')), '12');
+    await _pump(t, 1);
+    await shot(b, t, 'admin_90_product_form');
+    await _tap(t, find.byKey(const Key('pp-save')));
+    if (!await _waitFor(t, find.byKey(const Key('pc-add-record')))) throw 'product page did not open';
+    await _pump(t, 3); // the "Product added" message lies over the button for a moment
+    for (final (co, price) in const [('E2E Alpha', '24'), ('E2E Beta', '30'), ('E2E Alpha', '27')]) {
+      await _tap(t, find.byKey(const Key('pc-add-record')));
+      if (!await _waitFor(t, find.byKey(const Key('pr-supplier')))) throw 'price form missing';
+      await t.enterText(find.byKey(const Key('pr-supplier')), co);
+      await t.enterText(find.byKey(const Key('pr-price')), price);
+      await _pump(t, 1);
+      if (price == '27') await shot(b, t, 'admin_90_price_form');
+      await _tap(t, find.byKey(const Key('pr-save')));
+      await _pump(t, 4);
+    }
+    final p = await db.from('price_compare_products').select('id,pcs_per_ctn').eq('name', title).single();
+    final recs = await db.from('price_compare_records').select('price_unit').eq('product_id', p['id']);
+    if (p['pcs_per_ctn'] != 12 || recs.length != 3) throw 'wrong data saved: $p, ${recs.length} prices';
+    await shot(b, t, 'admin_90_product_page');
+    if (find.textContaining('27.00').evaluate().isEmpty) throw 'latest price of Alpha not shown';
+    await _tap(t, find.byKey(const Key('pc-historical')));
+    await _pump(t, 1);
+    if (find.textContaining('PC 2.00').evaluate().isEmpty) throw 'lowest piece price not shown';
+    await shot(b, t, 'admin_90_product_low');
+  });
 
   await _step('admin daily closing save', () async {
     await _go(t, 'daily-closing');

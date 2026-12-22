@@ -39,6 +39,7 @@ const _groups = <String, List<_Nav>>{
     _Nav('price-compare', 'Price Compare', Icons.trending_up, pageKey: 'price-compare'),
     _Nav('company-vault', 'Company Vault', Icons.folder_special_outlined, pageKey: 'company-vault'),
     _Nav('company-transactions', 'Company Transactions', Icons.apartment, pageKey: 'company-transactions'),
+    _Nav('ahsan-account', 'Ahsan Account', Icons.account_balance_wallet_outlined, adminOnly: true),
     _Nav('approvals', 'Review', Icons.fact_check_outlined, adminOnly: true),
     _Nav('employees', 'Employees', Icons.people_outline, pageKey: 'employees'),
     _Nav('live-tracking', 'Live Tracking', Icons.location_on_outlined, adminOnly: true),
@@ -283,7 +284,7 @@ class ShellState extends State<Shell> {
 
   static const _tint = {
     'ai-insights': Color(0xFFF59E0B), 'purchase-tax': Color(0xFFE11D48), 'price-compare': Color(0xFFF97316), 'company-vault': Color(0xFFF59E0B),
-    'company-transactions': Color(0xFF0EA5E9), 'approvals': Color(0xFF10B981), 'employees': Color(0xFF6366F1), 'daily-closing': Color(0xFFF97316),
+    'company-transactions': Color(0xFF0EA5E9), 'ahsan-account': Color(0xFF14B8A6), 'approvals': Color(0xFF10B981), 'employees': Color(0xFF6366F1), 'daily-closing': Color(0xFFF97316),
     'daily-report': Color(0xFF0EA5E9), 'my-expenses': Color(0xFF8B5CF6), 'monthly-snapshot': Color(0xFF14B8A6), 'profit-summary': Color(0xFF16A34A),
     'monthly-closing': Color(0xFF64748B), 'settings': Color(0xFFE11D48), 'summary': Color(0xFF14B8A6), 'shop': Color(0xFF0EA5E9),
     'store-admin': Color(0xFF6366F1), 'reports': Color(0xFF8B5CF6),

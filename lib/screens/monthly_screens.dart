@@ -41,10 +41,8 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
   final r = await Future.wait<dynamic>([
     db.from('shops').select().eq('is_deleted', false),
     fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('id')),
-    fetchAllRows(() => db.from('shop_products_safe').select('stock,purchase_price').eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('pos_customers').select('opening_due').eq('is_active', true).eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('shop_sales').select('due_amount').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
-    fetchAllRows(() => db.from('pos_payments').select('amount,allocated_amount,kind').order('id')),
+    // Stock value and customer receivable as they were at the end of the selected month.
+    db.rpc('wholesale_value_asof', params: {'_to': to}),
     fetchAllRows(() => db.from('employee_entries').select('entry_type,amount,txn_date').eq('is_deleted', false).lte('txn_date', to).order('id')),
     db.from('parties').select('party_type,opening_payable').eq('is_deleted', false),
   ]);
@@ -76,23 +74,20 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
   ];
   final tcp = summaries.fold<double>(0, (a, x) => a + toNum(x['cash_position']));
   final tbb = summaries.fold<double>(0, (a, x) => a + toNum(x['expected_balance']));
-  final stock = rows(r[2]).fold<double>(0, (a, p) => a + (toNum(p['stock']) < 0 ? 0 : toNum(p['stock'])) * (toNum(p['purchase_price']) < 0 ? 0 : toNum(p['purchase_price'])));
-  final od = rows(r[3]).fold<double>(0, (a, x) => a + toNum(x['opening_due']));
-  final ds = rows(r[4]).fold<double>(0, (a, x) => a + toNum(x['due_amount']));
-  final pin = rows(r[5]).where((p) => p['kind'] == 'payment_in').fold<double>(0, (a, x) => a + unallocatedPaymentAmount(x));
-  final recv = (od + ds - pin).clamp(0, double.infinity).toDouble();
+  final wh = Map<String, dynamic>.from(r[2] as Map);
+  final stock = toNum(wh['current_stock']).toDouble(), recv = toNum(wh['receivable']).toDouble();
   double given = 0, received = 0;
-  for (final e in rows(r[6])) {
+  for (final e in rows(r[3])) {
     e['entry_type'] == 'given' ? given += toNum(e['amount']) : received += toNum(e['amount']);
   }
-  final sup = rows(r[7]).where((p) => p['party_type'] == 'supplier').fold<double>(0, (a, x) => a + toNum(x['opening_payable']));
+  final sup = rows(r[4]).where((p) => p['party_type'] == 'supplier').fold<double>(0, (a, x) => a + toNum(x['opening_payable']));
   return {
     'company': {'total_cash_position': tcp, 'total_bank_balance': tbb, 'total_invest': opening + tcp, 'wholesale_value': stock + recv},
     'shops': summaries,
     'wholesale': {'current_stock': stock, 'receivable': recv, 'value': stock + recv},
     'employees': {'given': given, 'received': received, 'balance': given - received},
     'suppliers': {'total_due': sup},
-    'meta': {'company_opening': opening, 'generated_at': DateTime.now().toUtc().toIso8601String()},
+    'meta': {'company_opening': opening, 'generated_at': DateTime.now().toUtc().toIso8601String(), 'wholesale_as_of': to},
   };
 }
 
@@ -105,7 +100,7 @@ class MonthlySnapshotScreen extends StatefulWidget {
 class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
   final _k = GlobalKey<AsyncBodyState>();
   late String sel = () {
-    final n = DateTime.now();
+    final n = riyadhNow();
     return _first(DateTime(n.year, n.month - 1, 1));
   }();
   bool busy = false;
@@ -322,7 +317,7 @@ class MonthlyClosingScreen extends StatefulWidget {
 
 class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
   final _k = GlobalKey<AsyncBodyState>();
-  late String month = _first(DateTime.now());
+  late String month = _first(riyadhNow());
   final bank = TextEditingController();
   bool busy = false;
 

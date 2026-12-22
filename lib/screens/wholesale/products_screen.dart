@@ -11,6 +11,7 @@ import '../../ui/attachments.dart';
 import '../../ui/scanner.dart';
 import '../../ui/widgets.dart';
 import '../price_compare_screen.dart' show uploadProductFile;
+import 'product_list_export.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -24,7 +25,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   Future<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)> _load() async {
     final r = await Future.wait<dynamic>([
-      db.from('shop_products_safe').select().eq('is_deleted', false).order('sort_order').order('name'),
+      fetchAllRows(() => db.from('shop_products_safe').select().eq('is_deleted', false).order('sort_order').order('name').order('id')),
       db.from('shop_categories').select().order('sort_order'),
     ]);
     return (rows(r[0]), rows(r[1]));
@@ -64,7 +65,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
           return Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-              child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search products, barcode…')), onChanged: (v) => setState(() => q = v.trim())),
+              child: Row(children: [
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search products, barcode…')), onChanged: (v) => setState(() => q = v.trim()))),
+                if (canEdit)
+                  PopupMenuButton<String>(
+                    key: const Key('prod-menu'),
+                    onSelected: (v) {
+                      final names = {for (final c in cats) '${c['id']}': '${c['name']}'};
+                      if (v == 'print') Navigator.push(context, MaterialPageRoute(builder: (_) => PrintProductListScreen(list, names)));
+                      if (v == 'excel') exportProductsExcel(list, names);
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'print', child: Text(tr('Print Product List'))),
+                      PopupMenuItem(value: 'excel', child: Text(tr('Export Products (Excel)'))),
+                    ],
+                  ),
+              ]),
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,

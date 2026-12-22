@@ -32,7 +32,11 @@ Future<PickedFile?> pickAttachment(BuildContext context, {bool allowPdf = true})
       ]),
     ),
   );
-  if (choice == null) return null;
+  return choice == null ? null : pickAttachmentFrom(choice);
+}
+
+/// [choice]: camera, gallery or pdf.
+Future<PickedFile?> pickAttachmentFrom(String choice) async {
   if (choice == 'pdf') {
     final r = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf'], withData: true);
     final f = r?.files.single;
