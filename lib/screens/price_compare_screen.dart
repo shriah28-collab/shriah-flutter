@@ -40,25 +40,25 @@ import 'price_compare_tools.dart';
 const productImagesBucket = 'shop-product-images';
 
 /// uploadProductImage / uploadAttachmentFile (public bucket shop-product-images).
-Future<String> uploadProductFile(PickedFile f) async {
+Future<String> uploadProductFile(PickedFile f, {String prefix = ''}) async {
   final ext = f.ext == 'pdf' ? 'pdf' : 'jpg';
-  final path = '${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 30).toRadixString(36)}.$ext';
+  final path = '$prefix${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 30).toRadixString(36)}.$ext';
   await db.storage.from(productImagesBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: ext == 'pdf' ? 'application/pdf' : 'image/jpeg', cacheControl: '31536000'));
   return db.storage.from(productImagesBucket).getPublicUrl(path);
 }
 
 /// White background instead of the shelf behind the product (same service as the web cleanProductImage).
 /// When it does not work the original photo is kept.
-Future<String> cleanProductPhoto(String url) async {
+Future<String> cleanProductPhoto(String url, {bool quiet = false}) async {
   try {
     final r = await http
         .get(Uri.parse('https://shriah.shop/cdn-cgi/image/segment=foreground,background=white,fit=pad,width=1000,height=1000,quality=88,format=jpeg/$url'))
         .timeout(const Duration(seconds: 25));
     if (r.statusCode != 200 || !(r.headers['content-type'] ?? '').startsWith('image/')) throw Exception('clean photo ${r.statusCode}');
-    return await uploadProductFile(PickedFile('clean.jpg', r.bodyBytes));
+    return await uploadProductFile(PickedFile('clean.jpg', r.bodyBytes), prefix: 'clean-');
   } catch (e, st) {
     logError('clean photo', e, st);
-    toast('Kept the original photo (background could not be removed)');
+    if (!quiet) toast('Kept the original photo (background could not be removed)');
     return url;
   }
 }
@@ -225,6 +225,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             await _multiScan();
           case 'rules':
             await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const InvoiceRulesScreen()));
+          case 'clean':
+            await _cleanOldPhotos();
           case 'match':
             final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const MatchRulesScreen()));
             if (changed == true) _reload();
@@ -244,10 +246,38 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         if (p == null) PopupMenuItem(value: 'multi', child: ListTile(dense: true, leading: const Icon(Icons.qr_code_scanner), title: Text(tr('Multi Scan')))),
         if (p == null && a.isAdmin) PopupMenuItem(value: 'rules', child: ListTile(dense: true, leading: const Icon(Icons.menu_book_outlined), title: Text(tr('Invoice Rules')))),
         if (p == null && a.isAdmin) PopupMenuItem(value: 'match', child: ListTile(dense: true, leading: const Icon(Icons.tune), title: Text(tr('Matching Rules')))),
+        if (p == null && a.isAdmin && canEdit) PopupMenuItem(value: 'clean', child: ListTile(dense: true, leading: const Icon(Icons.auto_fix_high_outlined), title: Text(tr('Clean old product photos')))),
         PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Icons.business_outlined), title: Text(tr('Add Company')))),
         PopupMenuItem(value: 'refresh', child: ListTile(dense: true, leading: const Icon(Icons.refresh), title: Text(tr('Refresh')))),
       ],
     );
+  }
+
+  /// White background for photos uploaded before cleaning existed. The old files stay in storage.
+  Future<void> _cleanOldPhotos() async {
+    try {
+      final all = await fetchAllRows(() => db.from('price_compare_products').select('id,image_url').not('image_url', 'is', null).order('id'));
+      final todo = all.where((p) {
+        final u = '${p['image_url']}';
+        return u.contains('/$productImagesBucket/') && !RegExp(r'/(clean|web|rot)-[^/]*$').hasMatch(u) && !u.toLowerCase().contains('.pdf');
+      }).toList();
+      if (todo.isEmpty) return toast('All product photos are already clean');
+      if (!mounted || !await confirm(context, 'Remove the background of the product photos?', message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) return;
+      var ok = 0;
+      for (final (i, p) in todo.indexed) {
+        if (!mounted) return;
+        final url = '${p['image_url']}', clean = await cleanProductPhoto(url, quiet: true);
+        if (clean != url) {
+          await db.from('price_compare_products').update({'image_url': clean}).eq('id', p['id']);
+          ok++;
+        }
+        if ((i + 1) % 10 == 0) toast('${tr('Cleaning photos…')} ${i + 1} / ${todo.length}');
+      }
+      toast('${tr('Cleaned')}: $ok${ok < todo.length ? ' · ${todo.length - ok} ${tr('failed')}' : ''}');
+      if (mounted) _reload();
+    } catch (e) {
+      toastError(e);
+    }
   }
 
   Widget _thumb(dynamic url, double size, {double radius = 14, double icon = 20}) => ClipRRect(
