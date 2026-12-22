@@ -24,6 +24,7 @@ import '../ui/widgets.dart';
 import 'employees/wallet.dart' show addDaysYmd;
 import 'purchase_tax_screen.dart' show supplierForm;
 import '../ui/offline_bar.dart';
+import 'price_compare_import.dart';
 
 const _pcCols = 'id,name,barcode,category,brand,unit,notes,image_url,sale_price,user_id,created_by_name,created_by_role,created_at';
 const productImagesBucket = 'shop-product-images';
@@ -164,6 +165,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             await _editProduct(p!);
           case 'del':
             await _deleteProduct(p!);
+          case 'import':
+            final imported = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const PriceCompareImportScreen()));
+            if (imported == true) setState(() => reload++);
           case 'company':
             await _addCompany();
           case 'refresh':
@@ -176,6 +180,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         if (p != null) PopupMenuItem(value: 'wa', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.share_outlined), title: Text(tr('Share on WhatsApp')))),
         if (p != null && canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Icons.edit_outlined), title: Text(tr('Edit Product')))),
         if (p != null && canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Icons.delete_outline, color: AppColors.danger), title: Text(tr('Delete Product'), style: const TextStyle(color: AppColors.danger)))),
+        PopupMenuItem(value: 'import', child: ListTile(dense: true, leading: const Icon(Icons.receipt_long_outlined), title: Text(tr('Import from Invoice')))),
         PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Icons.business_outlined), title: Text(tr('Add Company')))),
         PopupMenuItem(value: 'refresh', child: ListTile(dense: true, leading: const Icon(Icons.refresh), title: Text(tr('Refresh')))),
       ],
