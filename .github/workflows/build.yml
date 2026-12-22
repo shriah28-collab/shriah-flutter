@@ -103,7 +103,7 @@ jobs:
 
       - name: Build test APK (before the emulator starts, to keep memory free)
         id: testapk
-        if: steps.sign.outcome == 'success' && github.ref_name == 'main'
+        if: steps.sign.outcome == 'success' && (github.ref_name == 'main' || contains(github.event.head_commit.message, '[e2e]'))
         continue-on-error: true
         env:
           E2E_ACCOUNTS: ${{ secrets.E2E_ACCOUNTS }}
@@ -113,7 +113,7 @@ jobs:
           ls -la build/app/outputs/flutter-apk/ >> ci_testapk.txt
 
       - name: Enable KVM
-        if: steps.sign.outcome == 'success' && github.ref_name == 'main'
+        if: steps.sign.outcome == 'success' && (github.ref_name == 'main' || contains(github.event.head_commit.message, '[e2e]'))
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -126,7 +126,7 @@ jobs:
       - name: Integration test on emulator
         id: e2e
         timeout-minutes: 25
-        if: github.ref_name == 'main' && steps.sign.outcome == 'success' && hashFiles('integration_test/*.dart') != ''
+        if: (github.ref_name == 'main' || contains(github.event.head_commit.message, '[e2e]')) && steps.sign.outcome == 'success' && hashFiles('integration_test/*.dart') != ''
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -140,7 +140,7 @@ jobs:
 
       - name: Build LIVE APK (same code as the tested APK, only the database differs)
         id: live
-        if: steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success'
+        if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success'
         continue-on-error: true
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
@@ -193,7 +193,8 @@ jobs:
           for x in "analyze:${{ steps.analyze.outcome }}" "unit:${{ steps.unit.outcome }}" "build:${{ steps.build.outcome }}" "sign:${{ steps.sign.outcome }}"; do
             [ "${x#*:}" = success ] || { echo "::error::${x%%:*} did not pass (${x#*:})"; exit 1; }
           done
-          # Emulator tests and the LIVE build run on main only (branch builds stop after the signed APK).
+          if [ "${{ steps.e2e.outcome }}" = failure ]; then echo "::error::e2e did not pass"; exit 1; fi
+          # The LIVE build runs on main only. A branch runs the emulator tests when the commit message has [e2e].
           if [ "${{ github.ref_name }}" = main ]; then
             [ "${{ steps.e2e.outcome }}" = success ] || { echo "::error::e2e did not pass (${{ steps.e2e.outcome }})"; exit 1; }
             [ "${{ steps.live.outcome }}" = success ] || { echo "::error::live APK did not build"; exit 1; }

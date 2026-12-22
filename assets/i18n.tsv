@@ -1679,3 +1679,32 @@ Copy not allowed here	النسخ غير مسموح هنا	এখানে কপ
 No category	لا فئة	কোনো ক্যাটাগরি নেই
 Ahsan Account entry	قيد حساب أحسن	আহসান অ্যাকাউন্ট এন্ট্রি
 It moves to the Recycle Bin in Settings. You can restore it there.	ينتقل إلى سلة المحذوفات في الإعدادات. يمكنك استعادته من هناك.	এটা Settings-এর রিসাইকেল বিনে যাবে। সেখান থেকে ফিরিয়ে আনা যাবে।
+Add Line	إضافة سطر	লাইন যোগ করুন
+Add at least one line with a name and price	أضف سطراً واحداً على الأقل بالاسم والسعر	নাম ও দামসহ অন্তত একটা লাইন দিন
+Add entry	إضافة قيد	এন্ট্রি যোগ করুন
+Attach	إرفاق	ফাইল দিন
+Attached file	ملف مرفق	সংযুক্ত ফাইল
+Attachment (optional)	مرفق (اختياري)	ফাইল (ঐচ্ছিক)
+Employee (optional)	الموظف (اختياري)	কর্মচারী (ঐচ্ছিক)
+Shop (optional)	المتجر (اختياري)	শপ (ঐচ্ছিক)
+Every line needs a product name and a price	كل سطر يحتاج اسم منتج وسعراً	প্রতি লাইনে পণ্যের নাম ও দাম লাগবে
+File is larger than 20 MB	الملف أكبر من 20 ميجابايت	ফাইল ২০ MB-এর বড়
+Import history	سجل الاستيراد	ইমপোর্টের ইতিহাস
+Income & expenses	الدخل والمصروفات	আয় ও খরচ
+Invoice No	رقم الفاتورة	ইনভয়েস নম্বর
+Invoice already imported on	تم استيراد الفاتورة في	এই ইনভয়েস আগে ইমপোর্ট হয়েছে:
+Invoice attached	تم إرفاق الفاتورة	ইনভয়েস যুক্ত আছে
+No categories yet. Add them from the ⋮ menu → Manage categories.	لا توجد فئات بعد. أضفها من قائمة ⋮ ← إدارة الفئات.	এখনো ক্যাটাগরি নেই। ⋮ মেনু → Manage categories থেকে যোগ করুন।
+No categories.	لا توجد فئات.	কোনো ক্যাটাগরি নেই।
+No entries for this filter. Tap + to add one.	لا توجد قيود لهذا الفلتر. اضغط + للإضافة.	এই ফিল্টারে কোনো এন্ট্রি নেই। যোগ করতে + চাপুন।
+No imports yet	لا توجد عمليات استيراد بعد	এখনো কোনো ইমপোর্ট নেই
+Not in the list now	غير موجود في القائمة الآن	এখন তালিকায় নেই
+Optional description	وصف اختياري	বিবরণ (ঐচ্ছিক)
+Pick a category, shop or employee	اختر فئة أو متجراً أو موظفاً	ক্যাটাগরি, শপ বা কর্মচারী বেছে নিন
+Price	السعر	দাম
+Save this invoice again?	حفظ هذه الفاتورة مرة أخرى؟	এই ইনভয়েস আবার সেভ করবেন?
+Scanner not available	الماسح غير متاح	স্ক্যানার পাওয়া যাচ্ছে না
+Type a category name	اكتب اسم الفئة	ক্যাটাগরির নাম লিখুন
+not saved. Check the lines left and save again.	لم تُحفظ. راجع الأسطر المتبقية واحفظ مرة أخرى.	টি সেভ হয়নি। বাকি লাইন দেখে আবার সেভ করুন।
+saved	محفوظ	টি সেভ হয়েছে
+Paid is more than the invoice total. Enter the invoice total and record the extra as a customer advance payment.	المدفوع أكبر من إجمالي الفاتورة. أدخل إجمالي الفاتورة وسجّل الزيادة كدفعة مقدمة للعميل.	Paid ইনভয়েসের মোটের চেয়ে বেশি। এখানে মোট টাকা লিখুন, বাড়তি টাকা কাস্টমারের অ্যাডভান্স পেমেন্ট হিসেবে লিখুন।
