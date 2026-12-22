@@ -146,7 +146,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
   }
 
   Widget _bigTotal(String label, double v, Color c) => Panel(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.withValues(alpha: .08), AppColors.card]),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.withValues(alpha: .08), AppColors.card), AppColors.card]),
         borderColor: c.withValues(alpha: .2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: c)),
