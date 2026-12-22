@@ -1,8 +1,8 @@
 Resolving dependencies...
 Downloading packages...
   archive 3.6.1 (4.7.1 available)
-  bidi 2.0.13 (3.0.0 available)
-  cross_file 0.3.5+5 (0.4.0 available)
+  bidi 2.0.13 (3.0.1 available)
+  cross_file 0.3.5+5 (0.4.1 available)
   dbus 0.7.15 (0.8.1 available)
   equatable 2.1.0 (3.0.0 available)
   file_picker 8.3.7 (13.6.3 available)
@@ -22,7 +22,7 @@ Downloading packages...
   mobile_scanner 6.0.11 (7.5.1 available)
   package_info_plus 9.0.1 (10.2.2 available)
   package_info_plus_platform_interface 3.2.1 (4.1.0 available)
-  pdf 3.12.0 (3.13.1 available)
+  pdf 3.12.0 (3.14.0 available)
   permission_handler 12.0.3 (13.1.1 available)
   permission_handler_android 13.0.1 (14.2.1 available)
   proj4dart 2.1.0 (3.0.1 available)
