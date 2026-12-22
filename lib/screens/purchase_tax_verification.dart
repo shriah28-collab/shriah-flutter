@@ -122,19 +122,52 @@ class _FinalVerificationState extends State<_FinalVerification> {
 }
 
 // ---------------- Entry form ----------------
-Future<bool> ptEntryForm(BuildContext context, {required String shopId, required String date, required Map<String, dynamic> rules, Map<String, dynamic>? edit}) async {
+typedef PtPrefill = ({String? companyId, String invoiceNo, String invoiceDate, String total, PickedFile? file});
+
+/// Price Compare → "Save + Tax": a new purchase filled in from the imported invoice. The person checks and saves it.
+Future<bool> ptEntryFromInvoice(BuildContext context, {String? companyId, required String invoiceNo, required String invoiceDate, required String total, PickedFile? file}) async {
+  try {
+    final r = await Future.wait<dynamic>([db.rpc('pt_list_shops'), myEntryRules()]);
+    final shops = rows(r[0]);
+    if (!context.mounted) return false;
+    if (shops.isEmpty) {
+      toast('No Shop Access', error: true);
+      return false;
+    }
+    final shop = shops.length == 1
+        ? '${shops.first['id']}'
+        : await showDialog<String>(
+            context: context,
+            builder: (c) => SimpleDialog(title: Text(tr('Which shop?')), children: [for (final s in shops) SimpleDialogOption(onPressed: () => Navigator.pop(c, '${s['id']}'), child: Text('${s['name']}'))]),
+          );
+    if (shop == null || !context.mounted) return false;
+    return await ptEntryForm(
+      context,
+      shopId: shop,
+      date: riyadhToday(),
+      rules: (r[1] as EntryRules).module('purchase_tax'),
+      prefill: (companyId: companyId, invoiceNo: invoiceNo, invoiceDate: invoiceDate, total: total, file: file),
+    );
+  } catch (e) {
+    toastError(e);
+    return false;
+  }
+}
+
+Future<bool> ptEntryForm(BuildContext context, {required String shopId, required String date, required Map<String, dynamic> rules, Map<String, dynamic>? edit, PtPrefill? prefill}) async {
   final companies = rows(await db.from('purchaser_companies').select().order('name'));
   if (!context.mounted) return false;
   var kind = '${edit?['entry_type'] ?? 'purchase'}';
   final canCashIn = rules['can_cash_in'] != false;
   final p0 = edit == null ? null : paymentsForEntry(edit);
-  String? companyId = edit?['company_id']?.toString();
-  final amount = TextEditingController(text: edit == null ? '' : (toNum(edit['entered_halalas']) / 100).toStringAsFixed(2));
+  final known = companies.where((c) => c['id'] == prefill?.companyId && c['is_active'] != false).firstOrNull;
+  String? companyId = edit?['company_id']?.toString() ?? known?['id']?.toString();
+  final amount = TextEditingController(text: edit == null ? (prefill?.total ?? '') : (toNum(edit['entered_halalas']) / 100).toStringAsFixed(2));
   var mode = '${edit?['amount_mode'] ?? 'inclusive'}', treatment = '${edit?['vat_treatment'] ?? 'standard'}', klass = '${edit?['classification'] ?? 'domestic'}';
   var recoverable = edit?['recoverable'] ?? true;
-  var vatNo = '${edit?['supplier_vat_no'] ?? ''}';
-  final invoice = TextEditingController(text: '${edit?['invoice_no'] ?? ''}');
-  var invDate = '${edit?['invoice_date'] ?? (edit == null ? riyadhToday() : date)}';
+  var vatNo = '${edit?['supplier_vat_no'] ?? known?['vat_number'] ?? ''}';
+  final invoice = TextEditingController(text: '${edit?['invoice_no'] ?? prefill?.invoiceNo ?? ''}');
+  var invDate = '${edit?['invoice_date'] ?? (edit == null ? prefill?.invoiceDate ?? riyadhToday() : date)}';
   final notes = TextEditingController(text: '${edit?['notes'] ?? ''}');
   final rate = TextEditingController(text: '${toNum(edit?['vat_rate_bp'] ?? 1500) / 100}'.replaceAll(RegExp(r'\.0$'), ''));
   final cashC = TextEditingController(text: p0 == null ? '' : (p0.cash / 100).toStringAsFixed(2)), bankC = TextEditingController(text: p0 == null ? '' : (p0.bank / 100).toStringAsFixed(2));
@@ -148,7 +181,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               : (p0.cash == 0 && p0.bank == 0)
                   ? 'due'
                   : 'split';
-  final atts = <PickedFile>[];
+  final atts = <PickedFile>[if (prefill?.file != null) prefill!.file!];
   var saving = false;
   // Same company + same invoice number already saved? Warn while typing (the database also blocks it).
   String? dupDate;

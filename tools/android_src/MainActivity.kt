@@ -3,6 +3,10 @@ package com.shriahgroup.shriah_erp
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanner
@@ -46,8 +50,82 @@ class MainActivity : FlutterActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
+    // ---- The phone's own speech recogniser, without any popup (web SpeechPlugin.java) ----
+    private var speech: SpeechRecognizer? = null
+    private var speechResult: MethodChannel.Result? = null
+    private lateinit var speechChannel: MethodChannel
+
+    private fun closeSpeech() {
+        speech?.destroy()
+        speech = null
+    }
+
+    private fun listen(lang: String?, result: MethodChannel.Result) {
+        if (speechResult != null) { result.error("BUSY", "Already listening", null); return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            result.error("UNAVAILABLE", "Speech recognition is not available on this phone", null)
+            return
+        }
+        closeSpeech()
+        speechResult = result
+        fun finish(send: (MethodChannel.Result) -> Unit) {
+            val r = speechResult
+            speechResult = null
+            closeSpeech()
+            if (r != null) send(r)
+        }
+        val rec = SpeechRecognizer.createSpeechRecognizer(this)
+        speech = rec
+        rec.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {
+                speechChannel.invokeMethod("level", ((rmsdB + 2f) / 12f).coerceIn(0f, 1f).toDouble())
+            }
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) = finish {
+                if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) it.success(emptyList<String>())
+                else it.error("ERR_$error", "Speech error $error", null)
+            }
+            override fun onResults(results: Bundle?) = finish {
+                it.success(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.toList() ?: emptyList<String>())
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { speechChannel.invokeMethod("partial", it) }
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            if (!lang.isNullOrEmpty()) putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+        }
+        try {
+            rec.startListening(i)
+        } catch (e: Exception) {
+            finish { it.error("START", "Could not start the microphone", null) }
+        }
+    }
+
+    override fun onDestroy() {
+        speechResult = null
+        closeSpeech()
+        super.onDestroy()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        speechChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shriah/speech")
+        speechChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "listen" -> listen(call.argument<String>("lang"), result)
+                "stop" -> { speech?.stopListening(); result.success(null) }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "shriah/doc_scan").setMethodCallHandler { call, result ->
             if (call.method != "scan") { result.notImplemented(); return@setMethodCallHandler }
             if (docResult != null) { result.error("BUSY", "A scan is already open", null); return@setMethodCallHandler }

@@ -1741,3 +1741,79 @@ Landscape	أفقي	আড়াআড়ি
 Preparing…	جارٍ التحضير…	তৈরি হচ্ছে…
 Print / Share PDF	طباعة / مشاركة PDF	PDF প্রিন্ট / শেয়ার
 Tip: Landscape is better for this many columns.	الاتجاه الأفقي أفضل لهذا العدد من الأعمدة.	এত কলামের জন্য আড়াআড়ি ভালো।
+1 · Voice names	١ · أسماء صوتية	১ · ভয়েস নাম
+2 · Arabic reading (Bangla)	٢ · النطق العربي (بالبنغالية)	২ · আরবি উচ্চারণ (বাংলায়)
+3 · Invoice names	٣ · أسماء الفواتير	৩ · ইনভয়েসের নাম
+4 · Search tags	٤ · وسوم البحث	৪ · সার্চ ট্যাগ
+Add photo	إضافة صورة	ছবি যোগ করুন
+Add your own tag…	أضف وسمك…	নিজের ট্যাগ লিখুন…
+Already added, same price — skip	مضاف سابقاً بنفس السعر — تخطَّ	আগেই আছে, দাম একই — বাদ
+Best	الأفضل	সেরা
+Blue = taught here · grey = learned from searches	الأزرق = تم تعليمه هنا · الرمادي = تعلّم من البحث	নীল = এখানে শেখানো · ধূসর = সার্চ থেকে শেখা
+Blue = typed by you · grey = AI · tap a tag to turn it off	الأزرق = كتبته أنت · الرمادي = AI · اضغط الوسم لإيقافه	নীল = আপনার লেখা · ধূসর = AI · বন্ধ করতে ট্যাগে চাপুন
+Camera not available	الكاميرا غير متاحة	ক্যামেরা পাওয়া যাচ্ছে না
+Cheaper at	أرخص عند	কম দামে আছে
+Check price! Was	تحقق من السعر! كان	দাম দেখুন! আগে ছিল
+Clear all scanned products?	مسح كل المنتجات الممسوحة؟	স্ক্যান করা সব পণ্য মুছবেন?
+Continue what you typed before?	هل تريد متابعة ما كتبته سابقاً؟	আগে যা লিখেছিলেন সেটা চালিয়ে যাবেন?
+Discard this draft?	حذف هذه المسودة؟	এই ড্রাফট ফেলে দেবেন?
+Existing product	منتج موجود	পণ্যটি আছে
+Exists — first price from this company	موجود — أول سعر من هذه الشركة	পণ্য আছে — এই কোম্পানির প্রথম দাম
+Finish	إنهاء	শেষ
+Flash	الفلاش	ফ্ল্যাশ
+Global word rules (all products)	قواعد الكلمات العامة (كل المنتجات)	সব পণ্যের শব্দের নিয়ম
+Heard	سُمع	শোনা গেছে
+Hide name links	إخفاء روابط الأسماء	নামের লিংক লুকান
+How invoices write this product · made when you link a name during Import	كيف تكتب الفواتير هذا المنتج · يُنشأ عند ربط اسم أثناء الاستيراد	ইনভয়েসে এই পণ্য যেভাবে লেখা থাকে · Import-এ নাম লিংক করলে তৈরি হয়
+If one name has this word and the other not, they are different products.	إذا وُجدت هذه الكلمة في اسم دون الآخر فهما منتجان مختلفان.	এক নামে এই শব্দ আছে, অন্যটায় নেই — তাহলে আলাদা পণ্য।
+Kept the original photo (background could not be removed)	تم الاحتفاظ بالصورة الأصلية (تعذرت إزالة الخلفية)	আসল ছবিই রাখা হলো (ব্যাকগ্রাউন্ড মোছা যায়নি)
+Last price was in another unit — set Packing to compare	آخر سعر كان بوحدة أخرى — حدد التعبئة للمقارنة	আগের দাম অন্য এককে ছিল — মেলাতে প্যাকিং লিখুন
+Listening… say the product name	جارٍ الاستماع… قل اسم المنتج	শুনছি… পণ্যের নাম বলুন
+Looks like	يبدو مثل	দেখতে মিলে
+Microphone permission denied	تم رفض إذن الميكروفون	মাইক্রোফোনের অনুমতি নেই
+Multi Scan	مسح متعدد	একসাথে অনেক স্ক্যান
+Name links (invoice name → product)	روابط الأسماء (اسم الفاتورة ← المنتج)	নামের লিংক (ইনভয়েসের নাম → পণ্য)
+No links yet. They are made when you link a line during an import.	لا روابط بعد. تُنشأ عند ربط سطر أثناء الاستيراد.	এখনও লিংক নেই। Import-এর সময় লাইন লিংক করলে তৈরি হয়।
+No price yet	لا سعر بعد	এখনও দাম নেই
+Not counted when names are compared.	لا تُحسب عند مقارنة الأسماء.	নাম মেলানোর সময় ধরা হয় না।
+Not tested with AI here. Test it in the web app before you rely on it.	لم تُختبر بالذكاء الاصطناعي هنا. اختبرها في تطبيق الويب قبل الاعتماد عليها.	এখানে AI দিয়ে পরীক্ষা করা হয়নি। ভরসা করার আগে ওয়েব অ্যাপে পরীক্ষা করুন।
+Nothing to change	لا شيء للتغيير	বদলানোর কিছু নেই
+Nothing to save — tick the lines you want to import.	لا شيء للحفظ — حدد السطور المطلوبة.	সেভ করার কিছু নেই — যে লাইনগুলো চান তাতে টিক দিন।
+Photos of several invoices	صور عدة فواتير	কয়েকটা ইনভয়েসের ছবি
+Product says	المنتج يقول	পণ্যে লেখা
+Remembered	تم الحفظ في الذاكرة	মনে রাখলাম
+Remove these rules?	إزالة هذه القواعد؟	এই নিয়মগুলো মুছবেন?
+Save all changes	حفظ كل التغييرات	সব পরিবর্তন সেভ করুন
+Selected once · used for all sections below	يُختار مرة واحدة · يُستخدم في كل الأقسام أدناه	একবার বেছে নিলেই নিচের সব জায়গায় কাজ করবে
+Shown as the main name in Bangla mode and used in search	يظهر كاسم رئيسي في الوضع البنغالي ويُستخدم في البحث	বাংলা মোডে মূল নাম হিসেবে দেখায়, সার্চেও লাগে
+Skipped	متخطاة	বাদ
+Speech recognition is not available on this phone	التعرف على الصوت غير متاح في هذا الهاتف	এই ফোনে ভয়েস চেনার ব্যবস্থা নেই
+Suggestion	اقتراح	সাজেশন
+Tap the microphone and say it the way people say it, or type. Several with commas. Then tap +.	اضغط الميكروفون وقلها كما يقولها الناس، أو اكتبها. افصل بفواصل ثم اضغط +.	মাইকে চাপ দিয়ে মানুষ যেভাবে বলে সেভাবে বলুন, বা লিখুন। একাধিক হলে কমা দিন। তারপর + চাপুন।
+The rules text is empty.	نص القواعد فارغ.	নিয়মের লেখা খালি।
+These words mean the same product word.	هذه الكلمات بمعنى واحد.	এই শব্দগুলোর মানে একই।
+This barcode is already on	هذا الباركود موجود على	এই বারকোড আগেই আছে
+This company already has rules. Open them with Edit.	لهذه الشركة قواعد بالفعل. افتحها بزر التعديل.	এই কোম্পানির নিয়ম আগেই আছে। Edit দিয়ে খুলুন।
+To save	للحفظ	সেভ হবে
+Top result right?	هل النتيجة الأولى صحيحة؟	প্রথম ফলটা কি ঠিক?
+Total after tax	الإجمالي بعد الضريبة	ট্যাক্সসহ মোট
+Used by Import from Invoice (“Looks like: …”).	يُستخدم في الاستيراد من الفاتورة («يبدو مثل: …»).	Import from Invoice-এ লাগে (“দেখতে মিলে: …”)।
+Voice search failed	فشل البحث الصوتي	ভয়েস সার্চ হয়নি
+What people say…	ما يقوله الناس…	মানুষ যা বলে…
+Write at least one word.	اكتب كلمة واحدة على الأقل.	অন্তত একটা শব্দ লিখুন।
+Write how to read this invoice (Bangla is fine).	اكتب كيف تُقرأ هذه الفاتورة.	এই ইনভয়েস কীভাবে পড়তে হবে লিখুন (বাংলায় হলেও চলবে)।
+Write two or more words that mean the same.	اكتب كلمتين أو أكثر بنفس المعنى.	একই মানের দুই বা বেশি শব্দ লিখুন।
+changed	تغيّر	বদলেছে
+failed	فشل	হয়নি
+fixed	مصحّح	ঠিক করা
+invoice says	الفاتورة تقول	ইনভয়েসে লেখা
+lines	سطور	লাইন
+new	جديد	নতুন
+same	نفسه	একই
+tick to save	حدد للحفظ	সেভ করতে টিক দিন
+was	كان	আগে ছিল
+Heard nothing	لم يُسمع شيء	কিছু শোনা যায়নি
+Which shop?	أي متجر؟	কোন দোকান?
+invoice(s) kept under “Unfinished”	فاتورة محفوظة ضمن «غير مكتملة»	টা ইনভয়েস “অসম্পূর্ণ”-তে রাখা হলো
+Forgot password?	نسيت كلمة المرور؟	পাসওয়ার্ড ভুলে গেছেন?
+Test app: ask the owner for a new password.	تطبيق الاختبار: اطلب كلمة مرور جديدة من المالك.	টেস্ট অ্যাপ: নতুন পাসওয়ার্ডের জন্য মালিককে বলুন।

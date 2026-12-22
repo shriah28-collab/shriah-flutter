@@ -1,11 +1,14 @@
 // Port of src/routes/_app/price-compare.tsx + components/price-compare/* + lib/price-compare/queries.ts (web 2026-12-13: cleaner list and
 // product page, Company wording, companies from Purchase Tax, Add Another Company Price, editor + time, Back closes the product).
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
 import '../core/calc.dart';
@@ -14,22 +17,26 @@ import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/pc_memos.dart';
+import '../core/pc_search.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/log.dart';
 import '../core/theme.dart';
 import '../logic/price_compare.dart';
+import '../logic/price_search.dart';
 import '../ui/attachments.dart';
 import '../ui/memo_view.dart';
 import '../ui/scanner.dart';
 import '../ui/share_card.dart';
 import '../ui/tutorial.dart';
+import '../ui/voice.dart';
 import '../ui/widgets.dart';
 import 'purchase_tax_screen.dart' show supplierForm;
 import '../ui/offline_bar.dart';
 import 'price_compare_import.dart';
+import 'price_compare_invoice_rules.dart';
+import 'price_compare_tools.dart';
 
-const _pcCols = 'id,name,barcode,category,brand,unit,notes,image_url,sale_price,sale_price_unit,pcs_per_ctn,ar_reading,user_id,created_by_name,created_by_role,created_at';
 const productImagesBucket = 'shop-product-images';
 
 /// uploadProductImage / uploadAttachmentFile (public bucket shop-product-images).
@@ -38,6 +45,22 @@ Future<String> uploadProductFile(PickedFile f) async {
   final path = '${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 30).toRadixString(36)}.$ext';
   await db.storage.from(productImagesBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: ext == 'pdf' ? 'application/pdf' : 'image/jpeg', cacheControl: '31536000'));
   return db.storage.from(productImagesBucket).getPublicUrl(path);
+}
+
+/// White background instead of the shelf behind the product (same service as the web cleanProductImage).
+/// When it does not work the original photo is kept.
+Future<String> cleanProductPhoto(String url) async {
+  try {
+    final r = await http
+        .get(Uri.parse('https://shriah.shop/cdn-cgi/image/segment=foreground,background=white,fit=pad,width=1000,height=1000,quality=88,format=jpeg/$url'))
+        .timeout(const Duration(seconds: 25));
+    if (r.statusCode != 200 || !(r.headers['content-type'] ?? '').startsWith('image/')) throw Exception('clean photo ${r.statusCode}');
+    return await uploadProductFile(PickedFile('clean.jpg', r.bodyBytes));
+  } catch (e, st) {
+    logError('clean photo', e, st);
+    toast('Kept the original photo (background could not be removed)');
+    return url;
+  }
 }
 
 class PriceCompareScreen extends StatefulWidget {
@@ -98,6 +121,10 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   final search = TextEditingController();
   Timer? _typing;
   Map<String, String> people = {};
+  String heard = ''; // what the last voice search heard
+  String _answered = ''; // the search whose "right result?" bar was answered or closed
+  bool listening = false;
+  final scans = ScanSession(); // Multi Scan keeps its list until it is cleared
 
   @override
   void initState() {
@@ -129,6 +156,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   bool get canCreate => a.can('price_compare.create') && _rule('can_add');
   bool get canEdit => a.can('price_compare.edit') && _rule('can_edit');
   bool get canDel => a.can('price_compare.delete') && _rule('can_delete');
+
+  void _reload() {
+    PcSearch.instance.reset();
+    setState(() => reload++);
+  }
 
   void _open(Map<String, dynamic>? p) => setState(() {
         product = p;
@@ -188,11 +220,18 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             await _deleteProduct(p!);
           case 'import':
             final imported = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const PriceCompareImportScreen()));
-            if (imported == true) setState(() => reload++);
+            if (imported == true) _reload();
+          case 'multi':
+            await _multiScan();
+          case 'rules':
+            await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const InvoiceRulesScreen()));
+          case 'match':
+            final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const MatchRulesScreen()));
+            if (changed == true) _reload();
           case 'company':
             await _addCompany();
           case 'refresh':
-            setState(() => reload++);
+            _reload();
         }
       },
       itemBuilder: (_) => [
@@ -202,6 +241,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         if (p != null && canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Icons.edit_outlined), title: Text(tr('Edit Full Product')))),
         if (p != null && canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Icons.delete_outline, color: AppColors.danger), title: Text(tr('Delete Product'), style: const TextStyle(color: AppColors.danger)))),
         if (canCreate) PopupMenuItem(value: 'import', child: ListTile(dense: true, leading: const Icon(Icons.receipt_long_outlined), title: Text(tr('Import from Invoice')))),
+        if (p == null) PopupMenuItem(value: 'multi', child: ListTile(dense: true, leading: const Icon(Icons.qr_code_scanner), title: Text(tr('Multi Scan')))),
+        if (p == null && a.isAdmin) PopupMenuItem(value: 'rules', child: ListTile(dense: true, leading: const Icon(Icons.menu_book_outlined), title: Text(tr('Invoice Rules')))),
+        if (p == null && a.isAdmin) PopupMenuItem(value: 'match', child: ListTile(dense: true, leading: const Icon(Icons.tune), title: Text(tr('Matching Rules')))),
         PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Icons.business_outlined), title: Text(tr('Add Company')))),
         PopupMenuItem(value: 'refresh', child: ListTile(dense: true, leading: const Icon(Icons.refresh), title: Text(tr('Refresh')))),
       ],
@@ -222,14 +264,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
 
   // ---------------- landing ----------------
   Future<List<Map<String, dynamic>>> _products() async {
-    // , ( ) % would break the filter text sent to the server.
-    final term = query.replaceAll(RegExp(r'[,()%\\"]'), ' ').trim();
+    if (query.isNotEmpty) return PcSearch.instance.search(query, limit: limit + 1);
     final out = <Map<String, dynamic>>[];
     while (out.length <= limit) {
-      var q = db.from('price_compare_products').select(_pcCols);
-      if (term.isNotEmpty) q = q.or('name.ilike.%$term%,barcode.ilike.%$term%,brand.ilike.%$term%,ar_reading.ilike.%$term%');
       final size = min(1000, limit + 1 - out.length);
-      final page = rows(await q.order('name', ascending: true).order('id').range(out.length, out.length + size - 1));
+      final page = rows(await db.from('price_compare_products').select(pcProductCols).order('name', ascending: true).order('id').range(out.length, out.length + size - 1));
       out.addAll(page);
       if (page.length < size) break;
     }
@@ -278,10 +317,13 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 key: const Key('pc-search'),
                 controller: search,
                 textInputAction: TextInputAction.search,
-                onChanged: _search,
+                onChanged: (v) {
+                  heard = '';
+                  _search(v);
+                },
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search, size: 20),
-                  hintText: tr('Search name, barcode, brand…'),
+                  hintText: tr(listening ? 'Listening… say the product name' : 'Search name, barcode, company…'),
                   suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
                     ValueListenableBuilder(
                       valueListenable: search,
@@ -292,9 +334,16 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                               icon: const Icon(Icons.close, size: 20),
                               onPressed: () {
                                 search.clear();
+                                heard = '';
                                 _search('');
                               },
                             ),
+                    ),
+                    MicButton(
+                      key: const Key('pc-mic'),
+                      onPartial: (t) => search.text = t,
+                      onListening: (on) => safeSet(() => listening = on),
+                      onHeard: _heard,
                     ),
                     Padding(
                       padding: const EdgeInsets.all(6),
@@ -305,6 +354,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                           key: const Key('pc-scan'),
                           borderRadius: BorderRadius.circular(14),
                           onTap: _scan,
+                          onLongPress: _multiScan,
                           child: const SizedBox(width: 44, height: 40, child: Icon(Icons.qr_code_scanner, size: 21, color: Colors.white)),
                         ),
                       ),
@@ -329,13 +379,15 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 final more = all.length > limit;
                 final products = more ? all.sublist(0, limit) : all;
                 if (products.isEmpty) return ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 96), children: _noProducts());
-                return ListView.builder(
+                final cards = ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
                   itemCount: products.length + (more ? 1 : 0),
                   itemBuilder: (_, i) => i == products.length
                       ? OutlinedButton(onPressed: () => setState(() => limit += 200), child: Text(tr('Load more products')))
                       : _productCard(products[i], prices['${products[i]['id']}'] ?? const []),
                 );
+                final ask = _askRight(products.first);
+                return ask == null ? cards : Column(children: [ask, Expanded(child: cards)]);
               },
             ),
           ),
@@ -351,14 +403,91 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
 
   Future<void> _addProduct({String initial = ''}) async {
     final p = await _productForm(initial: initial);
-    if (p != null) _open(p);
+    if (p == null || !mounted) return;
+    _reload();
+    _open(p);
+  }
+
+  /// Voice: a phrase learned before opens its product name; else the guess that finds something is searched.
+  Future<void> _heard(List<String> list) async {
+    var text = list.first;
+    try {
+      final index = await PcSearch.instance.index();
+      final id = learnedProduct(list, await loadVoiceMemory());
+      final known = id == null ? null : index.products.where((p) => '${p['id']}' == id).firstOrNull;
+      text = known != null ? '${known['name']}' : list.firstWhere((h) => index.search(h, limit: 1).isNotEmpty, orElse: () => list.first);
+    } catch (e, st) {
+      logError('voice search', e, st);
+    }
+    if (!mounted) return;
+    search.text = text;
+    heard = list.first;
+    _search(text);
+  }
+
+  /// "Heard … 👍 👎": teaches the search which product a phrase means.
+  Widget? _askRight(Map<String, dynamic> first) {
+    final term = heard.isNotEmpty ? heard : (query.length >= 3 && !RegExp(r'^\d{5,}$').hasMatch(query) ? query : '');
+    if (term.isEmpty || _answered == '$term|${first['id']}') return null;
+    void done() => setState(() {
+          _answered = '$term|${first['id']}';
+          heard = '';
+        });
+    Future<void> remember(Map<String, dynamic> p) async {
+      try {
+        await learnVoice(term, '${p['id']}');
+        toast('${tr('Remembered')}: “$term” = ${p['name']}');
+      } catch (e) {
+        toastError(e);
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      padding: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
+      child: Row(children: [
+        Icon(heard.isNotEmpty ? Icons.mic_none : Icons.search, size: 15, color: AppColors.muted),
+        const SizedBox(width: 6),
+        Expanded(child: Text('${tr(heard.isNotEmpty ? 'Heard' : 'Top result right?')} “$term”', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        IconButton(
+          key: const Key('pc-right'),
+          tooltip: tr('Right — remember this'),
+          icon: const Text('👍', style: TextStyle(fontSize: 17)),
+          onPressed: () {
+            remember(first);
+            done();
+          },
+        ),
+        IconButton(
+          key: const Key('pc-wrong'),
+          tooltip: tr('Wrong — pick the right one'),
+          icon: const Text('👎', style: TextStyle(fontSize: 17)),
+          onPressed: () async {
+            final p = await pickPcProduct(context);
+            if (p == null || !mounted) return;
+            remember(p);
+            done();
+            _open(p);
+          },
+        ),
+        IconButton(tooltip: tr('Close'), icon: const Icon(Icons.close, size: 17), onPressed: done),
+      ]),
+    );
+  }
+
+  Future<void> _multiScan() async {
+    final c = await Navigator.of(context).push<ScanChoice>(MaterialPageRoute(builder: (_) => MultiScanScreen(session: scans, canAdd: canCreate, prices: _prices)));
+    if (c == null || !mounted) return;
+    if (c.open != null) return _open(c.open);
+    await _addProduct(initial: c.add!);
   }
 
   Future<void> _scan() async {
     final code = await scanBarcode(context);
     if (code == null) return;
     try {
-      final hit = rows(await db.from('price_compare_products').select(_pcCols).eq('barcode', code).limit(1));
+      final hit = rows(await db.from('price_compare_products').select(pcProductCols).eq('barcode', code).limit(1));
       if (!mounted) return;
       if (hit.isNotEmpty) return _open(hit.first);
       search.text = code;
@@ -571,7 +700,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                   key: const Key('pc-add-record'),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   onPressed: () async {
-                    if (await _recordForm(null)) setState(() => reload++);
+                    if (await _recordForm(null)) _reload();
                   },
                   icon: const Icon(Icons.add),
                   label: Text(tr('Add Another Company Price'), style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -938,7 +1067,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             ),
             padding: EdgeInsets.zero,
             onSelected: (k) async {
-              if (k == 'edit' && await _recordForm(raw.firstWhere((x) => x['id'] == r['id']))) setState(() => reload++);
+              if (k == 'edit' && await _recordForm(raw.firstWhere((x) => x['id'] == r['id']))) _reload();
               if (k == 'del') await _deleteRecord(r);
             },
             itemBuilder: (_) => [
@@ -993,7 +1122,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_records', '${r['id']}', 'price_compare')) return;
       await db.from('price_compare_records').delete().eq('id', r['id']);
       toast('Record deleted');
-      setState(() => reload++);
+      _reload();
     } catch (e) {
       showActionError(e);
     }
@@ -1007,7 +1136,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       toast('Product deleted');
       _dropFromLanding(p['id']);
       _open(null);
-      setState(() => reload++);
+      _reload();
     } catch (e) {
       showActionError(e);
     }
@@ -1032,10 +1161,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     if (np['_deleted'] == true) {
       _dropFromLanding(p['id']);
       _open(null);
-      setState(() => reload++);
+      _reload();
       return;
     }
-    setState(() { product = np; reload++; });
+    product = np;
+    _reload();
   }
 }
 
@@ -1084,6 +1214,16 @@ class _Block {
   double get amount => double.tryParse(price.text.trim()) ?? 0;
   bool get isEmpty => company.trim().isEmpty && price.text.trim().isEmpty && memo == null && invoice.text.trim().isEmpty;
   String get stamp => '$company|${price.text}|$date|$memo|${invoice.text}|$deleted';
+
+  Map<String, dynamic> get draft => {'id': old?['id'], 'company': company, 'price': price.text, 'date': date, 'memo': memo, 'invoice': invoice.text, 'deleted': deleted};
+  void fill(Map d) {
+    company = '${d['company'] ?? ''}';
+    price.text = '${d['price'] ?? ''}';
+    date = '${d['date'] ?? date}';
+    memo = d['memo']?.toString();
+    invoice.text = '${d['invoice'] ?? ''}';
+    deleted = d['deleted'] == true;
+  }
 
   Map<String, dynamic> values(String companyName, {required bool withInvoice}) => {
         'record_date': date, 'supplier_name': companyName.trim().isEmpty ? null : companyName.trim(), 'purchase_price': amount, 'image_url': memo,
@@ -1331,6 +1471,11 @@ class _ProductFormState extends State<_ProductForm> {
   bool saving = false, uploading = false, loading = false;
   Object? loadError;
 
+  // Draft: what was typed is kept on this phone (per user) until it is saved or discarded.
+  late final String _draftKey = 'pc-draft:v1:${AppSession.instance.user?.id}:${e?['id'] ?? 'new'}';
+  Timer? _autosave;
+  String _kept = '';
+
   int? get _pcs => int.tryParse(pcs.text.trim());
   String get _stamp => '${name.text}|${barcode.text}|${pcs.text}|${salePrice.text}|$unit|$image#${blocks.map((b) => b.stamp).join('#')}';
 
@@ -1341,8 +1486,64 @@ class _ProductFormState extends State<_ProductForm> {
     if (e == null) {
       blocks.add(_Block());
       start = _stamp;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerDraft());
     } else {
       _load();
+    }
+    _autosave = Timer.periodic(const Duration(seconds: 2), (_) => _keepDraft());
+  }
+
+  Future<void> _keepDraft() async {
+    if (saving || loading || start.isEmpty || _asking || _stamp == start || _stamp == _kept) return;
+    _kept = _stamp;
+    try {
+      await (await SharedPreferences.getInstance()).setString(_draftKey, jsonEncode({
+        'at': DateTime.now().millisecondsSinceEpoch, 'name': name.text, 'barcode': barcode.text, 'pcs': pcs.text, 'sale': salePrice.text, 'unit': unit, 'image': image,
+        'blocks': [for (final b in blocks) b.draft],
+      }));
+    } catch (err, st) {
+      logError('pc draft', err, st); // the form still works, only the draft is not kept
+    }
+  }
+
+  Future<void> _dropDraft() async => (await SharedPreferences.getInstance()).remove(_draftKey);
+
+  bool _asking = false;
+
+  /// A draft from an earlier, unfinished form (up to 7 days old): continue it or throw it away.
+  Future<void> _offerDraft() async {
+    _asking = true;
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_draftKey);
+      if (raw == null) return;
+      final d = jsonDecode(raw) as Map;
+      final list = (d['blocks'] as List? ?? const []).cast<Map>();
+      final typed = ['name', 'barcode', 'sale'].any((k) => '${d[k] ?? ''}'.trim().isNotEmpty) || list.any((b) => '${b['company'] ?? ''}${b['price'] ?? ''}'.trim().isNotEmpty);
+      if (!typed || DateTime.now().millisecondsSinceEpoch - toNum(d['at']) > const Duration(days: 7).inMilliseconds) return await _dropDraft();
+      if (!mounted) return;
+      if (!await confirm(context, 'Unfinished product', message: '${tr('Continue what you typed before?')}\n${d['name'] ?? ''}', ok: 'Continue')) return await _dropDraft();
+      safeSet(() {
+        name.text = '${d['name'] ?? ''}';
+        barcode.text = '${d['barcode'] ?? ''}';
+        pcs.text = '${d['pcs'] ?? ''}';
+        salePrice.text = '${d['sale'] ?? ''}';
+        unit = unitOf(d['unit']);
+        image = d['image']?.toString();
+        // Prices saved since then stay as they are on the server; the draft only fills in its own rows.
+        for (final b in list) {
+          final mine = b['id'] == null ? null : blocks.where((x) => '${x.old?['id']}' == '${b['id']}').firstOrNull;
+          if (b['id'] != null) {
+            mine?.fill(b);
+          } else {
+            final empty = blocks.where((x) => x.old == null && x.isEmpty).firstOrNull;
+            (empty ?? (blocks..add(_Block())).last).fill(b);
+          }
+        }
+      });
+    } catch (err, st) {
+      logError('pc draft', err, st);
+    } finally {
+      _asking = false;
     }
   }
 
@@ -1357,6 +1558,7 @@ class _ProductFormState extends State<_ProductForm> {
       blocks.addAll(r.map(_Block.new));
       if (blocks.isEmpty) blocks.add(_Block());
       start = _stamp;
+      unawaited(_offerDraft());
     } catch (err) {
       loadError = err;
     }
@@ -1365,6 +1567,7 @@ class _ProductFormState extends State<_ProductForm> {
 
   @override
   void dispose() {
+    _autosave?.cancel();
     for (final c in [name, barcode, pcs, salePrice]) {
       c.dispose();
     }
@@ -1378,7 +1581,10 @@ class _ProductFormState extends State<_ProductForm> {
 
   Future<void> _close() async {
     if (busy) return;
-    if (_stamp != start && start.isNotEmpty && !await _leaveForm(context)) return;
+    if (_stamp != start && start.isNotEmpty) {
+      if (!await _leaveForm(context)) return;
+      await _dropDraft();
+    }
     if (mounted) Navigator.pop(context);
   }
 
@@ -1404,6 +1610,8 @@ class _ProductFormState extends State<_ProductForm> {
       safeSet(() => uploading = true);
       final u = await uploadProductFile(f);
       safeSet(() => image = u);
+      final clean = await cleanProductPhoto(u);
+      safeSet(() => image = clean);
     } catch (err) {
       toastError(err);
     }
@@ -1437,6 +1645,7 @@ class _ProductFormState extends State<_ProductForm> {
         'sale_price': sale, 'sale_price_unit': unit, 'pcs_per_ctn': _pcs,
       };
       final saved = await _saveProductPrices(request, e?['id']?.toString(), e == null ? now : _changed(e!, now), changes);
+      await _dropDraft();
       toast(e != null ? 'Product updated' : 'Product added');
       if (mounted) Navigator.pop(context, saved);
       return;

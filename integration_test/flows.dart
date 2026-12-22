@@ -296,6 +296,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await t.enterText(find.byKey(const Key('pci-price-0')), '12.50');
     await _tap(t, find.byKey(const Key('pci-add-line')));
     await _pump(t, 1);
+    await t.ensureVisible(find.byKey(const Key('pci-name-1')));
+    await _pump(t, 1);
     // Same product written differently: must use the product of line 1, not make a second one.
     await t.enterText(find.byKey(const Key('pci-name-1')), 'e2e-import  $n');
     await t.enterText(find.byKey(const Key('pci-price-1')), '13');
@@ -307,6 +309,46 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (await _count('price_compare_imports') != logs + 1) throw 'import not logged';
     final made = await db.from('price_compare_products').select('id').ilike('name', '%e2e%import%$n%');
     if (made.length != 1) throw 'expected 1 product, found ${made.length}';
+    // The same line again: known product, the price jumped, so it is not ticked. Leaving keeps a draft.
+    await _tap(t, find.byIcon(Icons.more_vert).first);
+    await _pump(t, 1);
+    await _tap(t, find.text('Import from Invoice').last);
+    if (!await _waitFor(t, find.byKey(const Key('pci-company')))) throw 'import page missing (2)';
+    await t.enterText(find.byKey(const Key('pci-company')), 'E2E Company');
+    await t.enterText(find.byKey(const Key('pci-name-0')), 'E2E Import $n');
+    await t.enterText(find.byKey(const Key('pci-price-0')), '99');
+    await _pump(t, 5);
+    await shot(b, t, 'admin_91_import_jump');
+    if (find.textContaining('Check price!').evaluate().isEmpty) throw 'price jump not shown';
+    if (t.widget<Checkbox>(find.byKey(const Key('pci-tick-0'))).value != false) throw 'jumped price is ticked';
+    await t.pageBack();
+    await _pump(t, 4);
+    final kept = await db.from('price_compare_import_drafts').select('id,line_count').eq('company_name', 'E2E Company');
+    if (kept.length != 1 || kept.first['line_count'] != 1) throw 'draft not kept: $kept';
+    await db.from('price_compare_import_drafts').delete().eq('company_name', 'E2E Company');
+  });
+  await _step('admin price compare search and rules', () async {
+    await _go(t, 'price-compare');
+    await t.enterText(find.byKey(const Key('pc-search')), 'e2e imprt'); // spelling mistake on purpose
+    await _pump(t, 5);
+    await shot(b, t, 'admin_91_search');
+    if (find.textContaining('E2E Import').evaluate().isEmpty) throw 'search did not forgive the spelling';
+    if (find.byKey(const Key('pc-right')).evaluate().isEmpty) throw 'feedback bar missing';
+    await _tap(t, find.byIcon(Icons.more_vert).first);
+    await _pump(t, 1);
+    await _tap(t, find.text('Matching Rules').last);
+    if (!await _waitFor(t, find.byKey(const Key('pcs-find')))) throw 'matching rules missing';
+    await t.enterText(find.byKey(const Key('pcs-find')), 'e2e import');
+    if (!await _waitFor(t, find.byKey(const Key('pcs-hit-0')))) throw 'product not found in matching rules';
+    await _tap(t, find.byKey(const Key('pcs-hit-0')));
+    await _pump(t, 3);
+    await t.enterText(find.byKey(const Key('mr-voice')), 'e2e bolo');
+    await _tap(t, find.byKey(const Key('mr-voice-add')));
+    await _pump(t, 4);
+    await shot(b, t, 'admin_91_matching_rules');
+    final v = await db.from('price_compare_voice_aliases').select('id').eq('heard_key', 'e2e bolo');
+    if (v.length != 1) throw 'voice name not saved';
+    await db.from('price_compare_voice_aliases').delete().eq('heard_key', 'e2e bolo');
   });
   await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)], openFirst: 'emp-');
   await simpleAdd('admin vault document', 'vault_documents', 'company-vault', [('vault-add', null), ('vd-name', 'E2E Document'), ('vd-save', null)]);

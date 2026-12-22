@@ -48,7 +48,7 @@ if ! grep -q 'androidx.core:core' "$GRADLE"; then
 fi
 # Android 11+: let the app open WhatsApp directly.
 if ! grep -q 'com.whatsapp' "$MAN"; then
-  sed -i 's#<application#<queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/></queries>\n    <application#' "$MAN"
+  sed -i 's#<application#<queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application#' "$MAN"
 fi
 
 # Some plugins (file_picker) still compile against android-34; androidx needs 36+.
