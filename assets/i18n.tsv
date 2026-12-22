@@ -1708,3 +1708,29 @@ Type a category name	اكتب اسم الفئة	ক্যাটাগরির �
 not saved. Check the lines left and save again.	لم تُحفظ. راجع الأسطر المتبقية واحفظ مرة أخرى.	টি সেভ হয়নি। বাকি লাইন দেখে আবার সেভ করুন।
 saved	محفوظ	টি সেভ হয়েছে
 Paid is more than the invoice total. Enter the invoice total and record the extra as a customer advance payment.	المدفوع أكبر من إجمالي الفاتورة. أدخل إجمالي الفاتورة وسجّل الزيادة كدفعة مقدمة للعميل.	Paid ইনভয়েসের মোটের চেয়ে বেশি। এখানে মোট টাকা লিখুন, বাড়তি টাকা কাস্টমারের অ্যাডভান্স পেমেন্ট হিসেবে লিখুন।
+pcs/ctn	حبة/كرتون	পিস/কার্টন
+carton	كرتون	কার্টন
+piece	حبة	পিস
+ctn	كرتون	কার্টন
+pc	حبة	পিস
+Buy	شراء	কেনা
+Use	استخدم	ব্যবহার করুন
+From the name	من الاسم	নাম থেকে
+per piece	للحبة	প্রতি পিস
+per carton	للكرتون	প্রতি কার্টন
+entered per piece	أُدخل للحبة	পিস হিসেবে লেখা
+entered per carton	أُدخل للكرتون	কার্টন হিসেবে লেখা
+set pcs/ctn to compare	حدد حبة/كرتون للمقارنة	তুলনার জন্য পিস/কার্টন দিন
+Pieces per carton not set — saved per carton	عدد الحبات غير محدد — يُحفظ للكرتون	পিস/কার্টন দেওয়া নেই — কার্টন হিসেবে সেভ হবে
+Pieces per carton not set — saved per piece	عدد الحبات غير محدد — يُحفظ للحبة	পিস/কার্টন দেওয়া নেই — পিস হিসেবে সেভ হবে
+Latest Prices	أحدث الأسعار	সর্বশেষ দাম
+Historical Lowest	أدنى سعر تاريخي	সর্বকালের সর্বনিম্ন
+Best current price first	أفضل سعر حالي أولاً	এখনকার কম দাম আগে
+All-time low first	أدنى سعر أولاً	সর্বনিম্ন দাম আগে
+Hide earlier purchases	إخفاء المشتريات السابقة	আগের কেনা লুকান
+Lowest recorded price per company	أدنى سعر مسجل لكل شركة	প্রতি কোম্পানির সর্বনিম্ন দাম
+The name says another pack size	الاسم يذكر حجم عبوة مختلفاً	নামে অন্য প্যাক সাইজ লেখা
+Unsaved Changes	تغييرات غير محفوظة	সেভ না করা পরিবর্তন
+Your changes are not saved. Leave without saving?	لم تُحفظ تغييراتك. الخروج دون حفظ؟	আপনার পরিবর্তন সেভ হয়নি। সেভ না করেই বের হবেন?
+Save Product	حفظ المنتج	পণ্য সেভ করুন
+Update Product	تحديث المنتج	পণ্য আপডেট করুন

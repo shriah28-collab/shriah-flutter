@@ -160,22 +160,13 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 7),
                             alignment: Alignment.center,
                             decoration: mode == m.$1 ? BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(8), boxShadow: softShadow()) : null,
-                            child: Text(tr(m.$2), maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: mode == m.$1 ? AppColors.foreground : AppColors.muted)),
+                            child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(m.$2), maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: mode == m.$1 ? AppColors.foreground : AppColors.muted))),
                           ),
                         ),
                       ),
                   ]),
                 ),
               ),
-              if (mode != 'custom')
-                TextButton(
-                  key: const Key('aa-anchor'),
-                  onPressed: () async {
-                    final x = await pickDate(context, DateTime.parse(anchor));
-                    if (x != null) safeSet(() => anchor = ymd(x));
-                  },
-                  child: Text(ahsanDayLabel(anchor), style: const TextStyle(fontSize: 11)),
-                ),
               PopupMenuButton<String>(
                 key: const Key('aa-menu'),
                 icon: const Icon(Icons.more_vert, size: 18),
@@ -201,7 +192,18 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               ]),
             ],
             const SizedBox(height: 6),
-            Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+            Row(children: [
+              Expanded(child: Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 10.5, color: AppColors.muted))),
+              if (mode != 'custom')
+                TextButton(
+                  key: const Key('aa-anchor'),
+                  onPressed: () async {
+                    final x = await pickDate(context, DateTime.parse(anchor));
+                    if (x != null) safeSet(() => anchor = ymd(x));
+                  },
+                  child: Text(ahsanDayLabel(anchor), style: const TextStyle(fontSize: 11)),
+                ),
+            ]),
           ]),
         ),
         Panel(

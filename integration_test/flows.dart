@@ -301,7 +301,37 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   });
   await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)], openFirst: 'emp-');
   await simpleAdd('admin vault document', 'vault_documents', 'company-vault', [('vault-add', null), ('vd-name', 'E2E Document'), ('vd-save', null)]);
-  await simpleAdd('admin price compare product', 'price_compare_products', 'price-compare', [('pc-add-product', null), ('pp-name', 'E2E Product ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('pp-save', null)]);
+  await _step('admin price compare product', () async {
+    final n = DateTime.now().millisecondsSinceEpoch % 1000000, title = 'E2E Juice $n';
+    await _go(t, 'price-compare');
+    await _tap(t, find.byKey(const Key('pc-add-product')));
+    if (!await _waitFor(t, find.byKey(const Key('pp-name')))) throw 'form missing';
+    await t.enterText(find.byKey(const Key('pp-name')), title);
+    await t.enterText(find.byKey(const Key('pp-pcs')), '12');
+    await _pump(t, 1);
+    await shot(b, t, 'admin_90_product_form');
+    await _tap(t, find.byKey(const Key('pp-save')));
+    if (!await _waitFor(t, find.byKey(const Key('pc-add-record')))) throw 'product page did not open';
+    for (final (co, price) in const [('E2E Alpha', '24'), ('E2E Beta', '30'), ('E2E Alpha', '27')]) {
+      await _tap(t, find.byKey(const Key('pc-add-record')));
+      if (!await _waitFor(t, find.byKey(const Key('pr-supplier')))) throw 'price form missing';
+      await t.enterText(find.byKey(const Key('pr-supplier')), co);
+      await t.enterText(find.byKey(const Key('pr-price')), price);
+      await _pump(t, 1);
+      if (price == '27') await shot(b, t, 'admin_90_price_form');
+      await _tap(t, find.byKey(const Key('pr-save')));
+      await _pump(t, 4);
+    }
+    final p = await db.from('price_compare_products').select('id,pcs_per_ctn').eq('name', title).single();
+    final recs = await db.from('price_compare_records').select('price_unit').eq('product_id', p['id']);
+    if (p['pcs_per_ctn'] != 12 || recs.length != 3) throw 'wrong data saved: $p, ${recs.length} prices';
+    await shot(b, t, 'admin_90_product_page');
+    if (find.textContaining('27.00').evaluate().isEmpty) throw 'latest price of Alpha not shown';
+    await _tap(t, find.byKey(const Key('pc-historical')));
+    await _pump(t, 1);
+    if (find.textContaining('PC 2.00').evaluate().isEmpty) throw 'lowest piece price not shown';
+    await shot(b, t, 'admin_90_product_low');
+  });
 
   await _step('admin daily closing save', () async {
     await _go(t, 'daily-closing');

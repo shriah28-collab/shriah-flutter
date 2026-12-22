@@ -16,6 +16,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../logic/money.dart';
+import '../logic/price_compare.dart' show packFromName;
 import '../logic/price_import.dart';
 import '../ui/attachments.dart';
 import '../ui/doc_scan.dart';
@@ -27,6 +28,7 @@ import 'purchase_tax_screen.dart' show supplierForm;
 class _ImportLine {
   final name = TextEditingController();
   final price = TextEditingController();
+  String unit = 'ctn';
   bool get isEmpty => name.text.trim().isEmpty && price.text.trim().isEmpty;
   void dispose() {
     name.dispose();
@@ -119,11 +121,12 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     final name = l.name.text.trim(), key = pcMatchKey(name);
     var pid = known[key];
     if (pid == null) {
-      final p = await db.from('price_compare_products').insert({'name': name, 'user_id': uid}).select('id').single();
+      final p = await db.from('price_compare_products').insert({'name': name, 'pcs_per_ctn': packFromName(name), 'user_id': uid}).select('id').single();
       pid = known[key] = '${p['id']}';
     }
     await db.from('price_compare_records').insert({
-      'product_id': pid, 'record_date': invoiceDate, 'supplier_name': co, 'purchase_price': double.parse(l.price.text.trim()), 'image_url': attachment, 'user_id': uid,
+      'product_id': pid, 'record_date': invoiceDate, 'supplier_name': co, 'purchase_price': double.parse(l.price.text.trim()), 'price_unit': l.unit,
+      'invoice_no': invoiceNo.text.trim().isEmpty ? null : invoiceNo.text.trim(), 'image_url': attachment, 'user_id': uid,
     });
   }
 
@@ -226,7 +229,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             const SizedBox(height: 12),
             Row(children: [
               Expanded(
-                child: TextField(key: const Key('pci-invoice-no'), controller: invoiceNo, decoration: InputDecoration(labelText: tr('Invoice No')), onChanged: (_) => _checkDuplicate()),
+                child: TextField(key: const Key('pci-invoice-no'), controller: invoiceNo, maxLength: 60, decoration: InputDecoration(labelText: tr('Invoice No'), counterText: ''), onChanged: (_) => _checkDuplicate()),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -283,20 +286,29 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               Padding(
                 key: ObjectKey(l),
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Row(children: [
-                  Expanded(flex: 3, child: TextField(key: Key('pci-name-$i'), controller: l.name, decoration: InputDecoration(labelText: '${tr('Product')} ${i + 1}'))),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      key: Key('pci-price-$i'),
-                      controller: l.price,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                      decoration: InputDecoration(labelText: tr('Price')),
+                child: Column(children: [
+                  TextField(key: Key('pci-name-$i'), controller: l.name, decoration: InputDecoration(labelText: '${tr('Product')} ${i + 1}')),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Expanded(
+                      child: TextField(
+                        key: Key('pci-price-$i'),
+                        controller: l.price,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        decoration: InputDecoration(labelText: '${tr('Price')} / ${tr(l.unit == 'pc' ? 'piece' : 'carton')}'),
+                      ),
                     ),
-                  ),
-                  IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.close), onPressed: lines.length == 1 || saving ? null : () => setState(() => lines.removeAt(i).dispose())),
+                    const SizedBox(width: 8),
+                    SegmentedButton<String>(
+                      key: Key('pci-unit-$i'),
+                      showSelectedIcon: false,
+                      segments: [ButtonSegment(value: 'ctn', label: Text(tr('Carton'))), ButtonSegment(value: 'pc', label: Text(tr('Piece')))],
+                      selected: {l.unit},
+                      onSelectionChanged: saving ? null : (v) => setState(() => l.unit = v.first),
+                    ),
+                    IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.close), onPressed: lines.length == 1 || saving ? null : () => setState(() => lines.removeAt(i).dispose())),
+                  ]),
                 ]),
               ),
             TextButton.icon(key: const Key('pci-add-line'), onPressed: saving ? null : () => setState(() => lines.add(_ImportLine())), icon: const Icon(Icons.add), label: Text(tr('Add Line'))),
