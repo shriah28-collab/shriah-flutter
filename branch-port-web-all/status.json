@@ -1,1 +1,1 @@
-{"run": 155, "branch": "port-web-all", "sha": "e336aae414bb0bae004136649a7b3b2ba9618b09", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "skipped"}
+{"run": 156, "branch": "port-web-all", "sha": "439deeb394f6d481e31ecd3c845ee0737f491f3f", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "success"}
