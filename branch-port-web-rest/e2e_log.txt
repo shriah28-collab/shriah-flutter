@@ -37,123 +37,122 @@ Downloading packages...
 Got dependencies!
 34 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
-Installing build/app/outputs/flutter-apk/app-debug.apk...        1,169ms
-D/FlutterGeolocator( 2109): Attaching Geolocator to activity
-D/FlutterRenderer( 2109): Width is zero. 0,0
-D/FlutterRenderer( 2109): Width is zero. 0,0
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterGeolocator( 2109): Creating service.
-D/FlutterGeolocator( 2109): Binding to location service.
-D/FlutterGeolocator( 2109): Geolocator foreground service connected
-D/FlutterGeolocator( 2109): Initializing Geolocator services
-D/FlutterGeolocator( 2109): Flutter engine connected. Connected engine count 1
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-I/oup.erp.flutter( 2109): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
-VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:41745/9jGngNmEV6A=/
-VMServiceFlutterDriver: Isolate found with number: 2833418299819679
-VMServiceFlutterDriver: Isolate 2833418299819679 is runnable.
+Installing build/app/outputs/flutter-apk/app-debug.apk...          736ms
+I/flutter ( 2203): The Dart VM service is listening on http://127.0.0.1:39591/MKo7AYHzWUY=/
+D/FlutterGeolocator( 2203): Attaching Geolocator to activity
+D/FlutterRenderer( 2203): Width is zero. 0,0
+D/FlutterRenderer( 2203): Width is zero. 0,0
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterGeolocator( 2203): Creating service.
+D/FlutterGeolocator( 2203): Binding to location service.
+D/FlutterGeolocator( 2203): Geolocator foreground service connected
+D/FlutterGeolocator( 2203): Initializing Geolocator services
+D/FlutterGeolocator( 2203): Flutter engine connected. Connected engine count 1
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+I/oup.erp.flutter( 2203): Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:41339/a393k9zW1R8=/
+VMServiceFlutterDriver: Isolate found with number: 4522610233661895
+VMServiceFlutterDriver: Isolate 4522610233661895 is runnable.
 VMServiceFlutterDriver: Isolate is paused at start.
 VMServiceFlutterDriver: Attempting to resume isolate
-I/flutter ( 2109): 00:00 +0: ShRiAh ERP flows
+I/flutter ( 2203): 00:00 +0: ShRiAh ERP flows
 VMServiceFlutterDriver: Connected to Flutter application.
-I/flutter ( 2109): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
-W/Parcel  ( 2109): Expecting binder but got null!
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/ProfileInstaller( 2109): Installing profile for com.shriahgroup.erp.flutter
-D/EGL_emulation( 2109): app_time_stats: avg=342.85ms min=146.40ms max=1054.56ms count=6
-D/EGL_emulation( 2109): app_time_stats: avg=216.77ms min=215.77ms max=217.87ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=1929.35ms min=848.40ms max=3010.29ms count=2
+I/flutter ( 2203): supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+W/Parcel  ( 2203): Expecting binder but got null!
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/EGL_emulation( 2203): app_time_stats: avg=325.62ms min=128.10ms max=1141.16ms count=7
+D/ProfileInstaller( 2203): Installing profile for com.shriahgroup.erp.flutter
+D/EGL_emulation( 2203): app_time_stats: avg=216.57ms min=214.17ms max=218.98ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=2013.84ms min=893.29ms max=3134.39ms count=2
 VMServiceFlutterDriver: request_data message is taking a long time to complete...
-D/InputMethodManager( 2109): showSoftInput() view=io.flutter.embedding.android.FlutterView{d9f113a VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2109): showSoftInput() view=io.flutter.embedding.android.FlutterView{d9f113a VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2109): showSoftInput() view=io.flutter.embedding.android.FlutterView{d9f113a VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputMethodManager( 2109): showSoftInput() view=io.flutter.embedding.android.FlutterView{d9f113a VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-W/RemoteInputConnectionImpl( 2109): getSelectedText on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/OnBackInvokedCallback( 2109): OnBackInvokedCallback is not enabled for the application.
-W/OnBackInvokedCallback( 2109): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-D/InsetsController( 2109): show(ime(), fromIme=true)
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/EGL_emulation( 2109): app_time_stats: avg=227.96ms min=54.76ms max=398.18ms count=6
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/EGL_emulation( 2109): app_time_stats: avg=460.87ms min=380.55ms max=553.22ms count=3
-D/InsetsController( 2109): show(ime(), fromIme=true)
-W/RemoteInputConnectionImpl( 2109): getSelectedText on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-D/InsetsController( 2109): show(ime(), fromIme=true)
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-D/InsetsController( 2109): show(ime(), fromIme=true)
-D/InsetsController( 2109): show(ime(), fromIme=true)
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/EGL_emulation( 2109): app_time_stats: avg=134.43ms min=2.23ms max=266.66ms count=9
-D/EGL_emulation( 2109): app_time_stats: avg=216.58ms min=214.87ms max=217.89ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=216.59ms min=215.83ms max=217.62ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=225.29ms min=216.12ms max=258.56ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=217.43ms min=154.22ms max=283.57ms count=5
-D/InputMethodManager( 2109): showSoftInput() view=io.flutter.embedding.android.FlutterView{d9f113a VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-D/InputConnectionAdaptor( 2109): The input method toggled cursor monitoring on
-D/InputMethodManager( 2109): showSoftInput() view=io.flutter.embedding.android.FlutterView{d9f113a VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/OnBackInvokedCallback( 2109): OnBackInvokedCallback is not enabled for the application.
-W/OnBackInvokedCallback( 2109): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-D/InsetsController( 2109): show(ime(), fromIme=true)
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/EGL_emulation( 2109): app_time_stats: avg=1542.94ms min=3.89ms max=6077.21ms count=4
-D/InsetsController( 2109): show(ime(), fromIme=true)
-W/RemoteInputConnectionImpl( 2109): getSelectedText on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): requestCursorAnchorInfo on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-W/RemoteInputConnectionImpl( 2109): getTextBeforeCursor on inactive InputConnection
-D/InsetsController( 2109): show(ime(), fromIme=true)
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/InsetsController( 2109): show(ime(), fromIme=true)
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/FlutterJNI( 2109): Sending viewport metrics to the engine.
-D/EGL_emulation( 2109): app_time_stats: avg=166.84ms min=21.91ms max=271.15ms count=6
-D/EGL_emulation( 2109): app_time_stats: avg=133.43ms min=6.26ms max=267.25ms count=9
-D/EGL_emulation( 2109): app_time_stats: avg=266.77ms min=266.06ms max=267.72ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=266.64ms min=263.68ms max=270.42ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=266.68ms min=265.48ms max=268.55ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=266.08ms min=264.20ms max=266.86ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=294.16ms min=260.30ms max=352.93ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=262.82ms min=20.54ms max=597.49ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=234.73ms min=209.47ms max=286.34ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=216.46ms min=215.29ms max=217.60ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=135.22ms min=12.52ms max=218.19ms count=8
-D/EGL_emulation( 2109): app_time_stats: avg=2994.59ms min=17.01ms max=11925.69ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=254.19ms min=215.67ms max=316.74ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=258.90ms min=192.58ms max=393.62ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=216.27ms min=214.20ms max=219.12ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=220.38ms min=203.24ms max=250.56ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=216.50ms min=215.73ms max=217.14ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=216.70ms min=214.13ms max=218.61ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=6400.15ms min=6400.15ms max=6400.15ms count=1
-I/flutter ( 2109): E2E OK   admin visits summary
-D/EGL_emulation( 2109): app_time_stats: avg=253.88ms min=215.75ms max=316.45ms count=4
-W/OnBackInvokedCallback( 2109): OnBackInvokedCallback is not enabled for the application.
-W/OnBackInvokedCallback( 2109): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-D/EGL_emulation( 2109): app_time_stats: avg=219.57ms min=213.25ms max=234.60ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=271.31ms min=212.54ms max=490.26ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=219.20ms min=215.87ms max=229.57ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=216.73ms min=216.05ms max=217.70ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=216.50ms min=215.53ms max=217.29ms count=5
-D/EGL_emulation( 2109): app_time_stats: avg=6516.47ms min=6516.47ms max=6516.47ms count=1
-I/flutter ( 2109): E2E OK   admin visits shop
-D/EGL_emulation( 2109): app_time_stats: avg=254.12ms min=215.96ms max=317.99ms count=4
-D/EGL_emulation( 2109): app_time_stats: avg=226.07ms min=215.70ms max=249.30ms count=5
+D/InputMethodManager( 2203): showSoftInput() view=io.flutter.embedding.android.FlutterView{4224f51 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2203): showSoftInput() view=io.flutter.embedding.android.FlutterView{4224f51 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2203): showSoftInput() view=io.flutter.embedding.android.FlutterView{4224f51 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputMethodManager( 2203): showSoftInput() view=io.flutter.embedding.android.FlutterView{4224f51 VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2203): getSelectedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+W/OnBackInvokedCallback( 2203): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2203): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2203): show(ime(), fromIme=true)
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl( 2203): getSelectedText on inactive InputConnection
+D/EGL_emulation( 2203): app_time_stats: avg=501.47ms min=389.01ms max=563.33ms count=3
+W/RemoteInputConnectionImpl( 2203): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2203): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2203): show(ime(), fromIme=true)
+D/EGL_emulation( 2203): app_time_stats: avg=221.70ms min=48.72ms max=399.21ms count=7
+D/InsetsController( 2203): show(ime(), fromIme=true)
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/EGL_emulation( 2203): app_time_stats: avg=146.70ms min=2.01ms max=283.19ms count=8
+D/EGL_emulation( 2203): app_time_stats: avg=216.66ms min=215.94ms max=217.71ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.68ms min=216.37ms max=216.98ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=224.28ms min=216.06ms max=254.92ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=222.05ms min=174.68ms max=286.23ms count=5
+D/InputMethodManager( 2203): showSoftInput() view=io.flutter.embedding.android.FlutterView{4224f51 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+D/InputConnectionAdaptor( 2203): The input method toggled cursor monitoring on
+D/InputMethodManager( 2203): showSoftInput() view=io.flutter.embedding.android.FlutterView{4224f51 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 2203): getSelectedText on inactive InputConnection
+W/OnBackInvokedCallback( 2203): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2203): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/InsetsController( 2203): show(ime(), fromIme=true)
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/EGL_emulation( 2203): app_time_stats: avg=1492.14ms min=7.20ms max=5850.56ms count=4
+W/RemoteInputConnectionImpl( 2203): getSelectedText on inactive InputConnection
+D/InsetsController( 2203): show(ime(), fromIme=true)
+W/RemoteInputConnectionImpl( 2203): requestCursorAnchorInfo on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+W/RemoteInputConnectionImpl( 2203): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 2203): show(ime(), fromIme=true)
+D/InsetsController( 2203): show(ime(), fromIme=true)
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/FlutterJNI( 2203): Sending viewport metrics to the engine.
+D/EGL_emulation( 2203): app_time_stats: avg=168.93ms min=16.48ms max=265.95ms count=7
+D/EGL_emulation( 2203): app_time_stats: avg=129.38ms min=6.76ms max=266.18ms count=8
+D/EGL_emulation( 2203): app_time_stats: avg=266.68ms min=265.28ms max=267.71ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=266.57ms min=263.11ms max=269.45ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=266.51ms min=265.85ms max=266.93ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=266.69ms min=265.96ms max=267.51ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=278.54ms min=263.37ms max=312.30ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=281.72ms min=5.99ms max=670.77ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=218.65ms min=196.59ms max=258.19ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.69ms min=215.44ms max=218.60ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=135.20ms min=10.95ms max=217.03ms count=8
+D/EGL_emulation( 2203): app_time_stats: avg=3140.55ms min=16.51ms max=12507.63ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=296.99ms min=217.24ms max=390.45ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=218.19ms min=214.93ms max=225.22ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=231.83ms min=211.19ms max=253.62ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.24ms min=214.33ms max=217.25ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.54ms min=213.25ms max=219.45ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.80ms min=216.18ms max=217.60ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=6516.92ms min=6516.92ms max=6516.92ms count=1
+I/flutter ( 2203): E2E OK   admin visits summary
+D/EGL_emulation( 2203): app_time_stats: avg=254.27ms min=215.81ms max=317.39ms count=4
+W/OnBackInvokedCallback( 2203): OnBackInvokedCallback is not enabled for the application.
+W/OnBackInvokedCallback( 2203): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 2203): app_time_stats: avg=220.33ms min=215.68ms max=236.16ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=283.31ms min=211.50ms max=445.76ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=216.12ms min=215.41ms max=216.81ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.78ms min=215.94ms max=217.52ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=216.60ms min=216.10ms max=217.17ms count=5
+D/EGL_emulation( 2203): app_time_stats: avg=6499.30ms min=6499.30ms max=6499.30ms count=1
+I/flutter ( 2203): E2E OK   admin visits shop
+D/EGL_emulation( 2203): app_time_stats: avg=254.23ms min=215.64ms max=316.85ms count=4
+D/EGL_emulation( 2203): app_time_stats: avg=219.43ms min=215.32ms max=230.84ms count=5
 Unhandled exception:
 DriverError: Failed to fulfill RequestData due to remote error
 Original error: ext.flutter.driver: (112) Service has disappeared
