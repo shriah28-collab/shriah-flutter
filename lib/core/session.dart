@@ -109,6 +109,8 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  static bool _emptyAccess(Map b) => (b['roles'] as List? ?? const []).isEmpty && (b['grants'] as List? ?? const []).isEmpty;
+
   Future<void> refresh() async {
     final u = user;
     if (u == null) return;
@@ -125,7 +127,18 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
         db.from('app_settings').select('presentation_preferences').eq('id', 1).maybeSingle().then<dynamic>((v) => v, onError: (_) => null),
       ]);
       general = ((results[3] as Map?)?['presentation_preferences'] as Map?)?.cast<String, dynamic>() ?? general;
-      final basics = (results[0] as Map?) ?? {};
+      var basics = (results[0] as Map?) ?? {}, rba = results[1];
+      if (_emptyAccess(basics)) {
+        // An empty answer often means the login token went stale while the app slept: renew it and ask once more
+        // before showing "no access" (web use-user-access).
+        try {
+          await db.auth.refreshSession();
+          basics = (await db.rpc('my_access_basics') as Map?) ?? {};
+          rba = await db.rpc('rba_access_of', params: {'_uid': u.id});
+        } catch (e, st) {
+          logError('session:empty-access', e, st);
+        }
+      }
       profile = (results[2] as Map<String, dynamic>?) ?? profile;
       access = UserAccess(
         userId: u.id,
@@ -134,7 +147,7 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
         legacyShopIds: [for (final s in (basics['shop_ids'] as List? ?? [])) s.toString()],
         landingPage: basics['landing_page']?.toString(),
         globalLanding: general['landingPage']?.toString(),
-        rba: RbaSelf.parse(results[1]),
+        rba: RbaSelf.parse(rba),
       );
       await _saveLocal();
     } catch (e) {

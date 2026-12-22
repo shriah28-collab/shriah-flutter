@@ -296,7 +296,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                         controller: l.price,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                        decoration: InputDecoration(labelText: '${tr('Price')} / ${tr(l.unit == 'pc' ? 'piece' : 'carton')}'),
+                        decoration: InputDecoration(labelText: tr('Price')),
                       ),
                     ),
                     const SizedBox(width: 8),

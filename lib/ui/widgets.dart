@@ -19,6 +19,8 @@ void toast(String msg, {bool error = false}) {
     ..showSnackBar(SnackBar(
       content: Text(tr(msg)),
       behavior: SnackBarBehavior.floating,
+      // It lies over the buttons at the bottom of a page, so good news leaves quickly.
+      duration: Duration(seconds: error || msg.length > 60 ? 4 : 2),
       backgroundColor: error ? AppColors.danger : AppColors.foreground,
     ));
 }

@@ -269,7 +269,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               Row(children: [
                 _titleIcon(),
                 const SizedBox(width: 10),
-                Expanded(child: Text(tr('Product Prices'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w800))),
+                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w800)))),
                 const TutorialButton('price_compare'),
                 _menu(null),
               ]),
@@ -696,7 +696,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               IconButton(key: const Key('pc-back'), tooltip: tr('Back to products'), icon: const Icon(Icons.arrow_back), onPressed: () => _open(null)),
               _titleIcon(),
               const SizedBox(width: 10),
-              Expanded(child: Text(tr('Product Prices'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)))),
               const TutorialButton('price_compare'),
               _menu(p, recs: recs, pdf: pdf, xlsx: xlsx, wa: wa),
             ]),

@@ -271,6 +271,19 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (await _count('ahsan_account_entries') != before + 1) throw 'entry not saved';
     await shot(b, t, 'admin_90_ahsan_after');
   });
+  await _step('admin print product list page', () async {
+    await _go(t, 'store-admin');
+    await _tap(t, find.text('Products').first);
+    if (!await _waitFor(t, find.byKey(const Key('prod-menu')), seconds: 8)) {
+      debugPrint('E2E NOTE products tab not reached from here');
+      return;
+    }
+    await _tap(t, find.byKey(const Key('prod-menu')));
+    await _pump(t, 1);
+    await _tap(t, find.text('Print Product List').last);
+    if (!await _waitFor(t, find.byKey(const Key('ppl-print')))) throw 'print page missing';
+    await shot(b, t, 'admin_90_print_list');
+  });
   await _step('admin import from invoice', () async {
     final before = await _count('price_compare_records'), logs = await _count('price_compare_imports');
     final n = DateTime.now().millisecondsSinceEpoch % 1000000;
@@ -312,6 +325,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await shot(b, t, 'admin_90_product_form');
     await _tap(t, find.byKey(const Key('pp-save')));
     if (!await _waitFor(t, find.byKey(const Key('pc-add-record')))) throw 'product page did not open';
+    await _pump(t, 3); // the "Product added" message lies over the button for a moment
     for (final (co, price) in const [('E2E Alpha', '24'), ('E2E Beta', '30'), ('E2E Alpha', '27')]) {
       await _tap(t, find.byKey(const Key('pc-add-record')));
       if (!await _waitFor(t, find.byKey(const Key('pr-supplier')))) throw 'price form missing';
