@@ -1,0 +1,1 @@
+{"run": 202, "branch": "fix/profit-returns-employee-admin-guard", "sha": "49c351888e86a27587ca04757e3318b40b11fd24", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "skipped"}
