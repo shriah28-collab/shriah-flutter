@@ -94,13 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                CheckboxListTile(
-                  value: _remember,
-                  onChanged: (v) => setState(() => _remember = v ?? true),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(tr('Remember me')),
-                ),
+                CheckLine(tr('Remember me'), _remember, (v) => setState(() => _remember = v)),
                 const SizedBox(height: 8),
                 FilledButton(
                   key: const Key('login-submit'),

@@ -552,9 +552,7 @@ class _SdDashboard extends StatelessWidget {
         load: _load,
         builder: (context, d, reload) {
           final (c, recent) = d;
-          Widget tile(IconData i, String l, VoidCallback? f, {int? badge, bool primary = false}) => Card(
-                color: primary ? AppColors.primary.withValues(alpha: .06) : null,
-                child: InkWell(
+          Widget tile(IconData i, String l, VoidCallback? f, {int? badge, bool primary = false}) => Panel(color: primary ? AppColors.primary.withValues(alpha: .06) : null, padding: const EdgeInsets.zero, child: InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onTap: f,
                   child: Padding(
@@ -566,8 +564,7 @@ class _SdDashboard extends StatelessWidget {
                       if ((badge ?? 0) > 0) Badge(label: Text('$badge')),
                     ]),
                   ),
-                ),
-              );
+                ));
           return RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.all(12), children: [

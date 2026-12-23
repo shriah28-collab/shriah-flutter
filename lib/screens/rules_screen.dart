@@ -247,10 +247,10 @@ class _RulesScreenState extends State<RulesScreen> {
     await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
           Widget f(String k, String hint, {TextInputType? kb, bool pw = false}) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw, decoration: InputDecoration(hintText: tr(hint))),
+                child: Labeled(tr(hint), child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw)),
               );
-          return Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SheetTitle(tr('Create User')),
               const SizedBox(height: 12),
@@ -308,16 +308,16 @@ class _RulesScreenState extends State<RulesScreen> {
     final mobile = TextEditingController(text: '${u['mobile'] ?? ''}');
     final pass = TextEditingController();
     var active = u['is_disabled'] != true, busy = false, saved = false;
-    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SheetTitle(tr('Edit User')),
             const SizedBox(height: 12),
-            TextField(controller: name, decoration: InputDecoration(hintText: tr('Full name'))),
+            Labeled(tr('Full name'), child: TextField(controller: name)),
             const SizedBox(height: 8),
-            TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration(hintText: tr('Phone number'))),
+            Labeled(tr('Phone number'), child: TextField(controller: mobile, keyboardType: TextInputType.phone)),
             const SizedBox(height: 8),
-            TextField(controller: pass, obscureText: true, decoration: InputDecoration(hintText: tr('New password (leave empty to keep)'))),
+            Labeled(tr('New password (leave empty to keep)'), child: TextField(controller: pass, obscureText: true)),
             SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
@@ -428,10 +428,23 @@ class _RulesScreenState extends State<RulesScreen> {
           Panel(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              title: Text('${r['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${d.keysBy['${r['id']}']?.length ?? 0} ${tr('permissions')} · ${d.assigns.where((a) => a['role_id'] == r['id']).length} ${tr('users')}${r['description'] != null ? '\n${r['description']}' : ''}'),
-              trailing: Switch(
+            child: InkWell(
+              onTap: () async {
+                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _RolePerms(role: r, data: d)));
+                reload();
+              },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${r['name']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 2),
+                      Text('${d.keysBy['${r['id']}']?.length ?? 0} ${tr('permissions')} · ${d.assigns.where((a) => a['role_id'] == r['id']).length} ${tr('users')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      if (r['description'] != null) Text('${r['description']}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    ]),
+                  ),
+                  Switch(
                 value: r['status'] == 'active',
                 onChanged: (v) async {
                   try {
@@ -442,10 +455,8 @@ class _RulesScreenState extends State<RulesScreen> {
                   }
                 },
               ),
-              onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _RolePerms(role: r, data: d)));
-                reload();
-              },
+                ]),
+              ),
             ),
           ),
       ]),
@@ -486,10 +497,7 @@ class _UserAccessState extends State<_UserAccess> {
       body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 90), children: [
         if (as.isEmpty) EmptyState('No role assigned.'),
         for (final a in as)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Panel(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(child: Text('${d.roles.where((r) => r['id'] == a['role_id']).firstOrNull?['name'] ?? 'Role'}', style: const TextStyle(fontWeight: FontWeight.w700))),
                   Switch(
@@ -530,9 +538,7 @@ class _UserAccessState extends State<_UserAccess> {
                     child: Text(tr('Remove')),
                   ),
                 ]),
-              ]),
-            ),
-          ),
+              ])),
       ]),
     );
   }
@@ -560,10 +566,10 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
             for (final s in const [['specific', 'Specific shops'], ['all_view', 'All shops'], ['hide', 'No shops']]) ChoicePill(label: Text(tr(s[1])), selected: scope == s[0], onSelected: (_) => set(() => scope = s[0])),
           ]),
           if (scope == 'specific')
-            for (final s in d.shops) CheckboxListTile(dense: true, value: shopIds.contains('${s['id']}'), title: Text('${s['name']}'), onChanged: (v) => set(() => v == true ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
+            for (final s in d.shops) CheckLine('${s['name']}', shopIds.contains('${s['id']}'), (v) => set(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
           if (cashierOpts.isNotEmpty) ...[
             FieldLabel('Cashiers (none selected = all)'),
-            for (final c in cashierOpts) CheckboxListTile(dense: true, value: cashierIds.contains('${c['id']}'), title: Text('${c['name']}'), onChanged: (v) => set(() => v == true ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}'))),
+            for (final c in cashierOpts) CheckLine('${c['name']}', cashierIds.contains('${c['id']}'), (v) => set(() => v ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}'))),
           ],
           const SizedBox(height: 12),
           FilledButton(
@@ -654,12 +660,7 @@ class _RolePermsState extends State<_RolePerms> {
             subtitle: Text('${m.value.where((p) => keys.contains(p['permission_key'])).length}/${m.value.length}'),
             children: [
               for (final p in m.value)
-                CheckboxListTile(
-                  dense: true,
-                  value: keys.contains(p['permission_key']),
-                  title: Text('${p['description'] ?? p['permission_key']}', style: const TextStyle(fontSize: 13)),
-                  onChanged: (v) => setState(() => v == true ? keys.add('${p['permission_key']}') : keys.remove('${p['permission_key']}')),
-                ),
+                CheckLine('${p['description'] ?? p['permission_key']}', keys.contains(p['permission_key']), (v) => setState(() => v ? keys.add('${p['permission_key']}') : keys.remove('${p['permission_key']}'))),
             ],
           ),
       ]),

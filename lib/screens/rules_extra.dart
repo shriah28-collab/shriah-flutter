@@ -67,9 +67,9 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
     }
 
     return ListView(padding: const EdgeInsets.all(12), children: [
+      SegmentTabs(items: [['role', 'By role'], ['user', 'By user']], value: mode, onChanged: (s) => setState(() => mode = s)),
+      const SizedBox(height: 8),
       Row(children: [
-        SegmentTabs(items: [['role', 'By role'], ['user', 'By user']], value: mode, onChanged: (s) => setState(() => mode = s)),
-        const SizedBox(width: 8),
         Expanded(child: TextField(decoration: InputDecoration(isDense: true, hintText: tr(mode == 'role' ? 'Search roles' : 'Search users')), onChanged: (v) => setState(() => q = v.trim()))),
       ]),
       const SizedBox(height: 8),
@@ -139,14 +139,17 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
           final list = d[0].where((p) => '${p['name']}'.toLowerCase().contains(q.toLowerCase())).toList();
           final tracked = d[0].where((p) => tmap['${p['user_id']}']?['tracking_enabled'] == true).length;
           return ListView(padding: const EdgeInsets.all(12), children: [
-            Card(
-              child: ListTile(
-                leading: Icon(Lucide.mapPin, color: AppColors.primary),
-                title: Text(tr('Location tracking')),
-                subtitle: Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked.')}'),
-                trailing: TextButton(key: const Key('tracking-open-map'), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
-              ),
-            ),
+            Panel(padding: const EdgeInsets.all(12), child: Row(children: [
+                IconTile(Lucide.mapPin, size: 38, bg: AppColors.accent, color: AppColors.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('Location tracking'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked.')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ]),
+                ),
+                OutlinedButton(key: const Key('tracking-open-map'), style: OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
+              ])),
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search people')), onChanged: (v) => setState(() => q = v.trim())),
             if (list.isEmpty) EmptyState('No people found.'),
             for (final p in list)
@@ -234,10 +237,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search by person, role or action…')), onChanged: (v) => setState(() => q = v.trim())),
             if (list.isEmpty) EmptyState('No changes recorded yet. Role and access changes from now on appear here.'),
             for (final r in list)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Panel(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(
                         child: Text(tr(_auditLabel[r['action_type']] ?? '${r['action_type']}'.replaceAll('_', ' ')),
@@ -248,9 +248,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
                     if (r['target_user_id'] != null) Text('${tr('For')} ${names['${r['target_user_id']}'] ?? tr('Unknown user')}', style: const TextStyle(fontSize: 12)),
                     Text(_auditDetail(r), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     Text('${tr('By')} ${r['actor_user_id'] == null ? 'System / Super Admin' : names['${r['actor_user_id']}'] ?? 'Unknown'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                  ]),
-                ),
-              ),
+                  ])),
           ]);
         },
       );
@@ -378,7 +376,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         )),
       );
 
-  Widget _sec(String t, List<Widget> c) => Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)), ...c])));
+  Widget _sec(String t, List<Widget> c) => Panel(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, color: AppColors.muted, fontWeight: FontWeight.w600)), const SizedBox(height: 4), ...c]));
 
   @override
   Widget build(BuildContext context) {
@@ -394,25 +392,23 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
       body: ListView(padding: const EdgeInsets.all(12), children: [
         Text(tr('Limits for staff. Admins are never limited. Empty number = no limit.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (pending.isNotEmpty)
-          Card(
-            color: AppColors.warning.withValues(alpha: .06),
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Panel(color: AppColors.warning.withValues(alpha: .06), padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${tr('Waiting for your approval')} (${pending.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
                 for (final a in pending)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('${a['who']} · ${a['action']} ${a['entry_type'] == 'suppliers' ? 'supplier' : '${a['entry_type'] ?? ''}'.replaceAll('_', ' ')}${a['amount'] != null ? ' · ${sar(a['amount'])}' : ''}'),
-                    subtitle: '${a['reason'] ?? ''}'.isEmpty ? null : Text('${a['reason']}'),
-                    trailing: Wrap(children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${a['who']} · ${a['action']} ${a['entry_type'] == 'suppliers' ? 'supplier' : '${a['entry_type'] ?? ''}'.replaceAll('_', ' ')}${a['amount'] != null ? ' · ${sar(a['amount'])}' : ''}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                          if ('${a['reason'] ?? ''}'.isNotEmpty) Text('${a['reason']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        ]),
+                      ),
                       IconButton(color: AppColors.success, icon: const Icon(Lucide.circleCheck), onPressed: () => _decide('${a['id']}', true)),
                       IconButton(color: AppColors.danger, icon: const Icon(Lucide.circleX), onPressed: () => _decide('${a['id']}', false)),
                     ]),
                   ),
-              ]),
-            ),
-          ),
+              ])),
         const SizedBox(height: 8),
         Labeled(tr('Page'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           isExpanded: true,
@@ -526,15 +522,10 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
           _sec('Document types they can see', [
             Text(tr('Leave all unticked to show every type.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             for (final c in cats)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${c['name']}'),
-                value: picked.contains('${c['id']}'),
-                onChanged: (v) {
-                  final next = v == true ? [...picked, '${c['id']}'] : picked.where((x) => x != '${c['id']}').toList();
+              CheckLine('${c['name']}', picked.contains('${c['id']}'), (v) {
+                  final next = v ? [...picked, '${c['id']}'] : picked.where((x) => x != '${c['id']}').toList();
                   setMod({'visible_categories': next.isEmpty ? null : next});
-                },
-              ),
+                }),
             if (cats.isEmpty) Text(tr('No document types yet.')),
           ]),
         ],
@@ -688,7 +679,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
               TextField(key: const Key('ls-new'), controller: pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: InputDecoration(hintText: tr('New password')), onChanged: (_) => set(() {})),
               const SizedBox(height: 10),
               TextField(key: const Key('ls-new2'), controller: pw2, obscureText: true, decoration: InputDecoration(hintText: tr('Repeat new password'))),
-              if (!mine) CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: out, onChanged: (v) => set(() => out = v ?? true), title: Text(tr('Sign out from all devices'))),
+              if (!mine) CheckLine(tr('Sign out from all devices'), out, (v) => set(() => out = v)),
               const SizedBox(height: 10),
               FilledButton(key: const Key('ls-save'), onPressed: busy || pw.text.length < 6 || (mine && cur.text.isEmpty) ? null : go, child: Text(tr('Save password'))),
               if (!mine) ...[
