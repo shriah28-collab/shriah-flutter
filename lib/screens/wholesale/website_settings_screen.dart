@@ -183,13 +183,9 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     );
   }
 
-  Widget _toggle(String k, String label, {String? hint}) => SwitchRow(
-        key: Key('ws-$k'),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        title: Text(tr(label), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-        subtitle: hint == null ? null : Text(tr(hint), style: const TextStyle(fontSize: 11)),
-        value: d[k] == true,
-        onChanged: (v) => _set(k, v),
+  Widget _toggle(String k, String label, {String? hint}) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SwitchRow(key: Key('ws-$k'), title: Text(tr(label)), subtitle: hint == null ? null : Text(tr(hint)), value: d[k] == true, onChanged: (v) => _set(k, v)),
       );
 
   Widget _field(String label, Widget child, {String? hint}) => Padding(
