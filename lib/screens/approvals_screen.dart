@@ -157,23 +157,25 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   Widget _card(Map<String, dynamic> it, Future<void> Function() reload) {
     final changes = (it['changes'] as Map?)?.entries.where((e) => !_derived.contains(e.key)).toList() ?? [];
     final b = busy == it['key'];
-    return Card(
+    return Panel(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.zero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, color: AppColors.primary)),
+            Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, size: 20, color: AppColors.primary)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${it['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text('${it['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 Text('${it['who']} · ${fmtDateTime(it['at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 if ('${it['detail']}'.isNotEmpty) Text('${it['detail']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 if (it['reason'] != null)
                   Container(
                     margin: const EdgeInsets.only(top: 4),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: AppColors.border.withValues(alpha: .5), borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(9)),
                     child: Text('${tr('Reason')}: ${it['reason']}', style: const TextStyle(fontSize: 12)),
                   ),
                 for (final c in changes)
@@ -189,14 +191,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                 if (changes.isEmpty && (it['extra'] as List?)?.isNotEmpty == true) Text((it['extra'] as List).join(' · '), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
-            if (!pending) Pill(tr(it['status'] == 'approved' ? 'Approved' : 'Rejected'), color: it['status'] == 'approved' ? AppColors.success : AppColors.danger),
+            if (!pending) TonePill(tr(it['status'] == 'approved' ? 'Approved' : 'Rejected'), it['status'] == 'approved' ? AppColors.success : AppColors.danger, filled: true),
           ]),
           if (pending) ...[
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve', icon: Lucide.check, height: 40, onPressed: b ? null : () => _decide(it, true))),
+              Expanded(child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve', icon: Lucide.check, height: 44, onPressed: b ? null : () => _decide(it, true))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: b ? null : () => _decide(it, false), icon: const Icon(Lucide.x), label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
+              Expanded(child: OutlinedButton.icon(onPressed: b ? null : () => _decide(it, false), style: OutlinedButton.styleFrom(minimumSize: const Size(40, 44)), icon: const Icon(Lucide.x, size: 16), label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
             ]),
           ],
         ]),

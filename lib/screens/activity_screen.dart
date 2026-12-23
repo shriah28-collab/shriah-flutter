@@ -61,7 +61,8 @@ class ActivityScreen extends StatefulWidget {
 }
 
 class _ActivityScreenState extends State<ActivityScreen> {
-  String period = 'today', action = 'all', q = '';
+  String period = 'today', action = 'all', q = '', user = 'all';
+  late String cf = WorkingDate.instance.date, ct = WorkingDate.instance.date;
   int retention = 0, reloadKey = 0;
   bool savingRet = false, clearing = false;
   final selected = <String>{};
@@ -147,18 +148,17 @@ class _ActivityScreenState extends State<ActivityScreen> {
       child: SizedBox(width: double.infinity, child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text(tr('Keep history for'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (admin) ...[
-          DropdownButton<int>(
-            key: const Key('act-retention'),
-            value: opts.contains(retention) ? retention : -1,
-            isDense: true,
-            items: [
-              if (!opts.contains(retention)) DropdownMenuItem(value: -1, child: Text('$retention ${tr('days')}')),
-              for (final o in opts) DropdownMenuItem(value: o, child: Text(lbl(o))),
-            ],
-            onChanged: savingRet ? null : (v) => v != null && v >= 0 ? _applyRetention(v) : null,
+          SizedBox(
+            width: 124,
+            child: SelectBox(
+              fieldKey: const Key('act-retention'),
+              value: '${opts.contains(retention) ? retention : -1}',
+              options: [if (!opts.contains(retention)) ('-1', '$retention ${tr('days')}'), for (final o in opts) ('$o', lbl(o))],
+              onChanged: (v) => !savingRet && int.parse(v) >= 0 ? _applyRetention(int.parse(v)) : null,
+            ),
           ),
           SizedBox(
-            width: 92,
+            width: 112,
             child: TextField(controller: customDays, keyboardType: TextInputType.number, decoration: InputDecoration(isDense: true, hintText: tr('Custom days'))),
           ),
           OutlinedButton(
@@ -200,6 +200,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
         return (start(ymd(d.subtract(const Duration(days: 6)))), end(wd));
       case 'month':
         return (start(ymd(DateTime(d.year, d.month, 1))), end(wd));
+      case 'custom':
+        return (start(cf), end(ct));
     }
     return (null, null);
   }
@@ -207,30 +209,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      _retentionBar(),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-        child: Row(children: [
-          for (final p in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All']])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(p[1])), selected: period == p[0], onSelected: (_) => setState(() => period = p[0]))),
-        ]),
-      ),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(children: [
-          for (final p in const [['all', 'All actions'], ['create', 'Added'], ['update', 'Edited'], ['soft_delete', 'Deleted'], ['restore', 'Restored']])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(p[1])), selected: action == p[0], onSelected: (_) => setState(() => action = p[0]))),
-        ]),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
-      ),
       Expanded(
         child: AsyncBody<(List<Map<String, dynamic>>, Map<String, String>, Map<String, String>)>(
-          key: ValueKey('$period-$reloadKey'),
+          key: ValueKey('$period-$reloadKey-${period == 'custom' ? '$cf$ct' : ''}'),
           load: () async {
             final (f, t) = _range;
             var qq = db.from('entity_history').select();
@@ -242,32 +223,38 @@ class _ActivityScreenState extends State<ActivityScreen> {
           builder: (context, d, reload) {
             final (hist, names, shops) = d;
             final list = hist.where((h) {
-              if (action != 'all' && h['action'] != action) return false;
+              final act = '${h['action']}';
+              if (action == 'soft_delete' ? act != 'soft_delete' && act != 'restore' : action != 'all' && act != action) return false;
+              if (user != 'all' && '${h['changed_by']}' != user) return false;
               if (q.isEmpty) return true;
               return '${businessName('${h['entity_type']}', h['changes'] as Map?)} ${names['${h['changed_by']}'] ?? ''} ${h['changes'] ?? ''}'.toLowerCase().contains(q);
             }).toList();
             final admin = AppSession.instance.access!.isAdmin;
             int cnt(bool Function(String) f) => hist.where((h) => f('${h['action']}')).length;
             Widget sum(String label, int v, String key, Color? c) => Expanded(
-                  child: InkWell(
-                    onTap: () => setState(() => action = action == key ? 'all' : key),
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: action == key ? AppColors.primary : AppColors.border)),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 9.5, color: AppColors.muted)),
-                        Text('$v', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: c ?? AppColors.foreground)),
-                      ]),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Panel(
+                      margin: EdgeInsets.zero,
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                      borderColor: action == key ? AppColors.primary : null,
+                      color: action == key ? AppColors.primary.withValues(alpha: .05) : null,
+                      onTap: () => setState(() => action = action == key ? 'all' : key),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label), const SizedBox(height: 2), Text('$v', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c ?? AppColors.foreground))]),
                     ),
                   ),
                 );
             final visibleIds = [for (final h in list) '${h['id']}'];
             final allSel = visibleIds.isNotEmpty && visibleIds.every(selected.contains);
+            final people = {for (final h in hist) if (h['changed_by'] != null) '${h['changed_by']}': names['${h['changed_by']}'] ?? '—'};
             final headers = <Widget>[
               Padding(
-                padding: const EdgeInsets.fromLTRB(9, 8, 9, 4),
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                child: Text('${tr('All new entries, edits, deletes and restores')} · ${hist.length} ${tr('logs')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ),
+              _retentionBar(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
                 child: Row(children: [
                   sum('All', hist.length, 'all', null),
                   sum('Created', cnt((a) => a == 'create'), 'create', const Color(0xFF059669)),
@@ -275,26 +262,56 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   sum('Deleted', cnt((a) => a == 'soft_delete' || a == 'restore'), 'soft_delete', const Color(0xFFE11D48)),
                 ]),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final p in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Weekly'], ['month', 'Monthly'], ['all', 'All'], ['custom', 'Custom']])
+                    ChoicePill(label: Text(tr(p[1])), selected: period == p[0], onSelected: (_) => setState(() => period = p[0])),
+                ]),
+              ),
+              if (period == 'custom')
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                  child: Row(children: [
+                    Expanded(child: DateField(label: '', value: cf, onChanged: (v) => setState(() => cf = v))),
+                    const SizedBox(width: 8),
+                    Expanded(child: DateField(label: '', value: ct, onChanged: (v) => setState(() => ct = v))),
+                  ]),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: BoxCard(children: [
+                  TextFormField(initialValue: q, decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr('Search activity…')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: SelectBox(value: people.containsKey(user) ? user : 'all', options: [('all', 'All users'), for (final u in people.entries) (u.key, u.value)], onChanged: (v) => setState(() => user = v))),
+                    if (user != 'all' || action != 'all') TextButton.icon(onPressed: () => setState(() => user = action = 'all'), icon: const Icon(Lucide.x, size: 14), label: Text(tr('Clear'))),
+                  ]),
+                ]),
+              ),
               if (admin && list.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    TextButton.icon(
-                      onPressed: () => setState(() => allSel ? selected.removeAll(visibleIds) : selected.addAll(visibleIds)),
-                      icon: Icon(allSel ? Icons.check_box : Icons.check_box_outline_blank, size: 18),
-                      label: Text(tr('Select Visible')),
-                    ),
-                    Text('${selected.length} ${tr('selected')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                      onPressed: selected.isEmpty ? null : () => _deleteIds(selected.toList()),
-                      icon: const Icon(Lucide.trash2, size: 16),
-                      label: Text(tr('Delete Selected')),
-                    ),
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                  child: BoxCard(padding: const EdgeInsets.fromLTRB(4, 2, 10, 2), children: [
+                    Row(children: [
+                      TextButton.icon(
+                        onPressed: () => setState(() => allSel ? selected.removeAll(visibleIds) : selected.addAll(visibleIds)),
+                        icon: const Icon(Lucide.check, size: 15),
+                        label: Text(tr(allSel ? 'Unselect Visible' : 'Select Visible'), style: const TextStyle(fontSize: 12)),
+                      ),
+                      Expanded(child: Text('${selected.length} ${tr('selected')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                        onPressed: selected.isEmpty ? null : () => _deleteIds(selected.toList()),
+                        icon: const Icon(Lucide.trash2, size: 15),
+                        label: Text(tr('Delete Selected'), style: const TextStyle(fontSize: 12)),
+                      ),
+                    ]),
                   ]),
                 ),
             ];
             return ListView.builder(
+                padding: const EdgeInsets.only(bottom: 24),
                 itemCount: headers.length + (list.isEmpty ? 1 : list.length),
                 itemBuilder: (c, i0) {
                   if (i0 < headers.length) return headers[i0];
@@ -317,15 +334,53 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   final amount = val('amount') ?? val('total');
                   final shop = shops['${val('shop_id')}'];
                   final hid = '${h['id']}';
-                  return ListTile(
-                    leading: admin && selected.isNotEmpty
-                        ? Checkbox(value: selected.contains(hid), onChanged: (v) => setState(() => v == true ? selected.add(hid) : selected.remove(hid)))
-                        : CircleAvatar(backgroundColor: color.withValues(alpha: .12), child: Icon(icon, color: color, size: 20)),
-                    onLongPress: admin ? () => setState(() => selected.contains(hid) ? selected.remove(hid) : selected.add(hid)) : null,
-                    title: Text(tr(businessName('${h['entity_type']}', ch))),
-                    subtitle: Text('${names['${h['changed_by']}'] ?? '—'} · ${fmtDateTime(h['changed_at'])}${shop != null ? ' · $shop' : ''}'),
-                    trailing: amount != null && toNum(amount) != 0 ? Text(sar(amount), style: const TextStyle(fontWeight: FontWeight.w700)) : null,
-                    onTap: () => selected.isNotEmpty ? setState(() => selected.contains(hid) ? selected.remove(hid) : selected.add(hid)) : _detail(h, names, shops),
+                  final on = selected.contains(hid);
+                  void pick() => setState(() => on ? selected.remove(hid) : selected.add(hid));
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: on ? Color.alphaBlend(AppColors.primary.withValues(alpha: .06), AppColors.card) : AppColors.card,
+                      border: Border(left: BorderSide(color: AppColors.border), right: BorderSide(color: AppColors.border), top: BorderSide(color: AppColors.border.withValues(alpha: i == 0 ? 1 : .5)), bottom: i == list.length - 1 ? BorderSide(color: AppColors.border) : BorderSide.none),
+                    ),
+                    child: Row(children: [
+                      if (admin)
+                        InkWell(
+                          onTap: pick,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 12, 4, 12),
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .1) : null, borderRadius: BorderRadius.circular(7), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+                              child: on ? Icon(Lucide.check, size: 13, color: AppColors.primary) : null,
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => _detail(h, names, shops),
+                          onLongPress: admin ? pick : null,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                            child: Row(children: [
+                              Container(width: 28, height: 28, decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .1), border: Border.all(color: color.withValues(alpha: .25))), child: Icon(icon, color: color, size: 14)),
+                              const SizedBox(width: 11),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Row(children: [
+                                    Flexible(child: Text(tr(businessName('${h['entity_type']}', ch)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))),
+                                    if (amount != null && toNum(amount) != 0) Padding(padding: const EdgeInsets.only(left: 6), child: TonePill(sar(amount), AppColors.foreground, filled: true)),
+                                  ]),
+                                  const SizedBox(height: 2),
+                                  Text('${shop != null ? '$shop · ' : ''}${names['${h['changed_by']}'] ?? '—'} · ${fmtDateTime(h['changed_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                                ]),
+                              ),
+                            ]),
+                          ),
+                        ),
+                      ),
+                      if (admin) InkWell(customBorder: const CircleBorder(), onTap: () => _deleteIds([hid]), child: const Padding(padding: EdgeInsets.all(11), child: Icon(Lucide.trash2, size: 14, color: AppColors.danger))),
+                    ]),
                   );
                 },
             );
@@ -348,11 +403,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
     showSheet(
       context,
-      (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
+      (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
         SheetTitle(tr(businessName('${h['entity_type']}', ch))),
-        KV('Action', '${h['action']}'),
-        KV('By', names['${h['changed_by']}'] ?? '—'),
-        KV('When', fmtDateTime(h['changed_at'])),
+        BoxCard(children: [
+          IconFact(Lucide.activity, 'Action', tr(switch ('${h['action']}') { 'create' => 'Created', 'update' => 'Edited', 'soft_delete' => 'Deleted', 'restore' => 'Restored', final x => x })),
+          IconFact(Lucide.user, 'By', names['${h['changed_by']}'] ?? '—'),
+          IconFact(Lucide.clock, 'When', fmtDateTime(h['changed_at'])),
+        ]),
         if (AppSession.instance.access!.isAdmin)
           Align(
             alignment: Alignment.centerLeft,
@@ -366,7 +423,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
               label: Text(tr('Delete activity log')),
             ),
           ),
-        const Divider(),
+        const SizedBox(height: 10),
+        const Align(alignment: Alignment.centerLeft, child: SmallCaps('Details')),
+        const SizedBox(height: 6),
         for (final e in ch.entries.where((e) => !['id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'search_text'].contains(e.key)))
           if (e.value is Map && (e.value as Map).containsKey('to') && (e.value as Map).containsKey('from'))
             Padding(

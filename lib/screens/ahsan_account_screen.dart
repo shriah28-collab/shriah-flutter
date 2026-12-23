@@ -17,7 +17,6 @@ import '../logic/ahsan_account.dart';
 import '../logic/money.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
-import 'pages.dart' show openPage;
 import 'company_transactions_screen.dart' show resolvePeriod;
 
 const ahsanFilesBucket = 'ahsan-account-files';
