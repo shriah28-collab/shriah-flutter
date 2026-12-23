@@ -558,10 +558,10 @@ class IconStat extends StatelessWidget {
 /// On/off line of the web forms: text left, switch right, in a thin box.
 class SwitchRow extends StatelessWidget {
   final Widget title;
-  final Widget? subtitle;
+  final Widget? subtitle, secondary;
   final bool value;
   final ValueChanged<bool>? onChanged;
-  const SwitchRow({super.key, required this.title, this.subtitle, required this.value, required this.onChanged});
+  const SwitchRow({super.key, required this.title, this.subtitle, this.secondary, required this.value, required this.onChanged});
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -574,6 +574,7 @@ class SwitchRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
               child: Row(children: [
+                if (secondary != null) ...[secondary!, const SizedBox(width: 10)],
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     DefaultTextStyle.merge(style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), child: title),

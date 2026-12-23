@@ -462,6 +462,49 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await close();
     await close();
   });
+  await _step('admin stock count and return pop-ups', () async {
+    await _go(t, 'stock-count');
+    await _pump(t, 3);
+    await shot(b, t, 'admin_wj_a_count');
+    final start = find.byKey(const Key('sc-start'));
+    await _tap(t, start.evaluate().isNotEmpty ? start : find.byKey(const Key('sc-continue')));
+    if (!await _waitFor(t, find.byKey(const Key('sc-item-0')))) throw 'no products to count';
+    await _pump(t, 2);
+    await t.enterText(find.byKey(const Key('sc-item-0')), '7');
+    await _pump(t, 4);
+    await shot(b, t, 'admin_wj_b_counting');
+    await _tap(t, find.byKey(const Key('sc-review')));
+    await _pump(t, 4);
+    if (find.text('Approve Stock Count').evaluate().isEmpty) throw 'review missing';
+    await shot(b, t, 'admin_wj_c_review');
+    await t.binding.handlePopRoute();
+    await _pump(t, 1);
+    await t.pageBack();
+    await _pump(t, 4);
+    await shot(b, t, 'admin_wj_d_active');
+    await _go(t, 'sales-return');
+    await _pump(t, 4);
+    await shot(b, t, 'admin_wj_e_returns');
+    await _tap(t, find.byKey(const Key('sr-new')));
+    if (!await _waitFor(t, find.byKey(const Key('sr-customer')))) throw 'return form missing';
+    await _tap(t, find.byKey(const Key('sr-customer')));
+    if (!await _waitFor(t, find.byKey(const Key('cust-search')))) throw 'customer picker missing';
+    await _pump(t, 1);
+    await _tap(t, find.text('Test Customer Two').last);
+    await _pump(t, 4);
+    await shot(b, t, 'admin_wj_f_return_1');
+    await _tap(t, find.byKey(const Key('sr-next')));
+    await _pump(t, 2);
+    await shot(b, t, 'admin_wj_g_return_2');
+    final inv = find.textContaining('INV-');
+    if (inv.evaluate().isNotEmpty) {
+      await _tap(t, inv.first);
+      await _pump(t, 4);
+      await shot(b, t, 'admin_wj_h_return_3');
+    }
+    await t.binding.handlePopRoute();
+    await _pump(t, 1);
+  });
   await _step('admin import from invoice', () async {
     final before = await _count('price_compare_records'), logs = await _count('price_compare_imports');
     final n = DateTime.now().millisecondsSinceEpoch % 1000000;
