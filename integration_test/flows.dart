@@ -54,8 +54,8 @@ Future<void> _tap(WidgetTester t, Finder f) async {
 
 /// Scroll until [f] is built and on screen.
 Future<void> _see(WidgetTester t, Finder f) async {
-  if (f.evaluate().isEmpty) {
-    await t.scrollUntilVisible(f, 200, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 40);
+  for (var i = 0; i < 12 && f.evaluate().isEmpty; i++) {
+    await _down(t);
   }
   await t.ensureVisible(f.first);
   await _pump(t, 1);
@@ -309,8 +309,12 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _pump(t, 1);
     await _tap(t, find.text('Test Customer One').last);
     if (!await _waitFor(t, find.byKey(const Key('payin-amount')))) throw 'payment dialog missing';
-    await t.enterText(find.byKey(const Key('payin-amount')), '50');
-    await _pump(t, 2);
+    // A slow emulator can drop the first typing while the customer picker is still closing.
+    for (var i = 0; i < 3 && t.widget<TextField>(find.byKey(const Key('payin-amount'))).controller!.text != '50'; i++) {
+      await _pump(t, 2);
+      await t.enterText(find.byKey(const Key('payin-amount')), '50');
+      await _pump(t, 2);
+    }
     await shot(b, t, 'admin_91_payin');
     await _tap(t, find.byKey(const Key('payin-save')));
     await _pump(t, 5);
@@ -578,6 +582,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _tap(t, find.text('Import from Invoice').last);
     if (!await _waitFor(t, find.byKey(const Key('pci-company')))) throw 'import page missing (2)';
     await t.enterText(find.byKey(const Key('pci-company')), 'E2E Company');
+    FocusManager.instance.primaryFocus?.unfocus(); // closes the company suggestions
+    await _pump(t, 2);
+    await _see(t, find.byKey(const Key('pci-name-0')));
     await t.enterText(find.byKey(const Key('pci-name-0')), 'E2E Import $n');
     await t.enterText(find.byKey(const Key('pci-price-0')), '99');
     await _pump(t, 5);
