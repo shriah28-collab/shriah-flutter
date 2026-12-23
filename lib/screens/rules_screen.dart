@@ -475,7 +475,7 @@ class _UserAccessState extends State<_UserAccess> {
     String shop(String id) => '${d.shops.where((s) => s['id'] == id).firstOrNull?['name'] ?? 'Shop'}';
     String cashier(String id) => '${d.cashiers.where((s) => s['id'] == id).firstOrNull?['name'] ?? 'Cashier'}';
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.user['name']}')),
+      appBar: SheetBar(title: Text('${widget.user['name']}')),
       floatingActionButton: FloatingActionButton.extended(heroTag: null, 
         onPressed: () async {
           if (await _assignForm(context, d, widget.user)) await _refresh();
@@ -543,22 +543,21 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
   var scope = '${assign?['scope'] ?? 'specific'}';
   final shopIds = <String>{...((assign?['shopIds'] as List?) ?? []).map((e) => '$e')};
   final cashierIds = <String>{...((assign?['cashierIds'] as List?) ?? []).map((e) => '$e')};
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
       final cashierOpts = scope == 'hide' ? <Map<String, dynamic>>[] : d.cashiers.where((c) => scope == 'all_view' || shopIds.contains('${c['shop_id']}')).toList();
       return Scaffold(
-        appBar: AppBar(title: Text(tr(assign == null ? 'Add role' : 'Edit scope'))),
+        appBar: SheetBar(title: Text(tr(assign == null ? 'Add role' : 'Edit scope'))),
         body: ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(isExpanded: true, 
+          Labeled(tr('Role'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
             initialValue: roleId,
-            decoration: InputDecoration(labelText: tr('Role')),
+            decoration: InputDecoration(),
             items: [for (final r in d.roles.where((r) => r['status'] == 'active' || r['id'] == roleId)) DropdownMenuItem(value: '${r['id']}', child: Text('${r['name']}'))],
             onChanged: assign != null ? null : (v) => set(() => roleId = v),
-          ),
+          )),
           const SizedBox(height: 8),
           FieldLabel('Shops'),
           Wrap(spacing: 6, children: [
-            for (final s in const [['specific', 'Specific shops'], ['all_view', 'All shops'], ['hide', 'No shops']]) ChoiceChip(label: Text(tr(s[1])), selected: scope == s[0], onSelected: (_) => set(() => scope = s[0])),
+            for (final s in const [['specific', 'Specific shops'], ['all_view', 'All shops'], ['hide', 'No shops']]) ChoicePill(label: Text(tr(s[1])), selected: scope == s[0], onSelected: (_) => set(() => scope = s[0])),
           ]),
           if (scope == 'specific')
             for (final s in d.shops) CheckboxListTile(dense: true, value: shopIds.contains('${s['id']}'), title: Text('${s['name']}'), onChanged: (v) => set(() => v == true ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
@@ -594,8 +593,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
           ),
         ]),
       );
-    }),
-  ));
+    }));
   return r == true;
 }
 
@@ -633,7 +631,7 @@ class _RolePermsState extends State<_RolePerms> {
       byModule.putIfAbsent('${p['module']}', () => []).add(p);
     }
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.role['name']}'), actions: [
+      appBar: SheetBar(title: Text('${widget.role['name']}'), actions: [
         TextButton(onPressed: busy ? null : _save, child: Text(tr('Save'))),
         PopupMenuButton<String>(
           onSelected: (_) async {

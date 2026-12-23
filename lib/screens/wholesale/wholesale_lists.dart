@@ -298,23 +298,23 @@ Future<bool> paymentInDialog(BuildContext context, SdPerms sd, {Map<String, dyna
     builder: (d) => StatefulBuilder(
       builder: (d, set) {
         final amt = double.tryParse(amount.text) ?? 0;
-        return AlertDialog(
+        return SheetDialog(
           title: Text('${tr('Payment In')} · ${c['name']}'),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               KV('Current due', sar(bal.currentDue), color: bal.currentDue > 0 ? AppColors.danger : null),
-              TextField(
+              Labeled(tr('Amount'), child: TextField(
                 key: const Key('payin-amount'),
                 controller: amount,
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: tr('Amount')),
+                decoration: InputDecoration(),
                 onChanged: (_) => set(() {}),
-              ),
+              )),
               Wrap(spacing: 6, children: [
-                for (final m in const [['cash', 'Cash'], ['bank', 'Bank'], ['pos', 'POS']]) ChoiceChip(label: Text(tr(m[1])), selected: method == m[0], onSelected: (_) => set(() => method = m[0])),
+                for (final m in const [['cash', 'Cash'], ['bank', 'Bank'], ['pos', 'POS']]) ChoicePill(label: Text(tr(m[1])), selected: method == m[0], onSelected: (_) => set(() => method = m[0])),
               ]),
-              TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+              Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
               if (amt > 0) KV('Due after', sar(bal.currentDue - amt)),
               if (amt > bal.currentDue && bal.currentDue >= 0 && amt > 0)
                 Text('${tr('Overpayment of')} ${sar(amt - bal.currentDue)} ${tr('will be kept as credit balance.')}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
@@ -424,7 +424,7 @@ class _CustomersTabState extends State<CustomersTab> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(children: [
-              FilterChip(label: Text(tr('Due only')), selected: dueOnly, onSelected: (v) => setState(() => dueOnly = v)),
+              ChoicePill(label: Text(tr('Due only')), selected: dueOnly, onSelected: (v) => setState(() => dueOnly = v)),
               const Spacer(),
               Text('${list.length} · ${tr('Total due')} ${sar(totalDue)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
@@ -443,7 +443,7 @@ class _CustomersTabState extends State<CustomersTab> {
                         subtitle: Text('${x['phone'] ?? ''}'),
                         trailing: Text(sar(d), style: TextStyle(fontWeight: FontWeight.w700, color: d > 0.009 ? AppColors.danger : (d < -0.009 ? AppColors.primary : null))),
                         onTap: () async {
-                          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => CustomerStatement(customer: x, sd: widget.sd, onPaymentIn: widget.onPaymentIn)));
+                          await pushSheet(context, (_) => CustomerStatement(customer: x, sd: widget.sd, onPaymentIn: widget.onPaymentIn));
                           reload();
                         },
                       );

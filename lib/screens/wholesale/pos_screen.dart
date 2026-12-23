@@ -33,7 +33,7 @@ class PosLine {
 }
 
 Future<bool> openPos(BuildContext context, String kind, {String? editId, Map<String, dynamic>? initial}) async =>
-    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => PosScreen(kind: kind, editId: editId, initial: initial))) == true;
+    await pushSheet<bool>(context, (_) => PosScreen(kind: kind, editId: editId, initial: initial)) == true;
 
 class PosScreen extends StatefulWidget {
   final String kind; // sale | purchase
@@ -173,11 +173,11 @@ class _PosScreenState extends State<PosScreen> {
     final price = TextEditingController(), cost = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => SheetDialog(
         title: Text('${tr('Add')} "$name"'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Sale price'))),
-          TextField(controller: cost, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Purchase price'))),
+          Labeled(tr('Sale price'), child: TextField(controller: price, keyboardType: TextInputType.number, decoration: InputDecoration())),
+          Labeled(tr('Purchase price'), child: TextField(controller: cost, keyboardType: TextInputType.number, decoration: InputDecoration())),
         ]),
         actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))), FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Save')))],
       ),
@@ -307,7 +307,7 @@ class _PosScreenState extends State<PosScreen> {
     final title = sale ? (widget.initial?['orderId'] != null ? 'Convert order to sale' : 'New sale') : (isEdit ? '${tr('Edit purchase')}${invoiceNumber != null ? ' #$invoiceNumber' : ''}' : 'New purchase');
     final inCart = {for (final l in lines) l.productId: l};
     return Scaffold(
-      appBar: AppBar(title: Text(tr(title)), actions: [IconButton(tooltip: tr('Scan barcode'), icon: const Icon(Lucide.scanLine), onPressed: _scan)]),
+      appBar: SheetBar(title: Text(tr(title)), actions: [IconButton(tooltip: tr('Scan barcode'), icon: const Icon(Lucide.scanLine), onPressed: _scan)]),
       body: Column(children: [
         if (sale)
           ListTile(
@@ -341,10 +341,10 @@ class _PosScreenState extends State<PosScreen> {
                 },
                 fieldViewBuilder: (c, ctl, f, sub) {
                   ctl.addListener(() => party.text = ctl.text);
-                  return TextField(key: const Key('pos-supplier'), controller: ctl, focusNode: f, decoration: InputDecoration(labelText: tr('Supplier name *')));
+                  return Labeled(tr('Supplier name *'), child: TextField(key: const Key('pos-supplier'), controller: ctl, focusNode: f, decoration: InputDecoration()));
                 },
               ),
-              TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Mobile'))),
+              Labeled(tr('Mobile'), child: TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration())),
               Row(children: [
                 Expanded(
                   child: OutlinedButton(
@@ -373,13 +373,13 @@ class _PosScreenState extends State<PosScreen> {
               ]),
             ],
             if (sale)
-              TextField(
+              Labeled(tr('Discount (SAR)'), child: TextField(
                 controller: discountC,
                 enabled: !(sd!.restricted && sd!.maxDiscount <= 0),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: tr('Discount (SAR)'), helperText: sd!.restricted ? '${tr('Max')} ${sd!.maxDiscount}%' : null),
-              ),
-            TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+                decoration: InputDecoration(helperText: sd!.restricted ? '${tr('Max')} ${sd!.maxDiscount}%' : null),
+              )),
+            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           ],
         ),
         Padding(
@@ -491,39 +491,39 @@ class _PosScreenState extends State<PosScreen> {
                     ]),
                     Row(children: [
                       Expanded(
-                        child: TextFormField(
+                        child: Labeled(tr('Qty'), child: TextFormField(
                           initialValue: l.qty.toStringAsFixed(l.qty % 1 == 0 ? 0 : 2),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: tr('Qty')),
+                          decoration: InputDecoration(),
                           onChanged: (v) => up(() {
                             l.qty = double.tryParse(v) ?? 0;
                             if (l.freeQty > l.qty) l.freeQty = l.qty;
                           }),
-                        ),
+                        )),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: TextFormField(
+                        child: Labeled(tr('Price'), child: TextFormField(
                           initialValue: l.price.toString(),
                           enabled: !sale || sd!.can('allow_price_change'),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: tr('Price')),
+                          decoration: InputDecoration(),
                           onChanged: (v) => up(() => l.price = double.tryParse(v) ?? 0),
-                        ),
+                        )),
                       ),
                       if (sale) ...[
                         const SizedBox(width: 6),
                         Expanded(
-                          child: TextFormField(
+                          child: Labeled(tr('Free'), child: TextFormField(
                             initialValue: l.freeQty == 0 ? '' : l.freeQty.toStringAsFixed(0),
                             enabled: sd!.can('allow_free_products'),
                             keyboardType: TextInputType.number,
-                            decoration: InputDecoration(labelText: tr('Free')),
+                            decoration: InputDecoration(),
                             onChanged: (v) => up(() {
                               final f = (double.tryParse(v) ?? 0).floorToDouble();
                               l.freeQty = f < 0 ? 0 : (f > l.qty ? l.qty : f);
                             }),
-                          ),
+                          )),
                         ),
                       ],
                     ]),
@@ -542,21 +542,21 @@ class _PosScreenState extends State<PosScreen> {
               const Divider(),
               Row(children: [
                 Expanded(
-                  child: TextField(
+                  child: Labeled(tr('Paid amount'), child: TextField(
                     key: const Key('pos-paid'),
                     controller: paid,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                    decoration: InputDecoration(labelText: tr('Paid amount')),
+                    decoration: InputDecoration(),
                     onChanged: (_) => set(() {}),
-                  ),
+                  )),
                 ),
                 const SizedBox(width: 6),
                 TextButton(onPressed: () => up(() => paid.text = total.toStringAsFixed(2)), child: Text(tr('Full'))),
               ]),
               Wrap(spacing: 6, children: [
                 for (final m in const [['cash', 'Cash'], ['pos', 'POS'], ['bank', 'Bank'], ['due', 'Due'], ['mixed', 'Mixed']])
-                  ChoiceChip(label: Text(tr(m[1])), selected: method == m[0], onSelected: (_) => up(() => method = m[0])),
+                  ChoicePill(label: Text(tr(m[1])), selected: method == m[0], onSelected: (_) => up(() => method = m[0])),
               ]),
               KV('Due', sar(dueAmount), color: dueAmount > 0 ? AppColors.danger : null),
             ],

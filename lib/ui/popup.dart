@@ -232,3 +232,178 @@ class InitialCircle extends StatelessWidget {
         child: Text(name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(), style: TextStyle(fontSize: size * .4, fontWeight: FontWeight.w800, color: AppColors.primary)),
       );
 }
+
+/// Label above a field, the way every web form is built. Leaves room above itself, so fields can simply follow each other.
+class Labeled extends StatelessWidget {
+  final String? label;
+  final Widget child;
+  const Labeled(this.label, {super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: label == null
+            ? child
+            : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [FormLabel(label!), child]),
+      );
+}
+
+/// Filter / choice pill: gradient when chosen, plain card with a border when not.
+class ChoicePill extends StatelessWidget {
+  final Widget label;
+  final bool selected;
+  final ValueChanged<bool>? onSelected;
+  const ChoicePill({super.key, required this.label, required this.selected, this.onSelected});
+  @override
+  Widget build(BuildContext context) {
+    final aurora = UiPrefs.instance.aurora;
+    return Opacity(
+      opacity: onSelected == null ? .5 : 1,
+      child: GestureDetector(
+        onTap: onSelected == null ? null : () => onSelected!(!selected),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+          decoration: BoxDecoration(
+            gradient: selected && aurora ? primaryGradient() : null,
+            color: selected ? (aurora ? null : AppColors.primary) : AppColors.card,
+            borderRadius: BorderRadius.circular(aurora ? 13 : 99),
+            border: Border.all(color: selected ? Colors.transparent : AppColors.border),
+            boxShadow: selected ? [BoxShadow(color: AppColors.primary.withValues(alpha: .3), blurRadius: 10, spreadRadius: -4, offset: const Offset(0, 4))] : null,
+          ),
+          child: DefaultTextStyle.merge(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600, color: selected ? Colors.white : AppColors.muted),
+            child: IconTheme.merge(data: IconThemeData(size: 14, color: selected ? Colors.white : AppColors.muted), child: label),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InSheet extends InheritedWidget {
+  const _InSheet({required super.child});
+  static bool of(BuildContext context) => context.getInheritedWidgetOfExactType<_InSheet>() != null;
+  @override
+  bool updateShouldNotify(_InSheet oldWidget) => false;
+}
+
+/// Opens a whole form (a Scaffold with a [SheetBar]) as the tall pop-up the web shows on a phone.
+Future<T?> pushSheet<T>(BuildContext context, WidgetBuilder builder) => showSheet<T>(
+      context,
+      (c) => SizedBox(
+        height: MediaQuery.sizeOf(c).height * .92,
+        child: _InSheet(
+          child: MediaQuery.removeViewInsets(
+            context: c,
+            removeBottom: true,
+            child: MediaQuery.removePadding(
+              context: c,
+              removeTop: true,
+              child: Theme(data: Theme.of(c).copyWith(scaffoldBackgroundColor: AppColors.card), child: Builder(builder: builder)),
+            ),
+          ),
+        ),
+      ),
+      drag: false,
+    );
+
+/// Title bar of a form or inner page: pop-up title with ✕ inside [pushSheet], normal bar with a back arrow otherwise.
+class SheetBar extends StatelessWidget implements PreferredSizeWidget {
+  final Widget title;
+  final List<Widget>? actions;
+  const SheetBar({super.key, required this.title, this.actions});
+  @override
+  Size get preferredSize => const Size.fromHeight(56);
+  @override
+  Widget build(BuildContext context) {
+    if (!_InSheet.of(context)) return AppBar(title: title, actions: actions, leading: IconButton(tooltip: tr('Back'), icon: const Icon(Lucide.arrowLeft, size: 20), onPressed: () => Navigator.maybePop(context)));
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.fromLTRB(20, 0, 14, 8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
+      child: Row(children: [
+        Expanded(
+          child: DefaultTextStyle.merge(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.3, color: AppColors.foreground),
+            child: title,
+          ),
+        ),
+        ...?actions,
+        const SizedBox(width: 6),
+        RoundClose(onTap: () => Navigator.maybePop(context)),
+      ]),
+    );
+  }
+}
+
+/// Small form or message in [showDialog]: on a phone every web dialog is a sheet at the bottom with wide buttons.
+class SheetDialog extends StatelessWidget {
+  final Widget? icon, title, content;
+  final List<Widget>? actions;
+  const SheetDialog({super.key, this.icon, this.title, this.content, this.actions});
+  @override
+  Widget build(BuildContext context) {
+    final buttons = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(44, 48)), shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))));
+    final t = Theme.of(context);
+    return PopupBlur(
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 120),
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom, top: MediaQuery.paddingOf(context).top + 8),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: AppColors.card,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                const SheetHandle(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 2, 14, 4),
+                  child: Row(children: [
+                    if (icon != null) ...[icon!, const SizedBox(width: 10)],
+                    Expanded(
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.3, color: AppColors.foreground),
+                        child: title ?? const SizedBox.shrink(),
+                      ),
+                    ),
+                    RoundClose(onTap: () => Navigator.maybePop(context)),
+                  ]),
+                ),
+                if (content != null) Flexible(child: Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 8), child: content)),
+                if (actions?.isNotEmpty ?? false)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: Theme(
+                      data: t.copyWith(
+                        filledButtonTheme: FilledButtonThemeData(
+                          style: buttons
+                              .copyWith(backgroundBuilder: UiPrefs.instance.aurora ? gradientLayer(primaryGradient, radius: 18) : null)
+                              .merge(t.filledButtonTheme.style),
+                        ),
+                        textButtonTheme: TextButtonThemeData(
+                          style: buttons.copyWith(side: WidgetStatePropertyAll(BorderSide(color: AppColors.border)), foregroundColor: WidgetStatePropertyAll(AppColors.foreground)).merge(t.textButtonTheme.style),
+                        ),
+                        outlinedButtonTheme: OutlinedButtonThemeData(style: buttons.merge(t.outlinedButtonTheme.style)),
+                      ),
+                      child: Row(children: [
+                        for (final (i, a) in actions!.indexed) ...[if (i > 0) const SizedBox(width: 10), Expanded(child: a)],
+                      ]),
+                    ),
+                  ),
+                SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -32,11 +32,11 @@ class _TxnReportState extends State<TxnReport> {
     final summary = <(String, num)>[('Total Cash In', cin), ('Total Cash Out', cout), ('Net Balance', cin - cout)];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Wrap(spacing: 6, children: [
-        for (final t in txnLabels.entries) FilterChip(label: Text(tr(t.value), style: const TextStyle(fontSize: 12)), selected: types.contains(t.key), onSelected: (v) => setState(() => v ? types.add(t.key) : types.remove(t.key))),
+        for (final t in txnLabels.entries) ChoicePill(label: Text(tr(t.value), style: const TextStyle(fontSize: 12)), selected: types.contains(t.key), onSelected: (v) => setState(() => v ? types.add(t.key) : types.remove(t.key))),
       ]),
       if (allCats.isNotEmpty)
-        Wrap(spacing: 6, children: [for (final c in allCats) FilterChip(label: Text(c, style: const TextStyle(fontSize: 12)), selected: cats.contains(c), onSelected: (v) => setState(() => v ? cats.add(c) : cats.remove(c)))]),
-      Wrap(spacing: 6, children: [for (final s in d.shops) FilterChip(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
+        Wrap(spacing: 6, children: [for (final c in allCats) ChoicePill(label: Text(c, style: const TextStyle(fontSize: 12)), selected: cats.contains(c), onSelected: (v) => setState(() => v ? cats.add(c) : cats.remove(c)))]),
+      Wrap(spacing: 6, children: [for (final s in d.shops) ChoicePill(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
       Row(children: [
         Expanded(child: SegmentedButton<String>(segments: [ButtonSegment(value: 'category', label: Text(tr('By category'))), ButtonSegment(value: 'shop', label: Text(tr('By shop')))], selected: {mode}, onSelectionChanged: (s) => setState(() => mode = s.first))),
         IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
@@ -93,10 +93,10 @@ class _EmployeeReportState extends State<EmployeeReport> {
     final outstanding = empRows.fold<double>(0, (s, r) => s + (toNum(r['balance']) > 0 ? toNum(r['balance']) : 0));
     final summary = <(String, num)>[('Total Given', given), ('Total Received', received), ('Total Outstanding', outstanding)];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 6, children: [for (final s in d.shops) FilterChip(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
+      Wrap(spacing: 6, children: [for (final s in d.shops) ChoicePill(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
       Wrap(spacing: 6, children: [
         for (final s in const [['outstanding', 'Outstanding'], ['settled', 'Settled'], ['advance', 'Advance']])
-          FilterChip(label: Text(tr(s[1])), selected: statuses.contains(s[0]), onSelected: (v) => setState(() => v ? statuses.add(s[0]) : statuses.remove(s[0]))),
+          ChoicePill(label: Text(tr(s[1])), selected: statuses.contains(s[0]), onSelected: (v) => setState(() => v ? statuses.add(s[0]) : statuses.remove(s[0]))),
         IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', summary, [for (final r in empRows) '${r['name']} · Given ${num2(r['given'])} · Received ${num2(r['received'])} · Due ${num2(r['balance'])}'])),
       ]),
       _grid([for (final s in summary) (s.$1, s.$2, null)]),
@@ -129,7 +129,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
         scrollDirection: Axis.horizontal,
         child: Row(children: [
           for (final t in const [['customers', 'Customer Sales'], ['suppliers', 'Supplier Purchase'], ['products', 'Product Sales'], ['stock', 'Stock Value'], ['profit', 'Profit'], ['payments', 'Payments'], ['dues', 'Credit / Due']])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(t[1])), selected: sub == t[0], onSelected: (_) => setState(() => sub = t[0]))),
+            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(t[1])), selected: sub == t[0], onSelected: (_) => setState(() => sub = t[0]))),
         ]),
       ),
       const SizedBox(height: 6),

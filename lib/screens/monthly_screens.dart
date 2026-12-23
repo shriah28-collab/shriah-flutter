@@ -183,7 +183,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                 trailing: Text(sar(((s['payload'] as Map?)?['company'] as Map?)?['total_cash_position']), style: const TextStyle(fontWeight: FontWeight.w700)),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => Scaffold(
-                    appBar: AppBar(title: Text('${s['label']}'), actions: [
+                    appBar: SheetBar(title: Text('${s['label']}'), actions: [
                       if (admin)
                         IconButton(
                           icon: const Icon(Lucide.trash2),

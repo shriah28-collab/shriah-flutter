@@ -255,7 +255,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await t.enterText(find.byKey(const Key('pt-amount')), '115');
     await _pump(t, 1);
     // No cash was received for the day, so record it as a due purchase (cash purchases need cash in hand).
-    await _tap(t, find.widgetWithText(ChoiceChip, 'Due'));
+    await _tap(t, find.widgetWithText(ChoicePill, 'Due'));
     await _pump(t, 1);
     await shot(b, t, 'admin_91_pt_form');
     await _tap(t, find.byKey(const Key('pt-save')));

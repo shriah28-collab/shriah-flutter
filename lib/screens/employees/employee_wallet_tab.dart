@@ -53,7 +53,7 @@ class _EmployeeWalletTab extends StatelessWidget {
 
 // ---------------- entry form ----------------
 Future<bool> openEmployeeEntry(BuildContext context, String employeeId, {String type = 'given', Map<String, dynamic>? entry}) async =>
-    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _EntryForm(employeeId, type, entry))) == true;
+    await pushSheet<bool>(context, (_) => _EntryForm(employeeId, type, entry)) == true;
 
 class _EntryForm extends StatefulWidget {
   final String employeeId, type;
@@ -95,7 +95,7 @@ class _EntryFormState extends State<_EntryForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr(widget.entry != null ? 'Edit entry' : 'New entry'))),
+        appBar: SheetBar(title: Text(tr(widget.entry != null ? 'Edit entry' : 'New entry'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           SegmentedButton<String>(
             segments: [ButtonSegment(value: 'given', label: Text(tr('Money Given'))), ButtonSegment(value: 'received', label: Text(tr('Money Received')))],
@@ -131,7 +131,7 @@ class _EntryFormState extends State<_EntryForm> {
 
 // ---------------- employee form ----------------
 Future<bool> openEmployeeForm(BuildContext context, {Map<String, dynamic>? employee}) async =>
-    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _EmployeeForm(employee))) == true;
+    await pushSheet<bool>(context, (_) => _EmployeeForm(employee)) == true;
 
 class _EmployeeForm extends StatefulWidget {
   final Map<String, dynamic>? employee;
@@ -239,12 +239,12 @@ class _EmployeeFormState extends State<_EmployeeForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr(emp != null ? 'Edit employee' : 'Add employee'))),
+        appBar: SheetBar(title: Text(tr(emp != null ? 'Edit employee' : 'Add employee'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           FieldLabel('Name *'),
           TextField(key: const Key('emp-name'), controller: name, maxLength: 120),
           FieldLabel('Shop'),
-          DropdownButtonFormField<String>(isExpanded: true, 
+          DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
             initialValue: shopId,
             items: [DropdownMenuItem(value: '', child: Text(tr('— None —'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
             onChanged: (v) => setState(() => shopId = v ?? ''),
@@ -308,7 +308,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                     ),
                 ] else ...[
                   FieldLabel('Login user'),
-                  DropdownButtonFormField<String>(
+                  DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                     initialValue: linkUserId.isEmpty ? null : linkUserId,
                     isExpanded: true,
                     items: [for (final u in unlinked) DropdownMenuItem(value: '${u['id']}', child: Text('${u['full_name'] ?? u['username'] ?? u['email']}'))],

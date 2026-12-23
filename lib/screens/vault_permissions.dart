@@ -24,7 +24,7 @@ Future<bool> _permsSheet(BuildContext context, VaultData d) async {
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final r in _vaultRoles)
-                    FilterChip(
+                    ChoicePill(
                       label: Text(r.replaceAll('_', ' & '), style: const TextStyle(fontSize: 11.5)),
                       selected: draft[c[0]]?.contains(r) ?? false,
                       onSelected: (v) => set(() => v ? (draft[c[0]] ??= {}).add(r) : draft[c[0]]?.remove(r)),

@@ -368,7 +368,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        TextField(controller: notes, decoration: InputDecoration(labelText: tr('Closing notes (optional)')), minLines: 1, maxLines: 3),
+        Labeled(tr('Closing notes (optional)'), child: TextField(controller: notes, decoration: InputDecoration(), minLines: 1, maxLines: 3)),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(

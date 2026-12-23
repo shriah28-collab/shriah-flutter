@@ -89,7 +89,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(tr('Period').toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
                 const SizedBox(height: 4),
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                   isExpanded: true,
                   initialValue: mode,
                   items: [for (final o in [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
@@ -268,7 +268,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
   }
 
   Future<bool> _form(BuildContext context, {Map<String, dynamic>? editing}) async =>
-      await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _CtForm(editing))) == true;
+      await pushSheet<bool>(context, (_) => _CtForm(editing)) == true;
 }
 
 class _CtForm extends StatefulWidget {
@@ -315,7 +315,7 @@ class _CtFormState extends State<_CtForm> {
     final cats = type == 'income' ? incomeCategories : expenseCategories;
     if (!cats.contains(category)) category = 'Other';
     return Scaffold(
-      appBar: AppBar(title: Text(tr(widget.editing != null ? 'Edit transaction' : 'New transaction'))),
+      appBar: SheetBar(title: Text(tr(widget.editing != null ? 'Edit transaction' : 'New transaction'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         SegmentedButton<String>(
           segments: [ButtonSegment(value: 'income', label: Text(tr('Income'))), ButtonSegment(value: 'expense', label: Text(tr('Expense')))],
@@ -325,7 +325,7 @@ class _CtFormState extends State<_CtForm> {
         FieldLabel('Date'),
         OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(date)); if (x != null) setState(() => date = ymd(x)); }, child: Text(fmtDate(date))),
         FieldLabel('Category'),
-        DropdownButtonFormField<String>(isExpanded: true, 
+        DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
           key: ValueKey(type),
           initialValue: category,
           items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(tr(c)))],

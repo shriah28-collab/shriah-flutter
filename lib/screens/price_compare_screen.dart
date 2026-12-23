@@ -1175,10 +1175,10 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   }
 
   Future<bool> _recordForm(Map<String, dynamic>? record) async =>
-      await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _RecordForm(product!, record))) == true;
+      await pushSheet<bool>(context, (_) => _RecordForm(product!, record)) == true;
 
   Future<Map<String, dynamic>?> _productForm({Map<String, dynamic>? editing, String initial = ''}) =>
-      Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(builder: (_) => _ProductForm(editing, canDelete: canDel, initial: initial)));
+      pushSheet<Map<String, dynamic>>(context, (_) => _ProductForm(editing, canDelete: canDel, initial: initial));
 
   void _dropFromLanding(dynamic id) {
     final l = _lastLanding;
@@ -1416,7 +1416,7 @@ class _RecordFormState extends State<_RecordForm> {
         if (!didPop) _close();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(tr(editing ? 'Edit Company Price' : 'Add Another Company Price'))),
+        appBar: SheetBar(title: Text(tr(editing ? 'Edit Company Price' : 'Add Another Company Price'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           FieldLabel('Company Name *'),
           CompanyField(fieldKey: const Key('pr-supplier'), value: company, onChanged: (v) => company = v, extra: names, onAddNew: () => _addNewCompany(context)),
@@ -1696,7 +1696,7 @@ class _ProductFormState extends State<_ProductForm> {
           if (!didPop) _close();
         },
         child: Scaffold(
-          appBar: AppBar(title: Text(tr(e != null ? 'Edit Product' : 'Add Product'))),
+          appBar: SheetBar(title: Text(tr(e != null ? 'Edit Product' : 'Add Product'))),
           body: loading
               ? const Loading()
               : loadError != null

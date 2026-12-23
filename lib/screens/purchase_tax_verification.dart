@@ -186,8 +186,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
   // Same company + same invoice number already saved? Warn while typing (the database also blocks it).
   String? dupDate;
   Timer? dupTimer;
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
       final rateBp = treatment == 'standard' ? ((double.tryParse(rate.text) ?? 0) * 100).round() : 0;
       final calc = computeVat(parseSAR(amount.text) ?? 0, mode, rateBp);
       final cashH = payMode == 'cash' ? calc.gross : payMode == 'split' ? parsePayment(cashC.text) : 0;
@@ -244,7 +243,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
       }
 
       return Scaffold(
-        appBar: AppBar(title: Text(tr(edit != null ? 'Edit Entry' : 'New Entry'))),
+        appBar: SheetBar(title: Text(tr(edit != null ? 'Edit Entry' : 'New Entry'))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           if (edit == null && canCashIn)
             SegmentedButton<String>(
@@ -253,17 +252,17 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               onSelectionChanged: (s) => set(() => kind = s.first),
             ),
           if (purchase) ...[
-            DropdownButtonFormField<String>(
+            Labeled(tr('Company'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               key: const Key('pt-company'),
               initialValue: companyId,
               isExpanded: true,
-              decoration: InputDecoration(labelText: tr('Company')),
+              decoration: InputDecoration(),
               items: [for (final c in companies.where((c) => c['is_active'] != false || c['id'] == companyId)) DropdownMenuItem(value: '${c['id']}', child: Text('${c['name']}', overflow: TextOverflow.ellipsis))],
               onChanged: (v) => set(() {
                 companyId = v;
                 vatNo = '${companies.firstWhere((c) => c['id'] == v)['vat_number'] ?? ''}';
               }),
-            ),
+            )),
             KV('Company VAT Number', vatNo.isEmpty ? (companyId == null ? tr('Select a company') : tr('VAT Number not available')) : vatNo),
             OutlinedButton.icon(
               key: const Key('pt-qr'),
@@ -292,10 +291,10 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                 toast(co == null ? 'QR read — company not found, pick it' : 'QR read: company, date and amount filled');
               },
             ),
-            TextField(
+            Labeled(tr('Tax Invoice Number *'), child: TextField(
               key: const Key('pt-invoice'),
               controller: invoice,
-              decoration: InputDecoration(labelText: tr('Tax Invoice Number *'), errorText: dupDate == null ? null : '${tr('Already entered on')} $dupDate'),
+              decoration: InputDecoration(errorText: dupDate == null ? null : '${tr('Already entered on')} $dupDate'),
               onChanged: (v) {
                 dupTimer?.cancel();
                 dupTimer = Timer(const Duration(milliseconds: 400), () async {
@@ -312,7 +311,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                   if (ctx.mounted) set(() => dupDate = found);
                 });
               },
-            ),
+            )),
             Row(children: [
               Expanded(
                 child: OutlinedButton(
@@ -331,27 +330,27 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               ),
             ]),
           ],
-          TextField(
+          Labeled(tr(purchase ? (mode == 'inclusive' ? 'Purchase After Tax (SAR)' : 'Purchase Before Tax (SAR)') : 'Amount (SAR)'), child: TextField(
             key: const Key('pt-amount'),
             controller: amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: tr(purchase ? (mode == 'inclusive' ? 'Purchase After Tax (SAR)' : 'Purchase Before Tax (SAR)') : 'Amount (SAR)')),
+            decoration: InputDecoration(),
             onChanged: (_) => set(() {}),
-          ),
+          )),
           if (purchase) ...[
             ExpansionTile(
               title: Text(tr('VAT Settings'), style: const TextStyle(fontSize: 14)),
               subtitle: Text('${_treat[treatment]} · ${_class[klass]} · ${treatment == 'standard' ? '${rate.text}%' : '0%'}', style: const TextStyle(fontSize: 12)),
               children: [
-                DropdownButtonFormField<String>(isExpanded: true, initialValue: treatment, decoration: InputDecoration(labelText: tr('VAT Treatment')), items: [for (final e in _treat.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => treatment = v ?? treatment)),
-                DropdownButtonFormField<String>(isExpanded: true, initialValue: klass, decoration: InputDecoration(labelText: tr('Classification')), items: [for (final e in _class.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => klass = v ?? klass)),
-                TextField(controller: rate, enabled: treatment == 'standard', keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('VAT Rate (%)')), onChanged: (_) => set(() {})),
+                Labeled(tr('VAT Treatment'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: treatment, decoration: InputDecoration(), items: [for (final e in _treat.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => treatment = v ?? treatment))),
+                Labeled(tr('Classification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: klass, decoration: InputDecoration(), items: [for (final e in _class.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => klass = v ?? klass))),
+                Labeled(tr('VAT Rate (%)'), child: TextField(controller: rate, enabled: treatment == 'standard', keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {}))),
               ],
             ),
             FieldLabel('Payment Type'),
             Wrap(spacing: 6, children: [
               for (final m in const ['cash', 'bank', 'due', 'split'])
-                ChoiceChip(
+                ChoicePill(
                   label: Text(tr(m[0].toUpperCase() + m.substring(1))),
                   selected: payMode == m,
                   onSelected: (_) => set(() {
@@ -365,9 +364,9 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             ]),
             if (payMode == 'split')
               Row(children: [
-                Expanded(child: TextField(controller: cashC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Cash Amount (SAR)')), onChanged: (_) => set(() {}))),
+                Expanded(child: Labeled(tr('Cash Amount (SAR)'), child: TextField(controller: cashC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {})))),
                 const SizedBox(width: 8),
-                Expanded(child: TextField(controller: bankC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Bank Amount (SAR)')), onChanged: (_) => set(() {}))),
+                Expanded(child: Labeled(tr('Bank Amount (SAR)'), child: TextField(controller: bankC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {})))),
               ]),
             Row(children: [
               Expanded(child: KV('Cash Paid', payErr != null ? '—' : fsar(pay.cash))),
@@ -378,9 +377,9 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             if (payErr != null) Text(tr(payErr), style: const TextStyle(color: AppColors.danger, fontSize: 12)),
             if ((bankH ?? 0) > 0)
               ExpansionTile(title: Text(tr('Bank details (optional)'), style: const TextStyle(fontSize: 13)), children: [
-                TextField(controller: bankMethod, decoration: InputDecoration(labelText: tr('Bank Payment Method'))),
-                TextField(controller: bankAcc, decoration: InputDecoration(labelText: tr('Bank Account'))),
-                TextField(controller: bankRef, decoration: InputDecoration(labelText: tr('Transaction Reference'))),
+                Labeled(tr('Bank Payment Method'), child: TextField(controller: bankMethod, decoration: InputDecoration())),
+                Labeled(tr('Bank Account'), child: TextField(controller: bankAcc, decoration: InputDecoration())),
+                Labeled(tr('Transaction Reference'), child: TextField(controller: bankRef, decoration: InputDecoration())),
               ]),
             Card(
               color: AppColors.border.withValues(alpha: .4),
@@ -406,7 +405,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               ),
             ]),
           ],
-          TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           const SizedBox(height: 14),
           FilledButton(
             key: const Key('pt-save'),
@@ -416,8 +415,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
           ),
         ]),
       );
-    }),
-  ));
+    }));
   return r == true;
 }
 

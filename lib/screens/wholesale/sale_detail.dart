@@ -56,7 +56,7 @@ Future<void> showSaleDetail(BuildContext context, String saleId) async {
                 if (!sd.can('allow_invoice_edit')) return toast('You do not have permission to edit invoices.', error: true);
                 if (!c.mounted) return;
                 Navigator.pop(c);
-                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SaleEditScreen(sale: r)));
+                await pushSheet(context, (_) => SaleEditScreen(sale: r));
               },
               icon: const Icon(Lucide.pencil),
               label: Text(tr('Edit')),
@@ -170,7 +170,7 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
     final ql = q.toLowerCase();
     final hits = ql.isEmpty ? <Map<String, dynamic>>[] : products.where((p) => '${p['name']} ${p['barcode'] ?? ''}'.toLowerCase().contains(ql)).take(8).toList();
     return Scaffold(
-      appBar: AppBar(title: Text('${tr('Edit')} #${widget.sale['invoice_number'] ?? ''}')),
+      appBar: SheetBar(title: Text('${tr('Edit')} #${widget.sale['invoice_number'] ?? ''}')),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10),
@@ -197,13 +197,13 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
                 Row(children: [
                   for (final f in const [['qty', 'Qty'], ['price', 'Price'], ['free_qty', 'Free']]) ...[
                     Expanded(
-                      child: TextFormField(
+                      child: Labeled(tr(f[1]), child: TextFormField(
                         key: ValueKey('${items[i]['product_id'] ?? i}-${f[0]}-$fk'),
                         initialValue: toNum(items[i][f[0]]) == 0 && f[0] == 'free_qty' ? '' : num2(items[i][f[0]]).replaceAll(',', ''),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(isDense: true, labelText: tr(f[1])),
+                        decoration: InputDecoration(isDense: true),
                         onChanged: (v) => setState(() => items[i][f[0]] = double.tryParse(v) ?? 0),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 6),
                   ],
@@ -214,20 +214,20 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
           ),
         const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: TextField(controller: discount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Discount')), onChanged: (_) => setState(() {}))),
+          Expanded(child: Labeled(tr('Discount'), child: TextField(controller: discount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => setState(() {})))),
           const SizedBox(width: 8),
-          Expanded(child: TextField(controller: paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Paid')), onChanged: (_) => setState(() {}))),
+          Expanded(child: Labeled(tr('Paid'), child: TextField(controller: paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => setState(() {})))),
         ]),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
+        Labeled(tr('Payment'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           isExpanded: true,
           initialValue: ['cash', 'bank', 'card', 'due'].contains(method) ? method : 'cash',
-          decoration: InputDecoration(labelText: tr('Payment')),
+          decoration: InputDecoration(),
           items: [for (final m in ['cash', 'bank', 'card', 'due']) DropdownMenuItem(value: m, child: Text(tr(m[0].toUpperCase() + m.substring(1))))],
           onChanged: (v) => setState(() => method = v ?? 'cash'),
-        ),
+        )),
         const SizedBox(height: 8),
-        TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+        Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
         const SizedBox(height: 8),
         KV('Subtotal', sar(t.subtotal)),
         KV('VAT (included)', sar(t.tax)),

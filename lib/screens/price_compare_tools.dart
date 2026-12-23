@@ -99,13 +99,10 @@ class _ProductSearchState extends State<_ProductSearch> {
 }
 
 /// Pick one existing product; null when closed.
-Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (c) => Scaffold(
-        appBar: AppBar(title: Text(tr('Choose product'))),
+Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => pushSheet<Map<String, dynamic>>(context, (c) => Scaffold(
+        appBar: SheetBar(title: Text(tr('Choose product'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [_ProductSearch(showAll: true, limit: 60, onPick: (p) => Navigator.pop(c, p))]),
-      ),
-    ));
+      ));
 
 // ---------------- Matching Rules ----------------
 const _ruleKinds = [
@@ -287,7 +284,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         if (!didPop) Navigator.pop(context, changed);
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(tr('Matching Rules'))),
+        appBar: SheetBar(title: Text(tr('Matching Rules'))),
         bottomNavigationBar: p == null
             ? null
             : SafeArea(
@@ -477,7 +474,7 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
+        appBar: SheetBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
         body: Column(children: [
           if (!review)
             SizedBox(

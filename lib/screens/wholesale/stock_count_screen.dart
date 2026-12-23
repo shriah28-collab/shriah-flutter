@@ -346,7 +346,7 @@ class _StockCountSessionState extends State<StockCountSession> {
   Widget build(BuildContext context) {
     final s = summary;
     return Scaffold(
-      appBar: AppBar(title: Text('${session?['name'] ?? tr('Stock Count')}'), actions: [
+      appBar: SheetBar(title: Text('${session?['name'] ?? tr('Stock Count')}'), actions: [
         if (!readonly) IconButton(icon: const Icon(Lucide.scanLine), onPressed: _scan),
         if (!readonly)
           PopupMenuButton<String>(
@@ -395,7 +395,7 @@ class _StockCountSessionState extends State<StockCountSession> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(children: [
             for (final f in [['all', 'All'], ['not_counted', 'Not counted'], ['counted', 'Counted'], if (!blind) ['diff', 'Difference'], if (!blind) ['pos', 'Extra'], if (!blind) ['neg', 'Missing']])
-              Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(f[1])), selected: filter == f[0], onSelected: (_) { filter = f[0]; _load(reset: true); })),
+              Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(f[1])), selected: filter == f[0], onSelected: (_) { filter = f[0]; _load(reset: true); })),
           ]),
         ),
         Expanded(

@@ -10,6 +10,9 @@ import '../core/i18n.dart';
 import '../core/theme.dart';
 import '../core/log.dart';
 import '../core/offline.dart';
+import 'popup.dart';
+
+export 'popup.dart';
 
 final _toast = ValueNotifier<({String text, bool error})?>(null);
 Timer? _toastTimer;
@@ -476,7 +479,7 @@ Future<String?> promptText(BuildContext context, String title, {String? hint, St
   final ctl = TextEditingController(text: initial);
   final r = await showDialog<String>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => SheetDialog(
       title: Text(tr(title)),
       content: TextField(controller: ctl, autofocus: true, decoration: InputDecoration(hintText: hint == null ? null : tr(hint)), maxLines: 3, minLines: 1),
       actions: [

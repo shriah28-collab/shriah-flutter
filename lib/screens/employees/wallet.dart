@@ -157,7 +157,7 @@ class _MyWalletState extends State<MyWallet> {
               const SizedBox(height: 8),
               Wrap(spacing: 6, children: [
                 for (final o in const [['today', 'Today'], ['week', 'Week'], ['month', 'Month'], ['all', 'All'], ['custom', 'Custom']])
-                  ChoiceChip(label: Text(tr(o[1])), selected: filter == o[0], onSelected: (_) => setState(() => filter = o[0])),
+                  ChoicePill(label: Text(tr(o[1])), selected: filter == o[0], onSelected: (_) => setState(() => filter = o[0])),
               ]),
               if (filter == 'custom')
                 Row(children: [
@@ -246,7 +246,7 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
 
 /// employee-expense-dialog.tsx — receipt photo required, deposits by non-admins are pending.
 Future<bool> openWalletEntry(BuildContext context, String employeeId, {String kind = 'expense', Map<String, dynamic>? entry}) async {
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _WalletEntryForm(employeeId, kind, entry)));
+  final r = await pushSheet<bool>(context, (_) => _WalletEntryForm(employeeId, kind, entry));
   return r == true;
 }
 
@@ -315,7 +315,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr(widget.entry != null ? 'Edit wallet entry' : (kind == 'deposit' ? 'Add Deposit' : 'Add Expense')))),
+        appBar: SheetBar(title: Text(tr(widget.entry != null ? 'Edit wallet entry' : (kind == 'deposit' ? 'Add Deposit' : 'Add Expense')))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           SegmentedButton<String>(
             segments: [ButtonSegment(value: 'expense', label: Text(tr('Expense'))), ButtonSegment(value: 'deposit', label: Text(tr('Deposit')))],
@@ -333,7 +333,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
           ),
           if (kind == 'expense') ...[
             FieldLabel('Category'),
-            DropdownButtonFormField<String>(isExpanded: true, 
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
               initialValue: cats.any((c) => c['name'] == category) ? category : null,
               items: [for (final c in cats) DropdownMenuItem(value: '${c['name']}', child: Text('${c['name']}'))],
               onChanged: (v) => setState(() => category = v),
@@ -441,7 +441,7 @@ class _AllWalletsState extends State<AllWallets> {
               Expanded(
                 child: Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom']])
-                    ChoiceChip(label: Text(tr(o[1])), selected: preset == o[0], onSelected: (_) => setState(() => _apply(o[0]))),
+                    ChoicePill(label: Text(tr(o[1])), selected: preset == o[0], onSelected: (_) => setState(() => _apply(o[0]))),
                 ]),
               ),
               PopupMenuButton<String>(
@@ -601,12 +601,12 @@ class _AllWalletsState extends State<AllWallets> {
     }
   }
 
-  Widget _dd(String label, String v, Map<String, String> items, ValueChanged<String> on) => DropdownButtonFormField<String>(
+  Widget _dd(String label, String v, Map<String, String> items, ValueChanged<String> on) => Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
         key: ValueKey('$label/$v'),
         initialValue: items.containsKey(v) ? v : 'all',
         isExpanded: true,
-        decoration: InputDecoration(labelText: tr(label)),
+        decoration: InputDecoration(),
         items: [for (final e in items.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value), overflow: TextOverflow.ellipsis))],
         onChanged: (x) => on(x ?? 'all'),
-      );
+      ));
 }

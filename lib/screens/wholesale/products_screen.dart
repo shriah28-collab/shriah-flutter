@@ -88,7 +88,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               padding: const EdgeInsets.all(8),
               child: Row(children: [
                 for (final s in const [['active', 'Active'], ['inactive', 'Inactive'], ['low', 'Low stock'], ['all', 'All']])
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))),
+                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))),
                 DropdownButton<String>(
                   value: cat,
                   items: [
@@ -151,9 +151,8 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
   final catIds = <String>{...((e['category_ids'] as List?) ?? []).map((x) => '$x'), if (e['category_id'] != null) '${e['category_id']}'};
   var visible = e['is_visible'] != false, active = e['is_active'] != false, featured = e['is_featured'] == true, showStock = e['show_stock'] != false;
 
-  final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
-      Widget num(TextEditingController x, String l, {Key? key}) => TextField(key: key, controller: x, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: InputDecoration(labelText: tr(l)));
+  final ok = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
+      Widget num(TextEditingController x, String l, {Key? key}) => Labeled(tr(l), child: TextField(key: key, controller: x, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: InputDecoration()));
       Future<void> save() async {
         final n = name.text.trim();
         if (n.isEmpty) return toast('Name required', error: true);
@@ -191,7 +190,7 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
       }
 
       return Scaffold(
-        appBar: AppBar(title: Text(tr(editing == null ? 'Add product' : 'Edit product')), actions: [
+        appBar: SheetBar(title: Text(tr(editing == null ? 'Add product' : 'Edit product')), actions: [
           if (editing != null && AppSession.instance.access!.isAdmin)
             IconButton(
               icon: const Icon(Lucide.trash2),
@@ -228,28 +227,27 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
               ),
             ),
           ),
-          TextField(key: const Key('prod-name'), controller: name, decoration: InputDecoration(labelText: tr('Name *'))),
-          TextField(controller: nameAr, decoration: InputDecoration(labelText: tr('Arabic name'))),
-          TextField(controller: nameBn, decoration: InputDecoration(labelText: tr('Bangla name'))),
-          Row(children: [Expanded(child: TextField(controller: code, decoration: InputDecoration(labelText: tr('Item code')))), const SizedBox(width: 8), Expanded(
-                  child: TextField(
+          Labeled(tr('Name *'), child: TextField(key: const Key('prod-name'), controller: name, decoration: InputDecoration())),
+          Labeled(tr('Arabic name'), child: TextField(controller: nameAr, decoration: InputDecoration())),
+          Labeled(tr('Bangla name'), child: TextField(controller: nameBn, decoration: InputDecoration())),
+          Row(children: [Expanded(child: Labeled(tr('Item code'), child: TextField(controller: code, decoration: InputDecoration()))), const SizedBox(width: 8), Expanded(
+                  child: Labeled(tr('Barcode'), child: TextField(
                     controller: barcode,
                     decoration: InputDecoration(
-                      labelText: tr('Barcode'),
                       suffixIcon: IconButton(icon: const Icon(Lucide.scanLine), onPressed: () async { final c = await scanBarcode(context); if (c != null) barcode.text = c; }),
                     ),
-                  ),
+                  )),
                 )]),
           Row(children: [Expanded(child: num(price, 'Sale price', key: const Key('prod-price'))), const SizedBox(width: 8), Expanded(child: num(cost, 'Purchase price'))]),
           Row(children: [Expanded(child: num(compare, 'Compare price')), const SizedBox(width: 8), Expanded(child: num(tax, 'Tax rate %'))]),
           Row(children: [Expanded(child: num(stock, 'Stock')), const SizedBox(width: 8), Expanded(child: num(minStock, 'Min stock'))]),
           num(sort, 'Sort order'),
-          TextField(controller: desc, maxLines: 3, decoration: InputDecoration(labelText: tr('Description'))),
+          Labeled(tr('Description'), child: TextField(controller: desc, maxLines: 3, decoration: InputDecoration())),
           const SizedBox(height: 8),
           FieldLabel('Categories'),
           Wrap(spacing: 6, children: [
             for (final cg in cats)
-              FilterChip(label: Text('${cg['name']}'), selected: catIds.contains('${cg['id']}'), onSelected: (v) => set(() => v ? catIds.add('${cg['id']}') : catIds.remove('${cg['id']}'))),
+              ChoicePill(label: Text('${cg['name']}'), selected: catIds.contains('${cg['id']}'), onSelected: (v) => set(() => v ? catIds.add('${cg['id']}') : catIds.remove('${cg['id']}'))),
           ]),
           SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
           SwitchListTile(title: Text(tr('Visible on website')), value: visible, onChanged: (v) => set(() => visible = v)),
@@ -259,8 +257,7 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
         ]),
         bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('prod-save'), onPressed: save, child: Text(tr('Save'))))),
       );
-    }),
-  ));
+    }));
   return ok == true;
 }
 
@@ -338,16 +335,16 @@ class CategoriesScreen extends StatelessWidget {
     final r = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
-        builder: (c, set) => AlertDialog(
+        builder: (c, set) => SheetDialog(
           title: Text(tr(editing == null ? 'Add category' : 'Edit category')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: name, decoration: InputDecoration(labelText: tr('Name *'))),
-              TextField(controller: ar, decoration: InputDecoration(labelText: tr('Arabic name'))),
-              TextField(controller: bn, decoration: InputDecoration(labelText: tr('Bangla name'))),
-              TextField(controller: icon, decoration: InputDecoration(labelText: tr('Icon'))),
-              TextField(controller: slug, decoration: InputDecoration(labelText: 'Slug')),
-              TextField(controller: sort, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Sort order'))),
+              Labeled(tr('Name *'), child: TextField(controller: name, decoration: InputDecoration())),
+              Labeled(tr('Arabic name'), child: TextField(controller: ar, decoration: InputDecoration())),
+              Labeled(tr('Bangla name'), child: TextField(controller: bn, decoration: InputDecoration())),
+              Labeled(tr('Icon'), child: TextField(controller: icon, decoration: InputDecoration())),
+              Labeled('Slug', child: TextField(controller: slug, decoration: InputDecoration())),
+              Labeled(tr('Sort order'), child: TextField(controller: sort, keyboardType: TextInputType.number, decoration: InputDecoration())),
               SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
             ]),
           ),
@@ -430,7 +427,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               padding: const EdgeInsets.all(8),
               child: Row(children: [
                 for (final s in const ['all', 'supplier', 'customer', 'mixed'])
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(s == 'all' ? 'All' : _labels[s]!)), selected: type == s, onSelected: (_) => setState(() => type = s))),
+                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(s == 'all' ? 'All' : _labels[s]!)), selected: type == s, onSelected: (_) => setState(() => type = s))),
               ]),
             ),
             Expanded(
@@ -462,23 +459,23 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final r = await showDialog<bool>(
       context: context,
       builder: (d) => StatefulBuilder(
-        builder: (d, set) => AlertDialog(
+        builder: (d, set) => SheetDialog(
           title: Text(tr(editing == null ? 'Add party' : 'Edit party')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(key: const Key('party-name'), controller: name, decoration: InputDecoration(labelText: tr('Name *'))),
-              DropdownButtonFormField<String>(isExpanded: true, 
+              Labeled(tr('Name *'), child: TextField(key: const Key('party-name'), controller: name, decoration: InputDecoration())),
+              Labeled(tr('Type'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
                 initialValue: pt,
-                decoration: InputDecoration(labelText: tr('Type')),
+                decoration: InputDecoration(),
                 items: [for (final x in _labels.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))],
                 onChanged: (v) => set(() => pt = v ?? pt),
-              ),
-              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Mobile'))),
-              TextField(controller: address, decoration: InputDecoration(labelText: tr('Address'))),
-              TextField(controller: due, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Opening due'))),
-              TextField(controller: adv, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Opening advance'))),
-              TextField(controller: pay, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Opening payable'))),
-              TextField(controller: notes, decoration: InputDecoration(labelText: tr('Opening notes'))),
+              )),
+              Labeled(tr('Mobile'), child: TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration())),
+              Labeled(tr('Address'), child: TextField(controller: address, decoration: InputDecoration())),
+              Labeled(tr('Opening due'), child: TextField(controller: due, keyboardType: TextInputType.number, decoration: InputDecoration())),
+              Labeled(tr('Opening advance'), child: TextField(controller: adv, keyboardType: TextInputType.number, decoration: InputDecoration())),
+              Labeled(tr('Opening payable'), child: TextField(controller: pay, keyboardType: TextInputType.number, decoration: InputDecoration())),
+              Labeled(tr('Opening notes'), child: TextField(controller: notes, decoration: InputDecoration())),
             ]),
           ),
           actions: [

@@ -65,7 +65,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('${c['name']}'), actions: [
+      appBar: SheetBar(title: Text('${c['name']}'), actions: [
         IconButton(
           tooltip: tr('Edit'),
           icon: const Icon(Lucide.pencil),
@@ -190,7 +190,7 @@ class _OrdersTabState extends State<OrdersTab> {
         padding: const EdgeInsets.all(8),
         child: Row(children: [
           for (final s in ['all', ..._orderStatuses])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(s == 'all' ? 'All statuses' : s)), selected: status == s, onSelected: (_) => setState(() => status = s))),
+            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(s == 'all' ? 'All statuses' : s)), selected: status == s, onSelected: (_) => setState(() => status = s))),
         ]),
       ),
       Expanded(
@@ -236,9 +236,9 @@ class _OrdersTabState extends State<OrdersTab> {
         for (final it in (o['items'] as List? ?? [])) KV('${it['name']} × ${num2(it['qty'])}', 'SAR ${(toNum(it['qty']) * toNum(it['price'])).toStringAsFixed(2)}'),
         KV('Total', sar(o['total']), bold: true),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(isExpanded: true, 
+        Labeled(tr('Status'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
           initialValue: o['status']?.toString(),
-          decoration: InputDecoration(labelText: tr('Status')),
+          decoration: InputDecoration(),
           items: [for (final s in _orderStatuses) DropdownMenuItem(value: s, child: Text(tr(s)))],
           onChanged: (v) async {
             try {
@@ -250,7 +250,7 @@ class _OrdersTabState extends State<OrdersTab> {
               toastError(e);
             }
           },
-        ),
+        )),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
@@ -336,7 +336,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
           padding: const EdgeInsets.all(8),
           child: Wrap(spacing: 6, children: [
             for (final r in const [['today', 'Today'], ['week', 'This week'], ['month', 'This month'], ['all', 'All']])
-              ChoiceChip(label: Text(tr(r[1])), selected: range == r[0], onSelected: (_) => setState(() => range = r[0])),
+              ChoicePill(label: Text(tr(r[1])), selected: range == r[0], onSelected: (_) => setState(() => range = r[0])),
           ]),
         ),
         Expanded(

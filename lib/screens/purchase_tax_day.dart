@@ -221,12 +221,12 @@ class _DayViewState extends State<_DayView> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (widget.rules['can_cash_in'] != false) ...[
                 FieldLabel('Type'),
-                Wrap(spacing: 6, children: [for (final x in const [['all', 'All'], ['purchase', 'Purchases'], ['cash_in', 'Cash Received']]) ChoiceChip(label: Text(tr(x[1])), selected: sub == x[0], onSelected: (_) => up(() => sub = x[0]))]),
+                Wrap(spacing: 6, children: [for (final x in const [['all', 'All'], ['purchase', 'Purchases'], ['cash_in', 'Cash Received']]) ChoicePill(label: Text(tr(x[1])), selected: sub == x[0], onSelected: (_) => up(() => sub = x[0]))]),
               ],
               FieldLabel('Payment'),
-              Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['cash', 'Cash'], ['bank', 'Bank'], ['due', 'Due']]) ChoiceChip(label: Text(tr(x[1])), selected: pay == x[0], onSelected: (_) => up(() => pay = x[0]))]),
+              Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['cash', 'Cash'], ['bank', 'Bank'], ['due', 'Due']]) ChoicePill(label: Text(tr(x[1])), selected: pay == x[0], onSelected: (_) => up(() => pay = x[0]))]),
               FieldLabel('Status'),
-              Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['pending', 'Pending'], ['verified', 'Verified'], ['rejected', 'Rejected']]) ChoiceChip(label: Text(tr(x[1])), selected: status == x[0], onSelected: (_) => up(() => status = x[0]))]),
+              Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['pending', 'Pending'], ['verified', 'Verified'], ['rejected', 'Rejected']]) ChoicePill(label: Text(tr(x[1])), selected: status == x[0], onSelected: (_) => up(() => status = x[0]))]),
             ]),
           );
         },

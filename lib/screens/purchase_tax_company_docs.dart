@@ -81,7 +81,7 @@ class _CompanyDocsState extends State<_CompanyDocs> {
       if (widget.canEdit)
         Row(children: [
           Expanded(
-            child: DropdownButtonFormField<String>(
+            child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               isExpanded: true,
               initialValue: docType,
               items: [for (final e in _ptDocTypes.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value), overflow: TextOverflow.ellipsis))],

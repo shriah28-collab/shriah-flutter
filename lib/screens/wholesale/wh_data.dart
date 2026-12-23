@@ -129,16 +129,16 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
   final notes = TextEditingController(text: '${editing?['notes'] ?? ''}');
   return showDialog<Map<String, dynamic>>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => SheetDialog(
       title: Text(tr(editing == null ? 'Add customer' : 'Edit customer')),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(key: const Key('nc-name'), controller: n, decoration: InputDecoration(labelText: tr('Name *'))),
-          TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Mobile'))),
-          TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Opening due'))),
-          TextField(controller: address, decoration: InputDecoration(labelText: tr('Address'))),
-          TextField(controller: vat, decoration: InputDecoration(labelText: tr('VAT number'))),
-          TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          Labeled(tr('Name *'), child: TextField(key: const Key('nc-name'), controller: n, decoration: InputDecoration())),
+          Labeled(tr('Mobile'), child: TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration())),
+          Labeled(tr('Opening due'), child: TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
+          Labeled(tr('Address'), child: TextField(controller: address, decoration: InputDecoration())),
+          Labeled(tr('VAT number'), child: TextField(controller: vat, decoration: InputDecoration())),
+          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
         ]),
       ),
       actions: [

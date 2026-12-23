@@ -49,14 +49,14 @@ Future<void> saveUserPrefs(Map<String, dynamic> prefs) async {
 
 Widget _select(String label, String value, List<List<String>> opts, ValueChanged<String>? on) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: DropdownButtonFormField<String>(
+      child: Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
         key: ValueKey('$label/$value'),
         isExpanded: true,
         initialValue: opts.any((o) => o[0] == value) ? value : opts.first[0],
-        decoration: InputDecoration(labelText: tr(label)),
+        decoration: InputDecoration(),
         items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
         onChanged: on == null ? null : (v) => on(v ?? opts.first[0]),
-      ),
+      )),
     );
 
 class GeneralSettingsScreen extends StatefulWidget {
@@ -137,7 +137,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         SectionCard(
           title: 'Workspace',
           child: Column(children: [
-            TextField(controller: _name, enabled: admin, maxLength: 60, decoration: InputDecoration(labelText: tr('Application display name'))),
+            Labeled(tr('Application display name'), child: TextField(controller: _name, enabled: admin, maxLength: 60, decoration: InputDecoration())),
             _select('Default landing page after login', '${draft['landingPage']}', landingPages, admin ? (v) => ch('landingPage', v) : null),
           ]),
         ),
@@ -238,7 +238,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final o in const [[null, 'Default'], ['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
-              ChoiceChip(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
+              ChoicePill(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
           ]),
           const SizedBox(height: 4),
           Text(tr('Only for your login. Default follows the company language.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -254,7 +254,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(3),
-                  child: ChoiceChip(
+                  child: ChoicePill(
                     label: Column(children: [Text(tr(o[1])), Text(tr(o[2]), style: const TextStyle(fontSize: 10))]),
                     selected: UiPrefs.instance.ui == o[0],
                     onSelected: (_) => _setAppearance('ui', o[0]),
@@ -271,7 +271,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           listenable: UiPrefs.instance,
           builder: (_, __) => Wrap(spacing: 6, runSpacing: 6, children: [
             for (final o in const [['default', 'Default'], ['plum', 'Plum & Cream'], ['sage', 'Sage'], ['ocean', 'Ocean Teal'], ['terracotta', 'Terracotta'], ['slate', 'Slate Blue'], ['rose', 'Rose Wine']])
-              ChoiceChip(
+              ChoicePill(
                 avatar: CircleAvatar(backgroundColor: palettes[o[0]]?.primary ?? const Color(0xFF14B8A6), radius: 8),
                 label: Text(tr(o[1])),
                 selected: UiPrefs.instance.palette == o[0],
@@ -287,7 +287,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           listenable: UiPrefs.instance,
           builder: (_, __) => Wrap(spacing: 6, children: [
             for (final o in const [['small', 'Small'], ['standard', 'Standard'], ['large', 'Large']])
-              ChoiceChip(label: Text(tr(o[1])), selected: UiPrefs.instance.fontSize == o[0], onSelected: (_) => _setFont(o[0])),
+              ChoicePill(label: Text(tr(o[1])), selected: UiPrefs.instance.fontSize == o[0], onSelected: (_) => _setFont(o[0])),
           ]),
         ),
       ),

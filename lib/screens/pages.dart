@@ -32,5 +32,5 @@ class ComingSoon extends StatelessWidget {
 
 /// Push a sub page (one that the web app opens from inside another page).
 Future<T?> openPage<T>(BuildContext context, String title, WidgetBuilder builder) => Navigator.of(context).push<T>(
-      MaterialPageRoute(builder: (c) => Scaffold(appBar: AppBar(title: Text(tr(title))), body: builder(c))),
+      MaterialPageRoute(builder: (c) => Scaffold(appBar: SheetBar(title: Text(tr(title))), body: builder(c))),
     );

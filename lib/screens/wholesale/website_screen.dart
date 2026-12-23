@@ -119,10 +119,9 @@ class _ItemsState extends State<_Items> {
     var linkType = '${x['link_type'] ?? (x['button_link'] != null ? 'url' : 'none')}', placement = '${x['placement'] ?? 'home'}';
     String? start = x['start_date']?.toString(), end = x['end_date']?.toString();
     var active = x['is_active'] != false;
-    final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (ctx) => StatefulBuilder(
+    final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(
         builder: (ctx, set) => Scaffold(
-          appBar: AppBar(title: Text(tr(e == null ? 'Add' : 'Edit'))),
+          appBar: SheetBar(title: Text(tr(e == null ? 'Add' : 'Edit'))),
           body: ListView(padding: const EdgeInsets.all(12), children: [
             InkWell(
               onTap: () async {
@@ -141,14 +140,14 @@ class _ItemsState extends State<_Items> {
                 child: image == null ? const Center(child: Icon(Lucide.imagePlus, size: 36)) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(image!, fit: BoxFit.cover)),
               ),
             ),
-            TextField(controller: title, decoration: InputDecoration(labelText: tr('Title'))),
-            TextField(controller: sub, decoration: InputDecoration(labelText: tr(ads ? 'Subtitle' : 'Description'))),
-            if (ads) TextField(controller: btn, decoration: InputDecoration(labelText: tr('Button text'))),
-            if (popup) TextField(controller: secs, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Shrink to badge after (seconds)'))),
+            Labeled(tr('Title'), child: TextField(controller: title, decoration: InputDecoration())),
+            Labeled(tr(ads ? 'Subtitle' : 'Description'), child: TextField(controller: sub, decoration: InputDecoration())),
+            if (ads) Labeled(tr('Button text'), child: TextField(controller: btn, decoration: InputDecoration())),
+            if (popup) Labeled(tr('Shrink to badge after (seconds)'), child: TextField(controller: secs, keyboardType: TextInputType.number, decoration: InputDecoration())),
             if (ads && !popup)
-              DropdownButtonFormField<String>(isExpanded: true, initialValue: placement, decoration: InputDecoration(labelText: tr('Placement')), items: [for (final p in const ['home', 'success', 'both']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => placement = v ?? placement)),
-            DropdownButtonFormField<String>(isExpanded: true, initialValue: linkType, decoration: InputDecoration(labelText: tr('Link')), items: [for (final p in const ['none', 'product', 'category', 'url']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => linkType = v ?? linkType)),
-            if (linkType != 'none') TextField(controller: link, decoration: InputDecoration(labelText: tr(linkType == 'url' ? 'URL' : 'ID'))),
+              Labeled(tr('Placement'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: placement, decoration: InputDecoration(), items: [for (final p in const ['home', 'success', 'both']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => placement = v ?? placement))),
+            Labeled(tr('Link'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: linkType, decoration: InputDecoration(), items: [for (final p in const ['none', 'product', 'category', 'url']) DropdownMenuItem(value: p, child: Text(tr(p)))], onChanged: (v) => set(() => linkType = v ?? linkType))),
+            if (linkType != 'none') Labeled(tr(linkType == 'url' ? 'URL' : 'ID'), child: TextField(controller: link, decoration: InputDecoration())),
             if (!ads)
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: () async { final d = await pickDate(ctx, DateTime.now()); set(() => start = d == null ? null : '${d.toIso8601String().substring(0, 10)}'); }, child: Text('${tr('Start')}: ${start ?? '—'}'))),
@@ -194,8 +193,7 @@ class _ItemsState extends State<_Items> {
             ),
           ]),
         ),
-      ),
-    ));
+      ));
     return r == true;
   }
 }
@@ -219,20 +217,19 @@ class _AlertsState extends State<_Alerts> {
     var type = '${x['type'] ?? 'important'}';
     var active = x['is_active'] != false, pinned = x['is_pinned'] == true;
     String? expires = x['expires_at']?.toString().substring(0, 10);
-    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (ctx) => StatefulBuilder(
+    final ok = await pushSheet<bool>(context, (ctx) => StatefulBuilder(
         builder: (ctx, set) => Scaffold(
-          appBar: AppBar(title: Text(tr(n == null ? 'Add' : 'Edit'))),
+          appBar: SheetBar(title: Text(tr(n == null ? 'Add' : 'Edit'))),
           body: ListView(padding: const EdgeInsets.all(12), children: [
-            TextField(controller: title, decoration: InputDecoration(labelText: tr('Title'))),
-            TextField(controller: msg, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: tr('Message'))),
-            DropdownButtonFormField<String>(
+            Labeled(tr('Title'), child: TextField(controller: title, decoration: InputDecoration())),
+            Labeled(tr('Message'), child: TextField(controller: msg, minLines: 2, maxLines: 4, decoration: InputDecoration())),
+            Labeled(tr('Type'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               isExpanded: true,
               initialValue: _alertTypes.containsKey(type) ? type : 'important',
-              decoration: InputDecoration(labelText: tr('Type')),
+              decoration: InputDecoration(),
               items: [for (final e in _alertTypes.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))],
               onChanged: (v) => set(() => type = v ?? type),
-            ),
+            )),
             OutlinedButton(
               onPressed: () async {
                 final d = await pickDate(ctx, DateTime.now());
@@ -262,8 +259,7 @@ class _AlertsState extends State<_Alerts> {
             ),
           ]),
         ),
-      ),
-    ));
+      ));
     if (ok == true) _k.currentState?.reload();
   }
 

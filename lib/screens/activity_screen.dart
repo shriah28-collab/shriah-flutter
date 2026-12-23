@@ -213,7 +213,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: Row(children: [
           for (final p in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All']])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(p[1])), selected: period == p[0], onSelected: (_) => setState(() => period = p[0]))),
+            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(p[1])), selected: period == p[0], onSelected: (_) => setState(() => period = p[0]))),
         ]),
       ),
       SingleChildScrollView(
@@ -221,7 +221,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           for (final p in const [['all', 'All actions'], ['create', 'Added'], ['update', 'Edited'], ['soft_delete', 'Deleted'], ['restore', 'Restored']])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text(tr(p[1])), selected: action == p[0], onSelected: (_) => setState(() => action = p[0]))),
+            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(p[1])), selected: action == p[0], onSelected: (_) => setState(() => action = p[0]))),
         ]),
       ),
       Padding(

@@ -44,7 +44,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
                 child: ListTile(title: Text('$waiting ${tr('waiting for your review')}'), trailing: Text(tr('Open Review →'), style: TextStyle(color: AppColors.primary))),
               ),
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, VAT, CR, mobile')), onChanged: (v) => setState(() => q = v.trim())),
-            Wrap(spacing: 6, children: [for (final s in const [['active', 'Active'], ['inactive', 'Inactive'], ['all', 'All']]) ChoiceChip(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))]),
+            Wrap(spacing: 6, children: [for (final s in const [['active', 'Active'], ['inactive', 'Inactive'], ['all', 'All']]) ChoicePill(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))]),
             if (list.isEmpty) EmptyState('No companies'),
             for (final c in list)
               ListTile(
@@ -128,8 +128,7 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
   var type = '${e['supplier_type'] ?? 'saudi_company'}', vatStatus = '${e['vat_status'] ?? (row == null ? 'registered' : 'unknown')}', verif = '${e['verification_status'] ?? 'not_checked'}';
   var active = e['is_active'] != false;
   final reason = TextEditingController();
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
       Future<void> save() async {
         String v(String k) => ctl[k]!.text.trim().replaceAll(RegExp(r'\s+'), ' ');
         final isSaudi = type != 'foreign_supplier';
@@ -180,24 +179,23 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
       }
 
       return Scaffold(
-        appBar: AppBar(title: Text(tr(row == null ? 'Add Company' : 'Edit Company'))),
+        appBar: SheetBar(title: Text(tr(row == null ? 'Add Company' : 'Edit Company'))),
         body: ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: type, decoration: InputDecoration(labelText: tr('Company Type')), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type)),
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(labelText: tr('VAT Status')), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus)),
+          Labeled(tr('Company Type'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: type, decoration: InputDecoration(), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type))),
+          Labeled(tr('VAT Status'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus))),
           for (final f in fields) ...[
-            TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration(labelText: tr(f[1]))),
+            Labeled(tr(f[1]), child: TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration())),
             if (const {'code': 'code', 'legal_name': 'name', 'arabic_name': 'arabic_name'}[f[0]] case final field?)
               _NameMatches(field: field, controller: ctl[f[0]]!, selfId: row?['id']?.toString()),
           ],
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: verif, decoration: InputDecoration(labelText: tr('Verification')), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif)),
+          Labeled(tr('Verification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: verif, decoration: InputDecoration(), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif))),
           if (row == null) SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
-          if (row != null && needsReason) TextField(controller: reason, decoration: InputDecoration(labelText: tr('Reason for this edit *'))),
+          if (row != null && needsReason) Labeled(tr('Reason for this edit *'), child: TextField(controller: reason, decoration: InputDecoration())),
           const SizedBox(height: 12),
           FilledButton(key: const Key('co-save'), onPressed: save, child: Text(tr('Save'))),
         ]),
       );
-    }),
-  ));
+    }));
   return r == true;
 }
 
@@ -300,7 +298,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
           ]),
           Wrap(spacing: 6, children: [
             for (final p in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['month', 'This month'], ['last-month', 'Last month'], ['custom', 'Custom']])
-              ChoiceChip(
+              ChoicePill(
                 label: Text(tr(p[1])),
                 selected: period == p[0],
                 onSelected: (_) async {
@@ -336,7 +334,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
           ]),
           Row(children: [
             Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search company, VAT no., invoice')), onChanged: (v) => setState(() => q = v.trim()))),
-            FilterChip(label: Text(tr('By company')), selected: grouped, onSelected: (v) => setState(() => grouped = v)),
+            ChoicePill(label: Text(tr('By company')), selected: grouped, onSelected: (v) => setState(() => grouped = v)),
             IconButton(
               icon: const Icon(Lucide.share2),
               onPressed: list.isEmpty

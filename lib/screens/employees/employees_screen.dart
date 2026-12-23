@@ -137,7 +137,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 const SizedBox(height: 8),
                 Row(children: [
                   Expanded(
-                    child: DropdownButtonFormField<String>(
+                    child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                       initialValue: status,
                       isExpanded: true,
                       items: [
@@ -149,7 +149,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: DropdownButtonFormField<String>(
+                    child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                       initialValue: shop,
                       isExpanded: true,
                       items: [DropdownMenuItem(value: 'all', child: Text(tr('All shops'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
@@ -159,7 +159,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 ]),
                 if (a.isAdmin) ...[
                   const SizedBox(height: 6),
-                  DropdownButtonFormField<String>(
+                  DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                     initialValue: role,
                     isExpanded: true,
                     items: [
@@ -275,7 +275,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               _count('Inactive Employees', emps.where((e) => e['status'] == 'inactive').length),
             ]),
             FieldLabel('Period'),
-            DropdownButtonFormField<String>(isExpanded: true, 
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
               initialValue: preset,
               items: [for (final o in [['all', 'All time'], ['this_month', 'This Month'], ['last_month', 'Last Month'], ['custom', 'Custom Date Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
               onChanged: (v) => set(() => preset = v ?? 'all'),

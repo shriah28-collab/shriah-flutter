@@ -76,7 +76,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                       const SizedBox(height: 8),
                       Row(children: [
                         Expanded(
-                          child: DropdownButtonFormField<String>(
+                          child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                             initialValue: dateF,
                             isExpanded: true,
                             items: [for (final o in [['all', 'All Dates'], ['month', 'This Month'], ['prev_month', 'Previous Month'], ['custom', 'Custom Date Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
@@ -85,7 +85,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                         ),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: DropdownButtonFormField<String>(
+                          child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                             initialValue: typeF,
                             isExpanded: true,
                             items: [for (final o in [['all', 'All Transactions'], ['given', 'Money Given'], ['received', 'Money Received']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],

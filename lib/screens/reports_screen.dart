@@ -363,16 +363,16 @@ class _ShopReportState extends State<ShopReport> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Wrap(spacing: 6, children: [
         for (final t in const [['sale', 'Sale'], ['purchase', 'Purchase'], ['expense', 'Expense'], ['withdraw', 'Withdraw'], ['all', 'All']])
-          ChoiceChip(label: Text(tr(t[1])), selected: type == t[0], onSelected: (_) => setState(() => type = t[0])),
+          ChoicePill(label: Text(tr(t[1])), selected: type == t[0], onSelected: (_) => setState(() => type = t[0])),
       ]),
       Wrap(spacing: 6, children: [
         for (final sh in d.shops.where((s) => s['shop_type'] != 'simple_cash'))
-          FilterChip(label: Text('${sh['name']}'), selected: shopIds.contains('${sh['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${sh['id']}') : shopIds.remove('${sh['id']}'))),
+          ChoicePill(label: Text('${sh['name']}'), selected: shopIds.contains('${sh['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${sh['id']}') : shopIds.remove('${sh['id']}'))),
       ]),
       if (cashierOpts.isNotEmpty)
         Wrap(spacing: 6, children: [
           for (final c in cashierOpts)
-            FilterChip(label: Text('${c['name']}', style: const TextStyle(fontSize: 12)), selected: cashierIds.contains('${c['id']}'), onSelected: (v) => setState(() => v ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}'))),
+            ChoicePill(label: Text('${c['name']}', style: const TextStyle(fontSize: 12)), selected: cashierIds.contains('${c['id']}'), onSelected: (v) => setState(() => v ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}'))),
         ]),
       Row(children: [
         Expanded(child: Text(shopIds.isEmpty ? tr('All Shops') : shopIds.map((i) => d.shopName(i)).join(' + '), style: const TextStyle(fontWeight: FontWeight.w700))),

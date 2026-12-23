@@ -351,7 +351,7 @@ class _SummaryViewState extends State<_SummaryView> {
 
   void _info(String title, String formula) => showDialog(
         context: context,
-        builder: (c) => AlertDialog(
+        builder: (c) => SheetDialog(
           title: Text(tr(title)),
           content: Text(formula, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Close')))],
@@ -401,7 +401,7 @@ class _SummaryViewState extends State<_SummaryView> {
     await showDialog(
       context: context,
       builder: (c) => StatefulBuilder(
-        builder: (c, set) => AlertDialog(
+        builder: (c, set) => SheetDialog(
           title: Text(tr('Company Opening Balance')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: mode == 'pin'

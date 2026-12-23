@@ -25,7 +25,7 @@ Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>
     context: context,
     builder: (d) => StatefulBuilder(builder: (d, set) {
       if (cust != null && custDue == null) loadDue(set);
-      return AlertDialog(
+      return SheetDialog(
         title: Text(tr(initial == null ? 'Add expense' : 'Edit expense')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -36,20 +36,20 @@ Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>
               },
               child: Text('${tr('Expense date')}: $date'),
             ),
-            DropdownButtonFormField<String>(isExpanded: true, 
+            Labeled(tr('Category'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
               key: const Key('wexp-cat'),
               initialValue: catId,
-              decoration: InputDecoration(labelText: tr('Category')),
+              decoration: InputDecoration(),
               items: [for (final c in cats) DropdownMenuItem(value: '${c['id']}', child: Text('${c['name']}'))],
               onChanged: (v) => set(() => catId = v),
-            ),
-            TextField(key: const Key('wexp-amount'), controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Amount'))),
+            )),
+            Labeled(tr('Amount'), child: TextField(key: const Key('wexp-amount'), controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
             const SizedBox(height: 6),
             Wrap(spacing: 6, children: [
               for (final p in const [['cash', 'Cash'], ['bank', 'Bank'], ['customer', 'Customer']])
-                ChoiceChip(label: Text(tr(p[1])), selected: paidFrom == p[0], onSelected: (_) => set(() => paidFrom = p[0])),
+                ChoicePill(label: Text(tr(p[1])), selected: paidFrom == p[0], onSelected: (_) => set(() => paidFrom = p[0])),
             ]),
-            if (paidFrom == 'bank') TextField(controller: bank, decoration: InputDecoration(labelText: tr('Bank account'))),
+            if (paidFrom == 'bank') Labeled(tr('Bank account'), child: TextField(controller: bank, decoration: InputDecoration())),
             if (paidFrom == 'customer')
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -66,8 +66,8 @@ Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>
                   }
                 },
               ),
-            TextField(controller: ref, decoration: InputDecoration(labelText: tr('Reference no'))),
-            TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+            Labeled(tr('Reference no'), child: TextField(controller: ref, decoration: InputDecoration())),
+            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           ]),
         ),
         actions: [

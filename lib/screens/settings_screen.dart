@@ -176,9 +176,9 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.all(8),
               child: Row(children: [
-                Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text('${tr('All')} (${all.length})'), selected: table == 'all', onSelected: (_) => setState(() => table = 'all'))),
+                Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr('All')} (${all.length})'), selected: table == 'all', onSelected: (_) => setState(() => table = 'all'))),
                 for (final e in counts.entries)
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(label: Text('${tr(softDeletableTables[e.key]!)} (${e.value})'), selected: table == e.key, onSelected: (_) => setState(() => table = e.key))),
+                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr(softDeletableTables[e.key]!)} (${e.value})'), selected: table == e.key, onSelected: (_) => setState(() => table = e.key))),
               ]),
             ),
             Expanded(

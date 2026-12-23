@@ -374,13 +374,13 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
 
   Widget _num(String label, dynamic v, ValueChanged<num?> on, {String? hint, String? suffix}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: TextFormField(
+        child: Labeled(tr(label), child: TextFormField(
           key: ValueKey('$formKey/$tab/$label'),
           initialValue: v == null ? '' : num2(v).replaceAll(',', ''),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: tr(label), helperText: hint == null ? null : tr(hint), hintText: tr('No limit'), suffixText: suffix == null ? null : tr(suffix)),
+          decoration: InputDecoration(helperText: hint == null ? null : tr(hint), hintText: tr('No limit'), suffixText: suffix == null ? null : tr(suffix)),
           onChanged: (s) => on(s.trim().isEmpty ? null : (num.tryParse(s) ?? 0).clamp(0, 1e12)),
-        ),
+        )),
       );
 
   Widget _sec(String t, List<Widget> c) => Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)), ...c])));
@@ -424,28 +424,28 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
             ),
           ),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
+        Labeled(tr('Page'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           isExpanded: true,
           initialValue: tab,
-          decoration: InputDecoration(labelText: tr('Page')),
+          decoration: InputDecoration(),
           items: [for (final t in _erTabs) DropdownMenuItem(value: t[0], child: Text(tr(t[1])))],
           onChanged: (v) async {
             setState(() { tab = v ?? 'shop'; scope = 'default'; loading = true; });
             await _load();
           },
-        ),
+        )),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
+        Labeled(tr('Rules for'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           key: ValueKey('scope/$tab'),
           isExpanded: true,
           initialValue: scope,
-          decoration: InputDecoration(labelText: tr('Rules for')),
+          decoration: InputDecoration(),
           items: [
             DropdownMenuItem(value: 'default', child: Text(tr('Everyone (default)'))),
             for (final u in users) DropdownMenuItem(value: '${u['id']}', child: Text('${u['full_name'] ?? u['email']}${ruleRows.any((r) => r['user_id'] == u['id']) ? ' ★' : ''}', overflow: TextOverflow.ellipsis)),
           ],
           onChanged: (v) => setState(() { scope = v ?? 'default'; _merge(); }),
-        ),
+        )),
         if (scope != 'default') Text(tr(hasOverride ? 'This user has their own rules (★).' : 'This user follows the default rules. Saving creates their own.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
         const SizedBox(height: 8),
         if (tab == 'shop') ...[
@@ -515,7 +515,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         ],
         if (tab == 'company-vault') ...[
           _sec('Which shops they can see', [
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               key: ValueKey('vs/$formKey/$scope'),
               isExpanded: true,
               initialValue: m['shop_scope'] == 'own' ? 'own' : 'all',

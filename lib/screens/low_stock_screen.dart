@@ -57,7 +57,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
                     for (final b in [['all', 'All', all.length], ['negative', 'Negative', neg], ['zero', 'Out of stock', zero], ['low', 'Low', low]])
-                      Padding(padding: const EdgeInsets.only(right: 4), child: ChoiceChip(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
+                      Padding(padding: const EdgeInsets.only(right: 4), child: ChoicePill(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
                   ]),
                 ),
               ),

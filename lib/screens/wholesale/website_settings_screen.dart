@@ -230,7 +230,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
 
   Widget _select(String label, String value, Map<String, String> opts, ValueChanged<String> on, {String? hint}) => _field(
         label,
-        DropdownButtonFormField<String>(
+        DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           key: ValueKey('$label-$formKey'),
           initialValue: value,
           isExpanded: true,
@@ -476,7 +476,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
             for (final t in tabs)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
+                child: ChoicePill(
                   key: Key('ws-tab-${t.$1}'),
                   avatar: Icon(t.$3, size: 14, color: tab == t.$1 ? Colors.white : AppColors.muted),
                   label: Text(tr(t.$2)),

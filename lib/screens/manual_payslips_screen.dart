@@ -343,7 +343,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
   }
 
   Future<void> _edit(Map<String, String> r) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _SlipEditor(row: r, shops: widget.shops, onChanged: () => _set(() {}), onPrint: () => _print([r]))));
+    await pushSheet(context, (_) => _SlipEditor(row: r, shops: widget.shops, onChanged: () => _set(() {}), onPrint: () => _print([r])));
     safeSet(() {});
   }
 }
@@ -362,16 +362,16 @@ class _SlipEditorState extends State<_SlipEditor> {
 
   Widget _field(String label, String key, {TextInputType? kb, String? hint}) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: TextFormField(
+        child: Labeled(tr(label), child: TextFormField(
           key: Key('mp-$key'),
           initialValue: r[key],
           keyboardType: kb,
-          decoration: InputDecoration(labelText: tr(label), hintText: hint),
+          decoration: InputDecoration(hintText: hint),
           onChanged: (v) {
             setState(() => r[key] = v);
             widget.onChanged();
           },
-        ),
+        )),
       );
 
   @override
@@ -381,7 +381,7 @@ class _SlipEditorState extends State<_SlipEditor> {
     final still = max(0, _r2(totalDue - _n(r['advance'])));
     final net = _r2(_n(r['salary']) + _n(r['ot']) + _n(r['bonus']) - _n(r['advance']));
     return Scaffold(
-      appBar: AppBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
+      appBar: SheetBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(10),
@@ -399,16 +399,16 @@ class _SlipEditorState extends State<_SlipEditor> {
             _field('Employee name', 'name'),
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: DropdownButtonFormField<String>(
+              child: Labeled(tr('Shop'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                 isExpanded: true,
                 initialValue: r['shopId'],
-                decoration: InputDecoration(labelText: tr('Shop')),
+                decoration: InputDecoration(),
                 items: [DropdownMenuItem(value: '', child: Text(tr('— none —'))), for (final s in widget.shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
                 onChanged: (v) {
                   setState(() => r['shopId'] = v ?? '');
                   widget.onChanged();
                 },
-              ),
+              )),
             ),
             _field('Iqama no.', 'iqama', kb: TextInputType.number),
             _field('WhatsApp number', 'phone', kb: TextInputType.phone, hint: '05xxxxxxxx'),

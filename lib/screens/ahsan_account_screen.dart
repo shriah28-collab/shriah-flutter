@@ -86,7 +86,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
     final catNames = {for (final c in lists.categories) '${c['name']}', for (final r in all) if (r['category'] != null) '${r['category']}'}.toList()..sort();
 
     Future<void> openForm([Map<String, dynamic>? row]) async {
-      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _EntryForm(row: row, date: anchor, lists: lists)));
+      final ok = await pushSheet<bool>(context, (_) => _EntryForm(row: row, date: anchor, lists: lists));
       if (ok == true) _refresh();
     }
 
@@ -118,7 +118,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         );
 
     Widget filter(String k, String value, List<(String, String)> items, ValueChanged<String> on) => Expanded(
-          child: DropdownButtonFormField<String>(
+          child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
             key: ValueKey('aa-f-$k-$value'),
             isExpanded: true,
             isDense: true,
@@ -463,7 +463,7 @@ class _EntryFormState extends State<_EntryForm> {
     }
   }
 
-  Widget _select(String k, String value, Iterable<(String, String)> items, ValueChanged<String> on) => DropdownButtonFormField<String>(
+  Widget _select(String k, String value, Iterable<(String, String)> items, ValueChanged<String> on) => DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
         key: ValueKey('aa-$k-$type-$value'),
         isExpanded: true,
         initialValue: value,
@@ -482,7 +482,7 @@ class _EntryFormState extends State<_EntryForm> {
     final cats = {for (final c in widget.lists.categories) if (c['kind'] == type) '${c['name']}'};
     Widget col(String label, Widget child) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel(label), child]));
     return Scaffold(
-      appBar: AppBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
+      appBar: SheetBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         SegmentedButton<String>(
           key: const Key('aa-type'),

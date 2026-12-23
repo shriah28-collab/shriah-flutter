@@ -61,14 +61,14 @@ class _VaultScreenState extends State<VaultScreen> {
           ['noexp', 'No Expiry', live.where((x) => x['expiry_date'] == null).length],
           ['archived', 'Archived', d.docs.where((x) => x['is_archived'] == true).length],
         ];
-        DropdownButtonFormField<String> sel(String label, String v, List<List<String>> opts, ValueChanged<String> on) => DropdownButtonFormField<String>(
+        DropdownButtonFormField<String> sel(String label, String v, List<List<String>> opts, ValueChanged<String> on) => Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               key: ValueKey('$label/$v'),
               isExpanded: true,
               initialValue: v,
-              decoration: InputDecoration(isDense: true, labelText: tr(label)),
+              decoration: InputDecoration(isDense: true),
               items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
               onChanged: (x) => setState(() => on(x ?? '')),
-            );
+            ));
         final shopOpts = [['', 'All Shops'], for (final s in d.shops) ['${s['id']}', '${s['name']}']];
         return Scaffold(
           floatingActionButton: tab == 'txns'
@@ -83,7 +83,7 @@ class _VaultScreenState extends State<VaultScreen> {
                   for (final x in tabs)
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
+                      child: ChoicePill(
                         label: Text((x[2] as int) > 0 ? '${tr('${x[1]}')} ${x[2]}' : tr('${x[1]}')),
                         selected: tab == x[0],
                         onSelected: (_) => setState(() => tab = '${x[0]}'),
@@ -103,7 +103,7 @@ class _VaultScreenState extends State<VaultScreen> {
                   }),
                 if (d.perms.can('manage_categories'))
                   IconButton(tooltip: tr('Categories'), icon: const Icon(Lucide.folders), onPressed: () async {
-                    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _VaultCategories(d: d)));
+                    await pushSheet(context, (_) => _VaultCategories(d: d));
                     _reload();
                   }),
               ]),
@@ -298,7 +298,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
     final fav = d.favorites.contains(doc['id']);
     final s = docStatus(doc);
     return Scaffold(
-      appBar: AppBar(title: Text('${doc['name']}'), actions: [
+      appBar: SheetBar(title: Text('${doc['name']}'), actions: [
         IconButton(
           icon: Icon(fav ? Icons.star : Icons.star_border, color: fav ? Colors.amber : null),
           onPressed: () async {

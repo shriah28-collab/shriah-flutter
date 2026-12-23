@@ -254,7 +254,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
           final net = _r2(basic + _num(c['ota']!.text) + _num(c['bonus']!.text) - absence - _num(c['adv']!.text) - _num(c['pen']!.text));
           final b = bal.data is List && (bal.data as List).isNotEmpty ? toNum((bal.data as List).first['balance']).toDouble() : null;
           Widget f(String k, String label) => Expanded(
-                child: TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr(label)), onChanged: (_) => set(() {})),
+                child: Labeled(tr(label), child: TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {}))),
               );
           return Padding(
             padding: EdgeInsets.fromLTRB(14, 14, 14, MediaQuery.of(ctx).viewInsets.bottom + 14),

@@ -44,7 +44,7 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
           final sd = await salesDeliveryPerms();
           if (!sd.can('allow_sales_return')) return toast('Sales return is not allowed for your account', error: true);
           if (!context.mounted) return;
-          if (await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const SalesReturnWizard())) == true) _k.currentState?.reload();
+          if (await pushSheet<bool>(context, (_) => const SalesReturnWizard()) == true) _k.currentState?.reload();
         },
         icon: const Icon(Lucide.undo2),
         label: Text(tr('New Sales Return')),
@@ -117,13 +117,13 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
               stat(Lucide.chartColumn, 'Avg / return', Text(sar(list.isEmpty ? 0 : value / list.length), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'per invoice'),
             ]),
             const SizedBox(height: 6),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               initialValue: range,
               items: [for (final r in const [['today', 'Today'], ['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All']]) DropdownMenuItem(value: r[0], child: Text(tr(r[1])))],
               onChanged: (v) => setState(() => range = v ?? 'month'),
             ),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               initialValue: settlement,
               items: [DropdownMenuItem(value: 'all', child: Text(tr('All settlements'))), for (final e in _settle.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))],
               onChanged: (v) => setState(() => settlement = v ?? 'all'),
@@ -251,7 +251,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
     final preview = returnPreview(oldBalance: oldBal.toDouble(), value: value, saleDue: sale?['due_amount'], cash: refundType == 'cash');
     final newBal = preview.newBalance;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('New Sales Return'))),
+      appBar: SheetBar(title: Text(tr('New Sales Return'))),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         ListTile(
           key: const Key('sr-customer'),
@@ -286,21 +286,21 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
                   Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Already returned')} ${num2(l.already)} · ${sar(l.price)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   Row(children: [
                     Expanded(
-                      child: TextFormField(
+                      child: Labeled('${tr('Return qty')} (max ${num2(l.sold - l.already)})', child: TextFormField(
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(labelText: '${tr('Return qty')} (max ${num2(l.sold - l.already)})', errorText: l.qty > l.sold - l.already ? tr('Too many') : null),
+                        decoration: InputDecoration(errorText: l.qty > l.sold - l.already ? tr('Too many') : null),
                         onChanged: (v) => setState(() => l.qty = double.tryParse(v) ?? 0),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: DropdownButtonFormField<String>(
+                      child: Labeled(tr('Reason'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                         initialValue: l.reason.isEmpty ? null : l.reason,
                         isExpanded: true,
-                        decoration: InputDecoration(labelText: tr('Reason')),
+                        decoration: InputDecoration(),
                         items: [for (final r in returnReasons) DropdownMenuItem(value: r, child: Text(tr(r)))],
                         onChanged: (v) => setState(() => l.reason = v ?? ''),
-                      ),
+                      )),
                     ),
                   ]),
                   if (l.qty > 0) Text('${tr('Line')}: ${sar(l.value)}'),
@@ -309,9 +309,9 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
             ),
           FieldLabel('Settlement'),
           Wrap(spacing: 6, children: [
-            for (final k in const ['due_reduction', 'cash']) ChoiceChip(label: Text(tr(_settle[k]!)), selected: refundType == k, onSelected: (_) => setState(() => refundType = k)),
+            for (final k in const ['due_reduction', 'cash']) ChoicePill(label: Text(tr(_settle[k]!)), selected: refundType == k, onSelected: (_) => setState(() => refundType = k)),
           ]),
-          TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           const SizedBox(height: 8),
           KV('Return Value', sar(value), bold: true),
           KV('Old Balance', sar(oldBal)),

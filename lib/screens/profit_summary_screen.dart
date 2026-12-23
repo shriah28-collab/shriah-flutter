@@ -195,7 +195,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                 Panel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     lbl('Shop'),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                       isExpanded: true,
                       initialValue: scope == 'company' ? 'all' : shopId,
                       items: [DropdownMenuItem(value: 'all', child: Text(tr('All Shops'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
@@ -209,7 +209,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                       }),
                     ),
                     lbl('Period'),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                       initialValue: period,
                       items: [DropdownMenuItem(value: 'month', child: Text(tr('Monthly'))), DropdownMenuItem(value: 'custom', child: Text(tr('Custom')))],
                       onChanged: (v) => setState(() => period = v ?? 'month'),
@@ -406,7 +406,7 @@ class _Saved extends StatelessWidget {
                 trailing: Text(sar(s['net_profit']), style: const TextStyle(fontWeight: FontWeight.w700)),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => Scaffold(
-                    appBar: AppBar(title: Text('${s['name']}'), actions: [
+                    appBar: SheetBar(title: Text('${s['name']}'), actions: [
                       if (s['payload'] is Map) IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareProfitReport(context, s['payload'] as Map)),
                       IconButton(
                         icon: const Icon(Lucide.trash2),

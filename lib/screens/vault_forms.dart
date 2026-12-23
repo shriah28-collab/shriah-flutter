@@ -11,8 +11,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
   var sensitive = e['is_sensitive'] == true, feePending = e['renewal_fee_pending'] == true;
   PickedFile? file;
   final docCats = d.categories.where((x) => x['kind'] == 'document' && (x['is_active'] != false || x['id'] == cat)).toList();
-  final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+  final ok = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
       Future<void> save() async {
         if (name.text.trim().isEmpty) return toast('Document name is required', error: true);
         if (issue != null && expiry != null && expiry!.compareTo(issue!) < 0) return toast('Expiry date cannot be before issue date', error: true);
@@ -51,49 +50,49 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
       }
 
       return Scaffold(
-        appBar: AppBar(title: Text(tr(doc == null ? 'Add Document' : 'Edit Document'))),
+        appBar: SheetBar(title: Text(tr(doc == null ? 'Add Document' : 'Edit Document'))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
-          TextField(key: const Key('vd-name'), controller: name, decoration: InputDecoration(labelText: tr('Document name *'))),
-          DropdownButtonFormField<String?>(isExpanded: true, 
+          Labeled(tr('Document name *'), child: TextField(key: const Key('vd-name'), controller: name, decoration: InputDecoration())),
+          Labeled(tr('Category'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
             initialValue: cat,
-            decoration: InputDecoration(labelText: tr('Category')),
+            decoration: InputDecoration(),
             items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in docCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
             onChanged: (v) => set(() => cat = v),
-          ),
-          DropdownButtonFormField<String?>(isExpanded: true, 
+          )),
+          Labeled(tr('Shop'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
             initialValue: shop,
-            decoration: InputDecoration(labelText: tr('Shop')),
+            decoration: InputDecoration(),
             items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
             onChanged: (v) => set(() => shop = v),
-          ),
+          )),
           if (d.folders.isNotEmpty)
-            DropdownButtonFormField<String?>(isExpanded: true, 
+            Labeled(tr('Folder'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
               initialValue: folder,
-              decoration: InputDecoration(labelText: tr('Folder')),
+              decoration: InputDecoration(),
               items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.folders) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
               onChanged: (v) => set(() => folder = v),
-            ),
-          TextField(controller: number, decoration: InputDecoration(labelText: tr('Document number'))),
-          TextField(controller: issuedBy, decoration: InputDecoration(labelText: tr('Issued by'))),
+            )),
+          Labeled(tr('Document number'), child: TextField(controller: number, decoration: InputDecoration())),
+          Labeled(tr('Issued by'), child: TextField(controller: issuedBy, decoration: InputDecoration())),
           const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: [
             _dateBtn(ctx, 'Issue date', issue, (v) => set(() => issue = v)),
             _dateBtn(ctx, 'Expiry date', expiry, (v) => set(() => expiry = v)),
             _dateBtn(ctx, 'Renewal date', renewal, (v) => set(() => renewal = v)),
           ]),
-          DropdownButtonFormField<String?>(isExpanded: true, 
+          Labeled(tr('Responsible'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
             initialValue: who,
-            decoration: InputDecoration(labelText: tr('Responsible')),
+            decoration: InputDecoration(),
             items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
             onChanged: (v) => set(() => who = v),
-          ),
+          )),
           const SizedBox(height: 8),
           FieldLabel('Reminders (days before expiry)'),
           Wrap(spacing: 6, children: [
-            for (final n in reminderOptions) FilterChip(label: Text('$n'), selected: reminders.contains(n), onSelected: (v) => set(() => v ? reminders.add(n) : reminders.remove(n))),
+            for (final n in reminderOptions) ChoicePill(label: Text('$n'), selected: reminders.contains(n), onSelected: (v) => set(() => v ? reminders.add(n) : reminders.remove(n))),
           ]),
-          TextField(controller: tags, decoration: InputDecoration(labelText: tr('Tags (comma separated)'))),
-          TextField(controller: notes, maxLines: 2, decoration: InputDecoration(labelText: tr('Notes'))),
+          Labeled(tr('Tags (comma separated)'), child: TextField(controller: tags, decoration: InputDecoration())),
+          Labeled(tr('Notes'), child: TextField(controller: notes, maxLines: 2, decoration: InputDecoration())),
           SwitchListTile(title: Text(tr('Renewal fee pending')), value: feePending, onChanged: (v) => set(() => feePending = v)),
           SwitchListTile(title: Text(tr('Sensitive document')), value: sensitive, onChanged: (v) => set(() => sensitive = v)),
           if ((doc == null && d.perms.can('upload_attachment')) || (doc != null && d.perms.can('replace_attachment', doc)))
@@ -108,8 +107,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
         ]),
         bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save'))))),
       );
-    }),
-  ));
+    }));
   return ok == true;
 }
 
@@ -123,7 +121,7 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => StatefulBuilder(
-      builder: (c, set) => AlertDialog(
+      builder: (c, set) => SheetDialog(
         title: Text(tr(mode == 'renew' ? 'Renew Document' : 'Replace File')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -139,17 +137,17 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
             _dateBtn(c, 'Issue date', issue, (v) => set(() => issue = v)),
             _dateBtn(c, 'Expiry date', expiry, (v) => set(() => expiry = v)),
             if (mode == 'renew') ...[
-              TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Renewal cost'))),
+              Labeled(tr('Renewal cost'), child: TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
               if (canAddTxn) CheckboxListTile(contentPadding: EdgeInsets.zero, value: createTxn, title: Text(tr('Also record payment transaction')), onChanged: (v) => set(() => createTxn = v ?? false)),
               if (createTxn)
-                DropdownButtonFormField<String>(isExpanded: true, 
+                Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
                   initialValue: method,
-                  decoration: InputDecoration(labelText: tr('Payment method')),
+                  decoration: InputDecoration(),
                   items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))],
                   onChanged: (v) => set(() => method = v ?? 'cash'),
-                ),
+                )),
             ],
-            TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           ]),
         ),
         actions: [
@@ -191,20 +189,20 @@ Future<bool> vaultActionForm(BuildContext context, VaultData d, Map<String, dyna
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => StatefulBuilder(
-      builder: (c, set) => AlertDialog(
+      builder: (c, set) => SheetDialog(
         title: Text(tr(action == null ? 'Add Next Action' : 'Edit Next Action')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<String>(isExpanded: true, initialValue: type, items: [for (final a in actionTypes) DropdownMenuItem(value: a, child: Text(tr(a)))], onChanged: (v) => set(() => type = v ?? type)),
-            if (type == 'Custom Action') TextField(controller: custom, decoration: InputDecoration(labelText: tr('Custom action'))),
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: type, items: [for (final a in actionTypes) DropdownMenuItem(value: a, child: Text(tr(a)))], onChanged: (v) => set(() => type = v ?? type)),
+            if (type == 'Custom Action') Labeled(tr('Custom action'), child: TextField(controller: custom, decoration: InputDecoration())),
             _dateBtn(c, 'Due date', due, (v) => set(() => due = v)),
-            DropdownButtonFormField<String?>(isExpanded: true, 
+            Labeled(tr('Responsible'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
               initialValue: who,
-              decoration: InputDecoration(labelText: tr('Responsible')),
+              decoration: InputDecoration(),
               items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
               onChanged: (v) => set(() => who = v),
-            ),
-            TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+            )),
+            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           ]),
         ),
         actions: [
@@ -244,26 +242,25 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
   String? cat = e['category_id']?.toString(), shop = e['shop_id']?.toString(), docId = e['document_id']?.toString();
   PickedFile? file;
   final txCats = d.categories.where((x) => x['kind'] == 'transaction' && (x['is_active'] != false || x['id'] == cat)).toList();
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(
+  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(
       builder: (ctx, set) => Scaffold(
-        appBar: AppBar(title: Text(tr(txn == null ? 'Add Transaction' : 'Edit Transaction'))),
+        appBar: SheetBar(title: Text(tr(txn == null ? 'Add Transaction' : 'Edit Transaction'))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
-          TextField(controller: title, decoration: InputDecoration(labelText: tr('Title *'))),
+          Labeled(tr('Title *'), child: TextField(controller: title, decoration: InputDecoration())),
           SegmentedButton<String>(
             segments: [ButtonSegment(value: 'payment', label: Text(tr('Payment (out)'))), ButtonSegment(value: 'receipt', label: Text(tr('Received (in)')))],
             selected: {type},
             onSelectionChanged: (s) => set(() => type = s.first),
           ),
-          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: tr('Amount *'))),
+          Labeled(tr('Amount *'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
           _dateBtn(ctx, 'Date', date, (v) => set(() => date = v ?? date)),
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: method, decoration: InputDecoration(labelText: tr('Payment method')), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash')),
-          DropdownButtonFormField<String?>(isExpanded: true, initialValue: cat, decoration: InputDecoration(labelText: tr('Category')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v)),
-          DropdownButtonFormField<String?>(isExpanded: true, initialValue: shop, decoration: InputDecoration(labelText: tr('Shop')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v)),
-          DropdownButtonFormField<String?>(initialValue: docId, isExpanded: true, decoration: InputDecoration(labelText: tr('Linked document')), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.docs) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))], onChanged: (v) => set(() => docId = v)),
-          TextField(controller: party, decoration: InputDecoration(labelText: tr('Party'))),
-          TextField(controller: ref, decoration: InputDecoration(labelText: tr('Reference'))),
-          TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
+          Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: method, decoration: InputDecoration(), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash'))),
+          Labeled(tr('Category'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: cat, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v))),
+          Labeled(tr('Shop'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: shop, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v))),
+          Labeled(tr('Linked document'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), initialValue: docId, isExpanded: true, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.docs) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))], onChanged: (v) => set(() => docId = v))),
+          Labeled(tr('Party'), child: TextField(controller: party, decoration: InputDecoration())),
+          Labeled(tr('Reference'), child: TextField(controller: ref, decoration: InputDecoration())),
+          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
           OutlinedButton.icon(
             onPressed: () async {
               final f = await pickAttachment(ctx);
@@ -302,8 +299,7 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
           ),
         ]),
       ),
-    ),
-  ));
+    ));
   return r == true;
 }
 
@@ -359,7 +355,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
     final roots = list.where((c) => c['parent_id'] == null && c['is_active'] != false).toList();
     final ordered = [for (final r in list.where((c) => c['parent_id'] == null)) ...[r, ...list.where((s) => s['parent_id'] == r['id'])]];
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Categories'))),
+      appBar: SheetBar(title: Text(tr('Categories'))),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         SegmentedButton<String>(
           segments: [ButtonSegment(value: 'document', label: Text(tr('Doc categories'))), ButtonSegment(value: 'transaction', label: Text(tr('Txn categories')))],
@@ -372,7 +368,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
           const SizedBox(width: 6),
           SizedBox(
             width: 140,
-            child: DropdownButtonFormField<String>(
+            child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               key: ValueKey('p/$kind/$parent'),
               isExpanded: true,
               initialValue: parent,
