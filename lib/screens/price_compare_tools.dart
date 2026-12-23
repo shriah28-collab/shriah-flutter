@@ -287,12 +287,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         appBar: SheetBar(title: Text(tr('Matching Rules'))),
         bottomNavigationBar: p == null
             ? null
-            : SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: FilledButton(key: const Key('mr-save'), onPressed: saving ? null : _saveReading, child: Text(tr(saving ? 'Saving…' : 'Save all changes'))),
-                ),
-              ),
+            : FormFooter(FilledButton(key: const Key('mr-save'), onPressed: saving ? null : _saveReading, child: Text(tr(saving ? 'Saving…' : 'Save all changes')))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           if (p == null)
             _ProductSearch(onPick: _choose)
@@ -492,14 +487,9 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
             ),
           Expanded(child: _list()),
         ]),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              Expanded(child: OutlinedButton(onPressed: s.items.isEmpty ? null : () => setState(s.undo), child: Text(tr('Undo last scan'), textAlign: TextAlign.center))),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
+        bottomNavigationBar: FooterBar([
+          OutlinedButton(onPressed: s.items.isEmpty ? null : () => setState(s.undo), child: Text(tr('Undo last scan'), textAlign: TextAlign.center)),
+          OutlinedButton(
                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                   onPressed: s.items.isEmpty
                       ? null
@@ -508,10 +498,7 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
                         },
                   child: Text(tr('Clear all')),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
+          FilledButton(
                   key: const Key('ms-done'),
                   onPressed: () async {
                     if (!review && s.items.isNotEmpty) {
@@ -522,9 +509,6 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
                   },
                   child: Text(tr(review || s.items.isEmpty ? 'Done' : 'Finish')),
                 ),
-              ),
-            ]),
-          ),
-        ),
+        ]),
       );
 }

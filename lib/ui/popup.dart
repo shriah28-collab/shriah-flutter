@@ -205,8 +205,9 @@ class FileBox extends StatelessWidget {
 }
 
 /// One line of a ⋮ menu: icon + text.
-PopupMenuItem<String> menuItem(String value, IconData icon, String label, {bool primary = false, bool danger = false}) => PopupMenuItem(
+PopupMenuItem<String> menuItem(String value, IconData icon, String label, {bool primary = false, bool danger = false, bool enabled = true}) => PopupMenuItem(
       value: value,
+      enabled: enabled,
       height: 42,
       child: Row(children: [
         Icon(icon, size: 17, color: danger ? AppColors.danger : primary ? AppColors.primary : AppColors.muted),
@@ -817,15 +818,44 @@ class FormFooter extends StatelessWidget {
   final Widget save;
   const FormFooter(this.save, {super.key});
   @override
+  Widget build(BuildContext context) => FooterBar([
+        if (_InSheet.of(context)) OutlinedButton(onPressed: () => Navigator.maybePop(context), child: Text(tr('Cancel'))),
+        save,
+      ]);
+}
+
+/// Fixed strip of equally wide buttons under a page or a tall pop-up.
+class FooterBar extends StatelessWidget {
+  final List<Widget> buttons;
+  const FooterBar(this.buttons, {super.key});
+  @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .7)))),
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
+        decoration: BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .7)))),
         child: Row(children: [
-          if (_InSheet.of(context)) ...[Expanded(child: OutlinedButton(onPressed: () => Navigator.maybePop(context), child: Text(tr('Cancel')))), const SizedBox(width: 10)],
-          Expanded(child: save),
+          for (final (i, b) in buttons.indexed) ...[if (i > 0) const SizedBox(width: 10), Expanded(child: b)],
         ]),
       );
 }
+
+/// Sheet with full-width buttons under each other; the first is the main one. [options] are (value, text, danger).
+Future<String?> askSheet(BuildContext context, String title, List<(String, String, bool)> options, {String? message}) => showSheet<String>(
+      context,
+      (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+        SheetTitle(tr(title)),
+        if (message != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(message, style: TextStyle(fontSize: 13, color: AppColors.muted))),
+        for (final (i, o) in options.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SizedBox(
+              height: 48,
+              child: i == 0
+                  ? FilledButton(onPressed: () => Navigator.pop(c, o.$1), child: Text(tr(o.$2)))
+                  : OutlinedButton(style: OutlinedButton.styleFrom(foregroundColor: o.$3 ? AppColors.danger : null), onPressed: () => Navigator.pop(c, o.$1), child: Text(tr(o.$2))),
+            ),
+          ),
+      ]),
+    );
 
 /// Small sheet with big tiles to pick one of a few things. [options] are (value, icon, text).
 Future<String?> pickOne(BuildContext context, List<(String, IconData, String)> options, {String? title}) => showSheet<String>(

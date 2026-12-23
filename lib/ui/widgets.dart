@@ -556,8 +556,8 @@ class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 4, top: 8),
-        child: Text(tr(text), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        padding: const EdgeInsets.only(bottom: 5, top: 12),
+        child: Text(tr(text), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
       );
 }
 

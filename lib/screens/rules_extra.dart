@@ -387,15 +387,10 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
     final types = (rules['types'] as Map);
     final picked = ((m['visible_categories'] as List?) ?? const []).map((e) => '$e').toList();
     return Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            Expanded(child: FilledButton(onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : scope == 'default' ? 'Save default rules' : 'Save rules for this user')))),
-            if (hasOverride) ...[const SizedBox(width: 8), OutlinedButton(onPressed: _resetUser, child: Text(tr('Use default')))],
-          ]),
-        ),
-      ),
+      bottomNavigationBar: FooterBar([
+          FilledButton(onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : scope == 'default' ? 'Save default rules' : 'Save rules for this user'))),
+          if (hasOverride) OutlinedButton(onPressed: _resetUser, child: Text(tr('Use default'))),
+        ]),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         Text(tr('Limits for staff. Admins are never limited. Empty number = no limit.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (pending.isNotEmpty)

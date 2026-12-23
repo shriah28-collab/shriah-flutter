@@ -548,20 +548,11 @@ class _EntryFormState extends State<_EntryForm> {
             ],
           ]),
       ]),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            if (r != null) ...[
-              Expanded(child: OutlinedButton(key: const Key('aa-delete'), style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: saving ? null : _delete, child: Text(tr('Delete')))),
-              const SizedBox(width: 8),
-            ],
-            Expanded(child: OutlinedButton(onPressed: saving ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel')))),
-            const SizedBox(width: 8),
-            Expanded(child: FilledButton(key: const Key('aa-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save')))),
-          ]),
-        ),
-      ),
+      bottomNavigationBar: FooterBar([
+          if (r != null) OutlinedButton(key: const Key('aa-delete'), style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: saving ? null : _delete, child: Text(tr('Delete'))),
+          OutlinedButton(onPressed: saving ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+          FilledButton(key: const Key('aa-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))),
+        ]),
     );
   }
 }

@@ -225,11 +225,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           case 'multi':
             await _multiScan();
           case 'rules':
-            await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const InvoiceRulesScreen()));
+            await pushSheet<void>(context, (_) => const InvoiceRulesScreen());
           case 'clean':
             await _cleanOldPhotos();
           case 'match':
-            final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const MatchRulesScreen()));
+            final changed = await pushSheet<bool>(context, (_) => const MatchRulesScreen());
             if (changed == true) _reload();
           case 'company':
             await _addCompany();
@@ -238,18 +238,18 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         }
       },
       itemBuilder: (_) => [
-        if (p != null) PopupMenuItem(value: 'pdf', enabled: has, child: ListTile(dense: true, leading: const Icon(Lucide.fileText), title: Text(tr('Export PDF')))),
-        if (p != null) PopupMenuItem(value: 'xlsx', enabled: has, child: ListTile(dense: true, leading: const Icon(Lucide.fileSpreadsheet), title: Text(tr('Export Excel')))),
-        if (p != null) PopupMenuItem(value: 'wa', enabled: has, child: ListTile(dense: true, leading: const Icon(Lucide.share2), title: Text(tr('Share on WhatsApp')))),
-        if (p != null && canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Lucide.pencil), title: Text(tr('Edit Full Product')))),
-        if (p != null && canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Lucide.trash2, color: AppColors.danger), title: Text(tr('Delete Product'), style: const TextStyle(color: AppColors.danger)))),
-        if (canCreate) PopupMenuItem(value: 'import', child: ListTile(dense: true, leading: const Icon(Lucide.receipt), title: Text(tr('Import from Invoice')))),
-        if (p == null) PopupMenuItem(value: 'multi', child: ListTile(dense: true, leading: const Icon(Lucide.scanLine), title: Text(tr('Multi Scan')))),
-        if (p == null && a.isAdmin) PopupMenuItem(value: 'rules', child: ListTile(dense: true, leading: const Icon(Lucide.bookOpen), title: Text(tr('Invoice Rules')))),
-        if (p == null && a.isAdmin) PopupMenuItem(value: 'match', child: ListTile(dense: true, leading: const Icon(Lucide.slidersHorizontal), title: Text(tr('Matching Rules')))),
-        if (p == null && a.isAdmin && canEdit) PopupMenuItem(value: 'clean', child: ListTile(dense: true, leading: const Icon(Lucide.wandSparkles), title: Text(tr('Clean old product photos')))),
-        PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Lucide.building2), title: Text(tr('Add Company')))),
-        PopupMenuItem(value: 'refresh', child: ListTile(dense: true, leading: const Icon(Lucide.refreshCw), title: Text(tr('Refresh')))),
+        if (p != null) menuItem('pdf', Lucide.fileText, 'Export PDF', enabled: has),
+        if (p != null) menuItem('xlsx', Lucide.fileSpreadsheet, 'Export Excel', enabled: has),
+        if (p != null) menuItem('wa', Lucide.share2, 'Share on WhatsApp', enabled: has),
+        if (p != null && canEdit) menuItem('edit', Lucide.pencil, 'Edit Full Product'),
+        if (p != null && canDel) menuItem('del', Lucide.trash2, 'Delete Product', danger: true),
+        if (canCreate) menuItem('import', Lucide.receipt, 'Import from Invoice'),
+        if (p == null) menuItem('multi', Lucide.scanLine, 'Multi Scan'),
+        if (p == null && a.isAdmin) menuItem('rules', Lucide.bookOpen, 'Invoice Rules'),
+        if (p == null && a.isAdmin) menuItem('match', Lucide.slidersHorizontal, 'Matching Rules'),
+        if (p == null && a.isAdmin && canEdit) menuItem('clean', Lucide.wandSparkles, 'Clean old product photos'),
+        menuItem('company', Lucide.building2, 'Add Company'),
+        menuItem('refresh', Lucide.refreshCw, 'Refresh'),
       ],
     );
   }
@@ -436,6 +436,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Future<void> _addProduct({String initial = ''}) async {
     final p = await _productForm(initial: initial);
     if (p == null || !mounted) return;
+    if (p['_open'] is Map<String, dynamic>) {
+      final old = p['_open'] as Map<String, dynamic>;
+      _open(old);
+      if (canEdit) await _editProduct(old);
+      return;
+    }
     _reload();
     _open(p);
   }
@@ -1103,8 +1109,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               if (k == 'del') await _deleteRecord(r);
             },
             itemBuilder: (_) => [
-              if (canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Lucide.pencil), title: Text(tr('Edit')))),
-              if (canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Lucide.trash2, color: AppColors.danger), title: Text(tr('Delete'), style: const TextStyle(color: AppColors.danger)))),
+              if (canEdit) menuItem('edit', Lucide.pencil, 'Edit'),
+              if (canDel) menuItem('del', Lucide.trash2, 'Delete', danger: true),
             ],
           )
         else
@@ -1231,7 +1237,7 @@ Widget _convHint(String price, String unit, int? pcs) {
 }
 
 /// Back / Cancel with typed changes asks first.
-Future<bool> _leaveForm(BuildContext context) => confirm(context, 'Unsaved Changes', message: tr('Your changes are not saved. Leave without saving?'), ok: 'Discard Changes', danger: true);
+Future<bool> _leaveForm(BuildContext context) async => await askSheet(context, 'Unsaved Changes', const [('stay', 'Continue Editing', false), ('drop', 'Discard Changes', true)]) == 'drop';
 
 /// Company, price, date and memo of one purchase: a new one, or a saved one being edited.
 class _Block {
@@ -1291,11 +1297,18 @@ class _MemoField extends StatelessWidget {
   Widget build(BuildContext context) {
     final memo = b.memo;
     if (memo == null) {
-      return OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-        onPressed: b.uploading ? null : () => _pick(context),
-        icon: b.uploading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.camera, size: 18),
-        label: Text(tr(b.uploading ? 'Uploading…' : 'Attach image or PDF')),
+      return InkWell(
+        borderRadius: BorderRadius.circular(13),
+        onTap: b.uploading ? null : () => _pick(context),
+        child: Container(
+          height: 70,
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .45), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border, width: 1.5)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            b.uploading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Lucide.camera, size: 17, color: AppColors.muted),
+            const SizedBox(width: 8),
+            Text(tr(b.uploading ? 'Uploading…' : 'Attach image or PDF'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+          ]),
+        ),
       );
     }
     final pdf = RegExp(r'\.pdf(\?|$)', caseSensitive: false).hasMatch(memo);
@@ -1328,15 +1341,13 @@ class _MemoField extends StatelessWidget {
   }
 }
 
-Widget _dateButton(BuildContext context, _Block b, VoidCallback refresh) => OutlinedButton(
-      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-      onPressed: () async {
-        final x = await pickDate(context, DateTime.tryParse(b.date) ?? riyadhNow());
-        if (x == null) return;
-        b.date = ymd(x);
+Widget _dateButton(BuildContext context, _Block b, VoidCallback refresh) => DateField(
+      label: '',
+      value: b.date,
+      onChanged: (v) {
+        b.date = v;
         refresh();
       },
-      child: Text(fmtDate(b.date)),
     );
 
 Future<void> _addNewCompany(BuildContext context) async {
@@ -1462,16 +1473,10 @@ class _RecordFormState extends State<_RecordForm> {
           const SizedBox(height: 4),
           Text(tr('Each invoice is saved as its own price in the company history.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
         ]),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              Expanded(child: OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel')))),
-              const SizedBox(width: 8),
-              Expanded(child: FilledButton(key: const Key('pr-save'), onPressed: saving || uploading ? null : _save, child: Text(tr(saving ? 'Saving…' : (editing ? 'Update' : 'Save'))))),
-            ]),
-          ),
-        ),
+        bottomNavigationBar: FooterBar([
+          OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel'))),
+          FilledButton(key: const Key('pr-save'), onPressed: saving || uploading ? null : _save, child: Text(tr(saving ? 'Saving…' : (editing ? 'Update' : 'Save')))),
+        ]),
       ),
     );
   }
@@ -1538,7 +1543,10 @@ class _ProductFormState extends State<_ProductForm> {
     }
   }
 
-  Future<void> _dropDraft() async => (await SharedPreferences.getInstance()).remove(_draftKey);
+  Future<void> _dropDraft() async {
+    _kept = _stamp;
+    await (await SharedPreferences.getInstance()).remove(_draftKey);
+  }
 
   bool _asking = false;
 
@@ -1553,7 +1561,13 @@ class _ProductFormState extends State<_ProductForm> {
       final typed = ['name', 'barcode', 'sale'].any((k) => '${d[k] ?? ''}'.trim().isNotEmpty) || list.any((b) => '${b['company'] ?? ''}${b['price'] ?? ''}'.trim().isNotEmpty);
       if (!typed || DateTime.now().millisecondsSinceEpoch - toNum(d['at']) > const Duration(days: 7).inMilliseconds) return await _dropDraft();
       if (!mounted) return;
-      if (!await confirm(context, 'Unfinished product', message: '${tr('Continue what you typed before?')}\n${d['name'] ?? ''}', ok: 'Continue')) return await _dropDraft();
+      final v = await askSheet(context, 'Unfinished product', const [('go', 'Resume Previous Draft', false), ('new', 'Start New', false), ('drop', 'Discard Draft', true)], message: or(d['name'], '').isEmpty ? null : '${d['name']}');
+      if (v == null) return;
+      if (v != 'go') {
+        await _dropDraft();
+        if (v == 'drop' && mounted) Navigator.pop(context);
+        return;
+      }
       safeSet(() {
         name.text = '${d['name'] ?? ''}';
         barcode.text = '${d['barcode'] ?? ''}';
@@ -1600,6 +1614,7 @@ class _ProductFormState extends State<_ProductForm> {
   @override
   void dispose() {
     _autosave?.cancel();
+    _wait?.cancel();
     for (final c in [name, barcode, pcs, salePrice]) {
       c.dispose();
     }
@@ -1609,13 +1624,38 @@ class _ProductFormState extends State<_ProductForm> {
     super.dispose();
   }
 
+  // Products with a name like the one being typed (new product only), so the same product is not added twice.
+  List<Map<String, dynamic>> same = [];
+  Timer? _wait;
+  void _suggest() {
+    _wait?.cancel();
+    if (e != null) return;
+    _wait = Timer(const Duration(milliseconds: 350), () async {
+      final q = name.text.trim().replaceAll(RegExp(r'[%_,()*\\]'), ' ').trim();
+      if (q.length < 2) return safeSet(() => same = []);
+      try {
+        final r = rows(await db.from('price_compare_products').select().ilike('name', '%${q.replaceAll(RegExp(r'\s+'), '%')}%').order('name').limit(5));
+        if (mounted && q.length <= name.text.trim().length) safeSet(() => same = r);
+      } catch (err, st) {
+        logError('pc suggest', err, st); // only a help line, the form works without it
+      }
+    });
+  }
+
   bool get busy => saving || uploading || blocks.any((b) => b.uploading);
 
   Future<void> _close() async {
     if (busy) return;
     if (_stamp != start && start.isNotEmpty) {
-      if (!await _leaveForm(context)) return;
-      await _dropDraft();
+      final v = await askSheet(context, 'Unsaved Changes', const [('stay', 'Continue Editing', false), ('keep', 'Save Draft & Close', false), ('drop', 'Discard Changes', true)]);
+      if (v == 'keep') {
+        await _keepDraft();
+        toast('Draft saved');
+      } else if (v == 'drop') {
+        await _dropDraft();
+      } else {
+        return;
+      }
     }
     if (mounted) Navigator.pop(context);
   }
@@ -1702,23 +1742,14 @@ class _ProductFormState extends State<_ProductForm> {
               : loadError != null
                   ? Center(child: OutlinedButton(onPressed: _load, child: Text(tr('Could not load the product and its prices. Please retry.'), textAlign: TextAlign.center)))
                   : _form(context),
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Expanded(child: OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel')))),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
+          bottomNavigationBar: FooterBar([
+          OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel'))),
+          FilledButton(
                     key: const Key('pp-save'),
                     onPressed: busy || loading || loadError != null ? null : _save,
                     child: Text(tr(saving ? 'Saving…' : (e != null ? 'Update Product' : 'Save Product'))),
                   ),
-                ),
-              ]),
-            ),
-          ),
+        ]),
         ),
       );
 
@@ -1752,9 +1783,58 @@ class _ProductFormState extends State<_ProductForm> {
             ),
         ]),
         const SizedBox(width: 12),
-        _col('Product name *', TextField(key: const Key('pp-name'), controller: name, minLines: 1, maxLines: 3, onChanged: (_) => refresh())),
+        _col(
+          'Product name *',
+          TextField(
+            key: const Key('pp-name'),
+            controller: name,
+            minLines: 1,
+            maxLines: 3,
+            decoration: InputDecoration(hintText: tr('Search or type new name'), prefixIcon: Icon(Lucide.search, size: 15, color: AppColors.muted)),
+            onChanged: (_) {
+              refresh();
+              _suggest();
+            },
+          ),
+        ),
       ]),
       const SizedBox(height: 10),
+      if (same.isNotEmpty) ...[
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 2), child: Text(tr('Already in the list — tap to open it'), style: TextStyle(fontSize: 11, color: AppColors.muted))),
+            for (final p in same)
+              InkWell(
+                onTap: () async {
+                  await _dropDraft();
+                  if (mounted) Navigator.pop(context, {'_open': p});
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  child: Row(children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)),
+                      child: or(p['image_url'], '').isEmpty ? Icon(Lucide.package, size: 15, color: AppColors.muted) : Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 15, color: AppColors.muted)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5)),
+                        Text(or(p['barcode'], or(p['brand'], tr('Existing product'))), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 10),
+      ],
       Row(children: [
         Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('camera'), icon: const Icon(Lucide.camera, size: 17), label: Text(tr('Camera')))),
         const SizedBox(width: 8),

@@ -779,18 +779,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              if (AppSession.instance.access!.has('purchase_tax.entry.create')) ...[
-                Expanded(child: OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax')))),
-                const SizedBox(width: 8),
-              ],
-              Expanded(child: FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}'))),
-            ]),
-          ),
-        ),
+        bottomNavigationBar: FooterBar([
+          if (AppSession.instance.access!.has('purchase_tax.entry.create')) OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax'))),
+          FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
+        ]),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company Name *'),
           CompanyField(

@@ -437,18 +437,11 @@ class _SlipEditorState extends State<_SlipEditor> {
     final net = _r2(_n(r['salary']) + _n(r['ot']) + _n(r['bonus']) - _n(r['advance']));
     return Scaffold(
       appBar: SheetBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            Expanded(child: FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print')))),
-            const SizedBox(width: 8),
-            Expanded(child: OutlinedButton.icon(onPressed: widget.onSend, icon: Icon(Lucide.messageCircle, size: 16, color: AppColors.success), label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis))),
-            const SizedBox(width: 8),
-            Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done')))),
-          ]),
-        ),
-      ),
+      bottomNavigationBar: FooterBar([
+          FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print'))),
+          OutlinedButton.icon(onPressed: widget.onSend, icon: Icon(Lucide.messageCircle, size: 16, color: AppColors.success), label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis)),
+          OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done'))),
+        ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 16), children: [
         BoxCard(title: 'Fixed (saved for every month)', children: [
           _field('Employee name', 'name'),
