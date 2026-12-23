@@ -559,9 +559,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     final other = l.cheaper(_mine, _coKey), v = l.amount > 0 ? convPrice(l.amount, l.unit, l.pcs, l.unit == 'ctn' ? 'pc' : 'ctn') : null;
     final own = l.match == null ? null : pcsOf(l.match!);
     return Opacity(
+      // Keyed on the outside: rows that appear above must not take the text boxes (and what is being typed) away.
+      key: ObjectKey(c),
       opacity: l.include ? 1 : .65,
       child: Panel(
-        key: ObjectKey(c),
         padding: const EdgeInsets.all(10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -836,8 +837,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               _touch();
             },
           ),
-          if (duplicateWarning != null) _note('⛔ $duplicateWarning', AppColors.danger),
-          const SizedBox(height: 10),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: duplicateWarning == null ? null : _note('⛔ $duplicateWarning', AppColors.danger)),
           if (attachment == null)
             Row(children: [
               Expanded(
@@ -875,24 +875,26 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                       },
               ),
             ]),
-          if (fresh) ...[
-            TextButton.icon(key: const Key('pci-several'), onPressed: uploading ? null : _severalInvoices, icon: const Icon(Icons.collections_outlined, size: 18), label: Text(tr('Photos of several invoices'))),
-            if (drafts.isNotEmpty) _unfinished(),
-          ],
-          const SizedBox(height: 10),
-          if (typed.isNotEmpty) ...[
-            Row(children: [
-              _kpi('lines', typed.length),
-              _kpi('new', tones.where((t) => t == LineTone.fresh).length),
-              _kpi('changed', tones.where((t) => t == LineTone.update || t == LineTone.odd).length),
-              _kpi('same', tones.where((t) => t == LineTone.same).length),
-            ]),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, children: [
-              for (final (k, t) in [('all', tr('All')), ('save', '${tr('To save')} $ready'), ('skip', tr('Skipped')), ('warn', '⚠ ${tones.where((t) => t == LineTone.odd).length}')])
-                ChoiceChip(key: Key('pci-view-$k'), label: Text(t), selected: view == k, onSelected: (_) => setState(() => view = k)),
-            ]),
-          ],
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (fresh) ...[
+              TextButton.icon(key: const Key('pci-several'), onPressed: uploading ? null : _severalInvoices, icon: const Icon(Icons.collections_outlined, size: 18), label: Text(tr('Photos of several invoices'))),
+              if (drafts.isNotEmpty) _unfinished(),
+            ],
+            const SizedBox(height: 10),
+            if (typed.isNotEmpty) ...[
+              Row(children: [
+                _kpi('lines', typed.length),
+                _kpi('new', tones.where((t) => t == LineTone.fresh).length),
+                _kpi('changed', tones.where((t) => t == LineTone.update || t == LineTone.odd).length),
+                _kpi('same', tones.where((t) => t == LineTone.same).length),
+              ]),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, children: [
+                for (final (k, t) in [('all', tr('All')), ('save', '${tr('To save')} $ready'), ('skip', tr('Skipped')), ('warn', '⚠ ${tones.where((t) => t == LineTone.odd).length}')])
+                  ChoiceChip(key: Key('pci-view-$k'), label: Text(t), selected: view == k, onSelected: (_) => setState(() => view = k)),
+              ]),
+            ],
+          ]),
           for (final (i, c) in cards.indexed)
             if (shown(c)) _line(i, c),
           TextButton.icon(

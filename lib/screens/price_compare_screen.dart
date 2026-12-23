@@ -339,6 +339,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 _titleIcon(),
                 const SizedBox(width: 10),
                 Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w800)))),
+                const SizedBox(width: 6),
                 const TutorialButton('price_compare'),
                 _menu(null),
               ]),

@@ -496,7 +496,7 @@ class SegmentTabs extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: value == o[0] ? const [BoxShadow(color: Color(0x2E140A3C), blurRadius: 3, offset: Offset(0, 1))] : null,
                   ),
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(o[1]), maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: value == o[0] ? FontWeight.w600 : FontWeight.w500, color: value == o[0] ? AppColors.primary : AppColors.muted))),
+                  child: Text(tr(o[1]), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(fontSize: items.length > 4 && MediaQuery.sizeOf(context).width < 380 ? 10 : 12, fontWeight: value == o[0] ? FontWeight.w600 : FontWeight.w500, color: value == o[0] ? AppColors.primary : AppColors.muted)),
                 ),
               ),
             ),
