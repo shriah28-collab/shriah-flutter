@@ -332,7 +332,22 @@ class _FitHeightState extends State<_FitHeight> {
     final top = list.localToGlobal(Offset.zero, ancestor: box).dy;
     if ((top - SheetBar.height).abs() > 2) return null;
     final content = _contentHeight(list);
-    return content == null ? null : (box.size.height - list.size.height + content).clamp(180.0, widget.max);
+    if (content == null) return null;
+    // A scroll view shorter than the room it gets says nothing about the buttons under it, so those are measured on their own.
+    var bar = 0.0;
+    RenderObject body = list;
+    while (body.parent != null && body.parent is! RenderCustomMultiChildLayoutBox) {
+      body = body.parent!;
+    }
+    final page = body.parent;
+    if (page is! RenderCustomMultiChildLayoutBox || body is! RenderBox) return null;
+    final below = body.size.height - (list.localToGlobal(Offset.zero, ancestor: body).dy + list.size.height);
+    page.visitChildren((c) {
+      if (c == body || c is! RenderBox) return;
+      final y = (c.parentData as MultiChildLayoutParentData).offset.dy;
+      if (y > 0 && (y + c.size.height - page.size.height).abs() < 1) bar = c.size.height;
+    });
+    return (top + content + below + bar).clamp(180.0, widget.max);
   }
 
   RenderBox? _firstList(RenderObject r) {
