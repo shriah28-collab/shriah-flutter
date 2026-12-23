@@ -1,1 +1,1 @@
-{"run": 177, "branch": "port-same-ui", "sha": "a5798efdbd68fa0a2458c0432996b62cc9feb4af", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "success"}
+{"run": 178, "branch": "port-same-ui", "sha": "2f2ae20e4eb3304c7f2c7cb0a11ee88e285a22db", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "failure"}
