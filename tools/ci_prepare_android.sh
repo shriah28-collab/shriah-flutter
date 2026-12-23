@@ -72,9 +72,6 @@ if ! grep -q 'sdkfix.gradle' "$ROOT"; then
   { echo 'apply(from = "sdkfix.gradle")'; cat "$ROOT"; } > /tmp/root.kts && mv /tmp/root.kts "$ROOT"
 fi
 
-# App icon from assets/logo.png
-for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-  name=${d%%:*}; size=${d##*:}
-  convert assets/logo.png -resize ${size}x${size} "android/app/src/main/res/mipmap-$name/ic_launcher.png" 2>/dev/null || true
-done
+# App icon: made from assets/logo.png and kept in the repo (the build machine has no image tools).
+cp -r tools/android_src/icons/. android/app/src/main/res/
 echo "android prepared"

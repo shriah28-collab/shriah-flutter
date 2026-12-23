@@ -144,8 +144,25 @@ jobs:
         continue-on-error: true
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
+          bash tools/ci_live_identity.sh
           flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
           bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
+
+      - name: LIVE APK of a branch, to try on one phone (nothing is published)
+        if: github.ref_name != 'main' && contains(github.event.head_commit.message, '[live]') && steps.analyze.outcome == 'success' && steps.sign.outcome == 'success'
+        run: |
+          set -euo pipefail
+          bash tools/ci_live_identity.sh
+          flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
+          zip -q -d build/app/outputs/flutter-apk/app-release.apk 'lib/armeabi-v7a/*' 'lib/x86_64/*' 'lib/x86/*' || true
+          bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
+      - name: Keep the branch's LIVE APK for download
+        if: github.ref_name != 'main' && contains(github.event.head_commit.message, '[live]') && steps.sign.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shriah-erp-live-apk-${{ github.run_number }}
+          path: /tmp/shriah-erp-live-signed.apk
+          retention-days: 14
 
       - name: Publish LIVE app (main only, and only when every check passed)
         if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success' && steps.live.outcome == 'success'
