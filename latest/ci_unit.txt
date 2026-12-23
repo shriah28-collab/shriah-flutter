@@ -1,15 +1,15 @@
 00:00 +0: loading /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart
-00:00 +0: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +0: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search forgives spelling and knows same-meaning words
 00:00 +1: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:00 +2: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search looks at barcode, item code, company, reading, voice name and tag
-00:00 +3: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search looks at barcode, item code, company, reading, voice name and tag
-00:00 +4: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: short wait (traffic light) is not a stop
-00:00 +5: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: different size, pack or must-word is never the same product
-00:00 +6: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: different size, pack or must-word is never the same product
-00:00 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: learned phrase: exact, close, or nothing
-00:00 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: tag key turns Arabic and Bangla digits into 0-9
-00:00 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
-00:00 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
+00:00 +2: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +3: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +4: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +5: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +6: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
+00:00 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: a single GPS jump does not end a stop
+00:00 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
+00:00 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
+00:00 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: inaccurate fixes are ignored
 00:00 +11: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a price in another unit cannot be compared without pieces per carton
 00:00 +12: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices cheaper uses the latest price of every other company
 00:00 +13: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a draft comes back the same
