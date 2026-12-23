@@ -130,6 +130,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await close();
     await _tap(t, find.byKey(const Key('shop-fab')));
     if (!await _waitFor(t, find.byKey(const Key('f-save')))) throw 'entry form missing';
+    await _pump(t, 1);
     await shot(b, t, 'admin_shop_2_form');
     await _tap(t, find.byKey(const Key('kind-delivery')));
     await _pump(t, 1);
@@ -140,9 +141,14 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await shot(b, t, 'admin_shop_4_dial');
     await close();
     final row = _keyPrefix('entry-');
-    if (row.evaluate().isNotEmpty) {
+    await _tap(t, find.byKey(const Key('type-all'))); // scrolls down to the list
+    await _pump(t, 1);
+    if (row.evaluate().isEmpty) throw 'no entries in the list';
+    {
+      await shot(b, t, 'admin_shop_5_list');
       await _tap(t, row);
       if (!await _waitFor(t, find.byKey(const Key('entry-delete')), seconds: 8)) throw 'entry popup missing';
+      await _pump(t, 1);
       await shot(b, t, 'admin_shop_5_entry');
       await _tap(t, find.byKey(const Key('entry-delete')));
       await _pump(t, 1);
@@ -167,6 +173,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await close();
     await _tap(t, find.byKey(const Key('shop-add')));
     if (!await _waitFor(t, find.byKey(const Key('shop-name')), seconds: 8)) throw 'shop form missing';
+    await _pump(t, 1);
     await shot(b, t, 'admin_shop_a_add');
     await close();
   });

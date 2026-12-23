@@ -400,7 +400,7 @@ class _DashboardState extends State<_Dashboard> {
 
   void _info(String title, String formula, List<List<String>> rowsL) => showSheet(
         context,
-        (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        (c) => ListView(shrinkWrap: true, padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + MediaQuery.paddingOf(c).bottom), children: [
           Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Text(formula, style: const TextStyle(fontSize: 12))),
@@ -415,7 +415,7 @@ class _DashboardState extends State<_Dashboard> {
           builder: (c, set) {
             final b = profit?[period];
             const labels = {'daily': 'Daily', 'monthly': 'Monthly', 'all': 'All Time'};
-            return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            return ListView(shrinkWrap: true, padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + MediaQuery.paddingOf(c).bottom), children: [
               Text(tr('Profit details'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
               SegmentTabs(

@@ -476,7 +476,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           child: Column(children: [
             Icon(icon, size: 20, color: fg),
             const SizedBox(height: 5),
-            Text(tr(label), maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontSize: MediaQuery.sizeOf(context).width < 380 ? 10.5 : 12, fontWeight: FontWeight.w600, color: fg)),
+            Text(tr(label), maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontSize: switch (MediaQuery.sizeOf(context).width) { < 350 => 9, < 380 => 10.5, _ => 12 }, fontWeight: FontWeight.w600, color: fg)),
           ]),
         ),
       ),
@@ -735,7 +735,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           Expanded(
             child: FilledButton.icon(
               key: const Key('f-save'),
-              style: FilledButton.styleFrom(minimumSize: const Size(44, 48), textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              style: FilledButton.styleFrom(minimumSize: const Size(44, 48), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 15, fontWeight: FontWeight.w700)),
               onPressed: busy ? null : _submit,
               icon: const Icon(Lucide.save, size: 17),
               label: Text(busy

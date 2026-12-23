@@ -434,7 +434,7 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
                 Expanded(
                   child: FilledButton(
                     style: _bigPopupButton.merge(FilledButton.styleFrom(backgroundColor: base, shadowColor: base).copyWith(
-                      backgroundBuilder: gradientLayer(() => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [base, dark])),
+                      backgroundBuilder: gradientLayer(() => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [base, dark]), radius: 18),
                     )),
                     onPressed: () => Navigator.pop(c, true),
                     child: Text(tr(ok), textAlign: TextAlign.center),

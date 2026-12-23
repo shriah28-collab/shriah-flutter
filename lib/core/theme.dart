@@ -88,8 +88,9 @@ List<BoxShadow> softShadow() => UiPrefs.instance.aurora
 LinearGradient primaryGradient() => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.primary, AppColors.primaryGlow]);
 
 /// Gradient fill for a FilledButton (the web's bg-primary buttons).
-ButtonLayerBuilder gradientLayer(Gradient Function() g) => (context, states, child) =>
-    states.contains(WidgetState.disabled) ? (child ?? const SizedBox.shrink()) : Ink(decoration: BoxDecoration(gradient: g()), child: child);
+ButtonLayerBuilder gradientLayer(Gradient Function() g, {double radius = 14}) => (context, states, child) => states.contains(WidgetState.disabled)
+    ? (child ?? const SizedBox.shrink())
+    : Ink(decoration: BoxDecoration(gradient: g(), borderRadius: BorderRadius.circular(radius)), child: child);
 
 /// One-colour FilledButton (Delete, warnings): without the primary gradient of the theme.
 ButtonStyle solidButton(Color color) =>

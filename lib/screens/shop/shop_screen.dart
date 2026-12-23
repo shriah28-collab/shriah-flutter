@@ -289,7 +289,7 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Widget _shareButton(VoidCallback onTap) => FilledButton.icon(
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 15.5, fontWeight: FontWeight.w600)),
         onPressed: onTap,
         icon: const Icon(Lucide.share2, size: 18),
         label: Text(tr('Share as Image')),
