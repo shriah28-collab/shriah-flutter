@@ -11,12 +11,27 @@ class TxnReport extends StatefulWidget {
 
 class _TxnReportState extends State<TxnReport> {
   String mode = 'category';
-  final cats = <String>{}, types = <String>{}, shopIds = <String>{};
+  final cats = <String>{}, types = <String>{}, shopIds = <String>{}, sources = <String>{};
+  final sub = TextEditingController();
+
+  @override
+  void dispose() {
+    sub.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final d = widget.d;
-    final list = d.txns.where((t) => widget.inRange(t['txn_date']) && (cats.isEmpty || cats.contains('${t['category']}')) && (types.isEmpty || types.contains('${t['type']}')) && (shopIds.isEmpty || shopIds.contains('${t['shop_id']}'))).toList();
+    final d = widget.d, q = sub.text.trim().toLowerCase();
+    final list = d.txns
+        .where((t) =>
+            widget.inRange(t['txn_date']) &&
+            (cats.isEmpty || cats.contains('${t['category']}')) &&
+            (types.isEmpty || types.contains('${t['type']}')) &&
+            (shopIds.isEmpty || shopIds.contains('${t['shop_id']}')) &&
+            (sources.isEmpty || sources.contains(or(t['source'], 'manual'))) &&
+            (q.isEmpty || or(t['subcategory'], '').toLowerCase().contains(q)))
+        .toList();
     double cin = 0, cout = 0;
     final g = <String, (String, double, double, int)>{};
     for (final t in list) {
@@ -29,32 +44,46 @@ class _TxnReportState extends State<TxnReport> {
     }
     final groups = g.values.toList()..sort((a, b) => (b.$2 + b.$3).compareTo(a.$2 + a.$3));
     final allCats = d.txns.map((t) => '${t['category'] ?? ''}').where((c) => c.isNotEmpty).toSet().toList()..sort();
-    final summary = <(String, num)>[('Total Cash In', cin), ('Total Cash Out', cout), ('Net Balance', cin - cout)];
+    void re() => setState(() {});
+    String type(Map t) => tr(txnLabels[t['type']] ?? '${t['type']}');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 6, children: [
-        for (final t in txnLabels.entries) ChoicePill(label: Text(tr(t.value), style: const TextStyle(fontSize: 12)), selected: types.contains(t.key), onSelected: (v) => setState(() => v ? types.add(t.key) : types.remove(t.key))),
+      repTabs(const [('category', 'Category Wise'), ('shop', 'Shop Wise')], mode, (v) => setState(() => mode = v)),
+      BoxCard(children: [
+        MultiPick('Category', [for (final c in allCats) (c, c)], cats, re),
+        const Align(alignment: Alignment.centerLeft, child: SmallCaps('Sub-category')),
+        const SizedBox(height: 4),
+        TextField(controller: sub, decoration: InputDecoration(hintText: tr('Any')), onChanged: (_) => re()),
+        const SizedBox(height: 10),
+        MultiPick('Shop', [for (final s in d.shops) ('${s['id']}', '${s['name']}')], shopIds, re, hint: 'All shops'),
+        MultiPick('Type', [for (final t in txnLabels.entries) (t.key, tr(t.value))], types, re),
+        MultiPick('Source', [('manual', tr('Manual')), ('warehouse', tr('Warehouse')), ('shop', tr('Shop'))], sources, re),
       ]),
-      if (allCats.isNotEmpty)
-        Wrap(spacing: 6, children: [for (final c in allCats) ChoicePill(label: Text(c, style: const TextStyle(fontSize: 12)), selected: cats.contains(c), onSelected: (v) => setState(() => v ? cats.add(c) : cats.remove(c)))]),
-      Wrap(spacing: 6, children: [for (final s in d.shops) ChoicePill(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
-      Row(children: [
-        Expanded(child: SegmentTabs(items: [['category', 'By category'], ['shop', 'By shop']], value: mode, onChanged: (s) => setState(() => mode = s))),
-        IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
-      ]),
-      _grid([for (final s in summary) (s.$1, s.$2, null)]),
-      SectionCard(title: mode == 'category' ? 'By category' : 'By shop', child: Column(children: [for (final x in groups) KV('${x.$1} (${x.$4})', '+${num2(x.$2)} / −${num2(x.$3)}')])),
-      SectionCard(
-        title: '${tr('Transactions')} (${list.length})',
-        child: Column(children: [
-          for (final t in list.take(300))
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text('${tr(txnLabels[t['type']] ?? '${t['type']}')} · ${t['category'] ?? '—'}'),
-              subtitle: Text('${t['txn_date']} · ${d.shopName(t['shop_id'])}${t['notes'] != null ? ' · ${t['notes']}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
-              trailing: Text(sar(t['amount']), style: TextStyle(fontWeight: FontWeight.w700, color: t['type'] == 'cash_in' ? AppColors.success : AppColors.danger)),
+      const SizedBox(height: 4),
+      ExportBar(RepExport('Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', [('Total Cash In', cin), ('Total Cash Out', cout), ('Net Balance', cin - cout)], const ['Date', 'Type', 'Category', 'Sub-category', 'Shop', 'Source', 'Notes', 'Amount'], [
+        for (final t in list) ['${t['txn_date']}', txnLabels[t['type']] ?? '${t['type']}', or(t['category'], '—'), or(t['subcategory'], ''), d.shopName(t['shop_id']), or(t['source'], 'manual'), or(t['notes'], ''), toNum(t['amount'])],
+      ], rightFrom: 7)),
+      RepStats([stat('Cash In', cin, AppColors.success), stat('Cash Out', cout, AppColors.danger), stat('Net', cin - cout, cin - cout < 0 ? AppColors.danger : AppColors.success)], per: 3),
+      RepTable(
+        title: mode == 'category' ? 'By Category' : 'By Shop',
+        headers: [mode == 'category' ? 'Category' : 'Shop', 'Txns', 'In', 'Out', 'Net'],
+        rows: [for (final x in groups) (cells: [x.$1, '${x.$4}', sar(x.$2), sar(x.$3), sar(x.$2 - x.$3)], colors: const [null, null, AppColors.success, AppColors.danger], onTap: null)],
+      ),
+      RepTable(
+        title: 'Transactions',
+        headers: const ['Date', 'Type', 'Category', 'Shop', 'Amount'],
+        rightFrom: 4,
+        empty: 'No transactions.',
+        rows: [
+          for (final t in list)
+            (
+              cells: ['${t['txn_date']}', type(t), '${or(t['category'], '—')}${or(t['subcategory'], '').isEmpty ? '' : ' · ${t['subcategory']}'}', d.shopName(t['shop_id']), sar(t['amount'])],
+              colors: [null, t['type'] == 'cash_in' ? AppColors.success : AppColors.danger],
+              onTap: () => showRecordSheet(context, txnLabels[t['type']] ?? '${t['type']}', [
+                    ('Date', fmtDate(t['txn_date'])), ('Amount', sar(t['amount'])), ('Category', or(t['category'], '')), ('Sub-category', or(t['subcategory'], '')),
+                    ('Shop', d.shopName(t['shop_id'])), ('Source', or(t['source'], 'manual')), ('Notes', or(t['notes'], '')),
+                  ], attachment: t['attachment_url']?.toString()),
             ),
-        ]),
+        ],
       ),
     ]);
   }
@@ -64,25 +93,26 @@ class EmployeeReport extends StatefulWidget {
   final ReportData d;
   final String from, to;
   final bool Function(dynamic) inRange;
-  const EmployeeReport({super.key, required this.d, required this.from, required this.to, required this.inRange});
+  final void Function(String from, String to) onRange;
+  const EmployeeReport({super.key, required this.d, required this.from, required this.to, required this.inRange, required this.onRange});
   @override
   State<EmployeeReport> createState() => _EmployeeReportState();
 }
 
 class _EmployeeReportState extends State<EmployeeReport> {
-  final shopIds = <String>{}, statuses = <String>{};
+  final shopIds = <String>{}, statuses = <String>{}, empIds = <String>{};
 
   @override
   Widget build(BuildContext context) {
     final d = widget.d;
     final fE = d.employeeEntries.where((e) => widget.inRange(e['txn_date'])).toList();
     final empRows = [
-      for (final e in d.employees.where((e) => shopIds.isEmpty || shopIds.contains('${e['shop_id']}')))
+      for (final e in d.employees.where((e) => (shopIds.isEmpty || shopIds.contains('${e['shop_id']}')) && (empIds.isEmpty || empIds.contains('${e['id']}'))))
         () {
           final es = fE.where((x) => x['employee_id'] == e['id']);
           final given = es.where((x) => x['entry_type'] == 'given').fold<double>(0, (s, x) => s + toNum(x['amount']));
           final received = es.where((x) => x['entry_type'] == 'received').fold<double>(0, (s, x) => s + toNum(x['amount']));
-          return {...e, 'given': given, 'received': received, 'balance': given - received, 'count': es.length};
+          return {...e, 'given': given, 'received': received, 'balance': given - received, 'entries': es.toList()};
         }(),
     ].where((r) {
       if (statuses.isEmpty) return true;
@@ -91,23 +121,106 @@ class _EmployeeReportState extends State<EmployeeReport> {
     }).toList();
     final given = empRows.fold<double>(0, (s, r) => s + toNum(r['given'])), received = empRows.fold<double>(0, (s, r) => s + toNum(r['received']));
     final outstanding = empRows.fold<double>(0, (s, r) => s + (toNum(r['balance']) > 0 ? toNum(r['balance']) : 0));
-    final summary = <(String, num)>[('Total Given', given), ('Total Received', received), ('Total Outstanding', outstanding)];
+    void re() => setState(() {});
+    final t = riyadhToday();
+    String back(int n) => ymd(DateTime.parse(t).subtract(Duration(days: n)));
+    final periods = {'today': (t, t), 'yesterday': (back(1), back(1)), 'weekly': (back(7), t), 'monthly': (back(30), t)};
+    final period = periods.entries.where((p) => p.value == (widget.from, widget.to)).firstOrNull?.key ?? 'custom';
+    String shop(Map r) => or(r['shop_name'], d.shopName(r['shop_id']));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 6, children: [for (final s in d.shops) ChoicePill(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
-      Wrap(spacing: 6, children: [
-        for (final s in const [['outstanding', 'Outstanding'], ['settled', 'Settled'], ['advance', 'Advance']])
-          ChoicePill(label: Text(tr(s[1])), selected: statuses.contains(s[0]), onSelected: (v) => setState(() => v ? statuses.add(s[0]) : statuses.remove(s[0]))),
-        IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', summary, [for (final r in empRows) '${r['name']} · Given ${num2(r['given'])} · Received ${num2(r['received'])} · Due ${num2(r['balance'])}'])),
+      repTabs(const [('today', 'Today'), ('yesterday', 'Yesterday'), ('weekly', 'Weekly'), ('monthly', 'Monthly'), ('custom', 'Custom')], period, (v) {
+        final p = periods[v];
+        if (p != null) widget.onRange(p.$1, p.$2);
+      }),
+      BoxCard(children: [
+        MultiPick('Employee', [for (final e in d.employees) ('${e['id']}', '${e['name']}')], empIds, re, hint: 'All employees'),
+        MultiPick('Shop', [for (final s in d.shops) ('${s['id']}', '${s['name']}')], shopIds, re, hint: 'All shops'),
+        MultiPick('Status', [for (final s in const [('outstanding', 'Outstanding'), ('settled', 'Settled'), ('advance', 'Advance')]) (s.$1, tr(s.$2))], statuses, re),
       ]),
-      _grid([for (final s in summary) (s.$1, s.$2, null)]),
-      for (final r in empRows)
-        ListTile(
-          dense: true,
-          title: Text('${r['name']}'),
-          subtitle: Text('${r['shop_name'] ?? d.shopName(r['shop_id'])} · ${r['count']} ${tr('entries')} · ${tr('Given')} ${num2(r['given'])} · ${tr('Received')} ${num2(r['received'])}'),
-          trailing: Text(sar(r['balance']), style: TextStyle(fontWeight: FontWeight.w700, color: toNum(r['balance']) > 0 ? AppColors.danger : AppColors.success)),
-        ),
+      const SizedBox(height: 4),
+      ExportBar(RepExport('Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', [('Total Given', given), ('Total Received', received), ('Total Outstanding', outstanding)], const ['Employee', 'Shop', 'Entries', 'Given', 'Received', 'Balance'], [
+        for (final r in empRows) ['${r['name']}', shop(r), (r['entries'] as List).length, r['given'], r['received'], r['balance']],
+      ], rightFrom: 2)),
+      RepStats([stat('Total Given', given, AppColors.danger), stat('Total Received', received, AppColors.success), stat('Total Outstanding', outstanding, AppColors.warning), countStat('Employees', empRows.length)]),
+      RepCard(
+        title: 'Employees',
+        child: Column(children: [
+          if (empRows.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('No employees match the filters.'), style: TextStyle(fontSize: 13, color: AppColors.muted))),
+          for (final r in empRows)
+            InkWell(
+              onTap: () => _detail(r, shop(r)),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                      Text('${shop(r)} · ${(r['entries'] as List).length} ${tr('entries')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    ]),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(sar(toNum(r['balance']).abs()), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: toNum(r['balance']) > 0 ? AppColors.danger : toNum(r['balance']) < 0 ? AppColors.success : AppColors.muted)),
+                    SmallCaps(toNum(r['balance']) > 0 ? 'Outstanding' : toNum(r['balance']) < 0 ? 'Advance' : 'Settled'),
+                  ]),
+                ]),
+              ),
+            ),
+        ]),
+      ),
     ]);
+  }
+
+  void _detail(Map<String, dynamic> r, String shop) {
+    final es = (r['entries'] as List).cast<Map<String, dynamic>>();
+    final bal = toNum(r['balance']);
+    showSheet<void>(
+      context,
+      (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+        SheetTitle('${r['name']}'),
+        Text(shop, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        MoneyStrip([('Given', toNum(r['given']), AppColors.danger), ('Received', toNum(r['received']), AppColors.success), ('Outstanding', bal > 0 ? bal : 0, AppColors.warning)]),
+        const SizedBox(height: 8),
+        Align(alignment: Alignment.centerLeft, child: SmallCaps('${tr('Transaction History')} (${es.length})')),
+        if (es.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('No entries in range.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        for (final e in es)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${tr(e['entry_type'] == 'given' ? 'Given' : 'Received')}  ·  ${e['txn_date']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                  if (or(e['notes'], '').isNotEmpty) Text('${e['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                ]),
+              ),
+              const SizedBox(width: 10),
+              Text(sar(e['amount']), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: e['entry_type'] == 'given' ? AppColors.danger : AppColors.success)),
+            ]),
+          ),
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          style: solidButton(AppColors.success),
+          onPressed: () => shareCardImage(
+            context,
+            ShareCardData(
+              subtitle: '${r['name']}',
+              subtitleSecondary: shop,
+              amount: sar(bal > 0 ? bal : 0),
+              amountLabel: 'Outstanding',
+              date: '${widget.from} → ${widget.to}',
+              badge: bal > 0 ? 'OUTSTANDING' : bal < 0 ? 'ADVANCE' : 'SETTLED',
+              rows: [ShareRow('Total Given', sar(r['given'])), ShareRow('Total Received', sar(r['received'])), ShareRow('Entries', '${es.length}')],
+              footerNote: 'Employee Report By ShRiAh Group',
+              caption: '${r['name']} — Employee Report',
+            ),
+          ),
+          icon: const Icon(Lucide.share2, size: 16),
+          label: Text(tr('Share')),
+        ),
+      ]),
+    );
   }
 }
 
@@ -122,28 +235,23 @@ class WholesaleReport extends StatefulWidget {
 class _WholesaleReportState extends State<WholesaleReport> {
   String sub = 'customers';
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          for (final t in const [['customers', 'Customer Sales'], ['suppliers', 'Supplier Purchase'], ['products', 'Product Sales'], ['stock', 'Stock Value'], ['profit', 'Profit'], ['payments', 'Payments'], ['dues', 'Credit / Due']])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text(tr(t[1])), selected: sub == t[0], onSelected: (_) => setState(() => sub = t[0]))),
-        ]),
-      ),
-      const SizedBox(height: 6),
-      AsyncBody<Widget>(key: ValueKey(sub), load: _load, builder: (c, w, _) => w),
-    ]);
-  }
+  static const _subs = [
+    ('customers', 'Customer Sales', Lucide.users), ('suppliers', 'Supplier Purchase', Lucide.truck), ('products', 'Product Sales', Lucide.package), ('stock', 'Stock Value', Lucide.boxes),
+    ('profit', 'Profit', Lucide.trendingUp), ('payments', 'Payments', Lucide.wallet), ('dues', 'Credit / Due', Lucide.circleAlert), ('activity', 'Activity', Lucide.activity),
+  ];
 
-  Future<Widget> _load() async {
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: 4),
+        Wrap(spacing: 7, runSpacing: 7, children: [
+          for (final t in _subs) ChoicePill(avatar: Icon(t.$3, size: 14, color: sub == t.$1 ? AppColors.primary : AppColors.muted), label: Text(tr(t.$2)), selected: sub == t.$1, onSelected: (_) => setState(() => sub = t.$1)),
+        ]),
+        const SizedBox(height: 6),
+        AsyncBody<_WsData>(key: ValueKey(sub), load: _load, builder: (c, w, _) => _WsView(w, key: ValueKey('v$sub'))),
+      ]);
+
+  Future<_WsData> _load() async {
     final f = widget.from, t = widget.to;
-    Widget list(List<(String, num)> summary, List<Widget> items, String title) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, title, '$f → $t', summary))),
-          _grid([for (final s in summary) (s.$1, s.$2, null)]),
-          ...items,
-        ]);
     switch (sub) {
       case 'customers':
         final r = await Future.wait<dynamic>([
@@ -173,11 +281,13 @@ class _WholesaleReportState extends State<WholesaleReport> {
           x['due'] -= unallocatedPaymentAmount(p);
         }
         final arr = by.values.where((x) => x['inv'] > 0 || x['due'] != 0).toList()..sort((a, b) => (b['total'] as double).compareTo(a['total'] as double));
-        return list([
+        return _WsData('Customer Sales', '$f → $t', [
           ('Total Sales', arr.fold<double>(0, (s, x) => s + x['total'])),
           ('Total Paid', arr.fold<double>(0, (s, x) => s + x['paid'])),
           ('Total Due', arr.fold<double>(0, (s, x) => s + (x['due'] > 0 ? x['due'] : 0))),
-        ], [for (final x in arr) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${x['inv']} ${tr('invoices')} · ${tr('Paid')} ${num2(x['paid'])}'), trailing: Text('${sar(x['total'])}\n${tr('Due')} ${num2(x['due'])}', textAlign: TextAlign.right))], 'Customer Sales');
+        ], count: ('Customers', arr.length), headers: const ['Customer', 'Phone', 'Invoices', 'Total Sales', 'Paid', 'Due'], tones: [AppColors.primary, AppColors.success, AppColors.warning], hint: 'Search customer / phone…', filters: const [('all', 'All'), ('paid', 'Paid'), ('unpaid', 'Unpaid'), ('high', 'High Due')], rows: [
+          for (final x in arr) ['${x['name']}', or(x['phone'], '—'), x['inv'], x['total'], x['paid'], x['due'] > 0 ? x['due'] : 0],
+        ], keep: (r, v) => v == 'all' || (v == 'paid' ? toNum(r[5]) <= .01 : v == 'unpaid' ? toNum(r[5]) > .01 : toNum(r[5]) > 1000));
       case 'suppliers':
         final p = rows(await fetchAllRows(() => db.from('shop_purchases').select('supplier_name,supplier_mobile,total,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')));
         final m = <String, Map<String, dynamic>>{};
@@ -188,7 +298,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
           r0['inv'] += 1;
         }
         final arr = m.entries.toList()..sort((a, b) => (b.value['total'] as double).compareTo(a.value['total'] as double));
-        return list([('Total Purchases', arr.fold<double>(0, (s, x) => s + x.value['total'])), ('Suppliers', arr.length)], [for (final x in arr) ListTile(dense: true, title: Text(x.key), subtitle: Text('${x.value['inv']} ${tr('invoices')}'), trailing: Text(sar(x.value['total'])))], 'Supplier Purchase');
+        return _WsData('Supplier Purchase', '$f → $t', [('Total Purchases', arr.fold<double>(0, (s, x) => s + x.value['total']))], count: ('Suppliers', arr.length), headers: const ['Supplier', 'Invoices', 'Total'], tones: [AppColors.primary], hint: 'Search supplier…', rows: [for (final x in arr) [x.key, x.value['inv'], x.value['total']]]);
       case 'products':
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
@@ -208,13 +318,17 @@ class _WholesaleReportState extends State<WholesaleReport> {
         }
         final arr = m.values.where((x) => x['qty'] > 0).toList()..sort((a, b) => (b['sale'] as double).compareTo(a['sale'] as double));
         final sale = arr.fold<double>(0, (s, x) => s + x['sale']), cost = arr.fold<double>(0, (s, x) => s + x['cost']);
-        return list([('Sale Value', sale), ('Cost Value', cost), ('Profit', sale - cost)], [for (final x in arr) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${tr('Qty')} ${num2(x['qty'])} · ${tr('Profit')} ${num2(x['sale'] - x['cost'])}'), trailing: Text(sar(x['sale'])))], 'Product Sales');
+        return _WsData('Product Sales', '$f → $t', [('Sale Value', sale), ('Cost Value', cost), ('Profit', sale - cost)], headers: const ['Product', 'Qty', 'Sale', 'Cost', 'Profit'], tones: [AppColors.primary, AppColors.warning, AppColors.success], hint: 'Search product…', rows: [
+          for (final x in arr) ['${x['name']}', x['qty'], x['sale'], x['cost'], x['sale'] - x['cost']],
+        ]);
       case 'stock':
         final p = rows(await fetchAllRows(() => db.from('shop_products_safe').select('name,stock,min_stock,purchase_price,price').eq('is_deleted', false).order('id')));
         final arr = [for (final x in p) {'name': x['name'], 'stock': toNum(x['stock']), 'min': toNum(x['min_stock']), 'pv': stockValue(x['stock'], x['purchase_price']), 'sv': stockValue(x['stock'], x['price'])}]
           ..sort((a, b) => (b['pv'] as num).compareTo(a['pv'] as num));
         final pv = arr.fold<num>(0, (s, x) => s + (x['pv'] as num)), sv = arr.fold<num>(0, (s, x) => s + (x['sv'] as num));
-        return list([('Purchase Value', pv), ('Sale Value', sv), ('Est. Profit', sv - pv)], [for (final x in arr.take(300)) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${tr('Stock')} ${num2(x['stock'])}'), trailing: Text(sar(x['pv']), style: TextStyle(color: (x['stock'] as num) <= 0 ? AppColors.danger : null)))], 'Stock Value');
+        return _WsData('Stock Value', tr('Now'), [('Purchase Value', pv), ('Sale Value', sv), ('Est. Profit', sv - pv)], headers: const ['Product', 'Stock', 'Purchase Value', 'Sale Value'], tones: [AppColors.warning, AppColors.primary, AppColors.success], hint: 'Search product…', filters: const [('all', 'All'), ('low', 'Low Stock'), ('out', 'Out of Stock')], rows: [
+          for (final x in arr) ['${x['name']}', x['stock'], x['pv'], x['sv'], x['min']],
+        ], keep: (r, v) => v == 'all' || (v == 'out' ? toNum(r[1]) <= 0 : toNum(r[1]) > 0 && toNum(r[1]) <= toNum(r[4])));
       case 'profit':
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
@@ -233,8 +347,9 @@ class _WholesaleReportState extends State<WholesaleReport> {
         final exp = rows(r[1]).fold<double>(0, (s, x) => s + toNum(x['amount']));
         final sale = byDay.values.fold<double>(0, (s, x) => s + x[0]), cost = byDay.values.fold<double>(0, (s, x) => s + x[1]);
         final days = byDay.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
-        return list([('Total Sale', sale), ('Total Cost', cost), ('Gross Profit', sale - cost), ('Wholesale Expense', exp), ('Net Profit', sale - cost - exp)],
-            [for (final x in days) KV(x.key, '${tr('Sale')} ${num2(x.value[0])} · ${tr('Profit')} ${num2(x.value[0] - x.value[1])}')], 'Wholesale Profit');
+        return _WsData('Wholesale Profit', '$f → $t', [('Total Sale', sale), ('Total Cost', cost), ('Gross Profit', sale - cost), ('Wholesale Expense', exp), ('Net Profit', sale - cost - exp)], headers: const ['Date', 'Sale', 'Cost', 'Profit'], tones: [AppColors.primary, AppColors.warning, AppColors.success, AppColors.danger, AppColors.success], rows: [
+          for (final x in days) [x.key, x.value[0], x.value[1], x.value[0] - x.value[1]],
+        ]);
       case 'payments':
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('pos_payments').select('id,customer_id,amount,allocated_amount,kind,method,txn_date,notes,customer:pos_customers(name)').gte('txn_date', f).lte('txn_date', t).order('id')),
@@ -246,8 +361,23 @@ class _WholesaleReportState extends State<WholesaleReport> {
         }
         final dueAdded = rows(r[1]).where((s) => s['status'] != 'cancelled').fold<double>(0, (s, x) => s + toNum(x['due_amount']));
         final pays = rows(r[0])..sort((a, b) => '${b['txn_date']}'.compareTo('${a['txn_date']}'));
-        return list([('Payment In', pin), ('Payment Out', pout), ('New Dues', dueAdded)],
-            [for (final p in pays) ListTile(dense: true, title: Text('${(p['customer'] as Map?)?['name'] ?? '—'}'), subtitle: Text('${p['txn_date']} · ${p['kind']} · ${p['method'] ?? ''}'), trailing: Text(sar(p['amount'])))], 'Payments');
+        return _WsData('Payments', '$f → $t', [('Payment In', pin), ('Payment Out', pout), ('New Dues', dueAdded)], headers: const ['Date', 'Customer', 'Type', 'Method', 'Amount'], rightFrom: 4, tones: [AppColors.success, AppColors.danger, AppColors.warning], rows: [
+          for (final p in pays) ['${p['txn_date']}', or((p['customer'] as Map?)?['name'], '—'), tr(p['kind'] == 'payment_in' ? 'Payment In' : 'Payment Out'), or(p['method'], '—'), toNum(p['amount'])],
+        ]);
+      case 'activity':
+        final r = await Future.wait<dynamic>([
+          fetchAllRows(() => db.from('shop_sales').select('id,invoice_number,customer_name,total,is_deleted,txn_date,edit_count').gte('txn_date', f).lte('txn_date', t).order('id')),
+          fetchAllRows(() => db.from('shop_purchases').select('id,invoice_number,supplier_name,total,is_deleted,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
+          fetchAllRows(() => db.from('pos_payments').select('id,amount,kind,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
+        ]);
+        final sales = rows(r[0]), buys = rows(r[1]);
+        final out = <List<dynamic>>[
+          for (final x in sales) ['${x['txn_date']}', x['is_deleted'] == true ? 'Sale Deleted' : toNum(x['edit_count']) > 0 ? 'Sale Edited' : 'Sale', '#${x['invoice_number'] ?? ''}', or(x['customer_name'], ''), toNum(x['total'])],
+          for (final x in buys) ['${x['txn_date']}', x['is_deleted'] == true ? 'Purchase Deleted' : 'Purchase', '#${x['invoice_number'] ?? ''}', or(x['supplier_name'], ''), toNum(x['total'])],
+          for (final x in rows(r[2])) ['${x['txn_date']}', x['kind'] == 'payment_in' ? 'Payment In' : 'Payment Out', '', '', toNum(x['amount'])],
+        ]..sort((a, b) => '${b[0]}'.compareTo('${a[0]}'));
+        bool gone(Map x) => x['is_deleted'] == true;
+        return _WsData('Activity', '$f → $t', const [], counts: [('Sales', sales.where((x) => !gone(x)).length), ('Purchases', buys.where((x) => !gone(x)).length), ('Deleted', sales.where(gone).length + buys.where(gone).length)], headers: const ['Date', 'Action', 'Ref', 'Detail', 'Amount'], rightFrom: 4, rows: out);
       default:
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false).order('id')),
@@ -275,8 +405,61 @@ class _WholesaleReportState extends State<WholesaleReport> {
           return {...x, 'days': days};
         }).toList()
           ..sort((a, b) => (b['due'] as double).compareTo(a['due'] as double));
-        return list([('Total Due', arr.fold<double>(0, (s, x) => s + x['due'])), ('Overdue 30d+', arr.where((x) => x['days'] > 30).fold<double>(0, (s, x) => s + x['due']))],
-            [for (final x in arr) ListTile(dense: true, title: Text('${x['name']}'), subtitle: Text('${x['phone'] ?? ''} · ${x['days']} ${tr('days')}'), trailing: Text(sar(x['due']), style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)))], 'Credit / Due');
+        return _WsData('Credit / Due', tr('Now'), [('Total Due', arr.fold<double>(0, (s, x) => s + x['due'])), ('Overdue 30d+', arr.where((x) => x['days'] > 30).fold<double>(0, (s, x) => s + x['due']))], count: ('Customers', arr.length), headers: const ['Customer', 'Phone', 'Days', 'Due'], rightFrom: 2, tones: [AppColors.warning, AppColors.danger], hint: 'Search customer / phone…', filters: const [('all', 'All'), ('late', 'Overdue 30d+')], rows: [
+          for (final x in arr) ['${x['name']}', or(x['phone'], '—'), x['days'], x['due']],
+        ], keep: (r, v) => v == 'all' || toNum(r[2]) > 30);
     }
+  }
+}
+
+/// Numbers and table of one wholesale report.
+class _WsData {
+  final String title, meta;
+  final List<(String, num)> summary, counts;
+  final List<Color> tones;
+  final List<String> headers;
+  final List<List<dynamic>> rows;
+  final int? rightFrom;
+  final String? hint;
+  final List<(String, String)> filters;
+  final bool Function(List<dynamic> row, String filter)? keep;
+  _WsData(this.title, this.meta, this.summary, {(String, num)? count, List<(String, num)>? counts, this.tones = const [], required this.headers, required this.rows, this.rightFrom, this.hint, this.filters = const [], this.keep}) : counts = counts ?? [if (count != null) count];
+}
+
+class _WsView extends StatefulWidget {
+  final _WsData d;
+  const _WsView(this.d, {super.key});
+  @override
+  State<_WsView> createState() => _WsViewState();
+}
+
+class _WsViewState extends State<_WsView> {
+  String q = '', filter = 'all';
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.d, needle = q.trim().toLowerCase();
+    final list = d.rows.where((r) => (needle.isEmpty || '${r[0]} ${r[1]}'.toLowerCase().contains(needle)) && (d.keep?.call(r, filter) ?? true)).toList();
+    // Whole numbers (quantities, days, invoices) stay as they are, money gets SAR.
+    bool plain(String h) => const {'Invoices', 'Qty', 'Stock', 'Days'}.contains(h);
+    final right = d.rightFrom ?? (d.headers.length - 4 < 1 ? 1 : d.headers.length - 4);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ExportBar(RepExport('${d.title} Report', d.meta, [...d.summary, ...d.counts], d.headers, [for (final r in list) r.take(d.headers.length).toList()], rightFrom: right)),
+      RepStats([
+        for (final (i, s) in d.summary.indexed) stat(s.$1, s.$2, i < d.tones.length ? d.tones[i] : null),
+        for (final c in d.counts) countStat(c.$1, c.$2, c.$1 == 'Deleted' ? AppColors.danger : null),
+      ], per: d.summary.isEmpty ? 3 : 2),
+      if (d.hint != null)
+        BoxCard(children: [
+          TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr(d.hint!)), onChanged: (v) => setState(() => q = v)),
+          if (d.filters.isNotEmpty) ...[const SizedBox(height: 4), repTabs(d.filters, filter, (v) => setState(() => filter = v))],
+        ]),
+      RepTable(
+        headers: d.headers,
+        rightFrom: right,
+        empty: 'No data',
+        rows: [for (final r in list) (cells: [for (var i = 0; i < d.headers.length; i++) r[i] is num ? (plain(d.headers[i]) ? num2(r[i]) : sar(r[i])) : '${r[i]}'], colors: null, onTap: null)],
+      ),
+    ]);
   }
 }
