@@ -76,6 +76,14 @@ Future<void> _step(String name, Future<void> Function() body) async {
   }
 }
 
+/// Scroll the open page or sheet one screen down.
+Future<void> _down(WidgetTester t) async {
+  final f = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable();
+  if (f.evaluate().isEmpty) return;
+  await t.drag(f.last, const Offset(0, -420), warnIfMissed: false);
+  await _pump(t, 1);
+}
+
 Future<void> _back(WidgetTester t) async {
   final nav = find.byType(Navigator).evaluate();
   if (nav.isNotEmpty) {
@@ -93,6 +101,10 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await _go(t, r);
       await shot(b, t, '${user}_${(i++).toString().padLeft(2, '0')}_$r');
       if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
+      if (user == 'admin') {
+        await _down(t);
+        await shot(b, t, 'admin_${(i - 1).toString().padLeft(2, '0')}_${r}_more');
+      }
     });
   }
   if (user == 'cashier') {
@@ -388,6 +400,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
           await _pump(t, 3);
         }
         for (final (key, text) in steps) {
+          if (key == steps.last.$1) await shot(b, t, 'admin_f_${name.substring(6).replaceAll(' ', '_')}');
           if (!await _waitFor(t, find.byKey(Key(key)), seconds: 8)) {
             try {
               await t.scrollUntilVisible(find.byKey(Key(key)), 250, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
@@ -692,6 +705,41 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       if (find.byType(ErrorView).evaluate().isNotEmpty) throw '$tab shows an error';
       await shot(b, t, 'admin_98_rules_${tab.split(' ').first.toLowerCase()}');
     }
+  });
+  await _step('admin users and roles', () async {
+    await _go(t, 'rules-by-ahsan');
+    await _pump(t, 3);
+    await _tap(t, find.byKey(const Key('rba-create-user')));
+    await _pump(t, 2);
+    await shot(b, t, 'admin_98_user_form');
+    await _back(t);
+    final menu = _keyPrefix('rba-user-menu-');
+    for (var n = 0; n < menu.evaluate().length && n < 6; n++) {
+      await t.ensureVisible(menu.at(n));
+      await t.tap(menu.at(n), warnIfMissed: false);
+      await _pump(t, 1);
+      if (find.text('See what this user sees').evaluate().isEmpty) {
+        await _back(t);
+        continue;
+      }
+      await shot(b, t, 'admin_98_user_menu');
+      await _tap(t, find.text('See what this user sees'));
+      await _pump(t, 2);
+      await shot(b, t, 'admin_98_user_effective');
+      await _back(t);
+      await _tap(t, find.text('Manage Access'));
+      await _pump(t, 2);
+      await shot(b, t, 'admin_98_user_access');
+      await _tap(t, find.text('Add role'));
+      await _pump(t, 2);
+      await shot(b, t, 'admin_98_user_add_role');
+      await _back(t);
+      await _back(t);
+      break;
+    }
+    await _tap(t, find.widgetWithText(Tab, 'Roles'));
+    await _pump(t, 3);
+    await shot(b, t, 'admin_98_roles');
   });
   await _step('admin live tracking', () async {
     await _go(t, 'live-tracking');
