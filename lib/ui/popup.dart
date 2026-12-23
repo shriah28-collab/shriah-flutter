@@ -1,5 +1,6 @@
 // The web app's popup pieces: entry popup (centred card), detail rows, SAR amounts and the big amount field.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -296,11 +297,78 @@ class _InSheet extends InheritedWidget {
   bool updateShouldNotify(_InSheet oldWidget) => false;
 }
 
-/// Opens a whole form (a Scaffold with a [SheetBar]) as the tall pop-up the web shows on a phone.
+/// Makes the pop-up only as high as its form needs, up to [max], like the web's pop-ups.
+/// Only when the form's own list starts right under the title bar: pages with fixed parts above a list keep the full height.
+class _FitHeight extends StatefulWidget {
+  final double max;
+  final Widget child;
+  const _FitHeight({required this.max, required this.child});
+  @override
+  State<_FitHeight> createState() => _FitHeightState();
+}
+
+class _FitHeightState extends State<_FitHeight> {
+  double? height;
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  // Runs after every drawn frame, so the pop-up follows parts of the form that open or close. It asks for no frames itself.
+  void _watch() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final want = _wanted();
+        if (want != height && (want == null || height == null || (want - height!).abs() > 1)) setState(() => height = want);
+        _watch();
+      });
+
+  double? _wanted() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return height;
+    final list = _firstList(box);
+    if (list == null || !list.hasSize) return null;
+    final top = list.localToGlobal(Offset.zero, ancestor: box).dy;
+    if ((top - SheetBar.height).abs() > 2) return null;
+    final content = _contentHeight(list);
+    return content == null ? null : (box.size.height - list.size.height + content).clamp(180.0, widget.max);
+  }
+
+  RenderBox? _firstList(RenderObject r) {
+    RenderBox? found;
+    r.visitChildren((c) {
+      if (found != null) return;
+      if (c is RenderAbstractViewport && c is RenderBox) {
+        found = c as RenderBox;
+      } else {
+        found = _firstList(c);
+      }
+    });
+    return found;
+  }
+
+  double? _contentHeight(RenderBox list) {
+    if (list is RenderViewportBase) {
+      if (list.axis != Axis.vertical) return null;
+      var sum = 0.0;
+      list.visitChildren((c) => sum += c is RenderSliver ? c.geometry?.scrollExtent ?? 0 : 0);
+      return sum;
+    }
+    RenderBox? child;
+    list.visitChildren((c) => child ??= c is RenderBox ? c : null);
+    return child?.size.height;
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(height: height ?? widget.max, child: widget.child);
+}
+
+/// Opens a whole form (a Scaffold with a [SheetBar]) as the pop-up the web shows on a phone.
 Future<T?> pushSheet<T>(BuildContext context, WidgetBuilder builder) => showSheet<T>(
       context,
-      (c) => SizedBox(
-        height: MediaQuery.sizeOf(c).height * .92,
+      (c) => _FitHeight(
+        max: MediaQuery.sizeOf(c).height * .92,
         child: _InSheet(
           // The sheet already sits above the keyboard, so the form inside must not shrink for it again.
           child: MediaQuery(
@@ -317,8 +385,9 @@ class SheetBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget title;
   final List<Widget>? actions;
   const SheetBar({super.key, required this.title, this.actions});
+  static const double height = 56;
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => const Size.fromHeight(height);
   @override
   Widget build(BuildContext context) {
     if (!_InSheet.of(context)) return AppBar(title: title, actions: actions, leading: IconButton(tooltip: tr('Back'), icon: const Icon(Lucide.arrowLeft, size: 20), onPressed: () => Navigator.maybePop(context)));
