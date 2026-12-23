@@ -274,8 +274,7 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/website_screen.dart:229:27 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/website_screen.dart:273:38 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/website_settings_screen.dart:3:1 • deprecated_member_use
-  error • The named parameter 'contentPadding' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'contentPadding' • lib/screens/wholesale/website_settings_screen.dart:188:9 • undefined_named_parameter
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/website_settings_screen.dart:455:54 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/website_settings_screen.dart:451:54 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/wh_data.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/wh_tools.dart:5:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/wholesale_expenses.dart:599:35 • prefer_const_constructors
@@ -293,4 +292,4 @@ Analyzing shriah-flutter...
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/voice.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/widgets.dart:5:1 • deprecated_member_use
 
-292 issues found. (ran in 9.5s)
+291 issues found. (ran in 12.1s)
