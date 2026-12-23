@@ -87,6 +87,15 @@ List<BoxShadow> softShadow() => UiPrefs.instance.aurora
 /// --v2-grad / bg-gradient primary → glow
 LinearGradient primaryGradient() => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.primary, AppColors.primaryGlow]);
 
+/// Gradient fill for a FilledButton (the web's bg-primary buttons).
+ButtonLayerBuilder gradientLayer(Gradient Function() g, {double radius = 14}) => (context, states, child) => states.contains(WidgetState.disabled)
+    ? (child ?? const SizedBox.shrink())
+    : Ink(decoration: BoxDecoration(gradient: g(), borderRadius: BorderRadius.circular(radius)), child: child);
+
+/// One-colour FilledButton (Delete, warnings): without the primary gradient of the theme.
+ButtonStyle solidButton(Color color) =>
+    FilledButton.styleFrom(backgroundColor: color, shadowColor: color).copyWith(backgroundBuilder: (context, states, child) => child ?? const SizedBox.shrink());
+
 ThemeData buildTheme() {
   final u = UiPrefs.instance;
   final c = u.colors;
@@ -158,6 +167,9 @@ ThemeData buildTheme() {
         minimumSize: const Size(44, 46),
         backgroundColor: c.primary,
         foregroundColor: Colors.white,
+        elevation: u.aurora ? 3 : null,
+        shadowColor: c.primary.withValues(alpha: .5),
+        backgroundBuilder: u.aurora ? gradientLayer(primaryGradient) : null,
         textStyle: TextStyle(fontFamily: u.font, fontWeight: FontWeight.w600, fontSize: 14),
         shape: RoundedRectangleBorder(borderRadius: r),
       ),

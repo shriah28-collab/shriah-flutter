@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'lucide.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/log.dart';
@@ -40,11 +41,11 @@ class OfflinePill extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         if (q.offline)
-                          const Icon(Icons.cloud_off, size: 16, color: AppColors.warning)
+                          const Icon(Lucide.cloudOff, size: 16, color: AppColors.warning)
                         else if (q.flushing)
                           SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
                         else
-                          Icon(Icons.sync, size: 16, color: AppColors.primary),
+                          Icon(Lucide.refreshCw, size: 16, color: AppColors.primary),
                         const SizedBox(width: 6),
                         if (q.offline || (q.pending == 0 && q.failed == 0)) Text(tr(q.offline ? 'Offline' : 'Saved copy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         if (q.pending > 0) _chip('${q.pending} ${tr('waiting to send')}', AppColors.warning),
@@ -75,7 +76,7 @@ class OfflineTag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .16), borderRadius: BorderRadius.circular(6)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.cloud_upload_outlined, size: 11, color: Color(0xFFB45309)),
+          const Icon(Lucide.cloudUpload, size: 11, color: Color(0xFFB45309)),
           const SizedBox(width: 3),
           Text(tr('Not sent yet'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFB45309))),
         ]),
@@ -188,7 +189,7 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
                       },
                 icon: q.downloading
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.download_for_offline_outlined),
+                    : const Icon(Lucide.download),
                 label: Text(q.downloading ? '${tr('Downloading')}… ${q.downloadStep ?? ''}' : tr(last == null ? 'Download for offline' : 'Download again')),
               ),
             ]),
@@ -225,7 +226,7 @@ class _OfflineList extends StatelessWidget {
               FilledButton.icon(
                 key: const Key('offline-send-now'),
                 onPressed: q.flushing ? null : () => q.flush(),
-                icon: q.flushing ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.sync),
+                icon: q.flushing ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.refreshCw),
                 label: Text(tr('Send now')),
               ),
             const SizedBox(height: 8),
@@ -233,7 +234,7 @@ class _OfflineList extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Row(children: [
-                  const Icon(Icons.check_circle_outline, color: AppColors.success, size: 18),
+                  const Icon(Lucide.circleCheck, color: AppColors.success, size: 18),
                   const SizedBox(width: 8),
                   Text(tr('Nothing waiting.'), style: TextStyle(color: AppColors.muted)),
                 ]),
@@ -277,7 +278,7 @@ class _ItemCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Row(children: [
-              OutlinedButton.icon(onPressed: () => OfflineQueue.instance.retry(i), icon: const Icon(Icons.replay, size: 16), label: Text(tr('Try again'))),
+              OutlinedButton.icon(onPressed: () => OfflineQueue.instance.retry(i), icon: const Icon(Lucide.rotateCcw, size: 16), label: Text(tr('Try again'))),
               const SizedBox(width: 8),
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: AppColors.danger),
@@ -287,7 +288,7 @@ class _ItemCard extends StatelessWidget {
                     await OfflineQueue.instance.discard(i);
                   }
                 },
-                icon: const Icon(Icons.delete_outline, size: 16),
+                icon: const Icon(Lucide.trash2, size: 16),
                 label: Text(tr('Discard')),
               ),
             ]),

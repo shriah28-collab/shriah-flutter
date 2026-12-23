@@ -1,6 +1,7 @@
 // Port of src/routes/_app/sales-return.tsx + components/sales-return-wizard.tsx
 import 'package:flutter/material.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -45,7 +46,7 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
           if (!context.mounted) return;
           if (await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const SalesReturnWizard())) == true) _k.currentState?.reload();
         },
-        icon: const Icon(Icons.undo),
+        icon: const Icon(Lucide.undo2),
         label: Text(tr('New Sales Return')),
       ),
       body: AsyncBody<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
@@ -111,9 +112,9 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
               );
           return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 90), children: [
             Row(children: [
-              stat(Icons.description_outlined, 'Total return', Text(sar(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), '${list.length} ${tr('returns')}'),
-              stat(Icons.inventory_2_outlined, 'Total qty', Text(num2(qty), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'units returned'),
-              stat(Icons.bar_chart, 'Avg / return', Text(sar(list.isEmpty ? 0 : value / list.length), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'per invoice'),
+              stat(Lucide.fileText, 'Total return', Text(sar(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), '${list.length} ${tr('returns')}'),
+              stat(Lucide.package, 'Total qty', Text(num2(qty), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'units returned'),
+              stat(Lucide.chartColumn, 'Avg / return', Text(sar(list.isEmpty ? 0 : value / list.length), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'per invoice'),
             ]),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
@@ -128,11 +129,11 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
               onChanged: (v) => setState(() => settlement = v ?? 'all'),
             ),
             const SizedBox(height: 8),
-            TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search return #, invoice, customer…')), onChanged: (v) => setState(() => q = v.trim())),
+            TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search return #, invoice, customer…')), onChanged: (v) => setState(() => q = v.trim())),
             const SizedBox(height: 4),
-            box(Icons.people_outline, 'Top customers', topC),
-            box(Icons.inventory_2_outlined, 'Top products', top),
-            box(Icons.calendar_today_outlined, 'By date', dates),
+            box(Lucide.users, 'Top customers', topC),
+            box(Lucide.package, 'Top products', top),
+            box(Lucide.calendar, 'By date', dates),
             if (list.isEmpty) EmptyState('No returns'),
             for (final r in list)
               Panel(
@@ -254,10 +255,10 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       body: ListView(padding: const EdgeInsets.all(12), children: [
         ListTile(
           key: const Key('sr-customer'),
-          leading: const Icon(Icons.person_outline),
+          leading: const Icon(Lucide.user),
           title: Text(customer == null ? tr('1. Select customer') : '${customer!['name']}'),
           subtitle: balance == null ? null : Text('${tr('Current due')}: ${sar(balance!.currentDue)}'),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(Lucide.chevronRight),
           onTap: _pickCustomer,
         ),
         if (customer != null && sale == null) ...[
@@ -267,7 +268,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
             ListTile(
               title: Text('#${s['invoice_number']} · ${sar(s['total'])}'),
               subtitle: Text('${fmtDateTime(s['created_at'])} · ${tr('Due')} ${num2(s['due_amount'])}'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Lucide.chevronRight),
               onTap: () => _pickSale(s),
             ),
         ],

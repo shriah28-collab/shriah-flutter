@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/lucide.dart';
 import '../core/config.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
@@ -78,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: _id,
                   autofillHints: const [AutofillHints.username],
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.person_outline)),
+                  decoration: const InputDecoration(prefixIcon: Icon(Lucide.user)),
                 ),
                 FieldLabel('Password'),
                 TextField(
@@ -88,8 +89,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   autofillHints: const [AutofillHints.password],
                   onSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(icon: Icon(_show ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _show = !_show)),
+                    prefixIcon: const Icon(Lucide.lock),
+                    suffixIcon: IconButton(icon: Icon(_show ? Lucide.eyeOff : Lucide.eye), onPressed: () => setState(() => _show = !_show)),
                   ),
                 ),
                 const SizedBox(height: 8),

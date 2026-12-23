@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -84,7 +85,7 @@ class WorkingDateChip extends StatelessWidget {
           Expanded(child: Text('${tr('Today')}: ${DateFormat('d MMM yyyy').format(now)}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
           TextButton.icon(
             onPressed: w.isToday ? null : () { w.resetToToday(); Navigator.pop(c); },
-            icon: const Icon(Icons.restart_alt, size: 16),
+            icon: const Icon(Lucide.rotateCcw, size: 16),
             label: Text(tr('Reset')),
           ),
         ]),
@@ -270,10 +271,10 @@ class NotificationBell extends StatelessWidget {
         const SizedBox(width: 6),
         if (o.unread > 0) Pill('${o.unread} ${tr('new')}', color: AppColors.primary),
         const Spacer(),
-        IconButton(tooltip: tr(o.muted ? 'Unmute' : 'Mute'), icon: Icon(o.muted ? Icons.volume_off : Icons.volume_up, size: 20), onPressed: () => o.setMuted(!o.muted)),
+        IconButton(tooltip: tr(o.muted ? 'Unmute' : 'Mute'), icon: Icon(o.muted ? Lucide.volumeX : Lucide.volume2, size: 20), onPressed: () => o.setMuted(!o.muted)),
         if (o.items.isNotEmpty) ...[
-          IconButton(tooltip: tr('Mark all read'), icon: const Icon(Icons.done_all, size: 20), onPressed: o.markAllRead),
-          IconButton(tooltip: tr('Clear'), icon: const Icon(Icons.delete_outline, size: 20), onPressed: o.clear),
+          IconButton(tooltip: tr('Mark all read'), icon: const Icon(Lucide.checkCheck, size: 20), onPressed: o.markAllRead),
+          IconButton(tooltip: tr('Clear'), icon: const Icon(Lucide.trash2, size: 20), onPressed: o.clear),
         ],
       ]),
       const Divider(),
@@ -281,7 +282,7 @@ class NotificationBell extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 30),
           child: Column(children: [
-            Icon(Icons.notifications_none, size: 34, color: AppColors.muted),
+            Icon(Lucide.bell, size: 34, color: AppColors.muted),
             Text(tr('No notifications yet'), style: TextStyle(color: AppColors.muted)),
             Text(tr('New orders will appear here instantly.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]),
@@ -314,16 +315,16 @@ class NotificationBell extends StatelessWidget {
                         Navigator.pop(c);
                         onGo('store-admin:orders');
                       },
-                      icon: const Icon(Icons.visibility_outlined, size: 16),
+                      icon: const Icon(Lucide.eye, size: 16),
                       label: Text(tr('View')),
                     ),
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: const Color(0xFF059669)),
+                      style: solidButton(const Color(0xFF059669)).copyWith(visualDensity: VisualDensity.compact),
                       onPressed: () => o.openWhatsApp(n),
-                      icon: const Icon(Icons.chat_outlined, size: 16),
+                      icon: const Icon(Lucide.messageCircle, size: 16),
                       label: const Text('WhatsApp'),
                     ),
-                    if (!n.read) IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.check, size: 18), onPressed: () => o.markRead(n.id)),
+                    if (!n.read) IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.check, size: 18), onPressed: () => o.markRead(n.id)),
                   ]),
                 ]),
               );
@@ -400,18 +401,18 @@ class _GlobalSearchState extends State<GlobalSearch> {
       if (a.hasPage('store-admin'))
         _safe(() async => [
               for (final r in rows(await db.from('pos_customers').select('id,name,phone').eq('is_deleted', false).or('name.ilike.$like,name_ar.ilike.$like,phone.ilike.$like,alias.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Icons.person_outline),
+                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user),
             ]),
       if (a.hasPage('store-admin'))
         _safe(() async => [
               for (final r in rows(await db.from('shop_products').select('id,name,item_code,price,stock').eq('is_deleted', false).neq('is_active', false)
                   .or('name.ilike.$like,name_bn.ilike.$like,name_ar.ilike.$like,item_code.ilike.$like,barcode.ilike.$like,search_keywords.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Product'), r['item_code'], '${tr('Stock')} ${num2(r['stock'])}'].where((x) => x != null).join(' · '), 'products', Icons.inventory_2_outlined, amount: toNum(r['price'])),
+                SearchHit('${r['name']}', [tr('Product'), r['item_code'], '${tr('Stock')} ${num2(r['stock'])}'].where((x) => x != null).join(' · '), 'products', Lucide.package, amount: toNum(r['price'])),
             ]),
       if (a.hasPage('employees'))
         _safe(() async => [
               for (final r in rows(await db.from('employees').select('id,name,shop_name').eq('is_deleted', false).ilike('name', like).order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Employee'), r['shop_name']].where((x) => x != null).join(' · '), 'employees', Icons.badge_outlined),
+                SearchHit('${r['name']}', [tr('Employee'), r['shop_name']].where((x) => x != null).join(' · '), 'employees', Lucide.idCard),
             ]),
       if (a.hasPage('shop'))
         _safe(() async {
@@ -420,7 +421,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.or(cols.map((c) => '$c.eq.$n').join(',')) : qb.ilike('notes', like)).order('txn_date', ascending: false).limit(10);
           return [
             for (final e in rows(r))
-              SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}', '${e['txn_date']}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Icons.storefront_outlined,
+              SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}', '${e['txn_date']}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Lucide.store,
                   amount: cols.map((c) => toNum(e[c])).fold<num>(0, (s, v) => s + v), date: '${e['txn_date']}'),
           ];
         }),
@@ -430,7 +431,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.eq('amount', n) : qb.or('notes.ilike.$like,category.ilike.$like')).order('txn_date', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${e['txn_date']}', 'company-transactions', Icons.apartment, amount: toNum(e['amount'])),
+              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${e['txn_date']}', 'company-transactions', Lucide.building2, amount: toNum(e['amount'])),
           ];
         }),
       if (a.hasPage('employees'))
@@ -439,7 +440,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.eq('amount', n) : qb.ilike('notes', like)).order('created_at', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit('${(e['employees'] as Map?)?['name'] ?? tr('Employee')} · ${tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received')}', '${'${e['created_at']}'.substring(0, 10)}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'employees', Icons.people_outline, amount: toNum(e['amount'])),
+              SearchHit('${(e['employees'] as Map?)?['name'] ?? tr('Employee')} · ${tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received')}', '${'${e['created_at']}'.substring(0, 10)}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'employees', Lucide.users, amount: toNum(e['amount'])),
           ];
         }),
     ];
@@ -464,12 +465,12 @@ class _GlobalSearchState extends State<GlobalSearch> {
           onChanged: _changed,
           onSubmitted: (v) => _run(v.trim()),
         ),
-        actions: [if (_q.text.isNotEmpty) IconButton(icon: const Icon(Icons.close), onPressed: () { _q.clear(); _run(''); })],
+        actions: [if (_q.text.isNotEmpty) IconButton(icon: const Icon(Lucide.x), onPressed: () { _q.clear(); _run(''); })],
       ),
       body: loading
           ? const Loading()
           : hits.isEmpty
-              ? EmptyState(_q.text.trim().length < 2 ? 'Type a name, amount, note, product or page.' : 'No results', icon: Icons.search)
+              ? EmptyState(_q.text.trim().length < 2 ? 'Type a name, amount, note, product or page.' : 'No results', icon: Lucide.search)
               : ListView.separated(
                   itemCount: hits.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
@@ -479,7 +480,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
                       leading: Icon(h.icon, color: AppColors.primary),
                       title: Text(h.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text(h.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      trailing: h.amount == null ? const Icon(Icons.chevron_right) : Text(sar(h.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      trailing: h.amount == null ? const Icon(Lucide.chevronRight) : Text(sar(h.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
                       onTap: () {
                         Navigator.pop(context);
                         widget.onGo(h.route);
@@ -506,7 +507,7 @@ class _BellButton extends StatelessWidget {
             width: 38,
             height: 41,
             child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-              Icon(Icons.notifications_none_rounded, size: 21, color: AppColors.foreground),
+              Icon(Lucide.bell, size: 21, color: AppColors.foreground),
               if (unread > 0)
                 Positioned(
                   right: 3,

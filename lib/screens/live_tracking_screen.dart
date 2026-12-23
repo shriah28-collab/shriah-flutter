@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ui/lucide.dart';
 import '../core/i18n.dart';
 import '../core/log.dart';
 import '../core/session.dart';
@@ -618,7 +619,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => setState(() => _winMin = false),
-                child: Tooltip(message: tr('Show map'), child: const SizedBox(width: 52, height: 52, child: Icon(Icons.map_rounded, color: Colors.white))),
+                child: Tooltip(message: tr('Show map'), child: const SizedBox(width: 52, height: 52, child: Icon(Lucide.map, color: Colors.white))),
               ),
             ),
           ),
@@ -774,9 +775,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             left: 8,
             top: 34,
             child: Column(children: [
-              _iconBtn(Icons.add, 'Zoom in', () => mapCtl.zoomBy(1), key: const Key('lt-zoom-in')),
+              _iconBtn(Lucide.plus, 'Zoom in', () => mapCtl.zoomBy(1), key: const Key('lt-zoom-in')),
               const SizedBox(height: 6),
-              _iconBtn(Icons.remove, 'Zoom out', () => mapCtl.zoomBy(-1), key: const Key('lt-zoom-out')),
+              _iconBtn(Lucide.minus, 'Zoom out', () => mapCtl.zoomBy(-1), key: const Key('lt-zoom-out')),
             ]),
           ),
         if (tab != 'maps' && !small) Positioned(right: 8, top: 34, child: _namesSwitch(() {})),
@@ -785,7 +786,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           left: 8,
           bottom: 8,
           child: Row(children: [
-            _iconBtn(Icons.keyboard_arrow_down_rounded, 'Hide map', () => setState(() => _winMin = true), key: const Key('lt-map-hide')),
+            _iconBtn(Lucide.chevronDown, 'Hide map', () => setState(() => _winMin = true), key: const Key('lt-map-hide')),
             if (!docked && width >= 200) ...[
               const SizedBox(width: 6),
               Material(
@@ -810,8 +811,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           right: 28,
           bottom: 8,
           child: Row(children: [
-            if (width >= 150) ...[_iconBtn(Icons.my_location, 'Live location', () => _recenter(), key: const Key('lt-recenter')), const SizedBox(width: 6)],
-            _iconBtn(Icons.fullscreen, 'Full screen', () => _openFull(), key: const Key('lt-full')),
+            if (width >= 150) ...[_iconBtn(Lucide.locateFixed, 'Live location', () => _recenter(), key: const Key('lt-recenter')), const SizedBox(width: 6)],
+            _iconBtn(Lucide.maximize2, 'Full screen', () => _openFull(), key: const Key('lt-full')),
           ]),
         ),
         // Corner handle: drag to make the map taller/shorter (docked) or bigger/smaller (floating).
@@ -985,10 +986,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(11)),
       child: Row(children: [
-        b('live', 'Live', Icons.sensors),
-        b('play', 'Play', Icons.play_arrow_rounded),
-        b('report', 'Report', Icons.bar_chart_rounded),
-        b('maps', 'Places', Icons.place_outlined),
+        b('live', 'Live', Lucide.radio),
+        b('play', 'Play', Lucide.play),
+        b('report', 'Report', Lucide.chartColumn),
+        b('maps', 'Places', Lucide.mapPin),
       ]),
     );
   }
@@ -1120,7 +1121,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               key: const Key('lt-play'),
               style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), padding: EdgeInsets.zero),
               onPressed: _togglePlay,
-              child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+              child: Icon(playing ? Lucide.pause : Lucide.play),
             ),
           ),
           const SizedBox(width: 10),
@@ -1444,7 +1445,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(9),
           onTap: () => openInGoogleMaps(lat, lng),
-          child: Tooltip(message: tr('Open in Google Maps'), child: const SizedBox(width: 30, height: 30, child: Icon(Icons.location_on_rounded, size: 17, color: Color(0xFFEA4335)))),
+          child: Tooltip(message: tr('Open in Google Maps'), child: const SizedBox(width: 30, height: 30, child: Icon(Lucide.mapPin, size: 17, color: Color(0xFFEA4335)))),
         ),
       );
 
@@ -1521,7 +1522,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             final lat = (here?['last_lat'] as num?)?.toDouble(), lng = (here?['last_lng'] as num?)?.toDouble();
             await _editPlace(lat: lat ?? 21.3891, lng: lng ?? 39.8579);
           },
-          icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+          icon: const Icon(Lucide.mapPinPlus, size: 18),
           label: Text(tr('Add place')),
         ),
       ]),
@@ -1552,7 +1553,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               ]),
             ),
             _gmapsBtn(p.lat, p.lng),
-            IconButton(tooltip: tr('Edit'), onPressed: () => _editPlace(lat: p.lat, lng: p.lng, place: p), icon: Icon(Icons.edit_outlined, size: 19, color: AppColors.muted)),
+            IconButton(tooltip: tr('Edit'), onPressed: () => _editPlace(lat: p.lat, lng: p.lng, place: p), icon: Icon(Lucide.pencil, size: 19, color: AppColors.muted)),
             IconButton(
               tooltip: tr('Delete'),
               onPressed: () async {
@@ -1564,7 +1565,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   toastError(e);
                 }
               },
-              icon: const Icon(Icons.delete_outline, size: 19, color: AppColors.danger),
+              icon: const Icon(Lucide.trash2, size: 19, color: AppColors.danger),
             ),
           ]),
         ),
@@ -1639,12 +1640,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     Material(
                       color: const Color(0xFF0F172A),
                       borderRadius: BorderRadius.circular(14),
-                      child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => Navigator.pop(ctx), child: const SizedBox(width: 44, height: 44, child: Icon(Icons.close, color: Colors.white))),
+                      child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => Navigator.pop(ctx), child: const SizedBox(width: 44, height: 44, child: Icon(Lucide.x, color: Colors.white))),
                     ),
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
-                    _iconBtn(Icons.my_location, 'Live location', () => _recenter(ctl), key: const Key('lt-full-recenter')),
+                    _iconBtn(Lucide.locateFixed, 'Live location', () => _recenter(ctl), key: const Key('lt-full-recenter')),
                     const Spacer(),
                     if (tab != 'maps') _namesSwitch(() => _rev.value++),
                   ]),
@@ -1731,7 +1732,7 @@ class _PlaceEditorState extends State<_PlaceEditor> {
               ),
             ),
             // Fixed pin in the middle: its tip marks the place.
-            const IgnorePointer(child: Center(child: Padding(padding: EdgeInsets.only(bottom: 40), child: Icon(Icons.location_on, size: 44, color: Color(0xFFEA4335))))),
+            const IgnorePointer(child: Center(child: Padding(padding: EdgeInsets.only(bottom: 40), child: Icon(Lucide.mapPin, size: 44, color: Color(0xFFEA4335))))),
             Positioned(
               left: 10,
               right: 10,
@@ -1808,7 +1809,7 @@ class _MiniSign extends StatelessWidget {
             ? ClipPath(clipper: const OctagonClipper(), child: Container(color: stopRed))
             : Container(
                 decoration: const BoxDecoration(color: startGreen, shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow_rounded, size: 10, color: Colors.white),
+                child: const Icon(Lucide.play, size: 10, color: Colors.white),
               ),
       );
 }

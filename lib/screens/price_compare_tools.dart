@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../ui/lucide.dart';
 import '../core/company_dir.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -24,8 +25,8 @@ Widget pcThumb(dynamic url, double size) => ClipRRect(
         height: size,
         color: AppColors.soft,
         child: '${url ?? ''}'.isEmpty
-            ? Icon(Icons.inventory_2_outlined, size: size * .45, color: AppColors.muted)
-            : Image.network('$url', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.inventory_2_outlined, size: size * .45, color: AppColors.muted)),
+            ? Icon(Lucide.package, size: size * .45, color: AppColors.muted)
+            : Image.network('$url', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: size * .45, color: AppColors.muted)),
       ),
     );
 
@@ -74,7 +75,7 @@ class _ProductSearchState extends State<_ProductSearch> {
         TextField(
           key: const Key('pcs-find'),
           controller: q,
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 20), hintText: tr('Search product…')),
+          decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 20), hintText: tr('Search product…')),
           onChanged: (_) {
             _wait?.cancel();
             _wait = Timer(const Duration(milliseconds: 250), _run);
@@ -225,7 +226,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         visualDensity: VisualDensity.compact,
         onPressed: onTap,
         onDeleted: onRemove,
-        deleteIcon: const Icon(Icons.close, size: 15),
+        deleteIcon: const Icon(Lucide.x, size: 15),
       );
 
   Widget _section(String title, String help, List<Widget> children) => Panel(
@@ -246,7 +247,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
           Expanded(child: TextField(key: Key('mr-$key'), controller: c, decoration: InputDecoration(hintText: tr(hint), isDense: true), onSubmitted: (_) => add())),
           if (mic != null) mic,
           const SizedBox(width: 6),
-          IconButton.filled(key: Key('mr-$key-add'), icon: const Icon(Icons.add, size: 20), onPressed: add),
+          IconButton.filled(key: Key('mr-$key-add'), icon: const Icon(Lucide.plus, size: 20), onPressed: add),
         ]),
       );
 
@@ -466,17 +467,17 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
             onTap: i.product == null ? null : () => Navigator.pop<ScanChoice>(context, (open: i.product, add: null)),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (i.product == null && widget.canAdd) TextButton(onPressed: () => Navigator.pop<ScanChoice>(context, (open: null, add: i.code)), child: Text(tr('Add Product'))),
-              IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove, size: 18), onPressed: i.qty == 1 ? null : () => setState(() => s.change(i.code, -1))),
+              IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.minus, size: 18), onPressed: i.qty == 1 ? null : () => setState(() => s.change(i.code, -1))),
               Text('${i.qty}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add, size: 18), onPressed: () => setState(() => s.change(i.code, 1))),
-              IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Remove'), icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => s.remove(i.code))),
+              IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.plus, size: 18), onPressed: () => setState(() => s.change(i.code, 1))),
+              IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Remove'), icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() => s.remove(i.code))),
             ]),
           ),
       ]);
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Icons.flash_on), onPressed: () => cam.toggleTorch())]),
+        appBar: AppBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
         body: Column(children: [
           if (!review)
             SizedBox(

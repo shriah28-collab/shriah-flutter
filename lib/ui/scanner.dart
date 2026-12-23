@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'lucide.dart';
 import '../core/i18n.dart';
 import 'widgets.dart';
 
@@ -38,8 +39,8 @@ class _ScanPageState extends State<_ScanPage> {
         appBar: AppBar(
           title: Text(tr(widget.title)),
           actions: [
-            IconButton(tooltip: tr('Flash'), icon: const Icon(Icons.flash_on), onPressed: () => ctrl.toggleTorch()),
-            IconButton(tooltip: tr('Switch camera'), icon: const Icon(Icons.cameraswitch), onPressed: () => ctrl.switchCamera()),
+            IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => ctrl.toggleTorch()),
+            IconButton(tooltip: tr('Switch camera'), icon: const Icon(Lucide.switchCamera), onPressed: () => ctrl.switchCamera()),
           ],
         ),
         body: Stack(children: [
@@ -65,7 +66,7 @@ class _ScanPageState extends State<_ScanPage> {
             left: 16,
             right: 16,
             bottom: 24,
-            child: SafeArea(child: FilledButton.tonalIcon(onPressed: _type, icon: const Icon(Icons.keyboard), label: Text(tr('Type the barcode instead')))),
+            child: SafeArea(child: FilledButton.tonalIcon(onPressed: _type, icon: const Icon(Lucide.keyboard), label: Text(tr('Type the barcode instead')))),
           ),
         ]),
       );

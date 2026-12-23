@@ -6,8 +6,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../ui/popup.dart';
 import '../ui/widgets.dart';
+import 'format.dart';
 import 'i18n.dart';
+import 'theme.dart';
 import 'session.dart';
 import 'log.dart';
 
@@ -167,30 +170,70 @@ Future<void> showEditHistory(BuildContext context, String entityType, String ent
   final names = await profileNames();
   final rows = await db.from('entity_history').select().eq('entity_type', entityType).eq('entity_id', entityId).order('changed_at', ascending: false);
   if (!context.mounted) return;
-  await showSheet(
+  String show(dynamic v) => v == null ? '—' : '$v';
+  Widget mark(String t, Color c, {bool gone = false}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(4)),
+        child: Text(t, style: TextStyle(fontSize: 12, color: c, decoration: gone ? TextDecoration.lineThrough : null)),
+      );
+  await showSheet<void>(
     context,
-    (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-      Text(tr('View Edit History'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      if (rows.isEmpty) Text(tr('No edits recorded yet.')),
-      for (final r in rows)
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text('${DateTime.tryParse('${r['changed_at']}')?.toLocal() ?? r['changed_at']}', style: const TextStyle(fontSize: 11))),
-                Pill(r['action'] == 'soft_delete' ? 'Moved to Recycle Bin' : (r['action'] == 'restore' ? 'Restored' : 'Edited')),
+    (c) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const PopupTitle('Edit history'),
+      Flexible(
+        child: ListView(shrinkWrap: true, padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + MediaQuery.paddingOf(c).bottom), children: [
+          if (rows.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('No edits recorded yet.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted))),
+          for (final r in rows)
+            Container(
+              padding: const EdgeInsets.only(left: 12, bottom: 16),
+              decoration: BoxDecoration(border: Border(left: BorderSide(color: AppColors.primary, width: 2))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(child: Text(fmtDateTime(r['changed_at']), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(6)),
+                    child: Text(tr(r['action'] == 'soft_delete' ? 'Moved to Recycle Bin' : (r['action'] == 'restore' ? 'Restored' : 'Edited')).toUpperCase(),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: .5, color: AppColors.muted)),
+                  ),
+                ]),
+                Text('${tr('By')} ${r['changed_by'] == null ? tr('system') : names['${r['changed_by']}'] ?? '—'}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                if (r['changes'] is Map && (r['changes'] as Map).isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final f in (r['changes'] as Map).entries)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, runSpacing: 2, children: [
+                            Text('${tr(historyFieldLabel('${f.key}'))}:', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            if (f.value is Map) ...[
+                              mark(show(f.value['from']), AppColors.danger, gone: true),
+                              Text('→', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                            ],
+                            mark(show(f.value is Map ? f.value['to'] : f.value), const Color(0xFF047857)),
+                          ]),
+                        ),
+                    ]),
+                  ),
               ]),
-              Text(names['${r['changed_by']}'] ?? '—', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              if (r['changes'] is Map)
-                for (final f in (r['changes'] as Map).entries)
-                  Text('${f.key}: ${(f.value is Map ? f.value['from'] : '')} → ${(f.value is Map ? f.value['to'] : f.value)}', style: const TextStyle(fontSize: 12)),
-            ]),
-          ),
-        ),
+            ),
+        ]),
+      ),
     ]),
   );
+}
+
+const _historyFields = {'txn_date': 'Date', 'shop_id': 'Shop', 'cashier_id': 'Cashier', 'attachment_url': 'Attachment', 'pos_sale': 'POS sale', 'party_name': 'Party', 'party_id': 'Party', 'subcategory': 'Sub-category', 'product_name': 'Product', 'is_deleted': 'Deleted'};
+
+/// "purchase_amount" → "Purchase amount" (FIELD_LABEL on the web).
+String historyFieldLabel(String field) {
+  final known = _historyFields[field];
+  if (known != null) return known;
+  final t = field.replaceAll('_', ' ');
+  return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
 }
 
 // ---------------- Delivery & Sales permissions (app_settings.sales_delivery_permissions) ----------------

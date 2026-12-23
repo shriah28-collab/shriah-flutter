@@ -48,7 +48,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                 Row(children: [
                   const SizedBox(width: 12),
                   Expanded(child: Text('${emp['name']}${emp['status'] == 'inactive' ? ' (${tr('Inactive')})' : ''}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-                  IconButton(tooltip: tr('Share statement'), icon: const Icon(Icons.share), onPressed: () => _shareStatement(emp, entries, given, received)),
+                  IconButton(tooltip: tr('Share statement'), icon: const Icon(Lucide.share2), onPressed: () => _shareStatement(emp, entries, given, received)),
                   PopupMenuButton<String>(
                     onSelected: (v) => _menu(v, emp, entries),
                     itemBuilder: (c) => [
@@ -105,7 +105,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                         onPressed: () async {
                           if (await openEmployeeEntry(context, widget.employeeId, type: typeF == 'received' ? 'received' : 'given')) setState(() => reload++);
                         },
-                        icon: const Icon(Icons.add),
+                        icon: const Icon(Lucide.plus),
                         label: Text(tr('Add')),
                       ),
                       const SizedBox(height: 6),
@@ -117,7 +117,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                             onTap: () => _entryDetail(emp, e),
                             title: Row(children: [
                               Text(tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                              if (e['attachment_url'] != null) const Icon(Icons.attach_file, size: 14),
+                              if (e['attachment_url'] != null) const Icon(Lucide.paperclip, size: 14),
                               offlineTagFor(e, padding: const EdgeInsets.only(left: 6)),
                             ]),
                             subtitle: Text('${fmtDateTime(e['created_at'] ?? e['txn_date'])}\n${or(e['notes'], 'Ref ${'${e['id']}'.substring(0, 8).toUpperCase()}')}', maxLines: 2),
@@ -151,7 +151,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
           AttachmentView(e['attachment_url']?.toString()),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'employee_entries', '${e['id']}'), icon: const Icon(Icons.history), label: Text(tr('History')))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'employee_entries', '${e['id']}'), icon: const Icon(Lucide.history), label: Text(tr('History')))),
             if (a.isAdmin) ...[
               const SizedBox(width: 6),
               Expanded(
@@ -160,14 +160,14 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                     Navigator.pop(c);
                     if (await openEmployeeEntry(context, widget.employeeId, entry: e)) setState(() => reload++);
                   },
-                  icon: const Icon(Icons.edit),
+                  icon: const Icon(Lucide.pencil),
                   label: Text(tr('Edit')),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                  style: solidButton(AppColors.danger),
                   onPressed: () async {
                     if (!await confirm(c, 'Delete this entry?', danger: true, ok: 'Delete')) return;
                     try {
@@ -179,7 +179,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                       toastError(err);
                     }
                   },
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(Lucide.trash2),
                   label: Text(tr('Delete')),
                 ),
               ),
@@ -187,7 +187,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
           ]),
           const SizedBox(height: 8),
           FilledButton.icon(
-            icon: const Icon(Icons.share),
+            icon: const Icon(Lucide.share2),
             label: Text(tr('Share as Image')),
             onPressed: () => shareCardImage(
               context,
@@ -212,9 +212,9 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
 
   void _shareStatement(Map emp, List<Map<String, dynamic>> entries, double given, double received) {
     showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Icons.image_outlined), title: Text(tr('Share as Image')), onTap: () { Navigator.pop(c); _shareStatementImage(emp, entries, given, received); }),
+          ListTile(leading: const Icon(Lucide.image), title: Text(tr('Share as Image')), onTap: () { Navigator.pop(c); _shareStatementImage(emp, entries, given, received); }),
           ListTile(
-            leading: const Icon(Icons.picture_as_pdf_outlined),
+            leading: const Icon(Lucide.fileText),
             title: Text(tr('Statement PDF')),
             onTap: () {
               Navigator.pop(c);

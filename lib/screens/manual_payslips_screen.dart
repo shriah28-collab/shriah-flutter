@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -199,7 +200,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Row(children: [
-                  Expanded(flex: 13, child: FilledButton.icon(onPressed: f.isEmpty ? null : () => _print(f), icon: const Icon(Icons.print_outlined, size: 18), label: Text('${tr('Print all')} (${f.length})'))),
+                  Expanded(flex: 13, child: FilledButton.icon(onPressed: f.isEmpty ? null : () => _print(f), icon: const Icon(Lucide.printer, size: 18), label: Text('${tr('Print all')} (${f.length})'))),
                   const SizedBox(width: 6),
                   Expanded(flex: 10, child: OutlinedButton(onPressed: f.isEmpty ? null : () => shareManualSummaryPdf(_summary(f), widget.month).catchError((e) => toastError(e)), child: const Text('PDF'))),
                   const SizedBox(width: 6),
@@ -212,7 +213,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
         SegmentedButton<String>(
           segments: [
             ButtonSegment(value: 'slips', label: Text('${tr('Slips')} (${f.length})')),
-            ButtonSegment(value: 'saved', icon: const Icon(Icons.folder_open, size: 16), label: Text('${tr('Saved lists')}${saved.isNotEmpty ? ' (${saved.length})' : ''}')),
+            ButtonSegment(value: 'saved', icon: const Icon(Lucide.folderOpen, size: 16), label: Text('${tr('Saved lists')}${saved.isNotEmpty ? ' (${saved.length})' : ''}')),
           ],
           selected: {view},
           onSelectionChanged: (s) => setState(() => view = s.first),
@@ -220,9 +221,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
         const SizedBox(height: 10),
         if (view == 'saved') ..._savedView() else ...[
           Row(children: [
-            OutlinedButton.icon(onPressed: () { final b = _blank(); _set(() => list.add(b)); _edit(b); }, icon: const Icon(Icons.add), label: Text(tr('Add'))),
+            OutlinedButton.icon(onPressed: () { final b = _blank(); _set(() => list.add(b)); _edit(b); }, icon: const Icon(Lucide.plus), label: Text(tr('Add'))),
             const SizedBox(width: 8),
-            OutlinedButton.icon(onPressed: saving ? null : _save, icon: const Icon(Icons.save_outlined), label: Text(tr(current != null ? 'Save changes' : 'Save'))),
+            OutlinedButton.icon(onPressed: saving ? null : _save, icon: const Icon(Lucide.save), label: Text(tr(current != null ? 'Save changes' : 'Save'))),
           ]),
           const SizedBox(height: 8),
           Row(children: [
@@ -233,7 +234,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             Expanded(child: StatTile('Still due', f.fold<double>(0, (a, r) => a + stillOf(r)), color: AppColors.danger)),
           ]),
           const SizedBox(height: 8),
-          TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search name, shop, iqama…')), onChanged: (v) => setState(() => q = v.trim())),
+          TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, shop, iqama…')), onChanged: (v) => setState(() => q = v.trim())),
           const SizedBox(height: 6),
           if (shown.isEmpty) EmptyState('No match'),
           for (final r in shown) _card(r),
@@ -262,7 +263,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     return [
       Row(children: [
         Expanded(child: Text(tr('Saved lists'), style: const TextStyle(fontWeight: FontWeight.w700))),
-        OutlinedButton.icon(onPressed: () => setState(() { pass = ''; view = 'slips'; }), icon: const Icon(Icons.check, size: 16), label: Text(tr('Close'))),
+        OutlinedButton.icon(onPressed: () => setState(() { pass = ''; view = 'slips'; }), icon: const Icon(Lucide.check, size: 16), label: Text(tr('Close'))),
       ]),
       Card(
         child: Padding(
@@ -288,10 +289,10 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
               Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
               const SizedBox(height: 6),
               Row(children: [
-                Expanded(child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Icons.calendar_month, size: 16), label: Text(tr('Next month')))),
+                Expanded(child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Lucide.calendarDays, size: 16), label: Text(tr('Next month')))),
                 const SizedBox(width: 6),
                 Expanded(child: OutlinedButton(onPressed: () => _open(b), child: Text(tr('Open')))),
-                IconButton(color: AppColors.danger, icon: const Icon(Icons.delete_outline), onPressed: () => _remove('${b['id']}')),
+                IconButton(color: AppColors.danger, icon: const Icon(Lucide.trash2), onPressed: () => _remove('${b['id']}')),
               ]),
             ]),
           ),
@@ -325,12 +326,12 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
               : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'), style: const TextStyle(fontSize: 10, color: AppColors.warning)),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          IconButton(tooltip: tr('Print this slip'), icon: const Icon(Icons.print_outlined, size: 20), onPressed: () => _print([r])),
-          IconButton(tooltip: tr('Duplicate'), icon: const Icon(Icons.copy, size: 20), onPressed: () => _set(() => list.insert(list.indexOf(r) + 1, {...r, 'id': _uid()}))),
+          IconButton(tooltip: tr('Print this slip'), icon: const Icon(Lucide.printer, size: 20), onPressed: () => _print([r])),
+          IconButton(tooltip: tr('Duplicate'), icon: const Icon(Lucide.copy, size: 20), onPressed: () => _set(() => list.insert(list.indexOf(r) + 1, {...r, 'id': _uid()}))),
           IconButton(
             tooltip: tr('Remove'),
             color: AppColors.danger,
-            icon: const Icon(Icons.delete_outline, size: 20),
+            icon: const Icon(Lucide.trash2, size: 20),
             onPressed: () async {
               if (!await confirm(context, '${tr('Remove')} ${nm.isEmpty ? tr('this slip') : nm}?', danger: true)) return;
               _set(() => list.length > 1 ? list.remove(r) : list = [_blank()]);
@@ -385,9 +386,9 @@ class _SlipEditorState extends State<_SlipEditor> {
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(children: [
-            Expanded(child: FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Icons.print_outlined), label: Text(tr('Print')))),
+            Expanded(child: FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print')))),
             const SizedBox(width: 8),
-            Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.check), label: Text(tr('Done')))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done')))),
           ]),
         ),
       ),

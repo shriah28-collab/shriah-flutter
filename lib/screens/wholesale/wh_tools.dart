@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
@@ -90,7 +91,7 @@ Future<bool> showTabsCustomizer(BuildContext context, List<List<String>> allTabs
                     c.clear();
                   }
                 }),
-                icon: const Icon(Icons.restart_alt, size: 16),
+                icon: const Icon(Lucide.rotateCcw, size: 16),
                 label: Text(tr('Reset')),
               ),
             ]),
@@ -112,8 +113,8 @@ Future<bool> showTabsCustomizer(BuildContext context, List<List<String>> allTabs
                         decoration: InputDecoration(isDense: true, border: InputBorder.none, filled: false, hintText: tr(order[i][1])),
                       ),
                     ),
-                    IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.keyboard_arrow_up), onPressed: i == 0 ? null : () => set(() => order.insert(i - 1, order.removeAt(i)))),
-                    IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.keyboard_arrow_down), onPressed: i == order.length - 1 ? null : () => set(() => order.insert(i + 1, order.removeAt(i)))),
+                    IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.chevronUp), onPressed: i == 0 ? null : () => set(() => order.insert(i - 1, order.removeAt(i)))),
+                    IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.chevronDown), onPressed: i == order.length - 1 ? null : () => set(() => order.insert(i + 1, order.removeAt(i)))),
                     Switch(
                       value: !hidden.contains(order[i][0]),
                       onChanged: order[i][0] == 'dashboard' ? null : (v) => set(() => v ? hidden.remove(order[i][0]) : hidden.add(order[i][0])),
@@ -126,7 +127,7 @@ Future<bool> showTabsCustomizer(BuildContext context, List<List<String>> allTabs
             padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(ctx).padding.bottom + 12),
             child: SizedBox(
               width: double.infinity,
-              child: GradientButton(tr('Save'), icon: Icons.check, height: 46, onPressed: () async {
+              child: GradientButton(tr('Save'), icon: Lucide.check, height: 46, onPressed: () async {
                 p.order = [for (final t in order) t[0]];
                 p.hidden = hidden;
                 p.labels = {for (final e in ctl.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()};
@@ -198,12 +199,12 @@ Future<void> showWholesaleReportExport(BuildContext context) async {
         return Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).padding.bottom + 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Icon(Icons.description_outlined, color: AppColors.primary), const SizedBox(width: 8), Text(tr('Export Wholesale Report'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
+            Row(children: [Icon(Lucide.fileText, color: AppColors.primary), const SizedBox(width: 8), Text(tr('Export Wholesale Report'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
             const SizedBox(height: 4),
             Text(tr('Generates a single A4 PDF with the Customer Due report and the Product Stock report.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
             const SizedBox(height: 14),
             if (res == null)
-              GradientButton(tr(loading ? 'Generating…' : 'Generate PDF'), key: const Key('wh-report-gen'), icon: Icons.description_outlined, height: 46, onPressed: loading
+              GradientButton(tr(loading ? 'Generating…' : 'Generate PDF'), key: const Key('wh-report-gen'), icon: Lucide.fileText, height: 46, onPressed: loading
                   ? null
                   : () async {
                       set(() => loading = true);
@@ -225,7 +226,7 @@ Future<void> showWholesaleReportExport(BuildContext context) async {
                 ]),
               ),
               const SizedBox(height: 10),
-              GradientButton(tr('Share / Save PDF'), icon: Icons.share_outlined, height: 46, onPressed: () async {
+              GradientButton(tr('Share / Save PDF'), icon: Lucide.share2, height: 46, onPressed: () async {
                 try {
                   await share();
                 } catch (e) {

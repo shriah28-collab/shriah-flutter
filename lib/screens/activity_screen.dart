@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show CountOption;
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -175,7 +176,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
             key: const Key('act-clear-all'),
             style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
             onPressed: clearing ? null : _clearAll,
-            icon: const Icon(Icons.delete_outline, size: 16),
+            icon: const Icon(Lucide.trash2, size: 16),
             label: Text(tr(clearing ? 'Deleting…' : 'Delete All Logs')),
           ),
         ] else
@@ -225,7 +226,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
+        child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
       ),
       Expanded(
         child: AsyncBody<(List<Map<String, dynamic>>, Map<String, String>, Map<String, String>)>(
@@ -287,7 +288,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                       onPressed: selected.isEmpty ? null : () => _deleteIds(selected.toList()),
-                      icon: const Icon(Icons.delete_outline, size: 16),
+                      icon: const Icon(Lucide.trash2, size: 16),
                       label: Text(tr('Delete Selected')),
                     ),
                   ]),
@@ -303,10 +304,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   final ch = (h['changes'] as Map?) ?? {};
                   final act = '${h['action']}';
                   final (color, icon) = switch (act) {
-                    'create' => (AppColors.success, Icons.add_circle_outline),
-                    'soft_delete' => (AppColors.danger, Icons.delete_outline),
-                    'restore' => (AppColors.success, Icons.restore),
-                    _ => (Colors.blue, Icons.edit_outlined),
+                    'create' => (AppColors.success, Lucide.circlePlus),
+                    'soft_delete' => (AppColors.danger, Lucide.trash2),
+                    'restore' => (AppColors.success, Lucide.archiveRestore),
+                    _ => (Colors.blue, Lucide.pencil),
                   };
                   dynamic val(String k) {
                     final v = ch[k];
@@ -361,7 +362,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 Navigator.pop(c);
                 _deleteIds(['${h['id']}']);
               },
-              icon: const Icon(Icons.delete_outline, size: 16),
+              icon: const Icon(Lucide.trash2, size: 16),
               label: Text(tr('Delete activity log')),
             ),
           ),

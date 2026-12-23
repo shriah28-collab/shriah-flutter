@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'lucide.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 import 'widgets.dart';
@@ -120,7 +121,7 @@ Future<void> shareCardImage(BuildContext context, ShareCardData data) async {
         Center(child: RepaintBoundary(key: key, child: ShareCard(data))),
         const SizedBox(height: 12),
         FilledButton.icon(
-          icon: const Icon(Icons.share),
+          icon: const Icon(Lucide.share2),
           label: Text(tr('Share as Image')),
           onPressed: () async {
             try {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -134,22 +135,22 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
 
   // ---- building blocks ----
   static const _meta = <String, (IconData, Color, String)>{
-    'Header': (Icons.title, Color(0xFF8B5CF6), 'Name and tagline shown at the top of the website'),
-    'Homepage': (Icons.home_outlined, Color(0xFF0EA5E9), 'Main banner text'),
-    'Contact & Footer': (Icons.phone_outlined, Color(0xFF10B981), 'Footer text and contact info'),
-    'Product Visibility': (Icons.inventory_2_outlined, Color(0xFF8B5CF6), 'Which products customers can see'),
-    'Out of Stock Ordering': (Icons.shopping_cart_outlined, Color(0xFFF59E0B), 'What happens when stock runs out'),
-    'Order WhatsApp': (Icons.chat_outlined, Color(0xFF10B981), 'Number that receives website orders'),
-    'Order Settings': (Icons.shopping_cart_outlined, Color(0xFF0EA5E9), 'How customers place orders'),
-    'Homepage Settings': (Icons.home_outlined, Color(0xFF0EA5E9), 'Sections shown on the homepage'),
-    'Pricing Settings': (Icons.bar_chart, Color(0xFF10B981), 'How prices are shown'),
-    'Contact Section': (Icons.phone_outlined, Color(0xFF10B981), 'Contact card near the bottom of the store'),
-    'Contact Details': (Icons.phone_outlined, Color(0xFF0EA5E9), 'Phone, email and address'),
-    'Delivery Settings': (Icons.local_shipping_outlined, Color(0xFFF59E0B), 'Delivery options and fees'),
-    'Maintenance': (Icons.warning_amber_rounded, Color(0xFFF59E0B), 'Temporarily close the website'),
-    'Theme': (Icons.palette_outlined, Color(0xFF8B5CF6), 'Colors and look of the website'),
-    'Footer Settings': (Icons.view_agenda_outlined, Color(0xFF0EA5E9), 'Footer links and text'),
-    'Advanced': (Icons.build_outlined, Color(0xFFE11D48), 'Import, export and reset'),
+    'Header': (Lucide.type, Color(0xFF8B5CF6), 'Name and tagline shown at the top of the website'),
+    'Homepage': (Lucide.house, Color(0xFF0EA5E9), 'Main banner text'),
+    'Contact & Footer': (Lucide.phone, Color(0xFF10B981), 'Footer text and contact info'),
+    'Product Visibility': (Lucide.package, Color(0xFF8B5CF6), 'Which products customers can see'),
+    'Out of Stock Ordering': (Lucide.shoppingCart, Color(0xFFF59E0B), 'What happens when stock runs out'),
+    'Order WhatsApp': (Lucide.messageCircle, Color(0xFF10B981), 'Number that receives website orders'),
+    'Order Settings': (Lucide.shoppingCart, Color(0xFF0EA5E9), 'How customers place orders'),
+    'Homepage Settings': (Lucide.house, Color(0xFF0EA5E9), 'Sections shown on the homepage'),
+    'Pricing Settings': (Lucide.chartColumn, Color(0xFF10B981), 'How prices are shown'),
+    'Contact Section': (Lucide.phone, Color(0xFF10B981), 'Contact card near the bottom of the store'),
+    'Contact Details': (Lucide.phone, Color(0xFF0EA5E9), 'Phone, email and address'),
+    'Delivery Settings': (Lucide.truck, Color(0xFFF59E0B), 'Delivery options and fees'),
+    'Maintenance': (Lucide.triangleAlert, Color(0xFFF59E0B), 'Temporarily close the website'),
+    'Theme': (Lucide.palette, Color(0xFF8B5CF6), 'Colors and look of the website'),
+    'Footer Settings': (Lucide.rows2, Color(0xFF0EA5E9), 'Footer links and text'),
+    'Advanced': (Lucide.wrench, Color(0xFFE11D48), 'Import, export and reset'),
   };
 
   Widget _section(String title, List<Widget> children) {
@@ -297,7 +298,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
               Row(children: [
                 Expanded(child: TextField(controller: wa, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '05XXXXXXXX'), onChanged: (_) => setState(() {}))),
                 const SizedBox(width: 8),
-                FilledButton.icon(onPressed: wa.text.trim() == waSaved || waSaving ? null : _saveWa, icon: const Icon(Icons.chat_outlined, size: 16), label: Text(tr(waSaving ? 'Saving…' : 'Save'))),
+                FilledButton.icon(onPressed: wa.text.trim() == waSaved || waSaving ? null : _saveWa, icon: const Icon(Lucide.messageCircle, size: 16), label: Text(tr(waSaving ? 'Saving…' : 'Save'))),
               ]),
               hint: '${tr('Currently active')}: ${waSaved.isEmpty ? tr('default store number') : waSaved}',
             ),
@@ -363,7 +364,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFCD34D))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.warning_amber_rounded, size: 16, color: Color(0xFF92400E)),
+                const Icon(Lucide.triangleAlert, size: 16, color: Color(0xFF92400E)),
                 const SizedBox(width: 8),
                 Expanded(child: Text(tr('Maintenance mode is ON — customers cannot open the website until you turn it off and save.'), style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)))),
               ]),
@@ -431,17 +432,17 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
         return [
           _section('Advanced', [
             const SizedBox(height: 6),
-            btn(Icons.refresh, 'Cache Clear', () async {
+            btn(Lucide.refreshCw, 'Cache Clear', () async {
               await _load();
               toast('Client cache cleared');
             }),
-            btn(Icons.refresh, 'Rebuild Website Cache', () async {
+            btn(Lucide.refreshCw, 'Rebuild Website Cache', () async {
               await _load();
               toast('Website cache rebuilt');
             }),
-            btn(Icons.refresh, 'Sync Products Now', () => toast('Products synced')),
-            btn(Icons.download, 'Export Website Settings', _export),
-            btn(Icons.upload, 'Import Website Settings', _import),
+            btn(Lucide.refreshCw, 'Sync Products Now', () => toast('Products synced')),
+            btn(Lucide.download, 'Export Website Settings', _export),
+            btn(Lucide.upload, 'Import Website Settings', _import),
             const SizedBox(height: 6),
           ]),
         ];
@@ -451,21 +452,21 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admins can manage website settings.', icon: Icons.settings_outlined);
+    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admins can manage website settings.', icon: Lucide.settings);
     if (err != null && !loaded) return ErrorView(err!, onRetry: _load);
     if (!loaded) return const Loading();
     const tabs = [
-      ('branding', 'Branding & Text', Icons.title),
-      ('products', 'Products', Icons.inventory_2_outlined),
-      ('orders', 'Orders', Icons.shopping_cart_outlined),
-      ('homepage', 'Homepage', Icons.home_outlined),
-      ('pricing', 'Pricing', Icons.bar_chart),
-      ('contact', 'Contact', Icons.phone_outlined),
-      ('delivery', 'Delivery', Icons.local_shipping_outlined),
-      ('maintenance', 'Maintenance', Icons.warning_amber_rounded),
-      ('theme', 'Theme', Icons.palette_outlined),
-      ('footer', 'Footer', Icons.view_agenda_outlined),
-      ('advanced', 'Advanced', Icons.build_outlined),
+      ('branding', 'Branding & Text', Lucide.type),
+      ('products', 'Products', Lucide.package),
+      ('orders', 'Orders', Lucide.shoppingCart),
+      ('homepage', 'Homepage', Lucide.house),
+      ('pricing', 'Pricing', Lucide.chartColumn),
+      ('contact', 'Contact', Lucide.phone),
+      ('delivery', 'Delivery', Lucide.truck),
+      ('maintenance', 'Maintenance', Lucide.triangleAlert),
+      ('theme', 'Theme', Lucide.palette),
+      ('footer', 'Footer', Lucide.rows2),
+      ('advanced', 'Advanced', Lucide.wrench),
     ];
     return Stack(children: [
       Column(children: [
@@ -504,7 +505,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
                           dirty = false;
                           formKey++;
                         }),
-                icon: const Icon(Icons.restart_alt, size: 16),
+                icon: const Icon(Lucide.rotateCcw, size: 16),
                 label: Text(tr('Reset')),
               ),
             ),
@@ -514,7 +515,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
             child: GradientButton(
               saving ? tr('Saving…') : dirty ? tr('Save changes') : tr('All changes saved'),
               key: const Key('ws-save'),
-              icon: dirty ? Icons.save_outlined : Icons.check,
+              icon: dirty ? Lucide.save : Lucide.check,
               height: 48,
               onPressed: saving || !dirty ? null : _save,
             ),

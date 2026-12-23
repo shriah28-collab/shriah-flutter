@@ -126,10 +126,10 @@ class _RecentEntriesState extends State<RecentEntries> {
   Widget _row(Map<String, dynamic> e) {
     final k = '${e['kind']}';
     final (IconData icon, Color fg, String label, String sign) = switch (k) {
-      'sale' => (Icons.shopping_bag_outlined, const Color(0xFF059669), 'Sale', '+'),
-      'purchase' => (Icons.local_shipping_outlined, const Color(0xFFD97706), 'Purchase', '−'),
-      'payment_in' => (Icons.south_west, const Color(0xFF059669), 'Payment In', '+'),
-      _ => (Icons.north_east, const Color(0xFFE11D48), k == 'refund' ? 'Refund' : 'Payment Out', '−'),
+      'sale' => (Lucide.shoppingBag, const Color(0xFF059669), 'Sale', '+'),
+      'purchase' => (Lucide.truck, const Color(0xFFD97706), 'Purchase', '−'),
+      'payment_in' => (Lucide.arrowDownLeft, const Color(0xFF059669), 'Payment In', '+'),
+      _ => (Lucide.arrowUpRight, const Color(0xFFE11D48), k == 'refund' ? 'Refund' : 'Payment Out', '−'),
     };
     final t = DateTime.tryParse('${e['at']}')?.toUtc().add(const Duration(hours: 3));
     final when = t == null ? '' : '${DateFormat('dd MMM').format(t)} ${DateFormat('HH:mm').format(t)}';
@@ -166,7 +166,7 @@ class _RecentEntriesState extends State<RecentEntries> {
                 PopupMenuItem(value: 'image', child: Text(tr('Invoice as picture'))),
                 PopupMenuItem(value: 'pdf', child: Text(tr('Invoice as PDF'))),
               ],
-              child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Icons.chat_outlined, size: 14, color: Color(0xFF25D366))),
+              child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Lucide.messageCircle, size: 14, color: Color(0xFF25D366))),
             ),
           ],
         ]),
@@ -198,12 +198,12 @@ class _TxnListState extends State<TxnList> {
         child: Row(children: [
           Expanded(
             child: TextField(
-              decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr(sale ? 'Search invoice or customer' : 'Search invoice or supplier')),
+              decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr(sale ? 'Search invoice or customer' : 'Search invoice or supplier')),
               onChanged: (v) => setState(() => q = v.trim().toLowerCase()),
             ),
           ),
           const SizedBox(width: 8),
-          FilledButton.icon(key: Key('new-${widget.kind}'), onPressed: () => widget.onNew(), icon: const Icon(Icons.add), label: Text(tr(sale ? 'New Sale' : 'New purchase'))),
+          FilledButton.icon(key: Key('new-${widget.kind}'), onPressed: () => widget.onNew(), icon: const Icon(Lucide.plus), label: Text(tr(sale ? 'New Sale' : 'New purchase'))),
         ]),
       ),
       Expanded(
@@ -357,13 +357,13 @@ class PaymentsTab extends StatelessWidget {
           child: ListTile(
             title: Text(tr('Record customer payment'), style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text(tr('Apply a payment against open dues or as advance.')),
-            trailing: FilledButton.icon(key: const Key('payments-payin'), onPressed: () => onPaymentIn(), icon: const Icon(Icons.account_balance_wallet), label: Text(tr('Payment In'))),
+            trailing: FilledButton.icon(key: const Key('payments-payin'), onPressed: () => onPaymentIn(), icon: const Icon(Lucide.wallet), label: Text(tr('Payment In'))),
           ),
         ),
         if (data.isEmpty) EmptyState('No payments yet.'),
         for (final p in data)
           ListTile(
-            leading: Icon(p['kind'] == 'refund' ? Icons.undo : Icons.call_received, color: p['kind'] == 'payment_in' ? AppColors.primary : null),
+            leading: Icon(p['kind'] == 'refund' ? Lucide.undo2 : Lucide.arrowDownLeft, color: p['kind'] == 'payment_in' ? AppColors.primary : null),
             title: Text('${(p['customer'] as Map?)?['name'] ?? '—'}'),
             subtitle: Text('${tr('${p['kind']}')} · ${'${p['method'] ?? ''}'.toUpperCase()} · ${fmtDateTime(p['created_at'])}${p['notes'] != null ? '\n${p['notes']}' : ''}'),
             trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -410,14 +410,14 @@ class _CustomersTabState extends State<CustomersTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
             child: Row(children: [
-              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search customer name or mobile')), onChanged: (v) => setState(() => q = v.trim()))),
+              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search customer name or mobile')), onChanged: (v) => setState(() => q = v.trim()))),
               if (widget.sd.can('allow_customer_create'))
                 IconButton.filled(
                   key: const Key('cust-add'),
                   onPressed: () async {
                     if (await addCustomerDialog(context) != null) reload();
                   },
-                  icon: const Icon(Icons.person_add_alt),
+                  icon: const Icon(Lucide.userPlus),
                 ),
             ]),
           ),

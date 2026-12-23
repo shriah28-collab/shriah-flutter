@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -306,15 +307,15 @@ class _PosScreenState extends State<PosScreen> {
     final title = sale ? (widget.initial?['orderId'] != null ? 'Convert order to sale' : 'New sale') : (isEdit ? '${tr('Edit purchase')}${invoiceNumber != null ? ' #$invoiceNumber' : ''}' : 'New purchase');
     final inCart = {for (final l in lines) l.productId: l};
     return Scaffold(
-      appBar: AppBar(title: Text(tr(title)), actions: [IconButton(tooltip: tr('Scan barcode'), icon: const Icon(Icons.qr_code_scanner), onPressed: _scan)]),
+      appBar: AppBar(title: Text(tr(title)), actions: [IconButton(tooltip: tr('Scan barcode'), icon: const Icon(Lucide.scanLine), onPressed: _scan)]),
       body: Column(children: [
         if (sale)
           ListTile(
             key: const Key('pos-customer'),
-            leading: const Icon(Icons.person_outline),
+            leading: const Icon(Lucide.user),
             title: Text(customer == null ? tr('Select customer') : '${customer!['name']}'),
             subtitle: customer == null ? null : Text('${customer!['phone'] ?? ''}${balance != null ? ' · ${tr('Due')} ${sar(balance!.currentDue)}' : ''}'),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(Lucide.chevronRight),
             onTap: () async {
               final c = await pickCustomer(context, allowAdd: sd!.can('allow_customer_create'));
               if (c == null) return;
@@ -356,7 +357,7 @@ class _PosScreenState extends State<PosScreen> {
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
-                  icon: Icon(attachmentUrl == null ? Icons.attach_file : Icons.check_circle, size: 18),
+                  icon: Icon(attachmentUrl == null ? Lucide.paperclip : Lucide.circleCheck, size: 18),
                   label: Text(tr('Memo')),
                   onPressed: () async {
                     final f = await pickAttachment(context);
@@ -387,9 +388,9 @@ class _PosScreenState extends State<PosScreen> {
             key: const Key('pos-search'),
             controller: search,
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(Lucide.search),
               hintText: tr('Search products, barcode…'),
-              suffixIcon: search.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () { search.clear(); _loadPage(reset: true); }),
+              suffixIcon: search.text.isEmpty ? null : IconButton(icon: const Icon(Lucide.x), onPressed: () { search.clear(); _loadPage(reset: true); }),
             ),
             onChanged: (_) {
               _deb?.cancel();
@@ -406,7 +407,7 @@ class _PosScreenState extends State<PosScreen> {
             child: ListView(children: [
               if (search.text.trim().isNotEmpty && !loading && products.isEmpty)
                 ListTile(
-                  leading: Icon(Icons.add_circle_outline, color: AppColors.primary),
+                  leading: Icon(Lucide.circlePlus, color: AppColors.primary),
                   title: Text('${tr('No Match Found')} — ${tr('Add')} "${search.text.trim()}" ${tr('as new product')}'),
                   onTap: () => _quickAdd(search.text.trim()),
                 ),
@@ -447,17 +448,17 @@ class _PosScreenState extends State<PosScreen> {
     return ListTile(
       key: Key('pos-p-${p['id']}'),
       leading: p['image_url'] != null
-          ? ClipRRect(borderRadius: BorderRadius.circular(6), child: Image.network('${p['image_url']}', width: 44, height: 44, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.inventory_2_outlined)))
-          : const Icon(Icons.inventory_2_outlined),
+          ? ClipRRect(borderRadius: BorderRadius.circular(6), child: Image.network('${p['image_url']}', width: 44, height: 44, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Lucide.package)))
+          : const Icon(Lucide.package),
       title: Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text('${sar(unit)} · ${tr('Stock')} ${num2(stock)}${sd!.can('view_purchase_rate') && sale ? ' · ${tr('Buy')} ${num2(p['purchase_price'])}' : ''}',
           style: TextStyle(color: stock <= 0 ? AppColors.danger : null)),
       trailing: inCart == null
-          ? IconButton(icon: Icon(Icons.add_circle, color: AppColors.primary), onPressed: () => _addOrInc(p))
+          ? IconButton(icon: Icon(Lucide.circlePlus, color: AppColors.primary), onPressed: () => _addOrInc(p))
           : Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(icon: const Icon(Icons.remove_circle_outline), onPressed: () => _setQty('${p['id']}', inCart.qty - 1)),
+              IconButton(icon: const Icon(Lucide.circleMinus), onPressed: () => _setQty('${p['id']}', inCart.qty - 1)),
               Text(inCart.qty.toStringAsFixed(0), style: const TextStyle(fontWeight: FontWeight.w700)),
-              IconButton(icon: const Icon(Icons.add_circle_outline), onPressed: () => _addOrInc(p)),
+              IconButton(icon: const Icon(Lucide.circlePlus), onPressed: () => _addOrInc(p)),
             ]),
       onTap: () => _addOrInc(p),
     );
@@ -486,7 +487,7 @@ class _PosScreenState extends State<PosScreen> {
                   child: Column(children: [
                     Row(children: [
                       Expanded(child: Text(l.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-                      IconButton(icon: const Icon(Icons.delete_outline, color: AppColors.danger), onPressed: () => up(() => lines.remove(l))),
+                      IconButton(icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => up(() => lines.remove(l))),
                     ]),
                     Row(children: [
                       Expanded(
@@ -570,7 +571,7 @@ class _PosScreenState extends State<PosScreen> {
               ),
               if (sale) ...[
                 const SizedBox(width: 6),
-                OutlinedButton.icon(onPressed: saving ? null : () { Navigator.pop(c); _complete('share'); }, icon: const Icon(Icons.share), label: Text(tr('Share'))),
+                OutlinedButton.icon(onPressed: saving ? null : () { Navigator.pop(c); _complete('share'); }, icon: const Icon(Lucide.share2), label: Text(tr('Share'))),
               ],
             ]),
           ]);

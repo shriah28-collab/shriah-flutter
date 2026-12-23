@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -169,7 +170,7 @@ class _SummaryViewState extends State<_SummaryView> {
         onTap: () => _info('Total Cash In App',
             'Total Invest:        ${num2(d.totalInvest)}\n− Wholesale Value:   ${num2(d.wholesaleValue)}\n− Employee Outstand: ${num2(d.employeeOutstanding)}\n──────────\n= Cash In App:       ${num2(d.cashInApp)}'),
         child: Row(children: [
-          IconTile(Icons.account_balance_wallet_outlined, size: 38, bg: AppColors.accent, color: AppColors.primary),
+          IconTile(Lucide.wallet, size: 38, bg: AppColors.accent, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -186,7 +187,7 @@ class _SummaryViewState extends State<_SummaryView> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           onTap: () => goRoute(context, 'ai-insights'),
           child: Row(children: [
-            IconTile(Icons.auto_awesome_outlined, size: 38, bg: AppColors.border.withValues(alpha: .6), color: AppColors.primary),
+            IconTile(Lucide.sparkles, size: 38, bg: AppColors.border.withValues(alpha: .6), color: AppColors.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -194,7 +195,7 @@ class _SummaryViewState extends State<_SummaryView> {
                 Text(tr('Get insights on demand'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
               ]),
             ),
-            Icon(Icons.chevron_right, color: AppColors.muted),
+            Icon(Lucide.chevronRight, color: AppColors.muted),
           ]),
         ),
       SectionCard(
@@ -202,7 +203,7 @@ class _SummaryViewState extends State<_SummaryView> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(children: [
           _row('Company Opening Balance', d.companyOpening,
-              trailing: a.isSuperAdmin ? InkWell(onTap: () => _editOpening(d.companyOpening), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.edit_outlined, size: 15, color: AppColors.muted))) : null),
+              trailing: a.isSuperAdmin ? InkWell(onTap: () => _editOpening(d.companyOpening), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Icon(Lucide.pencil, size: 15, color: AppColors.muted))) : null),
           Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
           _row('Total Shop Cash Position', d.totalShopCash, onTap: _shopsDrill),
           Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
@@ -211,9 +212,9 @@ class _SummaryViewState extends State<_SummaryView> {
         ]),
       ),
       const Eyebrow('Wholesale & Employee', number: '02'),
-      StatTile('Wholesale Current Value', d.wholesaleValue, icon: Icons.inventory_2_outlined, onTap: _whDrill),
-      StatTile('Employee Outstanding', d.employeeOutstanding, icon: Icons.link),
-      StatTile('Current Company Balance', d.companyBalance, icon: Icons.apartment_outlined,
+      StatTile('Wholesale Current Value', d.wholesaleValue, icon: Lucide.package, onTap: _whDrill),
+      StatTile('Employee Outstanding', d.employeeOutstanding, icon: Lucide.link),
+      StatTile('Current Company Balance', d.companyBalance, icon: Lucide.building2,
           onTap: () => _info('Current Company Balance', 'Opening ${num2(d.companyOpeningMonth)} + Income − Expense = ${num2(d.companyBalance)}')),
       SectionCard(
         title: '04 · Cash In Hand',
@@ -252,7 +253,7 @@ class _SummaryViewState extends State<_SummaryView> {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.delete_outline, color: AppColors.muted, size: 20),
+                  icon: Icon(Lucide.trash2, color: AppColors.muted, size: 20),
                   onPressed: holders.length <= 1
                       ? null
                       : () {
@@ -265,7 +266,7 @@ class _SummaryViewState extends State<_SummaryView> {
           InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => setState(() => holders.add(_Holder('', 0))),
-            child: DottedBox(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.add, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Add Holder'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))])),
+            child: DottedBox(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Lucide.plus, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Add Holder'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))])),
           ),
           const SizedBox(height: 10),
           Container(
@@ -277,7 +278,7 @@ class _SummaryViewState extends State<_SummaryView> {
             ]),
           ),
           const SizedBox(height: 10),
-          GradientButton('${tr('Save Today')} (${WorkingDate.instance.date})', icon: Icons.save_outlined, onPressed: saving ? null : _saveSnapshot),
+          GradientButton('${tr('Save Today')} (${WorkingDate.instance.date})', icon: Lucide.save, onPressed: saving ? null : _saveSnapshot),
         ]),
       ),
       SectionCard(
@@ -286,7 +287,7 @@ class _SummaryViewState extends State<_SummaryView> {
             ? Padding(
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 child: Column(children: [
-                  Icon(Icons.history, color: AppColors.muted, size: 20),
+                  Icon(Lucide.history, color: AppColors.muted, size: 20),
                   const SizedBox(height: 6),
                   Text(tr('No saved snapshots yet. Save your first daily cash count above.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
                 ]),
@@ -307,7 +308,7 @@ class _SummaryViewState extends State<_SummaryView> {
                       }(),
                     ]),
                     subtitle: Text('${tr('Hand')} ${num2(s['cash_in_hand'])} · ${tr('App')} ${num2(s['cash_in_app'])}'),
-                    trailing: IconButton(icon: const Icon(Icons.delete_outline, size: 18), onPressed: () => _deleteSnapshot('${s['id']}')),
+                    trailing: IconButton(icon: const Icon(Lucide.trash2, size: 18), onPressed: () => _deleteSnapshot('${s['id']}')),
                   ),
               ]),
       ),
@@ -321,7 +322,7 @@ class _SummaryViewState extends State<_SummaryView> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: toneColor.withValues(alpha: .15), borderRadius: BorderRadius.circular(999)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(tone == 'short' ? Icons.trending_down : tone == 'extra' ? Icons.trending_up : Icons.check_circle_outline, size: 13, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+              Icon(tone == 'short' ? Lucide.trendingDown : tone == 'extra' ? Lucide.trendingUp : Lucide.circleCheck, size: 13, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
               const SizedBox(width: 4),
               Text(tr(toneLabel).toUpperCase(), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: .4, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor)),
             ]),
@@ -343,7 +344,7 @@ class _SummaryViewState extends State<_SummaryView> {
             Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w700 : FontWeight.w400))),
             if (trailing != null) trailing,
             Money(v, size: bold ? 17 : 13.5, decimals: !bold, color: bold ? AppColors.primary : null),
-            if (onTap != null && !bold) Icon(Icons.chevron_right, size: 16, color: AppColors.muted),
+            if (onTap != null && !bold) Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
           ]),
         ),
       );

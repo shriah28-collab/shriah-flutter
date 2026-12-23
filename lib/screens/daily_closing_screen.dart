@@ -1,6 +1,7 @@
 // Port of src/routes/_app/daily-closing.tsx
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -254,7 +255,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       setState(() => openingLocked = false);
                     }
                   },
-                  icon: const Icon(Icons.edit, size: 16),
+                  icon: const Icon(Lucide.pencil, size: 16),
                   label: Text(tr('Edit')),
                 )
               : TextButton(onPressed: () => setState(() => openingLocked = true), child: Text(tr('Use auto'))),
@@ -284,7 +285,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       setState(() => distLocked = false);
                     }
                   },
-                  icon: const Icon(Icons.edit, size: 16),
+                  icon: const Icon(Lucide.pencil, size: 16),
                   label: Text(tr('Edit')),
                 )
               : TextButton(onPressed: () => setState(() { distLocked = true; distribution = autoDistribution; formKey++; }), child: Text(tr('Reset to auto'))),
@@ -339,10 +340,10 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       onChanged: (v) => setState(() => holders[i].amount = round2(v)),
                     ),
                   ),
-                  IconButton(icon: const Icon(Icons.close), onPressed: holders.length > 1 ? () => setState(() { holders.removeAt(i); formKey++; }) : null),
+                  IconButton(icon: const Icon(Lucide.x), onPressed: holders.length > 1 ? () => setState(() { holders.removeAt(i); formKey++; }) : null),
                 ]),
               ),
-            OutlinedButton.icon(onPressed: () => setState(() => holders.add(_Holder('', 0))), icon: const Icon(Icons.add), label: Text(tr('Add field'))),
+            OutlinedButton.icon(onPressed: () => setState(() => holders.add(_Holder('', 0))), icon: const Icon(Lucide.plus), label: Text(tr('Add field'))),
             KV('Total', sar(counted), bold: true),
           ]),
         ),
@@ -374,12 +375,12 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
             child: FilledButton.icon(
               key: const Key('closing-save'),
               onPressed: saving ? null : save,
-              icon: const Icon(Icons.lock_outline),
+              icon: const Icon(Lucide.lock),
               label: Text(tr(saving ? 'Saving…' : (x.existing != null ? 'Update Closing' : 'Confirm Closing'))),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.share),
+            icon: const Icon(Lucide.share2),
             onPressed: () => shareCardImage(
               context,
               ShareCardData(
@@ -446,7 +447,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           KV('Difference', sar(c['difference']), bold: true),
           if ('${c['notes'] ?? ''}'.isNotEmpty) KV('Notes', '${c['notes']}'),
           const SizedBox(height: 8),
-          OutlinedButton.icon(onPressed: () => showEditHistory(context, 'daily_closings', '${c['id']}'), icon: const Icon(Icons.history), label: Text(tr('View Edit History'))),
+          OutlinedButton.icon(onPressed: () => showEditHistory(context, 'daily_closings', '${c['id']}'), icon: const Icon(Lucide.history), label: Text(tr('View Edit History'))),
           if (a.isAdmin)
             Row(children: [
               Expanded(
@@ -457,14 +458,14 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                     toast('${tr('Edit mode')}: ${c['closing_date']}');
                     _load();
                   },
-                  icon: const Icon(Icons.edit),
+                  icon: const Icon(Lucide.pencil),
                   label: Text(tr('Edit Closing')),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                  style: solidButton(AppColors.danger),
                   onPressed: () async {
                     if (!await confirm(s, 'Delete this closing?', danger: true, ok: 'Delete')) return;
                     try {
@@ -476,7 +477,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       toastError(e);
                     }
                   },
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(Lucide.trash2),
                   label: Text(tr('Delete')),
                 ),
               ),

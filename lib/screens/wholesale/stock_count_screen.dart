@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
@@ -82,7 +83,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
                           child: SizedBox(
                             height: 46,
                             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                              const Icon(Icons.play_circle_outline, color: Colors.white, size: 18),
+                              const Icon(Lucide.circlePlay, color: Colors.white, size: 18),
                               const SizedBox(width: 8),
                               Text(tr('Start Stock Count'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
                             ]),
@@ -138,7 +139,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
             child: Row(children: [
-              Icon(Icons.history, size: 15, color: AppColors.foreground),
+              Icon(Lucide.history, size: 15, color: AppColors.foreground),
               const SizedBox(width: 6),
               Expanded(child: Text(tr('Stock Count History'), style: const TextStyle(fontWeight: FontWeight.w600))),
               Text('${history.length} ${tr('sessions')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
@@ -190,7 +191,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
                     }
                     Share.share(b.toString());
                   },
-                  icon: const Icon(Icons.share),
+                  icon: const Icon(Lucide.share2),
                   label: Text(tr('Share')),
                 ),
               ),
@@ -211,7 +212,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
                         for (final a in adj) ['${a['product_name']}', num2(a['system_qty']), num2(a['physical_qty']), num2(a['diff_qty'])],
                       ], right: {1, 2, 3}),
                   ], text: 'Stock Count').catchError((e) => toastError(e)),
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  icon: const Icon(Lucide.fileText),
                   label: Text(tr('Export PDF')),
                 ),
               ),
@@ -346,7 +347,7 @@ class _StockCountSessionState extends State<StockCountSession> {
     final s = summary;
     return Scaffold(
       appBar: AppBar(title: Text('${session?['name'] ?? tr('Stock Count')}'), actions: [
-        if (!readonly) IconButton(icon: const Icon(Icons.qr_code_scanner), onPressed: _scan),
+        if (!readonly) IconButton(icon: const Icon(Lucide.scanLine), onPressed: _scan),
         if (!readonly)
           PopupMenuButton<String>(
             onSelected: (v) async {
@@ -381,7 +382,7 @@ class _StockCountSessionState extends State<StockCountSession> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: TextField(
-            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search name or barcode')),
+            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name or barcode')),
             onChanged: (v) {
               search = v;
               _deb?.cancel();

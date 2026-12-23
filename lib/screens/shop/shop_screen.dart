@@ -2,9 +2,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -12,6 +13,7 @@ import '../../core/rules.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
+import '../../ui/popup.dart';
 import '../../ui/share_card.dart';
 import '../../ui/widgets.dart';
 import '../shell.dart';
@@ -146,9 +148,10 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Future<void> _openForm({Map<String, dynamic>? editing, Map<String, dynamic>? delivery, String? kind}) async {
-    final r = await Navigator.of(context).push<Map>(MaterialPageRoute(
-      builder: (_) => ShopEntryForm(data: data!, editing: editing, editingDelivery: delivery, initialKind: kind),
-    ));
+    final r = await showSheet<Map>(
+      context,
+      (_) => ShopEntryForm(data: data!, editing: editing, editingDelivery: delivery, initialKind: kind),
+    );
     if (r?['view'] != null) {
       final e = data!.entries.where((x) => x['id'] == r!['view']).firstOrNull;
       if (e != null && mounted) _detail(e);
@@ -156,7 +159,7 @@ class _ShopScreenState extends State<ShopScreen> {
     if (r?['saved'] == true) await _load();
   }
 
-  Future<void> _remove(Map<String, dynamic> e) async {
+  Future<void> _remove(BuildContext popup, Map<String, dynamic> e) async {
     if (!await confirm(context, 'Move entry to Recycle Bin?',
         message: 'Linked transactions will be reversed. You can restore this from the Recycle Bin.', ok: 'Move to Bin', danger: true)) {
       return;
@@ -181,7 +184,7 @@ class _ShopScreenState extends State<ShopScreen> {
         await softDelete('shop_entries', '${e['id']}');
       }
       toast('Moved to Recycle Bin');
-      if (mounted) Navigator.of(context).pop();
+      if (popup.mounted) Navigator.pop(popup);
       await _load();
     } catch (err) {
       showActionError(err);
@@ -200,84 +203,97 @@ class _ShopScreenState extends State<ShopScreen> {
       'expense' => -toNum(e['expense_amount']),
       _ => toNum(e['withdraw_amount']),
     };
-    showSheet(
+    Widget money(String k) => SarText(e[k], size: 14);
+    showEntryPopup<void>(
       context,
-      (c) => FutureBuilder<Map<String, String>>(
-        future: profileNames(),
-        builder: (c, names) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          Text('${tr(t[0].toUpperCase() + t.substring(1))} ${tr('entry')}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          KV('Date', '${e['txn_date']}'),
-          KV('Shop', data!.shopName('${e['shop_id']}')),
-          KV('Cashier', data!.cashierName(e['cashier_id']?.toString()) ?? '—'),
-          KV('Entered by', names.data?['${e['created_by']}'] ?? '—'),
-          if (t == 'sale') ...[
-            KV('POS Sale', sar(e['pos_sale'])),
-            KV('Total Sale', sar(totalSale)),
-            KV('Cash Sale', sar(e['cash_sale'])),
-            KV('Bank Sale', sar(e['bank_sale'])),
-            KV('Credit Sale', sar(e['credit_sale'])),
-            KV('Plus / Minus', '${toNum(e['difference']) > 0 ? '+' : ''}${sar(e['difference'])}'),
-          ],
-          if (t == 'purchase') KV('Purchase Amount', sar(e['purchase_amount'])),
-          if (t == 'expense') KV('Expense Amount', sar(e['expense_amount'])),
-          if (t == 'withdraw') KV('Withdraw Amount', sar(e['withdraw_amount'])),
-          if ((e['notes'] ?? '').toString().isNotEmpty) KV('Notes', '${e['notes']}'),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(8)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Synced to Transactions'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
-              Text(tr(switch (t) {
+      title: '${t[0].toUpperCase()}${t.substring(1)} Entry',
+      children: (c) => [
+        PopRow('Date', '${e['txn_date']}'),
+        PopRow('Shop', data!.shopName('${e['shop_id']}')),
+        PopRow('Cashier', data!.cashierName(e['cashier_id']?.toString()) ?? '—'),
+        PopRow('Entered by', null, child: _enteredBy(e)),
+        if (t == 'sale') ...[
+          PopRow('POS Sale', null, child: money('pos_sale')),
+          PopRow('Total Sale', null, child: SarText(totalSale, size: 14)),
+          PopRow('Cash Sale', null, child: money('cash_sale')),
+          PopRow('Bank Sale', null, child: money('bank_sale')),
+          PopRow('Credit Sale', null, child: money('credit_sale')),
+          PopRow('Plus / Minus', null, child: SarText(e['difference'], size: 14, sign: true)),
+        ],
+        if (t == 'purchase') PopRow('Purchase Amount', null, child: money('purchase_amount')),
+        if (t == 'expense') PopRow('Expense Amount', null, child: money('expense_amount')),
+        if (t == 'withdraw') PopRow('Withdraw Amount', null, child: money('withdraw_amount')),
+        if ((e['notes'] ?? '').toString().isNotEmpty) PopRow('Notes', '${e['notes']}'),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: tintBox(),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('Synced to Transactions'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+            const SizedBox(height: 2),
+            Text(
+              tr(switch (t) {
                 'sale' => 'Cash sale → Cash In · Bank sale → Bank balance · Credit → no cash effect',
                 'purchase' => 'Recorded as Warehouse Purchase (Cash Out)',
                 'expense' => 'Recorded as Shop Expense (Cash Out)',
                 _ => 'Recorded as Bank Withdraw (adds to Cash in Hand)',
-              }), style: TextStyle(fontSize: 11, color: AppColors.muted)),
-              if (synced != 0) Text('${tr('Cash effect')}: ${synced > 0 ? '+' : ''}${sar(synced)}', style: const TextStyle(fontSize: 12)),
-            ]),
-          ),
-          const SizedBox(height: 8),
-          AttachmentView(e['attachment_url']?.toString()),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'shop_entries', '${e['id']}'), icon: const Icon(Icons.history, size: 18), label: Text(tr('History')))),
-            if (canEdit) ...[
-              const SizedBox(width: 6),
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('entry-edit'),
-                  onPressed: () {
-                    Navigator.pop(c);
-                    _openForm(editing: e);
-                  },
-                  icon: const Icon(Icons.edit, size: 18),
-                  label: Text(tr('Edit')),
-                ),
-              ),
-            ],
-            if (canDelete) ...[
-              const SizedBox(width: 6),
-              Expanded(
-                child: FilledButton.icon(
-                  key: const Key('entry-delete'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-                  onPressed: () => _remove(e),
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  label: Text(tr('Delete')),
-                ),
-              ),
+              }),
+              style: TextStyle(fontSize: 11, color: AppColors.muted),
+            ),
+            if (synced != 0) ...[
+              const SizedBox(height: 4),
+              Row(children: [Text('${tr('Cash effect')}: ', style: const TextStyle(fontSize: 11)), SarText(synced, size: 13.5, sign: true)]),
             ],
           ]),
-          if (canShare) ...[
-            const SizedBox(height: 8),
-            FilledButton.icon(onPressed: () => _shareEntry(e), icon: const Icon(Icons.share), label: Text(tr('Share as Image'))),
+        ),
+        const SizedBox(height: 6),
+        AttachmentView(e['attachment_url']?.toString()),
+      ],
+      actions: (c) => [
+        Row(children: [
+          Expanded(child: _popupButton(Lucide.history, 'History', () => showEditHistory(context, 'shop_entries', '${e['id']}'))),
+          if (canEdit) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: _popupButton(Lucide.pencil, 'Edit', () {
+                Navigator.pop(c);
+                _openForm(editing: e);
+              }, key: const Key('entry-edit')),
+            ),
+          ],
+          if (canDelete) ...[
+            const SizedBox(width: 8),
+            Expanded(child: _popupButton(Lucide.trash2, 'Delete', () => _remove(c, e), key: const Key('entry-delete'), danger: true)),
           ],
         ]),
-      ),
+        if (canShare) ...[const SizedBox(height: 8), _shareButton(() => _shareEntry(e))],
+      ],
     );
   }
+
+  Widget _enteredBy(Map<String, dynamic> e) => FutureBuilder<Map<String, String>>(
+        future: profileNames(),
+        builder: (c, names) => Text(names.data?['${e['created_by']}'] ?? '—', style: const TextStyle(fontSize: 13.5)),
+      );
+
+  Widget _popupButton(IconData icon, String label, VoidCallback onTap, {Key? key, bool danger = false}) {
+    const compact = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(40, 38)), padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)), tapTargetSize: MaterialTapTargetSize.shrinkWrap);
+    final child = Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 15),
+      const SizedBox(width: 7),
+      Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5))),
+    ]);
+    return danger
+        ? FilledButton(key: key, style: compact.merge(solidButton(AppColors.danger)), onPressed: onTap, child: child)
+        : OutlinedButton(key: key, style: compact, onPressed: onTap, child: child);
+  }
+
+  Widget _shareButton(VoidCallback onTap) => FilledButton.icon(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 15.5, fontWeight: FontWeight.w600)),
+        onPressed: onTap,
+        icon: const Icon(Lucide.share2, size: 18),
+        label: Text(tr('Share as Image')),
+      );
 
   void _shareEntry(Map<String, dynamic> e) {
     final t = '${e['entry_type']}';
@@ -321,85 +337,73 @@ class _ShopScreenState extends State<ShopScreen> {
 
   void _deliveryDetail(Map<String, dynamic> r) {
     final canEdit = a.isAdmin || r['created_by'] == AppSession.instance.user!.id;
-    showSheet(
+    showEntryPopup<void>(
       context,
-      (c) => FutureBuilder<Map<String, String>>(
-        future: profileNames(),
-        builder: (c, names) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          Text(tr('Delivery entry'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          KV('Date', '${r['entry_date']}'),
-          KV('Shop', data!.shopName('${r['shop_id']}')),
-          KV('Entered by', names.data?['${r['created_by']}'] ?? '—'),
-          for (final l in (r['lines'] as List? ?? [])) KV('${l['name']}', '${l['count']}'),
-          KV('Total Delivery', '${r['total_count']}', bold: true),
-          KV('Total Amount', sar(r['total_amount'])),
-          if ((r['notes'] ?? '').toString().isNotEmpty) KV('Notes', '${r['notes']}'),
-          AttachmentView(r['attachment_url']?.toString()),
-          const SizedBox(height: 12),
+      title: 'Delivery entry',
+      children: (c) => [
+        PopRow('Date', '${r['entry_date']}'),
+        PopRow('Shop', data!.shopName('${r['shop_id']}')),
+        PopRow('Entered by', null, child: _enteredBy(r)),
+        for (final l in (r['lines'] as List? ?? [])) PopRow('${l['name']}', '${l['count']}', bold: true),
+        PopRow('Total Delivery', '${r['total_count']}', bold: true),
+        PopRow('Total Amount', null, child: SarText(r['total_amount'], size: 14)),
+        if ((r['notes'] ?? '').toString().isNotEmpty) PopRow('Notes', '${r['notes']}'),
+        const SizedBox(height: 6),
+        AttachmentView(r['attachment_url']?.toString()),
+      ],
+      actions: (c) => [
+        if (canEdit || a.isAdmin) ...[
           Row(children: [
             if (canEdit)
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(c);
-                    _openForm(delivery: r);
-                  },
-                  icon: const Icon(Icons.edit),
-                  label: Text(tr('Edit')),
-                ),
+                child: _popupButton(Lucide.pencil, 'Edit', () {
+                  Navigator.pop(c);
+                  _openForm(delivery: r);
+                }),
               ),
-            if (a.isAdmin) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-                  onPressed: () async {
-                    if (!await confirm(c, 'Delete this delivery entry?', message: 'This cannot be undone. No other totals are affected.', ok: 'Delete', danger: true)) return;
-                    try {
-                      await db.from('shop_deliveries').delete().eq('id', r['id']);
-                      toast('Delivery deleted');
-                      if (c.mounted) Navigator.pop(c);
-                      await _load();
-                    } catch (e) {
-                      toastError(e);
-                    }
-                  },
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(tr('Delete')),
-                ),
-              ),
-            ],
+            if (canEdit && a.isAdmin) const SizedBox(width: 8),
+            if (a.isAdmin) Expanded(child: _popupButton(Lucide.trash2, 'Delete', () => _removeDelivery(c, r), danger: true)),
           ]),
           const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: () => shareCardImage(
-              context,
-              ShareCardData(
-                subtitle: '${data!.shopName('${r['shop_id']}')} • Accountant: AhsAN',
-                subtitleSecondary: 'Delivery Entry',
-                amount: sar(r['total_amount']),
-                amountLabel: 'Delivery Amount',
-                date: fmtDate(r['entry_date']),
-                badge: 'Delivery Entry',
-                accent: const Color(0xFF6366F1),
-                rows: [
-                  ShareRow('Date', '${r['entry_date']}'),
-                  for (final l in (r['lines'] as List? ?? [])) ShareRow('${l['name']}', '${l['count']} deliveries'),
-                  ShareRow('Total Delivery', '${r['total_count']}'),
-                  if (r['attachment_url'] != null) const ShareRow('Attachment', 'Yes'),
-                ],
-                notes: r['notes']?.toString(),
-                footerNote: 'Delivery Entry By ShRiAh Group',
-                caption: 'Delivery Entry By ShRiAh Group',
-              ),
-            ),
-            icon: const Icon(Icons.share),
-            label: Text(tr('Share as Image')),
-          ),
-        ]),
-      ),
+        ],
+        _shareButton(() => _shareDelivery(r)),
+      ],
     );
   }
+
+  Future<void> _removeDelivery(BuildContext popup, Map<String, dynamic> r) async {
+    if (!await confirm(context, 'Delete this delivery entry?', message: 'This cannot be undone. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+    try {
+      await db.from('shop_deliveries').delete().eq('id', r['id']);
+      toast('Delivery deleted');
+      if (popup.mounted) Navigator.pop(popup);
+      await _load();
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  void _shareDelivery(Map<String, dynamic> r) => shareCardImage(
+        context,
+        ShareCardData(
+          subtitle: '${data!.shopName('${r['shop_id']}')} • Accountant: AhsAN',
+          subtitleSecondary: 'Delivery Entry',
+          amount: sar(r['total_amount']),
+          amountLabel: 'Delivery Amount',
+          date: fmtDate(r['entry_date']),
+          badge: 'Delivery Entry',
+          accent: const Color(0xFF6366F1),
+          rows: [
+            ShareRow('Date', '${r['entry_date']}'),
+            for (final l in (r['lines'] as List? ?? [])) ShareRow('${l['name']}', '${l['count']} deliveries'),
+            ShareRow('Total Delivery', '${r['total_count']}'),
+            if (r['attachment_url'] != null) const ShareRow('Attachment', 'Yes'),
+          ],
+          notes: r['notes']?.toString(),
+          footerNote: 'Delivery Entry By ShRiAh Group',
+          caption: 'Delivery Entry By ShRiAh Group',
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -450,6 +454,10 @@ class _ShopScreenState extends State<ShopScreen> {
             PopupMenuButton<String>(
               key: const Key('shop-menu'),
               tooltip: tr('Shop actions'),
+              position: PopupMenuPosition.under,
+              offset: const Offset(0, 6),
+              constraints: const BoxConstraints(minWidth: 220, maxWidth: 240),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Color.lerp(AppColors.border, AppColors.primary, .14)!)),
               onSelected: (v) {
                 if (v == 'new') _openForm();
                 if (v == 'mgmt') goRoute(context, 'shop-management');
@@ -457,22 +465,28 @@ class _ShopScreenState extends State<ShopScreen> {
                 if (v == 'report') showShopReport(context, d, list, shopFilter, label);
                 if (v == 'xlsx') exportShopExcel(d, list, label).catchError((e) => toastError(e));
                 if (v == 'pdf') exportShopLedgerPdf(d, list, shopFilter, label).catchError((e) => toastError(e));
+                if (v == 'share') shareShopReport(context, d, list, shopFilter, label);
               },
               itemBuilder: (c) => [
-                PopupMenuItem(value: 'new', child: Text(tr('New Entry'))),
-                PopupMenuItem(value: 'mgmt', child: Text(tr('Shop Management'))),
-                if (AppSession.instance.access!.isAdmin) PopupMenuItem(value: 'import', child: Text(tr('Import Sales'))),
+                menuItem('new', Lucide.plus, 'New Entry', primary: true),
+                const PopupMenuDivider(),
+                menuHeading('Shop Tools'),
+                menuItem('mgmt', Lucide.store, 'Shop Management'),
+                const PopupMenuDivider(),
+                menuItem('import', Lucide.fileSpreadsheet, 'Import Sales'),
+                menuItem('report', Lucide.chartColumn, 'Generate Report'),
                 if (rules?.canExport ?? true) ...[
-                  PopupMenuItem(value: 'report', child: Text(tr('Generate Report'))),
-                  PopupMenuItem(value: 'xlsx', child: Text(tr('Export Excel'))),
-                  PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
+                  const PopupMenuDivider(),
+                  menuItem('xlsx', Lucide.fileDown, 'Export Excel'),
+                  menuItem('pdf', Lucide.fileText, 'Export PDF'),
+                  menuItem('share', Lucide.share2, 'Share Report'),
                 ],
               ],
               child: Container(
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
-                child: Icon(Icons.more_vert, size: 20, color: AppColors.foreground),
+                child: Icon(Lucide.ellipsisVertical, size: 20, color: AppColors.foreground),
               ),
             ),
           ]),
@@ -529,9 +543,27 @@ class _ShopScreenState extends State<ShopScreen> {
           if (shopFilter != 'all')
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: InputChip(
-                label: Text('${d.shopName(shopFilter)} · ${tr(label)}'),
-                onDeleted: () => setState(() => shopFilter = 'all'),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 5, 6, 5),
+                decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .05), borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
+                child: Row(children: [
+                  Icon(Lucide.store, size: 14, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(d.shopName(shopFilter), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
+                    child: Text(tr(label), style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600)),
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    key: const Key('clear-shop'),
+                    customBorder: const CircleBorder(),
+                    onTap: () => setState(() => shopFilter = 'all'),
+                    child: Padding(padding: const EdgeInsets.all(7), child: Icon(Lucide.x, size: 14, color: AppColors.muted)),
+                  ),
+                ]),
               ),
             ),
           const SizedBox(height: 12),
@@ -541,7 +573,7 @@ class _ShopScreenState extends State<ShopScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
                 child: Row(children: [
-                  Icon(Icons.account_balance_wallet_outlined, size: 17, color: AppColors.primary),
+                  Icon(Lucide.wallet, size: 17, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(shopFilter == 'all' ? tr('All Shops · Recent Entries') : '${d.shopName(shopFilter)} · ${tr('Recent Entries')}',
@@ -557,36 +589,24 @@ class _ShopScreenState extends State<ShopScreen> {
                 child: Row(children: [
                   for (final o in const [['all', 'All'], ['pos_sale', 'POS Sale'], ['cash_sale', 'Cash Sale'], ['bank_sale', 'Bank Sale'], ['credit_sale', 'Credit Sale'],
                     ['purchase', 'Purchase'], ['expense', 'Expense'], ['withdraw', 'Withdraw'], ['difference', 'Plus/Minus']])
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: FilterChip(
-                        key: Key('type-${o[0]}'),
-                        label: Text(tr(o[1]), style: const TextStyle(fontSize: 12)),
-                        selected: o[0] == 'all' ? active.isEmpty && !dlvOnly : !dlvOnly && active.contains(o[0]),
-                        onSelected: (_) => setState(() {
-                          dlvOnly = false;
-                          visible = 20;
-                          if (o[0] == 'all') {
-                            active.clear();
-                          } else if (!active.remove(o[0])) {
-                            active.add(o[0]);
-                          }
-                        }),
-                      ),
-                    ),
-                  FilterChip(
-                    label: Text(tr('Delivery'), style: const TextStyle(fontSize: 12)),
-                    selected: dlvOnly,
-                    onSelected: (_) => setState(() {
-                      active.clear();
-                      dlvOnly = !dlvOnly;
+                    _typePill(o[0], o[1], o[0] == 'all' ? active.isEmpty && !dlvOnly : !dlvOnly && active.contains(o[0]), () {
+                      dlvOnly = false;
+                      visible = 20;
+                      if (o[0] == 'all') {
+                        active.clear();
+                      } else if (!active.remove(o[0])) {
+                        active.add(o[0]);
+                      }
                     }),
-                  ),
+                  _typePill('delivery', 'Delivery', dlvOnly, () {
+                    active.clear();
+                    dlvOnly = !dlvOnly;
+                  }),
                 ]),
               ),
               if (dlvOnly) ...[
                 _deliverySummary(dlv, label),
-                for (final r in dlv) _deliveryRow(r),
+                for (final r in dlv) ...[Divider(height: 1, color: AppColors.border), _deliveryRow(r)],
               ] else ...[
                 Container(
                   margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
@@ -599,13 +619,16 @@ class _ShopScreenState extends State<ShopScreen> {
                         Text('${tr(label)} · ${list.length} ${tr(list.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
                       ]),
                     ),
-                    Money(total.value, key: const Key('filter-total'), size: 19, color: total.color),
+                    SarText(total.value, key: const Key('filter-total'), size: 20, color: total.color),
                   ]),
                 ),
                 if (list.isEmpty && !(active.isEmpty && dlv.isNotEmpty))
                   Padding(padding: const EdgeInsets.all(24), child: Text(tr('No entries for this filter.'), textAlign: TextAlign.center))
                 else
-                  for (final it in items) it['t'] == 'd' ? _deliveryRow(it['d'] as Map<String, dynamic>) : _entryRow(it['e'] as Map<String, dynamic>),
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) Divider(height: 1, color: AppColors.border),
+                    items[i]['t'] == 'd' ? _deliveryRow(items[i]['d'] as Map<String, dynamic>) : _entryRow(items[i]['e'] as Map<String, dynamic>),
+                  ],
                 if (list.length > shown.length)
                   Padding(
                     padding: const EdgeInsets.all(8),
@@ -622,16 +645,28 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Widget _dateBtn(String label, String v, ValueChanged<String> on) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        FieldLabel(label),
-        OutlinedButton(
-          onPressed: () async {
-            final d = await pickDate(context, v.isEmpty ? DateTime.now() : DateTime.parse(v));
-            if (d != null) on(ymd(d));
-          },
-          child: Text(v.isEmpty ? tr('Pick date') : v),
+  Widget _typePill(String k, String label, bool on, VoidCallback change) => Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: GestureDetector(
+          key: Key('type-$k'),
+          onTap: () => setState(change),
+          child: Container(
+            height: 34,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            decoration: BoxDecoration(
+              gradient: on ? primaryGradient() : null,
+              color: on ? null : AppColors.card,
+              borderRadius: BorderRadius.circular(UiPrefs.instance.aurora ? 13 : 99),
+              border: on ? null : Border.all(color: AppColors.border),
+              boxShadow: on ? [BoxShadow(color: AppColors.primary.withValues(alpha: .35), blurRadius: 12, spreadRadius: -4, offset: const Offset(0, 4))] : null,
+            ),
+            child: Text(tr(label), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: on ? Colors.white : AppColors.muted)),
+          ),
         ),
-      ]);
+      );
+
+  Widget _dateBtn(String label, String v, ValueChanged<String> on) => DateField(label: label, value: v, onChanged: on);
 
   /// New UI list row (styles.css "NEW UI · Shop page").
   Widget _shopRow(Map<String, dynamic> s, ShopPositions pos, ({String from, String to}) b) {
@@ -662,21 +697,21 @@ class _ShopScreenState extends State<ShopScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Container(width: 28, height: 28, decoration: BoxDecoration(color: const Color(0x1AF59E0B), borderRadius: BorderRadius.circular(9)), child: const Icon(Icons.storefront_outlined, size: 15, color: Color(0xFFF59E0B))),
+              Container(width: 28, height: 28, decoration: BoxDecoration(color: const Color(0x1AF59E0B), borderRadius: BorderRadius.circular(9)), child: const Icon(Lucide.store, size: 15, color: Color(0xFFF59E0B))),
               const SizedBox(width: 8),
               Expanded(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
             ]),
             const SizedBox(height: 10),
             Text(tr('Balance').toUpperCase(), style: TextStyle(fontSize: 9.5, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: AppColors.muted)),
-            Money(bal, size: 22, color: bal > 0 ? const Color(0xFF10B981) : bal < 0 ? const Color(0xFFF43F5E) : AppColors.foreground),
+            SarText(bal, size: 22, sign: true, color: bal > 0 ? const Color(0xFF10B981) : bal < 0 ? const Color(0xFFF43F5E) : AppColors.foreground),
             const SizedBox(height: 8),
             Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
             const SizedBox(height: 8),
             Row(children: [
-              const Icon(Icons.trending_up, size: 13, color: Color(0xFF10B981)),
+              const Icon(Lucide.trendingUp, size: 13, color: Color(0xFF10B981)),
               const SizedBox(width: 3),
               Expanded(child: Text(num2(t.cashIn), style: const TextStyle(fontSize: 13, color: Color(0xFF10B981)))),
-              const Icon(Icons.trending_down, size: 13, color: Color(0xFFF43F5E)),
+              const Icon(Lucide.trendingDown, size: 13, color: Color(0xFFF43F5E)),
               const SizedBox(width: 3),
               Text(num2(t.simpleExpense), style: const TextStyle(fontSize: 13, color: Color(0xFFF43F5E))),
             ]),
@@ -695,12 +730,12 @@ class _ShopScreenState extends State<ShopScreen> {
       final fg = zero ? AppColors.muted : neg ? const Color(0xFFE11D48) : bank ? const Color(0xFF0B86A8) : const Color(0xFF0F9F6E);
       final bg = zero ? AppColors.soft : neg ? const Color(0x24F43F5E) : bank ? const Color(0x2606B6D4) : const Color(0x2610B981);
       return Container(
-        width: small ? 76 : 98, // small phones: keep room for the shop name
+        width: small ? 76 : 104, // small phones: keep room for the shop name
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, letterSpacing: .5, color: fg.withValues(alpha: .8))),
-          Text(bank ? '${v > 0 ? '+' : ''}${num2(v)}' : '${v > 0 ? '+' : ''}${NumberFormat('#,##0.##').format(v)}', maxLines: 1, style: TextStyle(fontSize: small ? 11.5 : 14, fontWeight: FontWeight.w800, color: fg)),
+          Text(signedMoney(v, whole: !bank), maxLines: 1, style: TextStyle(fontSize: small ? 11.5 : 14, fontWeight: FontWeight.w800, color: neg && bank ? const Color(0xFFF97316) : fg)),
         ]),
       );
     }
@@ -712,7 +747,7 @@ class _ShopScreenState extends State<ShopScreen> {
         color: selected ? AppColors.primary.withValues(alpha: .09) : null,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(children: [
-          Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(11)), child: Icon(Icons.storefront_outlined, size: 17, color: AppColors.primary)),
+          Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(11)), child: Icon(Lucide.store, size: 17, color: AppColors.primary)),
           const SizedBox(width: 8),
           Expanded(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -.2))),
           if (viewCash) ...[chip('Cash', cashPos, false), const SizedBox(width: 6), chip('Bank', expectedBank, true)],
@@ -770,7 +805,7 @@ class _ShopScreenState extends State<ShopScreen> {
               width: 26,
               height: 26,
               decoration: BoxDecoration(color: simple ? const Color(0x1AF59E0B) : AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
-              child: Icon(Icons.storefront_outlined, size: 14, color: simple ? const Color(0xFFF59E0B) : AppColors.primary),
+              child: Icon(Lucide.store, size: 14, color: simple ? const Color(0xFFF59E0B) : AppColors.primary),
             ),
             const SizedBox(width: 6),
             Expanded(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
@@ -784,9 +819,9 @@ class _ShopScreenState extends State<ShopScreen> {
             Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
             const SizedBox(height: 6),
             Row(children: [
-              const Icon(Icons.trending_up, size: 12, color: Color(0xFF10B981)),
+              const Icon(Lucide.trendingUp, size: 12, color: Color(0xFF10B981)),
               Expanded(child: Text(num2(t.cashIn), style: const TextStyle(fontSize: 11, color: Color(0xFF10B981)))),
-              const Icon(Icons.trending_down, size: 12, color: Color(0xFFF43F5E)),
+              const Icon(Lucide.trendingDown, size: 12, color: Color(0xFFF43F5E)),
               Text(num2(t.simpleExpense), style: const TextStyle(fontSize: 11, color: Color(0xFFF43F5E))),
             ]),
           ] else if (viewCash) ...[
@@ -806,75 +841,93 @@ class _ShopScreenState extends State<ShopScreen> {
     final def = t == 'sale' ? toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) : shopEntryAmount(e);
     final applicable = active.where((f) => ['purchase', 'expense', 'withdraw'].contains(f) ? t == f : t == 'sale').toList();
     final shownAmt = applicable.isNotEmpty ? applicable.fold<double>(0, (s, f) => s + toNum(e[filterField[f]![0]])) : def;
-    final color = switch (t) {
-      'sale' => const Color(0xFF15803D),
-      'purchase' => const Color(0xFFC2410C),
-      'expense' => const Color(0xFFB91C1C),
-      _ => const Color(0xFF1D4ED8),
+    final (Color tint, Color text, Color edge, Color fill) = switch (t) {
+      'sale' => (const Color(0xFF10B981), const Color(0xFF15803D), const Color(0xFF86EFAC), const Color(0xFFDCFCE7)),
+      'purchase' => (const Color(0xFFF59E0B), const Color(0xFFC2410C), const Color(0xFFFDBA74), const Color(0xFFFFEDD5)),
+      'expense' => (const Color(0xFFF43F5E), const Color(0xFFB91C1C), const Color(0xFFFCA5A5), const Color(0xFFFEE2E2)),
+      _ => (const Color(0xFF0EA5E9), const Color(0xFF1D4ED8), const Color(0xFF93C5FD), const Color(0xFFDBEAFE)),
     };
     final icon = switch (t) {
-      'sale' => Icons.shopping_cart_outlined,
-      'purchase' => Icons.inventory_2_outlined,
-      'expense' => Icons.description_outlined,
-      _ => Icons.payments_outlined,
+      'sale' => Lucide.shoppingCart,
+      'purchase' => Lucide.package,
+      'expense' => Lucide.fileText,
+      _ => Lucide.banknote,
     };
-    return InkWell(
+    return _row(
       key: Key('entry-${e['id']}'),
       onTap: () => _detail(e),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(children: [
-          CircleAvatar(radius: 18, backgroundColor: color.withValues(alpha: 0.1), child: Icon(icon, size: 18, color: color)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 4, runSpacing: 2, children: [
-                _badge(data!.shopName('${e['shop_id']}'), _tone('${e['shop_id']}'), solid: true),
-                _badge(t.toUpperCase(), color),
-                if (t == 'sale') _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA)),
-                if (isOfflinePending(e)) const OfflineTag(),
-              ]),
-              const SizedBox(height: 2),
-              Text('${e['txn_date']}${(e['notes'] ?? '').toString().isNotEmpty ? ' · ${e['notes']}' : ''}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            ]),
-          ),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(sar(shownAmt), style: const TextStyle(fontWeight: FontWeight.w700)),
-            if (applicable.isNotEmpty)
-              Text(applicable.map((f) => tr(filterField[f]![1])).join(' + ').toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
-          ]),
-        ]),
-      ),
+      icon: icon,
+      tint: tint,
+      badges: [
+        _shopBadge('${e['shop_id']}'),
+        _badge(t.toUpperCase(), text, fill, edge),
+        if (t == 'sale' && MediaQuery.sizeOf(context).width >= 350) Flexible(child: _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA), const Color(0xFFE0E7FF), const Color(0xFFC7D2FE), icon: Lucide.user, round: true)),
+        if (isOfflinePending(e)) const OfflineTag(),
+      ],
+      line: '${e['txn_date']}${(e['notes'] ?? '').toString().isNotEmpty ? ' · ${e['notes']}' : ''}',
+      amount: shownAmt,
+      under: applicable.isEmpty
+          ? null
+          : Text(applicable.map((f) => tr(filterField[f]![1])).join(' + ').toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: .5, color: AppColors.muted)),
     );
   }
 
-  Widget _badge(String text, Color c, {bool solid = false}) => Container(
-        constraints: const BoxConstraints(maxWidth: 110),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(color: solid ? c : c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
-        child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: solid ? Colors.white : c)),
-      );
-
-  Widget _deliveryRow(Map<String, dynamic> r) => InkWell(
-        onTap: () => _deliveryDetail(r),
-        child: Container(
-          color: AppColors.primary.withValues(alpha: 0.03),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  Widget _row({Key? key, required VoidCallback onTap, required IconData icon, required Color tint, required List<Widget> badges, required String line, required dynamic amount, Widget? under}) => InkWell(
+        key: key,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           child: Row(children: [
-            const CircleAvatar(radius: 18, child: Icon(Icons.two_wheeler, size: 18)),
-            const SizedBox(width: 10),
+            Container(width: 36, height: 36, decoration: BoxDecoration(shape: BoxShape.circle, color: tint.withValues(alpha: .1)), child: Icon(icon, size: 16, color: tint)),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Wrap(spacing: 4, children: [_badge(data!.shopName('${r['shop_id']}'), _tone('${r['shop_id']}'), solid: true), _badge('DELIVERY', AppColors.primary)]),
-                Text('${r['entry_date']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Row(children: [
+                  for (var i = 0; i < badges.length; i++) ...[if (i > 0) const SizedBox(width: 4), badges[i]],
+                ]),
+                const SizedBox(height: 3),
+                Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
+            const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(sar(r['total_amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text('${r['total_count']} ${tr('deliveries')}', style: TextStyle(fontSize: 11, color: AppColors.primary)),
+              SarText(amount, size: 15),
+              if (under != null) ...[const SizedBox(height: 2), under],
             ]),
           ]),
+        ),
+      );
+
+  /// Shop name in its own solid colour. Shares the line with the other badges, so it gives way first.
+  Widget _shopBadge(String id) {
+    final c = _tone(id);
+    return Flexible(child: _badge(data!.shopName(id), c == const Color(0xFFEAB308) ? Colors.black : Colors.white, c, c));
+  }
+
+  Widget _badge(String text, Color c, Color fill, Color edge, {IconData? icon, bool round = false}) => Container(
+        height: 18,
+        constraints: const BoxConstraints(maxWidth: 96),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(round ? 99 : 6), border: Border.all(color: edge)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 10, color: c), const SizedBox(width: 2)],
+          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9.8, height: 1.1, fontWeight: FontWeight.w600, color: c))),
+        ]),
+      );
+
+  Widget _deliveryRow(Map<String, dynamic> r) => CustomPaint(
+        foregroundPainter: _DashedEdge(AppColors.primary.withValues(alpha: .6)),
+        child: ColoredBox(
+          color: AppColors.primary.withValues(alpha: .03),
+          child: _row(
+            onTap: () => _deliveryDetail(r),
+            icon: Lucide.bike,
+            tint: AppColors.primary,
+            badges: [_shopBadge('${r['shop_id']}'), _badge(tr('Delivery').toUpperCase(), AppColors.primary, AppColors.primary.withValues(alpha: .15), AppColors.primary.withValues(alpha: .3))],
+            line: '${r['entry_date']}',
+            amount: r['total_amount'],
+            under: Text('${r['total_count']} ${tr('deliveries')}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+          ),
         ),
       );
 
@@ -892,67 +945,146 @@ class _ShopScreenState extends State<ShopScreen> {
     }
     final list = byMan.values.toList()..sort((x, y) => y.count - x.count);
     final max = list.isEmpty ? 1 : (list.first.count == 0 ? 1 : list.first.count);
-    return Padding(
-      padding: const EdgeInsets.all(12),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(0, 8, 0, 0),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      color: AppColors.primary.withValues(alpha: .05),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text('${tr('Total Delivery')}\n${tr(label)} · ${rowsL.length} ${tr(rowsL.length == 1 ? 'entry' : 'entries')}', style: const TextStyle(fontSize: 11))),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('Total Delivery').toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 1.3, color: AppColors.primary)),
+              const SizedBox(height: 2),
+              Text('${tr(label)} · ${rowsL.length} ${tr(rowsL.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+            ]),
+          ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('$total', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.primary)),
-            Text('${tr('Amount')} ${sar(amount)}', style: const TextStyle(fontSize: 11)),
+            Text('$total', style: TextStyle(fontSize: 30, height: 1, fontWeight: FontWeight.w800, color: AppColors.primary)),
+            const SizedBox(height: 4),
+            Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr('Amount')} '), TextSpan(text: sar(amount), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
           ]),
         ]),
+        if (list.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(tr('Delivery man wise').toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .6, color: AppColors.muted)),
+        ],
         for (var i = 0; i < list.length; i++)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(children: [
-                Row(children: [
-                  CircleAvatar(radius: 16, child: Text(list[i].name.trim().isEmpty ? '?' : list[i].name.trim()[0].toUpperCase())),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text('${list[i].name}${i == 0 && list.length > 1 ? '  ★ ${tr('Top')}' : ''}\n${list[i].days.length} ${tr(list[i].days.length == 1 ? 'day' : 'days')} · ${total == 0 ? 0 : (list[i].count * 100 / total).round()}%',
-                        style: const TextStyle(fontSize: 12)),
-                  ),
-                  Text('${list[i].count}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                ]),
-                const SizedBox(height: 4),
-                LinearProgressIndicator(value: list[i].count / max, minHeight: 5, borderRadius: BorderRadius.circular(4)),
+          Container(
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+            child: Column(children: [
+              Row(children: [
+                InitialCircle(list[i].name, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Flexible(child: Text(list[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                      if (i == 0 && list.length > 1)
+                        Container(
+                          margin: const EdgeInsets.only(left: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(6)),
+                          child: Text(tr('Top').toUpperCase(), style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFFD97706))),
+                        ),
+                    ]),
+                    Text('${list[i].days.length} ${tr(list[i].days.length == 1 ? 'day' : 'days')} · ${total == 0 ? 0 : (list[i].count * 100 / total).round()}%', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  ]),
+                ),
+                Text('${list[i].count}', style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
               ]),
-            ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(value: list[i].count / max, minHeight: 6, borderRadius: BorderRadius.circular(9), backgroundColor: AppColors.soft, color: AppColors.primary),
+            ]),
           ),
-        if (rowsL.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(tr('No deliveries for this period.'), textAlign: TextAlign.center)),
+        if (rowsL.isEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(tr('No deliveries for this period.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: AppColors.muted))),
       ]),
     );
   }
 
-  Widget _fab() {
-    final shops = data?.shops ?? [];
-    final anyFull = shops.any((s) => !isSimpleShop(s));
-    return RoundFab(
-      key: const Key('shop-fab'),
-      icon: Icons.shopping_cart_outlined,
-      tooltip: tr('Sale'),
-      onPressed: () => _openForm(kind: 'sale'),
-    ).let((fab) => GestureDetector(
-          onLongPress: () async {
-            final k = await showModalBottomSheet<String>(
-              context: context,
-              builder: (c) => SafeArea(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  if (anyFull) ListTile(leading: const Icon(Icons.inventory_2_outlined), title: Text(tr('Purchase')), onTap: () => Navigator.pop(c, 'purchase')),
-                  if (anyFull) ListTile(leading: const Icon(Icons.payments_outlined), title: Text(tr('Withdraw')), onTap: () => Navigator.pop(c, 'withdraw')),
-                  ListTile(leading: const Icon(Icons.account_balance_wallet_outlined), title: Text(tr('Expense')), onTap: () => Navigator.pop(c, 'expense')),
-                ]),
-              ),
-            );
-            if (k != null) _openForm(kind: k);
-          },
-          child: fab,
-        ));
+  final _fabKey = GlobalKey();
+
+  /// Tap = new sale. Long press = the web's speed dial (Purchase, Withdraw, Expense) above the button.
+  Widget _fab() => GestureDetector(
+        key: _fabKey,
+        onLongPress: _speedDial,
+        child: RoundFab(key: const Key('shop-fab'), icon: Lucide.shoppingCart, tooltip: '', onPressed: () => _openForm(kind: 'sale')),
+      );
+
+  Future<void> _speedDial() async {
+    final box = _fabKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    HapticFeedback.mediumImpact();
+    final screen = MediaQuery.sizeOf(context);
+    final at = box.localToGlobal(Offset.zero);
+    final anyFull = data?.shops.any((s) => !isSimpleShop(s)) ?? false;
+    final actions = [
+      if (anyFull) ('purchase', 'Purchase', Lucide.package, const [Color(0xFF0EA5E9), Color(0xFF4F46E5)]),
+      if (anyFull) ('withdraw', 'Withdraw', Lucide.banknote, const [Color(0xFFF59E0B), Color(0xFFEA580C)]),
+      ('expense', 'Expense', Lucide.wallet, const [Color(0xFFF43F5E), Color(0xFFDB2777)]),
+    ];
+    final k = await showDialog<String>(
+      context: context,
+      useSafeArea: false,
+      barrierColor: Colors.black.withValues(alpha: .3),
+      builder: (c) => PopupBlur(
+        child: Stack(children: [
+          Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => Navigator.pop(c))),
+          Positioned(
+            right: screen.width - at.dx - box.size.width,
+            bottom: screen.height - at.dy - box.size.height,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                for (final x in actions)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8, right: 3),
+                    child: InkWell(
+                      key: Key('dial-${x.$1}'),
+                      onTap: () => Navigator.pop(c, x.$1),
+                      child: Row(children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
+                          child: Text(tr(x.$2), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500)),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: x.$4)),
+                          child: Icon(x.$3, size: 18, color: Colors.white),
+                        ),
+                      ]),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                RoundFab(icon: Lucide.shoppingCart, tooltip: '', onPressed: () => Navigator.pop(c)),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+    if (k != null && mounted) _openForm(kind: k);
   }
 }
 
-extension _Let<T> on T {
-  R let<R>(R Function(T) f) => f(this);
+/// Dashed line on the left of a delivery row (border-dashed border-l-2).
+class _DashedEdge extends CustomPainter {
+  final Color color;
+  _DashedEdge(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    for (double y = 2; y < size.height; y += 8) {
+      canvas.drawLine(Offset(1, y), Offset(1, y + 5 > size.height ? size.height : y + 5), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedEdge old) => old.color != color;
 }

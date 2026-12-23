@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
@@ -215,7 +216,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
 
   Widget _badge(String level, String text) {
     final c = level == 'ok' ? AppColors.primary : level == 'error' ? AppColors.danger : level == 'warn' ? const Color(0xFFB45309) : AppColors.muted;
-    final i = level == 'ok' ? Icons.check_circle_outline : level == 'error' ? Icons.cancel_outlined : level == 'warn' ? Icons.warning_amber_rounded : Icons.info_outline;
+    final i = level == 'ok' ? Lucide.circleCheck : level == 'error' ? Lucide.circleX : level == 'warn' ? Lucide.triangleAlert : Lucide.info;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
@@ -489,12 +490,12 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     Expanded(
                       child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
                         Text(tr(def.$2), style: const TextStyle(fontSize: 13.5)),
-                        if (def.$3) Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(4)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.lock_outline, size: 10, color: AppColors.muted), const SizedBox(width: 2), Text(tr('Required'), style: TextStyle(fontSize: 10, color: AppColors.muted))])),
+                        if (def.$3) Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(4)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.lock, size: 10, color: AppColors.muted), const SizedBox(width: 2), Text(tr('Required'), style: TextStyle(fontSize: 10, color: AppColors.muted))])),
                       ]),
                     ),
                     if (k == 'a4_columns') ...[
-                      IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Move up'), icon: const Icon(Icons.arrow_upward, size: 16), onPressed: i == 0 ? null : () => setState(() => cols.insert(i - 1, cols.removeAt(i)))),
-                      IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Move down'), icon: const Icon(Icons.arrow_downward, size: 16), onPressed: i == cols.length - 1 ? null : () => setState(() => cols.insert(i + 1, cols.removeAt(i)))),
+                      IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Move up'), icon: const Icon(Lucide.arrowUp, size: 16), onPressed: i == 0 ? null : () => setState(() => cols.insert(i - 1, cols.removeAt(i)))),
+                      IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Move down'), icon: const Icon(Lucide.arrowDown, size: 16), onPressed: i == cols.length - 1 ? null : () => setState(() => cols.insert(i + 1, cols.removeAt(i)))),
                     ],
                     Switch(value: cols[i]['on'] == true, onChanged: def.$3 ? null : (v) => setState(() => cols[i]['on'] = v)),
                   ]),
@@ -603,7 +604,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             const SizedBox(height: 6),
             OutlinedButton.icon(
               onPressed: () => launchUrl(Uri.parse('https://shriah.shop/invoice-settings'), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.open_in_new, size: 16),
+              icon: const Icon(Lucide.externalLink, size: 16),
               label: Text(tr('Open ZATCA setup in web app')),
             ),
           ]),
@@ -720,7 +721,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: GradientButton(tr(saving ? 'Saving…' : 'Save changes'), key: const Key('is-save'), icon: Icons.save_outlined, height: 48, onPressed: saving ? null : _save)),
+            Expanded(child: GradientButton(tr(saving ? 'Saving…' : 'Save changes'), key: const Key('is-save'), icon: Lucide.save, height: 48, onPressed: saving ? null : _save)),
           ]),
         ),
     ]);

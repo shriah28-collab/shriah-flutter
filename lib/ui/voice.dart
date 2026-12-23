@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'lucide.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 import 'widgets.dart';
@@ -67,7 +68,7 @@ class _MicButtonState extends State<MicButton> {
   Widget build(BuildContext context) => IconButton(
         tooltip: tr('Voice search'),
         style: on ? IconButton.styleFrom(backgroundColor: AppColors.danger, foregroundColor: Colors.white) : null,
-        icon: Transform.scale(scale: 1 + level * .5, child: const Icon(Icons.mic_none_rounded, size: 21)),
+        icon: Transform.scale(scale: 1 + level * .5, child: const Icon(Lucide.mic, size: 21)),
         onPressed: _tap,
       );
 }

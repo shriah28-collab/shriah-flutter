@@ -52,7 +52,7 @@ class _FinalVerificationState extends State<_FinalVerification> {
                       toastError(e);
                     }
                   },
-                  icon: const Icon(Icons.image),
+                  icon: const Icon(Lucide.image),
                   label: Text(tr('View Image')),
                 ),
               if (v['can_reopen'] == true)
@@ -70,7 +70,7 @@ class _FinalVerificationState extends State<_FinalVerification> {
                             ptError(e);
                           }
                         },
-                  icon: const Icon(Icons.lock_open),
+                  icon: const Icon(Lucide.lockOpen),
                   label: Text(tr('Reopen')),
                 ),
             ]),
@@ -92,7 +92,7 @@ class _FinalVerificationState extends State<_FinalVerification> {
                       }
                       if (mounted) setState(() => busy = false);
                     },
-              icon: Icon(path == null ? Icons.photo_camera : Icons.check_circle),
+              icon: Icon(path == null ? Lucide.camera : Lucide.circleCheck),
               label: Text(tr(path == null ? 'Attach verification image' : 'Image attached')),
             ),
             if (blocker != null) Text(tr(blocker), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
@@ -267,7 +267,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             KV('Company VAT Number', vatNo.isEmpty ? (companyId == null ? tr('Select a company') : tr('VAT Number not available')) : vatNo),
             OutlinedButton.icon(
               key: const Key('pt-qr'),
-              icon: const Icon(Icons.qr_code_scanner),
+              icon: const Icon(Lucide.scanLine),
               label: Text(tr('QR Reader')),
               onPressed: () async {
                 final raw = await scanBarcode(ctx, title: 'QR Reader');
@@ -397,7 +397,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             Wrap(spacing: 6, children: [
               for (final f in atts) InputChip(label: Text(f.name, overflow: TextOverflow.ellipsis), onDeleted: () => set(() => atts.remove(f))),
               ActionChip(
-                avatar: const Icon(Icons.add_a_photo, size: 16),
+                avatar: const Icon(Lucide.camera, size: 16),
                 label: Text(tr('Invoice photo')),
                 onPressed: () async {
                   final f = await pickAttachment(ctx);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/app_update.dart';
 import '../core/calc.dart';
 import '../core/i18n.dart';
@@ -26,34 +27,34 @@ class _Nav {
 
 // Same order and checks as NAV_GROUPS / BOTTOM_NAV in src/routes/_app.tsx.
 const _bottom = [
-  _Nav('summary', 'Home', Icons.home_outlined, pageKey: 'summary'),
-  _Nav('shop', 'Shop', Icons.storefront_outlined, pageKey: 'shop'),
-  _Nav('store-admin', 'WholeSale', Icons.language, pageKey: 'store-admin'),
-  _Nav('reports', 'Reports', Icons.description_outlined, pageKey: 'reports'),
+  _Nav('summary', 'Home', Lucide.house, pageKey: 'summary'),
+  _Nav('shop', 'Shop', Lucide.store, pageKey: 'shop'),
+  _Nav('store-admin', 'WholeSale', Lucide.globe, pageKey: 'store-admin'),
+  _Nav('reports', 'Reports', Lucide.fileText, pageKey: 'reports'),
 ];
 
 const _groups = <String, List<_Nav>>{
   '': [
-    _Nav('ai-insights', 'ShRiAh AI', Icons.auto_awesome, pageKey: 'ai-insights'),
-    _Nav('purchase-tax', 'Purchase Tax Management', Icons.receipt_long, pageKey: 'purchase-tax'),
-    _Nav('price-compare', 'Price Compare', Icons.trending_up, pageKey: 'price-compare'),
-    _Nav('company-vault', 'Company Vault', Icons.folder_special_outlined, pageKey: 'company-vault'),
-    _Nav('company-transactions', 'Company Transactions', Icons.apartment, pageKey: 'company-transactions'),
-    _Nav('ahsan-account', 'Ahsan Account', Icons.account_balance_wallet_outlined, adminOnly: true),
-    _Nav('approvals', 'Review', Icons.fact_check_outlined, adminOnly: true),
-    _Nav('employees', 'Employees', Icons.people_outline, pageKey: 'employees'),
-    _Nav('live-tracking', 'Live Tracking', Icons.location_on_outlined, adminOnly: true),
-    _Nav('daily-closing', 'Daily Closing', Icons.event_available, pageKey: 'daily-closing'),
-    _Nav('daily-report', 'Daily Report', Icons.assignment_outlined, pageKey: 'daily-report'),
-    _Nav('my-expenses', 'My Wallet', Icons.account_balance_wallet_outlined, pageKey: 'my-expenses'),
+    _Nav('ai-insights', 'ShRiAh AI', Lucide.sparkles, pageKey: 'ai-insights'),
+    _Nav('purchase-tax', 'Purchase Tax Management', Lucide.receipt, pageKey: 'purchase-tax'),
+    _Nav('price-compare', 'Price Compare', Lucide.trendingUp, pageKey: 'price-compare'),
+    _Nav('company-vault', 'Company Vault', Lucide.folderHeart, pageKey: 'company-vault'),
+    _Nav('company-transactions', 'Company Transactions', Lucide.building2, pageKey: 'company-transactions'),
+    _Nav('ahsan-account', 'Ahsan Account', Lucide.wallet, adminOnly: true),
+    _Nav('approvals', 'Review', Lucide.clipboardCheck, adminOnly: true),
+    _Nav('employees', 'Employees', Lucide.users, pageKey: 'employees'),
+    _Nav('live-tracking', 'Live Tracking', Lucide.mapPin, adminOnly: true),
+    _Nav('daily-closing', 'Daily Closing', Lucide.calendarCheck, pageKey: 'daily-closing'),
+    _Nav('daily-report', 'Daily Report', Lucide.clipboardList, pageKey: 'daily-report'),
+    _Nav('my-expenses', 'My Wallet', Lucide.wallet, pageKey: 'my-expenses'),
   ],
   'Workspace': [
-    _Nav('monthly-snapshot', 'Monthly Snapshot', Icons.date_range, pageKey: 'reports'),
-    _Nav('profit-summary', 'Profit Summary', Icons.trending_up, pageKey: 'reports'),
-    _Nav('monthly-closing', 'Monthly Closing', Icons.lock_outline, pageKey: 'reports'),
+    _Nav('monthly-snapshot', 'Monthly Snapshot', Lucide.calendarRange, pageKey: 'reports'),
+    _Nav('profit-summary', 'Profit Summary', Lucide.trendingUp, pageKey: 'reports'),
+    _Nav('monthly-closing', 'Monthly Closing', Lucide.lock, pageKey: 'reports'),
   ],
   ' ': [
-    _Nav('settings', 'Settings', Icons.settings_outlined),
+    _Nav('settings', 'Settings', Lucide.settings),
   ],
 };
 
@@ -177,11 +178,11 @@ class ShellState extends State<Shell> {
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 child: Stack(alignment: Alignment.center, children: [
                   Row(children: [
-                    HeaderButton(key: const Key('menu'), icon: Icons.menu, tooltip: tr('Menu'), onTap: () => _scaffold.currentState?.openDrawer()),
+                    HeaderButton(key: const Key('menu'), icon: Lucide.menu, tooltip: tr('Menu'), onTap: () => _scaffold.currentState?.openDrawer()),
                     const SizedBox(width: 5),
                     const WorkingDateChip(),
                     const Spacer(),
-                    HeaderButton(key: const Key('search'), icon: Icons.auto_awesome_outlined, tooltip: tr('Search anything'), shadow: true, onTap: () => GlobalSearch.open(context, _searchPages, go)),
+                    HeaderButton(key: const Key('search'), icon: Lucide.sparkles, tooltip: tr('Search anything'), shadow: true, onTap: () => GlobalSearch.open(context, _searchPages, go)),
                     const SizedBox(width: 4),
                     NotificationBell(onGo: go),
                   ]),
@@ -199,7 +200,7 @@ class ShellState extends State<Shell> {
             ? _locationGate(a.isAdmin)
             : allowed
             ? _withBackgroundHint(KeyedSubtree(key: ValueKey('$_route-$_refresh'), child: buildScreen(context, _route)))
-            : EmptyState("You don't have permission to access this page.", icon: Icons.lock_outline),
+            : EmptyState("You don't have permission to access this page.", icon: Lucide.lock),
         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),
     ),
@@ -220,7 +221,7 @@ class ShellState extends State<Shell> {
         padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
         decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          const Icon(Icons.location_off_outlined, color: AppColors.warning, size: 20),
+          const Icon(Lucide.mapPinOff, color: AppColors.warning, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -243,7 +244,7 @@ class ShellState extends State<Shell> {
             },
             child: Text(tr('Fix')),
           ),
-          IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() => _hideBgHint = true)),
+          IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() => _hideBgHint = true)),
         ]),
       ),
       Expanded(child: body),
@@ -256,7 +257,7 @@ class ShellState extends State<Shell> {
           child: Panel(
             padding: const EdgeInsets.all(22),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 56, height: 56, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), shape: BoxShape.circle), child: Icon(Icons.location_on_outlined, color: AppColors.primary, size: 28)),
+              Container(width: 56, height: 56, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), shape: BoxShape.circle), child: Icon(Lucide.mapPin, color: AppColors.primary, size: 28)),
               const SizedBox(height: 12),
               Text(tr('Location permission required'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -320,7 +321,7 @@ class ShellState extends State<Shell> {
                             padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
                             child: Row(children: [
                               Expanded(child: Text(tr('Workspace'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
-                              Icon(_wsOpen ? Icons.expand_more : Icons.chevron_right, size: 18),
+                              Icon(_wsOpen ? Lucide.chevronDown : Lucide.chevronRight, size: 18),
                             ]),
                           ),
                         ),
@@ -345,7 +346,7 @@ class ShellState extends State<Shell> {
                       await s.signOut();
                       toast('Signed out');
                     },
-                    icon: const Icon(Icons.logout, size: 16),
+                    icon: const Icon(Lucide.logOut, size: 16),
                     label: Text(tr('Sign out')),
                   ),
                 ]),
@@ -371,7 +372,7 @@ class ShellState extends State<Shell> {
           Container(width: 34, height: 34, decoration: BoxDecoration(color: c.withValues(alpha: .15), shape: BoxShape.circle), child: Icon(n.icon, size: 17, color: c)),
           const SizedBox(width: 12),
           Expanded(child: Text(tr(n.label), style: TextStyle(fontSize: 14.5, fontWeight: sel ? FontWeight.w600 : FontWeight.w500))),
-          Icon(Icons.chevron_right, size: 16, color: AppColors.muted),
+          Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
         ]),
       ),
     );

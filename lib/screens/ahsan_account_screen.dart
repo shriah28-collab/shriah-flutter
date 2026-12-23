@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -52,7 +53,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AppSession.instance.access!.isAdmin) return EmptyState('Admins only', icon: Icons.lock_outline);
+    if (!AppSession.instance.access!.isAdmin) return EmptyState('Admins only', icon: Lucide.lock);
     final p = resolvePeriod(mode, anchor, cf, ct);
     final monthKey = '${p.from.substring(0, 7)}-01';
     return AsyncBody<List<dynamic>>(
@@ -137,7 +138,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         shape: const CircleBorder(),
         tooltip: tr('Add entry'),
         onPressed: () => openForm(),
-        child: const Icon(Icons.add),
+        child: const Icon(Lucide.plus),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 96), children: [
         Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -169,7 +170,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               ),
               PopupMenuButton<String>(
                 key: const Key('aa-menu'),
-                icon: const Icon(Icons.more_vert, size: 18),
+                icon: const Icon(Lucide.ellipsisVertical, size: 18),
                 onSelected: (v) async {
                   if (v == 'pdf') await _pdf(list, p, opening, party);
                   if (v == 'cats') {
@@ -248,7 +249,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Icon(Icons.account_balance_wallet_outlined, size: 16, color: AppColors.primary),
+              Icon(Lucide.wallet, size: 16, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(child: Text(tr('Recent Entries'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
               Text('${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -299,7 +300,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
-            child: Icon(isIn ? Icons.south_west : Icons.north_east, size: 16, color: c),
+            child: Icon(isIn ? Lucide.arrowDownLeft : Lucide.arrowUpRight, size: 16, color: c),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -315,7 +316,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 if (file.isNotEmpty)
                   InkWell(
                     onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(16), child: AttachmentView(file, bucket: ahsanFilesBucket))),
-                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Icon(Icons.attach_file, size: 14, color: AppColors.primary)),
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Icon(Lucide.paperclip, size: 14, color: AppColors.primary)),
                   ),
               ]),
             ]),
@@ -532,15 +533,15 @@ class _EntryFormState extends State<_EntryForm> {
             padding: const EdgeInsets.only(left: 12),
             decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
             child: Row(children: [
-              Icon(Icons.attach_file, size: 16, color: AppColors.primary),
+              Icon(Lucide.paperclip, size: 16, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(child: Text(file?.name ?? tr('Attached file'), maxLines: 1, overflow: TextOverflow.ellipsis)),
-              IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.close, size: 18), onPressed: () => setState(() { file = null; stored = ''; })),
+              IconButton(tooltip: tr('Remove'), icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() { file = null; stored = ''; })),
             ]),
           )
         else
           Row(children: [
-            for (final (i, b) in const [('camera', 'Camera', Icons.photo_camera_outlined), ('gallery', 'Gallery', Icons.image_outlined), ('pdf', 'PDF', Icons.description_outlined)].indexed) ...[
+            for (final (i, b) in const [('camera', 'Camera', Lucide.camera), ('gallery', 'Gallery', Lucide.image), ('pdf', 'PDF', Lucide.fileText)].indexed) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
@@ -626,7 +627,7 @@ class _CategoriesState extends State<_Categories> {
                     Expanded(child: Text(tr('${c['name']}'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     IconButton(
                       tooltip: tr('Remove'),
-                      icon: const Icon(Icons.close, size: 18),
+                      icon: const Icon(Lucide.x, size: 18),
                       onPressed: () => _run(() => db.from('ahsan_account_categories').update({'is_active': false}).eq('id', c['id']), 'Category removed', reload),
                     ),
                   ]),

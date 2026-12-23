@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -144,13 +145,13 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
           return ListView(padding: const EdgeInsets.all(12), children: [
             Card(
               child: ListTile(
-                leading: Icon(Icons.location_on_outlined, color: AppColors.primary),
+                leading: Icon(Lucide.mapPin, color: AppColors.primary),
                 title: Text(tr('Location tracking')),
                 subtitle: Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked.')}'),
                 trailing: TextButton(key: const Key('tracking-open-map'), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
               ),
             ),
-            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search people')), onChanged: (v) => setState(() => q = v.trim())),
+            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search people')), onChanged: (v) => setState(() => q = v.trim())),
             if (list.isEmpty) EmptyState('No people found.'),
             for (final p in list)
               () {
@@ -234,7 +235,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
           final s = q.toLowerCase();
           final list = d.$1.where((r) => s.isEmpty || '${_auditLabel[r['action_type']]} ${_auditDetail(r)} ${names['${r['actor_user_id']}']} ${names['${r['target_user_id']}']}'.toLowerCase().contains(s)).toList();
           return ListView(padding: const EdgeInsets.all(12), children: [
-            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search by person, role or action…')), onChanged: (v) => setState(() => q = v.trim())),
+            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search by person, role or action…')), onChanged: (v) => setState(() => q = v.trim())),
             if (list.isEmpty) EmptyState('No changes recorded yet. Role and access changes from now on appear here.'),
             for (final r in list)
               Card(
@@ -415,8 +416,8 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
                     title: Text('${a['who']} · ${a['action']} ${a['entry_type'] == 'suppliers' ? 'supplier' : '${a['entry_type'] ?? ''}'.replaceAll('_', ' ')}${a['amount'] != null ? ' · ${sar(a['amount'])}' : ''}'),
                     subtitle: '${a['reason'] ?? ''}'.isEmpty ? null : Text('${a['reason']}'),
                     trailing: Wrap(children: [
-                      IconButton(color: AppColors.success, icon: const Icon(Icons.check_circle_outline), onPressed: () => _decide('${a['id']}', true)),
-                      IconButton(color: AppColors.danger, icon: const Icon(Icons.cancel_outlined), onPressed: () => _decide('${a['id']}', false)),
+                      IconButton(color: AppColors.success, icon: const Icon(Lucide.circleCheck), onPressed: () => _decide('${a['id']}', true)),
+                      IconButton(color: AppColors.danger, icon: const Icon(Lucide.circleX), onPressed: () => _decide('${a['id']}', false)),
                     ]),
                   ),
               ]),
@@ -755,7 +756,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [Icon(Icons.lock_outline, size: 14, color: AppColors.muted), const SizedBox(width: 8), Expanded(child: Text(tr('Not saved yet — set a new password once'), style: TextStyle(fontSize: 11, color: AppColors.muted)))]),
+        child: Row(children: [Icon(Lucide.lock, size: 14, color: AppColors.muted), const SizedBox(width: 8), Expanded(child: Text(tr('Not saved yet — set a new password once'), style: TextStyle(fontSize: 11, color: AppColors.muted)))]),
       );
     }
     final pw = shown[id];
@@ -763,14 +764,14 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
-        Icon(Icons.lock_outline, size: 14, color: AppColors.muted),
+        Icon(Lucide.lock, size: 14, color: AppColors.muted),
         const SizedBox(width: 8),
         Expanded(child: Text(pw ?? '••••••••', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'monospace', fontSize: 14, letterSpacing: 1.2))),
-        if (isSuper) IconButton(tooltip: tr(pw == null ? 'Show password' : 'Hide password'), icon: Icon(pw == null ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18), onPressed: () => _reveal(id)),
+        if (isSuper) IconButton(tooltip: tr(pw == null ? 'Show password' : 'Hide password'), icon: Icon(pw == null ? Lucide.eye : Lucide.eyeOff, size: 18), onPressed: () => _reveal(id)),
         if (pw != null)
           IconButton(
             tooltip: tr('Copy password'),
-            icon: const Icon(Icons.copy, size: 18),
+            icon: const Icon(Lucide.copy, size: 18),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: pw));
               toast('Copied');
@@ -814,7 +815,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
                 decoration: BoxDecoration(color: devs.isEmpty ? AppColors.soft : const Color(0x1A10B981), borderRadius: BorderRadius.circular(999)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(devs.isEmpty ? tr('offline') : '${devs.length} device${devs.length == 1 ? '' : 's'}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: devs.isEmpty ? AppColors.muted : const Color(0xFF047857))),
-                  if (devs.isNotEmpty) Icon(openDev == id ? Icons.expand_less : Icons.expand_more, size: 12, color: const Color(0xFF047857)),
+                  if (devs.isNotEmpty) Icon(openDev == id ? Lucide.chevronUp : Lucide.chevronDown, size: 12, color: const Color(0xFF047857)),
                 ]),
               ),
             ),
@@ -829,7 +830,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Row(children: [
-                    Icon(RegExp(r'Android|iPhone|iPad', caseSensitive: false).hasMatch('${d['agent'] ?? ''}') ? Icons.smartphone : Icons.desktop_windows_outlined, size: 14, color: AppColors.muted),
+                    Icon(RegExp(r'Android|iPhone|iPad', caseSensitive: false).hasMatch('${d['agent'] ?? ''}') ? Lucide.smartphone : Lucide.monitor, size: 14, color: AppColors.muted),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text.rich(
@@ -855,10 +856,10 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
         if (isSuper) ...[
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => _passwordSheet(mine: false, userId: id, title: '${tr('New password')} — $name'), icon: const Icon(Icons.key, size: 16), label: Text(tr('New password')))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _passwordSheet(mine: false, userId: id, title: '${tr('New password')} — $name'), icon: const Icon(Lucide.key, size: 16), label: Text(tr('New password')))),
             if (toNum(u['sessions']) > 0) ...[
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: () => _logout(u), icon: const Icon(Icons.logout, size: 16), label: Text(tr('Sign out')))),
+              Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: () => _logout(u), icon: const Icon(Lucide.logOut, size: 16), label: Text(tr('Sign out')))),
             ],
           ]),
         ],
@@ -897,9 +898,9 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
             ),
             FilledButton.icon(
               key: const Key('ls-change-mine'),
-              style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .2), foregroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 10)),
+              style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .2), foregroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 10)).copyWith(backgroundBuilder: (context, states, child) => child ?? const SizedBox.shrink()),
               onPressed: () => _passwordSheet(mine: true, title: 'Change my password'),
-              icon: const Icon(Icons.key, size: 16),
+              icon: const Icon(Lucide.key, size: 16),
               label: Text(tr('Change password')),
             ),
           ]),
@@ -907,9 +908,9 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
         if (isAdmin) ...[
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search staff name or email…')), onChanged: (v) => setState(() => q = v))),
+            Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search), hintText: tr('Search staff name or email…')), onChanged: (v) => setState(() => q = v))),
             const SizedBox(width: 8),
-            IconButton.outlined(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Icons.refresh)),
+            IconButton.outlined(tooltip: tr('Refresh'), onPressed: _load, icon: const Icon(Lucide.refreshCw)),
           ]),
           const SizedBox(height: 10),
           if (loading) Text(tr('Loading…'), style: TextStyle(fontSize: 13, color: AppColors.muted)),

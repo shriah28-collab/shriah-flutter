@@ -55,7 +55,7 @@ Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>
                 contentPadding: EdgeInsets.zero,
                 title: Text(cust == null ? tr('Select customer') : '${cust!['name']}'),
                 subtitle: custDue == null ? null : Text('${tr('Outstanding due')}: ${sar(custDue)}'),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(Lucide.chevronRight),
                 onTap: () async {
                   final c = await pickCustomer(d, allowAdd: false);
                   if (c != null) {
@@ -175,13 +175,13 @@ class _SdDashboard extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 childAspectRatio: 3,
                 children: [
-                  tile(Icons.shopping_bag_outlined, 'New Sale', onSale, primary: true),
-                  tile(Icons.local_shipping_outlined, 'Purchase', onPurchase),
-                  tile(Icons.account_balance_wallet_outlined, 'Payment In', () => onPaymentIn()),
-                  tile(Icons.people_outline, 'Customers', () => onTab('customers')),
-                  tile(Icons.shopping_cart_outlined, 'Pending Orders', () => onTab('orders'), badge: c['pending']),
-                  tile(Icons.inventory_2_outlined, 'Products', onProducts),
-                  if (onExpenses != null) tile(Icons.receipt_outlined, 'Expenses', onExpenses),
+                  tile(Lucide.shoppingBag, 'New Sale', onSale, primary: true),
+                  tile(Lucide.truck, 'Purchase', onPurchase),
+                  tile(Lucide.wallet, 'Payment In', () => onPaymentIn()),
+                  tile(Lucide.users, 'Customers', () => onTab('customers')),
+                  tile(Lucide.shoppingCart, 'Pending Orders', () => onTab('orders'), badge: c['pending']),
+                  tile(Lucide.package, 'Products', onProducts),
+                  if (onExpenses != null) tile(Lucide.receipt, 'Expenses', onExpenses),
                 ],
               ),
               const SizedBox(height: 8),

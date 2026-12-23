@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/i18n.dart';
 import '../ui/widgets.dart';
 
@@ -26,7 +27,7 @@ class ComingSoon extends StatelessWidget {
   final String route;
   const ComingSoon(this.route, {super.key});
   @override
-  Widget build(BuildContext context) => EmptyState('${tr('This page is being built')}: $route', icon: Icons.construction);
+  Widget build(BuildContext context) => EmptyState('${tr('This page is being built')}: $route', icon: Lucide.construction);
 }
 
 /// Push a sub page (one that the web app opens from inside another page).

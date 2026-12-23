@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -48,7 +49,7 @@ void shareSummary(BuildContext context, String title, String meta, List<(String,
   final file = '${title.replaceAll(' ', '-').toLowerCase()}-${riyadhToday()}';
   showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(
-          leading: const Icon(Icons.picture_as_pdf_outlined),
+          leading: const Icon(Lucide.fileText),
           title: Text(tr('Export PDF')),
           onTap: () {
             Navigator.pop(c);
@@ -64,7 +65,7 @@ void shareSummary(BuildContext context, String title, String meta, List<(String,
           },
         ),
         ListTile(
-          leading: const Icon(Icons.table_chart_outlined),
+          leading: const Icon(Lucide.fileSpreadsheet),
           title: Text(tr('Excel')),
           onTap: () {
             Navigator.pop(c);
@@ -74,7 +75,7 @@ void shareSummary(BuildContext context, String title, String meta, List<(String,
             }).catchError((e) => toastError(e));
           },
         ),
-        ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
+        ListTile(leading: const Icon(Lucide.fileText), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
       ]));
 }
 
@@ -151,7 +152,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final changed = gTab != null && '$gTab|$gFrom|$gTo' != '$tab|$from|$to';
     return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
       IconTabCard(
-        items: const [('all', 'All', Icons.grid_view_outlined), ('shop', 'Shop', Icons.storefront_outlined), ('transaction', 'Transaction', Icons.swap_horiz), ('employee', 'Employee', Icons.people_outline)],
+        items: const [('all', 'All', Lucide.layoutGrid), ('shop', 'Shop', Lucide.store), ('transaction', 'Transaction', Lucide.arrowLeftRight), ('employee', 'Employee', Lucide.users)],
         value: tab == 'wholesale' ? '' : tab,
         onChanged: (v) => setState(() => tab = v),
       ),
@@ -169,7 +170,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               border: Border.all(color: tab == 'wholesale' ? AppColors.primary.withValues(alpha: .5) : AppColors.border),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.storefront_outlined, size: 13, color: tab == 'wholesale' ? AppColors.primary : AppColors.muted),
+              Icon(Lucide.store, size: 13, color: tab == 'wholesale' ? AppColors.primary : AppColors.muted),
               const SizedBox(width: 5),
               Text(tr('WholeSale Report'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: tab == 'wholesale' ? AppColors.primary : AppColors.foreground)),
             ]),
@@ -224,7 +225,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         Panel(
           padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
           child: Column(children: [
-            Icon(Icons.description_outlined, size: 30, color: AppColors.muted),
+            Icon(Lucide.fileText, size: 30, color: AppColors.muted),
             const SizedBox(height: 8),
             Text(tr('No report generated yet'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 4),
@@ -294,7 +295,7 @@ class AllReport extends StatelessWidget {
         {'date': e['txn_date'], 'kind': 'Warehouse', 'label': '${e['entry_type']} · ${e['party_name'] ?? ''}', 'amount': toNum(e['amount']), 'sign': e['entry_type'] == 'warehouse_purchase' || e['entry_type'] == 'supplier_payment' ? -1 : 1},
     ]..sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, 'Master Summary', '$from → $to', summary))),
+      Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Master Summary', '$from → $to', summary))),
       _grid([for (final s in summary) (s.$1, s.$2, s.$1 == 'Total Expense' ? AppColors.danger : null)]),
       SectionCard(
         title: 'Recent activity',
@@ -375,9 +376,9 @@ class _ShopReportState extends State<ShopReport> {
         ]),
       Row(children: [
         Expanded(child: Text(shopIds.isEmpty ? tr('All Shops') : shopIds.map((i) => d.shopName(i)).join(' + '), style: const TextStyle(fontWeight: FontWeight.w700))),
-        IconButton(icon: Icon(asc ? Icons.arrow_upward : Icons.arrow_downward), onPressed: () => setState(() => asc = !asc)),
+        IconButton(icon: Icon(asc ? Lucide.arrowUp : Lucide.arrowDown), onPressed: () => setState(() => asc = !asc)),
         IconButton(
-          icon: const Icon(Icons.share),
+          icon: const Icon(Lucide.share2),
           onPressed: () => shareSummary(context, 'Shop Report', '${widget.from} → ${widget.to}', summary,
               [for (final e in rowsL) '${e['txn_date']} · ${d.shopName(e['shop_id'])} · ${d.cashierName(e['cashier_id'])} · ${e['entry_type']} · ${sar(entryAmount(e))}']),
         ),

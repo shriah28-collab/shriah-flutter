@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/company_dir.dart';
 import '../core/export_kit.dart';
@@ -172,7 +173,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Widget build(BuildContext context) {
     if (sd == null) return const Loading();
     if (!sd!.can('view_purchase_rate')) {
-      return EmptyState('Price Compare shows purchase rates, so it is not available for your account.', icon: Icons.lock_outline);
+      return EmptyState('Price Compare shows purchase rates, so it is not available for your account.', icon: Lucide.lock);
     }
     return AnimatedBuilder(
       animation: Listenable.merge([CompanyDirectory.instance, localNamesVersion]),
@@ -191,7 +192,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     final label = '${name ?? ''}'.isNotEmpty ? '$name' : (people['${id ?? ''}'] ?? '');
     if (label.isEmpty) return const SizedBox.shrink();
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(Icons.person_outline, size: 12, color: AppColors.muted),
+      Icon(Lucide.user, size: 12, color: AppColors.muted),
       const SizedBox(width: 3),
       Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted))),
     ]);
@@ -205,7 +206,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     final has = p != null && recs.isNotEmpty && (rules?.canExport ?? true);
     return PopupMenuButton<String>(
       key: const Key('pc-menu'),
-      icon: const Icon(Icons.more_vert),
+      icon: const Icon(Lucide.ellipsisVertical),
       onSelected: (k) async {
         switch (k) {
           case 'pdf':
@@ -237,18 +238,18 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         }
       },
       itemBuilder: (_) => [
-        if (p != null) PopupMenuItem(value: 'pdf', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(tr('Export PDF')))),
-        if (p != null) PopupMenuItem(value: 'xlsx', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.table_chart_outlined), title: Text(tr('Export Excel')))),
-        if (p != null) PopupMenuItem(value: 'wa', enabled: has, child: ListTile(dense: true, leading: const Icon(Icons.share_outlined), title: Text(tr('Share on WhatsApp')))),
-        if (p != null && canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Icons.edit_outlined), title: Text(tr('Edit Full Product')))),
-        if (p != null && canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Icons.delete_outline, color: AppColors.danger), title: Text(tr('Delete Product'), style: const TextStyle(color: AppColors.danger)))),
-        if (canCreate) PopupMenuItem(value: 'import', child: ListTile(dense: true, leading: const Icon(Icons.receipt_long_outlined), title: Text(tr('Import from Invoice')))),
-        if (p == null) PopupMenuItem(value: 'multi', child: ListTile(dense: true, leading: const Icon(Icons.qr_code_scanner), title: Text(tr('Multi Scan')))),
-        if (p == null && a.isAdmin) PopupMenuItem(value: 'rules', child: ListTile(dense: true, leading: const Icon(Icons.menu_book_outlined), title: Text(tr('Invoice Rules')))),
-        if (p == null && a.isAdmin) PopupMenuItem(value: 'match', child: ListTile(dense: true, leading: const Icon(Icons.tune), title: Text(tr('Matching Rules')))),
-        if (p == null && a.isAdmin && canEdit) PopupMenuItem(value: 'clean', child: ListTile(dense: true, leading: const Icon(Icons.auto_fix_high_outlined), title: Text(tr('Clean old product photos')))),
-        PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Icons.business_outlined), title: Text(tr('Add Company')))),
-        PopupMenuItem(value: 'refresh', child: ListTile(dense: true, leading: const Icon(Icons.refresh), title: Text(tr('Refresh')))),
+        if (p != null) PopupMenuItem(value: 'pdf', enabled: has, child: ListTile(dense: true, leading: const Icon(Lucide.fileText), title: Text(tr('Export PDF')))),
+        if (p != null) PopupMenuItem(value: 'xlsx', enabled: has, child: ListTile(dense: true, leading: const Icon(Lucide.fileSpreadsheet), title: Text(tr('Export Excel')))),
+        if (p != null) PopupMenuItem(value: 'wa', enabled: has, child: ListTile(dense: true, leading: const Icon(Lucide.share2), title: Text(tr('Share on WhatsApp')))),
+        if (p != null && canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Lucide.pencil), title: Text(tr('Edit Full Product')))),
+        if (p != null && canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Lucide.trash2, color: AppColors.danger), title: Text(tr('Delete Product'), style: const TextStyle(color: AppColors.danger)))),
+        if (canCreate) PopupMenuItem(value: 'import', child: ListTile(dense: true, leading: const Icon(Lucide.receipt), title: Text(tr('Import from Invoice')))),
+        if (p == null) PopupMenuItem(value: 'multi', child: ListTile(dense: true, leading: const Icon(Lucide.scanLine), title: Text(tr('Multi Scan')))),
+        if (p == null && a.isAdmin) PopupMenuItem(value: 'rules', child: ListTile(dense: true, leading: const Icon(Lucide.bookOpen), title: Text(tr('Invoice Rules')))),
+        if (p == null && a.isAdmin) PopupMenuItem(value: 'match', child: ListTile(dense: true, leading: const Icon(Lucide.slidersHorizontal), title: Text(tr('Matching Rules')))),
+        if (p == null && a.isAdmin && canEdit) PopupMenuItem(value: 'clean', child: ListTile(dense: true, leading: const Icon(Lucide.wandSparkles), title: Text(tr('Clean old product photos')))),
+        PopupMenuItem(value: 'company', child: ListTile(dense: true, leading: const Icon(Lucide.building2), title: Text(tr('Add Company')))),
+        PopupMenuItem(value: 'refresh', child: ListTile(dense: true, leading: const Icon(Lucide.refreshCw), title: Text(tr('Refresh')))),
       ],
     );
   }
@@ -287,8 +288,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           height: size,
           color: AppColors.soft,
           child: url != null && '$url'.isNotEmpty
-              ? Image.network('$url', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.inventory_2_outlined, size: icon, color: AppColors.muted))
-              : Icon(Icons.inventory_2_outlined, size: icon, color: AppColors.muted),
+              ? Image.network('$url', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: icon, color: AppColors.muted))
+              : Icon(Lucide.package, size: icon, color: AppColors.muted),
         ),
       );
 
@@ -327,7 +328,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 heroTag: null,
                 key: const Key('pc-add-product'),
                 onPressed: () => _addProduct(),
-                icon: const Icon(Icons.add),
+                icon: const Icon(Lucide.plus),
                 label: Text(tr('Add Product'), style: const TextStyle(fontWeight: FontWeight.w700)),
               )
             : null,
@@ -353,7 +354,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                   _search(v);
                 },
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search, size: 20),
+                  prefixIcon: const Icon(Lucide.search, size: 20),
                   hintText: tr(listening ? 'Listening… say the product name' : 'Search name, barcode, company…'),
                   suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
                     ValueListenableBuilder(
@@ -362,7 +363,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                           ? const SizedBox.shrink()
                           : IconButton(
                               tooltip: tr('Clear search'),
-                              icon: const Icon(Icons.close, size: 20),
+                              icon: const Icon(Lucide.x, size: 20),
                               onPressed: () {
                                 search.clear();
                                 heard = '';
@@ -386,7 +387,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                           borderRadius: BorderRadius.circular(14),
                           onTap: _scan,
                           onLongPress: _multiScan,
-                          child: const SizedBox(width: 44, height: 40, child: Icon(Icons.qr_code_scanner, size: 21, color: Colors.white)),
+                          child: const SizedBox(width: 44, height: 40, child: Icon(Lucide.scanLine, size: 21, color: Colors.white)),
                         ),
                       ),
                     ),
@@ -429,7 +430,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         width: 40,
         height: 40,
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)),
-        child: Icon(Icons.storage_outlined, size: 20, color: AppColors.primary),
+        child: Icon(Lucide.database, size: 20, color: AppColors.primary),
       );
 
   Future<void> _addProduct({String initial = ''}) async {
@@ -478,7 +479,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       padding: const EdgeInsets.only(left: 12),
       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
       child: Row(children: [
-        Icon(heard.isNotEmpty ? Icons.mic_none : Icons.search, size: 15, color: AppColors.muted),
+        Icon(heard.isNotEmpty ? Lucide.mic : Lucide.search, size: 15, color: AppColors.muted),
         const SizedBox(width: 6),
         Expanded(child: Text('${tr(heard.isNotEmpty ? 'Heard' : 'Top result right?')} “$term”', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
         IconButton(
@@ -502,7 +503,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             _open(p);
           },
         ),
-        IconButton(tooltip: tr('Close'), icon: const Icon(Icons.close, size: 17), onPressed: done),
+        IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 17), onPressed: done),
       ]),
     );
   }
@@ -535,7 +536,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             borderColor: AppColors.primary.withValues(alpha: .4),
             onTap: () => _addProduct(initial: query),
             child: Row(children: [
-              Icon(Icons.add_box_rounded, size: 36, color: AppColors.primary),
+              Icon(Lucide.squarePlus, size: 36, color: AppColors.primary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -550,7 +551,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border, width: 2)),
           child: Column(children: [
-            Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .1)), child: Icon(Icons.inventory_2_outlined, size: 32, color: AppColors.primary)),
+            Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .1)), child: Icon(Lucide.package, size: 32, color: AppColors.primary)),
             const SizedBox(height: 12),
             Text(tr(query.isNotEmpty ? 'No products found.' : 'No products available.'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: 4),
@@ -607,7 +608,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                   const SizedBox(height: 2),
                   Row(children: [
                     if (low != null) ...[
-                      Icon(Icons.storefront_outlined, size: 12, color: AppColors.muted),
+                      Icon(Lucide.store, size: 12, color: AppColors.muted),
                       const SizedBox(width: 3),
                       Flexible(flex: 3, child: Text(CompanyDirectory.instance.label(low.company), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(fontWeight: FontWeight.w600, color: AppColors.foreground))),
                       Text(' · ${_shortDate(low.date)} · ', style: small),
@@ -648,7 +649,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           backgroundColor: Colors.black,
           child: Stack(children: [
             Center(child: InteractiveViewer(child: Image.network(url))),
-            Positioned(top: 8, right: 8, child: IconButton(color: Colors.white, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(d))),
+            Positioned(top: 8, right: 8, child: IconButton(color: Colors.white, icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d))),
           ]),
         ),
       );
@@ -664,7 +665,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GestureDetector(onTap: () => _photo('${p['image_url']}'), child: Container(color: Colors.white, height: 208, child: Image.network('${p['image_url']}', fit: BoxFit.contain, errorBuilder: (a, b, c) => Icon(Icons.inventory_2_outlined, size: 40, color: AppColors.muted)))),
+            GestureDetector(onTap: () => _photo('${p['image_url']}'), child: Container(color: Colors.white, height: 208, child: Image.network('${p['image_url']}', fit: BoxFit.contain, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 40, color: AppColors.muted)))),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -733,7 +734,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                   onPressed: () async {
                     if (await _recordForm(null)) _reload();
                   },
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(Lucide.plus),
                   label: Text(tr('Add Another Company Price'), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -853,7 +854,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           final t = _title(p);
           return ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 16), children: [
             Row(children: [
-              IconButton(key: const Key('pc-back'), tooltip: tr('Back to products'), icon: const Icon(Icons.arrow_back), onPressed: () => _open(null)),
+              IconButton(key: const Key('pc-back'), tooltip: tr('Back to products'), icon: const Icon(Lucide.arrowLeft), onPressed: () => _open(null)),
               Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)))),
               const TutorialButton('price_compare'),
               _menu(p, recs: recs, pdf: pdf, xlsx: xlsx, wa: wa),
@@ -890,7 +891,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                       Flexible(child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
                       if ('${p['barcode'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(width: 8),
-                        Icon(Icons.sell_outlined, size: 12, color: AppColors.muted),
+                        Icon(Lucide.tag, size: 12, color: AppColors.muted),
                         const SizedBox(width: 3),
                         Flexible(child: Text('${p['barcode']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
                       ],
@@ -904,7 +905,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(Icons.edit_outlined, size: 13, color: AppColors.primary),
+                              Icon(Lucide.pencil, size: 13, color: AppColors.primary),
                               const SizedBox(width: 4),
                               Text(tr('Edit Full Product'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
                             ]),
@@ -934,11 +935,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
               child: IntrinsicHeight(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _priceStat('Lowest', lowest, pcs, lowestRow == null ? '—' : CompanyDirectory.instance.label(or(lowestRow['supplier_name'], or(lowestRow['market_name'], ''))), icon: Icons.arrow_downward, color: const Color(0xFF059669)),
+                  _priceStat('Lowest', lowest, pcs, lowestRow == null ? '—' : CompanyDirectory.instance.label(or(lowestRow['supplier_name'], or(lowestRow['market_name'], ''))), icon: Lucide.arrowDown, color: const Color(0xFF059669)),
                   VerticalDivider(width: 1, color: AppColors.border),
                   _priceStat('Latest', toNum(latest?['purchase_price']), pcs, latest == null ? '—' : _shortDate(latest['record_date'])),
                   VerticalDivider(width: 1, color: AppColors.border),
-                  _priceStat('Highest', highest, pcs, highestRow == null ? '—' : CompanyDirectory.instance.label(or(highestRow['supplier_name'], or(highestRow['market_name'], ''))), icon: Icons.arrow_upward, color: const Color(0xFFDC2626)),
+                  _priceStat('Highest', highest, pcs, highestRow == null ? '—' : CompanyDirectory.instance.label(or(highestRow['supplier_name'], or(highestRow['market_name'], ''))), icon: Lucide.arrowUp, color: const Color(0xFFDC2626)),
                 ]),
               ),
             ),
@@ -975,7 +976,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
                 child: Column(children: [
-                  Icon(Icons.image_outlined, size: 32, color: AppColors.muted.withValues(alpha: .5)),
+                  Icon(Lucide.image, size: 32, color: AppColors.muted.withValues(alpha: .5)),
                   const SizedBox(height: 8),
                   Text(tr('No price records yet.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
                 ]),
@@ -1049,7 +1050,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               offlineTagFor(r, padding: const EdgeInsets.only(left: 6)),
               if (editor.isNotEmpty) ...[
                 Container(width: 3, height: 3, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.muted.withValues(alpha: .5))),
-                const Icon(Icons.edit, size: 12, color: Color(0xFFB45309)),
+                const Icon(Lucide.pencil, size: 12, color: Color(0xFFB45309)),
                 const SizedBox(width: 3),
                 Flexible(child: Text('$editor${r['updated_at'] != null ? ' · ${_riyadhClock(r['updated_at'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFB45309)))),
               ],
@@ -1065,7 +1066,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                     height: 44,
                     decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
                     clipBehavior: Clip.antiAlias,
-                    child: isPdf ? Icon(Icons.insert_drive_file_outlined, size: 18, color: AppColors.muted) : MemoThumb(img),
+                    child: isPdf ? Icon(Lucide.file, size: 18, color: AppColors.muted) : MemoThumb(img),
                   ),
                 ),
               ),
@@ -1094,7 +1095,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.more_vert, size: 22),
+              child: const Icon(Lucide.ellipsisVertical, size: 22),
             ),
             padding: EdgeInsets.zero,
             onSelected: (k) async {
@@ -1102,8 +1103,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               if (k == 'del') await _deleteRecord(r);
             },
             itemBuilder: (_) => [
-              if (canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Icons.edit_outlined), title: Text(tr('Edit')))),
-              if (canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Icons.delete_outline, color: AppColors.danger), title: Text(tr('Delete'), style: const TextStyle(color: AppColors.danger)))),
+              if (canEdit) PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: const Icon(Lucide.pencil), title: Text(tr('Edit')))),
+              if (canDel) PopupMenuItem(value: 'del', child: ListTile(dense: true, leading: const Icon(Lucide.trash2, color: AppColors.danger), title: Text(tr('Delete'), style: const TextStyle(color: AppColors.danger)))),
             ],
           )
         else
@@ -1293,7 +1294,7 @@ class _MemoField extends StatelessWidget {
       return OutlinedButton.icon(
         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
         onPressed: b.uploading ? null : () => _pick(context),
-        icon: b.uploading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.photo_camera_outlined, size: 18),
+        icon: b.uploading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.camera, size: 18),
         label: Text(tr(b.uploading ? 'Uploading…' : 'Attach image or PDF')),
       );
     }
@@ -1309,14 +1310,14 @@ class _MemoField extends StatelessWidget {
             height: 52,
             decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)),
             clipBehavior: Clip.antiAlias,
-            child: pdf ? Icon(Icons.description_outlined, color: AppColors.muted) : MemoThumb(memo),
+            child: pdf ? Icon(Lucide.fileText, color: AppColors.muted) : MemoThumb(memo),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(child: Text(tr('Attached'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
         IconButton(
           tooltip: tr('Remove'),
-          icon: const Icon(Icons.close),
+          icon: const Icon(Lucide.x),
           onPressed: () {
             b.memo = null;
             refresh();
@@ -1455,7 +1456,7 @@ class _RecordFormState extends State<_RecordForm> {
           OutlinedButton.icon(
             key: const Key('pr-add-invoice'),
             onPressed: () => setState(() => invoices.add(_Block())),
-            icon: const Icon(Icons.add, size: 18),
+            icon: const Icon(Lucide.plus, size: 18),
             label: Text(tr('Add another invoice for this company')),
           ),
           const SizedBox(height: 4),
@@ -1737,8 +1738,8 @@ class _ProductFormState extends State<_ProductForm> {
             child: uploading
                 ? const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
                 : photo.isEmpty
-                    ? Icon(Icons.add_photo_alternate_outlined, color: AppColors.muted)
-                    : Image.network(photo, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.inventory_2_outlined, color: AppColors.muted)),
+                    ? Icon(Lucide.imagePlus, color: AppColors.muted)
+                    : Image.network(photo, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted)),
           ),
           if (photo.isNotEmpty)
             Positioned(
@@ -1746,7 +1747,7 @@ class _ProductFormState extends State<_ProductForm> {
               right: -8,
               child: GestureDetector(
                 onTap: () => setState(() => image = null),
-                child: const CircleAvatar(radius: 13, backgroundColor: Colors.black87, child: Icon(Icons.close, size: 15, color: Colors.white)),
+                child: const CircleAvatar(radius: 13, backgroundColor: Colors.black87, child: Icon(Lucide.x, size: 15, color: Colors.white)),
               ),
             ),
         ]),
@@ -1755,9 +1756,9 @@ class _ProductFormState extends State<_ProductForm> {
       ]),
       const SizedBox(height: 10),
       Row(children: [
-        Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('camera'), icon: const Icon(Icons.photo_camera_outlined, size: 17), label: Text(tr('Camera')))),
+        Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('camera'), icon: const Icon(Lucide.camera, size: 17), label: Text(tr('Camera')))),
         const SizedBox(width: 8),
-        Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('gallery'), icon: const Icon(Icons.image_outlined, size: 17), label: Text(tr('Gallery')))),
+        Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('gallery'), icon: const Icon(Lucide.image, size: 17), label: Text(tr('Gallery')))),
       ]),
       FieldLabel('Barcode'),
       Row(children: [
@@ -1765,7 +1766,7 @@ class _ProductFormState extends State<_ProductForm> {
         const SizedBox(width: 8),
         IconButton.filledTonal(
           tooltip: tr('Scan Barcode'),
-          icon: const Icon(Icons.qr_code_scanner),
+          icon: const Icon(Lucide.scanLine),
           onPressed: () async {
             final code = await scanBarcode(context);
             if (code != null) safeSet(() => barcode.text = code);
@@ -1820,7 +1821,7 @@ class _ProductFormState extends State<_ProductForm> {
               Row(children: [
                 Expanded(child: CompanyField(fieldKey: Key('pp-company-$i'), value: b.company, onChanged: (v) => b.company = v, extra: names, onAddNew: () => _addNewCompany(context))),
                 if (b.old == null ? shown.length > 1 : widget.canDelete)
-                  IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.delete_outline, color: AppColors.danger), onPressed: () => setState(() => b.deleted = true)),
+                  IconButton(tooltip: tr('Remove'), icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => setState(() => b.deleted = true)),
               ]),
               const SizedBox(height: 8),
               Row(children: [
@@ -1843,14 +1844,14 @@ class _ProductFormState extends State<_ProductForm> {
             ]),
           );
         }(),
-      OutlinedButton.icon(key: const Key('pp-add-company'), onPressed: () => setState(() => blocks.add(_Block())), icon: const Icon(Icons.add, size: 18), label: Text(tr('Add another company'))),
+      OutlinedButton.icon(key: const Key('pp-add-company'), onPressed: () => setState(() => blocks.add(_Block())), icon: const Icon(Lucide.plus, size: 18), label: Text(tr('Add another company'))),
       if (e != null && widget.canDelete) ...[
         const SizedBox(height: 14),
         OutlinedButton.icon(
           key: const Key('pp-delete'),
           style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger, minimumSize: const Size.fromHeight(48)),
           onPressed: busy ? null : _delete,
-          icon: const Icon(Icons.delete_outline),
+          icon: const Icon(Lucide.trash2),
           label: Text(tr('Delete Product')),
         ),
       ],

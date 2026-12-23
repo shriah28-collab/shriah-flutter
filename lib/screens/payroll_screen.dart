@@ -1,6 +1,7 @@
 // Port of src/routes/_app/payroll.tsx
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -121,9 +122,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
               height: 38,
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_left, size: 16))),
+                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Lucide.chevronLeft, size: 16))),
                 Text(monthLabelIso(month), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13)),
-                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_right, size: 16))),
+                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Lucide.chevronRight, size: 16))),
               ]),
             ),
           ),
@@ -147,14 +148,14 @@ class _PayrollScreenState extends State<PayrollScreen> {
             child: OutlinedButton.icon(
               key: const Key('pay-manual'),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualPayslipsScreen(shops: _shops, month: month))),
-              icon: const Icon(Icons.print_outlined, size: 16),
+              icon: const Icon(Lucide.printer, size: 16),
               label: Text(tr('Manual pay slips (type yourself)')),
             ),
           ),
           const SizedBox(height: 6),
           if (slips.isEmpty) ...[
             EmptyState('${tr('No payslips for')} ${monthLabelIso(month)}'),
-            GradientButton(tr('Create payslips'), key: const Key('pay-gen'), icon: Icons.add, onPressed: busy ? null : _generate),
+            GradientButton(tr('Create payslips'), key: const Key('pay-gen'), icon: Lucide.plus, onPressed: busy ? null : _generate),
           ] else ...[
             for (final g in groups.entries)
               Panel(
@@ -191,12 +192,12 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Row(children: [
-                      Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(g.value), icon: const Icon(Icons.print_outlined, size: 16), label: Text(tr('Slips PDF')))),
+                      Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(g.value), icon: const Icon(Lucide.printer, size: 16), label: Text(tr('Slips PDF')))),
                       const SizedBox(width: 8),
                       Expanded(
                         child: GradientButton(
                           tr('Mark all paid'),
-                          icon: Icons.check,
+                          icon: Lucide.check,
                           onPressed: busy || !g.value.any((s) => s['status'] == 'pending')
                               ? null
                               : () async {
@@ -226,9 +227,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
               ),
             ]),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(slips), icon: const Icon(Icons.print_outlined), label: Text(tr('All slips PDF')))),
+              Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(slips), icon: const Icon(Lucide.printer), label: Text(tr('All slips PDF')))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: () => _xlsx(slips), icon: const Icon(Icons.download), label: Text(tr('Excel')))),
+              Expanded(child: OutlinedButton.icon(onPressed: () => _xlsx(slips), icon: const Icon(Lucide.download), label: Text(tr('Excel')))),
             ]),
           ],
         ]);
@@ -277,7 +278,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                     Navigator.pop(ctx);
                     await _rpc('payroll_undo_paid', {'_id': s['id']}, (_) => 'Payment undone');
                   },
-                  icon: const Icon(Icons.undo),
+                  icon: const Icon(Lucide.undo2),
                   label: Text(tr('Undo paid')),
                 )
               else ...[
@@ -296,7 +297,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                     Navigator.pop(ctx);
                     await _rpc('payroll_mark_paid', {'_ids': [s['id']], '_method': 'cash'}, (n) => '$n marked paid');
                   },
-                  icon: const Icon(Icons.check),
+                  icon: const Icon(Lucide.check),
                   label: Text(tr('Mark paid (saved values)')),
                 ),
               ],

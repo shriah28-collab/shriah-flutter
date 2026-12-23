@@ -1,16 +1,20 @@
 // "Generate Report" on the Shop page (src/components/shop-report-share.tsx), as a shareable image.
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/calc.dart';
+import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../ui/lucide.dart';
+import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import 'shop_data.dart';
 
@@ -41,84 +45,221 @@ List<_Row> _perShop(ShopData d, List<Map<String, dynamic>> entries, String shopF
   return map.values.toList();
 }
 
-Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, dynamic>> entries, String shopFilter, String rangeLabel) async {
-  final rowsL = _perShop(d, entries, shopFilter);
-  double t(double Function(_Row) f) => rowsL.fold(0, (s, r) => s + f(r));
-  final scope = shopFilter == 'all' ? 'All Shops' : d.shopName(shopFilter);
-  final key = GlobalKey();
-  final cards = [
-    ['POS Sale', t((r) => r.pos)], ['Cash Sale', t((r) => r.cash)], ['Bank Sale', t((r) => r.bank)], ['Credit Sale', t((r) => r.credit)],
-    ['Total Sale', t((r) => r.totalSale)], ['Purchase', t((r) => r.purchase)], ['Expense', t((r) => r.expense)], ['Withdraw', t((r) => r.withdraw)],
-    ['Plus / Minus', t((r) => r.diff)],
-  ];
-  await showSheet(
-    context,
-    (c) => SingleChildScrollView(
-      padding: const EdgeInsets.all(12),
+class _Report {
+  final List<_Row> rows;
+  final String scope, range;
+  _Report(ShopData d, List<Map<String, dynamic>> entries, String shopFilter, this.range)
+      : rows = _perShop(d, entries, shopFilter),
+        scope = shopFilter == 'all' ? 'All Shops' : d.shopName(shopFilter);
+  double sum(double Function(_Row) f) => rows.fold(0, (s, r) => s + f(r));
+  late final pos = sum((r) => r.pos), cash = sum((r) => r.cash), bank = sum((r) => r.bank), credit = sum((r) => r.credit);
+  late final totalSale = sum((r) => r.totalSale), purchase = sum((r) => r.purchase), expense = sum((r) => r.expense), withdraw = sum((r) => r.withdraw), diff = sum((r) => r.diff);
+  String get title => '$scope · $range';
+  String get fileName => title.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').toLowerCase();
+
+  /// Text sent together with the picture (same lines as the web).
+  String get text => [
+        'ShRiAh Group', title, 'Scope: $scope', 'Range: $range', '',
+        'POS Sale: ${sar(pos)}', 'Cash Sale: ${sar(cash)}', 'Bank Sale: ${sar(bank)}', 'Credit Sale: ${sar(credit)}', 'Total Sale: ${sar(totalSale)}',
+        'Purchase: ${sar(purchase)}', 'Expense: ${sar(expense)}', 'Withdraw: ${sar(withdraw)}', 'Plus/Minus: ${sar(diff)}',
+      ].join('\n');
+
+  List<List<Object?>> get table => [
+        ['Shop', 'POS Sale', 'Cash Sale', 'Bank Sale', 'Credit Sale', 'Total Sale', 'Purchase', 'Expense', 'Withdraw', 'Plus/Minus'],
+        for (final r in rows) [r.name, r.pos, r.cash, r.bank, r.credit, r.totalSale, r.purchase, r.expense, r.withdraw, r.diff],
+        if (rows.length > 1) ['TOTAL', pos, cash, bank, credit, totalSale, purchase, expense, withdraw, diff],
+      ];
+}
+
+/// "Share Report" in the ⋮ menu: opens the preview, whose picture is what gets shared.
+Future<void> shareShopReport(BuildContext context, ShopData d, List<Map<String, dynamic>> entries, String shopFilter, String rangeLabel) =>
+    showShopReport(context, d, entries, shopFilter, rangeLabel, shareNow: true);
+
+Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, dynamic>> entries, String shopFilter, String rangeLabel, {bool shareNow = false}) =>
+    showSheet<void>(context, (_) => _ReportSheet(_Report(d, entries, shopFilter, rangeLabel), shareNow));
+
+class _ReportSheet extends StatefulWidget {
+  final _Report r;
+  final bool shareNow;
+  const _ReportSheet(this.r, this.shareNow);
+  @override
+  State<_ReportSheet> createState() => _ReportSheetState();
+}
+
+class _ReportSheetState extends State<_ReportSheet> {
+  final _key = GlobalKey();
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.shareNow) Future.delayed(const Duration(milliseconds: 600), () => mounted ? _image() : null);
+  }
+
+  Future<Uint8List> _png() async {
+    final b = _key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+    final img = await b.toImage(pixelRatio: 3);
+    return (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  }
+
+  Future<void> _run(Future<void> Function() job) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await job();
+    } catch (e) {
+      toastError(e);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _image({bool withText = true}) => _run(() async {
+        final f = File('${(await getTemporaryDirectory()).path}/${widget.r.fileName}.png');
+        await f.writeAsBytes(await _png());
+        await shareFile(f, text: withText ? widget.r.text : null);
+      });
+
+  Future<void> _pdf() => _run(() async {
+        final image = pw.MemoryImage(await _png());
+        await shareFile(await buildPdfPages('${widget.r.fileName}.pdf', [pw.Page(build: (_) => pw.Center(child: pw.Image(image)))]));
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.r;
+    final cards = [
+      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), ('Total Sale', r.totalSale),
+      ('Purchase', r.purchase), ('Expense', r.expense), ('Withdraw', r.withdraw), ('Plus / Minus', r.diff),
+    ];
+    Widget card((String, double) x) => Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr(x.$1).toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, color: AppColors.muted)),
+            const SizedBox(height: 4),
+            SarText(x.$2, size: 16, color: x.$1 == 'Plus / Minus' ? (x.$2 >= 0 ? const Color(0xFF10B981) : const Color(0xFFF43F5E)) : null),
+          ]),
+        );
+    Widget btn(IconData i, String l, VoidCallback f, {bool main = false}) => Expanded(
+          child: main
+              ? FilledButton.icon(onPressed: busy ? null : f, icon: Icon(i, size: 16), label: Text(tr(l)))
+              : OutlinedButton.icon(onPressed: busy ? null : f, icon: Icon(i, size: 16), label: Text(tr(l))),
+        );
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      PopupTitle('Shop Report Preview', icon: Lucide.chartColumn, subtitle: '${tr(r.scope)} · ${tr(r.range)}'),
+      Flexible(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + MediaQuery.paddingOf(context).bottom),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < cards.length; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(children: [
+                  Expanded(child: card(cards[i])),
+                  const SizedBox(width: 8),
+                  Expanded(child: i + 1 < cards.length ? card(cards[i + 1]) : const SizedBox.shrink()),
+                ]),
+              ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
+              child: RepaintBoundary(key: _key, child: _ReportPicture(r)),
+            ),
+            const SizedBox(height: 16),
+            Row(children: [btn(Lucide.fileText, 'PDF', _pdf), const SizedBox(width: 8), btn(Lucide.imageDown, 'Image', () => _image(withText: false))]),
+            const SizedBox(height: 8),
+            Row(children: [
+              btn(Lucide.fileDown, 'Excel', () => _run(() => shareExcel('${r.fileName}.xlsx', {'Shop Report': r.table}))),
+              const SizedBox(width: 8),
+              btn(Lucide.share2, 'Share', _image, main: true),
+            ]),
+          ]),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// The white report picture (buildShopReportImage on the web), always in English like there.
+class _ReportPicture extends StatelessWidget {
+  final _Report r;
+  const _ReportPicture(this.r);
+  static const _ink = Color(0xFF0A0A0A), _mid = Color(0xFF404040), _grey = Color(0xFF737373), _pale = Color(0xFFA3A3A3), _line = Color(0xFFF0F0F0);
+  static const _green = Color(0xFF047857), _red = Color(0xFFB91C1C);
+
+  @override
+  Widget build(BuildContext context) {
+    TextStyle st(double size, FontWeight w, Color c) => TextStyle(fontFamily: 'Inter', fontSize: size, fontWeight: w, color: c, height: 1.3);
+    final now = riyadhNow();
+    final stats = [
+      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), ('Total Sale', r.totalSale),
+      ('Purchase', r.purchase), ('Expense', r.expense), ('Withdraw', r.withdraw),
+    ];
+    String signed(double v) => '${v >= 0 ? '+' : '−'}${num2(v.abs())}';
+    Widget cell(String t, TextStyle s) => SizedBox(width: 66, child: Text(t, textAlign: TextAlign.right, maxLines: 1, style: s));
+    Widget rule(Widget child) => Container(padding: const EdgeInsets.symmetric(vertical: 7), decoration: const BoxDecoration(border: Border(top: BorderSide(color: _line))), child: child);
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('Shop Report Preview'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        Text('${tr(scope)} · ${tr(rangeLabel)}', style: TextStyle(color: AppColors.muted)),
-        const SizedBox(height: 8),
-        RepaintBoundary(
-          key: key,
-          child: Container(
-            color: Colors.white,
-            padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('ShRiAh Group · ${tr(scope)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text(tr(rangeLabel), style: TextStyle(color: AppColors.muted, fontSize: 12)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final x in cards)
-                  Container(
-                    width: 104,
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(10)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr(x[0] as String).toUpperCase(), style: TextStyle(fontSize: 9, color: AppColors.muted)),
-                      Text(num2(x[1]), style: TextStyle(fontWeight: FontWeight.w700, color: x[0] == 'Plus / Minus' ? ((x[1] as double) >= 0 ? AppColors.success : AppColors.danger) : null)),
-                    ]),
-                  ),
-              ]),
-              const SizedBox(height: 10),
-              for (final r in rowsL)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(r.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    if (r.simple) ...[
-                      KV('Cash In', num2(r.cash)),
-                      KV('Expense', num2(r.expense)),
-                    ] else ...[
-                      KV('POS Sale', num2(r.pos)), KV('Total Sale', num2(r.totalSale)), KV('Purchase', num2(r.purchase)),
-                      KV('Expense', num2(r.expense)), KV('Withdraw', num2(r.withdraw)), KV('Plus / Minus', num2(r.diff)),
-                    ],
-                  ]),
-                ),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('ShRiAh Group', style: st(16, FontWeight.w800, _ink)),
+              Text(r.title, style: st(9, FontWeight.w600, const Color(0xFF525252))),
             ]),
           ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(r.range, style: st(8.5, FontWeight.w600, _mid)),
+            Text(fmtDate(ymd(now)), style: st(8, FontWeight.w500, _grey)),
+          ]),
+        ]),
+        Container(height: 1.2, color: _ink, margin: const EdgeInsets.only(top: 10, bottom: 8)),
+        Text('SCOPE', style: st(7, FontWeight.w700, _grey)),
+        Text(r.scope, style: st(12, FontWeight.w700, _ink)),
+        const SizedBox(height: 12),
+        Text('BREAKDOWN', style: st(7, FontWeight.w700, _pale)),
+        const SizedBox(height: 5),
+        for (final s in stats)
+          rule(Row(children: [
+            Expanded(child: Text(s.$1, style: st(s.$1 == 'Total Sale' ? 10 : 9, s.$1 == 'Total Sale' ? FontWeight.w700 : FontWeight.w600, s.$1 == 'Total Sale' ? _ink : _mid))),
+            Text(sar(s.$2), style: st(s.$1 == 'Total Sale' ? 10.5 : 9.5, s.$1 == 'Total Sale' ? FontWeight.w800 : FontWeight.w700, _ink)),
+          ])),
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          decoration: BoxDecoration(border: Border.all(color: _ink, width: 1.2)),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('CASH POSITION', style: st(7, FontWeight.w700, _grey)),
+                Text(r.diff >= 0 ? 'Surplus' : 'Shortage', style: st(7.5, FontWeight.w500, _ink)),
+              ]),
+            ),
+            Text('${r.diff >= 0 ? '+' : '−'} ${sar(r.diff.abs())}', style: st(16, FontWeight.w800, r.diff >= 0 ? _green : _red)),
+          ]),
         ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          icon: const Icon(Icons.share),
-          label: Text(tr('Share')),
-          onPressed: () async {
-            try {
-              final b = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-              final img = await b.toImage(pixelRatio: 2.5);
-              final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-              final dir = await getTemporaryDirectory();
-              final f = File('${dir.path}/shop_report_${DateTime.now().millisecondsSinceEpoch}.png');
-              await f.writeAsBytes(bytes!.buffer.asUint8List());
-              await Share.shareXFiles([XFile(f.path, mimeType: 'image/png')], text: '$scope · $rangeLabel');
-            } catch (e) {
-              toastError(e);
-            }
-          },
-        ),
+        if (r.rows.length > 1) ...[
+          Text('PER-SHOP', style: st(7, FontWeight.w700, _pale)),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(child: Text('SHOP', style: st(7, FontWeight.w700, _grey))),
+            for (final h in const ['SALE', 'EXPENSE', '+/−']) cell(h, st(7, FontWeight.w700, _grey)),
+          ]),
+          const SizedBox(height: 5),
+          for (final x in r.rows)
+            rule(Row(children: [
+              Expanded(child: Text(x.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(8.5, FontWeight.w600, _ink))),
+              cell(num2(x.totalSale), st(8.5, FontWeight.w600, _mid)),
+              cell(num2(x.expense), st(8.5, FontWeight.w600, _mid)),
+              cell(signed(x.diff), st(8.5, FontWeight.w700, x.diff >= 0 ? _green : _red)),
+            ])),
+        ],
+        Container(height: 1, color: const Color(0xFFE5E5E5), margin: const EdgeInsets.only(top: 10, bottom: 9)),
+        Text('Generated By AhsAN Manager ShRiAh Group', textAlign: TextAlign.center, style: st(7.5, FontWeight.w600, _grey)),
+        Text(fmtDateTime(DateTime.now().toUtc().toIso8601String()), textAlign: TextAlign.center, style: st(6.5, FontWeight.w500, _pale)),
       ]),
-    ),
-  );
+    );
+  }
 }

@@ -1,6 +1,7 @@
 // Rules By Ahsan (src/routes/_app/rules-by-ahsan.tsx): users & role assignments, roles & permission keys.
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
@@ -106,11 +107,11 @@ class _RulesScreenState extends State<RulesScreen> {
     final list = d.users.where((u) => t.isEmpty || '${u['name']} ${u['username'] ?? ''} ${u['mobile'] ?? ''}'.toLowerCase().contains(t)).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
       Row(children: [
-        Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim()))),
+        Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim()))),
         const SizedBox(width: 8),
         SizedBox(
           width: 132,
-          child: GradientButton(tr('Create User'), key: const Key('rba-create-user'), icon: Icons.add, height: 46, onPressed: () async {
+          child: GradientButton(tr('Create User'), key: const Key('rba-create-user'), icon: Lucide.plus, height: 46, onPressed: () async {
             final id = await _createUser();
             if (id == null) return;
             await reload();
@@ -171,7 +172,7 @@ class _RulesScreenState extends State<RulesScreen> {
               ]),
               if (!admin) ...[
                 const SizedBox(height: 8),
-                OutlinedButton.icon(onPressed: open, icon: const Icon(Icons.shield_outlined, size: 15), label: Text(tr('Manage Access'))),
+                OutlinedButton.icon(onPressed: open, icon: const Icon(Lucide.shield, size: 15), label: Text(tr('Manage Access'))),
               ],
             ]),
           );
@@ -187,7 +188,7 @@ class _RulesScreenState extends State<RulesScreen> {
     final disabled = u['is_disabled'] == true;
     return PopupMenuButton<String>(
       key: Key('rba-user-menu-${u['id']}'),
-      icon: Icon(Icons.more_vert, size: 18, color: AppColors.muted),
+      icon: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.muted),
       onSelected: (v) async {
         try {
           switch (v) {
@@ -420,7 +421,7 @@ class _RulesScreenState extends State<RulesScreen> {
             showActionError(e);
           }
         },
-        child: const Icon(Icons.add),
+        child: const Icon(Lucide.plus),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 80), children: [
         for (final r in d.roles)
@@ -479,7 +480,7 @@ class _UserAccessState extends State<_UserAccess> {
         onPressed: () async {
           if (await _assignForm(context, d, widget.user)) await _refresh();
         },
-        icon: const Icon(Icons.add),
+        icon: const Icon(Lucide.plus),
         label: Text(tr('Add role')),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 90), children: [

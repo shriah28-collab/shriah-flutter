@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'lucide.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 
@@ -16,7 +17,7 @@ class TutorialButton extends StatelessWidget {
   const TutorialButton(this.id, {super.key});
   @override
   Widget build(BuildContext context) => ActionChip(
-        avatar: Icon(Icons.play_circle_outline, size: 18, color: AppColors.primary),
+        avatar: Icon(Lucide.circlePlay, size: 18, color: AppColors.primary),
         label: Text(tr('Tutorial'), style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12)),
         side: BorderSide(color: AppColors.primary.withValues(alpha: .4)),
         backgroundColor: AppColors.primary.withValues(alpha: .08),

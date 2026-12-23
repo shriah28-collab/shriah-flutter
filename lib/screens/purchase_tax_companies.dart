@@ -19,7 +19,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
               onPressed: () async {
                 if (await supplierForm(context, needsReason: needsReason)) _k.currentState?.reload();
               },
-              child: const Icon(Icons.add_business),
+              child: const Icon(Lucide.store),
             )
           : null,
       body: AsyncBody<(List<Map<String, dynamic>>, int)>(
@@ -43,7 +43,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
                 color: AppColors.warning.withValues(alpha: .08),
                 child: ListTile(title: Text('$waiting ${tr('waiting for your review')}'), trailing: Text(tr('Open Review →'), style: TextStyle(color: AppColors.primary))),
               ),
-            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search name, VAT, CR, mobile')), onChanged: (v) => setState(() => q = v.trim())),
+            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, VAT, CR, mobile')), onChanged: (v) => setState(() => q = v.trim())),
             Wrap(spacing: 6, children: [for (final s in const [['active', 'Active'], ['inactive', 'Inactive'], ['all', 'All']]) ChoiceChip(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))]),
             if (list.isEmpty) EmptyState('No companies'),
             for (final c in list)
@@ -51,7 +51,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
                 leading: CircleAvatar(child: Text(_initials(c), style: const TextStyle(fontSize: 11))),
                 title: Text('${c['name']}', style: TextStyle(color: c['is_active'] == false ? AppColors.muted : null)),
                 subtitle: Text([if (c['vat_number'] != null) 'VAT ${c['vat_number']}', c['mobile_number'] ?? c['phone'], c['city']].where((x) => x != null).join(' · ')),
-                trailing: c['verification_status'] == 'manually_verified' ? const Icon(Icons.verified, color: AppColors.success, size: 18) : null,
+                trailing: c['verification_status'] == 'manually_verified' ? const Icon(Lucide.badgeCheck, color: AppColors.success, size: 18) : null,
                 onTap: () => _detail(c, reload),
               ),
           ]);
@@ -88,7 +88,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
                 Navigator.pop(s);
                 if (await supplierForm(context, row: c, needsReason: needsReason)) reload();
               },
-              icon: const Icon(Icons.edit, size: 16),
+              icon: const Icon(Lucide.pencil, size: 16),
               label: Text(tr('Edit')),
             ),
           if (canStatus)
@@ -335,15 +335,15 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
             ),
           ]),
           Row(children: [
-            Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search company, VAT no., invoice')), onChanged: (v) => setState(() => q = v.trim()))),
+            Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search company, VAT no., invoice')), onChanged: (v) => setState(() => q = v.trim()))),
             FilterChip(label: Text(tr('By company')), selected: grouped, onSelected: (v) => setState(() => grouped = v)),
             IconButton(
-              icon: const Icon(Icons.share),
+              icon: const Icon(Lucide.share2),
               onPressed: list.isEmpty
                   ? null
                   : () => showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
                         ListTile(
-                          leading: const Icon(Icons.picture_as_pdf_outlined),
+                          leading: const Icon(Lucide.fileText),
                           title: Text(tr('Tax Ledger PDF')),
                           onTap: () {
                             Navigator.pop(c);
@@ -358,7 +358,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                           },
                         ),
                         ListTile(
-                          leading: const Icon(Icons.table_chart_outlined),
+                          leading: const Icon(Lucide.fileSpreadsheet),
                           title: Text(tr('Excel')),
                           onTap: () {
                             Navigator.pop(c);
@@ -372,7 +372,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                           },
                         ),
                         ListTile(
-                          leading: const Icon(Icons.text_snippet_outlined),
+                          leading: const Icon(Lucide.fileText),
                           title: Text(tr('Share as text')),
                           onTap: () {
                             Navigator.pop(c);
