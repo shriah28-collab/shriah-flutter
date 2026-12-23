@@ -672,6 +672,29 @@ class RoundFab extends StatelessWidget {
 }
 
 
+/// Gradient add button floating over a page: round with an icon, or a pill when it has a [label].
+class AddFab extends StatelessWidget {
+  final IconData icon;
+  final String? label, tooltip;
+  final VoidCallback? onPressed;
+  const AddFab({super.key, this.icon = Lucide.plus, this.label, this.tooltip, required this.onPressed});
+  @override
+  Widget build(BuildContext context) {
+    final body = Container(
+      height: 50,
+      width: label == null ? 50 : null,
+      padding: label == null ? null : const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), gradient: primaryGradient(), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 24, spreadRadius: -6, offset: const Offset(0, 8))]),
+      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, color: Colors.white, size: 20),
+        if (label != null) ...[const SizedBox(width: 8), Text(tr(label!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))],
+      ]),
+    );
+    final b = Semantics(button: true, child: GestureDetector(onTap: onPressed, behavior: HitTestBehavior.opaque, child: body));
+    return tooltip == null ? b : Tooltip(message: tooltip!, child: b);
+  }
+}
+
 /// Big icon tabs inside a card (Reports: All / Shop / Transaction / Employee).
 class IconTabCard extends StatelessWidget {
   final List<(String, String, IconData)> items;

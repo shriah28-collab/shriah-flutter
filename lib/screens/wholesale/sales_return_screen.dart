@@ -40,17 +40,12 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
     final a = AppSession.instance.access!;
     if (!(a.isAdmin || a.isManager || a.hasPage('sales-return'))) return EmptyState("You don't have permission to view sales returns.");
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(heroTag: null, 
-        key: const Key('sr-new'),
-        onPressed: () async {
+      floatingActionButton: AddFab(key: const Key('sr-new'), icon: Lucide.undo2, label: 'New Sales Return', onPressed: () async {
           final sd = await salesDeliveryPerms();
           if (!sd.can('allow_sales_return')) return toast('Sales return is not allowed for your account', error: true);
           if (!context.mounted) return;
           if (await pushSheet<bool>(context, (_) => const SalesReturnWizard()) == true) _k.currentState?.reload();
-        },
-        icon: const Icon(Lucide.undo2),
-        label: Text(tr('New Sales Return')),
-      ),
+        }),
       body: AsyncBody<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
         key: _k,
         load: () async {
@@ -118,8 +113,8 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                 ]),
               );
           return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 90), children: [
-            Row(children: [const Icon(Lucide.undo2, size: 19, color: _red), const SizedBox(width: 8), Text(tr('Sales Return'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w700))]),
-            Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(tr('Standalone module for processing and tracking returns.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+            if (!UiPrefs.instance.aurora) Row(children: [const Icon(Lucide.undo2, size: 19, color: _red), const SizedBox(width: 8), Text(tr('Sales Return'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w700))]),
+            if (!UiPrefs.instance.aurora) Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(tr('Standalone module for processing and tracking returns.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             Row(children: [
               stat(Lucide.fileText, 'Total return', Text(sar(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), '${list.length} ${tr('returns')}'),
               stat(Lucide.package, 'Total qty', Text(num2(qty), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'units returned'),

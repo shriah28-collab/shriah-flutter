@@ -33,6 +33,8 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
   String date = dhakaToday();
   String shopSel = 'all';
   int reload = 0;
+  int tab = 0;
+  List<Map<String, dynamic>> shops = const [];
 
   @override
   Widget build(BuildContext context) {
@@ -56,15 +58,19 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.calendar, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))]),
               ),
             ),
+            if (tab == 0 && shops.isNotEmpty) ...[
+              const SizedBox(width: 10),
+              Expanded(child: SelectBox(value: shopSel, options: [('all', tr('All Authorized Shops')), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: (v) => setState(() => shopSel = v))),
+            ],
           ]),
         ),
         const SizedBox(height: 8),
-        const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, padding: EdgeInsets.symmetric(horizontal: 10), tabs: [
+        TabBar(onTap: (i) => setState(() => tab = i), isScrollable: true, tabAlignment: TabAlignment.start, padding: const EdgeInsets.symmetric(horizontal: 10), tabs: const [
           Tab(text: 'Shop'), Tab(text: 'Wholesale'), Tab(text: 'Employee Management'), Tab(text: 'Company Transaction'),
         ]),
         Expanded(
-          child: TabBarView(children: [
-            _ShopTab(key: ValueKey('s$date$shopSel$reload'), date: date, shopSel: shopSel, onShop: (v) => setState(() => shopSel = v)),
+          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [
+            _ShopTab(key: ValueKey('s$date$reload'), date: date, shopSel: shopSel, onShops: (l) => setState(() => shops = l)),
             _WholesaleTab(key: ValueKey('w$date$reload'), date: date),
             _EmployeeTab(key: ValueKey('e$date$reload'), date: date),
             _CompanyTab(key: ValueKey('c$date$reload'), date: date),
@@ -84,8 +90,8 @@ class _StateMsg extends StatelessWidget {
 
 class _ShopTab extends StatelessWidget {
   final String date, shopSel;
-  final ValueChanged<String> onShop;
-  const _ShopTab({super.key, required this.date, required this.shopSel, required this.onShop});
+  final ValueChanged<List<Map<String, dynamic>>> onShops;
+  const _ShopTab({super.key, required this.date, required this.shopSel, required this.onShops});
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +100,7 @@ class _ShopTab extends StatelessWidget {
     return AsyncBody<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
       load: () async {
         final shops = sortShops(rows(await db.from('shops').select('id,name').eq('is_deleted', false))).where((s) => a.canAccessShop('${s['id']}')).toList();
+        if (context.mounted) onShops(shops);
         final ids = shops.map((s) => s['id']).toList();
         if (ids.isEmpty) return (shops, <Map<String, dynamic>>[]);
         final entries = await fetchAllRows(() => db
@@ -109,8 +116,6 @@ class _ShopTab extends StatelessWidget {
         final (shops, entries) = d;
         final visible = shopSel == 'all' ? shops : shops.where((s) => s['id'] == shopSel).toList();
         return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
-          SelectBox(value: shopSel, options: [('all', 'All Authorized Shops'), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: onShop),
-          const SizedBox(height: 8),
           if (visible.isEmpty) EmptyState('No authorized shops to show.', icon: Lucide.store),
           for (final s in visible) _card('${s['name']}', summarizeShopDay('${s['id']}', entries)),
         ]);
@@ -121,7 +126,7 @@ class _ShopTab extends StatelessWidget {
   Widget _row(String label, num? v) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
-        child: Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13.5, color: AppColors.muted))), Money(v ?? 0, size: 14)]),
+        child: Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13.5, color: AppColors.muted))), Money(v ?? 0, decimals: true, size: 14)]),
       );
 
   Widget _card(String name, Map<String, num> s) => Panel(
@@ -144,7 +149,7 @@ class _ShopTab extends StatelessWidget {
             margin: const EdgeInsets.symmetric(vertical: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-            child: Row(children: [Expanded(child: Text(tr('Total Sale'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), Money(s['totalSale'], size: 17, color: AppColors.primary)]),
+            child: Row(children: [Expanded(child: Text(tr('Total Sale'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), Money(s['totalSale'], decimals: true, size: 17, color: AppColors.primary)]),
           ),
           _row('Purchase', s['purchase']),
           _row('Withdraw', s['withdraw']),
@@ -196,7 +201,7 @@ class _Section extends StatelessWidget {
           const SizedBox(width: 7),
           Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)), child: Text('$count', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.muted))),
         ],
-        end: Money(total, size: 14, color: _toneColor(tone)),
+        end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
         children: count == 0
             ? [
                 Container(
@@ -263,14 +268,14 @@ Widget _txn(String title, num amount, String time, String? ref, String? by, Stri
             ]),
           ),
           const SizedBox(width: 10),
-          Money(amount, size: 14, color: _toneColor(tone)),
+          Money(amount, decimals: true, size: 14, color: _toneColor(tone)),
         ]),
       ),
     );
 
 Widget _group(String name, num total, String tone, List<Widget> children) => _Fold(
       head: [Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)))],
-      end: Money(total, size: 14, color: _toneColor(tone)),
+      end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
       children: children,
     );
 

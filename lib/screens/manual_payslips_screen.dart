@@ -227,8 +227,8 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
           Row(children: [
             for (final (i, x) in [
               ('Employees', '${f.length}', null),
-              ('Cash in envelopes', 'SAR ${_m(f.fold<double>(0, (a, r) => a + net(r)))}', null),
-              ('Still due', 'SAR ${_m(f.fold<double>(0, (a, r) => a + stillOf(r)))}', AppColors.danger),
+              ('Cash in envelopes', _m(f.fold<double>(0, (a, r) => a + net(r))), null),
+              ('Still due', _m(f.fold<double>(0, (a, r) => a + stillOf(r))), AppColors.danger),
             ].indexed) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(

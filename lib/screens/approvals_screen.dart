@@ -129,7 +129,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
+          if (!UiPrefs.instance.aurora) Row(children: [
             Icon(Lucide.clipboardCheck, size: 20, color: AppColors.primary),
             const SizedBox(width: 8),
             Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 19, fontWeight: FontWeight.w800)),

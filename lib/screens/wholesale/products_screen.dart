@@ -836,11 +836,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       Positioned(
         right: 18,
         bottom: 20,
-        child: FloatingActionButton(
-          heroTag: null,
-          key: const Key('cat-products-add'),
-          tooltip: tr('Add products'),
-          onPressed: () async {
+        child: AddFab(key: const Key('cat-products-add'), tooltip: tr('Add products'), onPressed: () async {
             final add = await pushSheet<Set<String>>(context, (_) => _ProductPicker('${cat['name']}', products.where((p) => !_inCategory(p, id)).toList()));
             if (add == null || add.isEmpty) return;
             await _run(() async {
@@ -848,9 +844,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 await db.from('shop_products').update({'category_ids': [...idsOf(p), id], if (p['category_id'] == null) 'category_id': id}).eq('id', p['id']);
               }
             }, '${add.length} ${tr('product(s) added')}');
-          },
-          child: const Icon(Lucide.plus),
-        ),
+          }),
       ),
     ]);
   }

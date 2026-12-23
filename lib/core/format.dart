@@ -13,7 +13,8 @@ num toNum(dynamic v) {
 
 /// SAR 1,234.00 — same as the web app.
 String sar(dynamic v, {bool decimals = true}) {
-  final n = toNum(v);
+  var n = toNum(v);
+  if (n.abs() < (decimals ? .005 : .5)) n = 0; // never "-0"
   return 'SAR ${decimals ? _money.format(n) : _whole.format(n)}';
 }
 

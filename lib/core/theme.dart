@@ -176,6 +176,7 @@ ThemeData buildTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(44, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         backgroundColor: c.primary,
         foregroundColor: Colors.white,
         elevation: u.aurora ? 3 : null,
@@ -188,6 +189,7 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(44, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         foregroundColor: c.fg,
         backgroundColor: c.card,
         side: BorderSide(color: c.border),

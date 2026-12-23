@@ -131,17 +131,9 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton(
-        key: const Key('aa-add'),
-        heroTag: null,
-        shape: const CircleBorder(),
-        tooltip: tr('Add entry'),
-        onPressed: () => openForm(),
-        child: const Icon(Lucide.plus),
-      ),
+      floatingActionButton: AddFab(key: const Key('aa-add'), tooltip: tr('Add entry'), onPressed: () => openForm()),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 96), children: [
-        Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-        const SizedBox(height: 8),
+        if (!UiPrefs.instance.aurora) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [

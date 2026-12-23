@@ -324,13 +324,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Widget _landing() => Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton: canCreate && MediaQuery.of(context).viewInsets.bottom == 0
-            ? FloatingActionButton.extended(
-                heroTag: null,
-                key: const Key('pc-add-product'),
-                onPressed: () => _addProduct(),
-                icon: const Icon(Lucide.plus),
-                label: Text(tr('Add Product'), style: const TextStyle(fontWeight: FontWeight.w700)),
-              )
+            ? AddFab(key: const Key('pc-add-product'), label: 'Add Product', onPressed: () => _addProduct())
             : null,
         body: Column(children: [
           Padding(

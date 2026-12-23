@@ -351,6 +351,7 @@ class _SummaryViewState extends State<_SummaryView> {
           child: Row(children: [
             Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w700 : FontWeight.w400))),
             if (trailing != null) trailing,
+            const SizedBox(width: 6),
             Money(v, size: bold ? 17 : 13.5, decimals: !bold, color: bold ? AppColors.primary : null),
             if (onTap != null && !bold) Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
           ]),

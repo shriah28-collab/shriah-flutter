@@ -84,8 +84,8 @@ class _VaultScreenState extends State<VaultScreen> {
           floatingActionButton: selecting
               ? null
               : tab == 'txns'
-                  ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(heroTag: null, onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Lucide.plus), label: Text(tr('Add'))) : null)
-                  : (d.perms.can('add_documents') ? FloatingActionButton.extended(heroTag: null, key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Lucide.plus), label: Text(tr('Add'))) : null),
+                  ? (d.perms.can('add_transactions') ? AddFab(label: 'Add', onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }) : null)
+                  : (d.perms.can('add_documents') ? AddFab(key: const Key('vault-add'), label: 'Add', onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }) : null),
           bottomNavigationBar: !selecting
               ? null
               : Container(

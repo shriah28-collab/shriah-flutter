@@ -131,7 +131,7 @@ class _MyWalletState extends State<MyWallet> {
           Widget tile(String label, num v, Color c) => Expanded(
                 child: Panel(
                   margin: EdgeInsets.zero,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label), const SizedBox(height: 3), Money(v, size: 16, color: c)]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label), const SizedBox(height: 3), Money(v, decimals: true, size: 16, color: c)]),
                 ),
               );
           final good = t.balance >= 0, tone = good ? AppColors.primary : AppColors.danger;
@@ -145,7 +145,7 @@ class _MyWalletState extends State<MyWallet> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const SmallCaps('Wallet Balance', icon: Lucide.wallet),
                 const SizedBox(height: 3),
-                Money(t.balance, size: 22, color: tone),
+                Money(t.balance, decimals: true, size: 22, color: tone),
                 const SizedBox(height: 4),
                 Text(tr(good ? 'You are still holding this much company money.' : 'The company owes you this amount.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
               ]),
@@ -259,7 +259,7 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
       ]),
     ),
     const SizedBox(width: 8),
-    Money(r['amount'], size: boxed ? 15 : 13.5, color: c),
+    Money(r['amount'], decimals: true, size: boxed ? 15 : 13.5, color: c),
     if (menu != null) menu,
   ]);
   return boxed
@@ -463,12 +463,12 @@ class _AllWalletsState extends State<AllWallets> {
           return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
             Row(children: [
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                child: UiPrefs.instance.aurora ? const SizedBox.shrink() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr('Employee Wallet'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
                 ]),
               ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Balance'), Money(t.balance, size: 16, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)]),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Balance'), Money(t.balance, decimals: true, size: 16, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)]),
             ]),
             const SizedBox(height: 6),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -514,7 +514,7 @@ class _AllWalletsState extends State<AllWallets> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SmallCaps(x.$1),
                       const SizedBox(height: 3),
-                      x.$2 == null ? Text('${list.length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)) : Money(x.$2, size: 14, color: x.$3),
+                      x.$2 == null ? Text('${list.length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)) : Money(x.$2, decimals: true, size: 14, color: x.$3),
                     ]),
                   ),
                 ),
@@ -576,7 +576,7 @@ class _AllWalletsState extends State<AllWallets> {
                           ]),
                         ),
                         const SizedBox(width: 8),
-                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Wallet', icon: Lucide.wallet), Money(bal, size: 14, color: bal >= 0 ? AppColors.primary : AppColors.danger)]),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Wallet', icon: Lucide.wallet), Money(bal, decimals: true, size: 14, color: bal >= 0 ? AppColors.primary : AppColors.danger)]),
                         const SizedBox(width: 4),
                         Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
                       ]),

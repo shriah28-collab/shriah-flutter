@@ -348,7 +348,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
           ],
           Panel(
             padding: EdgeInsets.zero,
-            child: ExpansionTile(
+            child: Material(type: MaterialType.transparency, child: ExpansionTile(
               key: const Key('mr-global'),
               shape: const Border(),
               title: Text(tr('Global word rules (all products)'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
@@ -363,7 +363,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
                     _addRow(kind, words[kind]!, hint, () => _addRule(kind)),
                   ]),
               ],
-            ),
+            )),
           ),
         ]),
       ),

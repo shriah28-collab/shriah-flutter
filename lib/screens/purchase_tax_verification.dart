@@ -321,7 +321,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
             child: Theme(
               data: Theme.of(ctx).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
+              child: Material(type: MaterialType.transparency, child: ExpansionTile(
                 dense: true,
                 tilePadding: const EdgeInsets.symmetric(horizontal: 12),
                 childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -333,7 +333,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                   Expanded(child: Text(right ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
                 ]),
                 children: children,
-              ),
+              )),
             ),
           );
       return Scaffold(

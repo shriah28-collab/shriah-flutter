@@ -75,15 +75,9 @@ class _CompaniesTabState extends State<CompaniesTab> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: canAdd
-          ? FloatingActionButton(
-              heroTag: null,
-              key: const Key('pt-co-add'),
-              tooltip: tr('Add company'),
-              onPressed: () async {
+          ? AddFab(key: const Key('pt-co-add'), tooltip: tr('Add company'), onPressed: () async {
                 if (await supplierForm(context, needsReason: needsReason)) _k.currentState?.reload();
-              },
-              child: const Icon(Lucide.plus),
-            )
+              })
           : null,
       body: AsyncBody<(List<Map<String, dynamic>>, int)>(
         key: _k,

@@ -118,7 +118,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
         return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
           Row(children: [
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: UiPrefs.instance.aurora ? const SizedBox.shrink() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Payroll'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.4)),
                 Text('${tr('Pay date')} ${payDateLabel(month)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
               ]),

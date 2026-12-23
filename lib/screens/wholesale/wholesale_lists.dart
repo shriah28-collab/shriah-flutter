@@ -368,7 +368,7 @@ class _TotalSaleCardState extends State<_TotalSaleCard> {
           const SizedBox(height: 2),
           Text(total == null ? '…' : sar(total, decimals: false), key: const Key('total-sale'), style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF047857))),
           const SizedBox(height: 10),
-          Row(children: [
+          Wrap(runSpacing: 4, children: [
             for (final m in const [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom']])
               Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: _SmallPill(m[1], mode == m[0], () => _set(() => mode = m[0]))),
           ]),

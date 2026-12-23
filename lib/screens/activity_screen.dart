@@ -248,7 +248,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
             final allSel = visibleIds.isNotEmpty && visibleIds.every(selected.contains);
             final people = {for (final h in hist) if (h['changed_by'] != null) '${h['changed_by']}': names['${h['changed_by']}'] ?? '—'};
             final headers = <Widget>[
-              Padding(
+              if (!UiPrefs.instance.aurora) Padding(
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
                 child: Text('${tr('All new entries, edits, deletes and restores')} · ${hist.length} ${tr('logs')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ),

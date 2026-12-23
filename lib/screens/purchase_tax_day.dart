@@ -58,14 +58,10 @@ class _DayViewState extends State<_DayView> {
         final eligible = list.where((e) => e['entry_type'] == 'purchase' && e['status'] == 'pending' && !d.locked).toList();
         return Scaffold(
           floatingActionButton: !widget.verify && a.has('purchase_tax.entry.create')
-              ? FloatingActionButton(heroTag: null, 
-                  key: const Key('pt-new'),
-                  onPressed: () async {
+              ? AddFab(key: const Key('pt-new'), onPressed: () async {
                     if (d.locked) return toast('This day is closed and locked. Reopen it from Daily Closing to add entries.');
                     if (await ptEntryForm(context, shopId: widget.shopId, date: widget.date, rules: widget.rules)) _reload();
-                  },
-                  child: const Icon(Lucide.plus),
-                )
+                  })
               : null,
           bottomNavigationBar: widget.verify && picked.isNotEmpty
               ? SafeArea(

@@ -112,19 +112,19 @@ class _LowStockScreenState extends State<LowStockScreen> {
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: AppColors.card),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600), backgroundColor: AppColors.card),
                       onPressed: () => _edit(p, reload),
                       icon: const Icon(Lucide.pencil, size: 15),
                       label: Text(tr('Edit stock')),
                     ),
                     TextButton.icon(
-                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
+                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
                       onPressed: () => _openProduct(p, reload),
                       icon: const Icon(Lucide.package, size: 15),
                       label: Text(tr('Open product')),
                     ),
                     TextButton.icon(
-                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
+                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
                       onPressed: () async {
                         if (await openPos(context, 'purchase')) reload();
                       },

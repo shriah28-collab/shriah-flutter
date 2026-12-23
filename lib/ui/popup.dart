@@ -302,14 +302,10 @@ Future<T?> pushSheet<T>(BuildContext context, WidgetBuilder builder) => showShee
       (c) => SizedBox(
         height: MediaQuery.sizeOf(c).height * .92,
         child: _InSheet(
-          child: MediaQuery.removeViewInsets(
-            context: c,
-            removeBottom: true,
-            child: MediaQuery.removePadding(
-              context: c,
-              removeTop: true,
-              child: Theme(data: Theme.of(c).copyWith(scaffoldBackgroundColor: AppColors.card), child: Builder(builder: builder)),
-            ),
+          // The sheet already sits above the keyboard, so the form inside must not shrink for it again.
+          child: MediaQuery(
+            data: MediaQuery.of(c).removeViewInsets(removeBottom: true).removePadding(removeTop: true),
+            child: Theme(data: Theme.of(c).copyWith(scaffoldBackgroundColor: AppColors.card), child: Builder(builder: builder)),
           ),
         ),
       ),

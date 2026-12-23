@@ -52,6 +52,15 @@ Future<void> _tap(WidgetTester t, Finder f) async {
   await t.tap(f.first, warnIfMissed: false);
 }
 
+/// Scroll until [f] is built and on screen.
+Future<void> _see(WidgetTester t, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    await t.scrollUntilVisible(f, 200, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 40);
+  }
+  await t.ensureVisible(f.first);
+  await _pump(t, 1);
+}
+
 Future<void> _go(WidgetTester t, String route) async {
   FocusManager.instance.primaryFocus?.unfocus();
   try {
@@ -348,8 +357,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _pump(t, 6);
     if (await _count('pt_entries') != before + 1) throw 'purchase tax entry not saved';
     final row = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('pt-entry-'));
-    if (!await _waitFor(t, row)) throw 'entry not listed';
-    await t.ensureVisible(row.first);
+    await _pump(t, 3);
+    await _see(t, row);
     await _pump(t, 1);
     await _tap(t, row.first);
     await _pump(t, 3);
@@ -549,7 +558,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await t.enterText(find.byKey(const Key('pci-price-0')), '12.50');
     await _tap(t, find.byKey(const Key('pci-add-line')));
     await _pump(t, 1);
-    await t.ensureVisible(find.byKey(const Key('pci-name-1')));
+    await _see(t, find.byKey(const Key('pci-name-1')));
     await _pump(t, 1);
     // Same product written differently: must use the product of line 1, not make a second one.
     await t.enterText(find.byKey(const Key('pci-name-1')), 'e2e-import  $n');
