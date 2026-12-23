@@ -296,10 +296,21 @@ class _DashboardState extends State<_Dashboard> {
     final w = WorkingDate.instance.date;
     final r = await Future.wait<dynamic>([
       fetchAllRows(() => db.from('shop_products_safe').select('id,purchase_price,price').order('id')),
-      fetchAllRows(() => db.from('shop_sales').select('items,created_at').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
+      fetchAllRows(() => db.from('shop_sales').select('id,items,created_at').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
       fetchAllRows(() => db.from('wholesale_expenses').select('amount,expense_date').eq('is_deleted', false).order('id')),
+      fetchAllRows(() => db.from('sales_returns').select('id,sale_id,created_at').order('id')),
+      fetchAllRows(() => db.from('sales_return_items').select('return_id,product_id,qty,line_value,created_at').order('id')),
     ]);
-    return computeProfitBuckets(rows(r[0]), rows(r[1]), rows(r[2]), w);
+    final sales = rows(r[1]);
+    // Only returns of sales that are counted above (not cancelled, not deleted)
+    final counted = {for (final s in sales) '${s['id']}'};
+    final headers = {for (final h in rows(r[3])) if (counted.contains('${h['sale_id']}')) '${h['id']}': h};
+    final returns = [
+      for (final it in rows(r[4]))
+        if (headers.containsKey('${it['return_id']}'))
+          {...it, 'created_at': it['created_at'] ?? headers['${it['return_id']}']!['created_at']},
+    ];
+    return computeProfitBuckets(rows(r[0]), sales, rows(r[2]), w, returns: returns);
   }
 
   String _f(num v) => 'SAR ${NumberFormat('#,##0.##').format(v)}';

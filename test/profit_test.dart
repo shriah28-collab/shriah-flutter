@@ -37,4 +37,31 @@ void main() {
     final a = b['all']!;
     expect((a.revenue, a.cost, a.profit, a.qty, a.expense), (54.0, 36.0, 18.0, 7.0, 26.0));
   });
+
+  group('sales returns', () {
+    final p = [{'id': 'p1', 'purchase_price': 6, 'price': 10}];
+    // 10 pcs at 10, cost 6 -> profit 40 (04 Dec 10:00 Saudi)
+    final s = [{'id': 's1', 'created_at': '2026-12-04T07:00:00Z', 'items': [{'product_id': 'p1', 'qty': 10, 'price': 10}]}];
+
+    test('returned pieces come off the profit of the day they were returned', () {
+      final ret = [{'created_at': '2026-12-04T09:00:00Z', 'product_id': 'p1', 'qty': 4, 'line_value': 40}];
+      final d = computeProfitBuckets(p, s, [], '2026-12-04', returns: ret)['daily']!;
+      // 40 - 4 × (10 - 6) = 24
+      expect((d.revenue, d.cost, d.profit, d.qty), (60.0, 36.0, 24.0, 6.0));
+    });
+
+    test('a return on a later day does not change the working day', () {
+      final ret = [{'created_at': '2026-12-05T09:00:00Z', 'product_id': 'p1', 'qty': 4, 'line_value': 40}];
+      final b = computeProfitBuckets(p, s, [], '2026-12-04', returns: ret);
+      expect((b['daily']!.profit, b['all']!.profit), (40.0, 24.0));
+    });
+
+    test('return lines without product or time are ignored', () {
+      final ret = [
+        {'created_at': '2026-12-04T09:00:00Z', 'product_id': null, 'qty': 4, 'line_value': 40},
+        {'created_at': null, 'product_id': 'p1', 'qty': 4, 'line_value': 40},
+      ];
+      expect(computeProfitBuckets(p, s, [], '2026-12-04', returns: ret)['daily']!.profit, 40.0);
+    });
+  });
 }
