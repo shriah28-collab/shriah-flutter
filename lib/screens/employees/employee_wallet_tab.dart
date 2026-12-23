@@ -267,9 +267,9 @@ class _EmployeeFormState extends State<_EmployeeForm> {
             },
           ),
           if (admin) ...[
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Active')), value: active, onChanged: (v) => setState(() => active = v)),
+            SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => setState(() => active = v)),
             if (emp?['user_id'] == null) ...[
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Allow app login')), value: allowLogin, onChanged: (v) => setState(() => allowLogin = v)),
+              SwitchRow(title: Text(tr('Allow app login')), value: allowLogin, onChanged: (v) => setState(() => allowLogin = v)),
               if (allowLogin) ...[
                 SegmentedButton<String>(
                   segments: [ButtonSegment(value: 'create', label: Text(tr('New login'))), ButtonSegment(value: 'link', label: Text(tr('Link existing')))],

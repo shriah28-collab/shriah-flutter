@@ -93,8 +93,8 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
           ]),
           Labeled(tr('Tags (comma separated)'), child: TextField(controller: tags, decoration: InputDecoration())),
           Labeled(tr('Notes'), child: TextField(controller: notes, maxLines: 2, decoration: InputDecoration())),
-          SwitchListTile(title: Text(tr('Renewal fee pending')), value: feePending, onChanged: (v) => set(() => feePending = v)),
-          SwitchListTile(title: Text(tr('Sensitive document')), value: sensitive, onChanged: (v) => set(() => sensitive = v)),
+          SwitchRow(title: Text(tr('Renewal fee pending')), value: feePending, onChanged: (v) => set(() => feePending = v)),
+          SwitchRow(title: Text(tr('Sensitive document')), value: sensitive, onChanged: (v) => set(() => sensitive = v)),
           if ((doc == null && d.perms.can('upload_attachment')) || (doc != null && d.perms.can('replace_attachment', doc)))
             OutlinedButton.icon(
               onPressed: () async {

@@ -189,7 +189,7 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
               _NameMatches(field: field, controller: ctl[f[0]]!, selfId: row?['id']?.toString()),
           ],
           Labeled(tr('Verification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: verif, decoration: InputDecoration(), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif))),
-          if (row == null) SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
+          if (row == null) SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
           if (row != null && needsReason) Labeled(tr('Reason for this edit *'), child: TextField(controller: reason, decoration: InputDecoration())),
           const SizedBox(height: 12),
           FilledButton(key: const Key('co-save'), onPressed: save, child: Text(tr('Save'))),

@@ -158,7 +158,7 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
                 final t = tmap['${p['user_id']}'];
                 final on = t?['tracking_enabled'] == true;
                 final online = on && t?['last_at'] != null && DateTime.now().difference(DateTime.parse('${t!['last_at']}')).inMinutes < 3;
-                return SwitchListTile(
+                return SwitchRow(
                   secondary: Icon(Icons.circle, size: 12, color: online ? Colors.blue : Colors.grey),
                   title: Text('${p['name']}${p['user_id'] == AppSession.instance.user?.id ? ' (${tr('You')})' : ''}'),
                   subtitle: Text(!on ? tr('Tracking off') : online ? tr('Online now') : '${tr('Last seen')} ${_ago(t?['last_at']?.toString())}'),
@@ -364,8 +364,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
     }
   }
 
-  Widget _sw(String label, bool v, ValueChanged<bool> on, {String? detail}) => SwitchListTile(
-        contentPadding: EdgeInsets.zero,
+  Widget _sw(String label, bool v, ValueChanged<bool> on, {String? detail}) => SwitchRow(
         title: Text(tr(label)),
         subtitle: detail == null ? null : Text(tr(detail), style: const TextStyle(fontSize: 12)),
         value: v,

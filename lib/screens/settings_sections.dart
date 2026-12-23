@@ -337,8 +337,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return ListView(padding: const EdgeInsets.all(12), children: [
       Card(
         child: Column(children: [
-          SwitchListTile(title: Text(tr('Enable notifications')), value: _n['enabled'] == true, onChanged: busy ? null : (v) => _change('enabled', v)),
-          SwitchListTile(title: Text(tr('Transaction alerts')), value: _n['transaction'] == true, onChanged: busy ? null : (v) => _change('transaction', v)),
+          SwitchRow(title: Text(tr('Enable notifications')), value: _n['enabled'] == true, onChanged: busy ? null : (v) => _change('enabled', v)),
+          SwitchRow(title: Text(tr('Transaction alerts')), value: _n['transaction'] == true, onChanged: busy ? null : (v) => _change('transaction', v)),
         ]),
       ),
       const SizedBox(height: 8),

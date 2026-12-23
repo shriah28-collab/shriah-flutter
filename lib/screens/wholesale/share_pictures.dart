@@ -8,7 +8,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/format.dart';
-import '../../core/session.dart';
 import '../../ui/widgets.dart';
 import 'wh_data.dart';
 

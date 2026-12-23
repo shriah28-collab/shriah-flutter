@@ -418,6 +418,50 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (!await _waitFor(t, find.byKey(const Key('ppl-print')))) throw 'print page missing';
     await shot(b, t, 'admin_90_print_list');
   });
+  await _step('admin products, categories, suppliers', () async {
+    Future<void> close() async {
+      await t.binding.handlePopRoute();
+      await _pump(t, 2);
+    }
+
+    await _go(t, 'products');
+    if (!await _waitFor(t, find.byKey(const Key('prod-row-0')))) throw 'no products listed';
+    await shot(b, t, 'admin_wi_a_products');
+    await _tap(t, find.byKey(const Key('prod-row-0')));
+    if (!await _waitFor(t, find.byKey(const Key('prod-save')))) throw 'product form missing';
+    await shot(b, t, 'admin_wi_b_product');
+    await _tap(t, find.byKey(const Key('prod-save')));
+    await _pump(t, 4);
+    if (find.byKey(const Key('prod-save')).evaluate().isNotEmpty) throw 'product not saved';
+    await _go(t, 'store-admin');
+    await _tap(t, find.byKey(const Key('wh-more')));
+    await _pump(t, 1);
+    await shot(b, t, 'admin_wi_c_menu');
+    await _tap(t, find.byKey(const Key('qa-categories')));
+    if (!await _waitFor(t, find.byKey(const Key('cat-add')))) throw 'categories missing';
+    await shot(b, t, 'admin_wi_d_categories');
+    if (find.byKey(const Key('cat-row-0')).evaluate().isNotEmpty) {
+      await _tap(t, find.byKey(const Key('cat-row-0')));
+      await _pump(t, 2);
+      await shot(b, t, 'admin_wi_e_category');
+      await close();
+    }
+    await _tap(t, find.byKey(const Key('cat-add')));
+    await _pump(t, 2);
+    await shot(b, t, 'admin_wi_f_category_form');
+    await close();
+    await close();
+    await _tap(t, find.byKey(const Key('wh-more')));
+    await _pump(t, 1);
+    await _tap(t, find.byKey(const Key('qa-suppliers')));
+    if (!await _waitFor(t, find.byKey(const Key('party-add')))) throw 'suppliers missing';
+    await shot(b, t, 'admin_wi_g_suppliers');
+    await _tap(t, find.byKey(const Key('party-add')));
+    if (!await _waitFor(t, find.byKey(const Key('party-name')))) throw 'party form missing';
+    await shot(b, t, 'admin_wi_h_supplier_form');
+    await close();
+    await close();
+  });
   await _step('admin import from invoice', () async {
     final before = await _count('price_compare_records'), logs = await _count('price_compare_imports');
     final n = DateTime.now().millisecondsSinceEpoch % 1000000;

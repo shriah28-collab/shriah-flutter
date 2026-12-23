@@ -183,7 +183,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     );
   }
 
-  Widget _toggle(String k, String label, {String? hint}) => SwitchListTile(
+  Widget _toggle(String k, String label, {String? hint}) => SwitchRow(
         key: Key('ws-$k'),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         title: Text(tr(label), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),

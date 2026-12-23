@@ -142,7 +142,7 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
         appBar: SheetBar(title: Text(tr('Print Product List'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Text('${list.length} / ${widget.products.length} ${tr('products')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Include Out of Stock Products')), value: outOfStock, onChanged: (v) => _set(() => outOfStock = v)),
+          SwitchRow(title: Text(tr('Include Out of Stock Products')), value: outOfStock, onChanged: (v) => _set(() => outOfStock = v)),
           Row(children: [
             Expanded(child: _title('Fields to Print')),
             TextButton(onPressed: () => _set(() => fields = {for (final f in _fields) f.$1}), child: Text(tr('Select All'))),

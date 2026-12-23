@@ -154,7 +154,7 @@ class _ItemsState extends State<_Items> {
                 const SizedBox(width: 6),
                 Expanded(child: OutlinedButton(onPressed: () async { final d = await pickDate(ctx, DateTime.now()); set(() => end = d == null ? null : '${d.toIso8601String().substring(0, 10)}'); }, child: Text('${tr('End')}: ${end ?? '—'}'))),
               ]),
-            SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
+            SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
             FilledButton(
               onPressed: () async {
                 String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
@@ -237,8 +237,8 @@ class _AlertsState extends State<_Alerts> {
               },
               child: Text('${tr('Expires')}: ${expires ?? '—'}'),
             ),
-            SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
-            SwitchListTile(title: Text(tr('Pinned')), value: pinned, onChanged: (v) => set(() => pinned = v)),
+            SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
+            SwitchRow(title: Text(tr('Pinned')), value: pinned, onChanged: (v) => set(() => pinned = v)),
             FilledButton(
               onPressed: () async {
                 if (title.text.trim().isEmpty) return toast('Title required', error: true);

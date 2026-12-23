@@ -259,7 +259,7 @@ class _RulesScreenState extends State<RulesScreen> {
               f('email', 'Email (optional)', kb: TextInputType.emailAddress),
               f('username', 'Username (optional)'),
               f('password', 'Password / temporary password *', pw: true),
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+              SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
@@ -318,7 +318,7 @@ class _RulesScreenState extends State<RulesScreen> {
             TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration(hintText: tr('Phone number'))),
             const SizedBox(height: 8),
             TextField(controller: pass, obscureText: true, decoration: InputDecoration(hintText: tr('New password (leave empty to keep)'))),
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+            SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
               const SizedBox(width: 8),

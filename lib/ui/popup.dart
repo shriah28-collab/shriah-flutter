@@ -250,9 +250,10 @@ class Labeled extends StatelessWidget {
 /// Filter / choice pill: gradient when chosen, plain card with a border when not.
 class ChoicePill extends StatelessWidget {
   final Widget label;
+  final Widget? avatar;
   final bool selected;
   final ValueChanged<bool>? onSelected;
-  const ChoicePill({super.key, required this.label, required this.selected, this.onSelected});
+  const ChoicePill({super.key, this.avatar, required this.label, required this.selected, this.onSelected});
   @override
   Widget build(BuildContext context) {
     final aurora = UiPrefs.instance.aurora;
@@ -275,7 +276,7 @@ class ChoicePill extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600, color: selected ? Colors.white : AppColors.muted),
-            child: IconTheme.merge(data: IconThemeData(size: 14, color: selected ? Colors.white : AppColors.muted), child: label),
+            child: IconTheme.merge(data: IconThemeData(size: 14, color: selected ? Colors.white : AppColors.muted), child: avatar == null ? label : Row(mainAxisSize: MainAxisSize.min, children: [avatar!, const SizedBox(width: 5), Flexible(child: label)])),
           ),
         ),
       ),
@@ -550,6 +551,65 @@ class IconStat extends StatelessWidget {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// On/off line of the web forms: text left, switch right, in a thin box.
+class SwitchRow extends StatelessWidget {
+  final Widget title;
+  final Widget? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  const SwitchRow({super.key, required this.title, this.subtitle, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Material(
+          color: AppColors.card,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: AppColors.border)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onChanged == null ? null : () => onChanged!(!value),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    DefaultTextStyle.merge(style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), child: title),
+                    if (subtitle != null) DefaultTextStyle.merge(style: TextStyle(fontSize: 11, color: AppColors.muted), child: subtitle!),
+                  ]),
+                ),
+                const SizedBox(width: 6),
+                SizedBox(height: 36, child: Transform.scale(scale: .8, child: Switch(value: value, onChanged: onChanged))),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Round outline filter with a count ("Low (12)").
+class CountChip extends StatelessWidget {
+  final String label;
+  final int count;
+  final bool on, dark;
+  final Color? tone;
+  final VoidCallback onTap;
+  const CountChip(this.label, this.count, {super.key, required this.on, required this.onTap, this.tone, this.dark = false});
+  @override
+  Widget build(BuildContext context) {
+    final bg = dark ? AppColors.foreground : AppColors.primary;
+    final c = on ? (dark ? AppColors.background : Colors.white) : tone;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        margin: const EdgeInsetsDirectional.only(end: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(color: on ? bg : AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? bg : AppColors.border)),
+        child: Text.rich(TextSpan(style: TextStyle(fontSize: 11.5, fontWeight: dark ? FontWeight.w600 : FontWeight.w500, color: c), children: [TextSpan(text: '${tr(label)} '), TextSpan(text: '($count)', style: TextStyle(color: (c ?? AppColors.foreground).withValues(alpha: .7)))])),
+      ),
     );
   }
 }

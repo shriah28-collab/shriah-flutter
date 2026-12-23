@@ -61,7 +61,7 @@ class _VaultScreenState extends State<VaultScreen> {
           ['noexp', 'No Expiry', live.where((x) => x['expiry_date'] == null).length],
           ['archived', 'Archived', d.docs.where((x) => x['is_archived'] == true).length],
         ];
-        DropdownButtonFormField<String> sel(String label, String v, List<List<String>> opts, ValueChanged<String> on) => Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+        Widget sel(String label, String v, List<List<String>> opts, ValueChanged<String> on) => Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               key: ValueKey('$label/$v'),
               isExpanded: true,
               initialValue: v,

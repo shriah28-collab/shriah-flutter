@@ -1769,7 +1769,6 @@ class _PlaceEditorState extends State<_PlaceEditor> {
                       label: Text('${placeKindIcon[k]} ${tr(placeKindLabel[k]!)}'),
                       selected: kind == k,
                       onSelected: (_) => setState(() => kind = k),
-                      visualDensity: VisualDensity.compact,
                     ),
                 ]),
                 const SizedBox(height: 4),
