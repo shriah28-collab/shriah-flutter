@@ -34,7 +34,8 @@ const websiteDefaults = <String, dynamic>{
 };
 
 class WebsiteSettingsBody extends StatefulWidget {
-  const WebsiteSettingsBody({super.key});
+  final String tab;
+  const WebsiteSettingsBody({super.key, this.tab = 'branding'});
   @override
   State<WebsiteSettingsBody> createState() => _WebsiteSettingsBodyState();
 }
@@ -42,7 +43,7 @@ class WebsiteSettingsBody extends StatefulWidget {
 class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
   Map<String, dynamic> saved = {}, d = {};
   bool loaded = false, dirty = false, saving = false;
-  String tab = 'branding';
+  late String tab = widget.tab;
   String waSaved = '';
   final wa = TextEditingController();
   bool waSaving = false;
