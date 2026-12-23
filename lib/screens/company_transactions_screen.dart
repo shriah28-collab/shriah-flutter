@@ -1,6 +1,5 @@
 // Port of src/routes/_app/company-transactions.tsx
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../ui/lucide.dart';
 import '../core/calc.dart';
@@ -271,27 +270,9 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
       );
 
   Future<void> _opening(String monthKey, double current) async {
-    final ctl = TextEditingController(text: current == 0 ? '' : '$current');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => SheetDialog(
-        title: Text(tr('Set Opening Balance')),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const FormLabel('Month'),
-          TextFormField(initialValue: monthKey.substring(0, 7), enabled: false),
-          const SizedBox(height: 14),
-          SarField('Amount (SAR)', ctl),
-          const SizedBox(height: 8),
-          Text(tr("Carried forward from the previous month's Final Business Profit. Admins only."), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Save'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final amt = double.tryParse(ctl.text.isEmpty ? '0' : ctl.text);
+    final v = await askOpeningBalance(context, monthKey, current, note: "Carried forward from the previous month's Final Business Profit. Admins only.");
+    if (v == null) return;
+    final amt = double.tryParse(v.isEmpty ? '0' : v);
     if (amt == null) return toast('Enter a valid amount', error: true);
     try {
       await db.from('company_opening_balances').upsert({'month': monthKey, 'amount': amt}, onConflict: 'month');

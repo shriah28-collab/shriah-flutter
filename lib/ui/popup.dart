@@ -1092,3 +1092,26 @@ class CheckLine extends StatelessWidget {
         ),
       );
 }
+
+/// Month + amount pop-up of the opening balance; null when closed without saving.
+Future<String?> askOpeningBalance(BuildContext context, String monthKey, double current, {String? note}) async {
+  final ctl = TextEditingController(text: current == 0 ? '' : '$current');
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => SheetDialog(
+      title: Text(tr('Set Opening Balance')),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const FormLabel('Month'),
+        TextFormField(initialValue: monthKey.substring(0, 7), enabled: false),
+        const SizedBox(height: 14),
+        SarField('Amount (SAR)', ctl),
+        if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr(note), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Save'))),
+      ],
+    ),
+  );
+  return ok == true ? ctl.text.trim() : null;
+}

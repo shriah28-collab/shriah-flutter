@@ -174,7 +174,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 onSelected: (v) async {
                   if (v == 'pdf') await _pdf(list, p, opening, party);
                   if (v == 'cats') {
-                    await openPage(context, 'Manage categories', (_) => const _Categories());
+                    await pushSheet<void>(context, (_) => Scaffold(appBar: SheetBar(title: Text(tr('Manage categories'))), body: const _Categories()));
                     _refresh();
                   }
                 },
@@ -332,7 +332,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
   }
 
   Future<void> _opening(String monthKey, double current) async {
-    final v = await promptText(context, '${tr('Set Opening Balance')} · ${monthKey.substring(0, 7)}', initial: current == 0 ? '' : '$current');
+    final v = await askOpeningBalance(context, monthKey, current);
     if (v == null) return;
     final amt = v.trim().isEmpty ? 0 : double.tryParse(v.trim());
     if (amt == null) return toast('Enter a valid amount', error: true);
@@ -483,20 +483,13 @@ class _EntryFormState extends State<_EntryForm> {
     Widget col(String label, Widget child) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel(label), child]));
     return Scaffold(
       appBar: SheetBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), children: [
         SegmentTabs(items: [['income', 'Money in'], ['expense', 'Spend']], value: type, onChanged: (v) => setState(() {
             type = v;
             category = '';
           })),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          col('Date', OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () async {
-              final x = await pickDate(context, DateTime.parse(date));
-              if (x != null) safeSet(() => date = ymd(x));
-            },
-            child: Text(fmtDate(date)),
-          )),
+          col('Date', DateField(label: '', value: date, onChanged: (v) => setState(() => date = v))),
           const SizedBox(width: 8),
           col('Amount (SAR)', TextField(
             key: const Key('aa-amount'),
