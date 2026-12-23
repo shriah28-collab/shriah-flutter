@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shriah_erp/core/session.dart';
 import 'package:shriah_erp/screens/shell.dart';
+import 'package:shriah_erp/ui/lucide.dart';
 import 'package:shriah_erp/ui/widgets.dart';
 
 typedef Shot = Future<void> Function(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String name);
@@ -106,16 +107,69 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await shot(b, t, 'cashier_90_entry_form');
       await _tap(t, find.byKey(const Key('f-save')));
       await _pump(t, 3);
-      final dup = find.textContaining('Create');
-      if (find.textContaining('Duplicate').evaluate().isNotEmpty && dup.evaluate().isNotEmpty) {
-        await _tap(t, dup.last);
-      }
+      final dup = find.byKey(const Key('dup-continue'));
+      if (dup.evaluate().isNotEmpty) await _tap(t, dup);
       await _pump(t, 5);
       final after = await _count('shop_entries');
       if (after != before + 1) throw 'entry not saved ($before → $after)';
     });
   }
   if (user != 'admin') return;
+
+  await _step('admin shop popups', () async {
+    Future<void> close() async {
+      t.state<NavigatorState>(find.byType(Navigator).first).popUntil((r) => r.isFirst);
+      await _pump(t, 1);
+    }
+
+    await _go(t, 'shop');
+    if (!await _waitFor(t, find.byKey(const Key('shop-menu')))) throw 'shop page missing';
+    await _tap(t, find.byKey(const Key('shop-menu')));
+    await _pump(t, 1);
+    await shot(b, t, 'admin_shop_1_menu');
+    await close();
+    await _tap(t, find.byKey(const Key('shop-fab')));
+    if (!await _waitFor(t, find.byKey(const Key('f-save')))) throw 'entry form missing';
+    await shot(b, t, 'admin_shop_2_form');
+    await _tap(t, find.byKey(const Key('kind-delivery')));
+    await _pump(t, 1);
+    await shot(b, t, 'admin_shop_3_delivery');
+    await close();
+    await t.longPress(find.byKey(const Key('shop-fab')));
+    if (!await _waitFor(t, find.byKey(const Key('dial-expense')), seconds: 5)) throw 'speed dial missing';
+    await shot(b, t, 'admin_shop_4_dial');
+    await close();
+    final row = _keyPrefix('entry-');
+    if (row.evaluate().isNotEmpty) {
+      await _tap(t, row);
+      if (!await _waitFor(t, find.byKey(const Key('entry-delete')), seconds: 8)) throw 'entry popup missing';
+      await shot(b, t, 'admin_shop_5_entry');
+      await _tap(t, find.byKey(const Key('entry-delete')));
+      await _pump(t, 1);
+      if (find.byType(AlertDialog).evaluate().isEmpty) throw 'no question before delete';
+      await shot(b, t, 'admin_shop_6_confirm');
+      await close();
+    }
+    for (final (item, name) in [('report', '7_report'), ('import', '8_import')]) {
+      await _tap(t, find.byKey(const Key('shop-menu')));
+      await _pump(t, 1);
+      await _tap(t, find.byWidgetPredicate((w) => w is PopupMenuItem<String> && w.value == item));
+      await _pump(t, 2);
+      await shot(b, t, 'admin_shop_$name');
+      await close();
+    }
+    await _go(t, 'shop-management');
+    if (!await _waitFor(t, _keyPrefix('shop-row-'))) throw 'no shops';
+    await _tap(t, _keyPrefix('shop-row-'));
+    if (!await _waitFor(t, find.byKey(const Key('cashier-add')), seconds: 8)) throw 'shop details missing';
+    await _pump(t, 1);
+    await shot(b, t, 'admin_shop_9_details');
+    await close();
+    await _tap(t, find.byKey(const Key('shop-add')));
+    if (!await _waitFor(t, find.byKey(const Key('shop-name')), seconds: 8)) throw 'shop form missing';
+    await shot(b, t, 'admin_shop_a_add');
+    await close();
+  });
 
   await _step('admin new wholesale sale', () async {
     final before = await _count('shop_sales');
@@ -285,7 +339,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     final n = DateTime.now().millisecondsSinceEpoch % 1000000;
     await _go(t, 'price-compare');
     await shot(b, t, 'admin_90_price_list');
-    await _tap(t, find.byIcon(Icons.more_vert).first);
+    await _tap(t, find.byIcon(Lucide.ellipsisVertical).first);
     await _pump(t, 1);
     await shot(b, t, 'admin_90_price_menu');
     await _tap(t, find.text('Import from Invoice').last);
@@ -311,7 +365,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (made.length != 1) throw 'expected 1 product, found ${made.length}';
     final older = {for (final d in await db.from('price_compare_import_drafts').select('id')) d['id']};
     // The same line again: known product, the price jumped, so it is not ticked. Leaving keeps a draft.
-    await _tap(t, find.byIcon(Icons.more_vert).first);
+    await _tap(t, find.byIcon(Lucide.ellipsisVertical).first);
     await _pump(t, 1);
     await _tap(t, find.text('Import from Invoice').last);
     if (!await _waitFor(t, find.byKey(const Key('pci-company')))) throw 'import page missing (2)';
@@ -335,7 +389,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await shot(b, t, 'admin_91_search');
     if (find.textContaining('E2E Import').evaluate().isEmpty) throw 'search did not forgive the spelling';
     if (find.byKey(const Key('pc-right')).evaluate().isEmpty) throw 'feedback bar missing';
-    await _tap(t, find.byIcon(Icons.more_vert).first);
+    await _tap(t, find.byIcon(Lucide.ellipsisVertical).first);
     await _pump(t, 1);
     await _tap(t, find.text('Matching Rules').last);
     if (!await _waitFor(t, find.byKey(const Key('pcs-find')))) throw 'matching rules missing';

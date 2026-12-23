@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';

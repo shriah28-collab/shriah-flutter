@@ -68,7 +68,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
       appBar: AppBar(title: Text('${c['name']}'), actions: [
         IconButton(
           tooltip: tr('Edit'),
-          icon: const Icon(Icons.edit_outlined),
+          icon: const Icon(Lucide.pencil),
           onPressed: () async {
             final r = await addCustomerDialog(context, editing: c);
             if (r != null) {
@@ -77,9 +77,9 @@ class _CustomerStatementState extends State<CustomerStatement> {
             }
           },
         ),
-        IconButton(tooltip: tr('Statement PDF'), icon: const Icon(Icons.picture_as_pdf_outlined), onPressed: _pdf),
+        IconButton(tooltip: tr('Statement PDF'), icon: const Icon(Lucide.fileText), onPressed: _pdf),
         if (c['phone'] != null)
-          IconButton(icon: const Icon(Icons.call_outlined), onPressed: () => launchUrl(Uri.parse('tel:${c['phone']}'))),
+          IconButton(icon: const Icon(Lucide.phone), onPressed: () => launchUrl(Uri.parse('tel:${c['phone']}'))),
       ]),
       floatingActionButton: FloatingActionButton.extended(heroTag: null, 
         key: const Key('stmt-payin'),
@@ -87,7 +87,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
           await widget.onPaymentIn(c);
           _k.currentState?.reload();
         },
-        icon: const Icon(Icons.account_balance_wallet),
+        icon: const Icon(Lucide.wallet),
         label: Text(tr('Payment In')),
       ),
       body: AsyncBody<(PosBalance, List<Map<String, dynamic>>)>(
@@ -101,7 +101,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
               child: Column(children: [
                 Row(children: [
                   Expanded(child: KV('Opening', sar(b.opening))),
-                  if (AppSession.instance.access!.isAdmin) IconButton(icon: const Icon(Icons.edit, size: 18), onPressed: _editOpening),
+                  if (AppSession.instance.access!.isAdmin) IconButton(icon: const Icon(Lucide.pencil, size: 18), onPressed: _editOpening),
                 ]),
                 KV('Total sales', sar(b.totalSales)),
                 KV('Total paid', sar(b.totalPaid)),
@@ -259,7 +259,7 @@ class _OrdersTabState extends State<OrdersTab> {
                 Navigator.pop(c);
                 widget.onConvert(o);
               },
-              icon: const Icon(Icons.arrow_forward),
+              icon: const Icon(Lucide.arrowRight),
               label: Text(tr('Convert')),
             ),
           ),
@@ -271,12 +271,12 @@ class _OrdersTabState extends State<OrdersTab> {
                 if (p.startsWith('05')) p = '966${p.substring(1)}';
                 launchUrl(Uri.parse('https://wa.me/$p?text=${Uri.encodeComponent(_msg(o))}'), mode: LaunchMode.externalApplication);
               },
-              icon: const Icon(Icons.chat),
+              icon: const Icon(Lucide.messageCircle),
               label: const Text('WhatsApp'),
             ),
           if (AppSession.instance.access!.isAdmin)
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              icon: const Icon(Lucide.trash2, color: AppColors.danger),
               onPressed: () async {
                 if (!await confirm(c, 'Delete order?', danger: true)) return;
                 try {
@@ -328,7 +328,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
         onPressed: () async {
           if (await expenseForm(context, widget.sd)) _k.currentState?.reload();
         },
-        icon: const Icon(Icons.add),
+        icon: const Icon(Lucide.plus),
         label: Text(tr('Add expense')),
       ),
       body: Column(children: [
@@ -356,7 +356,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                 byCat['${r['category']}'] = (byCat['${r['category']}'] ?? 0) + toNum(r['amount']);
               }
               return ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 90), children: [
-                StatTile('Total expense', total, icon: Icons.receipt_long),
+                StatTile('Total expense', total, icon: Lucide.receipt),
                 if (byCat.isNotEmpty)
                   SectionCard(title: 'By category', child: Column(children: [for (final e in byCat.entries) KV(e.key, sar(e.value))])),
                 if (data.isEmpty) EmptyState('No expenses'),
@@ -404,7 +404,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                 Navigator.pop(c);
                 if (await expenseForm(context, widget.sd, initial: r)) reload();
               },
-              icon: const Icon(Icons.edit),
+              icon: const Icon(Lucide.pencil),
               label: Text(tr('Edit')),
             ),
           ),
@@ -423,7 +423,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                   showActionError(e);
                 }
               },
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Lucide.trash2),
               label: Text(tr('Delete')),
             ),
           ),

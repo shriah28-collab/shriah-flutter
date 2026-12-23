@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -171,7 +172,7 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
             child: FilledButton.icon(
               key: const Key('ppl-print'),
               onPressed: busy || fields.isEmpty || list.isEmpty ? null : _print,
-              icon: const Icon(Icons.print_outlined),
+              icon: const Icon(Lucide.printer),
               label: Text('${tr(busy ? 'Preparing…' : 'Print / Share PDF')} (${list.length})'),
             ),
           ),

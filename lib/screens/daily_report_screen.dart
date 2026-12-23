@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -52,7 +53,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.calendar_today_outlined, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.calendar, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))]),
               ),
             ),
           ]),
@@ -78,7 +79,7 @@ class _StateMsg extends StatelessWidget {
   final String text;
   const _StateMsg(this.text);
   @override
-  Widget build(BuildContext context) => ListView(children: [EmptyState(text, icon: Icons.warning_amber_rounded)]);
+  Widget build(BuildContext context) => ListView(children: [EmptyState(text, icon: Lucide.triangleAlert)]);
 }
 
 class _ShopTab extends StatelessWidget {
@@ -117,7 +118,7 @@ class _ShopTab extends StatelessWidget {
             onChanged: (v) => onShop(v ?? 'all'),
           ),
           const SizedBox(height: 8),
-          if (visible.isEmpty) EmptyState('No authorized shops to show.', icon: Icons.storefront),
+          if (visible.isEmpty) EmptyState('No authorized shops to show.', icon: Lucide.store),
           for (final s in visible) _card('${s['name']}', summarizeShopDay('${s['id']}', entries)),
         ]);
       },
@@ -246,17 +247,17 @@ class _WholesaleTab extends StatelessWidget {
         return ListView(padding: const EdgeInsets.all(12), children: [
           Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           const SizedBox(height: 6),
-          _Section(label: 'Sale', icon: Icons.trending_up, total: _sum(sales, 'total'), count: sales.length, tone: 'success', children: [
+          _Section(label: 'Sale', icon: Lucide.trendingUp, total: _sum(sales, 'total'), count: sales.length, tone: 'success', children: [
             for (final s in sales)
               _txn(or(s['customer_name'], 'Walk-in Customer'), toNum(s['total']), timeOf(s['created_at']), s['invoice_number'] != null ? 'Invoice #${s['invoice_number']}' : null,
                   names['${s['created_by']}'], 'success', onTap: () => showSaleDetail(context, '${s['id']}')),
           ]),
-          _Section(label: 'Purchase', icon: Icons.local_shipping_outlined, total: _sum(purchases, 'total'), count: purchases.length, tone: 'warning', children: [
+          _Section(label: 'Purchase', icon: Lucide.truck, total: _sum(purchases, 'total'), count: purchases.length, tone: 'warning', children: [
             for (final p in purchases)
               _txn(or(p['supplier_name'], 'Supplier'), toNum(p['total']), timeOf(p['created_at']), p['invoice_number'] != null ? 'Invoice #${p['invoice_number']}' : null,
                   names['${p['created_by']}'], 'warning', onTap: () => showPurchaseDetail(context, '${p['id']}')),
           ]),
-          _Section(label: 'Expense', icon: Icons.account_balance_wallet_outlined, total: _sum(expenses, 'amount'), count: expenses.length, tone: 'danger', children: [
+          _Section(label: 'Expense', icon: Lucide.wallet, total: _sum(expenses, 'amount'), count: expenses.length, tone: 'danger', children: [
             for (final e in expenses)
               _txn(or(e['category'], 'Expense'), toNum(e['amount']), timeOf(e['created_at']), or(e['reference_no'], '').isNotEmpty ? 'Ref ${e['reference_no']}' : (or(e['notes'], '').isEmpty ? null : '${e['notes']}'),
                   names['${e['created_by']}'], 'danger'),
@@ -292,8 +293,8 @@ class _EmployeeTab extends StatelessWidget {
                 ]),
             ];
         return ListView(padding: const EdgeInsets.all(12), children: [
-          _Section(label: 'Today Given', icon: Icons.volunteer_activism_outlined, total: _sum(given, 'amount'), count: given.length, tone: 'danger', children: groups(given, 'danger')),
-          _Section(label: 'Today Receivable', icon: Icons.payments_outlined, total: _sum(received, 'amount'), count: received.length, tone: 'success', children: groups(received, 'success')),
+          _Section(label: 'Today Given', icon: Lucide.handHeart, total: _sum(given, 'amount'), count: given.length, tone: 'danger', children: groups(given, 'danger')),
+          _Section(label: 'Today Receivable', icon: Lucide.banknote, total: _sum(received, 'amount'), count: received.length, tone: 'success', children: groups(received, 'success')),
         ]);
       },
     );
@@ -324,8 +325,8 @@ class _CompanyTab extends StatelessWidget {
                 ]),
             ];
         return ListView(padding: const EdgeInsets.all(12), children: [
-          _Section(label: 'Income', icon: Icons.trending_up, total: _sum(income, 'amount'), count: income.length, tone: 'success', children: groups(income, 'success')),
-          _Section(label: 'Expense', icon: Icons.trending_down, total: _sum(expense, 'amount'), count: expense.length, tone: 'danger', children: groups(expense, 'danger')),
+          _Section(label: 'Income', icon: Lucide.trendingUp, total: _sum(income, 'amount'), count: income.length, tone: 'success', children: groups(income, 'success')),
+          _Section(label: 'Expense', icon: Lucide.trendingDown, total: _sum(expense, 'amount'), count: expense.length, tone: 'danger', children: groups(expense, 'danger')),
         ]);
       },
     );

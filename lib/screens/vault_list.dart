@@ -72,8 +72,8 @@ class _VaultScreenState extends State<VaultScreen> {
         final shopOpts = [['', 'All Shops'], for (final s in d.shops) ['${s['id']}', '${s['name']}']];
         return Scaffold(
           floatingActionButton: tab == 'txns'
-              ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(heroTag: null, onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add Transaction'))) : null)
-              : (d.perms.can('add_documents') ? FloatingActionButton.extended(heroTag: null, key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Icons.add), label: Text(tr('Add'))) : null),
+              ? (d.perms.can('add_transactions') ? FloatingActionButton.extended(heroTag: null, onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }, icon: const Icon(Lucide.plus), label: Text(tr('Add Transaction'))) : null)
+              : (d.perms.can('add_documents') ? FloatingActionButton.extended(heroTag: null, key: const Key('vault-add'), onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }, icon: const Icon(Lucide.plus), label: Text(tr('Add'))) : null),
           body: RefreshIndicator(
             onRefresh: reload,
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 10, 12, 90), children: [
@@ -94,15 +94,15 @@ class _VaultScreenState extends State<VaultScreen> {
               if (tab == 'shops') Padding(padding: const EdgeInsets.only(top: 6), child: sel('Shop', fShop, shopOpts, (v) => fShop = v)),
               const SizedBox(height: 6),
               Row(children: [
-                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 19), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
                 if (tab != 'txns' && tab != 'attention')
-                  IconButton(tooltip: tr('Filters'), isSelected: showFilters, icon: const Icon(Icons.tune), onPressed: () => setState(() => showFilters = !showFilters)),
+                  IconButton(tooltip: tr('Filters'), isSelected: showFilters, icon: const Icon(Lucide.slidersHorizontal), onPressed: () => setState(() => showFilters = !showFilters)),
                 if (AppSession.instance.access!.isAdmin)
-                  IconButton(key: const Key('vault-perms'), tooltip: tr('Company Vault permissions'), icon: const Icon(Icons.admin_panel_settings_outlined), onPressed: () async {
+                  IconButton(key: const Key('vault-perms'), tooltip: tr('Company Vault permissions'), icon: const Icon(Lucide.shieldCheck), onPressed: () async {
                     if (await _permsSheet(context, d)) _reload();
                   }),
                 if (d.perms.can('manage_categories'))
-                  IconButton(tooltip: tr('Categories'), icon: const Icon(Icons.folder_copy_outlined), onPressed: () async {
+                  IconButton(tooltip: tr('Categories'), icon: const Icon(Lucide.folders), onPressed: () async {
                     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _VaultCategories(d: d)));
                     _reload();
                   }),
@@ -138,12 +138,12 @@ class _VaultScreenState extends State<VaultScreen> {
                 for (final a in att)
                   Card(
                     child: ListTile(
-                      leading: Icon(Icons.warning_amber, color: (a['days'] as int? ?? 1) < 0 ? AppColors.danger : AppColors.warning),
+                      leading: Icon(Lucide.triangleAlert, color: (a['days'] as int? ?? 1) < 0 ? AppColors.danger : AppColors.warning),
                       title: Text('${(a['doc'] as Map)['name']}'),
                       subtitle: Text(tr('${a['problem']}')),
                       trailing: a['action'] == 'action'
                           ? IconButton(
-                              icon: const Icon(Icons.check_circle_outline),
+                              icon: const Icon(Lucide.circleCheck),
                               onPressed: () async {
                                 await _toggleAction(d.actions.firstWhere((x) => x['id'] == a['actionId']));
                                 _reload();
@@ -157,7 +157,7 @@ class _VaultScreenState extends State<VaultScreen> {
                 if (txns.isEmpty) EmptyState('No transactions'),
                 for (final x in txns)
                   ListTile(
-                    leading: Icon(x['txn_type'] == 'receipt' ? Icons.call_received : Icons.call_made, color: x['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger),
+                    leading: Icon(x['txn_type'] == 'receipt' ? Lucide.arrowDownLeft : Lucide.arrowUpRight, color: x['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger),
                     title: Text('${x['title']}'),
                     subtitle: Text('${x['txn_date']} · ${x['payment_method']}${x['party'] != null ? ' · ${x['party']}' : ''}'),
                     trailing: Text(sar(x['amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -183,10 +183,10 @@ class _VaultScreenState extends State<VaultScreen> {
     final s = docStatus(x);
     return Card(
       child: ListTile(
-        leading: CircleAvatar(backgroundColor: statusColor(s).withValues(alpha: .12), child: Icon(Icons.description_outlined, color: statusColor(s))),
+        leading: CircleAvatar(backgroundColor: statusColor(s).withValues(alpha: .12), child: Icon(Lucide.fileText, color: statusColor(s))),
         title: Row(children: [
           Expanded(child: Text('${x['name']}', maxLines: 1, overflow: TextOverflow.ellipsis)),
-          if (x['is_sensitive'] == true) const Icon(Icons.lock_outline, size: 14),
+          if (x['is_sensitive'] == true) const Icon(Lucide.lock, size: 14),
           if (d.favorites.contains(x['id'])) const Icon(Icons.star, size: 16, color: Colors.amber),
         ]),
         subtitle: Text('${d.catName(x['category_id'])}${x['shop_id'] != null ? ' · ${d.shopName(x['shop_id'])}' : ''}${x['expiry_date'] != null ? ' · ${tr('Expiry')} ${x['expiry_date']}' : ''}'),
@@ -227,7 +227,7 @@ class _VaultScreenState extends State<VaultScreen> {
         if (x['shop_id'] != null) KV('Shop', d.shopName(x['shop_id'])),
         if (x['notes'] != null) KV('Notes', '${x['notes']}'),
         KV('Added by', d.users['${x['created_by']}'] ?? '—'),
-        if (x['receipt_path'] != null) TextButton.icon(onPressed: () => openVaultFile('${x['receipt_path']}'), icon: const Icon(Icons.receipt), label: Text(tr('Open receipt'))),
+        if (x['receipt_path'] != null) TextButton.icon(onPressed: () => openVaultFile('${x['receipt_path']}'), icon: const Icon(Lucide.receipt), label: Text(tr('Open receipt'))),
         Row(children: [
           if (d.perms.can('edit_transactions'))
             Expanded(
@@ -348,7 +348,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
             ]),
           ),
           if (current?['file_path'] != null && (p.can('view_details', doc) || p.can('download', doc)))
-            FilledButton.icon(onPressed: () => openVaultFile('${current!['file_path']}', docId: '${doc['id']}'), icon: const Icon(Icons.open_in_new), label: Text(tr('Open current file'))),
+            FilledButton.icon(onPressed: () => openVaultFile('${current!['file_path']}', docId: '${doc['id']}'), icon: const Icon(Lucide.externalLink), label: Text(tr('Open current file'))),
           SectionCard(
             title: 'Next actions',
             child: Column(children: [
@@ -375,10 +375,10 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(v['is_current'] == true ? Icons.check_circle : Icons.history, color: v['is_current'] == true ? AppColors.success : AppColors.muted),
+                  leading: Icon(v['is_current'] == true ? Lucide.circleCheck : Lucide.history, color: v['is_current'] == true ? AppColors.success : AppColors.muted),
                   title: Text('${v['version_label'] ?? v['kind']}'),
                   subtitle: Text('${v['issue_date'] ?? ''} → ${v['expiry_date'] ?? ''}${v['renewal_cost'] != null ? ' · ${sar(v['renewal_cost'])}' : ''}'),
-                  trailing: v['file_path'] == null ? null : IconButton(icon: const Icon(Icons.open_in_new, size: 18), onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),
+                  trailing: v['file_path'] == null ? null : IconButton(icon: const Icon(Lucide.externalLink, size: 18), onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),
                 ),
             ]),
           ),

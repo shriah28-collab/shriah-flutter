@@ -39,7 +39,7 @@ class _TxnReportState extends State<TxnReport> {
       Wrap(spacing: 6, children: [for (final s in d.shops) FilterChip(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
       Row(children: [
         Expanded(child: SegmentedButton<String>(segments: [ButtonSegment(value: 'category', label: Text(tr('By category'))), ButtonSegment(value: 'shop', label: Text(tr('By shop')))], selected: {mode}, onSelectionChanged: (s) => setState(() => mode = s.first))),
-        IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, 'Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
+        IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
       ]),
       _grid([for (final s in summary) (s.$1, s.$2, null)]),
       SectionCard(title: mode == 'category' ? 'By category' : 'By shop', child: Column(children: [for (final x in groups) KV('${x.$1} (${x.$4})', '+${num2(x.$2)} / −${num2(x.$3)}')])),
@@ -97,7 +97,7 @@ class _EmployeeReportState extends State<EmployeeReport> {
       Wrap(spacing: 6, children: [
         for (final s in const [['outstanding', 'Outstanding'], ['settled', 'Settled'], ['advance', 'Advance']])
           FilterChip(label: Text(tr(s[1])), selected: statuses.contains(s[0]), onSelected: (v) => setState(() => v ? statuses.add(s[0]) : statuses.remove(s[0]))),
-        IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, 'Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', summary, [for (final r in empRows) '${r['name']} · Given ${num2(r['given'])} · Received ${num2(r['received'])} · Due ${num2(r['balance'])}'])),
+        IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Employee Report', '${widget.from} → ${widget.to} · ${empRows.length} employees', summary, [for (final r in empRows) '${r['name']} · Given ${num2(r['given'])} · Received ${num2(r['received'])} · Due ${num2(r['balance'])}'])),
       ]),
       _grid([for (final s in summary) (s.$1, s.$2, null)]),
       for (final r in empRows)
@@ -140,7 +140,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
   Future<Widget> _load() async {
     final f = widget.from, t = widget.to;
     Widget list(List<(String, num)> summary, List<Widget> items, String title) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Icons.share), onPressed: () => shareSummary(context, title, '$f → $t', summary))),
+          Align(alignment: Alignment.centerRight, child: IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, title, '$f → $t', summary))),
           _grid([for (final s in summary) (s.$1, s.$2, null)]),
           ...items,
         ]);

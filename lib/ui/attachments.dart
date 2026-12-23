@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'lucide.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
@@ -26,9 +27,9 @@ Future<PickedFile?> pickAttachment(BuildContext context, {bool allowPdf = true})
     context: context,
     builder: (c) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Icons.photo_camera_outlined), title: Text(tr('Camera')), onTap: () => Navigator.pop(c, 'camera')),
-        ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(tr('Gallery')), onTap: () => Navigator.pop(c, 'gallery')),
-        if (allowPdf) ListTile(leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(tr('PDF file')), onTap: () => Navigator.pop(c, 'pdf')),
+        ListTile(leading: const Icon(Lucide.camera), title: Text(tr('Camera')), onTap: () => Navigator.pop(c, 'camera')),
+        ListTile(leading: const Icon(Lucide.images), title: Text(tr('Gallery')), onTap: () => Navigator.pop(c, 'gallery')),
+        if (allowPdf) ListTile(leading: const Icon(Lucide.fileText), title: Text(tr('PDF file')), onTap: () => Navigator.pop(c, 'pdf')),
       ]),
     ),
   );
@@ -79,27 +80,38 @@ class AttachmentView extends StatelessWidget {
           Row(children: [
             Expanded(child: Text(tr('Attachment'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             TextButton.icon(
-              onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.open_in_new, size: 16),
-              label: Text(tr('Open')),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 4)),
+              onPressed: () => isImageUrl(url) ? _full(context, url) : launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+              icon: Icon(isImageUrl(url) ? Lucide.maximize2 : Lucide.externalLink, size: 13),
+              label: Text(tr(isImageUrl(url) ? 'Fullscreen' : 'Open attachment'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
             ),
           ]),
           if (isImageUrl(url))
             GestureDetector(
-              onTap: () => showDialog(
-                context: context,
-                builder: (d) => Dialog.fullscreen(
-                  backgroundColor: Colors.black,
-                  child: Stack(children: [
-                    Center(child: InteractiveViewer(child: Image.network(url))),
-                    Positioned(top: 8, right: 8, child: IconButton(color: Colors.white, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(d))),
-                  ]),
-                ),
-              ),
-              child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(url, height: 220, fit: BoxFit.contain)),
+              onTap: () => _full(context, url),
+              child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(url, height: 240, fit: BoxFit.contain)),
             ),
         ]);
       },
     );
   }
+
+  void _full(BuildContext context, String url) => showDialog<void>(
+        context: context,
+        builder: (d) => Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(children: [
+            Center(child: InteractiveViewer(child: Image.network(url))),
+            Positioned(
+              right: 4,
+              child: SafeArea(
+                child: Row(children: [
+                  IconButton(color: Colors.white, tooltip: tr('Open'), icon: const Icon(Lucide.externalLink, size: 20), onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
+                  IconButton(color: Colors.white, tooltip: tr('Close'), icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d)),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      );
 }

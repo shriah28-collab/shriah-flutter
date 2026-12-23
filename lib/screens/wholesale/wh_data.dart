@@ -1,6 +1,7 @@
 // Wholesale data helpers: lib/pos-ledger.ts, hooks/use-pos-due-map.ts, customer picker queries.
 import 'package:flutter/material.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -87,13 +88,13 @@ class _CustomerPickerState extends State<_CustomerPicker> {
         child: TextField(
           key: const Key('cust-search'),
           autofocus: true,
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search customer name or mobile')),
+          decoration: InputDecoration(prefixIcon: const Icon(Lucide.search), hintText: tr('Search customer name or mobile')),
           onChanged: (v) => setState(() => q = v),
         ),
       ),
       if (widget.allowAdd)
         ListTile(
-          leading: Icon(Icons.person_add_alt, color: AppColors.primary),
+          leading: Icon(Lucide.userPlus, color: AppColors.primary),
           title: Text(q.trim().isEmpty ? tr('Add new customer') : '${tr('Add')} "${q.trim()}"'),
           onTap: () async {
             final created = await addCustomerDialog(context, name: q.trim());

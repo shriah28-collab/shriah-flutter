@@ -1,6 +1,7 @@
 // Website tab (store-admin → Website): WhatsApp number, website banners (shop_banners), banner ads (shop_ads).
 import 'package:flutter/material.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -44,7 +45,7 @@ class _ItemsState extends State<_Items> {
         onPressed: () async {
           if (await _form()) _k.currentState?.reload();
         },
-        child: const Icon(Icons.add),
+        child: const Icon(Lucide.plus),
       ),
       body: AsyncBody<List<Map<String, dynamic>>>(
         key: _k,
@@ -76,10 +77,10 @@ class _ItemsState extends State<_Items> {
                     },
                   ),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                    if (i > 0) IconButton(icon: const Icon(Icons.arrow_upward, size: 18), onPressed: () => _swap(list[i], list[i - 1], reload)),
-                    if (i < list.length - 1) IconButton(icon: const Icon(Icons.arrow_downward, size: 18), onPressed: () => _swap(list[i], list[i + 1], reload)),
+                    if (i > 0) IconButton(icon: const Icon(Lucide.arrowUp, size: 18), onPressed: () => _swap(list[i], list[i - 1], reload)),
+                    if (i < list.length - 1) IconButton(icon: const Icon(Lucide.arrowDown, size: 18), onPressed: () => _swap(list[i], list[i + 1], reload)),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
+                      icon: const Icon(Lucide.trash2, size: 18, color: AppColors.danger),
                       onPressed: () async {
                         if (!await confirm(context, 'Delete?', danger: true)) return;
                         try {
@@ -137,7 +138,7 @@ class _ItemsState extends State<_Items> {
               child: Container(
                 height: 140,
                 decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(14)),
-                child: image == null ? const Center(child: Icon(Icons.add_photo_alternate_outlined, size: 36)) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(image!, fit: BoxFit.cover)),
+                child: image == null ? const Center(child: Icon(Lucide.imagePlus, size: 36)) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(image!, fit: BoxFit.cover)),
               ),
             ),
             TextField(controller: title, decoration: InputDecoration(labelText: tr('Title'))),
@@ -268,7 +269,7 @@ class _AlertsState extends State<_Alerts> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        floatingActionButton: FloatingActionButton(heroTag: null, onPressed: () => _form(), child: const Icon(Icons.add)),
+        floatingActionButton: FloatingActionButton(heroTag: null, onPressed: () => _form(), child: const Icon(Lucide.plus)),
         body: AsyncBody<List<Map<String, dynamic>>>(
           key: _k,
           load: () async => rows(await db.from('shop_notifications').select().order('created_at', ascending: false)),
@@ -278,12 +279,12 @@ class _AlertsState extends State<_Alerts> {
               for (final n in list)
                 Card(
                   child: ListTile(
-                    leading: Icon(n['is_pinned'] == true ? Icons.push_pin : Icons.notifications_outlined, color: AppColors.primary),
+                    leading: Icon(n['is_pinned'] == true ? Lucide.pin : Lucide.bell, color: AppColors.primary),
                     title: Text('${n['title']}'),
                     subtitle: Text([tr(_alertTypes[n['type']] ?? '${n['type']}'), if (n['is_active'] == false) tr('Inactive'), if (n['expires_at'] != null) '→ ${'${n['expires_at']}'.substring(0, 10)}', if ('${n['message'] ?? ''}'.isNotEmpty) '${n['message']}'].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
                     onTap: () => _form(n),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                      icon: const Icon(Lucide.trash2, color: AppColors.danger),
                       onPressed: () async {
                         if (!await confirm(context, 'Delete?', danger: true)) return;
                         try {

@@ -1,6 +1,7 @@
 // Settings hub (port of src/routes/_app/settings.tsx essentials) + Recycle Bin (components/recycle-bin.tsx).
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -41,45 +42,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final full = a.isAdmin || a.hasPage('settings');
     final groups = <(String, List<_Item>)>[
       ('Application', [
-        if (full) (Icons.tune, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen(), false),
-        (Icons.palette_outlined, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen(), false),
+        if (full) (Lucide.slidersHorizontal, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen(), false),
+        (Lucide.palette, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen(), false),
       ]),
       ('Notifications', [
-        (Icons.notifications_outlined, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen(), false),
+        (Lucide.bell, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen(), false),
       ]),
       if (full)
         ('Data Management', [
-          (Icons.backup_outlined, 'Backup', 'Make or download a backup (opens the web app).',
+          (Lucide.databaseBackup, 'Backup', 'Make or download a backup (opens the web app).',
               (_) => const WebSectionScreen(section: 'backup', title: 'Backup', text: 'Backups are made on the server. Open the web app to back up, download or restore.'), false),
-          (Icons.delete_sweep_outlined, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen(), false),
+          (Lucide.trash2, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen(), false),
           if (a.isAdmin)
-            (Icons.delete_forever_outlined, 'Delete All Data', 'Danger zone (opens the web app).',
+            (Lucide.trash2, 'Delete All Data', 'Danger zone (opens the web app).',
                 (_) => const WebSectionScreen(section: 'delete', title: 'Delete All Data', text: 'Deleting all data is done only in the web app, with extra checks.'), true),
         ]),
       if (full)
         ('Security & Monitoring', [
-          (Icons.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
+          (Lucide.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
         ]),
       ('Connectivity', [
-        (Icons.wifi_off_outlined, 'Offline Mode', 'Save entries without internet and send them later.', (_) => const OfflineSettingsScreen(), false),
+        (Lucide.wifiOff, 'Offline Mode', 'Save entries without internet and send them later.', (_) => const OfflineSettingsScreen(), false),
         if (full) ...[
-          (Icons.table_chart_outlined, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
+          (Lucide.fileSpreadsheet, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
               (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.'), false),
-          (Icons.image_search_outlined, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
+          (Lucide.scanSearch, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
               (_) => const WebSectionScreen(section: 'find-image', title: 'Find Image & Hosting', text: 'Image search and hosting keys are managed on the server. Open the web app to change them.'), false),
         ],
       ]),
       if (full)
         ('Workspace & Account', [
-          (Icons.store_mall_directory_outlined, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen(), false),
-          (Icons.admin_panel_settings_outlined, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen(), false),
-          if (a.isAdmin) (Icons.payments_outlined, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen(), false),
+          (Lucide.store, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen(), false),
+          (Lucide.shieldCheck, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen(), false),
+          if (a.isAdmin) (Lucide.banknote, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen(), false),
         ]),
     ];
     final needle = q.trim().toLowerCase();
     return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
       TextField(
-        decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search settings')),
+        decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search settings')),
         onChanged: (v) => setState(() => q = v),
       ),
       for (final (g, items) in groups)
@@ -103,7 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       child: Row(children: [
                         Expanded(child: Text(tr(shown[k].$2), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: shown[k].$5 ? AppColors.danger : AppColors.foreground))),
-                        Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+                        Icon(Lucide.chevronRight, size: 18, color: AppColors.muted),
                       ]),
                     ),
                   ),
@@ -117,7 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         key: const Key('settings-signout'),
         style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
         onPressed: () => AppSession.instance.signOut(),
-        icon: const Icon(Icons.logout),
+        icon: const Icon(Lucide.logOut),
         label: Text(tr('Sign out')),
       ),
     ]);
@@ -193,7 +194,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                           title: Text(_title(t, r), maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text('${tr(softDeletableTables[t]!)} · ${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}${amount != null ? ' · ${sar(amount)}' : ''}'),
                           trailing: TextButton.icon(
-                            icon: const Icon(Icons.restore, size: 18),
+                            icon: const Icon(Lucide.archiveRestore, size: 18),
                             label: Text(tr('Restore')),
                             onPressed: () async {
                               try {

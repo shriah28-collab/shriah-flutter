@@ -2,6 +2,7 @@
 // Drafting and testing the rules with AI is not here yet, so a rule written here is marked "not tested".
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart' show rows;
 import '../core/company_dir.dart';
 import '../core/format.dart';
@@ -61,16 +62,16 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(tr('Invoice Rules'))),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton.icon(key: const Key('ir-add'), onPressed: _edit, icon: const Icon(Icons.add), label: Text(tr('Teach a company'))))),
+        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton.icon(key: const Key('ir-add'), onPressed: _edit, icon: const Icon(Lucide.plus), label: Text(tr('Teach a company'))))),
         body: AsyncBody<(List<Map<String, dynamic>>, Map<String, (int, int)>)>(
           key: ValueKey(reload),
           load: _load,
           builder: (context, d, _) {
             final shown = d.$1.where((r) => _coName('${r['company_id']}').toLowerCase().contains(q.toLowerCase())).toList();
             return ListView(padding: const EdgeInsets.all(14), children: [
-              TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 20), hintText: tr('Search company')), onChanged: (v) => setState(() => q = v.trim())),
+              TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 20), hintText: tr('Search company')), onChanged: (v) => setState(() => q = v.trim())),
               const SizedBox(height: 8),
-              if (d.$1.isEmpty) EmptyState(tr('No rules yet'), icon: Icons.menu_book_outlined),
+              if (d.$1.isEmpty) EmptyState(tr('No rules yet'), icon: Lucide.bookOpen),
               for (final r in shown)
                 () {
                   final a = d.$2['${r['company_id']}'];
@@ -96,7 +97,7 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
                           ]),
                         ),
                         TextButton(onPressed: () => _edit(r), child: Text(tr('Edit'))),
-                        IconButton(tooltip: tr('Remove'), icon: const Icon(Icons.delete_outline, color: AppColors.danger), onPressed: () => _remove(r)),
+                        IconButton(tooltip: tr('Remove'), icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => _remove(r)),
                       ]),
                       if (weak) Text(tr('Rule needs fixing'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.danger)),
                       _NameLinks('${r['company_id']}'),
@@ -139,7 +140,7 @@ class _NameLinksState extends State<_NameLinks> {
             IconButton(
               tooltip: tr('Remove'),
               visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.close, size: 16),
+              icon: const Icon(Lucide.x, size: 16),
               onPressed: () async {
                 try {
                   await db.from('price_compare_name_aliases').delete().eq('id', x['id']);
@@ -220,7 +221,7 @@ class _RuleFormState extends State<_RuleForm> {
           FieldLabel('Sample invoice'),
           Row(children: [
             if (sample != null) TextButton(onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(sample!))), child: Text(tr('View'))),
-            OutlinedButton.icon(onPressed: busy ? null : _pick, icon: const Icon(Icons.photo_camera_outlined, size: 18), label: Text(tr(sample == null ? 'Add photo' : 'Change'))),
+            OutlinedButton.icon(onPressed: busy ? null : _pick, icon: const Icon(Lucide.camera, size: 18), label: Text(tr(sample == null ? 'Add photo' : 'Change'))),
           ]),
           FieldLabel('Rules'),
           TextField(key: const Key('ir-text'), controller: text, minLines: 8, maxLines: 16, decoration: InputDecoration(hintText: tr('Write how to read this invoice (Bangla is fine).'))),

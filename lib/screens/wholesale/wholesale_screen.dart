@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
@@ -31,8 +32,8 @@ part 'wholesale_customer_statement.dart';
 part 'wholesale_expenses.dart';
 
 const _tabIcons = {
-  'dashboard': Icons.grid_view_rounded, 'sales': Icons.shopping_bag_outlined, 'purchases': Icons.local_shipping_outlined, 'customers': Icons.people_outline,
-  'payments': Icons.account_balance_wallet_outlined, 'orders': Icons.shopping_cart_outlined, 'wexpense': Icons.receipt_outlined, 'website': Icons.language,
+  'dashboard': Lucide.layoutGrid, 'sales': Lucide.shoppingBag, 'purchases': Lucide.truck, 'customers': Lucide.users,
+  'payments': Lucide.wallet, 'orders': Lucide.shoppingCart, 'wexpense': Lucide.receipt, 'website': Lucide.globe,
 };
 
 const _tabs = [
@@ -136,26 +137,26 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   Widget _moreMenu(BuildContext context) {
     final admin = AppSession.instance.access!.isAdmin;
     final items = <List<dynamic>>[
-      ['qa-categories', Icons.sell_outlined, 'Category', () => openPage(context, 'Categories', (_) => const CategoriesScreen())],
-      ['qa-ledger', Icons.people_outline, 'Customer Ledger', () => WholesaleScreen.goTab(context, 'customers')],
-      ['qa-alerts', Icons.notifications_none, 'Alert', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
-      ['qa-products', Icons.inventory_2_outlined, 'Products', () => openPage(context, 'Products', (_) => const ProductsScreen())],
-      if (admin || AppSession.instance.access!.hasPage('invoice-settings')) ['qa-invoice', Icons.receipt_long_outlined, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())],
-      ['qa-suppliers', Icons.local_shipping_outlined, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())],
-      ['qa-stockcount', Icons.fact_check_outlined, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())],
-      ['qa-lowstock', Icons.warning_amber_outlined, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())],
-      if (sd!.can('allow_sales_return')) ['qa-return', Icons.undo, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen())],
-      if (admin) ['qa-vyapar', Icons.upload_file, 'Import (Vyapar)', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)],
-      if (admin) ['qa-website', Icons.settings_outlined, 'Website Settings', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
-      ['qa-report', Icons.description_outlined, 'Export Wholesale Report', () => showWholesaleReportExport(context)],
-      ['qa-tabs', Icons.tune, 'Customize Tabs', () async {
+      ['qa-categories', Lucide.tag, 'Category', () => openPage(context, 'Categories', (_) => const CategoriesScreen())],
+      ['qa-ledger', Lucide.users, 'Customer Ledger', () => WholesaleScreen.goTab(context, 'customers')],
+      ['qa-alerts', Lucide.bell, 'Alert', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
+      ['qa-products', Lucide.package, 'Products', () => openPage(context, 'Products', (_) => const ProductsScreen())],
+      if (admin || AppSession.instance.access!.hasPage('invoice-settings')) ['qa-invoice', Lucide.receipt, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())],
+      ['qa-suppliers', Lucide.truck, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())],
+      ['qa-stockcount', Lucide.clipboardCheck, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())],
+      ['qa-lowstock', Lucide.triangleAlert, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())],
+      if (sd!.can('allow_sales_return')) ['qa-return', Lucide.undo2, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen())],
+      if (admin) ['qa-vyapar', Lucide.fileUp, 'Import (Vyapar)', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)],
+      if (admin) ['qa-website', Lucide.settings, 'Website Settings', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
+      ['qa-report', Lucide.fileText, 'Export Wholesale Report', () => showWholesaleReportExport(context)],
+      ['qa-tabs', Lucide.slidersHorizontal, 'Customize Tabs', () async {
         if (await showTabsCustomizer(context, _tabs.where((t) => AppSession.instance.access!.can(t[2])).toList())) bump();
       }],
     ];
     return PopupMenuButton<int>(
       key: const Key('wh-more'),
       tooltip: tr('More actions'),
-      icon: Icon(Icons.more_vert, color: AppColors.muted),
+      icon: Icon(Lucide.ellipsisVertical, color: AppColors.muted),
       onSelected: (i) => (items[i][3] as VoidCallback)(),
       itemBuilder: (_) => [
         for (var i = 0; i < items.length; i++)
@@ -333,7 +334,7 @@ class _DashboardState extends State<_Dashboard> {
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                     decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .7), borderRadius: BorderRadius.circular(999)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      busy ? SizedBox(width: 11, height: 11, child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary)) : Icon(Icons.refresh, size: 13, color: AppColors.muted),
+                      busy ? SizedBox(width: 11, height: 11, child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary)) : Icon(Lucide.refreshCw, size: 13, color: AppColors.muted),
                       const SizedBox(width: 4),
                       Text(tr('Refresh'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.muted)),
                     ]),
@@ -345,9 +346,9 @@ class _DashboardState extends State<_Dashboard> {
             Padding(
               padding: const EdgeInsets.all(6),
               child: Row(children: [
-                metric(Icons.view_in_ar_outlined, 'Stock', d == null ? '—' : _f(d.currentStock), AppColors.foreground, () => openPage(context, 'Products', (_) => const ProductsScreen())),
-                metric(Icons.south_west, 'Receivable', d == null ? '—' : _f(d.receivable), d != null && d.receivable > 0 ? const Color(0xFFE11D48) : AppColors.foreground, () => WholesaleScreen.goTab(context, 'customers')),
-                metric(Icons.toll_outlined, 'Converted', d == null ? '—' : _f(d.convertedToCash), d != null && d.convertedToCash >= 0 ? const Color(0xFF059669) : const Color(0xFFE11D48),
+                metric(Lucide.box, 'Stock', d == null ? '—' : _f(d.currentStock), AppColors.foreground, () => openPage(context, 'Products', (_) => const ProductsScreen())),
+                metric(Lucide.arrowDownLeft, 'Receivable', d == null ? '—' : _f(d.receivable), d != null && d.receivable > 0 ? const Color(0xFFE11D48) : AppColors.foreground, () => WholesaleScreen.goTab(context, 'customers')),
+                metric(Lucide.coins, 'Converted', d == null ? '—' : _f(d.convertedToCash), d != null && d.convertedToCash >= 0 ? const Color(0xFF059669) : const Color(0xFFE11D48),
                     d == null ? null : () => _info('Converted to cash', 'Converted = Paid In − Opening Balance', [['Payments in', _f(d.paidIn)], ['Opening balance', _f(d.openingBalance)], ['Converted', _f(d.convertedToCash)]])),
               ]),
             ),
@@ -368,7 +369,7 @@ class _DashboardState extends State<_Dashboard> {
           onTap: () => _profitDetails(),
           child: Column(children: [
             Row(children: [
-              Container(width: 36, height: 36, decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.trending_up, size: 17, color: Color(0xFF059669))),
+              Container(width: 36, height: 36, decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(12)), child: const Icon(Lucide.trendingUp, size: 17, color: Color(0xFF059669))),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -379,7 +380,7 @@ class _DashboardState extends State<_Dashboard> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(999)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Text(tr('Change'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)), Icon(Icons.chevron_right, size: 13, color: AppColors.muted)]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Text(tr('Change'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)), Icon(Lucide.chevronRight, size: 13, color: AppColors.muted)]),
               ),
             ]),
             const SizedBox(height: 8),

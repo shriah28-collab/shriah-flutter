@@ -23,7 +23,7 @@ class _EmployeeWalletTab extends StatelessWidget {
                 onPressed: () async {
                   if (await openWalletEntry(context, employeeId)) reload();
                 },
-                icon: const Icon(Icons.add),
+                icon: const Icon(Lucide.plus),
                 label: Text(tr('Add wallet entry')),
               ),
             if (list.isEmpty) EmptyState('No wallet entries yet.'),
@@ -33,7 +33,7 @@ class _EmployeeWalletTab extends StatelessWidget {
                 r,
                 trailing: admin && r['kind'] == 'deposit' && r['status'] == 'pending'
                     ? IconButton(
-                        icon: const Icon(Icons.verified_outlined, color: AppColors.success),
+                        icon: const Icon(Lucide.badgeCheck, color: AppColors.success),
                         onPressed: () async {
                           try {
                             await db.from('employee_expenses').update({'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id']);
@@ -117,7 +117,7 @@ class _EntryFormState extends State<_EntryForm> {
           TextField(controller: notes, minLines: 2, maxLines: 4),
           FieldLabel('Attachment (image / PDF)'),
           OutlinedButton.icon(
-            icon: const Icon(Icons.attach_file),
+            icon: const Icon(Lucide.paperclip),
             label: Text(file?.name ?? (keepUrl != null ? tr('Change file') : tr('Choose file'))),
             onPressed: () async {
               final f = await pickAttachment(context);
@@ -259,7 +259,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
           TextField(controller: notes, minLines: 2, maxLines: 4),
           FieldLabel('Document'),
           OutlinedButton.icon(
-            icon: const Icon(Icons.attach_file),
+            icon: const Icon(Lucide.paperclip),
             label: Text(file?.name ?? (keepUrl != null ? tr('Change file') : tr('Choose file'))),
             onPressed: () async {
               final f = await pickAttachment(context);

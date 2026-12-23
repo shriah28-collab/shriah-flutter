@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -90,12 +91,12 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
     ];
     if (!tabs.any((t) => t[0] == tab)) tab = 'daily';
     final shopName = '${shops!.where((s) => s['id'] == shopId).firstOrNull?['name'] ?? ''}';
-    final tabIcons = {'daily': Icons.description_outlined, 'verification': Icons.fact_check_outlined, 'companies': Icons.apartment_outlined, 'ledger': Icons.receipt_long_outlined};
+    final tabIcons = {'daily': Lucide.fileText, 'verification': Lucide.clipboardCheck, 'companies': Lucide.building2, 'ledger': Lucide.receipt};
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
         child: Row(children: [
-          Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)), child: Icon(Icons.receipt_long_outlined, size: 16, color: AppColors.primary)),
+          Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)), child: Icon(Lucide.receipt, size: 16, color: AppColors.primary)),
           const Spacer(),
           const TutorialButton('purchase_tax'),
           const SizedBox(width: 6),
@@ -108,7 +109,7 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
                 child: DropdownButton<String>(
                   value: shopId,
                   isDense: true,
-                  icon: Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.muted),
+                  icon: Icon(Lucide.chevronDown, size: 18, color: AppColors.muted),
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.foreground, fontFamily: UiPrefs.instance.font),
                   items: [for (final s in shops!) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
                   onChanged: (v) => setState(() => shopId = v),

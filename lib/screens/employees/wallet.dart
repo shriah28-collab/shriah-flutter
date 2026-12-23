@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
@@ -105,7 +106,7 @@ class _MyWalletState extends State<MyWallet> {
           final (emp, all) = d;
           if (emp == null) {
             return ListView(children: [
-              EmptyState('Employee profile connection needs repair.\nThis sign-in is not connected to an employee record. Please contact your administrator.', icon: Icons.receipt_long),
+              EmptyState('Employee profile connection needs repair.\nThis sign-in is not connected to an employee record. Please contact your administrator.', icon: Lucide.receipt),
             ]);
           }
           final t = computeWalletTotals(all);
@@ -132,14 +133,14 @@ class _MyWalletState extends State<MyWallet> {
                   context: context,
                   builder: (c) => SafeArea(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      ListTile(leading: const Icon(Icons.receipt_long), title: Text(tr('Add Expense')), onTap: () => Navigator.pop(c, 'expense')),
-                      ListTile(leading: const Icon(Icons.savings_outlined), title: Text(tr('Add Deposit')), onTap: () => Navigator.pop(c, 'deposit')),
+                      ListTile(leading: const Icon(Lucide.receipt), title: Text(tr('Add Expense')), onTap: () => Navigator.pop(c, 'expense')),
+                      ListTile(leading: const Icon(Lucide.piggyBank), title: Text(tr('Add Deposit')), onTap: () => Navigator.pop(c, 'deposit')),
                     ]),
                   ),
                 );
                 if (k != null && context.mounted && await openWalletEntry(context, '${emp['id']}', kind: k)) reload();
               },
-              icon: const Icon(Icons.add),
+              icon: const Icon(Lucide.plus),
               label: Text(tr('Add')),
             ),
             body: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 100), children: [
@@ -147,7 +148,7 @@ class _MyWalletState extends State<MyWallet> {
               Text('${emp['name']}${emp['shop_name'] != null ? ' · ${emp['shop_name']}' : ''}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: StatTile('Balance', t.balance, icon: Icons.account_balance_wallet_outlined)),
+                Expanded(child: StatTile('Balance', t.balance, icon: Lucide.wallet)),
                 const SizedBox(width: 8),
                 Expanded(child: StatTile('Deposit this month', t.depositMonth, color: AppColors.success)),
                 const SizedBox(width: 8),
@@ -191,14 +192,14 @@ class _MyWalletState extends State<MyWallet> {
                     Navigator.pop(c);
                     if (await openWalletEntry(context, '${emp['id']}', entry: r)) reload();
                   },
-                  icon: const Icon(Icons.edit),
+                  icon: const Icon(Lucide.pencil),
                   label: Text(tr('Edit')),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                  style: solidButton(AppColors.danger),
                   onPressed: () async {
                     if (!await confirm(c, 'Delete this entry?', danger: true, ok: 'Delete')) return;
                     try {
@@ -210,7 +211,7 @@ class _MyWalletState extends State<MyWallet> {
                       toastError(e);
                     }
                   },
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(Lucide.trash2),
                   label: Text(tr('Delete')),
                 ),
               ),
@@ -229,7 +230,7 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
       onTap: onTap,
       leading: CircleAvatar(
         backgroundColor: (dep ? AppColors.success : AppColors.danger).withValues(alpha: 0.1),
-        child: Icon(dep ? Icons.south_west : Icons.north_east, color: dep ? AppColors.success : AppColors.danger, size: 18),
+        child: Icon(dep ? Lucide.arrowDownLeft : Lucide.arrowUpRight, color: dep ? AppColors.success : AppColors.danger, size: 18),
       ),
       title: Text(who ?? tr(dep ? 'Deposit' : (r['category']?.toString() ?? 'Expense')), maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text('${r['txn_date']}${'${r['note'] ?? ''}'.isNotEmpty ? ' · ${r['note']}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -344,7 +345,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
           TextField(controller: note, minLines: 2, maxLines: 4),
           FieldLabel('Receipt photo'),
           OutlinedButton.icon(
-            icon: const Icon(Icons.photo_camera_outlined),
+            icon: const Icon(Lucide.camera),
             label: Text(file?.name ?? (keepUrl != null ? tr('Change photo') : tr('Take or choose photo'))),
             onPressed: () async {
               final f = await pickAttachment(context, allowPdf: false);
@@ -451,7 +452,7 @@ class _AllWalletsState extends State<AllWallets> {
                   PopupMenuItem(value: 'xlsx', child: Text(tr('Export Excel'))),
                   PopupMenuItem(value: 'share', child: Text(tr('Share Report'))),
                 ],
-                child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Icons.more_vert, size: 18, color: AppColors.foreground)),
+                child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
               ),
             ]),
             if (preset == 'custom') ...[
@@ -464,7 +465,7 @@ class _AllWalletsState extends State<AllWallets> {
             ],
             if (showFilters) ...[
               const SizedBox(height: 6),
-              TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: tr('Search')), onChanged: (v) => setState(() => search = v)),
+              TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search), hintText: tr('Search')), onChanged: (v) => setState(() => search = v)),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(child: _dd('Employee', emp, {'all': 'All', for (final e in d[0]) '${e['id']}': '${e['name']}'}, (v) => setState(() => emp = v))),
@@ -550,7 +551,7 @@ class _AllWalletsState extends State<AllWallets> {
                 trailing: x['kind'] == 'deposit' && x['status'] == 'pending'
                     ? IconButton(
                         tooltip: tr('Verify'),
-                        icon: const Icon(Icons.verified_outlined, color: AppColors.success),
+                        icon: const Icon(Lucide.badgeCheck, color: AppColors.success),
                         onPressed: () async {
                           try {
                             await db.from('employee_expenses').update({

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -219,9 +220,9 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                         height: 46,
                         decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                         child: Row(children: [
-                          IconButton(icon: const Icon(Icons.chevron_left, size: 18), onPressed: () => _shiftMonth(-1)),
+                          IconButton(icon: const Icon(Lucide.chevronLeft, size: 18), onPressed: () => _shiftMonth(-1)),
                           Expanded(child: Center(child: Text(_range.$3, style: const TextStyle(fontWeight: FontWeight.w500)))),
-                          IconButton(icon: const Icon(Icons.chevron_right, size: 18), onPressed: () => _shiftMonth(1)),
+                          IconButton(icon: const Icon(Lucide.chevronRight, size: 18), onPressed: () => _shiftMonth(1)),
                         ]),
                       ),
                     ] else
@@ -236,9 +237,9 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                     if (period == 'month' && monthStatus == 'closed')
                       Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('This month is closed. Open Monthly Closing History to view it.'), style: const TextStyle(color: AppColors.warning, fontSize: 12))),
                     const SizedBox(height: 12),
-                    GradientButton(tr(busy ? 'Generating…' : 'Generate Report'), key: const Key('ps-generate'), icon: Icons.auto_awesome, height: 44, onPressed: busy ? null : _generate),
+                    GradientButton(tr(busy ? 'Generating…' : 'Generate Report'), key: const Key('ps-generate'), icon: Lucide.sparkles, height: 44, onPressed: busy ? null : _generate),
                     const SizedBox(height: 6),
-                    OutlinedButton.icon(onPressed: report == null ? null : _save, icon: const Icon(Icons.add, size: 16), label: Text(tr('Save Snapshot'))),
+                    OutlinedButton.icon(onPressed: report == null ? null : _save, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('Save Snapshot'))),
                   ]),
                 ),
                 const SizedBox(height: 10),
@@ -246,7 +247,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                   Panel(
                     padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
                     child: Column(children: [
-                      Icon(Icons.description_outlined, color: AppColors.muted, size: 22),
+                      Icon(Lucide.fileText, color: AppColors.muted, size: 22),
                       const SizedBox(height: 8),
                       Text(tr('No report yet'), style: const TextStyle(fontWeight: FontWeight.w600)),
                       Text(tr('Choose a shop and period, then click Generate Report.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -254,7 +255,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                   )
                 else ...[
                   ProfitReportView(report: report!),
-                  OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Icons.share), label: Text(tr('Share'))),
+                  OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Lucide.share2), label: Text(tr('Share'))),
                 ],
               ]),
       ),
@@ -287,7 +288,7 @@ void shareProfitReport(BuildContext context, Map r) {
   final file = 'profit-summary-${'${r['period_label']}'.replaceAll(RegExp(r'[^\w-]+'), '-')}';
   showSheet(context, (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(
-          leading: const Icon(Icons.picture_as_pdf_outlined),
+          leading: const Icon(Lucide.fileText),
           title: Text(tr('Export PDF')),
           onTap: () {
             Navigator.pop(ctx);
@@ -304,7 +305,7 @@ void shareProfitReport(BuildContext context, Map r) {
           },
         ),
         ListTile(
-          leading: const Icon(Icons.table_chart_outlined),
+          leading: const Icon(Lucide.fileSpreadsheet),
           title: Text(tr('Excel')),
           onTap: () {
             Navigator.pop(ctx);
@@ -319,7 +320,7 @@ void shareProfitReport(BuildContext context, Map r) {
             }).catchError((e) => toastError(e));
           },
         ),
-        ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(ctx); Share.share(b.toString()); }),
+        ListTile(leading: const Icon(Lucide.fileText), title: Text(tr('Share as text')), onTap: () { Navigator.pop(ctx); Share.share(b.toString()); }),
       ]));
 }
 
@@ -406,9 +407,9 @@ class _Saved extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => Scaffold(
                     appBar: AppBar(title: Text('${s['name']}'), actions: [
-                      if (s['payload'] is Map) IconButton(icon: const Icon(Icons.share), onPressed: () => shareProfitReport(context, s['payload'] as Map)),
+                      if (s['payload'] is Map) IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareProfitReport(context, s['payload'] as Map)),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(Lucide.trash2),
                         onPressed: () async {
                           if (!await confirm(context, 'Delete snapshot?', danger: true)) return;
                           try {

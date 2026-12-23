@@ -1,6 +1,7 @@
 // Memo / invoice file of a Price Compare price: opens private files with a short-lived signed link.
 import 'package:flutter/material.dart';
 
+import 'lucide.dart';
 import '../core/pc_memos.dart';
 import '../core/theme.dart';
 import 'attachments.dart';
@@ -35,7 +36,7 @@ class MemoThumb extends StatelessWidget {
   const MemoThumb(this.value, {super.key});
   @override
   Widget build(BuildContext context) {
-    final icon = Icon(Icons.image_outlined, size: 18, color: AppColors.muted);
+    final icon = Icon(Lucide.image, size: 18, color: AppColors.muted);
     return _Resolved(value, (url, _) => url == null ? icon : Image.network(url, fit: BoxFit.cover, errorBuilder: (a, b, c) => icon));
   }
 }

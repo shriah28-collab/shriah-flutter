@@ -5,12 +5,14 @@ import 'package:excel/excel.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 
 const _headerMap = {
@@ -107,7 +109,7 @@ class _Row {
 
 Future<bool> showShopImport(BuildContext context) async {
   var imported = false;
-  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _ShopImportPage(onDone: () => imported = true)));
+  await showSheet<void>(context, (_) => _ShopImportPage(onDone: () => imported = true), drag: false);
   return imported;
 }
 
@@ -238,98 +240,199 @@ class _ShopImportPageState extends State<_ShopImportPage> {
     if (failed.isNotEmpty) toast('${failed.length} row${failed.length == 1 ? '' : 's'} failed', error: true);
   }
 
+  static const _green = Color(0xFF059669), _amber = Color(0xFFB45309);
+
+  Widget _box(List<Widget> children, {Color? tone, EdgeInsets padding = const EdgeInsets.all(12)}) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: padding,
+        decoration: BoxDecoration(color: (tone ?? AppColors.soft).withValues(alpha: tone == null ? .3 : .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone?.withValues(alpha: .3) ?? AppColors.border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      );
+
+  Widget _stat(String label, int v, Color tone) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(14), border: Border.all(color: tone.withValues(alpha: .3))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: .5, color: AppColors.muted)),
+            Text('$v', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      );
+
+  Widget _status(_Row x) {
+    final (String t, Color c) = x.errors.isNotEmpty ? ('Error', AppColors.danger) : (x.duplicate ? ('Dup', _amber) : ('OK', _green));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: c.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(t == 'OK' ? Lucide.circleCheck : Lucide.triangleAlert, size: 10, color: c),
+        const SizedBox(width: 3),
+        Text(tr(t), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: c)),
+      ]),
+    );
+  }
+
+  Widget _tableView() {
+    Text c(String t, {Color? color, bool bold = false}) => Text(t.isEmpty ? '—' : t, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: color));
+    DataColumn h(String t, {bool n = false}) => DataColumn(numeric: n, label: Text(tr(t), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)));
+    return Container(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .4),
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      child: SingleChildScrollView(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            headingRowHeight: 34,
+            dataRowMinHeight: 32,
+            dataRowMaxHeight: 36,
+            columnSpacing: 16,
+            horizontalMargin: 10,
+            headingRowColor: WidgetStatePropertyAll(AppColors.soft),
+            columns: [h('#'), h('Date'), h('Shop'), h('Cashier'), h('POS', n: true), h('Cash', n: true), h('Bank', n: true), h('Credit', n: true), h('Total', n: true), h('+/-', n: true), h('Status')],
+            rows: [
+              for (final x in rowsP)
+                DataRow(
+                  color: WidgetStatePropertyAll(x.errors.isNotEmpty ? AppColors.danger.withValues(alpha: .05) : (x.duplicate ? AppColors.warning.withValues(alpha: .05) : null)),
+                  cells: [
+                    DataCell(c('${x.idx}', color: AppColors.muted)),
+                    DataCell(c(x.date, color: x.date.isEmpty ? AppColors.danger : null)),
+                    DataCell(c(x.shopName, color: x.shopName.isEmpty ? AppColors.danger : null)),
+                    DataCell(c(x.cashierName)),
+                    for (final v in [x.pos, x.cash, x.bank, x.credit]) DataCell(c(num2(v))),
+                    DataCell(c(num2(x.total), bold: true)),
+                    DataCell(c(num2(x.diff), color: x.diff > 0 ? _green : (x.diff < 0 ? AppColors.danger : null))),
+                    DataCell(_status(x)),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final valid = rowsP.where((x) => x.errors.isEmpty).toList();
-    final invalid = rowsP.length - valid.length;
-    final dups = valid.where((x) => x.duplicate).length;
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('Import Shop Sales'))),
-      body: ListView(padding: const EdgeInsets.all(14), children: [
-        if (stage == 'upload') ...[
-          InkWell(
-            key: const Key('si-pick'),
-            onTap: _pick,
-            borderRadius: BorderRadius.circular(18),
-            child: DottedBox(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
-                child: Column(children: [
-                  Icon(Icons.upload_file, size: 40, color: AppColors.muted),
-                  const SizedBox(height: 10),
-                  Text(tr('Tap to choose an Excel / CSV file'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(tr('Supports .xlsx and .csv'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                ]),
+    final bad = rowsP.where((x) => x.errors.isNotEmpty).toList();
+    final grey = TextStyle(fontSize: 12, color: AppColors.muted);
+    const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const PopupTitle('Import Shop Sales', icon: Lucide.fileSpreadsheet),
+      Flexible(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (stage == 'upload') ...[
+              InkWell(
+                key: const Key('si-pick'),
+                onTap: _pick,
+                borderRadius: BorderRadius.circular(18),
+                child: DottedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
+                    child: Column(children: [
+                      Icon(Lucide.upload, size: 40, color: AppColors.muted),
+                      const SizedBox(height: 12),
+                      Text(tr('Tap to choose an Excel / CSV file'), style: bold),
+                      const SizedBox(height: 3),
+                      Text(tr('Supports .xlsx and .csv'), style: grey),
+                    ]),
+                  ),
+                ),
               ),
-            ),
-          ),
-          Panel(
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('Need a starting point?'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(tr('Download a pre-filled template with the right columns.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                ]),
-              ),
-              OutlinedButton.icon(onPressed: () => _template().catchError((e) => toastError(e)), icon: const Icon(Icons.download, size: 16), label: Text(tr('Template'))),
-            ]),
-          ),
-          Panel(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Expected columns'), style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('Date · Shop Name · Cashier Name · POS Sale · Cash Sale · Bank Sale · Credit Sale', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            ]),
-          ),
-        ],
-        if (stage == 'preview') ...[
-          Text(fileName, style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            Pill('${valid.length} ${tr('valid')}', color: AppColors.success),
-            if (invalid > 0) Pill('$invalid ${tr('with errors')}', color: AppColors.danger),
-            if (dups > 0) Pill('$dups ${tr('possible duplicates')}', color: AppColors.warning),
-          ]),
-          const SizedBox(height: 8),
-          for (final x in rowsP)
-            Panel(
-              padding: const EdgeInsets.all(10),
-              margin: const EdgeInsets.symmetric(vertical: 3),
-              borderColor: x.errors.isNotEmpty ? AppColors.danger.withValues(alpha: .5) : (x.warnings.isNotEmpty ? AppColors.warning.withValues(alpha: .5) : null),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SizedBox(height: 16),
+              _box([
                 Row(children: [
-                  Text('#${x.idx}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text('${x.date.isEmpty ? '—' : x.date} · ${x.shopName}${x.cashierName.isNotEmpty ? ' · ${x.cashierName}' : ''}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
-                  Text(sar(x.total), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('Need a starting point?'), style: bold),
+                      Text(tr('Download a pre-filled template with the right columns.'), style: grey),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(onPressed: () => _template().catchError((e) => toastError(e)), icon: const Icon(Lucide.download, size: 14), label: Text(tr('Template'))),
                 ]),
-                Text('POS ${num2(x.pos)} · Cash ${num2(x.cash)} · Bank ${num2(x.bank)} · Credit ${num2(x.credit)} · Diff ${num2(x.diff)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                for (final e in x.errors) Text('✕ ${tr(e)}', style: const TextStyle(fontSize: 11.5, color: AppColors.danger)),
-                for (final w in x.warnings) Text('⚠ ${tr(w)}', style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309))),
               ]),
-            ),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: OutlinedButton(onPressed: () => setState(() => stage = 'upload'), child: Text(tr('Back')))),
-            const SizedBox(width: 8),
-            Expanded(child: GradientButton('${tr('Import')} ${valid.length}', key: const Key('si-import'), icon: Icons.arrow_forward, onPressed: valid.isEmpty ? null : _import)),
+              _box([
+                Text(tr('Expected columns'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text('Date · Shop Name · Cashier Name · POS Sale · Cash Sale · Bank Sale · Credit Sale', style: grey),
+              ]),
+            ],
+            if (stage == 'preview') ...[
+              Row(children: [
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: [TextSpan(text: fileName, style: const TextStyle(fontWeight: FontWeight.w600)), TextSpan(text: ' · ${rowsP.length} ${tr('rows')}', style: TextStyle(color: AppColors.muted))]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                TextButton.icon(onPressed: () => setState(() => stage = 'upload'), icon: const Icon(Lucide.x, size: 13), label: Text(tr('Change file'), style: const TextStyle(fontSize: 12.5))),
+              ]),
+              const SizedBox(height: 6),
+              Row(children: [
+                _stat('Valid', valid.length, _green),
+                const SizedBox(width: 8),
+                _stat('Errors', bad.length, AppColors.danger),
+                const SizedBox(width: 8),
+                _stat('Duplicates', rowsP.where((x) => x.duplicate).length, AppColors.warning),
+              ]),
+              const SizedBox(height: 12),
+              _tableView(),
+              if (bad.isNotEmpty)
+                _box(tone: AppColors.danger, [
+                  Text('${bad.length} ${tr('row(s) will be skipped:')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
+                  for (final x in bad.take(5)) Text('${tr('Row')} ${x.idx}: ${x.errors.map(tr).join('; ')}', style: grey),
+                  if (bad.length > 5) Text('… +${bad.length - 5}', style: grey),
+                ]),
+            ],
+            if (stage == 'importing') ...[
+              const SizedBox(height: 30),
+              const Center(child: CircularProgressIndicator()),
+              const SizedBox(height: 16),
+              Text('${tr('Importing…')} (${valid.length})', textAlign: TextAlign.center, style: bold),
+              const SizedBox(height: 14),
+              LinearProgressIndicator(value: progress, minHeight: 8, borderRadius: BorderRadius.circular(9), backgroundColor: AppColors.soft),
+              const SizedBox(height: 10),
+              Text('${(progress * 100).round()}%', textAlign: TextAlign.center, style: grey),
+              const SizedBox(height: 30),
+            ],
+            if (stage == 'done' && result != null) ...[
+              const SizedBox(height: 16),
+              Center(
+                child: Container(width: 56, height: 56, decoration: BoxDecoration(shape: BoxShape.circle, color: _green.withValues(alpha: .15)), child: const Icon(Lucide.circleCheck, size: 28, color: _green)),
+              ),
+              const SizedBox(height: 12),
+              Text(tr('Import complete'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              Text('${result!.ok} ${tr('imported')} · ${result!.failed.length} ${tr('failed')}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              const SizedBox(height: 16),
+              if (result!.failed.isNotEmpty)
+                _box(tone: AppColors.danger, [
+                  Text(tr('Failed rows'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
+                  for (final f in result!.failed) Text('${tr('Row')} ${f.$1}: ${f.$2}', style: grey),
+                ]),
+            ],
           ]),
-        ],
-        if (stage == 'importing') ...[
-          const SizedBox(height: 40),
-          LinearProgressIndicator(value: progress),
-          const SizedBox(height: 10),
-          Center(child: Text('${tr('Importing…')} ${(progress * 100).round()}%')),
-        ],
-        if (stage == 'done' && result != null) ...[
-          const SizedBox(height: 20),
-          Icon(result!.failed.isEmpty ? Icons.check_circle_outline : Icons.warning_amber_rounded, size: 48, color: result!.failed.isEmpty ? AppColors.success : AppColors.warning),
-          const SizedBox(height: 8),
-          Center(child: Text('${result!.ok} ${tr('imported')}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-          for (final f in result!.failed) Text('#${f.$1}: ${f.$2}', style: const TextStyle(fontSize: 12, color: AppColors.danger)),
-          const SizedBox(height: 12),
-          GradientButton(tr('Done'), onPressed: () => Navigator.pop(context)),
-        ],
-      ]),
-    );
+        ),
+      ),
+      if (stage != 'importing')
+        Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.paddingOf(context).bottom),
+          child: Row(children: [
+            if (stage != 'done') Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel')))),
+            if (stage == 'preview') ...[
+              const SizedBox(width: 12),
+              Expanded(child: FilledButton(key: const Key('si-import'), onPressed: valid.isEmpty ? null : _import, child: Text('${tr('Import')} ${valid.length} ${tr('valid')}'))),
+            ],
+            if (stage == 'done') Expanded(child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done')))),
+          ]),
+        ),
+    ]);
   }
 }

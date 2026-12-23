@@ -2,6 +2,7 @@
 // Port of web lib/company-directory.ts + components/company/company-combo.tsx + lib/local-names.tsx (cached part).
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import 'i18n.dart';
 import 'log.dart';
 import 'session.dart';
@@ -191,7 +192,7 @@ class _CompanyFieldState extends State<CompanyField> {
               autocorrect: false,
               decoration: InputDecoration(
                 hintText: tr(widget.placeholder),
-                suffixIcon: widget.allowClear && ctl.text.isNotEmpty ? IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => _pick('')) : null,
+                suffixIcon: widget.allowClear && ctl.text.isNotEmpty ? IconButton(icon: const Icon(Lucide.x, size: 18), onPressed: () => _pick('')) : null,
               ),
               onChanged: (v) {
                 widget.onChanged(v);
@@ -216,7 +217,7 @@ class _CompanyFieldState extends State<CompanyField> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                         child: Row(children: [
-                          Icon(Icons.business_outlined, size: 16, color: AppColors.muted),
+                          Icon(Lucide.building2, size: 16, color: AppColors.muted),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -234,7 +235,7 @@ class _CompanyFieldState extends State<CompanyField> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                         child: Row(children: [
-                          Icon(Icons.business_outlined, size: 16, color: AppColors.muted.withValues(alpha: .5)),
+                          Icon(Lucide.building2, size: 16, color: AppColors.muted.withValues(alpha: .5)),
                           const SizedBox(width: 8),
                           Expanded(child: Text(localName(s), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: AppColors.muted))),
                         ]),
@@ -250,7 +251,7 @@ class _CompanyFieldState extends State<CompanyField> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                         child: Row(children: [
-                          Icon(Icons.add, size: 16, color: AppColors.primary),
+                          Icon(Lucide.plus, size: 16, color: AppColors.primary),
                           const SizedBox(width: 8),
                           Text(tr('Add new company'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary)),
                         ]),

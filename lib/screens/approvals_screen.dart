@@ -1,6 +1,7 @@
 // Port of src/routes/_app/approvals.tsx (Review).
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -129,7 +130,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Icon(Icons.fact_check_outlined, size: 20, color: AppColors.primary),
+            Icon(Lucide.clipboardCheck, size: 20, color: AppColors.primary),
             const SizedBox(width: 8),
             Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 19, fontWeight: FontWeight.w800)),
           ]),
@@ -161,7 +162,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Icon(it['source'] == 'supplier' ? Icons.business : Icons.verified_user, color: AppColors.primary)),
+            CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .1), child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, color: AppColors.primary)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -193,9 +194,9 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           if (pending) ...[
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve', icon: Icons.check, height: 40, onPressed: b ? null : () => _decide(it, true))),
+              Expanded(child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve', icon: Lucide.check, height: 40, onPressed: b ? null : () => _decide(it, true))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: b ? null : () => _decide(it, false), icon: const Icon(Icons.close), label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
+              Expanded(child: OutlinedButton.icon(onPressed: b ? null : () => _decide(it, false), icon: const Icon(Lucide.x), label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
             ]),
           ],
         ]),

@@ -1,6 +1,7 @@
 // Port of src/routes/_app/low-stock.tsx
 import 'package:flutter/material.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -49,7 +50,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
           Panel(
             padding: const EdgeInsets.all(8),
             child: Row(children: [
-              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: tr('Search by product')), onChanged: (v) => setState(() => q = v.trim()))),
+              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 18), hintText: tr('Search by product')), onChanged: (v) => setState(() => q = v.trim()))),
               const SizedBox(width: 6),
               Flexible(
                 child: SingleChildScrollView(
@@ -87,8 +88,8 @@ class _LowStockScreenState extends State<LowStockScreen> {
                         height: 50,
                         color: AppColors.soft,
                         child: '${p['image_url'] ?? ''}'.startsWith('http')
-                            ? Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Icons.inventory_2_outlined, color: AppColors.muted))
-                            : Icon(Icons.inventory_2_outlined, color: AppColors.muted),
+                            ? Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted))
+                            : Icon(Lucide.package, color: AppColors.muted),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -115,13 +116,13 @@ class _LowStockScreenState extends State<LowStockScreen> {
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: AppColors.card),
                       onPressed: () => _edit(p, reload),
-                      icon: const Icon(Icons.edit_outlined, size: 15),
+                      icon: const Icon(Lucide.pencil, size: 15),
                       label: Text(tr('Edit stock')),
                     ),
                     TextButton.icon(
                       style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
                       onPressed: () => _openProduct(p, reload),
-                      icon: const Icon(Icons.inventory_2_outlined, size: 15),
+                      icon: const Icon(Lucide.package, size: 15),
                       label: Text(tr('Open product')),
                     ),
                     TextButton.icon(
@@ -129,7 +130,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
                       onPressed: () async {
                         if (await openPos(context, 'purchase')) reload();
                       },
-                      icon: const Icon(Icons.add, size: 15),
+                      icon: const Icon(Lucide.plus, size: 15),
                       label: Text(tr('Create purchase')),
                     ),
                   ]),

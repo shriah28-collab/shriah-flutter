@@ -89,21 +89,21 @@ class _CompanyDocsState extends State<_CompanyDocs> {
             ),
           ),
           const SizedBox(width: 6),
-          OutlinedButton.icon(onPressed: busy ? null : _upload, icon: const Icon(Icons.upload, size: 16), label: Text(tr('Upload'))),
+          OutlinedButton.icon(onPressed: busy ? null : _upload, icon: const Icon(Lucide.upload, size: 16), label: Text(tr('Upload'))),
         ]),
       if (docs!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(tr('No documents attached yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
       for (final d in docs!)
         ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
-          leading: Icon('${d['mime_type'] ?? ''}'.startsWith('image/') ? Icons.image_outlined : Icons.description_outlined),
+          leading: Icon('${d['mime_type'] ?? ''}'.startsWith('image/') ? Lucide.image : Lucide.fileText),
           title: Text('${d['file_name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text('${tr(_ptDocTypes[d['doc_type']] ?? '')} · ${fmtDate(d['created_at'])}'),
           onTap: () => _open(d),
           trailing: widget.canEdit
               ? Wrap(children: [
-                  IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.upload, size: 18), onPressed: busy ? null : () => _upload(replace: d)),
-                  IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger), onPressed: () => _remove(d)),
+                  IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.upload, size: 18), onPressed: busy ? null : () => _upload(replace: d)),
+                  IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 18, color: AppColors.danger), onPressed: () => _remove(d)),
                 ])
               : null,
         ),

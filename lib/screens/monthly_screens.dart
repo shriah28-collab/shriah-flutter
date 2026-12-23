@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -22,12 +23,12 @@ String _first(DateTime d) => ymd(DateTime(d.year, d.month, 1));
 String _last(DateTime d) => ymd(DateTime(d.year, d.month + 1, 0));
 
 Widget monthPicker(String iso, void Function(String) onChange) => Row(children: [
-      IconButton(icon: const Icon(Icons.chevron_left), onPressed: () {
+      IconButton(icon: const Icon(Lucide.chevronLeft), onPressed: () {
         final d = DateTime.parse(iso);
         onChange(_first(DateTime(d.year, d.month - 1, 1)));
       }),
       Expanded(child: Center(child: Text(monthLabelIso(iso), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)))),
-      IconButton(icon: const Icon(Icons.chevron_right), onPressed: () {
+      IconButton(icon: const Icon(Lucide.chevronRight), onPressed: () {
         final d = DateTime.parse(iso);
         onChange(_first(DateTime(d.year, d.month + 1, 1)));
       }),
@@ -133,7 +134,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
             Panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Container(width: 26, height: 26, decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle), child: Icon(Icons.add, size: 16, color: AppColors.primary)),
+                  Container(width: 26, height: 26, decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle), child: Icon(Lucide.plus, size: 16, color: AppColors.primary)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -150,12 +151,12 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                       height: 44,
                       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                       child: Row(children: [
-                        InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_left, size: 18))),
+                        InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Lucide.chevronLeft, size: 18))),
                         Expanded(child: Center(child: Text(monthLabelIso(sel), maxLines: 1, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)))),
-                        InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.chevron_right, size: 18))),
+                        InkWell(onTap: () { final d = DateTime.parse(sel); setState(() => sel = _first(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Lucide.chevronRight, size: 18))),
                       ]),
                     );
-                  final btn = GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Icons.add, height: 44, onPressed: busy || exists ? null : doCreate);
+                  final btn = GradientButton(exists ? tr('Exists') : tr('Create Snapshot'), icon: Lucide.plus, height: 44, onPressed: busy || exists ? null : doCreate);
                   if (c.maxWidth < 330) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [monthBox, const SizedBox(height: 8), btn]);
                   return Row(children: [Expanded(child: monthBox), const SizedBox(width: 8), SizedBox(width: 150, child: btn)]);
                 }),
@@ -166,7 +167,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
             Panel(
               padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
               child: Column(children: [
-                Icon(Icons.description_outlined, color: AppColors.muted, size: 22),
+                Icon(Lucide.fileText, color: AppColors.muted, size: 22),
                 const SizedBox(height: 8),
                 Text(tr('No snapshots yet'), style: const TextStyle(fontWeight: FontWeight.w600)),
                 Text(tr('Create your first month-end snapshot above.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -185,7 +186,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                     appBar: AppBar(title: Text('${s['label']}'), actions: [
                       if (admin)
                         IconButton(
-                          icon: const Icon(Icons.delete_outline),
+                          icon: const Icon(Lucide.trash2),
                           onPressed: () async {
                             if (!await confirm(context, 'Delete snapshot?', danger: true)) return;
                             try {
@@ -221,7 +222,7 @@ class _SnapshotView extends StatelessWidget {
       Align(
         alignment: Alignment.centerRight,
         child: OutlinedButton.icon(
-          icon: const Icon(Icons.picture_as_pdf_outlined),
+          icon: const Icon(Lucide.fileText),
           label: const Text('PDF'),
           onPressed: () => sharePdf('monthly-snapshot-${p['month'] ?? p['period_label'] ?? riyadhToday()}.pdf', [
             pdfHeader('Monthly Snapshot', subtitle: '${p['month'] ?? p['period_label'] ?? ''}'),
@@ -379,14 +380,14 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
           Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Icon(Icons.calendar_month_outlined, size: 15, color: AppColors.muted),
+                Icon(Lucide.calendarDays, size: 15, color: AppColors.muted),
                 const SizedBox(width: 6),
                 Expanded(child: Text(tr('SELECT MONTH'), style: TextStyle(fontSize: 11, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(color: closed ? AppColors.danger : (reopened ? AppColors.warning : const Color(0xFF10B981)), borderRadius: BorderRadius.circular(999)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(closed ? Icons.lock : Icons.lock_open, size: 11, color: Colors.white),
+                    Icon(closed ? Lucide.lock : Lucide.lockOpen, size: 11, color: Colors.white),
                     const SizedBox(width: 3),
                     Text(tr(closed ? 'CLOSED' : (reopened ? 'REOPENED' : 'OPEN')), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
                   ]),
@@ -402,16 +403,16 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
                 lbl('Bank balance (SAR)'),
                 TextField(controller: bank, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0.00')),
                 const SizedBox(height: 12),
-                GradientButton(tr('Close Month'), icon: Icons.lock_outline, height: 42, onPressed: busy ? null : _close),
+                GradientButton(tr('Close Month'), icon: Lucide.lock, height: 42, onPressed: busy ? null : _close),
               ] else ...[
                 const SizedBox(height: 12),
-                OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Icons.lock_open), label: Text(tr('Reopen'))),
+                OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Lucide.lockOpen), label: Text(tr('Reopen'))),
               ],
             ]),
           ),
           Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.history, size: 15, color: AppColors.foreground), const SizedBox(width: 6), Text(tr('Closing History'), style: const TextStyle(fontWeight: FontWeight.w600))]),
+              Row(children: [Icon(Lucide.history, size: 15, color: AppColors.foreground), const SizedBox(width: 6), Text(tr('Closing History'), style: const TextStyle(fontWeight: FontWeight.w600))]),
               const SizedBox(height: 4),
               if (list.isEmpty) Text(tr('No closings yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),

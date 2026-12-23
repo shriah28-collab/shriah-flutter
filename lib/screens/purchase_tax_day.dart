@@ -60,7 +60,7 @@ class _DayViewState extends State<_DayView> {
                     if (d.locked) return toast('This day is closed and locked. Reopen it from Daily Closing to add entries.');
                     if (await ptEntryForm(context, shopId: widget.shopId, date: widget.date, rules: widget.rules)) _reload();
                   },
-                  child: const Icon(Icons.add),
+                  child: const Icon(Lucide.plus),
                 )
               : null,
           bottomNavigationBar: widget.verify && picked.isNotEmpty
@@ -81,15 +81,15 @@ class _DayViewState extends State<_DayView> {
               if (d.locked) Center(child: Pill('🔒 ${tr('This day is closed and locked')}', color: AppColors.muted)),
               _quickDates(),
               Row(children: [
-                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 18), hintText: tr('Search entries')), onChanged: (v) => setState(() => q = v.trim()))),
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 18), hintText: tr('Search entries')), onChanged: (v) => setState(() => q = v.trim()))),
                 const SizedBox(width: 6),
                 InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: _filters,
-                  child: Container(width: 40, height: 42, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Badge(isLabelVisible: sub != 'all' || status.isNotEmpty || pay.isNotEmpty, child: Icon(Icons.tune, size: 18, color: AppColors.foreground))),
+                  child: Container(width: 40, height: 42, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Badge(isLabelVisible: sub != 'all' || status.isNotEmpty || pay.isNotEmpty, child: Icon(Lucide.slidersHorizontal, size: 18, color: AppColors.foreground))),
                 ),
                 const SizedBox(width: 6),
-                SizedBox(width: 92, child: GradientButton('Share', icon: Icons.share_outlined, height: 42, onPressed: () => _share(list))),
+                SizedBox(width: 92, child: GradientButton('Share', icon: Lucide.share2, height: 42, onPressed: () => _share(list))),
               ]),
               Padding(
                 padding: const EdgeInsets.fromLTRB(2, 10, 2, 4),
@@ -201,7 +201,7 @@ class _DayViewState extends State<_DayView> {
         seg(widget.date, custom, () async {
           final x = await pickDate(context, DateTime.parse(widget.date));
           if (x != null) widget.onDate(ymd(x));
-        }, icon: Icons.calendar_today_outlined),
+        }, icon: Lucide.calendar),
       ]),
     );
   }
@@ -257,7 +257,7 @@ class _DayViewState extends State<_DayView> {
     final title = widget.verify ? 'Purchase Tax Verification Statement' : 'Purchase Tax Daily Statement';
     showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.picture_as_pdf_outlined),
+            leading: const Icon(Lucide.fileText),
             title: Text(tr('Share as PDF')),
             onTap: () {
               Navigator.pop(c);
@@ -272,7 +272,7 @@ class _DayViewState extends State<_DayView> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.image_outlined),
+            leading: const Icon(Lucide.image),
             title: Text(tr('Share as Images')),
             onTap: () async {
               Navigator.pop(c);
@@ -306,9 +306,9 @@ class _DayViewState extends State<_DayView> {
               }
             },
           ),
-          ListTile(leading: const Icon(Icons.text_snippet_outlined), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
+          ListTile(leading: const Icon(Lucide.fileText), title: Text(tr('Share as text')), onTap: () { Navigator.pop(c); Share.share(b.toString()); }),
           ListTile(
-            leading: const Icon(Icons.copy_outlined),
+            leading: const Icon(Lucide.copy),
             title: Text(tr('Copy Summary')),
             onTap: () async {
               Navigator.pop(c);
@@ -343,7 +343,7 @@ class _DayViewState extends State<_DayView> {
           key: Key('pt-entry-${e['id']}'),
           leading: widget.verify && selectable
               ? Checkbox(value: picked.contains(e['id']), onChanged: (v) => setState(() => v == true ? picked.add('${e['id']}') : picked.remove(e['id'])))
-              : Icon(cashIn ? Icons.south_west : Icons.inventory_2_outlined, color: cashIn ? AppColors.success : Colors.orange),
+              : Icon(cashIn ? Lucide.arrowDownLeft : Lucide.package, color: cashIn ? AppColors.success : Colors.orange),
           title: Text(cashIn ? tr('Cash Received') : '${(e['purchaser_companies'] as Map?)?['name'] ?? 'Purchase'}', maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text('${fmtDateTime(e['created_at'])}${!cashIn ? ' · ${'${e['payment_type'] ?? ''}'.toUpperCase()} · ${_treat[e['vat_treatment']] ?? ''}${e['invoice_no'] != null ? ' · Inv ${e['invoice_no']}' : ''}' : ''}${widget.verify && e['created_by'] != null ? ' · ${tr('by')} ${d.names[e['created_by'].toString()] ?? '—'}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -429,7 +429,7 @@ class _DayViewState extends State<_DayView> {
             Wrap(spacing: 6, children: [
               for (final att in s.data!.$2)
                 ActionChip(
-                  avatar: const Icon(Icons.attach_file, size: 16),
+                  avatar: const Icon(Lucide.paperclip, size: 16),
                   label: Text('${att['file_name'] ?? 'File'}', overflow: TextOverflow.ellipsis),
                   onPressed: () async {
                     try {
@@ -452,7 +452,7 @@ class _DayViewState extends State<_DayView> {
                         if (await ptEntryForm(context, shopId: widget.shopId, date: widget.date, rules: widget.rules, edit: e)) _reload();
                       }
                     : null,
-                icon: const Icon(Icons.edit, size: 16),
+                icon: const Icon(Lucide.pencil, size: 16),
                 label: Text(tr('Edit')),
               ),
             if (canChange && a.has('purchase_tax.entry.delete'))
@@ -470,7 +470,7 @@ class _DayViewState extends State<_DayView> {
                     ptError(err);
                   }
                 },
-                icon: const Icon(Icons.delete_outline, size: 16),
+                icon: const Icon(Lucide.trash2, size: 16),
                 label: Text(tr('Delete')),
               ),
           ]),
@@ -539,7 +539,7 @@ class _DayViewState extends State<_DayView> {
                     if (note == null) return;
                     await _call('pt_close_day', {'_ledger': bal['ledger_id'], '_note': note.trim().isEmpty ? null : note.trim()}, 'Day closed and locked');
                   },
-            icon: const Icon(Icons.lock),
+            icon: const Icon(Lucide.lock),
             label: Text(tr('Close & Lock Day')),
           ),
         if (d.locked && a.isAdmin)
@@ -560,7 +560,7 @@ class _DayViewState extends State<_DayView> {
                     if (r == null || r.trim().isEmpty) return;
                     await _call('pt_request_reopen', {'_ledger': bal['ledger_id'], '_reason': r.trim()}, 'Request sent');
                   },
-                  icon: const Icon(Icons.lock_open),
+                  icon: const Icon(Lucide.lockOpen),
                   label: Text(tr('Request to Reopen')),
                 ),
         if (d.closings.isNotEmpty) ...[

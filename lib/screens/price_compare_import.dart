@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart' show ImagePicker;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../ui/lucide.dart';
 import '../core/calc.dart' show fetchAllRows, rows;
 import '../core/company_dir.dart';
 import '../core/format.dart';
@@ -604,7 +605,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             ),
             IconButton(
               tooltip: tr('Remove'),
-              icon: const Icon(Icons.close, size: 19),
+              icon: const Icon(Lucide.x, size: 19),
               onPressed: saving
                   ? null
                   : () {
@@ -666,7 +667,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               number: false,
               suffix: IconButton(
                 tooltip: tr('Scan Barcode'),
-                icon: const Icon(Icons.qr_code_scanner, size: 20),
+                icon: const Icon(Lucide.scanLine, size: 20),
                 onPressed: saving
                     ? null
                     : () async {
@@ -709,7 +710,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             Row(children: [
               Expanded(child: _note('💡 ${tr('Looks like')}: ${l.suggest!['name']} (${(l.suggestScore * 100).round()}%)', _blue)),
               TextButton(key: Key('pci-suggest-$i'), onPressed: () => _link(c, l.suggest!), child: Text(tr('Link'))),
-              IconButton(tooltip: tr('Not this product'), visualDensity: VisualDensity.compact, icon: const Icon(Icons.close, size: 16), onPressed: () => setState(() => l.suggest = null)),
+              IconButton(tooltip: tr('Not this product'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(() => l.suggest = null)),
             ]),
           if (l.note != null) _note('⚠ ${tr('Price')} ${l.note}', _amber),
           if (other != null) _note('💡 ${tr('Cheaper at')} ${CompanyDirectory.instance.label(other.s)}: ${other.p.toStringAsFixed(2)}', _green),
@@ -740,7 +741,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                   Text('${d['line_count']} ${tr('lines')} · ${fmtDateTime(d['updated_at'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                 ]),
               ),
-              IconButton(tooltip: tr('Discard'), icon: const Icon(Icons.delete_outline, size: 19), onPressed: () => _discard(d)),
+              IconButton(tooltip: tr('Discard'), icon: const Icon(Lucide.trash2, size: 19), onPressed: () => _discard(d)),
               TextButton(key: Key('pci-continue-$i'), onPressed: () => _resume(d), child: Text(tr('Continue'))),
             ]),
           ),
@@ -773,7 +774,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             IconButton(
               key: const Key('pci-history'),
               tooltip: tr('Import history'),
-              icon: const Icon(Icons.history),
+              icon: const Icon(Lucide.history),
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceCompareImportHistory())),
             ),
           ],
@@ -828,7 +829,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           OutlinedButton.icon(
             key: const Key('pci-date'),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-            icon: const Icon(Icons.calendar_today_outlined, size: 16),
+            icon: const Icon(Lucide.calendar, size: 16),
             label: Text('${tr('Invoice date · applies to all')}: ${fmtDate(invoiceDate)}'),
             onPressed: () async {
               final d = await pickDate(context, DateTime.tryParse(invoiceDate) ?? riyadhNow());
@@ -844,7 +845,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                 child: FilledButton.tonalIcon(
                   key: const Key('pci-scan'),
                   onPressed: uploading || saving ? null : () => _attach(_scan),
-                  icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                  icon: const Icon(Lucide.scanText, size: 18),
                   label: Text(tr(uploading ? 'Uploading…' : 'Scan invoice')),
                 ),
               ),
@@ -853,20 +854,20 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                 child: OutlinedButton.icon(
                   key: const Key('pci-attach'),
                   onPressed: uploading || saving ? null : () => _attach(() => pickAttachment(context)),
-                  icon: const Icon(Icons.attach_file, size: 18),
+                  icon: const Icon(Lucide.paperclip, size: 18),
                   label: Text(tr('Attach')),
                 ),
               ),
             ])
           else
             Row(children: [
-              Icon(Icons.receipt_long_outlined, size: 18, color: AppColors.primary),
+              Icon(Lucide.receipt, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(child: Text(tr('Invoice attached'), style: const TextStyle(fontWeight: FontWeight.w600))),
               TextButton(onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(attachment!))), child: Text(tr('View'))),
               IconButton(
                 tooltip: tr('Remove'),
-                icon: const Icon(Icons.close),
+                icon: const Icon(Lucide.x),
                 onPressed: saving
                     ? null
                     : () {
@@ -877,7 +878,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             ]),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (fresh) ...[
-              TextButton.icon(key: const Key('pci-several'), onPressed: uploading ? null : _severalInvoices, icon: const Icon(Icons.collections_outlined, size: 18), label: Text(tr('Photos of several invoices'))),
+              TextButton.icon(key: const Key('pci-several'), onPressed: uploading ? null : _severalInvoices, icon: const Icon(Lucide.images, size: 18), label: Text(tr('Photos of several invoices'))),
               if (drafts.isNotEmpty) _unfinished(),
             ],
             const SizedBox(height: 10),
@@ -905,7 +906,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                       view = 'all';
                       cards.add(_Card(ImportLine(uuidV4())));
                     }),
-            icon: const Icon(Icons.add),
+            icon: const Icon(Lucide.plus),
             label: Text(tr('Add Line')),
           ),
         ]),
@@ -925,7 +926,7 @@ class PriceCompareImportHistory extends StatelessWidget {
       body: AsyncBody<List<dynamic>>(
         load: () async => (await db.from('price_compare_imports').select().order('created_at', ascending: false).limit(20)) as List,
         builder: (context, list, reload) {
-          if (list.isEmpty) return EmptyState(tr('No imports yet'), icon: Icons.receipt_long_outlined);
+          if (list.isEmpty) return EmptyState(tr('No imports yet'), icon: Lucide.receipt);
           return ListView.separated(
             padding: const EdgeInsets.all(12),
             itemCount: list.length,

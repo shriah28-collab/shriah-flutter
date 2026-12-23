@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/lucide.dart';
 import 'config.dart';
 import 'i18n.dart';
 import 'log.dart';
@@ -54,7 +55,7 @@ Future<void> offerUpdate(BuildContext context) async {
     context: context,
     builder: (ctx) => AlertDialog(
       key: const Key('update-dialog'),
-      icon: const Icon(Icons.system_update_rounded, size: 34),
+      icon: const Icon(Lucide.smartphone, size: 34),
       title: Text(tr('New update available')),
       content: Text('${tr('Build')} ${u.build}${u.notes.isNotEmpty ? '\n\n${u.notes}' : ''}\n\n${tr('Download, then tap the file to install. Your data stays.')}'),
       actions: [
@@ -65,7 +66,7 @@ Future<void> offerUpdate(BuildContext context) async {
             Navigator.pop(ctx);
             await launchUrl(Uri.parse(u.url), mode: LaunchMode.externalApplication);
           },
-          icon: const Icon(Icons.download_rounded, size: 18),
+          icon: const Icon(Lucide.download, size: 18),
           label: Text(tr('Update')),
         ),
       ],

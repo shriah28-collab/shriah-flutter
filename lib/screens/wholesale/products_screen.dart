@@ -1,6 +1,7 @@
 // Ports of store-admin/products-tab.tsx, categories-tab.tsx and party-manager.tsx (suppliers).
 import 'package:flutter/material.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/i18n.dart';
@@ -45,7 +46,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 if (!context.mounted) return;
                 if (await productForm(context, data.$1, data.$2)) d?.reload();
               },
-              child: const Icon(Icons.add),
+              child: const Icon(Lucide.plus),
             )
           : null,
       body: AsyncBody<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
@@ -66,7 +67,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Row(children: [
-                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search products, barcode…')), onChanged: (v) => setState(() => q = v.trim()))),
+                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search products, barcode…')), onChanged: (v) => setState(() => q = v.trim()))),
                 if (canEdit)
                   PopupMenuButton<String>(
                     key: const Key('prod-menu'),
@@ -114,8 +115,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             width: 48,
                             height: 48,
                             child: p['image_url'] == null
-                                ? const Icon(Icons.inventory_2_outlined)
-                                : ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined))),
+                                ? const Icon(Lucide.package)
+                                : ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Lucide.imageOff))),
                           ),
                           title: Text('${p['name']}', maxLines: 2, overflow: TextOverflow.ellipsis),
                           subtitle: Text('${sar(p['price'])}${p['purchase_price'] != null ? ' · ${tr('Buy')} ${num2(p['purchase_price'])}' : ''}${p['item_code'] != null ? ' · ${p['item_code']}' : ''}'),
@@ -193,7 +194,7 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
         appBar: AppBar(title: Text(tr(editing == null ? 'Add product' : 'Edit product')), actions: [
           if (editing != null && AppSession.instance.access!.isAdmin)
             IconButton(
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Lucide.trash2),
               onPressed: () async {
                 if (!await confirm(ctx, 'Move to Recycle Bin?', danger: true)) return;
                 try {
@@ -223,7 +224,7 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
                 width: 110,
                 height: 110,
                 decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(14)),
-                child: imageUrl == null ? const Icon(Icons.add_a_photo_outlined, size: 32) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(imageUrl!, fit: BoxFit.cover)),
+                child: imageUrl == null ? const Icon(Lucide.camera, size: 32) : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.network(imageUrl!, fit: BoxFit.cover)),
               ),
             ),
           ),
@@ -235,7 +236,7 @@ Future<bool> productForm(BuildContext context, List<Map<String, dynamic>> all, L
                     controller: barcode,
                     decoration: InputDecoration(
                       labelText: tr('Barcode'),
-                      suffixIcon: IconButton(icon: const Icon(Icons.qr_code_scanner), onPressed: () async { final c = await scanBarcode(context); if (c != null) barcode.text = c; }),
+                      suffixIcon: IconButton(icon: const Icon(Lucide.scanLine), onPressed: () async { final c = await scanBarcode(context); if (c != null) barcode.text = c; }),
                     ),
                   ),
                 )]),
@@ -274,7 +275,7 @@ class CategoriesScreen extends StatelessWidget {
         onPressed: () async {
           if (await _catForm(context)) k.currentState?.reload();
         },
-        child: const Icon(Icons.add),
+        child: const Icon(Lucide.plus),
       ),
       body: AsyncBody<(List<Map<String, dynamic>>, Map<String, int>)>(
         key: k,
@@ -301,11 +302,11 @@ class CategoriesScreen extends StatelessWidget {
                 title: Text('${list[i]['name']}', style: TextStyle(color: list[i]['is_active'] == false ? AppColors.muted : null)),
                 subtitle: Text('${counts['${list[i]['id']}'] ?? 0} ${tr('products')}${list[i]['is_active'] == false ? ' · ${tr('Inactive')}' : ''}'),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (i > 0) IconButton(icon: const Icon(Icons.arrow_upward, size: 18), onPressed: () async {
+                  if (i > 0) IconButton(icon: const Icon(Lucide.arrowUp, size: 18), onPressed: () async {
                     await _swap(list[i], list[i - 1]);
                     reload();
                   }),
-                  if (i < list.length - 1) IconButton(icon: const Icon(Icons.arrow_downward, size: 18), onPressed: () async {
+                  if (i < list.length - 1) IconButton(icon: const Icon(Lucide.arrowDown, size: 18), onPressed: () async {
                     await _swap(list[i], list[i + 1]);
                     reload();
                   }),
@@ -414,7 +415,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         onPressed: () async {
           if (await _form()) _k.currentState?.reload();
         },
-        child: const Icon(Icons.add),
+        child: const Icon(Lucide.plus),
       ),
       body: AsyncBody<List<Map<String, dynamic>>>(
         key: _k,
@@ -423,7 +424,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
           final t = q.toLowerCase();
           final list = all.where((p) => (type == 'all' || p['party_type'] == type) && (t.isEmpty || '${p['name']} ${p['phone'] ?? ''}'.toLowerCase().contains(t))).toList();
           return Column(children: [
-            Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim()))),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim()))),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.all(8),

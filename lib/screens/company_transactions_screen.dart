@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
@@ -76,10 +77,10 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
           body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
             if (!UiPrefs.instance.aurora) Text(tr('Head office income & expenses — not linked to any shop.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Icons.description_outlined, size: 17), label: Text(tr('Export PDF')))),
+              Expanded(child: OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Lucide.fileText, size: 17), label: Text(tr('Export PDF')))),
               const SizedBox(width: 8),
               Expanded(
-                child: GradientButton('Add', key: const Key('ct-add'), icon: Icons.add, height: 46, onPressed: () async {
+                child: GradientButton('Add', key: const Key('ct-add'), icon: Lucide.plus, height: 46, onPressed: () async {
                   if (await _form(context)) setState(() => reload++);
                 }),
               ),
@@ -109,9 +110,9 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             ),
             tinted(
               c: const Color(0xFFF59E0B),
-              icon: Icons.savings_outlined,
+              icon: Lucide.piggyBank,
               title: 'Opening Balance',
-              trailing: a.isAdmin ? InkWell(onTap: () => _opening(monthKey, opening), child: Icon(Icons.edit_outlined, size: 17, color: AppColors.foreground)) : null,
+              trailing: a.isAdmin ? InkWell(onTap: () => _opening(monthKey, opening), child: Icon(Lucide.pencil, size: 17, color: AppColors.foreground)) : null,
               body: [
                 Text(sar(opening), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFC2410C))),
                 Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
@@ -119,7 +120,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             ),
             tinted(
               c: AppColors.primary,
-              icon: Icons.account_balance_wallet_outlined,
+              icon: Lucide.wallet,
               title: 'Final Business Profit',
               body: [
                 Text('—', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.muted)),
@@ -142,7 +143,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             ),
             tinted(
               c: const Color(0xFF10B981),
-              icon: Icons.account_balance_outlined,
+              icon: Lucide.landmark,
               title: 'Current Company Balance',
               body: [
                 Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? const Color(0xFF059669) : AppColors.danger)),
@@ -157,7 +158,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               Expanded(child: StatTile('Net', income - expense)),
             ]),
             const SizedBox(height: 8),
-            if (list.isEmpty) EmptyState('No company transactions in this period', icon: Icons.apartment),
+            if (list.isEmpty) EmptyState('No company transactions in this period', icon: Lucide.building2),
             for (final r in list)
               Card(
                 margin: const EdgeInsets.only(bottom: 6),
@@ -175,7 +176,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                         AttachmentView(r['attachment_url']?.toString()),
                         const SizedBox(height: 12),
                         Row(children: [
-                          Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'company_transactions', '${r['id']}'), icon: const Icon(Icons.history), label: Text(tr('History')))),
+                          Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'company_transactions', '${r['id']}'), icon: const Icon(Lucide.history), label: Text(tr('History')))),
                           const SizedBox(width: 6),
                           Expanded(
                             child: OutlinedButton.icon(
@@ -183,14 +184,14 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                                 Navigator.pop(c);
                                 if (await _form(context, editing: r)) setState(() => reload++);
                               },
-                              icon: const Icon(Icons.edit),
+                              icon: const Icon(Lucide.pencil),
                               label: Text(tr('Edit')),
                             ),
                           ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: FilledButton.icon(
-                              style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                              style: solidButton(AppColors.danger),
                               onPressed: () async {
                                 if (!await confirm(c, 'Delete this transaction?', danger: true, ok: 'Delete')) return;
                                 try {
@@ -202,7 +203,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                                   showActionError(e);
                                 }
                               },
-                              icon: const Icon(Icons.delete_outline),
+                              icon: const Icon(Lucide.trash2),
                               label: Text(tr('Delete')),
                             ),
                           ),
@@ -343,7 +344,7 @@ class _CtFormState extends State<_CtForm> {
         TextField(controller: notes, minLines: 2, maxLines: 4),
         FieldLabel('Attachment'),
         OutlinedButton.icon(
-          icon: const Icon(Icons.attach_file),
+          icon: const Icon(Lucide.paperclip),
           label: Text(file?.name ?? ((url ?? '').isNotEmpty ? tr('Change file') : tr('Choose file'))),
           onPressed: () async {
             final f = await pickAttachment(context);

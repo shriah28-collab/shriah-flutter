@@ -1,30 +1,70 @@
+import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'lucide.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 import '../core/log.dart';
 import '../core/offline.dart';
 
-final messengerKey = GlobalKey<ScaffoldMessengerState>();
+final _toast = ValueNotifier<({String text, bool error})?>(null);
+Timer? _toastTimer;
 
+/// Short message on top of everything, popups included (sonner "top-right" + richColors on the web).
 void toast(String msg, {bool error = false}) {
   // A form that just saved without internet says "Saved"; tell the truth: it waits on the phone.
   if (!error && OfflineQueue.instance.justSavedOffline) {
     OfflineQueue.instance.lastQueuedOffline = null;
     msg = 'No internet: saved on this phone. It will be sent automatically when the internet returns.';
   }
-  messengerKey.currentState
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(tr(msg)),
-      behavior: SnackBarBehavior.floating,
-      // It lies over the buttons at the bottom of a page, so good news leaves quickly.
-      duration: Duration(seconds: error || msg.length > 60 ? 4 : 2),
-      backgroundColor: error ? AppColors.danger : AppColors.foreground,
-    ));
+  _toast.value = (text: tr(msg), error: error);
+  _toastTimer?.cancel();
+  _toastTimer = Timer(Duration(seconds: error || msg.length > 60 ? 5 : 3), () => _toast.value = null);
+}
+
+/// Draws [toast] messages above the whole app (put once around the navigator).
+class ToastHost extends StatelessWidget {
+  final Widget child;
+  const ToastHost({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        child,
+        Positioned(
+          left: 14,
+          right: 14,
+          top: MediaQuery.paddingOf(context).top + 10,
+          child: ValueListenableBuilder(
+            valueListenable: _toast,
+            builder: (context, t, _) => AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: t == null
+                  ? const SizedBox.shrink()
+                  : GestureDetector(
+                      key: ValueKey(t),
+                      onTap: () => _toast.value = null,
+                      child: Material(
+                        color: t.error ? const Color(0xFFFFF0F0) : const Color(0xFFECFDF3),
+                        elevation: 6,
+                        shadowColor: Colors.black38,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: t.error ? const Color(0xFFFFD5D6) : const Color(0xFFB2F0CC))),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                          child: Row(children: [
+                            Icon(t.error ? Lucide.circleAlert : Lucide.circleCheck, size: 18, color: t.error ? const Color(0xFFD40000) : const Color(0xFF008A2E)),
+                            const SizedBox(width: 9),
+                            Expanded(child: Text(t.text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: t.error ? const Color(0xFFD40000) : const Color(0xFF008A2E)))),
+                          ]),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ]);
 }
 
 /// Friendly text for database errors (port of src/lib/permission-warning.tsx idea).
@@ -57,7 +97,7 @@ class Loading extends StatelessWidget {
 class EmptyState extends StatelessWidget {
   final String text;
   final IconData icon;
-  const EmptyState(this.text, {super.key, this.icon = Icons.inbox_outlined});
+  const EmptyState(this.text, {super.key, this.icon = Lucide.inbox});
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
@@ -80,7 +120,7 @@ class ErrorView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.error_outline, color: AppColors.danger, size: 36),
+            const Icon(Lucide.circleAlert, color: AppColors.danger, size: 36),
             const SizedBox(height: 8),
             Text(friendlyError(error), textAlign: TextAlign.center),
             if (onRetry != null) ...[
@@ -310,7 +350,7 @@ class StatTile extends StatelessWidget {
           Row(children: [
             if (icon != null) ...[IconTile(icon!), const SizedBox(width: 8)],
             Expanded(child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
-            if (onTap != null && icon != null) Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+            if (onTap != null && icon != null) Icon(Lucide.chevronRight, size: 18, color: AppColors.muted),
           ]),
           SizedBox(height: icon != null ? 10 : 5),
           FittedBox(
@@ -341,23 +381,95 @@ class KV extends StatelessWidget {
       );
 }
 
-Future<bool> confirm(BuildContext context, String title, {String? message, String ok = 'Confirm', bool danger = false}) async {
+enum ConfirmTone { danger, warning, safe }
+
+/// Same popup as use-confirm.tsx: round icon, centred text, two wide buttons.
+Future<bool> confirm(BuildContext context, String title, {String? message, String ok = 'Confirm', bool danger = false, ConfirmTone? tone, IconData? icon}) async {
+  final recycle = ok == 'Move to Bin' || title.contains('Recycle Bin');
+  final t = tone ?? (recycle || !danger ? ConfirmTone.warning : ConfirmTone.danger);
+  final (Color base, Color dark) = switch (t) {
+    ConfirmTone.danger => (const Color(0xFFEF4444), const Color(0xFFDC2626)),
+    ConfirmTone.warning => (const Color(0xFFF97316), const Color(0xFFEA580C)),
+    ConfirmTone.safe => (const Color(0xFF10B981), const Color(0xFF059669)),
+  };
+  final ic = icon ?? (recycle ? Lucide.recycle : switch (t) { ConfirmTone.danger => Lucide.trash2, ConfirmTone.warning => Lucide.triangleAlert, ConfirmTone.safe => Lucide.rotateCcw });
   final r = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
-      title: Text(tr(title)),
-      content: message == null ? null : Text(tr(message)),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
-        FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
-          onPressed: () => Navigator.pop(c, true),
-          child: Text(tr(ok)),
+    barrierColor: AppColors.foreground.withValues(alpha: .4),
+    builder: (c) => PopupBlur(
+      child: AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+        contentPadding: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: AppColors.border.withValues(alpha: .6))),
+        content: SizedBox(
+          width: 420,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SheetHandle(),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 14, 24, 18),
+                child: Column(children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: base.withValues(alpha: .1), border: Border.all(color: base.withValues(alpha: .2))),
+                    child: Icon(ic, size: 23, color: base),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(tr(title), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.25)),
+                  if (message != null) ...[
+                    const SizedBox(height: 6),
+                    Text(tr(message), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.55, color: AppColors.muted)),
+                  ],
+                ]),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
+              child: Row(children: [
+                Expanded(child: OutlinedButton(style: _bigPopupButton, onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel')))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    style: _bigPopupButton.merge(FilledButton.styleFrom(backgroundColor: base, shadowColor: base).copyWith(
+                      backgroundBuilder: gradientLayer(() => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [base, dark])),
+                    )),
+                    onPressed: () => Navigator.pop(c, true),
+                    child: Text(tr(ok), textAlign: TextAlign.center),
+                  ),
+                ),
+              ]),
+            ),
+          ]),
         ),
-      ],
+      ),
     ),
   );
   return r == true;
+}
+
+final _bigPopupButton = ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(Size(44, 48)),
+  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+);
+
+/// Blurred page behind a popup (backdrop-blur on the web).
+class PopupBlur extends StatelessWidget {
+  final Widget child;
+  const PopupBlur({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5), child: child);
+}
+
+/// The small grey line on top of popups and sheets.
+class SheetHandle extends StatelessWidget {
+  const SheetHandle({super.key});
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Container(width: 40, height: 4, margin: const EdgeInsets.only(top: 10, bottom: 8), decoration: BoxDecoration(color: AppColors.foreground.withValues(alpha: .18), borderRadius: BorderRadius.circular(9))),
+      );
 }
 
 Future<String?> promptText(BuildContext context, String title, {String? hint, String initial = '', bool required = true}) async {
@@ -389,18 +501,34 @@ Future<DateTime?> pickDate(BuildContext context, DateTime initial) => showDatePi
       lastDate: DateTime(2100),
     );
 
-/// Bottom sheet that fits phones (max 92% height, scrolls).
-Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) builder) => showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (c) => ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.92),
-        child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom), child: builder(c)),
+class _BlurSheetRoute<T> extends ModalBottomSheetRoute<T> {
+  _BlurSheetRoute({required super.builder, super.capturedThemes, super.barrierLabel, super.backgroundColor, super.modalBarrierColor, super.shape, super.clipBehavior, super.enableDrag})
+      : super(isScrollControlled: true, useSafeArea: true);
+  @override
+  ui.ImageFilter? get filter => ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5);
+}
+
+/// Bottom sheet that fits phones (max 92% height, scrolls): what every web popup becomes on a phone.
+/// [drag] false: a form that asks before it closes must not be thrown away by a swipe.
+Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) builder, {bool drag = true}) {
+  final nav = Navigator.of(context);
+  return nav.push(_BlurSheetRoute<T>(
+    capturedThemes: InheritedTheme.capture(from: context, to: nav.context),
+    barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+    backgroundColor: AppColors.card,
+    modalBarrierColor: AppColors.foreground.withValues(alpha: .4),
+    clipBehavior: Clip.antiAlias,
+    enableDrag: drag,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    builder: (c) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.92),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SheetHandle(), Flexible(child: builder(c))]),
       ),
-    );
+    ),
+  ));
+}
 
 class FieldLabel extends StatelessWidget {
   final String text;
@@ -578,7 +706,7 @@ class DateField extends StatelessWidget {
           decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
           child: Row(children: [
             Expanded(child: Text(d == null ? '—' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}', style: const TextStyle(fontSize: 14.5))),
-            Icon(Icons.calendar_today_outlined, size: 15, color: AppColors.foreground),
+            Icon(Lucide.calendar, size: 15, color: AppColors.foreground),
           ]),
         ),
       ),

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/lucide.dart';
 import '../core/i18n.dart';
 import '../core/offline.dart';
 import '../core/session.dart';
@@ -119,11 +120,11 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Row(children: [
-                  Expanded(child: FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Icons.save_outlined), label: Text(tr(busy ? 'Saving…' : 'Save changes')))),
+                  Expanded(child: FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Lucide.save), label: Text(tr(busy ? 'Saving…' : 'Save changes')))),
                   const SizedBox(width: 8),
                   OutlinedButton.icon(
                     onPressed: busy ? null : () => setState(() { draft = {..._generalDefault}; _name.text = '${draft['displayName']}'; }),
-                    icon: const Icon(Icons.restart_alt),
+                    icon: const Icon(Lucide.rotateCcw),
                     label: Text(tr('Reset to default')),
                   ),
                 ]),
@@ -349,8 +350,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text('${tr('Order notifications')} · ${o.unread} ${tr('unread')}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                IconButton(tooltip: tr('Mark all as read'), icon: const Icon(Icons.done_all), onPressed: o.markAllRead),
-                IconButton(tooltip: tr('Clear device notification history'), icon: const Icon(Icons.delete_outline), onPressed: o.clear),
+                IconButton(tooltip: tr('Mark all as read'), icon: const Icon(Lucide.checkCheck), onPressed: o.markAllRead),
+                IconButton(tooltip: tr('Clear device notification history'), icon: const Icon(Lucide.trash2), onPressed: o.clear),
               ]),
               if (o.items.isEmpty) Text(tr('No order notifications on this device.'), style: TextStyle(color: AppColors.muted)),
               for (final n in o.items.take(25))
@@ -431,8 +432,8 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
             KV('Saved data copy on this phone', copyBytes == null ? '…' : '${(copyBytes! / 1024 / 1024).toStringAsFixed(1)} MB'),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(onPressed: _check, icon: const Icon(Icons.refresh), label: Text(tr('Refresh status'))),
-              OutlinedButton.icon(key: const Key('offline-open-list'), onPressed: () => showOfflineEntries(context), icon: const Icon(Icons.list_alt), label: Text(tr('Offline entries'))),
+              OutlinedButton.icon(onPressed: _check, icon: const Icon(Lucide.refreshCw), label: Text(tr('Refresh status'))),
+              OutlinedButton.icon(key: const Key('offline-open-list'), onPressed: () => showOfflineEntries(context), icon: const Icon(Lucide.list), label: Text(tr('Offline entries'))),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                 onPressed: () async {
@@ -445,7 +446,7 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
                   toast('Offline data copy cleared');
                   _check();
                 },
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(Lucide.trash2),
                 label: Text(tr('Clear saved data copy')),
               ),
             ]),
@@ -460,13 +461,13 @@ class WebSectionScreen extends StatelessWidget {
   const WebSectionScreen({super.key, required this.section, required this.title, required this.text});
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-        Icon(Icons.open_in_browser, size: 48, color: AppColors.primary.withValues(alpha: .7)),
+        Icon(Lucide.externalLink, size: 48, color: AppColors.primary.withValues(alpha: .7)),
         const SizedBox(height: 10),
         Text(tr(text), textAlign: TextAlign.center),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: () => launchUrl(Uri.parse('https://shriah.shop/settings?section=$section'), mode: LaunchMode.externalApplication),
-          icon: const Icon(Icons.open_in_new),
+          icon: const Icon(Lucide.externalLink),
           label: Text('${tr('Open')} ${tr(title)}'),
         ),
       ]);

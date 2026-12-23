@@ -87,3 +87,6 @@ flutter:
         - asset: assets/fonts/NotoSansArabic-Regular.ttf
         - asset: assets/fonts/NotoSansArabic-Bold.ttf
           weight: 700
+    - family: Lucide # the web app's icons, see lib/ui/lucide.dart
+      fonts:
+        - asset: assets/fonts/lucide.ttf

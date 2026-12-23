@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
@@ -229,7 +230,7 @@ Future<void> shareSaleInvoice(BuildContext context, String saleId) async {
         padding: const EdgeInsets.all(12),
         child: FilledButton.icon(
           key: const Key('inv-share'),
-          icon: const Icon(Icons.share),
+          icon: const Icon(Lucide.share2),
           label: const Text('Share'),
           onPressed: () async {
             try {

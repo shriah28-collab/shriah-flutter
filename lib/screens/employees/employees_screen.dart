@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart';
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
@@ -95,19 +96,19 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               Row(children: [
                 Expanded(
                   child: TextField(
-                    decoration: InputDecoration(prefixIcon: const Icon(Icons.search, size: 19), hintText: tr('Search employees…')),
+                    decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search employees…')),
                     onChanged: (v) => setState(() => search = v),
                   ),
                 ),
                 const SizedBox(width: 6),
-                sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.tune, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500))]),
+                sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.slidersHorizontal, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500))]),
                     onTap: () => setState(() => showFilters = !showFilters)),
                 const SizedBox(width: 6),
                 if (a.isAdmin) ...[
-                  sq(Icon(Icons.account_balance_wallet_outlined, size: 17, color: AppColors.foreground), key: const Key('emp-payroll'), onTap: () => goRoute(context, 'payroll')),
+                  sq(Icon(Lucide.wallet, size: 17, color: AppColors.foreground), key: const Key('emp-payroll'), onTap: () => goRoute(context, 'payroll')),
                   const SizedBox(width: 6),
                 ],
-                sq(const Icon(Icons.add, color: Colors.white, size: 20), key: const Key('emp-add'), grad: true, onTap: () async {
+                sq(const Icon(Lucide.plus, color: Colors.white, size: 20), key: const Key('emp-add'), grad: true, onTap: () async {
                   if (await openEmployeeForm(context)) setState(() => reload++);
                 }),
               ]),
@@ -129,7 +130,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     if (a.isAdmin) PopupMenuItem(value: 'payroll', child: Text(tr('Payroll'))),
                     if (a.isAdmin) PopupMenuItem(value: 'tracking', child: Text(tr('Live Tracking'))),
                   ],
-                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Icons.more_vert, size: 18, color: AppColors.foreground)),
+                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
                 ),
               ),
               if (showFilters) ...[
@@ -171,7 +172,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               ],
               const SizedBox(height: 6),
               Text('${list.length} ${tr('employees')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-              if (list.isEmpty) EmptyState(emps.isEmpty ? 'No employees yet' : 'No matching employees', icon: Icons.people_outline),
+              if (list.isEmpty) EmptyState(emps.isEmpty ? 'No employees yet' : 'No matching employees', icon: Lucide.users),
               for (final e in list)
                 Panel(
                   key: Key('emp-${e['id']}'),
@@ -193,7 +194,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       Money(toNum(e['balance']) > 0 ? e['balance'] : 0, size: 14),
                     ]),
                     PopupMenuButton<String>(
-                      icon: Icon(Icons.more_vert, size: 18, color: AppColors.muted),
+                      icon: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.muted),
                       onSelected: (v) async {
                         switch (v) {
                           case 'view':

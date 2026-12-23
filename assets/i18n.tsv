@@ -1049,10 +1049,8 @@ Parking	موقف سيارات	পার্কিং
 Vehicle	مركبة	যানবাহন
 Car	سيارة	গাড়ি
 Insurance	تأمين	বীমা
-Tax	ضريبة	ট্যাক্স
 Fine	غرامة	জরিমানা
 Fines	غرامات	জরিমানা
-Loading	تحميل	লোডিং
 Unloading	تفريغ	আনলোডিং
 Labour	عمالة	শ্রমিক
 Labor	عمالة	শ্রমিক
@@ -1084,8 +1082,6 @@ Manual pay slips	قسائم رواتب يدوية	ম্যানুয়াল
 Add slip	إضافة قسيمة	স্লিপ যোগ করুন
 Employee name	اسم الموظف	কর্মচারীর নাম
 Iqama no.	رقم الإقامة	ইকামা নং
-Salary	الراتب	বেতন
-Advance deducted	السلفة المخصومة	কাটা অগ্রিম
 Advance account	حساب السلف	অগ্রিম হিসাব
 Previous due	المستحق السابق	আগের বাকি
 Deducted now	المخصوم الآن	এখন কাটা
@@ -1095,12 +1091,10 @@ This month due	مستحق هذا الشهر	এই মাসের বাকি
 Old due	مستحق سابق	আগের বাকি
 Total due	إجمالي المستحق	মোট বাকি
 Deduction from total due	الخصم من إجمالي المستحق	মোট বাকি থেকে কাটা
-Advance still due	السلفة المتبقية	অগ্রিম এখনও বাকি
 Cash in envelope	النقد في الظرف	খামে নগদ
 Summary PDF	ملخص PDF	সামারি PDF
 Summary Excel	ملخص إكسل	সামারি এক্সেল
 Save list	حفظ القائمة	লিস্ট সেভ
-Save changes	حفظ التغييرات	পরিবর্তন সেভ
 Save as new	حفظ كجديد	নতুন হিসেবে সেভ
 New list	قائمة جديدة	নতুন লিস্ট
 Saved lists	القوائم المحفوظة	সেভ করা লিস্ট
@@ -1113,7 +1107,6 @@ Picture copied — press Ctrl+V in the WhatsApp chat	تم نسخ الصورة �
 Start next month from this list	ابدأ الشهر القادم من هذه القائمة	এই লিস্ট থেকে পরের মাস শুরু করুন
 To open type	للفتح اكتب	খুলতে লিখুন
 Saved lists are closed. Type the word above to see them.	القوائم المحفوظة مغلقة. اكتب الكلمة أعلاه لعرضها.	সেভ করা লিস্ট বন্ধ আছে। দেখতে উপরের শব্দটি লিখুন।
-Close	إغلاق	বন্ধ করুন
 Opening Credit / Baki (SAR)	الرصيد الافتتاحي للآجل (ريال)	আগের মোট বাকি / Opening Credit (SAR)
 Total customer baki before this shop started using the app. Credit Sale adds to it, Due Receivable reduces it. Not counted as sale.	إجمالي ديون العملاء قبل بدء استخدام التطبيق. البيع الآجل يزيده، والمحصّل يخفضه. لا يُحسب كمبيعات.	অ্যাপ ব্যবহার শুরুর আগে দোকানের কাস্টমারদের মোট বাকি। Credit Sale এতে যোগ হয়, Due Receivable এ কমে। সেল হিসেবে ধরা হয় না।
 Total customer baki (opening + credit − received)	إجمالي ديون العملاء (افتتاحي + آجل − محصّل)	কাস্টমারদের মোট বাকি (আগের + ক্রেডিট − আদায়)
@@ -1126,8 +1119,6 @@ Online now	متصل الآن	এখন অনলাইন
 Devices	الأجهزة	ডিভাইস
 Search staff name or email…	ابحث باسم الموظف أو البريد…	স্টাফের নাম বা ইমেইল খুঁজুন…
 Active now	نشط الآن	এখন সক্রিয়
-New password	كلمة مرور جديدة	নতুন পাসওয়ার্ড
-Save password	حفظ كلمة المرور	পাসওয়ার্ড সেভ
 Sign out from all devices	تسجيل الخروج من كل الأجهزة	সব ডিভাইস থেকে সাইন আউট
 Not saved yet — set a new password once	غير محفوظة — عيّن كلمة مرور جديدة مرة واحدة	এখনো সেভ নেই — একবার নতুন পাসওয়ার্ড দিন
 Show password	إظهار كلمة المرور	পাসওয়ার্ড দেখুন
@@ -1817,9 +1808,57 @@ Which shop?	أي متجر؟	কোন দোকান?
 invoice(s) kept under “Unfinished”	فاتورة محفوظة ضمن «غير مكتملة»	টা ইনভয়েস “অসম্পূর্ণ”-তে রাখা হলো
 Forgot password?	نسيت كلمة المرور؟	পাসওয়ার্ড ভুলে গেছেন?
 Test app: ask the owner for a new password.	تطبيق الاختبار: اطلب كلمة مرور جديدة من المالك.	টেস্ট অ্যাপ: নতুন পাসওয়ার্ডের জন্য মালিককে বলুন।
-Clean old product photos	تنظيف صور المنتجات القديمة	পুরোনো পণ্যের ছবি পরিষ্কার
-All product photos are already clean	كل صور المنتجات نظيفة بالفعل	সব ছবি আগেই পরিষ্কার
 Remove the background of the product photos?	إزالة خلفية صور المنتجات؟	পণ্যের ছবির ব্যাকগ্রাউন্ড মুছবেন?
 photo(s). The old photos are kept in storage.	صورة. تبقى الصور القديمة في التخزين.	টা ছবি। পুরোনো ছবিগুলো জমা থাকবে।
 Cleaning photos…	جارٍ تنظيف الصور…	ছবি পরিষ্কার হচ্ছে…
 Cleaned	تم التنظيف	পরিষ্কার হয়েছে
+A {x} entry already exists for this shop and date.	يوجد قيد {x} مسبقًا لهذا المتجر وهذا التاريخ.	এই দোকান ও তারিখে {x} এন্ট্রি আগে থেকেই আছে।
+Creating multiple {x} entries may cause incorrect financial calculations.	قد يؤدي تكرار قيد {x} إلى حسابات مالية غير صحيحة.	একাধিক {x} এন্ট্রি দিলে হিসাব ভুল হতে পারে।
+Duplicate	مكرر	ডুপ্লিকেট
+Detected	تم اكتشافه	পাওয়া গেছে
+Possible Duplicate Withdraw	سحب مكرر محتمل	সম্ভাব্য ডুপ্লিকেট উইথড্র
+Verify before creating another entry	تحقق قبل إنشاء قيد آخر	আরেকটি এন্ট্রি দেওয়ার আগে যাচাই করুন
+Please verify before continuing	يرجى التحقق قبل المتابعة	এগোনোর আগে যাচাই করুন
+New Entry	قيد جديد	নতুন এন্ট্রি
+Edit Entry	تعديل القيد	এন্ট্রি এডিট
+Shop Tools	أدوات المتجر	শপ টুলস
+Import Sales	استيراد المبيعات	সেলস ইমপোর্ট
+Choose file	اختر ملفًا	ফাইল বাছুন
+No file chosen	لم يتم اختيار ملف	কোনো ফাইল বাছা হয়নি
+Attachment (image / PDF)	مرفق (صورة / PDF)	সংযুক্তি (ছবি / PDF)
+Synced to Transactions	متزامن مع المعاملات	লেনদেনে যুক্ত হয়েছে
+Cash effect	الأثر النقدي	ক্যাশে প্রভাব
+Delivery man wise	حسب عامل التوصيل	ডেলিভারি ম্যান অনুযায়ী
+deliveries	توصيلات	ডেলিভারি
+Shop Report Preview	معاينة تقرير المتجر	শপ রিপোর্ট প্রিভিউ
+By	بواسطة	করেছেন
+system	النظام	সিস্টেম
+No edits recorded yet.	لا توجد تعديلات مسجلة بعد.	এখনো কোনো এডিট হয়নি।
+Add New Shop	إضافة متجر جديد	নতুন দোকান যোগ
+Edit Shop	تعديل المتجر	দোকান এডিট
+Save Shop	حفظ المتجر	দোকান সেভ
+Update Shop	تحديث المتجر	দোকান আপডেট
+Archive Shop	أرشفة المتجر	দোকান আর্কাইভ
+Restore from Archive	استعادة من الأرشيف	আর্কাইভ থেকে ফেরত
+Activate	تفعيل	চালু করুন
+Deactivate	إيقاف	বন্ধ করুন
+New cashier	كاشير جديد	নতুন ক্যাশিয়ার
+Edit cashier	تعديل الكاشير	ক্যাশিয়ার এডিট
+Remove cashier	إزالة الكاشير	ক্যাশিয়ার বাদ দেবেন
+No cashiers yet for	لا يوجد كاشير بعد لـ	এখনো ক্যাশিয়ার নেই:
+This shop already has a cashier with this name	يوجد كاشير بهذا الاسم في المتجر	এই নামের ক্যাশিয়ার আগে থেকেই আছে
+Delivery man name	اسم عامل التوصيل	ডেলিভারি ম্যানের নাম
+No delivery men yet	لا يوجد عمال توصيل بعد	এখনো ডেলিভারি ম্যান নেই
+This name is already added	هذا الاسم مضاف مسبقًا	এই নাম আগেই যোগ করা আছে
+Possible duplicate shop	متجر مكرر محتمل	সম্ভাব্য ডুপ্লিকেট দোকান
+Review before saving. Shops are never merged automatically.	راجع قبل الحفظ. لا يتم دمج المتاجر تلقائيًا.	সেভের আগে দেখে নিন। দোকান নিজে থেকে মার্জ হয় না।
+Please fix the highlighted fields.	يرجى تصحيح الحقول المميزة.	চিহ্নিত ঘরগুলো ঠিক করুন।
+Shop Display Name is required.	اسم المتجر مطلوب.	দোকানের নাম দিতে হবে।
+Shop Identity	هوية المتجر	দোকানের পরিচয়
+Legal & Registration	القانوني والتسجيل	আইনি ও নিবন্ধন
+Contact Information	معلومات الاتصال	যোগাযোগের তথ্য
+National Address	العنوان الوطني	ন্যাশনাল অ্যাড্রেস
+Branding & Invoice	العلامة والفاتورة	ব্র্যান্ডিং ও ইনভয়েস
+Additional Details	تفاصيل إضافية	অতিরিক্ত তথ্য
+row(s) will be skipped:	صف(صفوف) سيتم تخطيها:	টি সারি বাদ যাবে:
+Tap to choose an Excel / CSV file	اضغط لاختيار ملف Excel / CSV	Excel / CSV ফাইল বাছতে চাপুন

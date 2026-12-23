@@ -7,6 +7,7 @@ import 'package:flutter_map/flutter_map.dart' as fm;
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart' as ll;
 
+import '../ui/lucide.dart';
 import '../core/i18n.dart';
 
 /// Google Maps when the build has a Maps API key (CI passes --dart-define=GMAPS=true),
@@ -358,7 +359,7 @@ class _InfoCard extends StatelessWidget {
                 if (mark.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(mark.body, style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.35))),
               ]),
             ),
-            IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Close'), onPressed: onClose, icon: const Icon(Icons.close, size: 18, color: Color(0xFF64748B))),
+            IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Close'), onPressed: onClose, icon: const Icon(Lucide.x, size: 18, color: Color(0xFF64748B))),
           ]),
         ),
       );
@@ -424,7 +425,7 @@ class MarkWidget extends StatelessWidget {
           width: small ? 20 : 26,
           height: small ? 20 : 26,
           decoration: BoxDecoration(color: startGreen, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: small ? 2 : 3), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)]),
-          child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: small ? 12 : 15),
+          child: Icon(Lucide.play, color: Colors.white, size: small ? 12 : 15),
         ),
       MarkKind.end => _dot(color ?? _personBlue, small ? 16 : 18),
       MarkKind.place => Container(

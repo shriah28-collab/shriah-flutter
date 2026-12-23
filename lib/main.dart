@@ -52,7 +52,6 @@ class ShriahApp extends StatelessWidget {
           title: 'ShRiAh ERP',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          scaffoldMessengerKey: messengerKey,
           locale: Locale(i18n.lang),
           supportedLocales: const [Locale('en'), Locale('bn'), Locale('ar')],
           localizationsDelegates: const [
@@ -62,7 +61,7 @@ class ShriahApp extends StatelessWidget {
           ],
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * UiPrefs.instance.scale)),
-            child: child!,
+            child: ToastHost(child: child!),
           ),
           home: const _Root(),
         );

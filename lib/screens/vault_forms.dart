@@ -102,7 +102,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
                 final f = await pickAttachment(ctx);
                 if (f != null) set(() => file = f);
               },
-              icon: Icon(file == null ? Icons.attach_file : Icons.check_circle),
+              icon: Icon(file == null ? Lucide.paperclip : Lucide.circleCheck),
               label: Text(file == null ? tr(doc == null ? 'Attach file' : 'Replace file') : file!.name),
             ),
         ]),
@@ -133,7 +133,7 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
                 final f = await pickAttachment(c);
                 if (f != null) set(() => file = f);
               },
-              icon: Icon(file == null ? Icons.attach_file : Icons.check_circle),
+              icon: Icon(file == null ? Lucide.paperclip : Lucide.circleCheck),
               label: Text(file?.name ?? tr('Choose file')),
             ),
             _dateBtn(c, 'Issue date', issue, (v) => set(() => issue = v)),
@@ -269,7 +269,7 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
               final f = await pickAttachment(ctx);
               if (f != null) set(() => file = f);
             },
-            icon: Icon(file == null ? Icons.receipt_long : Icons.check_circle),
+            icon: Icon(file == null ? Lucide.receipt : Lucide.circleCheck),
             label: Text(file?.name ?? tr('Attach receipt')),
           ),
           const SizedBox(height: 12),
@@ -380,7 +380,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
               onChanged: (v) => setState(() => parent = v ?? ''),
             ),
           ),
-          IconButton.filled(onPressed: _add, icon: const Icon(Icons.add)),
+          IconButton.filled(onPressed: _add, icon: const Icon(Lucide.plus)),
         ]),
         const SizedBox(height: 8),
         if (ordered.isEmpty) EmptyState('Nothing yet'),
@@ -389,7 +389,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
             dense: true,
             title: Text('${c['parent_id'] != null ? '— ' : ''}${c['name']}${c['is_active'] == false ? ' (${tr('archived')})' : ''}',
                 style: TextStyle(color: c['is_active'] == false || c['parent_id'] != null ? AppColors.muted : null)),
-            trailing: c['is_active'] == false ? null : IconButton(icon: const Icon(Icons.delete_outline, size: 18), onPressed: () => _remove(c)),
+            trailing: c['is_active'] == false ? null : IconButton(icon: const Icon(Lucide.trash2, size: 18), onPressed: () => _remove(c)),
           ),
       ]),
     );

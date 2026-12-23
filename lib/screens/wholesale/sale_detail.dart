@@ -1,6 +1,7 @@
 // Read-only sale / purchase detail sheets (from pos-sale-details-dialog.tsx, purchase-details-dialog.tsx).
 import 'package:flutter/material.dart';
 
+import '../../ui/lucide.dart';
 import '../../core/calc.dart' show rows;
 import '../../core/format.dart';
 import '../../core/rules.dart';
@@ -57,7 +58,7 @@ Future<void> showSaleDetail(BuildContext context, String saleId) async {
                 Navigator.pop(c);
                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SaleEditScreen(sale: r)));
               },
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(Lucide.pencil),
               label: Text(tr('Edit')),
             ),
         ]);
@@ -179,7 +180,7 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
       body: ListView(padding: const EdgeInsets.all(12), children: [
         TextField(
           key: ValueKey('add-$fk'),
-          decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.add), hintText: tr('Add product…')),
+          decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.plus), hintText: tr('Add product…')),
           onChanged: (v) => setState(() => q = v.trim()),
         ),
         for (final p in hits) ListTile(dense: true, title: Text('${p['name']}'), trailing: Text(sar(p['price'])), onTap: () => _add(p)),
@@ -191,7 +192,7 @@ class _SaleEditScreenState extends State<SaleEditScreen> {
               child: Column(children: [
                 Row(children: [
                   Expanded(child: Text('${items[i]['name']}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                  IconButton(icon: const Icon(Icons.delete_outline, color: AppColors.danger), onPressed: () => setState(() => items.removeAt(i))),
+                  IconButton(icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => setState(() => items.removeAt(i))),
                 ]),
                 Row(children: [
                   for (final f in const [['qty', 'Qty'], ['price', 'Price'], ['free_qty', 'Free']]) ...[
