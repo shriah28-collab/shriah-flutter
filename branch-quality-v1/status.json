@@ -1,0 +1,1 @@
+{"run": 167, "branch": "quality-v1", "sha": "1b6d3018c8ab1c28a1571fb762dcf4fd493cf8e4", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "failure"}
