@@ -151,76 +151,147 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               ],
             ),
             Row(children: [
-              Expanded(child: StatTile('Income', income, color: AppColors.success)),
-              const SizedBox(width: 6),
-              Expanded(child: StatTile('Expense', expense, color: AppColors.danger)),
-              const SizedBox(width: 6),
-              Expanded(child: StatTile('Net', income - expense)),
-            ]),
-            const SizedBox(height: 8),
-            if (list.isEmpty) EmptyState('No company transactions in this period', icon: Lucide.building2),
-            for (final r in list)
-              Card(
-                margin: const EdgeInsets.only(bottom: 6),
-                child: ListTile(
-                  title: Text('${r['category']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('${r['txn_type'].toString().toUpperCase()} · ${r['txn_date']}${'${r['notes'] ?? ''}'.isNotEmpty ? '\n${r['notes']}' : ''}'),
-                  isThreeLine: '${r['notes'] ?? ''}'.isNotEmpty,
-                  trailing: Text(sar(r['amount']), style: TextStyle(fontWeight: FontWeight.w700, color: r['txn_type'] == 'income' ? AppColors.success : AppColors.danger)),
-                  onTap: () => showSheet(context, (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-                        SheetTitle('${r['category']}'),
-                        KV('Type', tr(r['txn_type'] == 'income' ? 'Income' : 'Expense')),
-                        KV('Date', '${r['txn_date']}'),
-                        KV('Amount', sar(r['amount']), bold: true),
-                        if ('${r['notes'] ?? ''}'.isNotEmpty) KV('Notes', '${r['notes']}'),
-                        AttachmentView(r['attachment_url']?.toString()),
-                        const SizedBox(height: 12),
-                        Row(children: [
-                          Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'company_transactions', '${r['id']}'), icon: const Icon(Lucide.history), label: Text(tr('History')))),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                Navigator.pop(c);
-                                if (await _form(context, editing: r)) setState(() => reload++);
-                              },
-                              icon: const Icon(Lucide.pencil),
-                              label: Text(tr('Edit')),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: FilledButton.icon(
-                              style: solidButton(AppColors.danger),
-                              onPressed: () async {
-                                if (!await confirm(c, 'Delete this transaction?', danger: true, ok: 'Delete')) return;
-                                try {
-                                  await softDelete('company_transactions', '${r['id']}');
-                                  toast('Deleted');
-                                  if (c.mounted) Navigator.pop(c);
-                                  setState(() => reload++);
-                                } catch (e) {
-                                  showActionError(e);
-                                }
-                              },
-                              icon: const Icon(Lucide.trash2),
-                              label: Text(tr('Delete')),
-                            ),
-                          ),
-                        ]),
-                      ])),
+              for (final (i, x) in [('Income', income, AppColors.success, Lucide.trendingUp), ('Expense', expense, AppColors.danger, Lucide.trendingDown), ('Net', income - expense, income - expense >= 0 ? AppColors.success : AppColors.danger, Lucide.wallet)].indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: Panel(
+                    margin: EdgeInsets.zero,
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [Icon(x.$4, size: 13, color: x.$3), const SizedBox(width: 5), Flexible(child: SmallCaps(x.$1))]),
+                      const SizedBox(height: 4),
+                      Money(x.$2, size: 14.5, color: x.$3),
+                    ]),
+                  ),
                 ),
+              ],
+            ]),
+            const SizedBox(height: 10),
+            if (list.isEmpty)
+              Panel(
+                padding: const EdgeInsets.all(28),
+                child: Column(children: [
+                  Icon(Lucide.building2, size: 24, color: AppColors.muted.withValues(alpha: .6)),
+                  const SizedBox(height: 8),
+                  Text(tr('No company transactions in this period'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  const SizedBox(height: 3),
+                  Text(tr('Click Add to record income or expense.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                ]),
               ),
+            for (final r in list) _row(r),
           ]),
         );
       },
     );
   }
 
+  Future<void> _edit(Map<String, dynamic> r) async {
+    if (await _form(context, editing: r)) setState(() => reload++);
+  }
+
+  Future<bool> _delete(BuildContext c, Map<String, dynamic> r) async {
+    if (!await confirm(c, 'Delete this transaction?', message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) return false;
+    try {
+      await softDelete('company_transactions', '${r['id']}');
+      toast('Deleted');
+      setState(() => reload++);
+      return true;
+    } catch (e) {
+      showActionError(e);
+      return false;
+    }
+  }
+
+  Widget _row(Map<String, dynamic> r) {
+    final inc = r['txn_type'] == 'income', c = inc ? AppColors.success : AppColors.danger;
+    Widget act(IconData icon, VoidCallback onTap, [Color? col]) => InkWell(borderRadius: BorderRadius.circular(9), onTap: onTap, child: SizedBox(width: 34, height: 32, child: Icon(icon, size: 15, color: col ?? AppColors.foreground)));
+    return Panel(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      onTap: () => _open(r),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              TonePill(tr(inc ? 'Income' : 'Expense').toUpperCase(), c, filled: true, icon: inc ? Lucide.trendingUp : Lucide.trendingDown),
+              const SizedBox(width: 8),
+              Flexible(child: Text('${r['txn_date']}', maxLines: 1, style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+            ]),
+            const SizedBox(height: 6),
+            Text(tr('${r['category']}'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+            if ('${r['notes'] ?? ''}'.isNotEmpty) Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            if ('${r['attachment_url'] ?? ''}'.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.paperclip, size: 12, color: AppColors.primary), const SizedBox(width: 4), Text(tr('Attachment'), style: TextStyle(fontSize: 11, color: AppColors.primary))]),
+              ),
+          ]),
+        ),
+        const SizedBox(width: 10),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(sar(r['amount']), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c)),
+          const SizedBox(height: 4),
+          Row(mainAxisSize: MainAxisSize.min, children: [act(Lucide.pencil, () => _edit(r)), act(Lucide.trash2, () => _delete(context, r), AppColors.danger)]),
+        ]),
+      ]),
+    );
+  }
+
+  void _open(Map<String, dynamic> r) => showSheet(
+        context,
+        (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+          MoneyHead(r['txn_type'] == 'income' ? 'Income' : 'Expense', toNum(r['amount']), isIn: r['txn_type'] == 'income'),
+          BoxCard(children: [
+            IconFact(Lucide.calendarDays, 'Date', fmtDate(r['txn_date'])),
+            IconFact(Lucide.tags, 'Category', tr('${r['category']}')),
+            if ('${r['notes'] ?? ''}'.isNotEmpty) IconFact(Lucide.fileText, 'Notes', '${r['notes']}'),
+          ]),
+          const SizedBox(height: 10),
+          AttachmentView(r['attachment_url']?.toString()),
+          Wrap(spacing: 2, children: [
+            TextButton.icon(onPressed: () => showEditHistory(context, 'company_transactions', '${r['id']}'), icon: const Icon(Lucide.history, size: 15), label: Text(tr('History'))),
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pop(c);
+                _edit(r);
+              },
+              icon: const Icon(Lucide.pencil, size: 15),
+              label: Text(tr('Edit')),
+            ),
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              onPressed: () async {
+                if (await _delete(c, r) && c.mounted) Navigator.pop(c);
+              },
+              icon: const Icon(Lucide.trash2, size: 15),
+              label: Text(tr('Delete')),
+            ),
+          ]),
+        ]),
+      );
+
   Future<void> _opening(String monthKey, double current) async {
-    final v = await promptText(context, '${tr('Set Opening Balance')} · ${monthKey.substring(0, 7)}', initial: current == 0 ? '' : '$current');
-    if (v == null) return;
-    final amt = double.tryParse(v);
+    final ctl = TextEditingController(text: current == 0 ? '' : '$current');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => SheetDialog(
+        title: Text(tr('Set Opening Balance')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const FormLabel('Month'),
+          TextFormField(initialValue: monthKey.substring(0, 7), enabled: false),
+          const SizedBox(height: 14),
+          SarField('Amount (SAR)', ctl),
+          const SizedBox(height: 8),
+          Text(tr("Carried forward from the previous month's Final Business Profit. Admins only."), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Save'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final amt = double.tryParse(ctl.text.isEmpty ? '0' : ctl.text);
     if (amt == null) return toast('Enter a valid amount', error: true);
     try {
       await db.from('company_opening_balances').upsert({'month': monthKey, 'amount': amt}, onConflict: 'month');
@@ -315,38 +386,23 @@ class _CtFormState extends State<_CtForm> {
     final cats = type == 'income' ? incomeCategories : expenseCategories;
     if (!cats.contains(category)) category = 'Other';
     return Scaffold(
-      appBar: SheetBar(title: Text(tr(widget.editing != null ? 'Edit transaction' : 'New transaction'))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        SegmentTabs(items: [['income', 'Income'], ['expense', 'Expense']], value: type, onChanged: (v) => setState(() => type = v)),
-        FieldLabel('Date'),
-        DateField(label: '', value: date, onChanged: (v) => setState(() => date = v)),
-        FieldLabel('Category'),
-        DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-          key: ValueKey(type),
-          initialValue: category,
-          items: [for (final c in cats) DropdownMenuItem(value: c, child: Text(tr(c)))],
-          onChanged: (v) => setState(() => category = v ?? 'Other'),
-        ),
-        FieldLabel('Amount'),
-        TextField(
-          key: const Key('ct-amount'),
-          controller: amount,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          decoration: const InputDecoration(prefixText: 'SAR  '),
-        ),
-        FieldLabel('Notes'),
-        TextField(controller: notes, minLines: 2, maxLines: 4),
-        FieldLabel('Attachment'),
-        OutlinedButton.icon(
-          icon: const Icon(Lucide.paperclip),
-          label: Text(file?.name ?? ((url ?? '').isNotEmpty ? tr('Change file') : tr('Choose file'))),
-          onPressed: () async {
-            final f = await pickAttachment(context);
-            if (f != null) setState(() => file = f);
-          },
-        ),
+      appBar: SheetBar(title: Text(tr(widget.editing != null ? 'Edit Company Transaction' : 'Add Company Transaction'))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Labeled('Date', child: DateField(label: '', value: date, onChanged: (v) => setState(() => date = v)))),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Labeled('Type', child: SelectBox(value: type, options: const [('income', 'Income'), ('expense', 'Expense')], onChanged: (v) => setState(() {
+                  type = v;
+                  category = 'Other';
+                }))),
+          ),
+        ]),
+        Labeled('Category', child: SelectBox(value: category, options: [for (final c in cats) (c, c)], onChanged: (v) => setState(() => category = v))),
+        const SizedBox(height: 14),
+        SarField('Amount (SAR)', amount, fieldKey: const Key('ct-amount')),
+        Labeled('Notes', child: TextField(controller: notes, minLines: 2, maxLines: 4)),
+        Labeled('Attachment', child: PickFileRow(file: file, hasOld: (url ?? '').isNotEmpty, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => url = null))),
       ]),
       bottomNavigationBar: FormFooter(FilledButton(key: const Key('ct-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save')))),
     );

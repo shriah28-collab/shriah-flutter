@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../ui/lucide.dart';
 import '../core/calc.dart';
+import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
@@ -180,6 +181,42 @@ Future<void> openVaultFile(String path, {String? docId}) async {
       }
     }
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  } catch (e) {
+    toastError(e);
+  }
+}
+
+Map<String, dynamic>? currentVersion(VaultData d, dynamic docId) {
+  final v = d.versions.where((x) => x['document_id'] == docId).toList();
+  return v.where((x) => x['is_current'] == true).firstOrNull ?? v.firstOrNull;
+}
+
+bool isPicture(Map? v) => RegExp(r'\.(png|jpe?g|webp|gif)$', caseSensitive: false).hasMatch('${v?['file_name'] ?? v?['file_path'] ?? ''}') || '${v?['mime'] ?? ''}'.startsWith('image/');
+
+/// Sends the current files of [docs] to the phone's share sheet (WhatsApp, mail, save to phone …).
+Future<void> shareVaultDocs(VaultData d, List<Map<String, dynamic>> docs) async {
+  toast('Preparing files…');
+  final files = <({List<int> bytes, String name, String mime})>[], skipped = <String>[];
+  for (final x in docs) {
+    final v = currentVersion(d, x['id']);
+    if (or(v?['file_path'], '').isEmpty) {
+      skipped.add('${x['name']}');
+      continue;
+    }
+    try {
+      files.add((bytes: await db.storage.from(vaultBucket).download('${v!['file_path']}'), name: or(v['file_name'], '${x['name']}'), mime: or(v['mime'], 'application/octet-stream')));
+    } catch (e, st) {
+      logError('vault share', e, st);
+      skipped.add('${x['name']}');
+    }
+  }
+  if (files.isEmpty) return toast('No file to share', error: true);
+  if (skipped.isNotEmpty) toast('${tr('No file attached')}: ${skipped.join(', ')}', error: true);
+  try {
+    await shareManyBytes(files);
+    for (final x in docs) {
+      db.rpc('vault_log_event', params: {'_doc': x['id'], '_action': 'share', '_info': {'batch': docs.length}}).then((_) {}, onError: (Object e, StackTrace st) => logError('vault share log', e, st));
+    }
   } catch (e) {
     toastError(e);
   }
