@@ -309,6 +309,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (await _count('price_compare_imports') != logs + 1) throw 'import not logged';
     final made = await db.from('price_compare_products').select('id').ilike('name', '%e2e%import%$n%');
     if (made.length != 1) throw 'expected 1 product, found ${made.length}';
+    final older = {for (final d in await db.from('price_compare_import_drafts').select('id')) d['id']};
     // The same line again: known product, the price jumped, so it is not ticked. Leaving keeps a draft.
     await _tap(t, find.byIcon(Icons.more_vert).first);
     await _pump(t, 1);
@@ -323,9 +324,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (t.widget<Checkbox>(find.byKey(const Key('pci-tick-0'))).value != false) throw 'jumped price is ticked';
     await t.pageBack();
     await _pump(t, 4);
-    final kept = await db.from('price_compare_import_drafts').select('id,line_count').eq('company_name', 'E2E Company');
+    final kept = (await db.from('price_compare_import_drafts').select('id,line_count').eq('company_name', 'E2E Company')).where((d) => !older.contains(d['id'])).toList();
     if (kept.length != 1 || kept.first['line_count'] != 1) throw 'draft not kept: $kept';
-    await db.from('price_compare_import_drafts').delete().eq('company_name', 'E2E Company');
+    await db.from('price_compare_import_drafts').delete().eq('id', kept.first['id']); // only the draft made here
   });
   await _step('admin price compare search and rules', () async {
     await _go(t, 'price-compare');
