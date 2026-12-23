@@ -100,9 +100,9 @@ class _ClosingAssistantState extends State<ClosingAssistant> {
   @override
   Widget build(BuildContext context) {
     final counts = {for (final s in ['critical', 'warning', 'info']) s: findings?.where((f) => f.severity == s).length ?? 0};
-    return Card(
+    return Panel(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.zero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(Lucide.sparkles, color: AppColors.primary, size: 20),
@@ -119,7 +119,7 @@ class _ClosingAssistantState extends State<ClosingAssistant> {
             const SizedBox(height: 8),
             Wrap(spacing: 6, children: [
               for (final e in counts.entries)
-                if (e.value > 0) Chip(visualDensity: VisualDensity.compact, backgroundColor: _c(e.key).withValues(alpha: .1), label: Text('${e.value} ${tr(e.key)}', style: TextStyle(fontSize: 11, color: _c(e.key)))),
+                if (e.value > 0) TonePill('${e.value} ${tr(e.key)}', _c(e.key), filled: true),
             ]),
             for (final f in findings!)
               Container(
