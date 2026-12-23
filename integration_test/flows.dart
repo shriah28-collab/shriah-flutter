@@ -730,7 +730,7 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await _tap(t, find.text('Manage Access'));
       await _pump(t, 2);
       await shot(b, t, 'admin_98_user_access');
-      await _tap(t, find.text('Add role'));
+      await _tap(t, find.byKey(const Key('rba-add-role')));
       await _pump(t, 2);
       await shot(b, t, 'admin_98_user_add_role');
       await _back(t);
@@ -740,6 +740,16 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _tap(t, find.widgetWithText(Tab, 'Roles'));
     await _pump(t, 3);
     await shot(b, t, 'admin_98_roles');
+    await _tap(t, find.byKey(const Key('role-new')));
+    await _pump(t, 2);
+    await _tap(t, find.byKey(const Key('role-level-shop')));
+    await _pump(t, 1);
+    await _tap(t, find.text('View & entry').last);
+    await _pump(t, 1);
+    await _tap(t, find.text('Shop Page').last);
+    await _pump(t, 1);
+    await shot(b, t, 'admin_98_role_editor');
+    await _back(t);
   });
   await _step('admin live tracking', () async {
     await _go(t, 'live-tracking');

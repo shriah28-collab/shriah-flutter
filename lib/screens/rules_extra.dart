@@ -9,6 +9,7 @@ import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/rba_registry.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/location_tracker.dart';
@@ -33,33 +34,27 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
   @override
   Widget build(BuildContext context) {
     final d = widget.d;
-    final modules = <String, Set<String>>{};
-    for (final p in d.perms) {
-      final m = '${p['module'] ?? ''}';
-      if (m.isEmpty || m == 'ai_insights') continue;
-      modules.putIfAbsent(m, () => {}).add('${p['permission_key']}');
-    }
-    final mods = modules.keys.toList()..sort();
+    final pages = rbaPages.where((p) => p.key != 'ai_insights').toList();
     final t = q.toLowerCase();
-    final list = <({String name, String sub, Set<String> keys, bool full})>[
+    final list = <({String name, String sub, Set<String> keys, bool full, Map<String, dynamic>? user})>[
       if (mode == 'role')
-        for (final r in d.roles.where((r) => r['status'] == 'active' && '${r['name']}'.toLowerCase().contains(t)))
-          (name: '${r['name']}', sub: '${d.assigns.where((a) => a['role_id'] == r['id']).map((a) => a['user_id']).toSet().length} ${tr('users')}', keys: d.keysBy['${r['id']}'] ?? {}, full: false)
+        for (final r in d.allRoles.where((r) => r['status'] == 'active' && '${r['name']}'.toLowerCase().contains(t)))
+          (name: '${r['name']}', sub: d.isBase(r) ? tr('everyone') : '${d.usersOf(r['id'])} ${tr(d.usersOf(r['id']) == 1 ? 'user' : 'users')}', keys: d.keysOf(r['id']), full: false, user: null)
       else
         for (final u in d.users.where((u) => '${u['name']}'.toLowerCase().contains(t)))
           () {
-            final as = d.assigns.where((a) => a['user_id'] == u['id'] && a['status'] == 'active');
-            final keys = <String>{for (final a in as) ...?d.keysBy['${a['role_id']}']};
-            final names = as.map((a) => '${d.roles.where((r) => r['id'] == a['role_id']).firstOrNull?['name'] ?? ''}').where((x) => x.isNotEmpty).join(', ');
-            return (name: '${u['name']}', sub: u['isAdmin'] == true ? 'Admin' : (names.isEmpty ? 'Basic' : names), keys: keys, full: u['isAdmin'] == true);
+            final names = [for (final a in d.assigns.where((a) => a['user_id'] == u['id'])) for (final r in d.roles.where((r) => r['id'] == a['role_id'])) '${r['name']}'].join(', ');
+            final admin = u['isAdmin'] == true;
+            return (name: '${u['name']}', sub: u['isSuper'] == true ? 'Super Admin' : admin ? 'Manager' : (names.isEmpty ? 'Basic' : names), keys: d.effective(u['id'], base: true), full: admin, user: admin ? null : u);
           }(),
     ];
+    const amber = Color(0xFFB45309);
     Widget cell(String lv) {
-      final (label, c) = switch (lv) { 'full' => ('Full', AppColors.success), 'partial' => ('Partial', AppColors.warning), _ => ('–', AppColors.danger) };
+      final (label, c) = switch (lv) { 'full' => ('Full', AppColors.success), 'none' => ('–', AppColors.danger), 'view' => ('View', amber), 'entry' => ('Entry', amber), _ => ('Custom', amber) };
       return Container(
         width: 64,
         margin: const EdgeInsets.all(2),
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(6)),
         child: Text(tr(label), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c)),
@@ -78,30 +73,32 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const SizedBox(width: 130),
-            for (final m in mods) SizedBox(width: 68, child: Text(m.replaceAll('_', ' '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
+            for (final p in pages) SizedBox(width: 68, child: Text(tr(p.label.replaceAll(' Management', '').replaceAll('Home / ', '')), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
           ]),
           for (final r in list)
             Row(children: [
-              SizedBox(
-                width: 130,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                  Text(tr(r.sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
-                ]),
+              InkWell(
+                onTap: r.user == null ? null : () => showEffective(context, r.user!, d),
+                child: SizedBox(
+                  width: 130,
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                        Text(r.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                      ]),
+                    ),
+                    if (r.user != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Lucide.eye, size: 14, color: AppColors.muted)),
+                  ]),
+                ),
               ),
-              for (final m in mods)
-                cell(r.full
-                    ? 'full'
-                    : () {
-                        final have = modules[m]!.where(r.keys.contains).length;
-                        return have == 0 ? 'none' : have == modules[m]!.length ? 'full' : 'partial';
-                      }()),
+              for (final p in pages) cell(r.full ? 'full' : pageLevel(p, r.keys)),
             ]),
           if (list.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('Nothing to show'))),
         ]),
       ),
       const SizedBox(height: 6),
-      Text(tr(mode == 'user' ? 'Admins see everything.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text(tr(mode == 'user' ? 'Tap a user to see exactly what they can see.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
     ]);
   }
 }
