@@ -144,8 +144,26 @@ jobs:
         continue-on-error: true
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
+          bash tools/ci_live_identity.sh
           flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
           bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
+
+      - name: LIVE APK of a branch, to try on one phone
+        if: github.ref_name != 'main' && contains(github.event.head_commit.message, '[live]') && steps.analyze.outcome == 'success' && steps.sign.outcome == 'success'
+        run: |
+          set -euo pipefail
+          bash tools/ci_live_identity.sh
+          flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
+          zip -q -d build/app/outputs/flutter-apk/app-release.apk 'lib/armeabi-v7a/*' 'lib/x86_64/*' 'lib/x86/*' || true
+          bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
+      - name: Put the branch's LIVE APK on a release of its own (a direct link; the in-app update is not touched)
+        if: github.ref_name != 'main' && contains(github.event.head_commit.message, '[live]') && steps.analyze.outcome == 'success' && steps.sign.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp /tmp/shriah-erp-live-signed.apk "ShRiAh-LIVE-${{ github.run_number }}.apk"
+          gh release create "live-try-${{ github.run_number }}" "ShRiAh-LIVE-${{ github.run_number }}.apk" --target "$GITHUB_SHA" \
+            --prerelease --title "LIVE app to try ${{ github.run_number }}" --notes "LIVE database (real business data). Own app id: installs next to the TEST app."
 
       - name: Publish LIVE app (main only, and only when every check passed)
         if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.unit.outcome == 'success' && steps.sign.outcome == 'success' && steps.e2e.outcome == 'success' && steps.live.outcome == 'success'
