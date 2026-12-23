@@ -190,22 +190,34 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                         final r = list[i];
                         final t = '${r['__table']}';
                         final amount = r['amount'] ?? r['total'];
-                        return ListTile(
-                          title: Text(_title(t, r), maxLines: 1, overflow: TextOverflow.ellipsis),
-                          subtitle: Text('${tr(softDeletableTables[t]!)} · ${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}${amount != null ? ' · ${sar(amount)}' : ''}'),
-                          trailing: TextButton.icon(
-                            icon: const Icon(Lucide.archiveRestore, size: 18),
-                            label: Text(tr('Restore')),
-                            onPressed: () async {
-                              try {
-                                await restoreRecord(t, '${r['id']}');
-                                toast('Record restored');
-                                reload();
-                              } catch (e) {
-                                showActionError(e);
-                              }
-                            },
-                          ),
+                        return Panel(
+                          margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                          child: Row(children: [
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(_title(t, r), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 3),
+                                Text('${tr(softDeletableTables[t]!)}${amount != null ? ' · ${sar(amount)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                                Text('${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                              ]),
+                            ),
+                            const SizedBox(width: 8),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+                              icon: const Icon(Lucide.archiveRestore, size: 15),
+                              label: Text(tr('Restore')),
+                              onPressed: () async {
+                                try {
+                                  await restoreRecord(t, '${r['id']}');
+                                  toast('Record restored');
+                                  reload();
+                                } catch (e) {
+                                  showActionError(e);
+                                }
+                              },
+                            ),
+                          ]),
                         );
                       },
                     ),

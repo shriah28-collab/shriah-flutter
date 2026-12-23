@@ -294,21 +294,29 @@ class _SummaryViewState extends State<_SummaryView> {
               )
             : Column(children: [
                 for (final s in d.snapshots)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Row(children: [
-                      Text('${s['snapshot_date']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const SizedBox(width: 8),
-                      () {
-                        final df = toNum(s['difference']);
-                        if (df < -0.01) return Pill('${tr('Shortage')} ${num2(df)}', color: AppColors.danger);
-                        if (df > 0.01) return Pill('${tr('Extra')} +${num2(df)}', color: AppColors.warning);
-                        return const Pill('Matched', color: AppColors.success);
-                      }(),
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Text('${s['snapshot_date']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                            const SizedBox(width: 8),
+                            () {
+                              final df = toNum(s['difference']);
+                              if (df < -0.01) return Flexible(child: TonePill('${tr('Shortage')} ${num2(df)}', AppColors.danger, filled: true));
+                              if (df > 0.01) return Flexible(child: TonePill('${tr('Extra')} +${num2(df)}', AppColors.warning, filled: true));
+                              return Flexible(child: TonePill(tr('Matched'), AppColors.success, filled: true));
+                            }(),
+                          ]),
+                          const SizedBox(height: 3),
+                          Text('${tr('Hand')} ${num2(s['cash_in_hand'])} · ${tr('App')} ${num2(s['cash_in_app'])}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                        ]),
+                      ),
+                      IconButton(icon: Icon(Lucide.trash2, size: 16, color: AppColors.muted), onPressed: () => _deleteSnapshot('${s['id']}')),
                     ]),
-                    subtitle: Text('${tr('Hand')} ${num2(s['cash_in_hand'])} · ${tr('App')} ${num2(s['cash_in_app'])}'),
-                    trailing: IconButton(icon: const Icon(Lucide.trash2, size: 18), onPressed: () => _deleteSnapshot('${s['id']}')),
                   ),
               ]),
       ),
@@ -353,34 +361,39 @@ class _SummaryViewState extends State<_SummaryView> {
         context: context,
         builder: (c) => SheetDialog(
           title: Text(tr(title)),
-          content: Text(formula, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+          content: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+            child: Text(formula, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+          ),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Close')))],
         ),
       );
 
-  void _shopsDrill() => showSheet(
+  void _drill(String title, List<(String, double)> lines, String totalLabel, double total) => showSheet<void>(
         context,
-        (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          Text(tr('Shop Cash Position Breakdown'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          if (widget.d.shops.isEmpty) Text(tr('No shops yet.')),
-          for (final s in widget.d.shops) KV(s.name, sar(s.position)),
-          const Divider(),
-          KV('Total', sar(widget.d.totalShopCash), bold: true),
+        (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+          SheetTitle(tr(title)),
+          if (lines.isEmpty) Text(tr('No shops yet.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          for (final l in lines)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+              child: Row(children: [Expanded(child: Text(tr(l.$1), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))), Money(l.$2, size: 14.5)]),
+            ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: tintBox(radius: 13),
+            child: Row(children: [Expanded(child: SmallCaps(totalLabel, color: AppColors.primary)), Money(total, size: 18)]),
+          ),
         ]),
       );
 
-  void _whDrill() => showSheet(
-        context,
-        (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          Text(tr('Warehouse Current Value'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          KV('Current Stock', sar(widget.d.wh.currentStock)),
-          KV('Receivable', sar(widget.d.wh.receivable)),
-          const Divider(),
-          KV('Current Value', sar(widget.d.wholesaleValue), bold: true),
-        ]),
-      );
+  void _shopsDrill() => _drill('Shop Cash Position Breakdown', [for (final s in widget.d.shops) (s.name, s.position)], 'Total', widget.d.totalShopCash);
+
+  void _whDrill() => _drill('Warehouse Current Value', [('Current Stock', widget.d.wh.currentStock.toDouble()), ('Receivable', widget.d.wh.receivable.toDouble())], 'Current Value', widget.d.wholesaleValue);
 
   Future<void> _editOpening(double current) async {
     Map? status;
@@ -404,19 +417,19 @@ class _SummaryViewState extends State<_SummaryView> {
         builder: (c, set) => SheetDialog(
           title: Text(tr('Company Opening Balance')),
           content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: mode == 'pin'
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: mode == 'pin'
                 ? [
                     Text(tr(pinSet ? 'Change the edit password.' : 'First, set a hard edit password (min 8 characters, letters + numbers). You will need it every time you edit.'),
                         style: const TextStyle(fontSize: 12)),
-                    if (pinSet) TextField(controller: pin, obscureText: true, decoration: InputDecoration(hintText: tr('Current password'))),
-                    TextField(controller: newPin, obscureText: true, decoration: InputDecoration(hintText: tr('New password'))),
-                    TextField(controller: newPin2, obscureText: true, decoration: InputDecoration(hintText: tr('Confirm new password'))),
+                    if (pinSet) Labeled('Current password', child: TextField(controller: pin, obscureText: true)),
+                    Labeled('New password', child: TextField(controller: newPin, obscureText: true)),
+                    Labeled('Confirm new password', child: TextField(controller: newPin2, obscureText: true)),
                   ]
                 : [
-                    Text('${tr('Current')}: ${num2(current)} SAR'),
-                    TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(hintText: tr('New amount (SAR)'))),
-                    TextField(controller: note, decoration: InputDecoration(hintText: tr('Reason / note (optional)'))),
-                    TextField(controller: pin, obscureText: true, decoration: InputDecoration(hintText: tr('Edit password'))),
+                    Text('${tr('Current')}: ${num2(current)} SAR', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    Labeled('New amount (SAR)', child: TextField(controller: amount, keyboardType: TextInputType.number)),
+                    Labeled('Reason / note (optional)', child: TextField(controller: note)),
+                    Labeled('Edit password', child: TextField(controller: pin, obscureText: true)),
                     TextButton(onPressed: () => set(() => mode = 'pin'), child: Text(tr('Change edit password'))),
                   ]),
           ),
