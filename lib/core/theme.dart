@@ -130,7 +130,11 @@ ThemeData buildTheme() {
     textTheme: text.copyWith(
       headlineSmall: disp(text.headlineSmall),
       titleLarge: disp(text.titleLarge),
-      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      titleMedium: text.titleMedium?.copyWith(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w500), // drop-down fields
+      bodyLarge: text.bodyLarge?.copyWith(letterSpacing: 0), // text fields
+      bodyMedium: text.bodyMedium?.copyWith(letterSpacing: 0),
+      bodySmall: text.bodySmall?.copyWith(letterSpacing: 0),
+      labelLarge: text.labelLarge?.copyWith(letterSpacing: 0),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: c.bg,
