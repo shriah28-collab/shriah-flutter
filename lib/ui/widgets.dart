@@ -387,7 +387,7 @@ class KV extends StatelessWidget {
 enum ConfirmTone { danger, warning, safe }
 
 /// Same popup as use-confirm.tsx: round icon, centred text, two wide buttons.
-Future<bool> confirm(BuildContext context, String title, {String? message, String ok = 'Confirm', bool danger = false, ConfirmTone? tone, IconData? icon}) async {
+Future<bool> confirm(BuildContext context, String title, {String? message, String ok = 'Confirm', bool danger = false, ConfirmTone? tone, IconData? icon, List<(String, String)> details = const []}) async {
   final recycle = ok == 'Move to Bin' || title.contains('Recycle Bin');
   final t = tone ?? (recycle || !danger ? ConfirmTone.warning : ConfirmTone.danger);
   final (Color base, Color dark) = switch (t) {
@@ -425,6 +425,24 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
                     const SizedBox(height: 6),
                     Text(tr(message), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.55, color: AppColors.muted)),
                   ],
+                  if (details.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(top: 12),
+                      decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                      child: Column(children: [
+                        for (final (i, x) in details.indexed) ...[
+                          if (i > 0) Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            child: Row(children: [
+                              Text(tr(x.$1), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(x.$2, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500))),
+                            ]),
+                          ),
+                        ],
+                      ]),
+                    ),
                 ]),
               ),
             ),

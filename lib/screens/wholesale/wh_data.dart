@@ -130,15 +130,18 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
   return showDialog<Map<String, dynamic>>(
     context: context,
     builder: (c) => SheetDialog(
+      icon: Icon(Lucide.userPlus, size: 19, color: AppColors.primary),
       title: Text(tr(editing == null ? 'Add customer' : 'Edit customer')),
       content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Labeled(tr('Name *'), child: TextField(key: const Key('nc-name'), controller: n, decoration: InputDecoration())),
-          Labeled(tr('Mobile'), child: TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration())),
-          Labeled(tr('Opening due'), child: TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
-          Labeled(tr('Address'), child: TextField(controller: address, decoration: InputDecoration())),
-          Labeled(tr('VAT number'), child: TextField(controller: vat, decoration: InputDecoration())),
-          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Labeled(tr('Customer name *'), child: TextField(key: const Key('nc-name'), controller: n, decoration: InputDecoration(hintText: tr('Full name')))),
+          Labeled(tr('Mobile'), child: TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '05xxxxxxxx'))),
+          Labeled(tr('Address'), child: TextField(controller: address, decoration: InputDecoration(hintText: tr('Optional')))),
+          Labeled(tr('Tax / VAT number'), child: TextField(controller: vat, decoration: InputDecoration(hintText: tr('Optional')))),
+          _fieldHint('Used on B2B invoices (ZATCA)'),
+          Labeled(tr('Opening balance (SAR)'), child: TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0'))),
+          _fieldHint('Previous due owed by customer'),
+          Labeled(tr('Notes'), child: TextField(controller: notes, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Optional')))),
         ]),
       ),
       actions: [
@@ -162,9 +165,11 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
               toastError(e);
             }
           },
-          child: Text(tr('Save')),
+          child: Text(tr(editing == null ? 'Save customer' : 'Save')),
         ),
       ],
     ),
   );
 }
+
+Widget _fieldHint(String t) => Padding(padding: const EdgeInsets.only(top: 3), child: Text(tr(t), style: TextStyle(fontSize: 10.5, color: AppColors.muted)));

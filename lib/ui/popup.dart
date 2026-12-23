@@ -407,3 +407,149 @@ class SheetDialog extends StatelessWidget {
     );
   }
 }
+
+/// Small grey capital heading inside cards.
+class SmallCaps extends StatelessWidget {
+  final String text;
+  final Color? color;
+  final IconData? icon;
+  const SmallCaps(this.text, {super.key, this.color, this.icon});
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? AppColors.muted;
+    final t = Text(tr(text).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: .5, fontWeight: FontWeight.w600, color: c));
+    return icon == null ? t : Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 12, color: c), const SizedBox(width: 4), Flexible(child: t)]);
+  }
+}
+
+/// Bordered box of the web pop-ups (rounded-xl border bg-card p-3) with an optional [title] in small capitals.
+class BoxCard extends StatelessWidget {
+  final String? title;
+  final IconData? icon;
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+  final bool soft;
+  const BoxCard({super.key, this.title, this.icon, required this.children, this.padding = const EdgeInsets.all(12), this.soft = false});
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: padding,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: soft ? AppColors.soft.withValues(alpha: .35) : AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (title != null) ...[Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps(title!, icon: icon)), const SizedBox(height: 6)],
+            ...children,
+          ]),
+        ),
+      );
+}
+
+/// Coloured outline or filled badge ("Due SAR 20.00", "pending").
+class TonePill extends StatelessWidget {
+  final String text;
+  final Color color;
+  final bool filled;
+  final IconData? icon;
+  const TonePill(this.text, this.color, {super.key, this.filled = false, this.icon});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(color: filled ? color.withValues(alpha: .15) : null, borderRadius: BorderRadius.circular(99), border: Border.all(color: color.withValues(alpha: filled ? .1 : .4))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 11, color: color), const SizedBox(width: 3)],
+          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, height: 1.25, fontWeight: FontWeight.w600, color: color))),
+        ]),
+      );
+}
+
+/// Centred pop-up with a fixed title and fixed buttons; only the middle scrolls. Use inside [showCardPopup].
+class CardPopup extends StatelessWidget {
+  final Widget title;
+  final List<Widget> children;
+  final Widget? footer;
+  const CardPopup({super.key, required this.title, required this.children, this.footer});
+  @override
+  Widget build(BuildContext context) {
+    final line = BorderSide(color: AppColors.border);
+    return PopupBlur(
+      child: Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: BorderSide(color: Color.lerp(AppColors.border, AppColors.primary, .14)!)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 416, maxHeight: MediaQuery.sizeOf(context).height * .86),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+              decoration: BoxDecoration(border: Border(bottom: line)),
+              child: Row(children: [
+                Expanded(child: DefaultTextStyle.merge(style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.3, color: AppColors.foreground), child: title)),
+                const SizedBox(width: 8),
+                RoundClose(onTap: () => Navigator.pop(context)),
+              ]),
+            ),
+            Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))),
+            if (footer != null)
+              Container(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .25), border: Border(top: line)), child: footer),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+Future<T?> showCardPopup<T>(BuildContext context, WidgetBuilder builder) => showDialog<T>(context: context, barrierColor: AppColors.foreground.withValues(alpha: .4), builder: builder);
+
+/// Drop-down of the web forms. [options] are (value, text).
+class SelectBox extends StatelessWidget {
+  final String? value;
+  final List<(String, String)> options;
+  final ValueChanged<String> onChanged;
+  final String? hint;
+  final Key? fieldKey;
+  const SelectBox({super.key, required this.value, required this.options, required this.onChanged, this.hint, this.fieldKey});
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(
+        // The field keeps its own value; start it again when the list or the value changes from outside.
+        key: ValueKey('$value|${options.map((o) => o.$1).join(',')}'),
+        child: DropdownButtonFormField<String>(
+          key: fieldKey,
+          isExpanded: true,
+          icon: const Icon(Lucide.chevronDown, size: 16),
+          initialValue: options.any((o) => o.$1 == value) ? value : null,
+          hint: hint == null ? null : Text(tr(hint!), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+          items: [for (final o in options) DropdownMenuItem(value: o.$1, child: Text(tr(o.$2), maxLines: 1, overflow: TextOverflow.ellipsis))],
+          onChanged: (v) => v == null ? null : onChanged(v),
+        ),
+      );
+}
+
+/// Small number card with an icon square (web StatCard).
+class IconStat extends StatelessWidget {
+  final IconData icon;
+  final String label, value;
+  final Color? tone;
+  const IconStat(this.icon, this.label, this.value, {super.key, this.tone});
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 390;
+    return Panel(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(10),
+      child: Row(children: [
+        if (wide) ...[
+          Container(width: 32, height: 32, decoration: BoxDecoration(color: tone?.withValues(alpha: .1) ?? AppColors.soft, borderRadius: BorderRadius.circular(11)), child: Icon(icon, size: 17, color: tone ?? AppColors.muted)),
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SmallCaps(label),
+            Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}

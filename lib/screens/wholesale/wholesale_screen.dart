@@ -22,13 +22,18 @@ import 'stock_count_screen.dart';
 import 'invoice_settings_screen.dart';
 import 'website_screen.dart';
 import 'sale_detail.dart';
+import 'share_pictures.dart';
+import '../settings_screen.dart' show RecycleBinScreen;
+import '../../core/log.dart';
 import 'wh_data.dart';
 import 'wh_tools.dart';
 import '../../logic/profit.dart';
 import '../../ui/offline_bar.dart';
 
 part 'wholesale_lists.dart';
+part 'wholesale_customers.dart';
 part 'wholesale_customer_statement.dart';
+part 'wholesale_orders.dart';
 part 'wholesale_expenses.dart';
 
 const _tabIcons = {
@@ -75,6 +80,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
 
   void bump() => setState(() => _v++);
   List<List<String>> _visibleTabs = [];
+  BuildContext? _inner; // below the tab controller
 
   @override
   Widget build(BuildContext context) {
@@ -105,12 +111,12 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
                 tabAlignment: TabAlignment.start,
                 dividerHeight: 0,
                 indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(color: AppColors.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
+                indicator: BoxDecoration(color: const Color(0x2610B981), borderRadius: BorderRadius.circular(999)),
                 labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-                labelColor: AppColors.primary,
+                labelColor: const Color(0xFF047857),
                 unselectedLabelColor: AppColors.muted,
-                labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                labelStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12, fontWeight: FontWeight.w500),
+                unselectedLabelStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12, fontWeight: FontWeight.w500),
                 splashBorderRadius: BorderRadius.circular(999),
                 tabs: [
                   for (final t in tabs)
@@ -127,7 +133,14 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
         ),
         Expanded(
           child: TabBarView(children: [
-            for (final t in tabs) KeyedSubtree(key: ValueKey('${t[0]}-$_v'), child: _tab(t[0])),
+            for (final t in tabs)
+              KeyedSubtree(
+                key: ValueKey('${t[0]}-$_v'),
+                child: Builder(builder: (c) {
+                  _inner = c;
+                  return _tab(t[0]);
+                }),
+              ),
           ]),
         ),
       ]),
@@ -166,7 +179,11 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   }
 
   Future<void> _newSale([Map<String, dynamic>? initial]) async {
-    if (await openPos(context, 'sale', initial: initial)) bump();
+    if (!await openPos(context, 'sale', initial: initial)) return;
+    bump();
+    // Like the web: a finished sale leads back to the dashboard.
+    final i = _visibleTabs.indexWhere((t) => t[0] == 'dashboard'), inner = _inner;
+    if (i >= 0 && inner != null && inner.mounted) DefaultTabController.of(inner).animateTo(i);
   }
 
   Future<void> _newPurchase() async {
@@ -201,9 +218,9 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       case 'purchases':
         return TxnList(kind: 'purchase', onNew: _newPurchase);
       case 'customers':
-        return CustomersTab(sd: sd!, onPaymentIn: _paymentIn);
+        return CustomersTab(sd: sd!);
       case 'payments':
-        return PaymentsTab(onPaymentIn: _paymentIn);
+        return PaymentsTab(sd: sd!, onPaymentIn: _paymentIn);
       case 'orders':
         return OrdersTab(
           onConvert: (o) => _newSale({

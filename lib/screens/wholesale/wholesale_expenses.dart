@@ -1,121 +1,524 @@
 part of 'wholesale_screen.dart';
 
+// ---------------- Wholesale expenses (wholesale-expenses-view.tsx) ----------------
+const _paidLabels = {'cash': 'Cash', 'bank': 'Bank', 'customer': 'Customer'};
+const _ranges = {'today': 'Today', 'week': 'This week', 'month': 'This month', 'custom': 'Date range', 'all': 'All'};
+
+class WholesaleExpenses extends StatefulWidget {
+  final SdPerms sd;
+  const WholesaleExpenses({super.key, required this.sd});
+  @override
+  State<WholesaleExpenses> createState() => _WholesaleExpensesState();
+}
+
+class _WholesaleExpensesState extends State<WholesaleExpenses> {
+  String range = 'month', q = '', cat = 'all', user = 'all', paid = 'all';
+  String from = '${riyadhToday().substring(0, 8)}01', to = riyadhToday();
+  final _k = GlobalKey<AsyncBodyState>();
+  Map<String, String> names = {};
+
+  bool get _manage => AppSession.instance.access!.isAdmin || AppSession.instance.access!.isManager;
+
+  @override
+  void initState() {
+    super.initState();
+    profileNames().then((n) => safeSet(() => names = n), onError: (Object e, StackTrace st) => logError('expense names', e, st));
+  }
+
+  (String?, String?) get _span {
+    final today = riyadhToday(), t = DateTime.parse('${today}T00:00:00Z');
+    return switch (range) {
+      'today' => (today, today),
+      'week' => (ymd(t.subtract(Duration(days: t.weekday - 1))), today),
+      'month' => ('${today.substring(0, 8)}01', today),
+      'custom' => (from, to),
+      _ => (null, null),
+    };
+  }
+
+  void _span2(VoidCallback f) {
+    setState(f);
+    _k.currentState?.reload();
+  }
+
+  String _name(dynamic id) => names['$id'] ?? '—';
+
+  String _paidText(Map r) {
+    final base = tr(_paidLabels[r['paid_from']] ?? '${r['paid_from']}');
+    if (r['paid_from'] == 'customer' && (r['customer'] as Map?)?['name'] != null) return '$base • ${(r['customer'] as Map)['name']}';
+    if (r['paid_from'] == 'bank' && r['bank_account'] != null) return '$base • ${r['bank_account']}';
+    return base;
+  }
+
+  Map<String, double> _group(List<Map<String, dynamic>> l, String Function(Map) key) {
+    final m = <String, double>{};
+    for (final r in l) {
+      m[key(r)] = (m[key(r)] ?? 0) + toNum(r['amount']);
+    }
+    return Map.fromEntries(m.entries.toList()..sort((a, b) => b.value.compareTo(a.value)));
+  }
+
+  Widget _breakdown(String title, Map<String, double> m) => Panel(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps(title)),
+          for (final e in m.entries)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(children: [Expanded(child: Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))), Text(num2(e.value), style: const TextStyle(fontSize: 14))]),
+            ),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) => AsyncBody<List<Map<String, dynamic>>>(
+        key: _k,
+        load: () async {
+          final (f0, f1) = _span;
+          var x = db.from('wholesale_expenses').select('id,expense_date,category,category_id,amount,payment_method,paid_from,customer_id,bank_account,notes,reference_no,created_by,created_at,customer:pos_customers!wholesale_expenses_customer_id_fkey(name)').eq('is_deleted', false);
+          if (f0 != null) x = x.gte('expense_date', f0);
+          if (f1 != null) x = x.lte('expense_date', f1);
+          return rows(await x.order('expense_date', ascending: false).order('created_at', ascending: false).limit(1000));
+        },
+        builder: (context, all, reload) {
+          final list = all
+              .where((r) =>
+                  (cat == 'all' || r['category'] == cat) &&
+                  (user == 'all' || r['created_by'] == user) &&
+                  (paid == 'all' || r['paid_from'] == paid) &&
+                  (q.isEmpty || '${r['category']} ${r['notes'] ?? ''} ${r['reference_no'] ?? ''} ${r['payment_method'] ?? ''} ${r['amount']}'.toLowerCase().contains(q)))
+              .toList();
+          final total = list.fold<double>(0, (s, r) => s + toNum(r['amount']));
+          return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 90), children: [
+            Row(children: [
+              Icon(Lucide.receipt, size: 19, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(tr('W. Expense'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
+              if (_manage) IconButton(tooltip: tr('Manage categories'), icon: Icon(Lucide.settings2, size: 17, color: AppColors.muted), onPressed: () => showDialog<void>(context: context, builder: (_) => const _ExpenseCategories())),
+              FilledButton.icon(
+                key: const Key('wexp-add'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12)),
+                onPressed: () async {
+                  if (!widget.sd.can('allow_expense')) return toast('You do not have permission to add expenses', error: true);
+                  if (await expenseForm(context, widget.sd)) reload();
+                },
+                icon: const Icon(Lucide.plus, size: 16),
+                label: Text(tr('Add Expense')),
+              ),
+            ]),
+            Panel(
+              margin: const EdgeInsets.only(top: 12, bottom: 10),
+              padding: const EdgeInsets.all(12),
+              color: Color.alphaBlend(AppColors.primary.withValues(alpha: .05), AppColors.card),
+              borderColor: AppColors.primary.withValues(alpha: .2),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps('${tr('Total')} · ${tr(_ranges[range]!)}')),
+                Text(sar(total), style: const TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700)),
+                Text('${list.length} ${tr(list.length == 1 ? 'expense' : 'expenses')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              ]),
+            ),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final e in _ranges.entries)
+                GestureDetector(
+                  key: Key('wexp-range-${e.key}'),
+                  onTap: () => _span2(() => range = e.key),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(color: range == e.key ? AppColors.primary : AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: range == e.key ? AppColors.primary : AppColors.border)),
+                    child: Text(tr(e.value), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: range == e.key ? Colors.white : null)),
+                  ),
+                ),
+            ]),
+            if (range == 'custom') ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: DateField(label: '', value: from, onChanged: (v) => _span2(() => from = v))),
+                const SizedBox(width: 8),
+                Expanded(child: DateField(label: '', value: to, onChanged: (v) => _span2(() => to = v))),
+              ]),
+            ],
+            const SizedBox(height: 10),
+            TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr('Search note, reference…')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: SelectBox(value: cat, options: [('all', 'All categories'), for (final c in {for (final r in all) '${r['category']}', if (cat != 'all') cat}) (c, c)], onChanged: (v) => setState(() => cat = v))),
+              const SizedBox(width: 8),
+              Expanded(child: SelectBox(value: user, options: [('all', 'All users'), for (final u in {for (final r in all) if (r['created_by'] != null) '${r['created_by']}', if (user != 'all') user}) (u, _name(u))], onChanged: (v) => setState(() => user = v))),
+            ]),
+            const SizedBox(height: 8),
+            SelectBox(value: paid, options: const [('all', 'Paid from: All'), ('cash', 'Cash'), ('bank', 'Bank'), ('customer', 'Customer')], onChanged: (v) => setState(() => paid = v)),
+            if (_manage && list.isNotEmpty) ...[_breakdown('By category', _group(list, (r) => '${r['category']}')), _breakdown('By user', _group(list, (r) => _name(r['created_by'])))],
+            const SizedBox(height: 6),
+            if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('No expenses found'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+            for (final r in list)
+              Panel(
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                onTap: () => _detail(r),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${r['category']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      Text('${r['expense_date']} · ${_paidText(r)} · ${_name(r['created_by'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      if ('${r['notes'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['notes']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                    ]),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(sar(r['amount']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                ]),
+              ),
+          ]);
+        },
+      );
+
+  void _detail(Map<String, dynamic> r) {
+    final facts = [
+      ('Amount', sar(r['amount'])), ('Category', '${r['category']}'), ('Expense date', '${r['expense_date']}'), ('Paid from', _paidText(r)), ('Reference', or(r['reference_no'], '—')),
+      ('Note', or(r['notes'], '—')), ('Source', tr('Wholesale')), ('Created by', _name(r['created_by'])), ('Created at', fmtDateTime(r['created_at'])), ('Expense ID', '${r['id']}'.substring(0, 8).toUpperCase()),
+    ];
+    showDialog<void>(
+      context: context,
+      builder: (d) => SheetDialog(
+        title: Text(tr('Expense details')),
+        content: SingleChildScrollView(
+          child: Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+            child: Column(children: [
+              for (final (i, f) in facts.indexed) ...[
+                if (i > 0) Divider(height: 1, color: AppColors.border),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr(f.$1), style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(f.$2, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+                  ]),
+                ),
+              ],
+            ]),
+          ),
+        ),
+        actions: !_manage
+            ? null
+            : [
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    if (!await confirm(d, 'Delete this expense?', message: r['paid_from'] == 'customer' ? "The customer's due adjustment will be reversed." : 'The deduction will be reversed.', ok: 'Delete', danger: true)) return;
+                    try {
+                      await db.from('wholesale_expenses').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r['id']);
+                      toast('Expense deleted — balances restored');
+                      if (d.mounted) Navigator.pop(d);
+                      _k.currentState?.reload();
+                    } catch (e) {
+                      showActionError(e);
+                    }
+                  },
+                  icon: const Icon(Lucide.trash2, size: 16),
+                  label: Text(tr('Delete')),
+                ),
+                FilledButton.icon(
+                  onPressed: () async {
+                    Navigator.pop(d);
+                    if (await expenseForm(context, widget.sd, initial: r)) _k.currentState?.reload();
+                  },
+                  icon: const Icon(Lucide.pencil, size: 16),
+                  label: Text(tr('Edit')),
+                ),
+              ],
+      ),
+    );
+  }
+}
+
+/// Add / remove expense categories; one that is in use is archived instead of deleted.
+class _ExpenseCategories extends StatefulWidget {
+  const _ExpenseCategories();
+  @override
+  State<_ExpenseCategories> createState() => _ExpenseCategoriesState();
+}
+
+class _ExpenseCategoriesState extends State<_ExpenseCategories> {
+  static const _table = 'wholesale_expense_categories';
+  List<Map<String, dynamic>>? cats;
+  final name = TextEditingController();
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = rows(await db.from(_table).select('id,name').eq('is_active', true).order('sort_order'));
+      safeSet(() => cats = r);
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  Future<void> _add() async {
+    final n = name.text.trim();
+    if (n.isEmpty) return toast('Enter a category name', error: true);
+    setState(() => busy = true);
+    try {
+      final old = await db.from(_table).select('id').eq('name', n).maybeSingle();
+      if (old != null) {
+        await db.from(_table).update({'is_active': true}).eq('id', old['id']);
+      } else {
+        await db.from(_table).insert({'name': n, 'sort_order': 100});
+      }
+      name.clear();
+      toast('Category added');
+      await _load();
+    } catch (e) {
+      showActionError(e);
+    }
+    safeSet(() => busy = false);
+  }
+
+  Future<void> _remove(Map<String, dynamic> c) async {
+    try {
+      final used = rows(await db.from('wholesale_expenses').select('id').eq('category_id', c['id']).limit(1)).isNotEmpty;
+      if (!mounted) return;
+      if (!await confirm(context, 'Remove this category?',
+          message: used ? 'This category is used by existing expenses. It will be archived instead of permanently deleted.' : '"${c['name']}" will be permanently deleted.', ok: used ? 'Archive' : 'Delete', danger: true)) {
+        return;
+      }
+      if (used) {
+        await db.from(_table).update({'is_active': false}).eq('id', c['id']);
+      } else {
+        await db.from(_table).delete().eq('id', c['id']);
+      }
+      toast(used ? 'Category archived' : 'Category deleted');
+      await _load();
+    } catch (e) {
+      showActionError(e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SheetDialog(
+        title: Text(tr('Expense categories')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: TextField(controller: name, decoration: InputDecoration(hintText: tr('New category')))),
+              const SizedBox(width: 8),
+              FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(46, 46), padding: EdgeInsets.zero), onPressed: busy ? null : _add, child: const Icon(Lucide.plus, size: 17)),
+            ]),
+            const SizedBox(height: 14),
+            if (cats == null)
+              const Loading()
+            else
+              Container(
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                child: Column(children: [
+                  for (final (i, c) in cats!.indexed) ...[
+                    if (i > 0) Divider(height: 1, color: AppColors.border),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 12, right: 2),
+                      child: Row(children: [
+                        Expanded(child: Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))),
+                        IconButton(tooltip: tr('Delete'), icon: Icon(Lucide.trash2, size: 15, color: AppColors.muted), onPressed: () => _remove(c)),
+                      ]),
+                    ),
+                  ],
+                ]),
+              ),
+          ]),
+        ),
+      );
+}
+
 Future<bool> expenseForm(BuildContext context, SdPerms sd, {Map<String, dynamic>? initial}) async {
   final cats = rows(await db.from('wholesale_expense_categories').select('id,name').eq('is_active', true).order('sort_order'));
   if (initial?['category_id'] != null && !cats.any((c) => c['id'] == initial!['category_id'])) {
     cats.add({'id': initial!['category_id'], 'name': '${initial['category']} (archived)'});
   }
   if (!context.mounted) return false;
-  var date = '${initial?['expense_date'] ?? riyadhToday()}';
-  String? catId = initial?['category_id']?.toString();
-  var paidFrom = '${initial?['paid_from'] ?? 'cash'}';
-  Map<String, dynamic>? cust = initial?['customer_id'] == null ? null : {'id': initial!['customer_id'], 'name': (initial['customer'] as Map?)?['name'] ?? ''};
-  double? custDue;
-  final amount = TextEditingController(text: initial == null ? '' : '${initial['amount']}');
-  final bank = TextEditingController(text: '${initial?['bank_account'] ?? ''}');
-  final ref = TextEditingController(text: '${initial?['reference_no'] ?? ''}');
-  final notes = TextEditingController(text: '${initial?['notes'] ?? ''}');
-  Future<void> loadDue(void Function(void Function()) set) async {
-    if (cust == null) return;
-    final d = await db.rpc('wh_customer_due', params: {'_customer': cust!['id'], '_exclude_expense': initial?['id']});
-    set(() => custDue = toNum(d).toDouble());
+  return await showDialog<bool>(context: context, builder: (_) => _ExpenseForm(sd, cats, initial)) == true;
+}
+
+class _ExpenseForm extends StatefulWidget {
+  final SdPerms sd;
+  final List<Map<String, dynamic>> cats;
+  final Map<String, dynamic>? initial;
+  const _ExpenseForm(this.sd, this.cats, this.initial);
+  @override
+  State<_ExpenseForm> createState() => _ExpenseFormState();
+}
+
+class _ExpenseFormState extends State<_ExpenseForm> {
+  late final Map<String, dynamic>? old = widget.initial;
+  late String date = '${old?['expense_date'] ?? riyadhToday()}';
+  late String? catId = old?['category_id']?.toString();
+  late String paidFrom = '${old?['paid_from'] ?? 'cash'}';
+  late Map<String, dynamic>? cust = old?['customer_id'] == null ? null : {'id': old!['customer_id'], 'name': (old!['customer'] as Map?)?['name'] ?? ''};
+  double? due;
+  bool saving = false;
+  late final amount = TextEditingController(text: old == null ? '' : '${old!['amount']}');
+  late final bank = TextEditingController(text: '${old?['bank_account'] ?? ''}');
+  late final ref = TextEditingController(text: '${old?['reference_no'] ?? ''}');
+  late final notes = TextEditingController(text: '${old?['notes'] ?? ''}');
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDue();
   }
 
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (d) => StatefulBuilder(builder: (d, set) {
-      if (cust != null && custDue == null) loadDue(set);
-      return SheetDialog(
-        title: Text(tr(initial == null ? 'Add expense' : 'Edit expense')),
+  @override
+  void dispose() {
+    for (final c in [amount, bank, ref, notes]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadDue() async {
+    final id = cust?['id'];
+    if (id == null) return;
+    try {
+      final d = await db.rpc('wh_customer_due', params: {'_customer': id, '_exclude_expense': old?['id']});
+      if (id == cust?['id']) safeSet(() => due = toNum(d).toDouble());
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  double get amt => double.tryParse(amount.text) ?? 0;
+
+  String? get _custError => paidFrom != 'customer' || cust == null || due == null
+      ? null
+      : due! <= 0
+          ? 'No outstanding due available — this customer currently has no outstanding due to adjust.'
+          : amt > due!
+              ? "Expense amount cannot exceed the customer's outstanding due (maximum SAR ${due!.toStringAsFixed(2)})."
+              : null;
+
+  Future<void> _save() async {
+    String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();
+    final cat = widget.cats.where((c) => '${c['id']}' == catId).firstOrNull;
+    final err = !widget.sd.can('allow_expense')
+        ? 'You do not have permission to add expenses'
+        : old == null && date.compareTo(riyadhToday()) < 0 && !widget.sd.can('allow_backdated')
+            ? 'Backdated entries are not allowed for your account'
+            : cat == null
+                ? 'Select a category'
+                : amt <= 0
+                    ? 'Enter an amount greater than 0'
+                    : paidFrom == 'customer' && cust == null
+                        ? 'Select a customer'
+                        : paidFrom == 'customer' && due == null
+                            ? 'Please wait — loading the customer due'
+                            : _custError;
+    if (err != null) return toast(err, error: true);
+    setState(() => saving = true);
+    final payload = {
+      'expense_date': date, 'category_id': cat!['id'], 'category': '${cat['name']}'.replaceAll(RegExp(r' \(archived\)$'), ''), 'amount': amt,
+      'paid_from': paidFrom, 'payment_method': paidFrom == 'customer' ? 'other' : paidFrom,
+      'customer_id': paidFrom == 'customer' ? cust!['id'] : null,
+      'bank_account': paidFrom == 'bank' ? t(bank) : null,
+      'reference_no': t(ref), 'notes': t(notes),
+    };
+    try {
+      if (old == null) {
+        await db.from('wholesale_expenses').insert({...payload, 'created_by': AppSession.instance.user!.id});
+      } else {
+        await db.from('wholesale_expenses').update(payload).eq('id', old!['id']);
+      }
+      toast(old == null ? 'Expense saved' : 'Expense updated');
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      showActionError(e);
+      safeSet(() => saving = false);
+    }
+  }
+
+  Widget _customer() {
+    Widget n(String l, String v, {Color? color}) => Expanded(child: Column(children: [Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 10, color: AppColors.muted)), Text(v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color))]));
+    final e = _custError;
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          onTap: () async {
+            final c = await pickCustomer(context, allowAdd: false);
+            if (c == null) return;
+            safeSet(() {
+              cust = c;
+              due = null;
+            });
+            _loadDue();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(children: [
+              if (cust == null) ...[Icon(Lucide.search, size: 16, color: AppColors.muted), const SizedBox(width: 8)],
+              Expanded(child: Text(cust == null ? tr('Search customer name or phone') : '${cust!['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: cust == null ? null : FontWeight.w600, color: cust == null ? AppColors.muted : null))),
+              if (cust != null) Text(tr('Change'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
+            ]),
+          ),
+        ),
+        if (cust != null)
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(10)),
+            child: Row(children: [n('Current due', due == null ? '…' : num2(due)), n('Expense', '−${num2(amt)}'), n('Due after', due == null ? '…' : num2(due! - amt), color: due != null && due! - amt < 0 ? AppColors.danger : null)]),
+          ),
+        if (e != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr(e), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.danger))),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => SheetDialog(
+        title: Text(tr(old == null ? 'Add Wholesale Expense' : 'Edit Wholesale Expense')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            OutlinedButton(
-              onPressed: () async {
-                final x = await pickDate(d, DateTime.parse(date));
-                if (x != null) set(() => date = ymd(x));
-              },
-              child: Text('${tr('Expense date')}: $date'),
-            ),
-            Labeled(tr('Category'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-              key: const Key('wexp-cat'),
-              initialValue: catId,
-              decoration: InputDecoration(),
-              items: [for (final c in cats) DropdownMenuItem(value: '${c['id']}', child: Text('${c['name']}'))],
-              onChanged: (v) => set(() => catId = v),
-            )),
-            Labeled(tr('Amount'), child: TextField(key: const Key('wexp-amount'), controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
-            const SizedBox(height: 6),
-            Wrap(spacing: 6, children: [
-              for (final p in const [['cash', 'Cash'], ['bank', 'Bank'], ['customer', 'Customer']])
-                ChoicePill(label: Text(tr(p[1])), selected: paidFrom == p[0], onSelected: (_) => set(() => paidFrom = p[0])),
-            ]),
-            if (paidFrom == 'bank') Labeled(tr('Bank account'), child: TextField(controller: bank, decoration: InputDecoration())),
-            if (paidFrom == 'customer')
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(cust == null ? tr('Select customer') : '${cust!['name']}'),
-                subtitle: custDue == null ? null : Text('${tr('Outstanding due')}: ${sar(custDue)}'),
-                trailing: const Icon(Lucide.chevronRight),
-                onTap: () async {
-                  final c = await pickCustomer(d, allowAdd: false);
-                  if (c != null) {
-                    set(() {
-                      cust = c;
-                      custDue = null;
-                    });
-                  }
-                },
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: Labeled(
+                  tr('Expense date'),
+                  child: DateField(
+                    label: '',
+                    value: date,
+                    onChanged: (v) {
+                      if (old == null && v.compareTo(riyadhToday()) < 0 && !widget.sd.can('allow_backdated')) return toast('Backdated entries are not allowed for your account', error: true);
+                      setState(() => date = v);
+                    },
+                  ),
+                ),
               ),
-            Labeled(tr('Reference no'), child: TextField(controller: ref, decoration: InputDecoration())),
-            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
+              const SizedBox(width: 8),
+              Expanded(child: Labeled(tr('Amount (SAR) *'), child: TextField(key: const Key('wexp-amount'), controller: amount, onChanged: (_) => setState(() {}), keyboardType: const TextInputType.numberWithOptions(decimal: true)))),
+            ]),
+            Labeled(tr('Category *'), child: SelectBox(fieldKey: const Key('wexp-cat'), value: catId, hint: 'Select category', options: [for (final c in widget.cats) ('${c['id']}', '${c['name']}')], onChanged: (v) => setState(() => catId = v))),
+            Labeled(tr('Paid from'), child: SegmentTabs(items: const [['cash', 'Cash'], ['bank', 'Bank'], ['customer', 'Customer']], value: paidFrom, onChanged: (v) => setState(() => paidFrom = v), keyPrefix: 'wexp-from-')),
+            if (paidFrom == 'bank') Labeled(tr('Bank account'), child: TextField(controller: bank, decoration: InputDecoration(hintText: tr('Optional, e.g. Al Rajhi ****1234')))),
+            if (paidFrom == 'customer') _customer(),
+            Labeled(tr('Reference / Voucher no.'), child: TextField(controller: ref, decoration: InputDecoration(hintText: tr('Optional')))),
+            Labeled(tr('Note / Description'), child: TextField(controller: notes, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Optional')))),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
-          FilledButton(
-            key: const Key('wexp-save'),
-            onPressed: () async {
-              try {
-                if (!sd.can('allow_expense')) throw Exception('You do not have permission to add expenses');
-                if (initial == null && date.compareTo(riyadhToday()) < 0 && !sd.can('allow_backdated')) throw Exception('Backdated entries are not allowed for your account');
-                final cat = cats.where((c) => '${c['id']}' == catId).firstOrNull;
-                if (cat == null) throw Exception('Select a category');
-                final amt = double.tryParse(amount.text) ?? 0;
-                if (!(amt > 0)) throw Exception('Enter an amount greater than 0');
-                if (paidFrom == 'customer') {
-                  if (cust == null) throw Exception('Select a customer');
-                  final due = custDue ?? 0;
-                  if (due <= 0) throw Exception('No outstanding due available — this customer currently has no outstanding due to adjust.');
-                  if (amt > due) throw Exception("Expense amount cannot exceed the customer's outstanding due (maximum SAR ${due.toStringAsFixed(2)}).");
-                }
-                String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();
-                final payload = {
-                  'expense_date': date, 'category_id': cat['id'], 'category': '${cat['name']}'.replaceAll(RegExp(r' \(archived\)$'), ''), 'amount': amt,
-                  'paid_from': paidFrom, 'payment_method': paidFrom == 'customer' ? 'other' : paidFrom,
-                  'customer_id': paidFrom == 'customer' ? cust!['id'] : null,
-                  'bank_account': paidFrom == 'bank' ? t(bank) : null,
-                  'reference_no': t(ref), 'notes': t(notes),
-                };
-                if (initial == null) {
-                  await db.from('wholesale_expenses').insert({...payload, 'created_by': AppSession.instance.user!.id});
-                } else {
-                  await db.from('wholesale_expenses').update(payload).eq('id', initial['id']);
-                }
-                toast(initial == null ? 'Expense saved' : 'Expense updated');
-                if (d.mounted) Navigator.pop(d, true);
-              } catch (e) {
-                showActionError(e);
-              }
-            },
-            child: Text(tr('Save')),
-          ),
+          OutlinedButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+          FilledButton(key: const Key('wexp-save'), onPressed: saving || _custError != null ? null : _save, child: Text(tr(saving ? 'Saving…' : old == null ? 'Save expense' : 'Save changes'))),
         ],
       );
-    }),
-  );
-  return ok == true;
 }
-
 
 /// SalesDeliveryDashboard (store-admin.tsx) — quick actions, today's counts, recent entries.
 class _SdDashboard extends StatelessWidget {

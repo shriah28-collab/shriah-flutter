@@ -1611,7 +1611,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Future<void> _openFull() async {
     final ctl = TrackMapController();
     final selEmp = people.where((e) => e['user_id'] == sel).firstOrNull;
-    await pushSheet(context, (ctx) => ValueListenableBuilder<int>(
+    await Navigator.of(context).push(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (ctx) => ValueListenableBuilder<int>(
         valueListenable: _rev,
         builder: (ctx, _, __) {
         final (marks, lines) = _mapData();
@@ -1653,7 +1655,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ]),
         );
         },
-      ));
+      ),
+    ));
     if (mounted) setState(() {});
   }
 }
