@@ -1,0 +1,600 @@
+12-23 21:53:46.645  2194  2194 D FlutterGeolocator: Geolocator foreground service connected
+12-23 21:53:46.646  2194  2194 D FlutterGeolocator: Initializing Geolocator services
+12-23 21:53:46.646  2194  2194 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-23 21:53:46.649  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:47.364  2194  2201 I oup.erp.flutter: Compiler allocated 4533KB to compile void android.view.ViewRootImpl.performTraversals()
+12-23 21:53:47.489   554   606 I AppsFilter: interaction: PackageSetting{4dc0cfb com.shriahgroup.erp.flutter/10126} -> PackageSetting{2c83118 com.android.camera2/10091} BLOCKED
+12-23 21:53:47.489   554   606 I AppsFilter: interaction: PackageSetting{4dc0cfb com.shriahgroup.erp.flutter/10126} -> PackageSetting{ec26771 com.android.calendar/10093} BLOCKED
+12-23 21:53:47.490   554   606 I AppsFilter: interaction: PackageSetting{4dc0cfb com.shriahgroup.erp.flutter/10126} -> PackageSetting{6b0a956 com.android.inputmethod.latin/10090} BLOCKED
+12-23 21:53:47.490   554   606 I AppsFilter: interaction: PackageSetting{4dc0cfb com.shriahgroup.erp.flutter/10126} -> PackageSetting{b547dd7 com.android.cellbroadcastreceiver.module/10110} BLOCKED
+12-23 21:53:47.490   554   606 I AppsFilter: interaction: PackageSetting{4dc0cfb com.shriahgroup.erp.flutter/10126} -> PackageSetting{c9b46c4 com.android.remoteprovisioner/10105} BLOCKED
+12-23 21:53:47.819   554  2272 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.sensors.fingerprint.FingerprintService
+12-23 21:53:47.819   554  2272 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.sensors.fingerprint.FingerprintService took to complete: 0ms
+12-23 21:53:49.003  2194  2194 I flutter : 00:00 +0: ShRiAh ERP flows
+12-23 21:53:49.313  2194  2194 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+12-23 21:53:49.424   554   573 W ziparchive: Unable to open '/data/app/~~zqT40iRYkGnxCYxU3hCv1g==/com.shriahgroup.erp.flutter-fvVz-6ByBngd6HDQXfg7Lw==/base.dm': No such file or directory
+12-23 21:53:49.424   554   573 I ActivityTaskManager: Displayed com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +3s880ms
+12-23 21:53:49.425   554   573 I ActivityTaskManager: Fully drawn com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity: +3s880ms
+12-23 21:53:49.426   554   577 W ziparchive: Unable to open '/data/app/~~zqT40iRYkGnxCYxU3hCv1g==/com.shriahgroup.erp.flutter-fvVz-6ByBngd6HDQXfg7Lw==/base.dm': No such file or directory
+12-23 21:53:49.440   554  2268 D CoreBackPreview: Window{7fe656c u0 Splash Screen com.shriahgroup.erp.flutter EXITING}: Setting back callback null
+12-23 21:53:49.441   554   725 W InputManager-JNI: Input channel object '7fe656c Splash Screen com.shriahgroup.erp.flutter (client)' was disposed without first being removed with the input manager!
+12-23 21:53:50.151  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:51.919  2194  2322 D ProfileInstaller: Installing profile for com.shriahgroup.erp.flutter
+12-23 21:53:54.060  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:53:54.070  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:53:54.080  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:53:54.081  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F....ID 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:53:54.602  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:54.606  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:54.616  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:54.677  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:54.678  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:53:57.831     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 484 in 7ms
+12-23 21:54:00.724  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:54:00.793  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:54:00.794  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:54:00.808  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:54:00.809  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:54:00.852  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:54:00.870  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:54:00.871  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 21:54:09.554  1452  1485 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7558)
+12-23 21:54:09.554  1452  1485 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7529)
+12-23 21:54:21.733  2194  2194 I flutter : E2E OK   admin visits summary
+12-23 21:54:29.649  2194  2194 I flutter : E2E OK   admin visits shop
+12-23 21:54:37.697  2194  2194 I flutter : E2E OK   admin visits store-admin
+12-23 21:54:45.615  2194  2194 I flutter : E2E OK   admin visits reports
+12-23 21:54:53.599  2194  2194 I flutter : E2E OK   admin visits purchase-tax
+12-23 21:55:01.566  2194  2194 I flutter : E2E OK   admin visits price-compare
+12-23 21:55:09.551  2194  2194 I flutter : E2E OK   admin visits company-vault
+12-23 21:55:17.465  2194  2194 I flutter : E2E OK   admin visits company-transactions
+12-23 21:55:24.478  2194  2194 I flutter : E2E OK   admin visits approvals
+12-23 21:55:32.431  2194  2194 I flutter : E2E OK   admin visits ahsan-account
+12-23 21:55:40.363  2194  2194 I flutter : E2E OK   admin visits employees
+12-23 21:55:48.281  2194  2194 I flutter : E2E OK   admin visits daily-closing
+12-23 21:55:56.229  2194  2194 I flutter : E2E OK   admin visits daily-report
+12-23 21:56:04.312  2194  2194 I flutter : E2E OK   admin visits my-expenses
+12-23 21:56:12.414  2194  2194 I flutter : E2E OK   admin visits monthly-snapshot
+12-23 21:56:20.347  2194  2194 I flutter : E2E OK   admin visits profit-summary
+12-23 21:56:28.447  2194  2194 I flutter : E2E OK   admin visits monthly-closing
+12-23 21:56:36.350  2194  2194 I flutter : E2E OK   admin visits settings
+12-23 21:56:44.267  2194  2194 I flutter : E2E OK   admin visits payroll
+12-23 21:56:52.364  2194  2194 I flutter : E2E OK   admin visits stock-count
+12-23 21:57:00.479  2194  2194 I flutter : E2E OK   admin visits low-stock
+12-23 21:57:08.380  2194  2194 I flutter : E2E OK   admin visits sales-return
+12-23 21:57:16.363  2194  2194 I flutter : E2E OK   admin visits shop-management
+12-23 21:57:24.298  2194  2194 I flutter : E2E OK   admin visits activity
+12-23 21:57:32.213  2194  2194 I flutter : E2E OK   admin visits rules-by-ahsan
+12-23 21:57:33.538  2194  2194 I flutter :   [1m[flutter_map][0m
+12-23 21:57:33.538  2194  2194 I flutter :     We want to help keep OpenStreetMap available for everyone. Our examples
+12-23 21:57:33.538  2194  2194 I flutter :     and demo app use the public tile servers, but they are NOT free to use by
+12-23 21:57:33.538  2194  2194 I flutter :     everyone! Please review whether the OpenStreetMap tile servers are suitable
+12-23 21:57:33.538  2194  2194 I flutter :     for your project.
+12-23 21:57:33.538  2194  2194 I flutter :     See:
+12-23 21:57:33.538  2194  2194 I flutter :       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+12-23 21:57:33.538  2194  2194 I flutter :       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+12-23 21:57:40.232  2194  2194 I flutter : E2E OK   admin visits live-tracking
+12-23 21:58:51.519  2194  2194 I flutter : E2E OK   admin shop popups
+12-23 21:59:06.182  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:59:25.811  2194  2194 I flutter : E2E OK   admin new wholesale sale
+12-23 22:01:03.147  2194  2194 I flutter : E2E OK   admin wholesale pop-ups
+12-23 22:01:16.992  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:01:16.997  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:01:17.067  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:17.119  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:17.123  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:18.088  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:18.189  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:18.191  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:21.692  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:01:21.695  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:01:21.834  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:21.854  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:21.854  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:24.139  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:24.150  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:24.150  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:30.741  2194  2194 I flutter : E2E OK   admin payment in
+12-23 22:01:48.490  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:01:48.535  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:01:48.617  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:48.633  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:48.634  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:50.023  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:50.037  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:50.037  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:01:56.407  2194  2194 I flutter : E2E OK   admin wholesale expense
+12-23 22:02:10.158  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:02:10.161  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:02:10.273  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:02:10.274  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:02:10.275  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:02:10.284  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:02:10.284  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:02:11.420  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:02:11.462  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:02:11.462  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:02:50.231  2194  2194 I flutter : E2E OK   admin purchase tax entry
+12-23 22:02:57.197  2194  2194 I flutter : E2E OK   admin payroll generate
+12-23 22:03:11.099  2194  2194 I flutter : E2E OK   admin reports generate
+12-23 22:03:24.680  2194  2194 I flutter : E2E OK   admin profit summary
+12-23 22:03:34.827  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:03:34.842  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:03:34.970  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:34.986  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:34.986  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:36.616  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:36.644  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:36.645  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:44.280  2194  2194 I flutter : E2E OK   admin company transaction
+12-23 22:03:52.023  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:03:52.030  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:03:52.050   554   586 I libprocessgroup: Successfully killed process cgroup uid 10054 pid 1584 in 24ms
+12-23 22:03:52.181   554   586 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1967 in 0ms
+12-23 22:03:52.189   360   360 I Zygote  : Process 1314 exited due to signal 9 (Killed)
+12-23 22:03:52.189   360   360 I Zygote  : Process 1400 exited due to signal 9 (Killed)
+12-23 22:03:52.190   360   360 I Zygote  : Process 1584 exited due to signal 9 (Killed)
+12-23 22:03:52.190   360   360 I Zygote  : Process 1673 exited due to signal 9 (Killed)
+12-23 22:03:52.190   360   360 I Zygote  : Process 1953 exited due to signal 9 (Killed)
+12-23 22:03:52.198   360   360 I Zygote  : Process 1680 exited due to signal 9 (Killed)
+12-23 22:03:52.205   360   360 I Zygote  : Process 1910 exited due to signal 9 (Killed)
+12-23 22:03:52.208   554   586 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1953 in 0ms
+12-23 22:03:52.208   554   586 I libprocessgroup: Successfully killed process cgroup uid 10096 pid 1314 in 0ms
+12-23 22:03:52.208   554   586 I libprocessgroup: Successfully killed process cgroup uid 10085 pid 1934 in 0ms
+12-23 22:03:52.210   360   360 I Zygote  : Process 1967 exited due to signal 9 (Killed)
+12-23 22:03:52.211   360   360 I Zygote  : Process 1819 exited due to signal 9 (Killed)
+12-23 22:03:52.214   360   360 I Zygote  : Process 1789 exited due to signal 9 (Killed)
+12-23 22:03:52.221   360   360 I Zygote  : Process 1542 exited due to signal 9 (Killed)
+12-23 22:03:52.226  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:03:52.227  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:03:52.228  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:52.233  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:52.233  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:52.246   360   360 I Zygote  : Process 1385 exited due to signal 9 (Killed)
+12-23 22:03:52.278   360   360 I Zygote  : Process 1394 exited due to signal 9 (Killed)
+12-23 22:03:52.278   360   360 I Zygote  : Process 1539 exited due to signal 9 (Killed)
+12-23 22:03:52.279   360   360 I Zygote  : Process 1800 exited due to signal 9 (Killed)
+12-23 22:03:52.279   360   360 I Zygote  : Process 1872 exited due to signal 9 (Killed)
+12-23 22:03:52.279   360   360 I Zygote  : Process 1934 exited due to signal 9 (Killed)
+12-23 22:03:52.301   554   586 I libprocessgroup: Successfully killed process cgroup uid 10091 pid 1910 in 0ms
+12-23 22:03:52.301   554   586 I libprocessgroup: Successfully killed process cgroup uid 10093 pid 1872 in 0ms
+12-23 22:03:52.301   554   586 I libprocessgroup: Successfully killed process cgroup uid 10107 pid 1789 in 0ms
+12-23 22:03:52.309   554   586 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1800 in 0ms
+12-23 22:03:52.312   554   586 I libprocessgroup: Successfully killed process cgroup uid 10081 pid 1819 in 0ms
+12-23 22:03:52.312   554   586 I libprocessgroup: Successfully killed process cgroup uid 10095 pid 1673 in 0ms
+12-23 22:03:52.313   554   586 I libprocessgroup: Successfully killed process cgroup uid 10052 pid 1680 in 0ms
+12-23 22:03:52.313   554   586 I libprocessgroup: Successfully killed process cgroup uid 10076 pid 1542 in 0ms
+12-23 22:03:52.313   554   586 I libprocessgroup: Successfully killed process cgroup uid 10100 pid 1539 in 0ms
+12-23 22:03:52.313   554   586 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1400 in 0ms
+12-23 22:03:52.313   554   586 I libprocessgroup: Successfully killed process cgroup uid 10092 pid 1394 in 0ms
+12-23 22:03:52.313   554   586 I libprocessgroup: Successfully killed process cgroup uid 10059 pid 1385 in 0ms
+12-23 22:03:52.318  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:52.334  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:03:52.335  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:04:03.835  2194  2194 I flutter : E2E OK   admin ahsan account entry
+12-23 22:04:14.114  2194  2194 I flutter : E2E OK   admin print product list page
+12-23 22:05:02.316  2194  2194 I flutter : E2E OK   admin products, categories, suppliers
+12-23 22:05:15.907  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:05:15.913  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:05:15.967  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:15.983  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:15.984  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:20.439  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:20.450  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:20.450  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:45.701  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:05:45.704  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:05:45.817  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:45.833  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:45.833  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:46.803  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:46.834  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:05:46.834  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:02.900  2194  2194 I flutter : E2E OK   admin stock count and return pop-ups
+12-23 22:06:14.012  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.015  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.123  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.126  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.135  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.202  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.230  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.232  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:14.267  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:14.283  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:14.283  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:14.316  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:14.333  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:14.334  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:14.918  2194  2194 I flutter : [ShRiAh][pc search tags] PostgrestException(message: Could not find the table 'public.price_compare_ai_tags' in the schema cache, code: PGRST205, details: Not Found, hint: null)
+12-23 22:06:14.920  2194  2194 I flutter : #0      PostgrestBuilder._parseResponse (package:postgrest/src/postgrest_builder.dart:584:5)
+12-23 22:06:14.920  2194  2194 I flutter : #1      PostgrestBuilder._execute (package:postgrest/src/postgrest_builder.dart:412:18)
+12-23 22:06:14.920  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:06:14.920  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:06:14.920  2194  2194 I flutter : 
+12-23 22:06:14.920  2194  2194 I flutter : <async call site>
+12-23 22:06:14.920  2194  2194 I flutter : #0      PostgrestBuilder.then (package:postgrest/src/postgrest_builder.dart:694:36)
+12-23 22:06:14.920  2194  2194 I flutter : #1      fetchAllRows (package:shriah_erp/core/calc.dart:37:18)
+12-23 22:06:14.920  2194  2194 I flutter : #2      PcSearch._extra (package:shriah_erp/core/pc_search.dart:38:20)
+12-23 22:06:14.920  2194  2194 I flutter : #3      PcSearch._build (package:shriah_erp/core/pc_search.dart:52:7)
+12-23 22:06:14.920  2194  2194 I flutter : #4      PcSearch.index (package:shriah_erp/core/pc_search.dart:26:20)
+12-23 22:06:14.920  2194  2194 I flutter : #5      _PriceCompareImportScreenState._match (package:shriah_erp/screens/price_compare_import.dart:278:45)
+12-23 22:06:14.920  2194  2194 I flutter : #6      _PriceCompareImportScreenState._line.<anonymous closure>.<anonymous closure> (package:shriah_erp/screens/price_compare_import.dart:600:21)
+12-23 22:06:14.920  2194  2194 I flutter : #7      Zone.runGuarded (dart:async/zone.dart:474:14)
+12-23 22:06:14.920  2194  2194 I flutter : #8      Zone.bindCallbackGuarded.<anonymous closure> (dart:async/zone.dart:604:18)
+12-23 22:06:14.920  2194  2194 I flutter : #9      Zone.bindCallback.<anonymous closure> (dart:async/zone.dart:559:18)
+12-23 22:06:14.920  2194  2194 I flutter : #10     Timer._createTimer.<anonymous closure> (dart:async-patch/timer_patch.dart:18:15)
+12-23 22:06:14.920  2194  2194 I flutter : #11     _Timer._runTimers (dart:isolate-patch/timer_impl.dart:423:19)
+12-23 22:06:14.920  2194  2194 I flutter : #12     _Timer._handleMessage (dart:isolate-patch/timer_impl.dart:454:5)
+12-23 22:06:14.921  2194  2194 I flutter : #13     _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:192:12)
+12-23 22:06:14.921  2194  2194 I flutter : 
+12-23 22:06:18.692  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:18.694  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:18.771  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:18.772  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:18.773  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:18.785  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:18.786  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:20.257  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:20.272  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:20.272  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:33.991  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:33.992  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:34.022  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:34.030  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:34.033  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:34.050  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:34.050  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:38.390  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:38.394  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:38.457  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:38.458  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:38.459  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:38.467  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:38.467  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:39.213  2194  2194 I flutter : [ShRiAh][pc search tags] PostgrestException(message: Could not find the table 'public.price_compare_ai_tags' in the schema cache, code: PGRST205, details: Not Found, hint: null)
+12-23 22:06:39.213  2194  2194 I flutter : #0      PostgrestBuilder._parseResponse (package:postgrest/src/postgrest_builder.dart:584:5)
+12-23 22:06:39.213  2194  2194 I flutter : #1      PostgrestBuilder._execute (package:postgrest/src/postgrest_builder.dart:412:18)
+12-23 22:06:39.213  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:06:39.214  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:06:39.214  2194  2194 I flutter : 
+12-23 22:06:39.214  2194  2194 I flutter : <async call site>
+12-23 22:06:39.214  2194  2194 I flutter : #0      PostgrestBuilder.then (package:postgrest/src/postgrest_builder.dart:694:36)
+12-23 22:06:39.214  2194  2194 I flutter : #1      fetchAllRows (package:shriah_erp/core/calc.dart:37:18)
+12-23 22:06:39.214  2194  2194 I flutter : #2      PcSearch._extra (package:shriah_erp/core/pc_search.dart:38:20)
+12-23 22:06:39.214  2194  2194 I flutter : #3      PcSearch._build (package:shriah_erp/core/pc_search.dart:52:7)
+12-23 22:06:39.214  2194  2194 I flutter : #4      PcSearch.index (package:shriah_erp/core/pc_search.dart:26:20)
+12-23 22:06:39.215  2194  2194 I flutter : #5      _PriceCompareImportScreenState._match (package:shriah_erp/screens/price_compare_import.dart:278:45)
+12-23 22:06:39.215  2194  2194 I flutter : #6      _PriceCompareImportScreenState._line.<anonymous closure>.<anonymous closure> (package:shriah_erp/screens/price_compare_import.dart:600:21)
+12-23 22:06:39.215  2194  2194 I flutter : #7      Zone.runGuarded (dart:async/zone.dart:474:14)
+12-23 22:06:39.215  2194  2194 I flutter : #8      Zone.bindCallbackGuarded.<anonymous closure> (dart:async/zone.dart:604:18)
+12-23 22:06:39.215  2194  2194 I flutter : #9      Zone.bindCallback.<anonymous closure> (dart:async/zone.dart:559:18)
+12-23 22:06:39.215  2194  2194 I flutter : #10     Timer._createTimer.<anonymous closure> (dart:async-patch/timer_patch.dart:18:15)
+12-23 22:06:39.215  2194  2194 I flutter : #11     _Timer._runTimers (dart:isolate-patch/timer_impl.dart:423:19)
+12-23 22:06:39.215  2194  2194 I flutter : #12     _Timer._handleMessage (dart:isolate-patch/timer_impl.dart:454:5)
+12-23 22:06:39.215  2194  2194 I flutter : #13     _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:192:12)
+12-23 22:06:39.215  2194  2194 I flutter : 
+12-23 22:06:43.910  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:43.917  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:43.918  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:48.385  2194  2194 I flutter : E2E OK   admin import from invoice
+12-23 22:06:54.691  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:54.693  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:06:54.721  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:54.733  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:06:54.734  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:00.150  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:00.171  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:00.172  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:03.709  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:03.713  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:03.850  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:03.866  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:03.867  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:04.055  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:04.076  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:04.076  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:05.539  2194  2194 I flutter : [ShRiAh][match rules price_compare_ai_tags] PostgrestException(message: Could not find the table 'public.price_compare_ai_tags' in the schema cache, code: PGRST205, details: Not Found, hint: null)
+12-23 22:07:05.541  2194  2194 I flutter : #0      PostgrestBuilder._parseResponse (package:postgrest/src/postgrest_builder.dart:584:5)
+12-23 22:07:05.542  2194  2194 I flutter : #1      PostgrestBuilder._execute (package:postgrest/src/postgrest_builder.dart:412:18)
+12-23 22:07:05.542  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.542  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.543  2194  2194 I flutter : 
+12-23 22:07:05.543  2194  2194 I flutter : <async call site>
+12-23 22:07:05.543  2194  2194 I flutter : #0      PostgrestBuilder.then (package:postgrest/src/postgrest_builder.dart:694:36)
+12-23 22:07:05.544  2194  2194 I flutter : #1      _MatchRulesScreenState._rows (package:shriah_erp/screens/price_compare_tools.dart:147:62)
+12-23 22:07:05.544  2194  2194 I flutter : #2      _MatchRulesScreenState._loadProduct (package:shriah_erp/screens/price_compare_tools.dart:167:7)
+12-23 22:07:05.544  2194  2194 I flutter : #3      _MatchRulesScreenState._choose (package:shriah_erp/screens/price_compare_tools.dart:188:20)
+12-23 22:07:05.544  2194  2194 I flutter : #4      _ProductSearchState.build.<anonymous closure> (package:shriah_erp/screens/price_compare_tools.dart:95:41)
+12-23 22:07:05.544  2194  2194 I flutter : #5      _InkResponseState.handleTap (package:flutter/src/material/ink_well.dart:1223:21)
+12-23 22:07:05.544  2194  2194 I flutter : #6      GestureRecognizer.invokeCallback (package:flutter/src/gestures/recognizer.dart:362:24)
+12-23 22:07:05.545  2194  2194 I flutter : #7      TapGestureRecognizer.handleTapUp (package:flutter/src/gestures/tap.dart:758:11)
+12-23 22:07:05.546  2194  2194 I flutter : #8      BaseTapGestureRecognizer._checkUp (package:flutter/src/gestures/tap.dart:383:5)
+12-23 22:07:05.547  2194  2194 I flutter : #9      BaseTapGestureRecognizer.acceptGesture (package:flutter/src/gestures/tap.dart:353:7)
+12-23 22:07:05.547  2194  2194 I flutter : #10     GestureArenaManager.sweep (package:flutter/src/gestures/arena.dart:173:27)
+12-23 22:07:05.548  2194  2194 I flutter : #11     GestureBinding.handleEvent (package:flutter/src/gestures/binding.dart:542:20)
+12-23 22:07:05.548  2194  2194 I flutter : #12     GestureBinding.dispatchEvent (package:flutter/src/gestures/binding.dart:508:22)
+12-23 22:07:05.548  2194  2194 I flutter : #13     RendererBinding.dispatchEvent (package:flutter/src/rendering/binding.dart:473:11)
+12-23 22:07:05.549  2194  2194 I flutter : #14     LiveTestWidgetsFlutterBinding.dispatchEvent (package:flutter_test/src/binding.dart:3117:15)
+12-23 22:07:05.549  2194  2194 I flutter : #15     GestureBinding._handlePointerEventImmediately (package:flutter/src/gestures/binding.dart:447:7)
+12-23 22:07:05.549  2194  2194 I flutter : #16     GestureBinding.handlePointerEvent (package:flutter/src/gestures/binding.dart:404:5)
+12-23 22:07:05.549  2194  2194 I flutter : #17     LiveTestWidgetsFlutterBinding._handlePointerEvent (package:flutter_test/src/binding.dart:3089:15)
+12-23 22:07:05.549  2194  2194 I flutter : #18     Zone.runUnary (dart:async/zone.dart:444:7)
+12-23 22:07:05.549  2194  2194 I flutter : #19     LiveTestWidgetsFlutterBinding.handlePointerEvent (package:flutter_test/src/binding.dart:3055:18)
+12-23 22:07:05.549  2194  2194 I flutter : #20     TestWidgetsFlutterBinding.handlePointerEventForSource.<anonymous closure> (package:flutter_test/src/binding.dart:1579:42)
+12-23 22:07:05.549  2194  2194 I flutter : #21     TestWidgetsFlutterBinding.withPointerEventSource (package:flutter_test/src/binding.dart:1589:11)
+12-23 22:07:05.550  2194  2194 I flutter : #22     TestWidgetsFlutterBinding.handlePointerEventForSource (package:flutter_test/src/binding.dart:1579:5)
+12-23 22:07:05.550  2194  2194 I flutter : #23     WidgetTester.sendEventToBinding.<anonymous closure> (package:flutter_test/src/widget_tester.dart:870:15)
+12-23 22:07:05.550  2194  2194 I flutter : #24     Zone.run (dart:async/zone.dart:434:27)
+12-23 22:07:05.550  2194  2194 I flutter : #25     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+12-23 22:07:05.550  2194  2194 I flutter : #26     WidgetTester.sendEventToBinding (package:flutter_test/src/widget_tester.dart:869:27)
+12-23 22:07:05.550  2194  2194 I flutter : #27     TestGesture.up.<anonymous closure> (package:flutter_test/src/test_pointer.dart:586:26)
+12-23 22:07:05.550  2194  2194 I flutter : #28     Zone.run (dart:async/zone.dart:434:27)
+12-23 22:07:05.550  2194  2194 I flutter : #29     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+12-23 22:07:05.550  2194  2194 I flutter : #30     TestGesture.up (package:flutter_test/src/test_pointer.dart:579:27)
+12-23 22:07:05.550  2194  2194 I flutter : #31     WidgetController.tapAt.<anonymous closure> (package:flutter_test/src/controller.dart:1154:21)
+12-23 22:07:05.550  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.551  2194  2194 I flutter : #32     TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+12-23 22:07:05.551  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.551  2194  2194 I flutter : #33     _tap (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/flows.dart:52:3)
+12-23 22:07:05.551  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.551  2194  2194 I flutter : #34     runFlows.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/flows.dart:613:5)
+12-23 22:07:05.551  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.551  2194  2194 I flutter : #35     _step (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/flows.dart:79:5)
+12-23 22:07:05.551  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.551  2194  2194 I flutter : #36     runFlows (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/flows.dart:600:3)
+12-23 22:07:05.552  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.552  2194  2194 I flutter : #37     main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/integration_test/app_test.dart:110:7)
+12-23 22:07:05.552  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.552  2194  2194 I flutter : #38     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+12-23 22:07:05.552  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.552  2194  2194 I flutter : #39     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+12-23 22:07:05.552  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.552  2194  2194 I flutter : #40     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1723:12)
+12-23 22:07:05.552  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:05.552  2194  2194 I flutter : 
+12-23 22:07:08.222  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:09.840  2194  2194 I flutter : [ShRiAh][match rules price_compare_ai_tags] PostgrestException(message: Could not find the table 'public.price_compare_ai_tags' in the schema cache, code: PGRST205, details: Not Found, hint: null)
+12-23 22:07:09.841  2194  2194 I flutter : #0      PostgrestBuilder._parseResponse (package:postgrest/src/postgrest_builder.dart:584:5)
+12-23 22:07:09.842  2194  2194 I flutter : #1      PostgrestBuilder._execute (package:postgrest/src/postgrest_builder.dart:412:18)
+12-23 22:07:09.842  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:09.843  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:09.843  2194  2194 I flutter : 
+12-23 22:07:09.843  2194  2194 I flutter : <async call site>
+12-23 22:07:09.843  2194  2194 I flutter : #0      PostgrestBuilder.then (package:postgrest/src/postgrest_builder.dart:694:36)
+12-23 22:07:09.844  2194  2194 I flutter : #1      _MatchRulesScreenState._rows (package:shriah_erp/screens/price_compare_tools.dart:147:62)
+12-23 22:07:09.844  2194  2194 I flutter : #2      _MatchRulesScreenState._loadProduct (package:shriah_erp/screens/price_compare_tools.dart:167:7)
+12-23 22:07:09.844  2194  2194 I flutter : #3      _MatchRulesScreenState._do (package:shriah_erp/screens/price_compare_tools.dart:196:38)
+12-23 22:07:09.844  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:09.844  2194  2194 I flutter : #4      _MatchRulesScreenState._addVoice (package:shriah_erp/screens/price_compare_tools.dart:257:5)
+12-23 22:07:09.844  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:07:09.844  2194  2194 I flutter : 
+12-23 22:07:14.367  2194  2194 I flutter : E2E OK   admin price compare search and rules
+12-23 22:07:29.159  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:29.162  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:29.255  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:29.288  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:29.289  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:30.988  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:31.031  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:31.032  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:38.626  2194  2194 I flutter : E2E OK   admin employee entry
+12-23 22:07:48.910  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:48.913  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:07:49.067  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:49.084  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:49.084  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:50.727  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:50.748  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:50.753  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:07:58.309  2194  2194 I flutter : E2E OK   admin vault document
+12-23 22:08:05.774  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:05.776  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:05.813  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:05.814  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:05.936  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:05.991  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:05.995  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:07.516  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:07.534  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:07.534  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:13.610  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:13.636  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:13.643  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:13.644  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:13.720  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:13.749  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:13.751  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:14.843  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:14.850  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:14.851  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:21.439  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:21.442  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:21.531  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:21.538  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:21.550  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:21.589  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:21.591  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:22.634  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:22.676  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:22.676  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:29.241  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:29.244  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:29.400  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:29.402  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:29.403  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:29.476  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:29.476  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:30.883  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:30.900  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:30.901  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:39.463  2194  2194 I flutter : E2E OK   admin price compare product
+12-23 22:08:49.626  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:49.628  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:08:49.654  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:49.666  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:49.667  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:50.736  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:50.754  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:50.755  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:08:59.310  2194  2194 I flutter : E2E OK   admin daily closing save
+12-23 22:09:09.529  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:09:09.532  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:09:09.651  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:09.717  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:09.717  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:11.349  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:11.377  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:11.377  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:18.923  2194  2194 I flutter : E2E OK   admin shop management add
+12-23 22:09:26.364  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:09:26.366  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:09:26.400  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:26.416  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:26.417  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:26.596  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:09:31.150  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:31.171  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:31.171  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:09:32.216  2194  2194 I flutter : E2E OK   admin global search
+12-23 22:09:41.349  2194  2194 I flutter : E2E OK   admin notification bell
+12-23 22:09:50.083  2194  2194 I flutter : E2E OK   admin working date chip
+12-23 22:09:59.814  2194  2194 I flutter : E2E OK   admin vault tabs
+12-23 22:10:31.347  2194  2194 I flutter : E2E OK   admin rules tabs
+12-23 22:11:16.866  2194  2194 I flutter : E2E OK   admin users and roles
+12-23 22:11:18.181  2194  2194 I flutter :   [1m[flutter_map][0m
+12-23 22:11:18.181  2194  2194 I flutter :     We want to help keep OpenStreetMap available for everyone. Our examples
+12-23 22:11:18.181  2194  2194 I flutter :     and demo app use the public tile servers, but they are NOT free to use by
+12-23 22:11:18.181  2194  2194 I flutter :     everyone! Please review whether the OpenStreetMap tile servers are suitable
+12-23 22:11:18.181  2194  2194 I flutter :     for your project.
+12-23 22:11:18.181  2194  2194 I flutter :     See:
+12-23 22:11:18.181  2194  2194 I flutter :       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+12-23 22:11:18.181  2194  2194 I flutter :       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+12-23 22:11:42.750  2194  2194 I flutter : E2E OK   admin live tracking
+12-23 22:11:55.715  2194  2194 I flutter : E2E OK   admin website settings
+12-23 22:12:12.112  2194  2194 I flutter : E2E OK   admin invoice settings
+12-23 22:12:59.679  2194  2194 I flutter : E2E OK   admin settings sections
+12-23 22:13:10.317  2194  2194 I flutter : E2E OK   admin closing assistant
+12-23 22:13:19.416  2194  2194 I flutter : E2E OK   admin manual payslips
+12-23 22:13:20.504  2194  2194 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-23 22:13:20.509  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:13:20.510  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:13:20.510  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:13:20.510  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:13:20.511  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:13:20.511  2194  2194 I flutter : 
+12-23 22:13:20.512  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:13:20.513  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:13:20.513  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:13:20.513  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:13:20.514  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:13:20.514  2194  2194 I flutter : 
+12-23 22:13:20.907  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:13:20.907  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:13:20.907  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:13:20.907  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:13:20.907  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:13:20.907  2194  2194 I flutter : 
+12-23 22:13:23.375  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:13:23.377  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:13:23.395  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:13:23.396  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:13:23.423  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:13:23.434  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:13:23.435  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:13:23.450  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:13:23.467  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:13:23.467  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:13:39.360  2194  2194 I flutter : E2E OK   cashier visits summary
+12-23 22:13:45.850  2194  2194 I flutter : E2E OK   cashier visits shop
+12-23 22:13:52.493  2194  2194 I flutter : E2E OK   cashier visits store-admin
+12-23 22:13:59.126  2194  2194 I flutter : E2E OK   cashier visits reports
+12-23 22:14:05.760  2194  2194 I flutter : E2E OK   cashier visits purchase-tax
+12-23 22:14:12.394  2194  2194 I flutter : E2E OK   cashier visits my-expenses
+12-23 22:14:19.027  2194  2194 I flutter : E2E OK   cashier visits daily-report
+12-23 22:14:25.667  2194  2194 I flutter : E2E OK   cashier visits settings
+12-23 22:14:33.959  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:14:33.963  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:14:34.049  2194  2194 I flutter : [ShRiAh][offline:cache-put] PathNotFoundException: Cannot rename file to '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/4400dc372dae1f9ee9.json', path = '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/4400dc372dae1f9ee9.json.tmp' (OS Error: No such file or directory, errno = 2)
+12-23 22:14:34.049  2194  2194 I flutter : #0      _checkForErrorResponse (dart:io/common.dart:58:9)
+12-23 22:14:34.049  2194  2194 I flutter : #1      _File.rename.<anonymous closure> (dart:io/file_impl.dart:373:7)
+12-23 22:14:34.049  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:34.049  2194  2194 I flutter : #2      FileReadCache.put (package:shriah_erp/core/offline.dart:479:5)
+12-23 22:14:34.049  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:34.049  2194  2194 I flutter : 
+12-23 22:14:34.067  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:34.084  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:34.084  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:35.533  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:35.554  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:35.554  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:45.318  2194  2194 I flutter : E2E OK   cashier adds a shop cash-in entry
+12-23 22:14:45.318  2194  2194 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-23 22:14:45.321  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:14:45.321  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:14:45.321  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:45.321  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:14:45.321  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:45.321  2194  2194 I flutter : 
+12-23 22:14:45.322  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:14:45.322  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:14:45.323  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:45.323  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:14:45.323  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:45.323  2194  2194 I flutter : 
+12-23 22:14:45.711  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:14:45.711  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:14:45.711  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:45.712  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:14:45.712  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:14:45.712  2194  2194 I flutter : 
+12-23 22:14:48.154  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:14:48.156  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:14:48.196  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:14:48.197  2194  2194 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{d965a9b VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 22:14:48.198  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:48.205  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:48.206  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:48.217  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:48.233  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:48.234  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:14:48.235  2194  2194 D FlutterJNI: Sending viewport metrics to the engine.
+12-23 22:15:04.660  2194  2194 I flutter : E2E OK   wholesaler visits summary
+12-23 22:15:11.294  2194  2194 I flutter : E2E OK   wholesaler visits shop
+12-23 22:15:17.946  2194  2194 I flutter : E2E OK   wholesaler visits store-admin
+12-23 22:15:24.577  2194  2194 I flutter : E2E OK   wholesaler visits reports
+12-23 22:15:31.210  2194  2194 I flutter : E2E OK   wholesaler visits purchase-tax
+12-23 22:15:37.843  2194  2194 I flutter : E2E OK   wholesaler visits my-expenses
+12-23 22:15:44.476  2194  2194 I flutter : E2E OK   wholesaler visits daily-report
+12-23 22:15:51.110  2194  2194 I flutter : E2E OK   wholesaler visits settings
+12-23 22:15:51.111  2194  2194 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-23 22:15:51.114  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:15:51.114  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:15:51.114  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:15:51.114  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:15:51.114  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:15:51.114  2194  2194 I flutter : 
+12-23 22:15:51.114  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:15:51.114  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:15:51.114  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:15:51.114  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:15:51.114  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:15:51.114  2194  2194 I flutter : 
+12-23 22:15:51.458  2194  2194 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-23 22:15:51.458  2194  2194 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1014:43)
+12-23 22:15:51.458  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:15:51.458  2194  2194 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:131:5)
+12-23 22:15:51.458  2194  2194 I flutter : <asynchronous suspension>
+12-23 22:15:51.458  2194  2194 I flutter : 
+12-23 22:15:53.650  2194  2194 I flutter : 22:04 +1: (tearDownAll)
+12-23 22:15:54.318  2194  2194 I flutter : 22:05 +2: All tests passed!
+12-23 22:15:56.334   554   940 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 4857
+12-23 22:15:56.335   554   940 I ActivityManager: Killing 2194:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 4857
+12-23 22:15:56.336   554   940 W ActivityTaskManager: Force removing ActivityRecord{de5a810 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-23 22:15:56.343   554   940 W InputManager-JNI: Input channel object '1e31083 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 22:15:56.358   974   974 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-23 22:15:56.437   554   844 V ActivityManager: Got obituary of 2194:com.shriahgroup.erp.flutter
+12-23 22:15:56.444   554   584 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-23 22:15:56.446   360   360 I Zygote  : Process 2194 exited due to signal 9 (Killed)
+12-23 22:15:56.461   554   586 I libprocessgroup: Successfully killed process cgroup uid 10126 pid 2194 in 126ms
+12-23 22:15:56.468   554   606 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-23 22:15:56.498   554   606 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
