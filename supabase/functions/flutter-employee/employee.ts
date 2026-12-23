@@ -26,11 +26,14 @@ export async function assertAdmin(ctx: Ctx) {
   if (!roles.includes("admin") && !roles.includes("super_admin")) throw new Error("Admins only");
 }
 
-async function assertNotSuperAdminTarget(ctx: Ctx, userId: string) {
-  const { data } = await ctx.admin.from("user_roles").select("role").eq("user_id", userId).eq("role", "super_admin").maybeSingle();
-  if (!data) return;
+// A Manager (admin) or Super Admin account can be changed only by a Super Admin.
+// Your own account is not checked here (own password is changed through changeMyPassword).
+async function assertProtectedTarget(ctx: Ctx, userId: string) {
+  if (userId === ctx.userId) return;
+  const { data } = await ctx.admin.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "super_admin"]);
+  if (!data?.length) return;
   const { data: mine } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId).eq("role", "super_admin").maybeSingle();
-  if (!mine) throw new Error("Only a Super Admin can modify a Super Admin account");
+  if (!mine) throw new Error("Only a Super Admin can modify a Manager or Super Admin account");
 }
 
 async function getEmployee(db: any, id: string) {
@@ -153,6 +156,8 @@ export const employeeActions: Record<string, Action> = {
     const db = ctx.admin;
     const emp = await getEmployee(db, uuid(d.employee_id));
     const userId = d.user_id ? uuid(d.user_id) : null;
+    if (userId) await assertProtectedTarget(ctx, userId);
+    if (emp.user_id && emp.user_id !== userId) await assertProtectedTarget(ctx, emp.user_id);
     if (userId) {
       const { data: other } = await db.from("employees").select("id").eq("user_id", userId).neq("id", emp.id).limit(1);
       if (other?.length) throw new Error("That login is already linked to another employee");
@@ -170,7 +175,7 @@ export const employeeActions: Record<string, Action> = {
     const emp = await getEmployee(db, uuid(d.employee_id));
     const uname = username(d.username);
     if (!emp.user_id) throw new Error("No login account");
-    await assertNotSuperAdminTarget(ctx, emp.user_id);
+    await assertProtectedTarget(ctx, emp.user_id);
     if (await usernameTaken(db, uname, emp.user_id)) throw new Error("This username is already taken");
     const { data: p } = await db.from("profiles").select("username,email").eq("id", emp.user_id).maybeSingle();
     const upd: any = { username: uname };
@@ -192,7 +197,7 @@ export const employeeActions: Record<string, Action> = {
     const emp = await getEmployee(db, uuid(d.employee_id));
     const pw = password(d.password);
     if (!emp.user_id) throw new Error("No login account");
-    await assertNotSuperAdminTarget(ctx, emp.user_id);
+    await assertProtectedTarget(ctx, emp.user_id);
     const { error: ae } = await db.auth.admin.updateUserById(emp.user_id, { password: `Erp-${crypto.randomUUID()}-Session!9` });
     if (ae) throw new Error(ae.message);
     const { error } = await db.rpc("set_erp_user_password", { _user_id: emp.user_id, _password: pw });
@@ -208,7 +213,7 @@ export const employeeActions: Record<string, Action> = {
     const disabled = !!d.disabled;
     if (!emp.user_id) throw new Error("No login account");
     if (emp.user_id === ctx.userId && disabled) throw new Error("You cannot disable your own login");
-    await assertNotSuperAdminTarget(ctx, emp.user_id);
+    await assertProtectedTarget(ctx, emp.user_id);
     const { data: st } = await db.from("employees").select("status").eq("id", emp.id).single();
     if (!disabled && st?.status === "inactive") throw new Error("Activate the employee first — inactive employees cannot log in");
     const { error } = await db.auth.admin.updateUserById(emp.user_id, { ban_duration: disabled ? "876000h" : "none" });
@@ -225,7 +230,7 @@ export const employeeActions: Record<string, Action> = {
     const active = !!d.active;
     if (emp.user_id) {
       if (emp.user_id === ctx.userId && !active) throw new Error("You cannot make yourself inactive");
-      await assertNotSuperAdminTarget(ctx, emp.user_id);
+      await assertProtectedTarget(ctx, emp.user_id);
     }
     const { data: prev } = await db.from("employees").select("status").eq("id", emp.id).single();
     const { error } = await db.from("employees").update({ status: active ? "active" : "inactive" }).eq("id", emp.id);
