@@ -82,6 +82,9 @@ String localName(String? name) {
   return n;
 }
 
+/// Bangla name already known on this phone, whatever the app language (for search), or ''.
+String cachedLocalName(String name) => _bn[name.trim()] ?? '';
+
 Future<void> _flush() async {
   _queued = false;
   final batch = _asked.where((n) => !_bn.containsKey(n)).take(80).toList();

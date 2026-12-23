@@ -187,7 +187,7 @@ class ShellState extends State<Shell> {
                   ]),
                   GestureDetector(
                     onTap: () => go(a.primaryRoute),
-                    child: Semantics(label: tr(routeLabel(_route)), child: Image.asset('assets/logo.png', width: 36, height: 38, fit: BoxFit.contain)),
+                    child: Semantics(label: tr(routeLabel(_route)), child: Image.asset('assets/logo_clear.png', width: 36, height: 38, fit: BoxFit.contain)),
                   ),
                 ]),
               ),
@@ -307,7 +307,7 @@ class ShellState extends State<Shell> {
             child: Column(children: [
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(10, 14, 10, 10), children: [
-                  Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 8, bottom: 6), child: Image.asset('assets/logo.png', width: 56, height: 56, fit: BoxFit.contain))),
+                  Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 8, bottom: 6), child: Image.asset('assets/logo_clear.png', width: 56, height: 56, fit: BoxFit.contain))),
                   for (final n in _bottom.where(_ok).where((n) => !bottomRoutes.contains(n.route))) _tile(n),
                   for (final g in _groups.entries)
                     if (g.value.any(_ok)) ...[

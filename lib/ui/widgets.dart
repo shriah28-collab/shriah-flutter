@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
@@ -182,7 +184,8 @@ class Eyebrow extends StatelessWidget {
             Text(number!, style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, color: AppColors.muted.withValues(alpha: .8))),
             const SizedBox(width: 6),
           ],
-          Flexible(child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          // The title keeps its full width; the line only fills what is left.
+          ConstrainedBox(constraints: BoxConstraints(maxWidth: max(80, MediaQuery.sizeOf(context).width - (trailing == null ? 110 : 210))), child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
           const SizedBox(width: 8),
           Expanded(child: Container(height: 1, color: AppColors.border.withValues(alpha: .8))),
           if (trailing != null) ...[const SizedBox(width: 6), trailing!],
@@ -333,7 +336,7 @@ class KV extends StatelessWidget {
         child: Row(children: [
           Expanded(child: Text(tr(k), style: TextStyle(color: bold ? AppColors.foreground : AppColors.muted, fontWeight: bold ? FontWeight.w600 : FontWeight.normal))),
           const SizedBox(width: 8),
-          Flexible(child: Text(v, textAlign: TextAlign.right, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: color))),
+          Expanded(child: Text(v, textAlign: TextAlign.right, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: color))),
         ]),
       );
 }
@@ -493,7 +496,7 @@ class SegmentTabs extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: value == o[0] ? const [BoxShadow(color: Color(0x2E140A3C), blurRadius: 3, offset: Offset(0, 1))] : null,
                   ),
-                  child: Text(tr(o[1]), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: value == o[0] ? FontWeight.w600 : FontWeight.w500, color: value == o[0] ? AppColors.primary : AppColors.muted)),
+                  child: Text(tr(o[1]), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(fontSize: items.length > 4 && MediaQuery.sizeOf(context).width < 380 ? 10 : 12, fontWeight: value == o[0] ? FontWeight.w600 : FontWeight.w500, color: value == o[0] ? AppColors.primary : AppColors.muted)),
                 ),
               ),
             ),

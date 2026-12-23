@@ -688,19 +688,19 @@ class _ShopScreenState extends State<ShopScreen> {
     }
     final cashPos = pos.byId[id] ?? 0;
     final expectedBank = bankTot - t.bankWithdraw;
+    final small = MediaQuery.sizeOf(context).width < 380;
     Widget chip(String label, double v, bool bank) {
       final zero = v.abs() < 0.005;
       final neg = v < 0;
       final fg = zero ? AppColors.muted : neg ? const Color(0xFFE11D48) : bank ? const Color(0xFF0B86A8) : const Color(0xFF0F9F6E);
       final bg = zero ? AppColors.soft : neg ? const Color(0x24F43F5E) : bank ? const Color(0x2606B6D4) : const Color(0x2610B981);
       return Container(
-        width: 98,
+        width: small ? 76 : 98, // small phones: keep room for the shop name
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, letterSpacing: .5, color: fg.withValues(alpha: .8))),
-          Text(bank ? '${v > 0 ? '+' : ''}${num2(v)}' : '${v > 0 ? '+' : ''}${NumberFormat('#,##0.##').format(v)}',
-              maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: fg)),
+          Text(bank ? '${v > 0 ? '+' : ''}${num2(v)}' : '${v > 0 ? '+' : ''}${NumberFormat('#,##0.##').format(v)}', maxLines: 1, style: TextStyle(fontSize: small ? 11.5 : 14, fontWeight: FontWeight.w800, color: fg)),
         ]),
       );
     }

@@ -165,7 +165,7 @@ class _SummaryViewState extends State<_SummaryView> {
         key: const Key('cash-in-app-card'),
         padding: const EdgeInsets.all(14),
         borderColor: AppColors.primary.withValues(alpha: .3),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.accent.withValues(alpha: .9), AppColors.card]),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(AppColors.accent.withValues(alpha: .9), AppColors.card), AppColors.card]),
         onTap: () => _info('Total Cash In App',
             'Total Invest:        ${num2(d.totalInvest)}\n− Wholesale Value:   ${num2(d.wholesaleValue)}\n− Employee Outstand: ${num2(d.employeeOutstanding)}\n──────────\n= Cash In App:       ${num2(d.cashInApp)}'),
         child: Row(children: [

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../core/config.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
@@ -104,7 +106,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _busy ? null : _submit,
                   child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(tr('Sign in')),
                 ),
-                const SizedBox(height: 24),
+                TextButton(
+                  key: const Key('login-forgot'),
+                  // The reset link is sent by the web app; the test database has no such page.
+                  onPressed: () async {
+                    if (!isLiveDb) return toast('Test app: ask the owner for a new password.');
+                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication)) toast('Could not open the page', error: true);
+                  },
+                  child: Text(tr('Forgot password?')),
+                ),
+                const SizedBox(height: 16),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (final l in const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
                     TextButton(onPressed: () => I18n.instance.setLang(l[0]), child: Text(l[1])),
