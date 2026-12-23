@@ -156,6 +156,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       await shot(b, t, 'admin_shop_6_confirm');
       await close();
     }
+    await _go(t, 'summary'); // back to the top of the Shop page
+    await _go(t, 'shop');
+    if (!await _waitFor(t, find.byKey(const Key('shop-menu')))) throw 'shop page missing';
     for (final (item, name) in [('report', '7_report'), ('import', '8_import')]) {
       await _tap(t, find.byKey(const Key('shop-menu')));
       await _pump(t, 1);

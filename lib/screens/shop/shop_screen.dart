@@ -861,7 +861,7 @@ class _ShopScreenState extends State<ShopScreen> {
       badges: [
         _shopBadge('${e['shop_id']}'),
         _badge(t.toUpperCase(), text, fill, edge),
-        if (t == 'sale') Flexible(child: _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA), const Color(0xFFE0E7FF), const Color(0xFFC7D2FE), icon: Lucide.user, round: true)),
+        if (t == 'sale' && MediaQuery.sizeOf(context).width >= 350) Flexible(child: _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA), const Color(0xFFE0E7FF), const Color(0xFFC7D2FE), icon: Lucide.user, round: true)),
         if (isOfflinePending(e)) const OfflineTag(),
       ],
       line: '${e['txn_date']}${(e['notes'] ?? '').toString().isNotEmpty ? ' · ${e['notes']}' : ''}',
