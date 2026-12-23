@@ -1,0 +1,99 @@
+00:00 +0: loading /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart
+00:00 +0: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search forgives spelling and knows same-meaning words
+00:00 +1: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +2: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +3: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +4: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:00 +5: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: tag key turns Arabic and Bangla digits into 0-9
+00:00 +6: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
+00:00 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
+00:00 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: short wait (traffic light) is not a stop
+00:00 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
+00:00 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
+00:00 +11: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a price in another unit cannot be compared without pieces per carton
+00:00 +12: loading /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart
+00:00 +12: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices cheaper uses the latest price of every other company
+00:00 +13: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a draft comes back the same
+00:00 +14: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: toNum
+00:00 +15: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: sar
+00:00 +16: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: Saudi time stamps
+00:00 +17: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: or() like JS ||
+00:00 +18: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: piece price is compared per carton
+00:00 +19: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: piece price without pieces per carton is left out of the lowest price
+00:00 +20: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: latest price and all-time low per company
+00:00 +21: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: pack size from names
+00:00 +22: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: unallocatedPaymentAmount subtracts in halalas (no float drift)
+00:00 +23: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeWholesaleFinancials stock, receivable, value, converted, expenses
+00:00 +24: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeWholesaleFinancials receivable never goes below zero
+00:00 +25: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeShopPositions all time
+00:00 +26: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: computeShopPositions date range is inclusive
+00:00 +27: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: employee balances given minus received, last activity, outstanding ignores negatives
+00:01 +28: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: only the agreed writes and reads are handled offline
+00:01 +29: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: token owner and insert ids
+00:01 +30: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: online insert goes straight through with a phone-made id
+00:01 +31: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: no internet: entry is kept, form gets its row back, sent later in order
+00:01 +32: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: duplicate id on resend counts as sent; a real rejection is kept with its message
+00:01 +33: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: server hiccup keeps the entry waiting
+00:01 +34: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: entries are only sent with the account that saved them
+00:01 +35: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: reads keep a copy that is used when offline
+00:01 +36: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: attachment upload is kept and replayed byte for byte
+00:01 +37: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: entries waiting to be sent show up in the lists, only where they belong
+00:01 +38: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: an offline edit shows on the existing row; an offline delete hides it
+00:01 +39: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: download for offline: lists answer from the phone, but never from part of the data
+00:01 +40: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: fresh install: offline reads fail until the first sync, then work offline
+00:01 +41: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_query_test.dart: filters
+00:01 +42: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_query_test.dart: order, paging, count
+00:01 +43: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_query_test.dart: select: columns, alias, json, embeds
+00:01 +44: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_query_test.dart: anything not understood is refused, never guessed
+00:01 +45: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: daily (Saudi day)
+00:01 +46: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: monthly (1st .. working date)
+00:01 +47: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: all time
+00:07 +48: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: halala rounding is exact
+00:07 +49: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: stock value ignores negative stock and price
+00:07 +50: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: paid above the total is refused, equal is fine
+00:07 +51: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: editing a sale keeps the due removed by earlier returns
+00:07 +52: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: returned free units are worth nothing
+00:07 +53: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: a return lowers the invoice due first, only the rest is cash
+00:07 +54: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: rejected wallet expense does not reduce the balance
+00:08 +55: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers toHalalas rounds SAR to whole halalas
+00:08 +56: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers exclOfIncl removes 15% VAT
+00:08 +57: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: halala helpers vatOfNet is 15%, rounded
+00:08 +58: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals plain sale
+00:08 +59: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty is not charged
+00:08 +60: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty above qty is capped at qty
+00:08 +61: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals discounted total: taxable comes from the sale total
+00:08 +62: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals taxable never exceeds the lines
+00:08 +63: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals no items
+00:08 +64: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals fractional qty: price is rounded to halalas first (same as web)
+00:08 +65: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals several lines are rounded per line
+00:09 +66: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: totals
+00:09 +67: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: filters
+00:09 +68: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: day label
+00:09 +69: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: computeVat inclusive 15%
+00:09 +70: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: computeVat exclusive 15%
+00:09 +71: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: computeVat exclusive rounds VAT half up
+00:09 +72: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: computeVat one halala inclusive keeps the halala as net
+00:09 +73: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: computeVat zero rate
+00:09 +74: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: parseSAR (purchase amount: must be > 0) valid inputs
+00:09 +75: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: parseSAR (purchase amount: must be > 0) invalid inputs
+00:09 +76: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: parsePayment (zero allowed) values
+00:09 +77: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentBreakdown cash
+00:09 +78: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentBreakdown bank
+00:09 +79: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentBreakdown due
+00:09 +80: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentBreakdown partial
+00:09 +81: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentBreakdown overpaid is invalid
+00:09 +82: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentsForEntry (old and new rows) old partial row uses paid_halalas as cash
+00:09 +83: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentsForEntry (old and new rows) old bank row
+00:09 +84: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: paymentsForEntry (old and new rows) new row with split payment and settled outstanding
+00:09 +85: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: display fsar
+00:09 +86: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: display pctBp
+00:10 +87: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: pending slip subtracts its deduction
+00:10 +88: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: paid slip: deduction is already in the balance
+00:10 +89: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: never below zero
+00:10 +90: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: rounded to halalas
+00:10 +91: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: received / given / expected
+00:10 +92: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: shortage and extra beyond 1 halala
+00:10 +93: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: names match without spaces, symbols and case
+00:10 +94: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: first product wins when two share a key
+00:10 +95: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: earlier import is found by company id, or by name on older rows
+00:10 +96: All tests passed!
