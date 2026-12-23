@@ -15,7 +15,6 @@ import '../../ui/attachments.dart';
 import '../../ui/widgets.dart';
 import '../../ui/offline_bar.dart';
 import '../pages.dart';
-import '../shell.dart';
 import 'employees_screen.dart';
 
 String riyadhMonth() => riyadhToday().substring(0, 7);
