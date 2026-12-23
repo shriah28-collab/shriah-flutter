@@ -392,9 +392,11 @@ void main() {
       return http.Response(jsonEncode({'id': 'REAL', 'name': 'Rice 5kg', 'sale_price': p['_request'] == 'r2' ? 22 : 20}), 200);
     };
     expect((await q.flush()).sent, 2);
-    expect(server.seen.first.headers['Prefer'], isNull);
-    expect((jsonDecode(server.seen.first.body) as Map)['_id'], isNull);
-    expect((jsonDecode(server.seen.last.body) as Map)['_id'], 'REAL'); // swapped before sending
+    final saves = server.seen.where((r) => r.url.path.endsWith('/pc_save_product')).toList();
+    expect(saves, hasLength(2));
+    expect(saves.first.headers['Prefer'], isNull);
+    expect((jsonDecode(saves.first.body) as Map)['_id'], isNull);
+    expect((jsonDecode(saves.last.body) as Map)['_id'], 'REAL'); // swapped before sending
     expect((await q.snapsFor('u1'))['price_compare_products']!.rows.single['id'], 'REAL');
     // a screen still holding the phone's id: its next save goes out with the real id
     await client.send(req('POST', 'rpc/pc_save_product', {'_request': 'r3', '_id': localId, '_product': {}, '_changes': []}));
