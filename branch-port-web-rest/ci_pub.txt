@@ -14,7 +14,7 @@ Downloading packages...
   geolocator_linux 0.2.4 (0.3.0 available)
   geolocator_windows 0.2.5 (0.3.1 available)
   gsettings 0.2.8 (0.2.9 available)
-  image 4.3.0 (4.13.1 available)
+  image 4.3.0 (4.14.0 available)
   latlong2 0.9.1 (0.10.1 available)
   lints 4.0.0 (6.1.0 available)
   material_color_utilities 0.13.0 (0.13.1 available)
