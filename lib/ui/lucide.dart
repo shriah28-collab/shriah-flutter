@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 
 class Lucide {
   static const _f = 'Lucide';
+  static const circleArrowDown = IconData(0xe078, fontFamily: _f);
+  static const circleArrowUp = IconData(0xe07b, fontFamily: _f);
+  static const power = IconData(0xe140, fontFamily: _f);
   static const activity = IconData(0xe038, fontFamily: _f);
   static const alertCircle = IconData(0xe077, fontFamily: _f);
   static const alertOctagon = IconData(0xe127, fontFamily: _f);

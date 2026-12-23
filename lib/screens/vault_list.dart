@@ -216,7 +216,7 @@ class _VaultScreenState extends State<VaultScreen> {
     showSheet(
       context,
       (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
-        Text('${x['title']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        SheetTitle('${x['title']}'),
         KV('Type', tr(x['txn_type'] == 'receipt' ? 'Received (in)' : 'Payment (out)')),
         KV('Amount', sar(x['amount']), bold: true),
         KV('Date', '${x['txn_date']}'),
@@ -317,12 +317,12 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         PopupMenuButton<String>(
           onSelected: _menu,
           itemBuilder: (_) => [
-            if (p.can('edit_documents', doc)) PopupMenuItem(value: 'edit', child: Text(tr('Edit'))),
-            if (p.can('edit_documents', doc)) PopupMenuItem(value: 'renew', child: Text(tr('Renew'))),
-            if (p.can('replace_attachment', doc)) PopupMenuItem(value: 'replace', child: Text(tr('Replace file'))),
-            if (p.can('edit_documents', doc)) PopupMenuItem(value: 'action', child: Text(tr('Add next action'))),
-            if (p.can('delete_documents', doc) && p.can('edit_documents', doc)) PopupMenuItem(value: 'archive', child: Text(tr(doc['is_archived'] == true ? 'Unarchive' : 'Archive'))),
-            if (p.can('delete_documents', doc)) PopupMenuItem(value: 'delete', child: Text(tr('Delete'), style: const TextStyle(color: AppColors.danger))),
+            if (p.can('edit_documents', doc)) menuItem('edit', Lucide.pencil, 'Edit'),
+            if (p.can('edit_documents', doc)) menuItem('renew', Lucide.refreshCw, 'Renew'),
+            if (p.can('replace_attachment', doc)) menuItem('replace', Lucide.upload, 'Replace file'),
+            if (p.can('edit_documents', doc)) menuItem('action', Lucide.plus, 'Add next action'),
+            if (p.can('delete_documents', doc) && p.can('edit_documents', doc)) menuItem('archive', Lucide.archive, doc['is_archived'] == true ? 'Unarchive' : 'Archive'),
+            if (p.can('delete_documents', doc)) menuItem('delete', Lucide.trash2, 'Delete', danger: true),
           ],
         ),
       ]),

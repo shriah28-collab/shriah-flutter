@@ -349,7 +349,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     showSheet(
       context,
       (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
-        Text(tr(businessName('${h['entity_type']}', ch)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        SheetTitle(tr(businessName('${h['entity_type']}', ch))),
         KV('Action', '${h['action']}'),
         KV('By', names['${h['changed_by']}'] ?? '—'),
         KV('When', fmtDateTime(h['changed_at'])),

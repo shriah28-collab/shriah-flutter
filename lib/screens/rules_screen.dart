@@ -227,15 +227,15 @@ class _RulesScreenState extends State<RulesScreen> {
         }
       },
       itemBuilder: (_) => [
-        if (!admin) PopupMenuItem(value: 'edit', child: Text(tr('Edit User'))),
-        if (!admin) PopupMenuItem(value: 'access', child: Text(tr('Manage Access'))),
-        if (!admin) PopupMenuItem(value: 'eff', child: Text(tr('See what this user sees'))),
-        if (!admin) PopupMenuItem(value: 'toggle', child: Text(tr(disabled ? 'Enable User' : 'Disable User'))),
-        if (_meSuper && !sup && !admin) PopupMenuItem(value: 'manager', child: Text(tr('Make Manager'))),
-        if (_meSuper && !sup && admin) PopupMenuItem(value: 'staff', child: Text(tr('Remove Manager'))),
-        if (_meSuper && !sup) PopupMenuItem(value: 'super_admin', child: Text(tr('Make Super Admin'))),
-        if (_meSuper && sup && u['id'] != me) PopupMenuItem(value: 'manager', child: Text(tr('Make Manager'))),
-        if (u['id'] != me && (!admin || _meSuper)) PopupMenuItem(value: 'delete', child: Text(tr('Delete User'), style: const TextStyle(color: AppColors.danger))),
+        if (!admin) menuItem('edit', Lucide.pencil, 'Edit User'),
+        if (!admin) menuItem('access', Lucide.shieldCheck, 'Manage Access'),
+        if (!admin) menuItem('eff', Lucide.eye, 'See what this user sees'),
+        if (!admin) menuItem('toggle', Lucide.lock, disabled ? 'Enable User' : 'Disable User'),
+        if (_meSuper && !sup && !admin) menuItem('manager', Lucide.user, 'Make Manager'),
+        if (_meSuper && !sup && admin) menuItem('staff', Lucide.user, 'Remove Manager'),
+        if (_meSuper && !sup) menuItem('super_admin', Lucide.shieldCheck, 'Make Super Admin'),
+        if (_meSuper && sup && u['id'] != me) menuItem('manager', Lucide.user, 'Make Manager'),
+        if (u['id'] != me && (!admin || _meSuper)) menuItem('delete', Lucide.trash2, 'Delete User', danger: true),
       ],
     );
   }
@@ -252,7 +252,7 @@ class _RulesScreenState extends State<RulesScreen> {
           return Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(tr('Create User'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              SheetTitle(tr('Create User')),
               const SizedBox(height: 12),
               f('name', 'Full name *'),
               f('mobile', 'Phone number', kb: TextInputType.phone),
@@ -311,7 +311,7 @@ class _RulesScreenState extends State<RulesScreen> {
     await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Edit User'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            SheetTitle(tr('Edit User')),
             const SizedBox(height: 12),
             TextField(controller: name, decoration: InputDecoration(hintText: tr('Full name'))),
             const SizedBox(height: 8),
@@ -370,7 +370,7 @@ class _RulesScreenState extends State<RulesScreen> {
           expand: false,
           initialChildSize: .85,
           builder: (ctx, sc) => ListView(controller: sc, padding: const EdgeInsets.all(16), children: [
-            Text('${u['name']} · ${tr('Effective Access')}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            SheetTitle('${u['name']} · ${tr('Effective Access')}'),
             const SizedBox(height: 10),
             if (u['isAdmin'] == true)
               Text(tr('Admin — full access to everything.'))
@@ -644,7 +644,7 @@ class _RolePermsState extends State<_RolePerms> {
               showActionError(e);
             }
           },
-          itemBuilder: (_) => [PopupMenuItem(value: 'del', child: Text(tr('Delete role'), style: const TextStyle(color: AppColors.danger)))],
+          itemBuilder: (_) => [menuItem('del', Lucide.trash2, 'Delete role', danger: true)],
         ),
       ]),
       body: ListView(children: [

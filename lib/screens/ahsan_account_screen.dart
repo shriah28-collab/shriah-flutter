@@ -179,8 +179,8 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                   }
                 },
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
-                  PopupMenuItem(value: 'cats', child: Text(tr('Manage categories'))),
+                  menuItem('pdf', Lucide.fileText, 'Export PDF'),
+                  menuItem('cats', Lucide.settings2, 'Manage categories'),
                 ],
               ),
             ]),
@@ -484,16 +484,10 @@ class _EntryFormState extends State<_EntryForm> {
     return Scaffold(
       appBar: SheetBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        SegmentedButton<String>(
-          key: const Key('aa-type'),
-          showSelectedIcon: false,
-          segments: [ButtonSegment(value: 'income', label: Text(tr('Money in'))), ButtonSegment(value: 'expense', label: Text(tr('Spend')))],
-          selected: {type},
-          onSelectionChanged: (v) => setState(() {
-            type = v.first;
+        SegmentTabs(items: [['income', 'Money in'], ['expense', 'Spend']], value: type, onChanged: (v) => setState(() {
+            type = v;
             category = '';
-          }),
-        ),
+          })),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           col('Date', OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),

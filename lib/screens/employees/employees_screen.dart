@@ -39,7 +39,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   final a = AppSession.instance.access!;
   String search = '', status = 'active', shop = 'all';
   int reload = 0;
-  bool showFilters = false;
   String role = 'all';
 
   @override
@@ -102,7 +101,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 ),
                 const SizedBox(width: 6),
                 sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.slidersHorizontal, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500))]),
-                    onTap: () => setState(() => showFilters = !showFilters)),
+                    onTap: () => _filters(shops, roleRows)),
                 const SizedBox(width: 6),
                 if (a.isAdmin) ...[
                   sq(Icon(Lucide.wallet, size: 17, color: AppColors.foreground), key: const Key('emp-payroll'), onTap: () => goRoute(context, 'payroll')),
@@ -124,52 +123,15 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     if (v == 'pdf') _exportBalances(emps);
                   },
                   itemBuilder: (c) => [
-                    PopupMenuItem(value: 'overview', child: Text(tr('Employee Overview'))),
-                    PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
-                    PopupMenuItem(value: 'wallet', child: Text(tr('Employee Wallet'))),
-                    if (a.isAdmin) PopupMenuItem(value: 'payroll', child: Text(tr('Payroll'))),
-                    if (a.isAdmin) PopupMenuItem(value: 'tracking', child: Text(tr('Live Tracking'))),
+                    menuItem('overview', Lucide.users, 'Employee Overview'),
+                    menuItem('pdf', Lucide.fileText, 'Export PDF'),
+                    menuItem('wallet', Lucide.wallet, 'Employee Wallet'),
+                    if (a.isAdmin) menuItem('payroll', Lucide.wallet, 'Payroll'),
+                    if (a.isAdmin) menuItem('tracking', Lucide.mapPin, 'Live Tracking'),
                   ],
                   child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
                 ),
               ),
-              if (showFilters) ...[
-                const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
-                      initialValue: status,
-                      isExpanded: true,
-                      items: [
-                        for (final o in [['active', 'Active Employees'], ['inactive', 'Inactive Employees'], ['all', 'All Employees'], if (a.isAdmin) ['no_role', 'No Role']])
-                          DropdownMenuItem(value: o[0], child: Text(tr(o[1]))),
-                      ],
-                      onChanged: (v) => setState(() => status = v ?? 'active'),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
-                      initialValue: shop,
-                      isExpanded: true,
-                      items: [DropdownMenuItem(value: 'all', child: Text(tr('All shops'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
-                      onChanged: (v) => setState(() => shop = v ?? 'all'),
-                    ),
-                  ),
-                ]),
-                if (a.isAdmin) ...[
-                  const SizedBox(height: 6),
-                  DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
-                    initialValue: role,
-                    isExpanded: true,
-                    items: [
-                      DropdownMenuItem(value: 'all', child: Text(tr('Any role'))),
-                      for (final r in {for (final x in roleRows) '${x['role_id']}': '${(x['rba_roles'] as Map?)?['name'] ?? ''}'}.entries) DropdownMenuItem(value: r.key, child: Text(r.value)),
-                    ],
-                    onChanged: (v) => setState(() => role = v ?? 'all'),
-                  ),
-                ],
-              ],
               const SizedBox(height: 6),
               Text('${list.length} ${tr('employees')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               if (list.isEmpty) EmptyState(emps.isEmpty ? 'No employees yet' : 'No matching employees', icon: Lucide.users),
@@ -212,12 +174,12 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                         if (mounted) setState(() => reload++);
                       },
                       itemBuilder: (_) => [
-                        PopupMenuItem(value: 'view', child: Text(tr('View Details'))),
-                        if (a.isAdmin) PopupMenuItem(value: 'edit', child: Text(tr('Edit Employee'))),
-                        if (a.isAdmin && e['user_id'] != null) PopupMenuItem(value: 'roles', child: Text(tr('Manage Roles & Access'))),
-                        PopupMenuItem(value: 'wallet', child: Text(tr('View Wallet'))),
+                        menuItem('view', Lucide.eye, 'View Details'),
+                        if (a.isAdmin) menuItem('edit', Lucide.pencil, 'Edit Employee'),
+                        if (a.isAdmin && e['user_id'] != null) menuItem('roles', Lucide.shieldCheck, 'Manage Roles & Access'),
+                        menuItem('wallet', Lucide.wallet, 'View Wallet'),
                         if (a.isAdmin)
-                          PopupMenuItem(value: 'status', child: Text(tr(e['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive'), style: TextStyle(color: e['status'] == 'inactive' ? null : AppColors.danger))),
+                          menuItem('status', Lucide.archive, e['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive', danger: e['status'] == 'inactive' ? false : true),
                       ],
                     ),
                   ]),
@@ -226,6 +188,50 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           );
         },
       );
+
+  void _filters(List<Map<String, dynamic>> shops, List<Map<String, dynamic>> roleRows) {
+    var st = status, sh = shop, ro = role;
+    showSheet<void>(
+      context,
+      (c) => StatefulBuilder(
+        builder: (c, set) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+          SheetTitle(tr('Filter employees')),
+          const FormLabel('Employee status'),
+          SelectBox(
+            value: st,
+            options: [('active', 'Active Employees'), ('inactive', 'Inactive Employees'), ('all', 'All Employees'), if (a.isAdmin) ('no_role', 'No Role')],
+            onChanged: (v) => set(() => st = v),
+          ),
+          if (a.isAdmin) ...[
+            const SizedBox(height: 14),
+            const FormLabel('Role'),
+            SelectBox(
+              value: ro,
+              options: [('all', 'Any role'), for (final r in {for (final x in roleRows) '${x['role_id']}': '${(x['rba_roles'] as Map?)?['name'] ?? ''}'}.entries) (r.key, r.value)],
+              onChanged: (v) => set(() => ro = v),
+            ),
+          ],
+          const SizedBox(height: 14),
+          const FormLabel('Shop'),
+          SelectBox(value: sh, options: [('all', 'All shops'), for (final x in shops) ('${x['id']}', '${x['name']}')], onChanged: (v) => set(() => sh = v)),
+          const SizedBox(height: 18),
+          Row(children: [
+            Expanded(child: OutlinedButton(onPressed: () => set(() { st = 'active'; sh = 'all'; ro = 'all'; }), child: Text(tr('Reset')))),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                onPressed: () {
+                  Navigator.pop(c);
+                  setState(() { status = st; shop = sh; role = ro; });
+                },
+                child: Text(tr('Show results')),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
 
   Future<void> _exportBalances(List<Map<String, dynamic>> emps) async {
     try {
@@ -267,24 +273,23 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
 
           final r = range();
           return ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-            Text(tr('Employee Overview'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            SheetTitle(tr('Employee Overview')),
             const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
+            Row(children: [
               _count('Total Employees', emps.length),
+              const SizedBox(width: 8),
               _count('Active Employees', emps.where((e) => e['status'] != 'inactive').length),
+              const SizedBox(width: 8),
               _count('Inactive Employees', emps.where((e) => e['status'] == 'inactive').length),
             ]),
-            FieldLabel('Period'),
-            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-              initialValue: preset,
-              items: [for (final o in [['all', 'All time'], ['this_month', 'This Month'], ['last_month', 'Last Month'], ['custom', 'Custom Date Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
-              onChanged: (v) => set(() => preset = v ?? 'all'),
-            ),
+            const SizedBox(height: 12),
+            const FormLabel('Period'),
+            SelectBox(value: preset, options: const [('all', 'All time'), ('this_month', 'This Month'), ('last_month', 'Last Month'), ('custom', 'Custom Date Range')], onChanged: (v) => set(() => preset = v)),
             if (preset == 'custom')
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(c, DateTime.now()); if (x != null) set(() => from = ymd(x)); }, child: Text(from.isEmpty ? tr('From') : from))),
+                Expanded(child: DateField(label: '', value: from, onChanged: (v) => set(() => from = v))),
                 const SizedBox(width: 8),
-                Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(c, DateTime.now()); if (x != null) set(() => to = ymd(x)); }, child: Text(to.isEmpty ? tr('To') : to))),
+                Expanded(child: DateField(label: '', value: to, onChanged: (v) => set(() => to = v))),
               ]),
             const SizedBox(height: 8),
             FutureBuilder<({double g, double r})>(
@@ -307,13 +312,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       }
                       return (g: g, r: rr);
                     }(),
-              builder: (c, s) => Row(children: [
-                Expanded(child: StatTile('Total Given', s.data?.g ?? 0, color: AppColors.danger)),
-                const SizedBox(width: 6),
-                Expanded(child: StatTile('Total Received', s.data?.r ?? 0, color: AppColors.success)),
-                const SizedBox(width: 6),
-                Expanded(child: StatTile('Outstanding', sumEmployeeOutstanding(emps))),
-              ]),
+              builder: (c, s) => MoneyStrip([('Total Given', s.data?.g ?? 0, AppColors.danger), ('Total Received', s.data?.r ?? 0, AppColors.success), ('Outstanding', sumEmployeeOutstanding(emps), null)]),
             ),
             if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]);
@@ -322,12 +321,12 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     );
   }
 
-  Widget _count(String l, int v) => Container(
-        width: 150,
+  Widget _count(String l, int v) => Expanded(
+        child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), style: TextStyle(fontSize: 11, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
-      );
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
+      ));
 }
 
 // ---------------- profile ----------------

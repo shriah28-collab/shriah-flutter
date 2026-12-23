@@ -163,8 +163,8 @@ class _RecentEntriesState extends State<RecentEntries> {
               padding: EdgeInsets.zero,
               onSelected: (v) => sendSaleInvoiceToWhatsApp(context, '${e['id']}', v),
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'image', child: Text(tr('Invoice as picture'))),
-                PopupMenuItem(value: 'pdf', child: Text(tr('Invoice as PDF'))),
+                menuItem('image', Lucide.image, 'Invoice as picture'),
+                menuItem('pdf', Lucide.fileText, 'Invoice as PDF'),
               ],
               child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Lucide.messageCircle, size: 14, color: Color(0xFF25D366))),
             ),

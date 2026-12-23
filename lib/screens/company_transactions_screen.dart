@@ -168,7 +168,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                   isThreeLine: '${r['notes'] ?? ''}'.isNotEmpty,
                   trailing: Text(sar(r['amount']), style: TextStyle(fontWeight: FontWeight.w700, color: r['txn_type'] == 'income' ? AppColors.success : AppColors.danger)),
                   onTap: () => showSheet(context, (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-                        Text('${r['category']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        SheetTitle('${r['category']}'),
                         KV('Type', tr(r['txn_type'] == 'income' ? 'Income' : 'Expense')),
                         KV('Date', '${r['txn_date']}'),
                         KV('Amount', sar(r['amount']), bold: true),
@@ -317,13 +317,9 @@ class _CtFormState extends State<_CtForm> {
     return Scaffold(
       appBar: SheetBar(title: Text(tr(widget.editing != null ? 'Edit transaction' : 'New transaction'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        SegmentedButton<String>(
-          segments: [ButtonSegment(value: 'income', label: Text(tr('Income'))), ButtonSegment(value: 'expense', label: Text(tr('Expense')))],
-          selected: {type},
-          onSelectionChanged: (v) => setState(() => type = v.first),
-        ),
+        SegmentTabs(items: [['income', 'Income'], ['expense', 'Expense']], value: type, onChanged: (v) => setState(() => type = v)),
         FieldLabel('Date'),
-        OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(date)); if (x != null) setState(() => date = ymd(x)); }, child: Text(fmtDate(date))),
+        DateField(label: '', value: date, onChanged: (v) => setState(() => date = v)),
         FieldLabel('Category'),
         DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
           key: ValueKey(type),
@@ -352,7 +348,7 @@ class _CtFormState extends State<_CtForm> {
           },
         ),
       ]),
-      bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('ct-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))))),
+      bottomNavigationBar: FormFooter(FilledButton(key: const Key('ct-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save')))),
     );
   }
 }

@@ -434,7 +434,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
   void _detail(Map<String, dynamic> c) => showSheet(
         context,
         (s) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          Text('${tr('Closing')} — ${c['closing_date']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          SheetTitle('${tr('Closing')} — ${c['closing_date']}'),
           KV('Opening Cash', sar(c['opening_cash'])),
           KV('Cash Sale + Other', sar(c['cash_sale'])),
           KV('Withdraw', sar(c['withdraw'])),

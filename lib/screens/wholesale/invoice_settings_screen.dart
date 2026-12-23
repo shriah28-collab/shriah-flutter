@@ -398,11 +398,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tr('QR code position')), _tag('Display only')])),
-              SegmentedButton<String>(
-                segments: [ButtonSegment(value: 'left', label: Text(tr('Left'))), ButtonSegment(value: 'right', label: Text(tr('Right')))],
-                selected: {'${a4['qr_position'] ?? 'right'}'},
-                onSelectionChanged: (v) => _setA4('qr_position', v.first),
-              ),
+              SegmentTabs(items: [['left', 'Left'], ['right', 'Right']], value: '${a4['qr_position'] ?? 'right'}', onChanged: (v) => _setA4('qr_position', v)),
             ]),
           ], desc: 'Changes how the A4 page looks for new documents. They never change amounts, the QR code or the XML.'),
           _card('Long invoices', [

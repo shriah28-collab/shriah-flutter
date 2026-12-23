@@ -38,7 +38,7 @@ class _TxnReportState extends State<TxnReport> {
         Wrap(spacing: 6, children: [for (final c in allCats) ChoicePill(label: Text(c, style: const TextStyle(fontSize: 12)), selected: cats.contains(c), onSelected: (v) => setState(() => v ? cats.add(c) : cats.remove(c)))]),
       Wrap(spacing: 6, children: [for (final s in d.shops) ChoicePill(label: Text('${s['name']}', style: const TextStyle(fontSize: 12)), selected: shopIds.contains('${s['id']}'), onSelected: (v) => setState(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}')))]),
       Row(children: [
-        Expanded(child: SegmentedButton<String>(segments: [ButtonSegment(value: 'category', label: Text(tr('By category'))), ButtonSegment(value: 'shop', label: Text(tr('By shop')))], selected: {mode}, onSelectionChanged: (s) => setState(() => mode = s.first))),
+        Expanded(child: SegmentTabs(items: [['category', 'By category'], ['shop', 'By shop']], value: mode, onChanged: (s) => setState(() => mode = s))),
         IconButton(icon: const Icon(Lucide.share2), onPressed: () => shareSummary(context, 'Transactions Report', '${widget.from} → ${widget.to} · ${list.length} txns', summary, [for (final t in list) '${t['txn_date']} · ${txnLabels[t['type']] ?? t['type']} · ${t['category'] ?? '—'} · ${sar(t['amount'])}'])),
       ]),
       _grid([for (final s in summary) (s.$1, s.$2, null)]),

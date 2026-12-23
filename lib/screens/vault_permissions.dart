@@ -11,7 +11,7 @@ Future<bool> _permsSheet(BuildContext context, VaultData d) async {
         expand: false,
         initialChildSize: .9,
         builder: (ctx, sc) => ListView(controller: sc, padding: const EdgeInsets.all(16), children: [
-          Text(tr('Company Vault permissions'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          SheetTitle(tr('Company Vault permissions')),
           const SizedBox(height: 6),
           Text(tr('Admins always have full access. Tick the roles allowed for each action. A user with several roles gets every right any of their roles has. Users also need the "Company Vault" page turned on in Rules & Permission.'),
               style: TextStyle(fontSize: 12, color: AppColors.muted)),

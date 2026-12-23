@@ -105,7 +105,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
               label: Text(file == null ? tr(doc == null ? 'Attach file' : 'Replace file') : file!.name),
             ),
         ]),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save'))))),
+        bottomNavigationBar: FormFooter(FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save')))),
       );
     }));
   return ok == true;
@@ -247,11 +247,7 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
         appBar: SheetBar(title: Text(tr(txn == null ? 'Add Transaction' : 'Edit Transaction'))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           Labeled(tr('Title *'), child: TextField(controller: title, decoration: InputDecoration())),
-          SegmentedButton<String>(
-            segments: [ButtonSegment(value: 'payment', label: Text(tr('Payment (out)'))), ButtonSegment(value: 'receipt', label: Text(tr('Received (in)')))],
-            selected: {type},
-            onSelectionChanged: (s) => set(() => type = s.first),
-          ),
+          SegmentTabs(items: [['payment', 'Payment (out)'], ['receipt', 'Received (in)']], value: type, onChanged: (s) => set(() => type = s)),
           Labeled(tr('Amount *'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
           _dateBtn(ctx, 'Date', date, (v) => set(() => date = v ?? date)),
           Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: method, decoration: InputDecoration(), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash'))),
@@ -357,11 +353,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
     return Scaffold(
       appBar: SheetBar(title: Text(tr('Categories'))),
       body: ListView(padding: const EdgeInsets.all(12), children: [
-        SegmentedButton<String>(
-          segments: [ButtonSegment(value: 'document', label: Text(tr('Doc categories'))), ButtonSegment(value: 'transaction', label: Text(tr('Txn categories')))],
-          selected: {kind},
-          onSelectionChanged: (s) => setState(() { kind = s.first; parent = ''; }),
-        ),
+        SegmentTabs(items: [['document', 'Doc categories'], ['transaction', 'Txn categories']], value: kind, onChanged: (s) => setState(() { kind = s; parent = ''; })),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: TextField(controller: name, decoration: InputDecoration(isDense: true, hintText: tr('New category')), onSubmitted: (_) => _add())),

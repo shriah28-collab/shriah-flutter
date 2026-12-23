@@ -1783,14 +1783,7 @@ class _ProductFormState extends State<_ProductForm> {
           onChanged: (_) => refresh(),
         )),
         const SizedBox(width: 10),
-        _col('Prices per', SegmentedButton<String>(
-          key: const Key('pp-unit'),
-          showSelectedIcon: false,
-          style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)), minimumSize: WidgetStatePropertyAll(Size.fromHeight(48))),
-          segments: [ButtonSegment(value: 'ctn', label: Text(tr('Carton'), maxLines: 1)), ButtonSegment(value: 'pc', label: Text(tr('Piece'), maxLines: 1))],
-          selected: {unit},
-          onSelectionChanged: (v) => setState(() => unit = v.first),
-        )),
+        _col('Prices per', SegmentTabs(items: [['ctn', 'Carton'], ['pc', 'Piece']], value: unit, onChanged: (v) => setState(() => unit = v))),
       ]),
       if (guess != null)
         Align(

@@ -116,18 +116,24 @@ class _PayrollScreenState extends State<PayrollScreen> {
         final total = slips.fold<num>(0, (a, s) => a + toNum(s['net']));
         final pending = slips.where((s) => s['status'] == 'pending').toList();
         return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              height: 38,
-              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Lucide.chevronLeft, size: 16))),
-                Text(monthLabelIso(month), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13)),
-                InkWell(onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(8), child: Icon(Lucide.chevronRight, size: 16))),
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('Payroll'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                Text('${tr('Pay date')} ${payDateLabel(month)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
               ]),
             ),
-          ),
+            Container(
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                InkWell(customBorder: const CircleBorder(), onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(9), child: Icon(Lucide.chevronLeft, size: 16))),
+                SizedBox(width: 104, child: Text(monthLabelIso(month), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+                InkWell(customBorder: const CircleBorder(), onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(9), child: Icon(Lucide.chevronRight, size: 16))),
+              ]),
+            ),
+          ]),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -154,8 +160,19 @@ class _PayrollScreenState extends State<PayrollScreen> {
           ),
           const SizedBox(height: 6),
           if (slips.isEmpty) ...[
-            EmptyState('${tr('No payslips for')} ${monthLabelIso(month)}'),
-            GradientButton(tr('Create payslips'), key: const Key('pay-gen'), icon: Lucide.plus, onPressed: busy ? null : _generate),
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+              child: Column(children: [
+                Icon(Lucide.users, size: 30, color: AppColors.muted),
+                const SizedBox(height: 8),
+                Text('${tr('No payslips for')} ${monthLabelIso(month)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 3),
+                Text(tr("Created from each active employee's monthly salary."), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                const SizedBox(height: 14),
+                FilledButton(key: const Key('pay-gen'), onPressed: busy ? null : _generate, child: Text(tr('Create payslips'))),
+              ]),
+            ),
           ] else ...[
             for (final g in groups.entries)
               Panel(
@@ -173,21 +190,38 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Money(g.value.fold<num>(0, (a, s) => a + toNum(s['net'])), size: 14, decimals: false),
-                        if (g.value.any((s) => s['status'] == 'pending'))
-                          Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 11, color: AppColors.warning)),
+                        g.value.any((s) => s['status'] == 'pending')
+                            ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.warning))
+                            : Text(tr('All paid'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.success)),
                       ]),
                     ]),
                   ),
                   for (final s in g.value)
-                    ListTile(
-                      dense: true,
-                      title: Text('${s['employee_name']}'),
-                      subtitle: Text('Basic ${num2(s['basic'])}${toNum(s['overtime_amount']) > 0 ? ' · OT ${num2(s['overtime_amount'])}' : ''}${toNum(s['bonus']) > 0 ? ' · Bonus ${num2(s['bonus'])}' : ''}${toNum(s['absent_days']) > 0 ? ' · Absent ${num2(s['absent_days'])}d' : ''}'),
-                      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text(num2(s['net']), style: const TextStyle(fontWeight: FontWeight.w700)),
-                        Text(tr('${s['status']}'), style: TextStyle(fontSize: 11, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
-                      ]),
+                    InkWell(
                       onTap: () => _slip(s),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
+                        child: Row(children: [
+                          Expanded(
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('${s['employee_name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                              Text(
+                                'Basic ${num2(s['basic'])}${toNum(s['overtime_amount']) > 0 ? ' · OT ${num2(s['overtime_amount'])}' : ''}${toNum(s['bonus']) > 0 ? ' · Bonus ${num2(s['bonus'])}' : ''}${toNum(s['absent_days']) > 0 ? ' · Absent ${num2(s['absent_days'])}d' : ''}${toNum(s['advance_deduction']) > 0 ? ' · Adv −${num2(s['advance_deduction'])}' : ''}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 12, color: AppColors.muted),
+                              ),
+                            ]),
+                          ),
+                          const SizedBox(width: 10),
+                          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                            Text(num2(s['net']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                            Text(tr(s['status'] == 'paid' ? 'Paid' : 'Pending'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
+                          ]),
+                        ]),
+                      ),
                     ),
                   Padding(
                     padding: const EdgeInsets.all(8),
@@ -212,6 +246,11 @@ class _PayrollScreenState extends State<PayrollScreen> {
                 ]),
               ),
             Row(children: [
+              Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(slips), icon: const Icon(Lucide.printer), label: Text(tr('All slips PDF')))),
+              const SizedBox(width: 8),
+              Expanded(child: OutlinedButton.icon(onPressed: () => _xlsx(slips), icon: const Icon(Lucide.download), label: Text(tr('Excel')))),
+            ]),
+            Row(children: [
               Expanded(child: TextButton(onPressed: busy ? null : _generate, child: Text(tr('Add missing employees')))),
               Expanded(
                 child: TextButton(
@@ -225,11 +264,6 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   child: Text(tr('Remove unpaid')),
                 ),
               ),
-            ]),
-            Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(slips), icon: const Icon(Lucide.printer), label: Text(tr('All slips PDF')))),
-              const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: () => _xlsx(slips), icon: const Icon(Lucide.download), label: Text(tr('Excel')))),
             ]),
           ],
         ]);
@@ -253,56 +287,78 @@ class _PayrollScreenState extends State<PayrollScreen> {
           final absence = _r2(basic / 30 * _num(c['absent']!.text));
           final net = _r2(basic + _num(c['ota']!.text) + _num(c['bonus']!.text) - absence - _num(c['adv']!.text) - _num(c['pen']!.text));
           final b = bal.data is List && (bal.data as List).isNotEmpty ? toNum((bal.data as List).first['balance']).toDouble() : null;
-          Widget f(String k, String label) => Expanded(
-                child: Labeled(tr(label), child: TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {}))),
+          final owed = b == null ? 0.0 : (paid ? b + _num(c['adv']!.text) : b);
+          final left = _r2(owed - _num(c['adv']!.text)).clamp(0, double.infinity);
+          Widget f(String k, String label, [String? hint]) => Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  FormLabel(label),
+                  TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0'), onChanged: (_) => set(() {})),
+                  if (hint != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(hint, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+                ]),
               );
-          return Padding(
-            padding: EdgeInsets.fromLTRB(14, 14, 14, MediaQuery.of(ctx).viewInsets.bottom + 14),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('${s['employee_name']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              Text('${s['shop_name'] ?? ''} · ${monthLabelIso('${s['month']}')} · Basic ${num2(basic)}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-              Row(children: [f('absent', 'Absent days'), const SizedBox(width: 8), f('pen', 'Penalty')]),
-              Text('− ${num2(absence)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-              Row(children: [f('oth', 'Overtime hours'), const SizedBox(width: 8), f('ota', 'Overtime amount')]),
-              Row(children: [f('bonus', 'Bonus'), const SizedBox(width: 8), f('adv', 'Advance deduction')]),
-              if (b != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text('${tr('Advance owed')}: ${num2(paid ? b + _num(c['adv']!.text) : b)} · ${tr('deducting')} ${num2(_num(c['adv']!.text))} · ${tr('left')} ${num2((_r2((paid ? b + _num(c['adv']!.text) : b) - _num(c['adv']!.text))).clamp(0, double.infinity))}', style: const TextStyle(fontSize: 12)),
+          Widget pair(Widget x, Widget y) => Padding(padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [x, const SizedBox(width: 12), y]));
+          return ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+            SheetTitle('${s['employee_name']}'),
+            Text('${s['shop_name'] ?? ''} · ${monthLabelIso('${s['month']}')} · Basic ${num2(basic)}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+            pair(f('absent', 'Absent days', '− ${num2(absence)}'), f('pen', 'Penalty')),
+            pair(f('oth', 'Overtime hours'), f('ota', 'Overtime amount')),
+            pair(f('bonus', 'Bonus'), f('adv', 'Advance deduction', tr("Prefilled from this month's advances"))),
+            if (b != null)
+              BoxCard(children: [
+                Text.rich(
+                  TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
+                    TextSpan(text: '${tr('Advance owed')}: '),
+                    TextSpan(text: num2(owed), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                    TextSpan(text: ' · ${tr('deducting')} '),
+                    TextSpan(text: num2(_num(c['adv']!.text)), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                    TextSpan(text: ' · ${tr('still due after')}: ${num2(left)}', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.foreground)),
+                  ]),
                 ),
-              KV('Net pay', sar(net), bold: true),
-              const SizedBox(height: 8),
-              if (paid)
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _rpc('payroll_undo_paid', {'_id': s['id']}, (_) => 'Payment undone');
-                  },
-                  icon: const Icon(Lucide.undo2),
-                  label: Text(tr('Undo paid')),
-                )
-              else ...[
-                FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _rpc('payroll_update', {
-                      '_id': s['id'], '_absent': _num(c['absent']!.text), '_ot_hours': _num(c['oth']!.text), '_ot_amount': _num(c['ota']!.text),
-                      '_bonus': _num(c['bonus']!.text), '_advance': _num(c['adv']!.text), '_penalty': _num(c['pen']!.text), '_notes': null,
-                    }, (_) => 'Saved');
-                  },
-                  child: Text(tr('Save')),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _rpc('payroll_mark_paid', {'_ids': [s['id']], '_method': 'cash'}, (n) => '$n marked paid');
-                  },
-                  icon: const Icon(Lucide.check),
-                  label: Text(tr('Mark paid (saved values)')),
-                ),
-              ],
+              ]),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)),
+              child: Row(children: [Expanded(child: Text(tr('Net pay'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))), Money(net, size: 18, decimals: true)]),
+            ),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(child: OutlinedButton.icon(onPressed: () => _pdf([s]), icon: const Icon(Lucide.printer, size: 16), label: const Text('PDF'))),
+              const SizedBox(width: 10),
+              Expanded(
+                child: paid
+                    ? OutlinedButton.icon(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _rpc('payroll_undo_paid', {'_id': s['id']}, (_) => 'Payment undone');
+                        },
+                        icon: const Icon(Lucide.undo2, size: 16),
+                        label: Text(tr('Undo paid')),
+                      )
+                    : FilledButton(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _rpc('payroll_update', {
+                            '_id': s['id'], '_absent': _num(c['absent']!.text), '_ot_hours': _num(c['oth']!.text), '_ot_amount': _num(c['ota']!.text),
+                            '_bonus': _num(c['bonus']!.text), '_advance': _num(c['adv']!.text), '_penalty': _num(c['pen']!.text), '_notes': null,
+                          }, (_) => 'Saved');
+                        },
+                        child: Text(tr('Save')),
+                      ),
+              ),
             ]),
-          );
+            if (!paid) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await _rpc('payroll_mark_paid', {'_ids': [s['id']], '_method': 'cash'}, (n) => '$n marked paid');
+                },
+                icon: const Icon(Lucide.check, size: 16),
+                label: Text(tr('Mark paid (saved values)')),
+              ),
+            ],
+          ]);
         }),
       ),
     );

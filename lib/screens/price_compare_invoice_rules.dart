@@ -62,7 +62,7 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr('Invoice Rules'))),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton.icon(key: const Key('ir-add'), onPressed: _edit, icon: const Icon(Lucide.plus), label: Text(tr('Teach a company'))))),
+        bottomNavigationBar: FormFooter(FilledButton.icon(key: const Key('ir-add'), onPressed: _edit, icon: const Icon(Lucide.plus), label: Text(tr('Teach a company')))),
         body: AsyncBody<(List<Map<String, dynamic>>, Map<String, (int, int)>)>(
           key: ValueKey(reload),
           load: _load,
@@ -214,7 +214,7 @@ class _RuleFormState extends State<_RuleForm> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr(widget.rule == null ? 'Teach a company' : 'Invoice Rules'))),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('ir-save'), onPressed: busy ? null : _save, child: Text(tr('Save rules'))))),
+        bottomNavigationBar: FormFooter(FilledButton(key: const Key('ir-save'), onPressed: busy ? null : _save, child: Text(tr('Save rules')))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company'),
           widget.rule == null ? CompanyField(fieldKey: const Key('ir-company'), value: company, extra: const [], onChanged: (v) => company = v) : Text(company, style: const TextStyle(fontWeight: FontWeight.w700)),

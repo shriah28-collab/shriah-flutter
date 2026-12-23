@@ -166,16 +166,11 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
           ),
           if (fields.length >= 7 && !landscape) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Tip: Landscape is better for this many columns.'), style: const TextStyle(fontSize: 11, color: Color(0xFFB45309)))),
         ]),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton.icon(
+        bottomNavigationBar: FormFooter(FilledButton.icon(
               key: const Key('ppl-print'),
               onPressed: busy || fields.isEmpty || list.isEmpty ? null : _print,
               icon: const Icon(Lucide.printer),
               label: Text('${tr(busy ? 'Preparing…' : 'Print / Share PDF')} (${list.length})'),
-            ),
-          ),
-        ),
+            )),
       );
 }

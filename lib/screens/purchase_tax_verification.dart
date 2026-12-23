@@ -151,7 +151,14 @@ Future<bool> ptEntryFromInvoice(BuildContext context, {String? companyId, requir
         ? '${shops.first['id']}'
         : await showDialog<String>(
             context: context,
-            builder: (c) => SimpleDialog(title: Text(tr('Which shop?')), children: [for (final s in shops) SimpleDialogOption(onPressed: () => Navigator.pop(c, '${s['id']}'), child: Text('${s['name']}'))]),
+            builder: (c) => SheetDialog(
+              title: Text(tr('Which shop?')),
+              content: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final s in shops) Padding(padding: const EdgeInsets.only(bottom: 8), child: OutlinedButton(onPressed: () => Navigator.pop(c, '${s['id']}'), child: Text('${s['name']}'))),
+                ]),
+              ),
+            ),
           );
     if (shop == null || !context.mounted) return false;
     return await ptEntryForm(

@@ -68,11 +68,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
 
     return ListView(padding: const EdgeInsets.all(12), children: [
       Row(children: [
-        SegmentedButton<String>(
-          segments: [ButtonSegment(value: 'role', label: Text(tr('By role'))), ButtonSegment(value: 'user', label: Text(tr('By user')))],
-          selected: {mode},
-          onSelectionChanged: (s) => setState(() => mode = s.first),
-        ),
+        SegmentTabs(items: [['role', 'By role'], ['user', 'By user']], value: mode, onChanged: (s) => setState(() => mode = s)),
         const SizedBox(width: 8),
         Expanded(child: TextField(decoration: InputDecoration(isDense: true, hintText: tr(mode == 'role' ? 'Search roles' : 'Search users')), onChanged: (v) => setState(() => q = v.trim()))),
       ]),
