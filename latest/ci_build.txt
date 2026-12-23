@@ -104,8 +104,8 @@ Note: /home/runner/.pub-cache/hosted/pub.dev/geocoding_android-3.3.1/android/src
 Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/.pub-cache/hosted/pub.dev/geolocator_android-5.3.1/android/src/main/java/com/baseflow/geolocator/location/LocationMapper.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 28220 bytes (98.3% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
-Caught exception: Already watching path: /opt/hostedtoolcache/flutter/stable-3.50.1-x64/flutter/packages/flutter_tools/gradle
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 3200 bytes (99.8% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /home/runner/work/shriah-flutter/shriah-flutter/android
 Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
 License for package CMake 3.22.1 accepted.
 Preparing "Install CMake 3.22.1 v.3.22.1".
@@ -113,5 +113,5 @@ Preparing "Install CMake 3.22.1 v.3.22.1".
 Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 "Install CMake 3.22.1 v.3.22.1" complete.
 "Install CMake 3.22.1 v.3.22.1" finished.
-Running Gradle task 'assembleRelease'...                          187.0s
-✓ Built build/app/outputs/flutter-apk/app-release.apk (72.2MB)
+Running Gradle task 'assembleRelease'...                          184.1s
+✓ Built build/app/outputs/flutter-apk/app-release.apk (73.0MB)

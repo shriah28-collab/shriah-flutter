@@ -1,15 +1,15 @@
 00:00 +0: loading /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart
-00:00 +0: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search forgives spelling and knows same-meaning words
+00:00 +0: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
 00:00 +1: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:00 +2: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:00 +3: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:00 +4: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:00 +5: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:00 +6: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
-00:00 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: a single GPS jump does not end a stop
-00:00 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
-00:00 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
-00:00 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: inaccurate fixes are ignored
+00:00 +2: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search looks at barcode, item code, company, reading, voice name and tag
+00:00 +3: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: a single GPS jump does not end a stop
+00:00 +4: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: different size, pack or must-word is never the same product
+00:00 +5: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: short wait (traffic light) is not a stop
+00:00 +6: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: learned phrase: exact, close, or nothing
+00:00 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: inaccurate fixes are ignored
+00:00 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: tag key turns Arabic and Bangla digits into 0-9
+00:00 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
+00:00 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
 00:00 +11: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a price in another unit cannot be compared without pieces per carton
 00:00 +12: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices cheaper uses the latest price of every other company
 00:00 +13: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a draft comes back the same
@@ -60,11 +60,11 @@
 00:05 +58: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals plain sale
 00:05 +59: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty is not charged
 00:05 +60: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals free qty above qty is capped at qty
-00:05 +61: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals discounted total: taxable comes from the sale total
-00:05 +62: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals taxable never exceeds the lines
-00:05 +63: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals no items
-00:05 +64: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals fractional qty: price is rounded to halalas first (same as web)
-00:05 +65: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals several lines are rounded per line
+00:06 +61: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals discounted total: taxable comes from the sale total
+00:06 +62: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals taxable never exceeds the lines
+00:06 +63: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals no items
+00:06 +64: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals fractional qty: price is rounded to halalas first (same as web)
+00:06 +65: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: saleVatTotals several lines are rounded per line
 00:06 +66: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: totals
 00:06 +67: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: filters
 00:06 +68: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: day label
@@ -90,8 +90,8 @@
 00:06 +88: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: paid slip: deduction is already in the balance
 00:06 +89: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: never below zero
 00:06 +90: /home/runner/work/shriah-flutter/shriah-flutter/test/payroll_test.dart: rounded to halalas
-00:06 +91: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: received / given / expected
-00:06 +92: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: shortage and extra beyond 1 halala
+00:07 +91: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: received / given / expected
+00:07 +92: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: shortage and extra beyond 1 halala
 00:07 +93: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: names match without spaces, symbols and case
 00:07 +94: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: first product wins when two share a key
 00:07 +95: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: earlier import is found by company id, or by name on older rows
