@@ -552,7 +552,7 @@ class _SdDashboard extends StatelessWidget {
         load: _load,
         builder: (context, d, reload) {
           final (c, recent) = d;
-          Widget tile(IconData i, String l, VoidCallback? f, {int? badge, bool primary = false}) => Panel(color: primary ? AppColors.primary.withValues(alpha: .06) : null, padding: const EdgeInsets.zero, child: InkWell(
+          Widget tile(IconData i, String l, VoidCallback? f, {int? badge, bool primary = false}) => Panel(color: primary ? AppColors.primary.withValues(alpha: .06) : null, padding: EdgeInsets.zero, child: InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onTap: f,
                   child: Padding(

@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'lucide.dart';
+import 'popup.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
 import '../core/session.dart';

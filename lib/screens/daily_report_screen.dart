@@ -214,15 +214,14 @@ class _Section extends StatelessWidget {
 class _Fold extends StatefulWidget {
   final List<Widget> head, children;
   final Widget end;
-  final bool startOpen;
   final double radius, margin;
-  const _Fold({required this.head, required this.end, required this.children, this.startOpen = false, this.radius = 11, this.margin = 6});
+  const _Fold({required this.head, required this.end, required this.children, this.radius = 11, this.margin = 6});
   @override
   State<_Fold> createState() => _FoldState();
 }
 
 class _FoldState extends State<_Fold> {
-  late bool open = widget.startOpen;
+  bool open = false;
   @override
   Widget build(BuildContext context) => Container(
         margin: EdgeInsets.only(bottom: widget.margin),

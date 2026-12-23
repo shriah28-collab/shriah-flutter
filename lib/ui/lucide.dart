@@ -171,7 +171,6 @@ class Lucide {
   static const playCircle = IconData(0xe080, fontFamily: _f);
   static const plus = IconData(0xe13d, fontFamily: _f);
   static const plusCircle = IconData(0xe081, fontFamily: _f);
-  static const power = IconData(0xe140, fontFamily: _f);
   static const printer = IconData(0xe141, fontFamily: _f);
   static const qrCode = IconData(0xe1df, fontFamily: _f);
   static const radio = IconData(0xe142, fontFamily: _f);

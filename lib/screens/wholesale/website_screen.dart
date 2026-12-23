@@ -351,11 +351,11 @@ class _ItemFormState extends State<_ItemForm> {
   bool get popup => widget.table == 'shop_popup_ads';
   bool get banner => widget.table == 'shop_banners';
   late final e = widget.old;
-  late final title = TextEditingController(text: '${e?['title'] ?? ''}'), sub = TextEditingController(text: '${e?[banner ? 'description' : 'subtitle'] ?? ''}');
+  late final title = TextEditingController(text: '${e?['title'] ?? ''}'), sub = TextEditingController(text: '${(banner ? (e?['description']) : (e?['subtitle'])) ?? ''}');
   late final button = TextEditingController(text: '${e?['button_text'] ?? ''}'), url = TextEditingController(text: linkType == 'url' ? '${e?['link_value'] ?? e?['button_link'] ?? ''}' : '');
   late final secs = TextEditingController(text: '${e?['auto_minimize_seconds'] ?? 5}'), order = TextEditingController(text: '${e?['sort_order'] ?? widget.next}');
   late String linkType = '${e?['link_type'] ?? (e?['button_link'] != null ? 'url' : 'none')}', placement = '${e?['placement'] ?? 'home'}';
-  late String? target = linkType == 'product' || linkType == 'category' ? e?['link_value']?.toString() : null, image = e?['image_url']?.toString();
+  late String? target = linkType == 'product' || linkType == 'category' ? (e?['link_value'])?.toString() : null, image = e?['image_url']?.toString();
   late String? start = _day(e?['start_date']), end = _day(e?['end_date']);
   late bool active = e == null || e!['is_active'] == true;
   bool busy = false;

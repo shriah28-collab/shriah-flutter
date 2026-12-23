@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../ui/lucide.dart';
+import '../ui/widgets.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
