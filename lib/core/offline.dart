@@ -28,6 +28,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import 'log.dart';
+import 'offline_ops.dart';
 import 'offline_query.dart';
 
 const offlineTables = {
@@ -49,6 +50,17 @@ const offlineTables = {
   'vault_categories',
   'vault_actions',
   'vault_transactions',
+  // Shop, Wallet and Price Compare work fully offline (deliveries, wallet categories, the Price Compare
+  // side tables: invoice names, rules, voice names, tags, import drafts and history).
+  'shop_deliveries',
+  'employee_expense_categories',
+  'price_compare_name_aliases',
+  'price_compare_match_rules',
+  'price_compare_voice_aliases',
+  'price_compare_ai_tags',
+  'price_compare_import_drafts',
+  'price_compare_imports',
+  'price_compare_invoice_rules',
 };
 const offlineBuckets = {'attachments', 'shop-product-images'};
 
@@ -79,6 +91,15 @@ const _tableLabel = {
   'employee_entries': 'Employee entry',
   'price_compare_products': 'Price Compare product',
   'price_compare_records': 'Price Compare price',
+  'shop_deliveries': 'Delivery',
+  'employee_expense_categories': 'Wallet category',
+  'price_compare_name_aliases': 'Invoice name',
+  'price_compare_match_rules': 'Matching rule',
+  'price_compare_voice_aliases': 'Voice name',
+  'price_compare_ai_tags': 'Search tag',
+  'price_compare_import_drafts': 'Import draft',
+  'price_compare_imports': 'Invoice import',
+  'price_compare_invoice_rules': 'Invoice rule',
   'daily_closings': 'Daily closing',
   'company_transactions': 'Company transaction',
   'company_opening_balances': 'Company opening balance',
@@ -88,12 +109,31 @@ const _tableLabel = {
   'vault_transactions': 'Vault transaction',
 };
 
+const _rpcLabel = {
+  'pc_save_product': 'Price Compare product',
+  'er_request_approval': 'Approval request',
+  'er_log_delete_reason': 'Delete reason',
+  'pc_voice_learn': 'Voice name',
+};
+
+String _rpcSummary(String? body) {
+  try {
+    final p = jsonDecode(body ?? '{}');
+    if (p is! Map) return '';
+    final name = p['_product'] is Map ? (p['_product'] as Map)['name'] : null;
+    final n = p['_changes'] is List ? (p['_changes'] as List).length : 0;
+    return [if (name != null && '$name'.isNotEmpty) '$name', if (n > 0) '$n price(s)', if (p['_reason'] != null) '${p['_reason']}'].join(' · ');
+  } catch (_) {
+    return '';
+  }
+}
+
 const _maxCachedBody = 1500000;
 const _maxCacheTotal = 20000000;
 
 /* ------------------------------------------------------------------ pure helpers */
 
-enum ReqKind { rest, storage, read }
+enum ReqKind { rest, storage, read, rpc }
 
 class Classified {
   final ReqKind kind;
@@ -105,12 +145,17 @@ Classified? classifyRequest(Uri u, String method, Uri base) {
   if (u.scheme != base.scheme || u.host != base.host || u.port != base.port) return null;
   final m = method.toUpperCase();
   final rpc = RegExp(r'^/rest/v1/rpc/([a-z0-9_]+)$').firstMatch(u.path);
-  if (rpc != null) return m == 'POST' && cachedRpcs.contains(rpc.group(1)) ? Classified(ReqKind.read, rpc.group(1)!) : null;
+  if (rpc != null) {
+    if (m != 'POST') return null;
+    if (cachedRpcs.contains(rpc.group(1))) return Classified(ReqKind.read, rpc.group(1)!);
+    if (writeRpcs.contains(rpc.group(1))) return Classified(ReqKind.rpc, rpc.group(1)!);
+    return null;
+  }
   final rest = RegExp(r'^/rest/v1/([a-z0-9_]+)$').firstMatch(u.path);
   if (rest != null) {
     final t = rest.group(1)!;
     if (m == 'GET') return Classified(ReqKind.read, t);
-    if ((m == 'POST' || m == 'PATCH') && offlineTables.contains(t)) return Classified(ReqKind.rest, t);
+    if ((m == 'POST' || m == 'PATCH' || m == 'DELETE') && offlineTables.contains(t)) return Classified(ReqKind.rest, t);
     return null;
   }
   final st = RegExp(r'^/storage/v1/object/([a-z0-9_-]+)/.+').firstMatch(u.path);
@@ -212,9 +257,13 @@ class QueuedItem {
   final String ownerId;
   final int createdAt;
   final ReqKind kind;
-  final String method, url, label, summary;
+  final String method, label, summary;
+  String url;
   final Map<String, String> headers;
-  final String? body;
+  String? body;
+
+  /// localId: the id the phone gave a new Price Compare product (swapped for the server's id once sent).
+  final Map<String, dynamic> meta;
   String status; // pending | failed
   String? error;
   int attempts;
@@ -233,13 +282,29 @@ class QueuedItem {
     this.status = 'pending',
     this.error,
     this.attempts = 0,
-  });
+    Map<String, dynamic>? meta,
+  }) : meta = meta ?? {};
 
   bool get pending => status == 'pending';
+
+  /// What this write does to the tables (for lists and the downloaded copy).
+  List<PendingOp> ops({String? realId}) => kind == ReqKind.rest || kind == ReqKind.rpc
+      ? opsFor(
+          method: method,
+          url: url,
+          body: body,
+          prefer: _header(headers, 'prefer'),
+          owner: ownerId,
+          createdAt: createdAt,
+          localId: realId ?? meta['localId'] as String?,
+          seed: '$ownerId|$createdAt|$seq',
+        )
+      : const [];
 
   Map<String, dynamic> toJson() => {
         'seq': seq, 'ownerId': ownerId, 'createdAt': createdAt, 'kind': kind.name, 'method': method, 'url': url,
         'headers': headers, 'body': body, 'label': label, 'summary': summary, 'status': status, 'error': error, 'attempts': attempts,
+        if (meta.isNotEmpty) 'meta': meta,
       };
 
   factory QueuedItem.fromJson(Map<String, dynamic> j) => QueuedItem(
@@ -256,6 +321,7 @@ class QueuedItem {
         status: '${j['status']}',
         error: j['error'] as String?,
         attempts: (j['attempts'] as num?)?.toInt() ?? 0,
+        meta: j['meta'] is Map ? Map<String, dynamic>.from(j['meta'] as Map) : null,
       );
 }
 
@@ -464,12 +530,13 @@ const offlineDownloadTables = <(String, String?)>[
   ('shop_products_safe', null),
   ('wholesale_expense_categories', null),
   ('price_compare_products', null),
-  ('price_compare_records', 'record_date'),
+  // Whole tables: a product's price history and a wallet's history are read with no date range.
+  ('price_compare_records', null),
   ('shop_entries', 'txn_date'),
   ('shop_sales', 'txn_date'),
   ('pos_payments', 'txn_date'),
   ('wholesale_expenses', 'expense_date'),
-  ('employee_expenses', 'txn_date'),
+  ('employee_expenses', null),
   ('employee_entries', 'txn_date'),
   // Added so Daily Closing, Company Transactions and the Vault open with no internet at all.
   ('warehouse_ledger', 'txn_date'),
@@ -515,6 +582,14 @@ const offlineDownloadTables = <(String, String?)>[
   ('profit_snapshots', null),
   ('shop_orders', 'created_at'),
   ('shop_notifications', 'created_at'),
+  // Price Compare search and import: invoice names, matching rules, voice names, tags, drafts, history, invoice rules.
+  ('price_compare_name_aliases', null),
+  ('price_compare_match_rules', null),
+  ('price_compare_voice_aliases', null),
+  ('price_compare_ai_tags', null),
+  ('price_compare_import_drafts', null),
+  ('price_compare_imports', 'created_at'),
+  ('price_compare_invoice_rules', null),
 ];
 const offlineDownloadDays = 90;
 
@@ -606,13 +681,6 @@ typedef LocalAnswer = ({int status, Map<String, String> headers, Uint8List body,
 
 String _dateOnly(String v) => v.length >= 10 ? v.substring(0, 10) : v;
 
-String? _idFromUrl(String url) {
-  final p = Uri.parse(url).queryParameters['id'];
-  return p != null && p.startsWith('eq.') ? p.substring(3) : null;
-}
-
-String? _tableFromUrl(String url) => RegExp(r'^/rest/v1/([a-z0-9_]+)$').firstMatch(Uri.parse(url).path)?.group(1);
-
 bool _wantsObject(Map<String, String> headers) => RegExp(r'vnd\.pgrst\.object', caseSensitive: false).hasMatch(_header(headers, 'accept') ?? '');
 
 /* ------------------------------------------------------------------ the queue */
@@ -647,6 +715,9 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Called after entries were sent (count) or rejected (count).
   void Function(int sent, int failed)? onFlushed;
+
+  /// After "Download for offline" finished (e.g. keep the Price Compare photos too).
+  Future<void> Function(Map<String, Snapshot> tables)? afterDownload;
 
   String? _owner;
   List<QueuedItem> items = [];
@@ -758,7 +829,59 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     }
     await refresh();
     if (!noInternet) Timer(const Duration(milliseconds: 300), flush);
+    if (item.kind == ReqKind.rpc) return _rpcResponse(item);
     return syntheticResponse(item);
+  }
+
+  /// Ids the phone gave new products → the server's ids (for screens still holding the phone's id).
+  final idMap = <String, String>{};
+
+  /// Replaces phone-made product ids that the server has already swapped for real ones.
+  String swapKnownIds(String s) {
+    var out = s;
+    idMap.forEach((local, real) => out = out.replaceAll(local, real));
+    return out;
+  }
+
+  /// After the server made the real id for a product saved offline: later waiting entries use it too.
+  Future<void> _remapId(String owner, String localId, String realId) async {
+    idMap[localId] = realId;
+    for (final i in await store.all()) {
+      if (i.ownerId != owner) continue;
+      final b = i.body, u = i.url;
+      if ((b == null || !b.contains(localId)) && !u.contains(localId)) continue;
+      i.body = b?.replaceAll(localId, realId);
+      i.url = u.replaceAll(localId, realId);
+      await store.update(i);
+    }
+  }
+
+  /// The answer a write function gives while it waits on the phone.
+  Future<http.StreamedResponse> _rpcResponse(QueuedItem item) async {
+    http.StreamedResponse out(int status, [Object? json]) {
+      final bytes = status == 204 ? Uint8List(0) : utf8.encode(jsonEncode(json));
+      return http.StreamedResponse(Stream.value(bytes), status,
+          contentLength: bytes.length, headers: {'x-offline-queued': '1', 'content-type': 'application/json; charset=utf-8'});
+    }
+
+    final name = Uri.parse(item.url).pathSegments.last;
+    if (name == 'er_request_approval') return out(200, newUuid());
+    if (name != 'pc_save_product') return out(204);
+    final product = item.ops().where((o) => o.table == 'price_compare_products').firstOrNull;
+    dynamic params;
+    try {
+      params = jsonDecode(item.body ?? '{}');
+    } catch (_) {
+      params = {};
+    }
+    final pid = '${(params is Map ? params['_id'] : null) ?? item.meta['localId']}';
+    Map<String, dynamic>? saved;
+    try {
+      saved = (await snapsFor(item.ownerId))['price_compare_products']?.rows.where((r) => '${r['id']}' == pid).firstOrNull;
+    } catch (e, st) {
+      logError('offline:pc-saved', e, st);
+    }
+    return out(200, {...?saved, ...?product?.row, 'id': pid, offlineRowKey: true});
   }
 
   Future<FlushResult> flush() async {
@@ -774,6 +897,12 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
       for (final item in list) {
         final t = await tokenProvider();
         if (t == null || tokenOwner(t) != owner) break;
+        if (idMap.isNotEmpty) {
+          // a product saved offline earlier in this round got the server's id: use it here too
+          final b = item.body;
+          if (b != null) item.body = swapKnownIds(b);
+          item.url = swapKnownIds(item.url);
+        }
         final req = http.Request(item.method, Uri.parse(item.url));
         req.headers.addAll(item.headers);
         req.headers['apikey'] = apiKey;
@@ -782,7 +911,7 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
           final raw = await store.raw(item.seq);
           if (raw != null) req.bodyBytes = raw;
         } else {
-          req.headers['Prefer'] = _minimalPrefer(item.headers);
+          if (item.kind == ReqKind.rest) req.headers['Prefer'] = _minimalPrefer(item.headers);
           req.headers['Accept'] = 'application/json';
           if (item.body != null) req.body = item.body!;
         }
@@ -796,7 +925,13 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
         markOnline();
         if ((res.statusCode >= 200 && res.statusCode < 300) || _alreadyArrived(item, res)) {
           await store.remove(item.seq);
-          if (item.kind == ReqKind.rest) await noteWrite(owner, item.method, item.url, item.body, createdAt: item.createdAt);
+          String? realId;
+          final localId = item.meta['localId'] as String?;
+          if (item.kind == ReqKind.rpc && localId != null) {
+            realId = _rpcRowId(res.body);
+            if (realId != null && realId != localId) await _remapId(owner, localId, realId);
+          }
+          await noteItem(owner, item, realId: realId, rpcResult: item.kind == ReqKind.rpc ? res.body : null);
           sent++;
           continue;
         }
@@ -900,6 +1035,10 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
             rethrow;
           }
           markOnline();
+          if (res.statusCode == 404) {
+            got = null; // this server does not have the table (yet): nothing to keep, not an error
+            break;
+          }
           if (res.statusCode != 200) {
             errors.add('$table: ${_errorText(res.statusCode, res.body)}');
             got = null;
@@ -921,38 +1060,51 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
       downloadStep = null;
       notifyListeners();
     }
+    final hook = afterDownload, owner = _owner;
+    if (hook != null && owner != null) {
+      unawaited(snapsFor(owner).then(hook).catchError((Object e, StackTrace st) => logError('offline:after-download', e, st)));
+    }
     return (tables: tables, rows: total, errors: errors);
   }
 
   /// Keeps a downloaded table up to date with a write that reached the server.
-  Future<void> noteWrite(String owner, String method, String url, String? body, {int? createdAt}) async {
+  Future<void> noteWrite(String owner, String method, String url, String? body, {int? createdAt, Map<String, String> headers = const {}, String? rpcResult}) =>
+      noteItem(
+          owner,
+          QueuedItem(
+            ownerId: owner,
+            createdAt: createdAt ?? DateTime.now().millisecondsSinceEpoch,
+            kind: Uri.parse(url).path.contains('/rpc/') ? ReqKind.rpc : ReqKind.rest,
+            method: method,
+            url: url,
+            headers: headers,
+            body: body,
+            label: '',
+            summary: '',
+          ),
+          realId: rpcResult == null ? null : _rpcRowId(rpcResult),
+          rpcResult: rpcResult);
+
+  /// Same for a queued (or just sent) [item]. [realId]: the server's id for a new Price Compare product;
+  /// [rpcResult]: the function's answer (the saved product row).
+  Future<void> noteItem(String owner, QueuedItem item, {String? realId, String? rpcResult}) async {
     try {
-      final table = _tableFromUrl(url);
-      if (table == null || body == null) return;
-      final snap = (await snapsFor(owner))[table];
-      if (snap == null) return;
-      final parsed = jsonDecode(body);
-      if (method == 'POST') {
-        final now = DateTime.fromMillisecondsSinceEpoch(createdAt ?? DateTime.now().millisecondsSinceEpoch).toUtc().toIso8601String();
-        for (final r in (parsed is List ? parsed : [parsed])) {
-          if (r is! Map || r['id'] == null) continue;
-          final i = snap.rows.indexWhere((x) => '${x['id']}' == '${r['id']}');
-          final row = {'created_at': now, 'updated_at': now, 'is_deleted': false, ...Map<String, dynamic>.from(r)};
-          if (i >= 0) {
-            snap.rows[i] = {...snap.rows[i], ...row};
-          } else {
-            snap.rows.add(row);
-          }
-        }
-      } else if (method == 'PATCH' && parsed is Map) {
-        final id = _idFromUrl(url);
-        final i = id == null ? -1 : snap.rows.indexWhere((x) => '${x['id']}' == id);
-        if (i < 0) return;
-        snap.rows[i] = {...snap.rows[i], ...Map<String, dynamic>.from(parsed)};
-      } else {
-        return;
+      var ops = item.ops(realId: realId);
+      if (rpcResult != null) {
+        final row = _rpcRow(rpcResult);
+        if (row != null) ops = [...ops, PendingOp('price_compare_products', OpKind.upsert, row: row)];
       }
-      _snapDirty.add('$owner|$table');
+      if (ops.isEmpty) return;
+      final snaps = await snapsFor(owner);
+      for (final table in ops.map((o) => o.table).toSet()) {
+        final snap = snaps[table];
+        if (snap == null) continue;
+        final next = applyOps(table, snap.rows, ops);
+        snap.rows
+          ..clear()
+          ..addAll(next);
+        _snapDirty.add('$owner|$table');
+      }
       _snapSave?.cancel();
       _snapSave = Timer(const Duration(seconds: 2), _saveDirty);
     } catch (e, st) {
@@ -1029,8 +1181,13 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
   /// Returns null when nothing changes.
   Future<({int status, Uint8List body})?> mergePending(String owner, String table, Uri url, Map<String, String> headers, int status, Uint8List body) async {
     final src = owner == _owner ? items : await store.all();
-    final pend = [for (final i in src) if (i.ownerId == owner && i.pending && i.kind == ReqKind.rest && _tableFromUrl(i.url) == table) i];
-    if (pend.isEmpty) return null;
+    final ops = [
+      for (final i in src)
+        if (i.ownerId == owner && i.pending && (i.kind == ReqKind.rest || i.kind == ReqKind.rpc))
+          for (final o in i.ops())
+            if (o.table == table) o
+    ];
+    if (ops.isEmpty) return null;
     final LocalQuery q;
     try {
       q = LocalQuery.parse(table, url);
@@ -1054,65 +1211,28 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
           if (r is Map) Map<String, dynamic>.from(r),
       if (decoded is Map) Map<String, dynamic>.from(decoded),
     ];
-
-    final news = <String, Map<String, dynamic>>{};
-    final patches = <String, Map<String, dynamic>>{};
-    for (final i in pend) {
-      dynamic parsed;
-      try {
-        parsed = jsonDecode(i.body ?? 'null');
-      } catch (_) {
-        continue;
-      }
-      if (i.method == 'POST') {
-        final at = DateTime.fromMillisecondsSinceEpoch(i.createdAt).toUtc().toIso8601String();
-        for (final r in (parsed is List ? parsed : [parsed])) {
-          if (r is Map && r['id'] != null) news['${r['id']}'] = {'created_at': at, 'updated_at': at, 'is_deleted': false, ...Map<String, dynamic>.from(r), offlineRowKey: true};
-        }
-      } else if (i.method == 'PATCH' && parsed is Map) {
-        final id = _idFromUrl(i.url);
-        if (id == null) continue;
-        final p = Map<String, dynamic>.from(parsed);
-        if (news.containsKey(id)) {
-          news[id]!.addAll(p);
-        } else {
-          patches[id] = {...?patches[id], ...p};
-        }
-      }
-    }
-
-    final snaps = (news.isEmpty) ? const <String, Snapshot>{} : await snapsFor(owner);
-    List<Map<String, dynamic>>? others(String t) => snaps[t]?.rows;
-    var changed = false;
-    final out = <Map<String, dynamic>>[];
-    for (final r in list) {
-      final id = '${r['id']}';
-      final n = news.remove(id);
-      final p = patches[id];
-      if (n == null && p == null) {
-        out.add(r);
-        continue;
-      }
-      changed = true;
-      final edit = n ?? p!;
-      final merged = {...r, for (final e in edit.entries) if (r.containsKey(e.key)) e.key: e.value, offlineRowKey: true};
-      if (q.failsOn({...edit}, edit.keys)) continue; // e.g. deleted while offline
-      out.add(merged);
-    }
-    final added = <Map<String, dynamic>>[];
-    if ((q.offset ?? 0) == 0) {
-      for (final n in news.values) {
-        if (q.matches(n)) added.add(q.project(n, others));
-      }
-    }
-    if (!changed && added.isEmpty) return null;
-    final combined = [...added.reversed, ...out];
-    q.sort(combined);
+    final snaps = await snapsFor(owner);
+    final byId = <String, Map<String, dynamic>>{for (final r in snaps[table]?.rows ?? const <Map<String, dynamic>>[]) '${r['id']}': r};
+    final combined = mergeIntoAnswer(table, list, ops, q, full: (id) => byId[id], others: (t) => snaps[t]?.rows);
+    if (combined == null) return null;
     if (single) {
       if (combined.length != 1) return null;
       return (status: 200, body: utf8.encode(jsonEncode(combined.single)));
     }
     return (status: 200, body: utf8.encode(jsonEncode(combined)));
+  }
+}
+
+/// The id in a write function's answer (a row object, or a list with one row).
+String? _rpcRowId(String body) => _rpcRow(body)?['id']?.toString();
+
+Map<String, dynamic>? _rpcRow(String body) {
+  try {
+    final j = jsonDecode(body);
+    final r = j is List ? (j.isEmpty ? null : j.first) : j;
+    return r is Map && r['id'] != null ? Map<String, dynamic>.from(r) : null;
+  } catch (_) {
+    return null;
   }
 }
 
@@ -1125,6 +1245,7 @@ String _minimalPrefer(Map<String, String> headers) {
 bool _alreadyArrived(QueuedItem item, http.Response res) {
   final b = res.body;
   if (item.kind == ReqKind.rest) return item.method == 'POST' && res.statusCode == 409 && b.contains('_pkey');
+  if (item.kind != ReqKind.storage) return false; // a write function repeats safely by itself (request id)
   return (res.statusCode == 409 || res.statusCode == 400) && (b.contains('Duplicate') || b.contains('already exists'));
 }
 
@@ -1165,6 +1286,7 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
     ];
     return out(201, single ? (rows.isEmpty ? <String, dynamic>{} : rows.first) : rows);
   }
+  if (item.method == 'DELETE') return wantsRows ? out(200, single ? <String, dynamic>{} : <Map<String, dynamic>>[]) : out(204);
   if (!wantsRows) return out(204);
   final idParam = Uri.parse(item.url).queryParameters['id'];
   final id = idParam != null && idParam.startsWith('eq.') ? idParam.substring(3) : null;
@@ -1279,13 +1401,17 @@ class OfflineClient extends http.BaseClient {
     final headers = Map<String, String>.of(request.headers);
     if (request is http.Request) {
       body = request.body;
-      if (cls.kind == ReqKind.rest && request.method.toUpperCase() == 'POST') body = addInsertIds(body) ?? body;
+      if (cls.kind == ReqKind.rest && request.method.toUpperCase() == 'POST' && !isUpsert(request.url, _header(headers, 'prefer'))) {
+        body = addInsertIds(body) ?? body; // an upsert keeps its own key (on_conflict), so no new id there
+      }
+      if (cls.kind != ReqKind.storage) body = q.swapKnownIds(body);
     } else {
       final stream = request.finalize(); // multipart: this also sets content-type with the boundary
       headers.addAll(request.headers);
       raw = await stream.toBytes();
     }
-    final send = http.Request(request.method, request.url)..headers.addAll(headers);
+    final url = q.idMap.isEmpty ? request.url : Uri.parse(q.swapKnownIds(request.url.toString()));
+    final send = http.Request(request.method, url)..headers.addAll(headers);
     if (raw != null) {
       send.bodyBytes = raw;
     } else if (body != null && body.isNotEmpty) {
@@ -1298,16 +1424,34 @@ class OfflineClient extends http.BaseClient {
           if (const {'content-type', 'prefer', 'accept', 'accept-profile', 'content-profile', 'x-upsert', 'cache-control'}.contains(e.key.toLowerCase())) e.key: e.value
       };
       final method = request.method.toUpperCase();
+      String? localId;
+      if (cls.name == 'pc_save_product') {
+        try {
+          final p = jsonDecode(body ?? '{}');
+          if (p is Map && p['_id'] == null) localId = newUuid();
+        } catch (_) {
+          // not JSON: sent as it is, nothing to show in lists
+        }
+      }
       return QueuedItem(
+        meta: {if (localId != null) 'localId': localId},
         ownerId: owner,
         createdAt: DateTime.now().millisecondsSinceEpoch,
         kind: cls.kind,
         method: method,
-        url: request.url.toString(),
+        url: url.toString(),
         headers: keep,
         body: raw == null ? body : null,
-        label: cls.kind == ReqKind.storage ? 'Attachment upload' : '${method == 'POST' ? 'New' : 'Edit'} · ${_tableLabel[cls.name] ?? cls.name}',
-        summary: cls.kind == ReqKind.storage ? Uri.decodeComponent(request.url.pathSegments.last) : summarizeRow(body),
+        label: switch (cls.kind) {
+          ReqKind.storage => 'Attachment upload',
+          ReqKind.rpc => _rpcLabel[cls.name] ?? cls.name,
+          _ => '${method == 'POST' ? 'New' : (method == 'DELETE' ? 'Delete' : 'Edit')} · ${_tableLabel[cls.name] ?? cls.name}',
+        },
+        summary: switch (cls.kind) {
+          ReqKind.storage => Uri.decodeComponent(request.url.pathSegments.last),
+          ReqKind.rpc => _rpcSummary(body),
+          _ => method == 'DELETE' ? '' : summarizeRow(body),
+        },
       );
     }
 
@@ -1316,8 +1460,15 @@ class OfflineClient extends http.BaseClient {
     try {
       final r = await q.inner.send(send).timeout(const Duration(seconds: 30));
       q.markOnline();
-      if (cls.kind == ReqKind.rest && r.statusCode >= 200 && r.statusCode < 300) {
-        unawaited(q.noteWrite(owner, request.method.toUpperCase(), request.url.toString(), body));
+      final ok = r.statusCode >= 200 && r.statusCode < 300;
+      if (ok && cls.kind == ReqKind.rest) {
+        unawaited(q.noteWrite(owner, request.method.toUpperCase(), url.toString(), body, headers: headers));
+      } else if (ok && cls.name == 'pc_save_product') {
+        // Read the answer once to keep the downloaded copy current, then hand the same bytes on.
+        final res = await http.Response.fromStream(r);
+        unawaited(q.noteWrite(owner, 'POST', request.url.toString(), body, rpcResult: res.body));
+        return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode,
+            contentLength: res.bodyBytes.length, headers: res.headers, reasonPhrase: res.reasonPhrase, request: request);
       }
       return r;
     } catch (e) {

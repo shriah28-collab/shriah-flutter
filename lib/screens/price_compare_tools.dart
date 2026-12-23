@@ -17,6 +17,7 @@ import '../logic/price_compare.dart';
 import '../logic/price_search.dart';
 import '../ui/voice.dart';
 import '../ui/widgets.dart';
+import '../core/image_store.dart';
 
 Widget pcThumb(dynamic url, double size) => ClipRRect(
       borderRadius: BorderRadius.circular(size * .24),
@@ -26,7 +27,7 @@ Widget pcThumb(dynamic url, double size) => ClipRRect(
         color: AppColors.soft,
         child: '${url ?? ''}'.isEmpty
             ? Icon(Lucide.package, size: size * .45, color: AppColors.muted)
-            : Image.network('$url', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: size * .45, color: AppColors.muted)),
+            : Image(image: StoredImage('$url'), fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: size * .45, color: AppColors.muted)),
       ),
     );
 

@@ -14,6 +14,7 @@ import '../ui/offline_bar.dart';
 import '../ui/topbar.dart';
 import '../ui/widgets.dart';
 import '../core/log.dart';
+import '../core/image_store.dart';
 
 const landingPages = [
   ['summary', 'Home / Summary'], ['shop', 'Shop'], ['reports', 'Reports'], ['daily-closing', 'Daily Closing'], ['ai-insights', 'ShRiAh AI (Ask AI)'],
@@ -400,7 +401,7 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
       safeSet(() => online = false);
     }
     try {
-      final b = await q.savedCopySize();
+      final b = await q.savedCopySize() + await ImageStore.size();
       safeSet(() => copyBytes = b);
     } catch (e, st) {
       logError('settings:offline-size', e, st);
@@ -449,6 +450,7 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
                     return;
                   }
                   await q.clearCache();
+                  await ImageStore.clear();
                   toast('Offline data copy cleared');
                   _check();
                 },

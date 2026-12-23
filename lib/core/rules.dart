@@ -8,11 +8,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../ui/popup.dart';
 import '../ui/widgets.dart';
+import 'config.dart';
 import 'format.dart';
 import 'i18n.dart';
 import 'theme.dart';
 import 'session.dart';
 import 'log.dart';
+import 'image_store.dart';
 
 // ---------------- Entry rules ----------------
 class EntryRules {
@@ -153,6 +155,9 @@ Future<String?> signedAttachmentUrl(String? input, {String bucket = attachmentsB
   if (path == null) return input != null && input.startsWith('http') ? input : null;
   final hit = _signed['$bucket/$path'];
   if (hit != null && hit.$2.isAfter(DateTime.now().add(const Duration(seconds: 30)))) return hit.$1;
+  // Kept on the phone (shown before, or uploaded from here): no link from the server needed.
+  final local = '$supabaseUrl/storage/v1/object/sign/$bucket/${Uri.encodeComponent(path).replaceAll('%2F', '/')}';
+  if (isImageUrl(path) && await ImageStore.has(local)) return local;
   try {
     final url = await db.storage.from(bucket).createSignedUrl(path, 3600);
     _signed['$bucket/$path'] = (url, DateTime.now().add(const Duration(minutes: 55)));

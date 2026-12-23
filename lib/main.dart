@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/calc.dart';
 import 'core/config.dart';
 import 'core/i18n.dart';
+import 'core/image_store.dart';
 import 'core/offline.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   );
   offline.tokenProvider = freshAccessToken;
   offline.onFlushed = announceOfflineSync;
+  offline.afterDownload = prefetchProductPhotos;
   offline.start();
   await I18n.instance.load();
   await WorkingDate.instance.load();

@@ -5,6 +5,7 @@ import 'lucide.dart';
 import '../core/pc_memos.dart';
 import '../core/theme.dart';
 import 'attachments.dart';
+import '../core/image_store.dart';
 
 /// Runs [resolveMemo] once per value (a rebuild does not ask for a new link).
 class _Resolved extends StatefulWidget {
@@ -37,7 +38,7 @@ class MemoThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = Icon(Lucide.image, size: 18, color: AppColors.muted);
-    return _Resolved(value, (url, _) => url == null ? icon : Image.network(url, fit: BoxFit.cover, errorBuilder: (a, b, c) => icon));
+    return _Resolved(value, (url, _) => url == null ? icon : Image(image: StoredImage(url), fit: BoxFit.cover, errorBuilder: (a, b, c) => icon));
   }
 }
 

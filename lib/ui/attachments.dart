@@ -13,6 +13,7 @@ import '../core/i18n.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../core/image_store.dart';
 
 class PickedFile {
   final String name;
@@ -57,7 +58,9 @@ Future<String> uploadAttachment(PickedFile f, String folder, {String bucket = at
   final uid = AppSession.instance.user!.id;
   final path = '$uid/$folder/${DateTime.now().millisecondsSinceEpoch}.${f.ext}';
   await db.storage.from(bucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: f.contentType));
-  return db.storage.from(bucket).getPublicUrl(path);
+  final url = db.storage.from(bucket).getPublicUrl(path);
+  if (f.ext != 'pdf') await ImageStore.remember(url, f.bytes); // shows at once, also offline (before it reaches the server)
+  return url;
 }
 
 class AttachmentView extends StatelessWidget {
@@ -85,7 +88,7 @@ class AttachmentView extends StatelessWidget {
           if (isImageUrl(url))
             GestureDetector(
               onTap: () => _full(context, url),
-              child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(url, height: 240, fit: BoxFit.contain)),
+              child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: StoredImage(url), height: 240, fit: BoxFit.contain)),
             ),
         ]);
       },
@@ -97,7 +100,7 @@ class AttachmentView extends StatelessWidget {
         builder: (d) => Dialog.fullscreen(
           backgroundColor: Colors.black,
           child: Stack(children: [
-            Center(child: InteractiveViewer(child: Image.network(url))),
+            Center(child: InteractiveViewer(child: Image(image: StoredImage(url)))),
             Positioned(
               right: 4,
               child: SafeArea(

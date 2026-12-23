@@ -37,6 +37,7 @@ import '../ui/offline_bar.dart';
 import 'price_compare_import.dart';
 import 'price_compare_invoice_rules.dart';
 import 'price_compare_tools.dart';
+import '../core/image_store.dart';
 
 const productImagesBucket = 'shop-product-images';
 
@@ -45,7 +46,9 @@ Future<String> uploadProductFile(PickedFile f, {String prefix = ''}) async {
   final ext = f.ext == 'pdf' ? 'pdf' : 'jpg';
   final path = '$prefix${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 30).toRadixString(36)}.$ext';
   await db.storage.from(productImagesBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: ext == 'pdf' ? 'application/pdf' : 'image/jpeg', cacheControl: '31536000'));
-  return db.storage.from(productImagesBucket).getPublicUrl(path);
+  final url = db.storage.from(productImagesBucket).getPublicUrl(path);
+  if (ext != 'pdf') await ImageStore.remember(url, f.bytes); // the photo shows at once, also offline
+  return url;
 }
 
 /// White background instead of the shelf behind the product (same service as the web cleanProductImage).

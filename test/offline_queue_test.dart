@@ -50,7 +50,9 @@ void main() {
     Classified? c(String path, String m) => classifyRequest(Uri.parse('$base$path'), m, b);
     expect(c('/rest/v1/shop_entries', 'POST')?.kind, ReqKind.rest);
     expect(c('/rest/v1/shop_entries?id=eq.1', 'PATCH')?.kind, ReqKind.rest);
-    expect(c('/rest/v1/shop_entries?id=eq.1', 'DELETE'), isNull);
+    expect(c('/rest/v1/shop_entries?id=eq.1', 'DELETE')?.kind, ReqKind.rest);
+    expect(c('/rest/v1/profiles?id=eq.1', 'DELETE'), isNull);
+    expect(c('/rest/v1/rpc/pc_save_product', 'POST')?.kind, ReqKind.rpc);
     expect(c('/rest/v1/profiles', 'POST'), isNull);
     expect(c('/rest/v1/profiles?select=*', 'GET')?.kind, ReqKind.read);
     expect(c('/rest/v1/rpc/my_access_basics', 'POST')?.kind, ReqKind.read);
@@ -314,5 +316,103 @@ void main() {
     server.answer = (r) => http.Response('', 201);
     expect((await q.flush()).sent, 1);
     expect(server.seen.last.url.path, '/rest/v1/shop_entries');
+  });
+
+  http.Request req(String method, String pq, [Object? body, Map<String, String> extra = const {}]) => http.Request(method, Uri.parse('$base/rest/v1/$pq'))
+    ..headers.addAll({'Authorization': 'Bearer ${jwt('u1')}', 'Content-Type': 'application/json', ...extra})
+    ..body = body == null ? '' : jsonEncode(body);
+
+  test('offline delete: hidden from the lists at once, sent later, gone from the phone copy', () async {
+    final (q, client, server) = await setup();
+    server.answer = (r) => r.url.pathSegments.last == 'employee_expenses'
+        ? http.Response(jsonEncode([{'id': 'x1', 'employee_id': 'E', 'amount': 5, 'is_deleted': false}, {'id': 'x2', 'employee_id': 'E', 'amount': 7, 'is_deleted': false}]), 200)
+        : http.Response('[]', 200);
+    await q.download();
+    server.online = false;
+    expect((await client.send(req('DELETE', 'employee_expenses?id=eq.x1'))).statusCode, 204);
+    expect(q.pending, 1);
+    expect(q.items.single.label, 'Delete · Employee expense');
+    final l = await listOf(client, 'employee_expenses?select=id,amount&employee_id=eq.E&is_deleted=eq.false&order=txn_date.desc');
+    expect(l.map((r) => r['id']), ['x2']);
+    server.online = true;
+    server.answer = (r) => http.Response('', 204);
+    expect((await q.flush()).sent, 1);
+    expect(server.seen.last.method, 'DELETE');
+    expect((await q.snapsFor('u1'))['employee_expenses']!.rows.map((r) => r['id']), ['x2']);
+  });
+
+  test('an upsert keeps its own key: no phone-made id is added', () async {
+    final (q, client, server) = await setup();
+    server.online = false;
+    await client.send(req('POST', 'price_compare_name_aliases?on_conflict=company_id,invoice_name', {'company_id': 'C', 'invoice_name': 'RICE 5KG', 'product_id': 'P'},
+        {'Prefer': 'resolution=merge-duplicates'}));
+    server.online = true;
+    server.answer = (r) => http.Response('', 201);
+    await q.flush();
+    final sent = jsonDecode(server.seen.last.body) as Map;
+    expect(sent.containsKey('id'), isFalse);
+    expect(server.seen.last.headers['Prefer'], contains('resolution=merge-duplicates'));
+  });
+
+  test('Price Compare offline: a new product with prices shows in the lists, then gets the server id for later edits', () async {
+    final (q, client, server) = await setup();
+    server.answer = (r) => http.Response('[]', 200);
+    await q.download();
+    server.online = false;
+    final save = req('POST', 'rpc/pc_save_product', {
+      '_request': 'r1',
+      '_id': null,
+      '_product': {'name': ' Rice 5kg ', 'sale_price': 20},
+      '_changes': [
+        {'supplier_name': 'Al Noor', 'purchase_price': 15, 'price_unit': 'ctn', 'record_date': '2026-12-20'}
+      ],
+    });
+    final res = await http.Response.fromStream(await client.send(save));
+    expect(res.statusCode, 200);
+    final row = jsonDecode(res.body) as Map;
+    final localId = row['id'] as String;
+    expect(row['name'], 'Rice 5kg');
+    expect(isOfflinePending(row), isTrue);
+    expect(q.items.single.label, 'Price Compare product');
+
+    final products = await listOf(client, 'price_compare_products?select=id,name,sale_price&order=name.asc');
+    expect(products.single['id'], localId);
+    final records = await listOf(client, 'price_compare_records?select=*&product_id=eq.$localId&order=record_date.desc');
+    expect(records.single['supplier_name'], 'Al Noor');
+    expect(isOfflinePending(records.single as Map), isTrue);
+
+    // a second offline edit of the same new product (it still has the phone's id)
+    await client.send(req('POST', 'rpc/pc_save_product', {'_request': 'r2', '_id': localId, '_product': {'sale_price': 22}, '_changes': []}));
+    final p2 = await listOf(client, 'price_compare_products?select=id,sale_price');
+    expect(p2.single['sale_price'], 22);
+
+    server.online = true;
+    server.answer = (r) {
+      final p = jsonDecode(r.body) as Map;
+      return http.Response(jsonEncode({'id': 'REAL', 'name': 'Rice 5kg', 'sale_price': p['_request'] == 'r2' ? 22 : 20}), 200);
+    };
+    expect((await q.flush()).sent, 2);
+    expect(server.seen.first.headers['Prefer'], isNull);
+    expect((jsonDecode(server.seen.first.body) as Map)['_id'], isNull);
+    expect((jsonDecode(server.seen.last.body) as Map)['_id'], 'REAL'); // swapped before sending
+    expect((await q.snapsFor('u1'))['price_compare_products']!.rows.single['id'], 'REAL');
+    // a screen still holding the phone's id: its next save goes out with the real id
+    await client.send(req('POST', 'rpc/pc_save_product', {'_request': 'r3', '_id': localId, '_product': {}, '_changes': []}));
+    expect((jsonDecode(server.seen.last.body) as Map)['_id'], 'REAL');
+  });
+
+  test('approval request and delete reason wait on the phone too', () async {
+    final (q, client, server) = await setup();
+    server.online = false;
+    final a = await http.Response.fromStream(await client.send(req('POST', 'rpc/er_request_approval', {'_action': 'edit', '_entry': 'e1', '_type': 'sale', '_amount': 5, '_reason': 'old day'})));
+    expect(a.statusCode, 200);
+    expect(jsonDecode(a.body), isA<String>());
+    expect((await client.send(req('POST', 'rpc/er_log_delete_reason', {'_table': 'shop_entries', '_row': 'e1', '_reason': 'typo'}))).statusCode, 204);
+    expect(q.pending, 2);
+    // a real rejection of a function is never taken as "already arrived"
+    server.online = true;
+    server.answer = (r) => http.Response('{"message":"Price already exists"}', 400);
+    final f = await q.flush();
+    expect(f.failed, 2);
   });
 }

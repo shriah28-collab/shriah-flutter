@@ -10,6 +10,7 @@ import 'access.dart';
 import 'location_tracker.dart';
 import 'log.dart';
 import 'offline.dart';
+import 'image_store.dart';
 
 SupabaseClient get db => Supabase.instance.client;
 
@@ -197,6 +198,7 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_localKey);
       await OfflineQueue.instance.clearCache();
+      await ImageStore.clear();
     } catch (e, st) {
       logError('session:offline-cache', e, st);
     }
