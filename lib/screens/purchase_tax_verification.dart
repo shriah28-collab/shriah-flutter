@@ -15,6 +15,21 @@ class _FinalVerificationState extends State<_FinalVerification> {
   String? path;
   bool busy = false;
 
+  Future<void> _attach(String from) async {
+    final file = await pickAttachmentFrom(from);
+    if (file == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      final p = '${AppSession.instance.user!.id}/${widget.shopId}/${widget.date}/${DateTime.now().microsecondsSinceEpoch}.${file.ext}';
+      await db.storage.from(ptVerifyBucket).uploadBinary(p, file.bytes, fileOptions: FileOptions(contentType: file.contentType));
+      safeSet(() => path = p);
+      toast('Image uploaded');
+    } catch (e) {
+      toast('Upload failed: $e', error: true);
+    }
+    safeSet(() => busy = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final v = widget.v, f = widget.f;
@@ -75,26 +90,24 @@ class _FinalVerificationState extends State<_FinalVerification> {
                 ),
             ]),
           ] else if (v['can_final'] == true) ...[
-            OutlinedButton.icon(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      final file = await pickAttachment(context, allowPdf: false);
-                      if (file == null) return;
-                      setState(() => busy = true);
-                      try {
-                        final p = '${AppSession.instance.user!.id}/${widget.shopId}/${widget.date}/${DateTime.now().microsecondsSinceEpoch}.${file.ext}';
-                        await db.storage.from(ptVerifyBucket).uploadBinary(p, file.bytes, fileOptions: FileOptions(contentType: file.contentType));
-                        setState(() => path = p);
-                        toast('Image uploaded');
-                      } catch (e) {
-                        toast('Upload failed: $e', error: true);
-                      }
-                      if (mounted) setState(() => busy = false);
-                    },
-              icon: Icon(path == null ? Lucide.camera : Lucide.circleCheck),
-              label: Text(tr(path == null ? 'Attach verification image' : 'Image attached')),
-            ),
+            Text('${widget.date} · ${pending.toInt()} ${tr('pending')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            const SizedBox(height: 8),
+            if (path == null)
+              Row(children: [
+                for (final (i, x) in const [(Lucide.camera, 'Take Photo', 'camera'), (Lucide.image, 'Choose Image', 'gallery')].indexed) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(58)),
+                      onPressed: busy ? null : () => _attach(x.$3),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(x.$1, size: 17, color: AppColors.primary), const SizedBox(height: 3), Text(tr(x.$2), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))]),
+                    ),
+                  ),
+                ],
+              ])
+            else
+              Row(children: [const Icon(Lucide.circleCheck, size: 17, color: AppColors.success), const SizedBox(width: 8), Expanded(child: Text(tr('Image attached'), style: const TextStyle(fontSize: 13))), TextButton(onPressed: busy ? null : () => _attach('gallery'), child: Text(tr('Change')))]),
+            const SizedBox(height: 8),
             if (blocker != null) Text(tr(blocker), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
             FilledButton(
               onPressed: busy || !ready || path == null || widget.locked
@@ -242,178 +255,201 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
         }
       }
 
+      const money = TextInputType.numberWithOptions(decimal: true);
+      Future<void> readQr() async {
+        final raw = await scanBarcode(ctx, title: 'QR Reader');
+        if (raw == null) return;
+        final q = decodeZatcaQr(raw);
+        if (q == null) return toast('This is not an invoice QR code', error: true);
+        final vatQ = (q[2] ?? '').replaceAll(RegExp(r'\D'), '');
+        final co = vatQ.isEmpty ? null : companies.where((c) => '${c['vat_number'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == vatQ).firstOrNull;
+        final day = RegExp(r'^\d{4}-\d{2}-\d{2}').firstMatch(q[3] ?? '')?.group(0);
+        final tot = double.tryParse(q[4] ?? '');
+        set(() {
+          if (co != null) {
+            companyId = '${co['id']}';
+            vatNo = '${co['vat_number'] ?? ''}';
+          }
+          if (day != null) invDate = day;
+          if (tot != null && tot > 0) {
+            amount.text = tot.toStringAsFixed(2);
+            mode = 'inclusive';
+          }
+        });
+        toast(co == null ? 'QR read — company not found, pick it' : 'QR read: company, date and amount filled');
+      }
+
+      void checkInvoice(String v) {
+        dupTimer?.cancel();
+        dupTimer = Timer(const Duration(milliseconds: 400), () async {
+          final q = v.trim();
+          String? found;
+          if (q.length >= 2 && companyId != null) {
+            try {
+              var qy = db.from('pt_entries').select('entry_date').eq('company_id', companyId!).eq('entry_type', 'purchase').eq('is_deleted', false).ilike('invoice_no', q.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}'));
+              if (edit != null) qy = qy.neq('id', edit['id']);
+              final hit = rows(await qy.limit(1));
+              if (hit.isNotEmpty) found = '${hit.first['entry_date']}';
+            } catch (e, st) {
+              logError('pt duplicate invoice check', e, st);
+            }
+          }
+          if (ctx.mounted) set(() => dupDate = found);
+        });
+      }
+
+      Future<void> attach(String from) async {
+        try {
+          final f = await pickAttachmentFrom(from);
+          if (f != null) set(() => atts.add(f));
+        } catch (e) {
+          toastError(e);
+        }
+      }
+
+      Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]);
+      Widget fold(IconData? icon, String title, String? right, List<Widget> children) => Container(
+            margin: const EdgeInsets.only(top: 12),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+            child: Theme(
+              data: Theme.of(ctx).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                dense: true,
+                tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                title: Row(children: [
+                  if (icon != null) ...[Icon(icon, size: 14, color: AppColors.muted), const SizedBox(width: 8)],
+                  Text(tr(title), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(right ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+                ]),
+                children: children,
+              ),
+            ),
+          );
       return Scaffold(
         appBar: SheetBar(title: Text(tr(edit != null ? 'Edit Entry' : 'New Entry'))),
-        body: ListView(padding: const EdgeInsets.all(14), children: [
-          if (edit == null && canCashIn)
-            SegmentedButton<String>(
-              segments: [ButtonSegment(value: 'purchase', label: Text(tr('Purchase'))), ButtonSegment(value: 'cash_in', label: Text(tr('Cash Received')))],
-              selected: {kind},
-              onSelectionChanged: (s) => set(() => kind = s.first),
-            ),
-          if (purchase) ...[
-            Labeled(tr('Company'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
-              key: const Key('pt-company'),
-              initialValue: companyId,
-              isExpanded: true,
-              decoration: InputDecoration(),
-              items: [for (final c in companies.where((c) => c['is_active'] != false || c['id'] == companyId)) DropdownMenuItem(value: '${c['id']}', child: Text('${c['name']}', overflow: TextOverflow.ellipsis))],
-              onChanged: (v) => set(() {
-                companyId = v;
-                vatNo = '${companies.firstWhere((c) => c['id'] == v)['vat_number'] ?? ''}';
-              }),
-            )),
-            KV('Company VAT Number', vatNo.isEmpty ? (companyId == null ? tr('Select a company') : tr('VAT Number not available')) : vatNo),
-            OutlinedButton.icon(
-              key: const Key('pt-qr'),
-              icon: const Icon(Lucide.scanLine),
-              label: Text(tr('QR Reader')),
-              onPressed: () async {
-                final raw = await scanBarcode(ctx, title: 'QR Reader');
-                if (raw == null) return;
-                final q = decodeZatcaQr(raw);
-                if (q == null) return toast('This is not an invoice QR code', error: true);
-                final vatQ = (q[2] ?? '').replaceAll(RegExp(r'\D'), '');
-                final co = vatQ.isEmpty ? null : companies.where((c) => '${c['vat_number'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == vatQ).firstOrNull;
-                final day = RegExp(r'^\d{4}-\d{2}-\d{2}').firstMatch(q[3] ?? '')?.group(0);
-                final tot = double.tryParse(q[4] ?? '');
-                set(() {
-                  if (co != null) {
-                    companyId = '${co['id']}';
-                    vatNo = '${co['vat_number'] ?? ''}';
-                  }
-                  if (day != null) invDate = day;
-                  if (tot != null && tot > 0) {
-                    amount.text = tot.toStringAsFixed(2);
-                    mode = 'inclusive';
-                  }
-                });
-                toast(co == null ? 'QR read — company not found, pick it' : 'QR read: company, date and amount filled');
-              },
-            ),
-            Labeled(tr('Tax Invoice Number *'), child: TextField(
-              key: const Key('pt-invoice'),
-              controller: invoice,
-              decoration: InputDecoration(errorText: dupDate == null ? null : '${tr('Already entered on')} $dupDate'),
-              onChanged: (v) {
-                dupTimer?.cancel();
-                dupTimer = Timer(const Duration(milliseconds: 400), () async {
-                  final q = v.trim();
-                  String? found;
-                  if (q.length >= 2 && companyId != null) {
-                    try {
-                      var qy = db.from('pt_entries').select('entry_date').eq('company_id', companyId!).eq('entry_type', 'purchase').eq('is_deleted', false).ilike('invoice_no', q.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}'));
-                      if (edit != null) qy = qy.neq('id', edit['id']);
-                      final hit = rows(await qy.limit(1));
-                      if (hit.isNotEmpty) found = '${hit.first['entry_date']}';
-                    } catch (_) {}
-                  }
-                  if (ctx.mounted) set(() => dupDate = found);
-                });
-              },
-            )),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () async {
-                    final x = await pickDate(ctx, DateTime.parse(invDate.isEmpty ? riyadhToday() : invDate));
-                    if (x != null) set(() => invDate = ymd(x));
-                  },
-                  child: Text('${tr('Tax Invoice Date')}: $invDate'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              DropdownButton<String>(
-                value: mode,
-                items: [DropdownMenuItem(value: 'inclusive', child: Text(tr('Inclusive'))), DropdownMenuItem(value: 'exclusive', child: Text(tr('Exclusive')))],
-                onChanged: (v) => set(() => mode = v ?? mode),
-              ),
-            ]),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 20), children: [
+          if (edit == null && canCashIn) ...[
+            SegmentTabs(items: const [['purchase', 'Purchase'], ['cash_in', 'Cash Received']], value: kind, onChanged: (v) => set(() => kind = v), keyPrefix: 'pt-kind-'),
+            const SizedBox(height: 10),
           ],
-          Labeled(tr(purchase ? (mode == 'inclusive' ? 'Purchase After Tax (SAR)' : 'Purchase Before Tax (SAR)') : 'Amount (SAR)'), child: TextField(
-            key: const Key('pt-amount'),
-            controller: amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(),
-            onChanged: (_) => set(() {}),
-          )),
           if (purchase) ...[
-            ExpansionTile(
-              title: Text(tr('VAT Settings'), style: const TextStyle(fontSize: 14)),
-              subtitle: Text('${_treat[treatment]} · ${_class[klass]} · ${treatment == 'standard' ? '${rate.text}%' : '0%'}', style: const TextStyle(fontSize: 12)),
-              children: [
-                Labeled(tr('VAT Treatment'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: treatment, decoration: InputDecoration(), items: [for (final e in _treat.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => treatment = v ?? treatment))),
-                Labeled(tr('Classification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: klass, decoration: InputDecoration(), items: [for (final e in _class.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))], onChanged: (v) => set(() => klass = v ?? klass))),
-                Labeled(tr('VAT Rate (%)'), child: TextField(controller: rate, enabled: treatment == 'standard', keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {}))),
-              ],
-            ),
-            FieldLabel('Payment Type'),
-            Wrap(spacing: 6, children: [
-              for (final m in const ['cash', 'bank', 'due', 'split'])
-                ChoicePill(
-                  label: Text(tr(m[0].toUpperCase() + m.substring(1))),
-                  selected: payMode == m,
-                  onSelected: (_) => set(() {
-                    payMode = m;
-                    if (m == 'split') {
-                      cashC.clear();
-                      bankC.clear();
-                    }
-                  }),
-                ),
-            ]),
-            if (payMode == 'split')
-              Row(children: [
-                Expanded(child: Labeled(tr('Cash Amount (SAR)'), child: TextField(controller: cashC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {})))),
-                const SizedBox(width: 8),
-                Expanded(child: Labeled(tr('Bank Amount (SAR)'), child: TextField(controller: bankC, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(), onChanged: (_) => set(() {})))),
-              ]),
-            Row(children: [
-              Expanded(child: KV('Cash Paid', payErr != null ? '—' : fsar(pay.cash))),
-              const SizedBox(width: 6),
-              Expanded(child: KV('Bank Paid', payErr != null ? '—' : fsar(pay.bank))),
-            ]),
-            KV('Remaining Due', payErr != null ? '—' : fsar(pay.due), color: payErr != null ? AppColors.danger : null),
-            if (payErr != null) Text(tr(payErr), style: const TextStyle(color: AppColors.danger, fontSize: 12)),
-            if ((bankH ?? 0) > 0)
-              ExpansionTile(title: Text(tr('Bank details (optional)'), style: const TextStyle(fontSize: 13)), children: [
-                Labeled(tr('Bank Payment Method'), child: TextField(controller: bankMethod, decoration: InputDecoration())),
-                Labeled(tr('Bank Account'), child: TextField(controller: bankAcc, decoration: InputDecoration())),
-                Labeled(tr('Transaction Reference'), child: TextField(controller: bankRef, decoration: InputDecoration())),
-              ]),
-            Card(
-              color: AppColors.border.withValues(alpha: .4),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Row(children: [
-                  Expanded(child: Column(children: [Text(tr('Before Tax'), style: const TextStyle(fontSize: 11)), Text(fsar(calc.net), style: const TextStyle(fontWeight: FontWeight.w700))])),
-                  Expanded(child: Column(children: [Text(tr('VAT Amount'), style: const TextStyle(fontSize: 11)), Text(fsar(calc.vat), style: const TextStyle(fontWeight: FontWeight.w700))])),
-                  Expanded(child: Column(children: [Text(tr('After Tax'), style: const TextStyle(fontSize: 11)), Text(fsar(calc.gross), style: const TextStyle(fontWeight: FontWeight.w700))])),
-                ]),
-              ),
-            ),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: recoverable == true, title: Text(tr('Input VAT is recoverable')), onChanged: (v) => set(() => recoverable = v ?? true)),
-            Wrap(spacing: 6, children: [
-              for (final f in atts) InputChip(label: Text(f.name, overflow: TextOverflow.ellipsis), onDeleted: () => set(() => atts.remove(f))),
-              ActionChip(
-                avatar: const Icon(Lucide.camera, size: 16),
-                label: Text(tr('Invoice photo')),
-                onPressed: () async {
-                  final f = await pickAttachment(ctx);
-                  if (f != null) set(() => atts.add(f));
+            if (edit == null) ...[
+              FilledButton.icon(key: const Key('pt-qr'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)), onPressed: readQr, icon: const Icon(Lucide.scanLine, size: 18), label: Text(tr('QR Reader'))),
+              const SizedBox(height: 4),
+              Text(tr('QR: fast, no photo'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            ],
+            Labeled(
+              tr('Company'),
+              child: PickField(
+                key: const Key('pt-company'),
+                title: 'Choose company',
+                hint: 'Choose company…',
+                value: companyId,
+                options: [
+                  for (final c in companies.where((c) => c['is_active'] != false || '${c['id']}' == companyId))
+                    (value: '${c['id']}', label: or(c['code'], '${c['name']}'), sub: or(c['code'], '').isEmpty ? null : '${c['name']}', search: '${c['arabic_name'] ?? ''} ${c['legal_name'] ?? ''} ${c['vat_number'] ?? ''} ${c['cr_number'] ?? ''}'),
+                ],
+                onChanged: (v) {
+                  set(() {
+                    companyId = v;
+                    vatNo = '${companies.firstWhere((c) => '${c['id']}' == v)['vat_number'] ?? ''}';
+                  });
+                  checkInvoice(invoice.text);
                 },
               ),
-            ]),
+            ),
+            pair(
+              Labeled(
+                tr('Company VAT Number'),
+                child: Container(
+                  height: 46,
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                  child: Text(vatNo.isEmpty ? tr(companyId == null ? 'Select a company' : 'VAT Number not available') : vatNo, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: vatNo.isEmpty ? AppColors.muted : null)),
+                ),
+              ),
+              Labeled(tr('Tax Invoice Number *'), child: TextField(key: const Key('pt-invoice'), controller: invoice, onChanged: checkInvoice)),
+            ),
+            if (dupDate != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Already entered on')} ${fmtDate(dupDate)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.danger))),
+            pair(
+              Labeled(tr('Tax Invoice Date'), child: DateField(label: '', value: invDate.isEmpty ? riyadhToday() : invDate, onChanged: (v) => set(() => invDate = v))),
+              Labeled(tr('VAT Calculation Type'), child: SelectBox(value: mode, options: const [('inclusive', 'Inclusive'), ('exclusive', 'Exclusive')], onChanged: (v) => set(() => mode = v))),
+            ),
           ],
-          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
-          const SizedBox(height: 14),
-          FilledButton(
+          Labeled(
+            tr(purchase ? (mode == 'inclusive' ? 'Purchase After Tax (SAR)' : 'Purchase Before Tax (SAR)') : 'Amount (SAR)'),
+            child: TextField(key: const Key('pt-amount'), controller: amount, keyboardType: money, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {})),
+          ),
+          if (purchase) ...[
+            fold(Lucide.percent, 'VAT Settings', '${tr(_treat[treatment]!)} · ${tr(_class[klass]!)} · ${treatment == 'standard' ? '${rate.text}%' : '0%'}', [
+              pair(
+                Labeled(tr('VAT Treatment'), child: SelectBox(value: treatment, options: [for (final e in _treat.entries) (e.key, e.value)], onChanged: (v) => set(() => treatment = v))),
+                Labeled(tr('Classification'), child: SelectBox(value: klass, options: [for (final e in _class.entries) (e.key, e.value)], onChanged: (v) => set(() => klass = v))),
+              ),
+              Labeled(tr('VAT Rate (%)'), child: TextField(controller: rate, enabled: treatment == 'standard', keyboardType: money, onChanged: (_) => set(() {}))),
+            ]),
+            const SizedBox(height: 14),
+            Text(tr('Payment Type'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            EqualChoices(
+              keyPrefix: 'pt-pay-',
+              solid: true,
+              items: const [('cash', 'Cash'), ('bank', 'Bank'), ('due', 'Due'), ('split', 'Split')],
+              value: payMode,
+              onChanged: (m) => set(() {
+                payMode = m;
+                if (m == 'split') {
+                  cashC.clear();
+                  bankC.clear();
+                }
+              }),
+            ),
+            if (payMode == 'split')
+              pair(
+                Labeled(tr('Cash Amount (SAR)'), child: TextField(controller: cashC, keyboardType: money, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {}))),
+                Labeled(tr('Bank Amount (SAR)'), child: TextField(controller: bankC, keyboardType: money, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {}))),
+              ),
+            NumberStrip([('Cash Paid', payErr != null ? '—' : fsar(pay.cash)), ('Bank Paid', payErr != null ? '—' : fsar(pay.bank)), ('Remaining Due', payErr != null ? '—' : fsar(pay.due))], color: payErr != null ? AppColors.danger : null),
+            if (payErr != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(payErr), style: const TextStyle(color: AppColors.danger, fontSize: 12))),
+            if ((bankH ?? 0) > 0)
+              fold(null, 'Bank details (optional)', null, [
+                Labeled(tr('Bank Payment Method'), child: TextField(controller: bankMethod)),
+                Labeled(tr('Bank Account'), child: TextField(controller: bankAcc)),
+                Labeled(tr('Transaction Reference'), child: TextField(controller: bankRef)),
+              ]),
+            NumberStrip([('Before Tax', fsar(calc.net)), ('VAT Amount', fsar(calc.vat)), ('After Tax', fsar(calc.gross))]),
+            InkWell(
+              onTap: () => set(() => recoverable = recoverable != true),
+              child: Row(children: [Checkbox(value: recoverable == true, onChanged: (v) => set(() => recoverable = v ?? true)), Expanded(child: Text(tr('Input VAT is recoverable'), style: const TextStyle(fontSize: 14)))]),
+            ),
+            Text(tr('Attachments'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            Row(children: [
+              for (final (i, x) in const [(Lucide.camera, 'Camera', 'camera'), (Lucide.image, 'Gallery', 'gallery'), (Lucide.fileText, 'PDF', 'pdf')].indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(padding: EdgeInsets.zero), onPressed: saving ? null : () => attach(x.$3), icon: Icon(x.$1, size: 15), label: Text(tr(x.$2), style: const TextStyle(fontSize: 13)))),
+              ],
+            ]),
+            if (atts.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 6, runSpacing: 6, children: [for (final f in atts) InputChip(label: Text(f.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)), onDeleted: () => set(() => atts.remove(f)))])),
+          ],
+          Labeled(tr('Notes'), child: TextField(controller: notes)),
+        ]),
+        bottomNavigationBar: Container(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(ctx).bottom),
+          decoration: BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border))),
+          child: FilledButton.icon(
             key: const Key('pt-save'),
             onPressed: saving || (purchase && payErr != null) ? null : save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(saving ? tr('Saving…') : tr(edit != null ? 'Save Changes' : (purchase ? 'Save Purchase' : 'Save'))),
+            icon: const Icon(Lucide.save, size: 18),
+            label: Text(tr(saving ? 'Saving…' : edit != null ? 'Save Changes' : purchase ? 'Save Purchase' : 'Save'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           ),
-        ]),
+        ),
       );
     }));
   return r == true;

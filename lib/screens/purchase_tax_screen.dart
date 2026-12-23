@@ -23,6 +23,7 @@ import '../logic/purchase_tax_math.dart';
 import '../core/log.dart';
 import '../core/zatca_qr.dart';
 import '../ui/scanner.dart';
+import 'pages.dart';
 export '../logic/purchase_tax_math.dart';
 
 part 'purchase_tax_day.dart';

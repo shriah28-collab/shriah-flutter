@@ -329,12 +329,27 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await t.enterText(find.byKey(const Key('pt-amount')), '115');
     await _pump(t, 1);
     // No cash was received for the day, so record it as a due purchase (cash purchases need cash in hand).
-    await _tap(t, find.widgetWithText(ChoicePill, 'Due'));
+    await _tap(t, find.byKey(const Key('pt-pay-due')));
     await _pump(t, 1);
     await shot(b, t, 'admin_91_pt_form');
     await _tap(t, find.byKey(const Key('pt-save')));
     await _pump(t, 6);
     if (await _count('pt_entries') != before + 1) throw 'purchase tax entry not saved';
+    final row = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('pt-entry-'));
+    if (!await _waitFor(t, row)) throw 'entry not listed';
+    await t.ensureVisible(row.first);
+    await _pump(t, 1);
+    await _tap(t, row.first);
+    await _pump(t, 3);
+    await shot(b, t, 'admin_91_pt_detail');
+    await t.binding.handlePopRoute();
+    await _pump(t, 1);
+    for (final k in ['verification', 'companies', 'ledger']) {
+      await _tap(t, find.byKey(Key('pt-tab-$k')));
+      await _pump(t, 4);
+      await shot(b, t, 'admin_91_pt_tab_$k');
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'purchase tax $k error';
+    }
   });
 
   await _step('admin payroll generate', () async {

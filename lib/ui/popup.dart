@@ -614,3 +614,181 @@ class CountChip extends StatelessWidget {
     );
   }
 }
+
+/// Row of equally wide choices. [solid]: gradient when chosen (payment type), otherwise tinted (filters).
+class EqualChoices extends StatelessWidget {
+  final List<(String, String)> items;
+  final String value;
+  final ValueChanged<String> onChanged;
+  final bool solid;
+  final int perRow;
+  final String keyPrefix;
+  const EqualChoices({super.key, required this.items, required this.value, required this.onChanged, this.solid = false, this.perRow = 4, this.keyPrefix = 'choice-'});
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (var i = 0; i < items.length; i += perRow)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+            child: Row(children: [
+              for (final (n, x) in items.skip(i).take(perRow).indexed) ...[
+                if (n > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: GestureDetector(
+                    key: Key('$keyPrefix${x.$1}'),
+                    onTap: () => onChanged(x.$1),
+                    child: Container(
+                      height: 37,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        gradient: solid && value == x.$1 && UiPrefs.instance.aurora ? primaryGradient() : null,
+                        color: value != x.$1 ? AppColors.card : solid ? (UiPrefs.instance.aurora ? null : AppColors.primary) : AppColors.primary.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: value == x.$1 ? AppColors.primary : AppColors.border),
+                      ),
+                      child: Text(tr(x.$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: value != x.$1 ? AppColors.muted : solid ? Colors.white : AppColors.primary)),
+                    ),
+                  ),
+                ),
+              ],
+            ]),
+          ),
+      ]);
+}
+
+/// Three numbers side by side in one tinted strip.
+class NumberStrip extends StatelessWidget {
+  final List<(String, String)> cells;
+  final Color? color;
+  const NumberStrip(this.cells, {super.key, this.color});
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+        decoration: BoxDecoration(color: (color ?? AppColors.primary).withValues(alpha: .1), borderRadius: BorderRadius.circular(13)),
+        child: Row(children: [
+          for (final c in cells)
+            Expanded(
+              child: Column(children: [
+                Text(tr(c.$1), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                Text(c.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color)),
+              ]),
+            ),
+        ]),
+      );
+}
+
+/// Label left, value right, line after line (the web's details lists).
+class FactList extends StatelessWidget {
+  final List<(String, String)> facts;
+  final double size;
+  const FactList(this.facts, {super.key, this.size = 13});
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (final f in facts)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr(f.$1), style: TextStyle(fontSize: size, color: AppColors.muted)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(f.$2, textAlign: TextAlign.right, style: TextStyle(fontSize: size, fontWeight: FontWeight.w500))),
+            ]),
+          ),
+      ]);
+}
+
+typedef PickOption = ({String value, String label, String? sub, String search});
+
+/// Field that opens a searchable list from the bottom.
+class PickField extends StatelessWidget {
+  final String title;
+  final String? value;
+  final String hint;
+  final List<PickOption> options;
+  final ValueChanged<String> onChanged;
+  final bool small;
+  const PickField({super.key, required this.title, required this.value, required this.options, required this.onChanged, this.hint = '', this.small = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = options.where((o) => o.value == value).firstOrNull;
+    return InkWell(
+      borderRadius: BorderRadius.circular(small ? 12 : 14),
+      onTap: () async {
+        final v = await showSheet<String>(context, (_) => _PickList(title, options, value));
+        if (v != null) onChanged(v);
+      },
+      child: Container(
+        height: small ? 34 : 46,
+        padding: EdgeInsets.symmetric(horizontal: small ? 9 : 13),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(small ? 12 : 14), border: Border.all(color: AppColors.border)),
+        child: Row(children: [
+          Expanded(child: Text(now?.label ?? tr(hint), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: small ? 12 : 14.5, fontWeight: small ? FontWeight.w600 : FontWeight.w500, color: now == null ? AppColors.muted : null))),
+          Icon(Lucide.chevronDown, size: 15, color: AppColors.muted),
+        ]),
+      ),
+    );
+  }
+}
+
+class _PickList extends StatefulWidget {
+  final String title;
+  final List<PickOption> options;
+  final String? value;
+  const _PickList(this.title, this.options, this.value);
+  @override
+  State<_PickList> createState() => _PickListState();
+}
+
+class _PickListState extends State<_PickList> {
+  String q = '';
+  @override
+  Widget build(BuildContext context) {
+    final list = widget.options.where((o) => q.isEmpty || '${o.label} ${o.sub ?? ''} ${o.search}'.toLowerCase().contains(q)).toList();
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 14, 8),
+        child: Row(children: [
+          Expanded(child: Text(tr(widget.title), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700))),
+          RoundClose(onTap: () => Navigator.pop(context)),
+        ]),
+      ),
+      if (widget.options.length > 6)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: TextField(key: const Key('pick-search'), decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr('Search')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
+        ),
+      Flexible(
+        child: ListView.builder(
+          shrinkWrap: true,
+          padding: EdgeInsets.fromLTRB(10, 0, 10, 14 + MediaQuery.paddingOf(context).bottom),
+          itemCount: list.isEmpty ? 1 : list.length,
+          itemBuilder: (c, i) {
+            if (list.isEmpty) return Padding(padding: const EdgeInsets.all(24), child: Text(tr('No matching results'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)));
+            final o = list[i], on = o.value == widget.value;
+            return Material(
+              color: on ? AppColors.primary.withValues(alpha: .1) : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                key: Key('pick-$i'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.pop(context, o.value),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(o.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? AppColors.primary : null)),
+                        if ((o.sub ?? '').isNotEmpty) Text(o.sub!, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      ]),
+                    ),
+                    if (on) Icon(Lucide.check, size: 16, color: AppColors.primary),
+                  ]),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
+}
