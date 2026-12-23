@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ui/popup.dart';
 import '../ui/lucide.dart';
 import 'config.dart';
 import 'i18n.dart';
@@ -53,7 +54,7 @@ Future<void> offerUpdate(BuildContext context) async {
   _shown = true;
   await showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => SheetDialog(
       key: const Key('update-dialog'),
       icon: const Icon(Lucide.smartphone, size: 34),
       title: Text(tr('New update available')),

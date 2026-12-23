@@ -267,6 +267,7 @@ class NotificationBell extends StatelessWidget {
     final o = OrderNotifications.instance;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
+        const SizedBox(width: 20),
         Text(tr('Notifications'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         const SizedBox(width: 6),
         if (o.unread > 0) Pill('${o.unread} ${tr('new')}', color: AppColors.primary),
@@ -276,6 +277,7 @@ class NotificationBell extends StatelessWidget {
           IconButton(tooltip: tr('Mark all read'), icon: const Icon(Lucide.checkCheck, size: 20), onPressed: o.markAllRead),
           IconButton(tooltip: tr('Clear'), icon: const Icon(Lucide.trash2, size: 20), onPressed: o.clear),
         ],
+        const SizedBox(width: 10),
       ]),
       const Divider(),
       if (o.items.isEmpty)

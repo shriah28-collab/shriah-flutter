@@ -139,10 +139,10 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr('Print Product List'))),
+        appBar: SheetBar(title: Text(tr('Print Product List'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Text('${list.length} / ${widget.products.length} ${tr('products')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Include Out of Stock Products')), value: outOfStock, onChanged: (v) => _set(() => outOfStock = v)),
+          SwitchRow(title: Text(tr('Include Out of Stock Products')), value: outOfStock, onChanged: (v) => _set(() => outOfStock = v)),
           Row(children: [
             Expanded(child: _title('Fields to Print')),
             TextButton(onPressed: () => _set(() => fields = {for (final f in _fields) f.$1}), child: Text(tr('Select All'))),
@@ -150,7 +150,7 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
           ]),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (final f in _fields)
-              FilterChip(label: Text(tr(f.$2)), selected: fields.contains(f.$1), onSelected: (on) => _set(() => on ? fields.add(f.$1) : fields.remove(f.$1))),
+              ChoicePill(label: Text(tr(f.$2)), selected: fields.contains(f.$1), onSelected: (on) => _set(() => on ? fields.add(f.$1) : fields.remove(f.$1))),
           ]),
           _title('Paper Size'),
           SegmentedButton<String>(
@@ -166,16 +166,11 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
           ),
           if (fields.length >= 7 && !landscape) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Tip: Landscape is better for this many columns.'), style: const TextStyle(fontSize: 11, color: Color(0xFFB45309)))),
         ]),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: FilledButton.icon(
+        bottomNavigationBar: FormFooter(FilledButton.icon(
               key: const Key('ppl-print'),
               onPressed: busy || fields.isEmpty || list.isEmpty ? null : _print,
               icon: const Icon(Lucide.printer),
               label: Text('${tr(busy ? 'Preparing…' : 'Print / Share PDF')} (${list.length})'),
-            ),
-          ),
-        ),
+            )),
       );
 }

@@ -9,40 +9,64 @@ class _EmployeeWalletTab extends StatelessWidget {
         builder: (context, list, reload) {
           final t = computeWalletTotals(list);
           final admin = AppSession.instance.access!.isAdmin;
+          Future<void> add(String kind) async {
+            if (await openWalletEntry(context, employeeId, kind: kind)) reload();
+          }
+
+          Future<void> act(String v, Map<String, dynamic> r) async {
+            try {
+              if (v == 'verify') {
+                await db.from('employee_expenses').update({'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id']);
+                toast('Deposit verified');
+              } else if (v == 'edit') {
+                if (!await openWalletEntry(context, employeeId, entry: r)) return;
+              } else {
+                if (!await confirm(context, 'Delete this entry?', danger: true, ok: 'Delete')) return;
+                await db.from('employee_expenses').delete().eq('id', r['id']);
+                toast('Entry deleted');
+              }
+              reload();
+            } catch (e) {
+              toastError(e);
+            }
+          }
+
+          final small = OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w500));
           return ListView(padding: const EdgeInsets.all(12), children: [
             Row(children: [
-              Expanded(child: StatTile('Deposit', t.deposit, color: AppColors.success)),
-              const SizedBox(width: 6),
-              Expanded(child: StatTile('Expense', t.expense, color: AppColors.danger)),
-              const SizedBox(width: 6),
-              Expanded(child: StatTile('Balance', t.balance)),
-            ]),
-            const SizedBox(height: 8),
-            if (admin)
-              OutlinedButton.icon(
-                onPressed: () async {
-                  if (await openWalletEntry(context, employeeId)) reload();
-                },
-                icon: const Icon(Lucide.plus),
-                label: Text(tr('Add wallet entry')),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr('Employee Wallet'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(tr('Tracking only — does not affect company accounting.'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                ]),
               ),
-            if (list.isEmpty) EmptyState('No wallet entries yet.'),
+              if (admin) ...[
+                const SizedBox(width: 6),
+                OutlinedButton.icon(style: small, onPressed: () => add('expense'), icon: const Icon(Lucide.plus, size: 14), label: Text(tr('Expense'))),
+                const SizedBox(width: 6),
+                OutlinedButton.icon(style: small, onPressed: () => add('deposit'), icon: const Icon(Lucide.plus, size: 14), label: Text(tr('Deposit'))),
+              ],
+            ]),
+            const SizedBox(height: 6),
+            MoneyStrip([('Balance', t.balance, t.balance >= 0 ? AppColors.primary : AppColors.danger), ('Deposit', t.deposit, AppColors.success), ('Expense', t.expense, AppColors.danger)], flat: true),
+            if (list.isEmpty)
+              Padding(padding: const EdgeInsets.all(20), child: Text(tr('No wallet entries yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted)))
+            else
+              const Padding(padding: EdgeInsets.only(top: 6), child: Align(alignment: Alignment.centerLeft, child: SmallCaps('Wallet activity'))),
             for (final r in list)
               walletRow(
                 context,
                 r,
-                trailing: admin && r['kind'] == 'deposit' && r['status'] == 'pending'
-                    ? IconButton(
-                        icon: const Icon(Lucide.badgeCheck, color: AppColors.success),
-                        onPressed: () async {
-                          try {
-                            await db.from('employee_expenses').update({'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id']);
-                            toast('Deposit verified');
-                            reload();
-                          } catch (e) {
-                            toastError(e);
-                          }
-                        },
+                menu: admin
+                    ? PopupMenuButton<String>(
+                        icon: Icon(Lucide.ellipsisVertical, size: 17, color: AppColors.muted),
+                        onSelected: (v) => act(v, r),
+                        itemBuilder: (_) => [
+                          if (r['status'] == 'pending') menuItem('verify', Lucide.badgeCheck, 'Verify deposit'),
+                          menuItem('edit', Lucide.pencil, 'Edit'),
+                          const PopupMenuDivider(),
+                          menuItem('delete', Lucide.trash2, 'Delete', danger: true),
+                        ],
                       )
                     : null,
               ),
@@ -53,7 +77,7 @@ class _EmployeeWalletTab extends StatelessWidget {
 
 // ---------------- entry form ----------------
 Future<bool> openEmployeeEntry(BuildContext context, String employeeId, {String type = 'given', Map<String, dynamic>? entry}) async =>
-    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _EntryForm(employeeId, type, entry))) == true;
+    await pushSheet<bool>(context, (_) => _EntryForm(employeeId, type, entry)) == true;
 
 class _EntryForm extends StatefulWidget {
   final String employeeId, type;
@@ -95,43 +119,28 @@ class _EntryFormState extends State<_EntryForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr(widget.entry != null ? 'Edit entry' : 'New entry'))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          SegmentedButton<String>(
-            segments: [ButtonSegment(value: 'given', label: Text(tr('Money Given'))), ButtonSegment(value: 'received', label: Text(tr('Money Received')))],
-            selected: {type},
-            onSelectionChanged: (v) => setState(() => type = v.first),
-          ),
-          FieldLabel('Amount'),
-          TextField(
-            key: const Key('ee-amount'),
-            controller: amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            decoration: const InputDecoration(prefixText: 'SAR  '),
-          ),
-          FieldLabel('Date'),
-          OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.parse(date)); if (x != null) setState(() => date = ymd(x)); }, child: Text(fmtDate(date))),
-          FieldLabel('Notes'),
-          TextField(controller: notes, minLines: 2, maxLines: 4),
-          FieldLabel('Attachment (image / PDF)'),
-          OutlinedButton.icon(
-            icon: const Icon(Lucide.paperclip),
-            label: Text(file?.name ?? (keepUrl != null ? tr('Change file') : tr('Choose file'))),
-            onPressed: () async {
-              final f = await pickAttachment(context);
-              if (f != null) setState(() => file = f);
-            },
-          ),
+        appBar: SheetBar(title: Text(tr(widget.entry != null ? 'Edit entry' : 'New entry'))),
+        body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), children: [
+          InOutTiles(outItem: const ('given', 'Money Given'), inItem: const ('received', 'Money Received'), value: type, onChanged: (v) => setState(() => type = v)),
+          const SizedBox(height: 14),
+          SarField('Amount (SAR) *', amount, fieldKey: const Key('ee-amount')),
+          const SizedBox(height: 14),
+          const FormLabel('Date'),
+          DateField(label: '', value: date, onChanged: (v) => setState(() => date = v)),
+          const SizedBox(height: 14),
+          const FormLabel('Notes'),
+          TextField(controller: notes, minLines: 2, maxLines: 4, maxLength: 500, decoration: const InputDecoration(counterText: '')),
+          const SizedBox(height: 14),
+          const FormLabel('Attachment'),
+          PickFileRow(file: file, hasOld: keepUrl != null, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => keepUrl = null)),
         ]),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('ee-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : 'Save'))))),
+        bottomNavigationBar: FormFooter(FilledButton(key: const Key('ee-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : widget.entry != null ? 'Save changes' : 'Save entry')))),
       );
 }
 
 // ---------------- employee form ----------------
 Future<bool> openEmployeeForm(BuildContext context, {Map<String, dynamic>? employee}) async =>
-    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _EmployeeForm(employee))) == true;
+    await pushSheet<bool>(context, (_) => _EmployeeForm(employee)) == true;
 
 class _EmployeeForm extends StatefulWidget {
   final Map<String, dynamic>? employee;
@@ -237,88 +246,105 @@ class _EmployeeFormState extends State<_EmployeeForm> {
     if (mounted) setState(() => busy = false);
   }
 
+  Widget _hint(String t) => Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(t), style: TextStyle(fontSize: 10.5, color: AppColors.muted)));
+
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr(emp != null ? 'Edit employee' : 'Add employee'))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          FieldLabel('Name *'),
-          TextField(key: const Key('emp-name'), controller: name, maxLength: 120),
-          FieldLabel('Shop'),
-          DropdownButtonFormField<String>(isExpanded: true, 
-            initialValue: shopId,
-            items: [DropdownMenuItem(value: '', child: Text(tr('— None —'))), for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
-            onChanged: (v) => setState(() => shopId = v ?? ''),
-          ),
-          FieldLabel('Mobile'),
-          TextField(controller: mobile, keyboardType: TextInputType.phone),
-          FieldLabel('Iqama'),
-          TextField(controller: iqama),
-          FieldLabel('Monthly salary'),
-          TextField(controller: salary, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(prefixText: 'SAR  ')),
-          FieldLabel('Notes'),
-          TextField(controller: notes, minLines: 2, maxLines: 4),
-          FieldLabel('Document'),
-          OutlinedButton.icon(
-            icon: const Icon(Lucide.paperclip),
-            label: Text(file?.name ?? (keepUrl != null ? tr('Change file') : tr('Choose file'))),
-            onPressed: () async {
-              final f = await pickAttachment(context);
-              if (f != null) setState(() => file = f);
-            },
-          ),
+        appBar: SheetBar(title: Text(tr(emp != null ? 'Edit employee' : 'Add employee'))),
+        body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), children: [
+          const FormLabel('Name *'),
+          TextField(key: const Key('emp-name'), controller: name, maxLength: 120, decoration: InputDecoration(hintText: tr('e.g. Morshed'), counterText: '')),
+          const SizedBox(height: 14),
+          const FormLabel('Shop'),
+          SelectBox(value: shopId, options: [('', '— None —'), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: (v) => setState(() => shopId = v)),
+          const SizedBox(height: 14),
+          const FormLabel('Mobile'),
+          TextField(controller: mobile, keyboardType: TextInputType.phone, maxLength: 20, decoration: const InputDecoration(hintText: '05XXXXXXXX', counterText: '')),
+          const SizedBox(height: 14),
+          const FormLabel('Iqama'),
+          TextField(controller: iqama, maxLength: 30, decoration: InputDecoration(hintText: tr('ID number'), counterText: '')),
+          const SizedBox(height: 14),
+          const FormLabel('Monthly Salary (SAR)'),
+          TextField(controller: salary, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))], decoration: InputDecoration(hintText: tr('e.g. 1500'))),
+          _hint('Used in Profit Summary salary calculation. Does not affect the employee ledger.'),
           if (admin) ...[
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Active')), value: active, onChanged: (v) => setState(() => active = v)),
-            if (emp?['user_id'] == null) ...[
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Allow app login')), value: allowLogin, onChanged: (v) => setState(() => allowLogin = v)),
-              if (allowLogin) ...[
-                SegmentedButton<String>(
-                  segments: [ButtonSegment(value: 'create', label: Text(tr('New login'))), ButtonSegment(value: 'link', label: Text(tr('Link existing')))],
-                  selected: {loginMode},
-                  onSelectionChanged: (v) {
-                    setState(() => loginMode = v.first);
-                    if (v.first == 'link' && unlinked.isEmpty) _loadUnlinked();
+            const SizedBox(height: 6),
+            SwitchRow(
+              title: Text(tr('Active Employee')),
+              subtitle: Text(tr(active ? 'Active — can sign in if login is enabled.' : 'Inactive — archived, login blocked. Nothing is deleted.')),
+              value: active,
+              onChanged: (v) => setState(() => active = v),
+            ),
+            BoxCard(children: [
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('Employee Login Account'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                    Text(tr(emp?['user_id'] != null ? 'This employee can sign in to the app.' : "Allow App Login to create the employee's sign-in."), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                  ]),
+                ),
+                if (emp?['user_id'] == null) ...[
+                  Text(tr('Allow App Login'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  SizedBox(height: 36, child: Transform.scale(scale: .8, child: Switch(value: allowLogin, onChanged: (v) => setState(() => allowLogin = v)))),
+                ],
+              ]),
+              if (emp?['user_id'] == null && !allowLogin) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Status: No Login Account'), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+              if (emp?['user_id'] == null && allowLogin) ...[
+                const SizedBox(height: 10),
+                SegmentTabs(
+                  items: const [['create', 'Create New Login'], ['link', 'Link Existing Login User']],
+                  value: loginMode,
+                  onChanged: (v) {
+                    setState(() => loginMode = v);
+                    if (v == 'link' && unlinked.isEmpty) _loadUnlinked();
                   },
                 ),
+                const SizedBox(height: 10),
                 if (loginMode == 'create') ...[
-                  FieldLabel('Username'),
-                  TextField(key: const Key('emp-username'), controller: username),
-                  FieldLabel('Password'),
+                  const FormLabel('Login Username'),
+                  TextField(key: const Key('emp-username'), controller: username, autocorrect: false, maxLength: 60, decoration: InputDecoration(hintText: tr('e.g. wsuperv'), counterText: '')),
+                  _hint('This username will be used by the employee to sign in.'),
+                  const SizedBox(height: 10),
+                  const FormLabel('Password'),
                   TextField(key: const Key('emp-password'), controller: pw, obscureText: true),
-                  FieldLabel('Roles'),
-                  for (final r in roles)
-                    CheckboxListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${r['name']}'),
-                      value: pendingRoles.containsKey('${r['id']}'),
-                      onChanged: (v) => setState(() {
-                        if (v == true) {
+                ] else
+                  SelectBox(
+                    value: linkUserId.isEmpty ? null : linkUserId,
+                    hint: '— Select login user —',
+                    options: [for (final u in unlinked) ('${u['id']}', '${u['full_name'] ?? u['username'] ?? u['email']}${u['username'] != null ? ' · ${u['username']}' : ''}')],
+                    onChanged: (v) => setState(() => linkUserId = v),
+                  ),
+              ],
+            ]),
+            if (emp?['user_id'] == null && allowLogin && loginMode == 'create')
+              BoxCard(title: 'Role & Access', children: [
+                for (final r in roles) ...[
+                  CheckLine('${r['name']}', pendingRoles.containsKey('${r['id']}'), (v) => setState(() {
+                        if (v) {
                           pendingRoles['${r['id']}'] = (scope: shopId.isEmpty ? 'all_view' : 'specific', shops: {if (shopId.isNotEmpty) shopId});
                         } else {
                           pendingRoles.remove('${r['id']}');
                         }
-                      }),
-                      subtitle: pendingRoles.containsKey('${r['id']}')
-                          ? DropdownButton<String>(
-                              value: pendingRoles['${r['id']}']!.scope,
-                              items: [for (final o in [['specific', 'Employee shop only'], ['all_view', 'All Shops'], ['hide', 'No shop visibility']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
-                              onChanged: (v) => setState(() => pendingRoles['${r['id']}'] = (scope: v ?? 'specific', shops: pendingRoles['${r['id']}']!.shops)),
-                            )
-                          : null,
+                      })),
+                  if (pendingRoles.containsKey('${r['id']}'))
+                    Padding(
+                      padding: const EdgeInsets.only(left: 30, bottom: 6),
+                      child: SelectBox(
+                        value: pendingRoles['${r['id']}']!.scope,
+                        options: const [('specific', 'Employee shop only'), ('all_view', 'All Shops'), ('hide', 'No shop visibility')],
+                        onChanged: (v) => setState(() => pendingRoles['${r['id']}'] = (scope: v, shops: pendingRoles['${r['id']}']!.shops)),
+                      ),
                     ),
-                ] else ...[
-                  FieldLabel('Login user'),
-                  DropdownButtonFormField<String>(
-                    initialValue: linkUserId.isEmpty ? null : linkUserId,
-                    isExpanded: true,
-                    items: [for (final u in unlinked) DropdownMenuItem(value: '${u['id']}', child: Text('${u['full_name'] ?? u['username'] ?? u['email']}'))],
-                    onChanged: (v) => setState(() => linkUserId = v ?? ''),
-                  ),
                 ],
-              ],
-            ],
+              ]),
           ],
+          const SizedBox(height: 14),
+          const FormLabel('Notes'),
+          TextField(controller: notes, minLines: 2, maxLines: 4, maxLength: 500, decoration: const InputDecoration(counterText: '')),
+          const SizedBox(height: 14),
+          const FormLabel('Attachment (image or PDF)'),
+          PickFileRow(file: file, hasOld: keepUrl != null, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => keepUrl = null)),
         ]),
-        bottomNavigationBar: SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: FilledButton(key: const Key('emp-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : 'Save'))))),
+        bottomNavigationBar: FormFooter(FilledButton(key: const Key('emp-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : emp != null ? 'Save changes' : 'Add employee')))),
       );
 }

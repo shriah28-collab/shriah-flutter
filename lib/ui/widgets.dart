@@ -10,6 +10,9 @@ import '../core/i18n.dart';
 import '../core/theme.dart';
 import '../core/log.dart';
 import '../core/offline.dart';
+import 'popup.dart';
+
+export 'popup.dart';
 
 final _toast = ValueNotifier<({String text, bool error})?>(null);
 Timer? _toastTimer;
@@ -374,9 +377,9 @@ class KV extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: Text(tr(k), style: TextStyle(color: bold ? AppColors.foreground : AppColors.muted, fontWeight: bold ? FontWeight.w600 : FontWeight.normal))),
+          Expanded(child: Text(tr(k), style: TextStyle(fontSize: 13.5, color: bold ? AppColors.foreground : AppColors.muted, fontWeight: bold ? FontWeight.w600 : FontWeight.normal))),
           const SizedBox(width: 8),
-          Expanded(child: Text(v, textAlign: TextAlign.right, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: color))),
+          Expanded(child: Text(v, textAlign: TextAlign.right, style: TextStyle(fontSize: 13.5, fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: color))),
         ]),
       );
 }
@@ -384,7 +387,7 @@ class KV extends StatelessWidget {
 enum ConfirmTone { danger, warning, safe }
 
 /// Same popup as use-confirm.tsx: round icon, centred text, two wide buttons.
-Future<bool> confirm(BuildContext context, String title, {String? message, String ok = 'Confirm', bool danger = false, ConfirmTone? tone, IconData? icon}) async {
+Future<bool> confirm(BuildContext context, String title, {String? message, String ok = 'Confirm', bool danger = false, ConfirmTone? tone, IconData? icon, List<(String, String)> details = const []}) async {
   final recycle = ok == 'Move to Bin' || title.contains('Recycle Bin');
   final t = tone ?? (recycle || !danger ? ConfirmTone.warning : ConfirmTone.danger);
   final (Color base, Color dark) = switch (t) {
@@ -422,6 +425,24 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
                     const SizedBox(height: 6),
                     Text(tr(message), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.55, color: AppColors.muted)),
                   ],
+                  if (details.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(top: 12),
+                      decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                      child: Column(children: [
+                        for (final (i, x) in details.indexed) ...[
+                          if (i > 0) Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            child: Row(children: [
+                              Text(tr(x.$1), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(x.$2, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500))),
+                            ]),
+                          ),
+                        ],
+                      ]),
+                    ),
                 ]),
               ),
             ),
@@ -476,7 +497,7 @@ Future<String?> promptText(BuildContext context, String title, {String? hint, St
   final ctl = TextEditingController(text: initial);
   final r = await showDialog<String>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => SheetDialog(
       title: Text(tr(title)),
       content: TextField(controller: ctl, autofocus: true, decoration: InputDecoration(hintText: hint == null ? null : tr(hint)), maxLines: 3, minLines: 1),
       actions: [
@@ -535,8 +556,8 @@ class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 4, top: 8),
-        child: Text(tr(text), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        padding: const EdgeInsets.only(bottom: 5, top: 12),
+        child: Text(tr(text), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
       );
 }
 
@@ -650,6 +671,29 @@ class RoundFab extends StatelessWidget {
       );
 }
 
+
+/// Gradient add button floating over a page: round with an icon, or a pill when it has a [label].
+class AddFab extends StatelessWidget {
+  final IconData icon;
+  final String? label, tooltip;
+  final VoidCallback? onPressed;
+  const AddFab({super.key, this.icon = Lucide.plus, this.label, this.tooltip, required this.onPressed});
+  @override
+  Widget build(BuildContext context) {
+    final body = Container(
+      height: 50,
+      width: label == null ? 50 : null,
+      padding: label == null ? null : const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), gradient: primaryGradient(), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 24, spreadRadius: -6, offset: const Offset(0, 8))]),
+      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, color: Colors.white, size: 20),
+        if (label != null) ...[const SizedBox(width: 8), Text(tr(label!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))],
+      ]),
+    );
+    final b = Semantics(button: true, child: GestureDetector(onTap: onPressed, behavior: HitTestBehavior.opaque, child: body));
+    return tooltip == null ? b : Tooltip(message: tooltip!, child: b);
+  }
+}
 
 /// Big icon tabs inside a card (Reports: All / Shop / Transaction / Employee).
 class IconTabCard extends StatelessWidget {

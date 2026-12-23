@@ -17,7 +17,6 @@ import '../logic/ahsan_account.dart';
 import '../logic/money.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
-import 'pages.dart' show openPage;
 import 'company_transactions_screen.dart' show resolvePeriod;
 
 const ahsanFilesBucket = 'ahsan-account-files';
@@ -86,7 +85,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
     final catNames = {for (final c in lists.categories) '${c['name']}', for (final r in all) if (r['category'] != null) '${r['category']}'}.toList()..sort();
 
     Future<void> openForm([Map<String, dynamic>? row]) async {
-      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _EntryForm(row: row, date: anchor, lists: lists)));
+      final ok = await pushSheet<bool>(context, (_) => _EntryForm(row: row, date: anchor, lists: lists));
       if (ok == true) _refresh();
     }
 
@@ -118,7 +117,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         );
 
     Widget filter(String k, String value, List<(String, String)> items, ValueChanged<String> on) => Expanded(
-          child: DropdownButtonFormField<String>(
+          child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
             key: ValueKey('aa-f-$k-$value'),
             isExpanded: true,
             isDense: true,
@@ -132,17 +131,9 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton(
-        key: const Key('aa-add'),
-        heroTag: null,
-        shape: const CircleBorder(),
-        tooltip: tr('Add entry'),
-        onPressed: () => openForm(),
-        child: const Icon(Lucide.plus),
-      ),
+      floatingActionButton: AddFab(key: const Key('aa-add'), tooltip: tr('Add entry'), onPressed: () => openForm()),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 96), children: [
-        Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-        const SizedBox(height: 8),
+        if (!UiPrefs.instance.aurora) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -174,13 +165,13 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 onSelected: (v) async {
                   if (v == 'pdf') await _pdf(list, p, opening, party);
                   if (v == 'cats') {
-                    await openPage(context, 'Manage categories', (_) => const _Categories());
+                    await pushSheet<void>(context, (_) => Scaffold(appBar: SheetBar(title: Text(tr('Manage categories'))), body: const _Categories()));
                     _refresh();
                   }
                 },
                 itemBuilder: (_) => [
-                  PopupMenuItem(value: 'pdf', child: Text(tr('Export PDF'))),
-                  PopupMenuItem(value: 'cats', child: Text(tr('Manage categories'))),
+                  menuItem('pdf', Lucide.fileText, 'Export PDF'),
+                  menuItem('cats', Lucide.settings2, 'Manage categories'),
                 ],
               ),
             ]),
@@ -332,7 +323,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
   }
 
   Future<void> _opening(String monthKey, double current) async {
-    final v = await promptText(context, '${tr('Set Opening Balance')} · ${monthKey.substring(0, 7)}', initial: current == 0 ? '' : '$current');
+    final v = await askOpeningBalance(context, monthKey, current);
     if (v == null) return;
     final amt = v.trim().isEmpty ? 0 : double.tryParse(v.trim());
     if (amt == null) return toast('Enter a valid amount', error: true);
@@ -463,7 +454,7 @@ class _EntryFormState extends State<_EntryForm> {
     }
   }
 
-  Widget _select(String k, String value, Iterable<(String, String)> items, ValueChanged<String> on) => DropdownButtonFormField<String>(
+  Widget _select(String k, String value, Iterable<(String, String)> items, ValueChanged<String> on) => DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
         key: ValueKey('aa-$k-$type-$value'),
         isExpanded: true,
         initialValue: value,
@@ -482,27 +473,14 @@ class _EntryFormState extends State<_EntryForm> {
     final cats = {for (final c in widget.lists.categories) if (c['kind'] == type) '${c['name']}'};
     Widget col(String label, Widget child) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel(label), child]));
     return Scaffold(
-      appBar: AppBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        SegmentedButton<String>(
-          key: const Key('aa-type'),
-          showSelectedIcon: false,
-          segments: [ButtonSegment(value: 'income', label: Text(tr('Money in'))), ButtonSegment(value: 'expense', label: Text(tr('Spend')))],
-          selected: {type},
-          onSelectionChanged: (v) => setState(() {
-            type = v.first;
+      appBar: SheetBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), children: [
+        SegmentTabs(items: [['income', 'Money in'], ['expense', 'Spend']], value: type, onChanged: (v) => setState(() {
+            type = v;
             category = '';
-          }),
-        ),
+          })),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          col('Date', OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () async {
-              final x = await pickDate(context, DateTime.parse(date));
-              if (x != null) safeSet(() => date = ymd(x));
-            },
-            child: Text(fmtDate(date)),
-          )),
+          col('Date', DateField(label: '', value: date, onChanged: (v) => setState(() => date = v))),
           const SizedBox(width: 8),
           col('Amount (SAR)', TextField(
             key: const Key('aa-amount'),
@@ -554,20 +532,11 @@ class _EntryFormState extends State<_EntryForm> {
             ],
           ]),
       ]),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            if (r != null) ...[
-              Expanded(child: OutlinedButton(key: const Key('aa-delete'), style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: saving ? null : _delete, child: Text(tr('Delete')))),
-              const SizedBox(width: 8),
-            ],
-            Expanded(child: OutlinedButton(onPressed: saving ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel')))),
-            const SizedBox(width: 8),
-            Expanded(child: FilledButton(key: const Key('aa-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save')))),
-          ]),
-        ),
-      ),
+      bottomNavigationBar: FooterBar([
+          if (r != null) OutlinedButton(key: const Key('aa-delete'), style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: saving ? null : _delete, child: Text(tr('Delete'))),
+          OutlinedButton(onPressed: saving ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+          FilledButton(key: const Key('aa-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))),
+        ]),
     );
   }
 }

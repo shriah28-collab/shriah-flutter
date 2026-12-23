@@ -49,17 +49,15 @@ class _LowStockScreenState extends State<LowStockScreen> {
         return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
           Panel(
             padding: const EdgeInsets.all(8),
-            child: Row(children: [
-              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 18), hintText: tr('Search by product')), onChanged: (v) => setState(() => q = v.trim()))),
-              const SizedBox(width: 6),
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final b in [['all', 'All', all.length], ['negative', 'Negative', neg], ['zero', 'Out of stock', zero], ['low', 'Low', low]])
-                      Padding(padding: const EdgeInsets.only(right: 4), child: ChoiceChip(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
-                  ]),
-                ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 18), hintText: tr('Search by product')), onChanged: (v) => setState(() => q = v.trim())),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  for (final b in [['all', 'All', all.length], ['negative', 'Negative', neg], ['zero', 'Zero', zero], ['low', 'Low', low]])
+                    Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
+                ]),
               ),
             ]),
           ),
@@ -70,7 +68,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
               final st = toNum(p['stock']);
               final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
               const orange = Color(0xFFEA580C);
-              final badge = st < 0 ? 'Negative' : (st == 0 ? 'Out of stock' : 'Low stock');
+              final badge = st < 0 ? 'Negative stock' : (st == 0 ? 'Out of stock' : 'Low stock');
               Widget kv(String k, String v) => Text.rich(TextSpan(children: [
                     TextSpan(text: '${tr(k)}: ', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
                     TextSpan(text: v, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
@@ -114,19 +112,19 @@ class _LowStockScreenState extends State<LowStockScreen> {
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, backgroundColor: AppColors.card),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600), backgroundColor: AppColors.card),
                       onPressed: () => _edit(p, reload),
                       icon: const Icon(Lucide.pencil, size: 15),
                       label: Text(tr('Edit stock')),
                     ),
                     TextButton.icon(
-                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
+                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
                       onPressed: () => _openProduct(p, reload),
                       icon: const Icon(Lucide.package, size: 15),
                       label: Text(tr('Open product')),
                     ),
                     TextButton.icon(
-                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.foreground),
+                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
                       onPressed: () async {
                         if (await openPos(context, 'purchase')) reload();
                       },

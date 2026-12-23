@@ -49,14 +49,14 @@ Future<void> saveUserPrefs(Map<String, dynamic> prefs) async {
 
 Widget _select(String label, String value, List<List<String>> opts, ValueChanged<String>? on) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: DropdownButtonFormField<String>(
+      child: Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
         key: ValueKey('$label/$value'),
         isExpanded: true,
         initialValue: opts.any((o) => o[0] == value) ? value : opts.first[0],
-        decoration: InputDecoration(labelText: tr(label)),
+        decoration: InputDecoration(),
         items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
         onChanged: on == null ? null : (v) => on(v ?? opts.first[0]),
-      ),
+      )),
     );
 
 class GeneralSettingsScreen extends StatefulWidget {
@@ -116,28 +116,22 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
     void ch(String k, String v) => setState(() => draft[k] = v);
     return Scaffold(
       bottomNavigationBar: admin
-          ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(children: [
-                  Expanded(child: FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Lucide.save), label: Text(tr(busy ? 'Saving…' : 'Save changes')))),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: busy ? null : () => setState(() { draft = {..._generalDefault}; _name.text = '${draft['displayName']}'; }),
-                    icon: const Icon(Lucide.rotateCcw),
-                    label: Text(tr('Reset to default')),
-                  ),
-                ]),
+          ? FooterBar([
+              OutlinedButton.icon(
+                onPressed: busy ? null : () => setState(() { draft = {..._generalDefault}; _name.text = '${draft['displayName']}'; }),
+                icon: const Icon(Lucide.rotateCcw, size: 16),
+                label: Text(tr('Reset to default'), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
-            )
+              FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Lucide.save, size: 16), label: Text(tr(busy ? 'Saving…' : 'Save changes'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ])
           : null,
       body: ListView(padding: const EdgeInsets.all(12), children: [
         if (!admin)
-          Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(tr('Global defaults are read-only. Administrator access is required to save changes.')))),
+          Panel(child: Padding(padding: EdgeInsets.zero, child: Text(tr('Global defaults are read-only. Administrator access is required to save changes.')))),
         SectionCard(
           title: 'Workspace',
           child: Column(children: [
-            TextField(controller: _name, enabled: admin, maxLength: 60, decoration: InputDecoration(labelText: tr('Application display name'))),
+            Labeled(tr('Application display name'), child: TextField(controller: _name, enabled: admin, maxLength: 60, decoration: InputDecoration())),
             _select('Default landing page after login', '${draft['landingPage']}', landingPages, admin ? (v) => ch('landingPage', v) : null),
           ]),
         ),
@@ -154,10 +148,10 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
           ]),
         ),
         const SizedBox(height: 8),
-        Card(
-          color: AppColors.border.withValues(alpha: .3),
+        Panel(
+          color: AppColors.soft.withValues(alpha: .5),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('PREVIEW'), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
@@ -238,7 +232,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final o in const [[null, 'Default'], ['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
-              ChoiceChip(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
+              ChoicePill(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
           ]),
           const SizedBox(height: 4),
           Text(tr('Only for your login. Default follows the company language.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -254,7 +248,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(3),
-                  child: ChoiceChip(
+                  child: ChoicePill(
                     label: Column(children: [Text(tr(o[1])), Text(tr(o[2]), style: const TextStyle(fontSize: 10))]),
                     selected: UiPrefs.instance.ui == o[0],
                     onSelected: (_) => _setAppearance('ui', o[0]),
@@ -271,7 +265,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           listenable: UiPrefs.instance,
           builder: (_, __) => Wrap(spacing: 6, runSpacing: 6, children: [
             for (final o in const [['default', 'Default'], ['plum', 'Plum & Cream'], ['sage', 'Sage'], ['ocean', 'Ocean Teal'], ['terracotta', 'Terracotta'], ['slate', 'Slate Blue'], ['rose', 'Rose Wine']])
-              ChoiceChip(
+              ChoicePill(
                 avatar: CircleAvatar(backgroundColor: palettes[o[0]]?.primary ?? const Color(0xFF14B8A6), radius: 8),
                 label: Text(tr(o[1])),
                 selected: UiPrefs.instance.palette == o[0],
@@ -287,7 +281,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           listenable: UiPrefs.instance,
           builder: (_, __) => Wrap(spacing: 6, children: [
             for (final o in const [['small', 'Small'], ['standard', 'Standard'], ['large', 'Large']])
-              ChoiceChip(label: Text(tr(o[1])), selected: UiPrefs.instance.fontSize == o[0], onSelected: (_) => _setFont(o[0])),
+              ChoicePill(label: Text(tr(o[1])), selected: UiPrefs.instance.fontSize == o[0], onSelected: (_) => _setFont(o[0])),
           ]),
         ),
       ),
@@ -335,18 +329,19 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     if (prefs == null) return const Loading();
     final o = OrderNotifications.instance;
     return ListView(padding: const EdgeInsets.all(12), children: [
-      Card(
+      SectionCard(
+        title: 'Alerts',
         child: Column(children: [
-          SwitchListTile(title: Text(tr('Enable notifications')), value: _n['enabled'] == true, onChanged: busy ? null : (v) => _change('enabled', v)),
-          SwitchListTile(title: Text(tr('Transaction alerts')), value: _n['transaction'] == true, onChanged: busy ? null : (v) => _change('transaction', v)),
+          SwitchRow(title: Text(tr('Enable notifications')), value: _n['enabled'] == true, onChanged: busy ? null : (v) => _change('enabled', v)),
+          SwitchRow(title: Text(tr('Transaction alerts')), value: _n['transaction'] == true, onChanged: busy ? null : (v) => _change('transaction', v)),
         ]),
       ),
       const SizedBox(height: 8),
       ListenableBuilder(
         listenable: o,
-        builder: (_, __) => Card(
+        builder: (_, __) => Panel(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text('${tr('Order notifications')} · ${o.unread} ${tr('unread')}', style: const TextStyle(fontWeight: FontWeight.w600))),
@@ -355,11 +350,18 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ]),
               if (o.items.isEmpty) Text(tr('No order notifications on this device.'), style: TextStyle(color: AppColors.muted)),
               for (final n in o.items.take(25))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${tr('Order')} #${n.orderNumber} · ${n.customer}'),
-                  subtitle: Text('${tr('Transaction')} · ${tr(n.read ? 'Read' : 'Unread')}'),
-                  trailing: TextButton(onPressed: n.read ? null : () => o.markRead(n.id), child: Text(tr('Mark read'))),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('${tr('Order')} #${n.orderNumber} · ${n.customer}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
+                        Text('${tr('Transaction')} · ${tr(n.read ? 'Read' : 'Unread')}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                      ]),
+                    ),
+                    if (!n.read) TextButton(onPressed: () => o.markRead(n.id), child: Text(tr('Mark read'))),
+                  ]),
                 ),
             ]),
           ),
@@ -411,9 +413,9 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
         builder: (context, _) {
           final q = OfflineQueue.instance;
           return ListView(padding: const EdgeInsets.all(12), children: [
-            Card(
+            Panel(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr('Offline entry is always on'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
@@ -426,10 +428,14 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
               ),
             ),
             const OfflineDownloadCard(),
-            KV('Connection', online == null ? tr('Checking…') : tr(online! ? 'Online' : 'Offline'), bold: true, color: online == false ? AppColors.danger : AppColors.success),
-            KV('Entries waiting to send', '${q.pending}'),
-            KV('Entries rejected by the server', '${q.failed}', color: q.failed > 0 ? AppColors.danger : null),
-            KV('Saved data copy on this phone', copyBytes == null ? '…' : '${(copyBytes! / 1024 / 1024).toStringAsFixed(1)} MB'),
+            Panel(
+              child: Column(children: [
+                KV('Connection', online == null ? tr('Checking…') : tr(online! ? 'Online' : 'Offline'), bold: true, color: online == false ? AppColors.danger : AppColors.success),
+                KV('Entries waiting to send', '${q.pending}'),
+                KV('Entries rejected by the server', '${q.failed}', color: q.failed > 0 ? AppColors.danger : null),
+                KV('Saved data copy on this phone', copyBytes == null ? '…' : '${(copyBytes! / 1024 / 1024).toStringAsFixed(1)} MB'),
+              ]),
+            ),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton.icon(onPressed: _check, icon: const Icon(Lucide.refreshCw), label: Text(tr('Refresh status'))),

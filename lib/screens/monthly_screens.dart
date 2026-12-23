@@ -174,37 +174,43 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
               ]),
             ),
           for (final s in list)
-            Panel(
-              padding: EdgeInsets.zero,
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              child: ListTile(
-                title: Text('${s['label'] ?? s['month']}'),
-                subtitle: Text(fmtDateTime(s['created_at'])),
-                trailing: Text(sar(((s['payload'] as Map?)?['company'] as Map?)?['total_cash_position']), style: const TextStyle(fontWeight: FontWeight.w700)),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => Scaffold(
-                    appBar: AppBar(title: Text('${s['label']}'), actions: [
-                      if (admin)
-                        IconButton(
-                          icon: const Icon(Lucide.trash2),
-                          onPressed: () async {
-                            if (!await confirm(context, 'Delete snapshot?', danger: true)) return;
+            () {
+              final co = ((s['payload'] as Map?)?['company'] as Map?) ?? {};
+              return Panel(
+                margin: const EdgeInsets.only(bottom: 8),
+                onTap: () => showSheet<void>(
+                  context,
+                  (c) => _SnapshotView(
+                    s: s,
+                    onDelete: !admin
+                        ? null
+                        : () async {
+                            if (!await confirm(c, 'Delete snapshot?', message: tr('This permanently removes the saved month-end summary. No transactions are affected.'), danger: true, ok: 'Delete')) return;
                             try {
                               await db.from('monthly_snapshots').delete().eq('id', s['id']);
                               toast('Snapshot deleted');
-                              if (context.mounted) Navigator.pop(context);
+                              if (c.mounted) Navigator.pop(c);
                               reload();
                             } catch (e) {
                               toastError(e);
                             }
                           },
-                        ),
-                    ]),
-                    body: _SnapshotView(p: (s['payload'] as Map?) ?? {}),
                   ),
-                )),
-              ),
-            ),
+                ),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [Icon(Lucide.calendarDays, size: 16, color: AppColors.muted), const SizedBox(width: 8), Flexible(child: Text('${s['label'] ?? s['month']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)))]),
+                      const SizedBox(height: 2),
+                      Text('${tr('Saved')} ${fmtDate(s['created_at'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      const SizedBox(height: 3),
+                      Text('Invest: ${sar(co['total_invest'])}  ·  WH: ${sar(co['wholesale_value'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                    ]),
+                  ),
+                  Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
+                ]),
+              );
+            }(),
         ]);
       },
     );
@@ -212,19 +218,43 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
 }
 
 class _SnapshotView extends StatelessWidget {
-  final Map p;
-  const _SnapshotView({required this.p});
+  final Map<String, dynamic> s;
+  final VoidCallback? onDelete;
+  const _SnapshotView({required this.s, this.onDelete});
+
+  Map get p => (s['payload'] as Map?) ?? {};
+
   @override
   Widget build(BuildContext context) {
     final c = (p['company'] as Map?) ?? {}, w = (p['wholesale'] as Map?) ?? {}, e = (p['employees'] as Map?) ?? {};
     final shops = (p['shops'] as List? ?? []).cast<Map>();
-    return ListView(padding: const EdgeInsets.all(12), children: [
-      Align(
-        alignment: Alignment.centerRight,
-        child: OutlinedButton.icon(
-          icon: const Icon(Lucide.fileText),
-          label: const Text('PDF'),
-          onPressed: () => sharePdf('monthly-snapshot-${p['month'] ?? p['period_label'] ?? riyadhToday()}.pdf', [
+    const cols = [('Total Sale', 'total_sale'), ('Cash', 'cash_sale'), ('Bank', 'bank_sale'), ('Credit', 'credit_sale'), ('Purchase', 'purchase'), ('Expense', 'expense'), ('Withdraw', 'withdraw'), ('Exp. Bank', 'expected_balance'), ('Cash Pos.', 'cash_position')];
+    Widget title(String t) => Container(
+          margin: const EdgeInsets.only(top: 18, bottom: 4),
+          padding: const EdgeInsets.only(bottom: 4),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.foreground.withValues(alpha: .2)))),
+          child: Text(tr(t).toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+        );
+    Widget row(String l, dynamic v, [bool strong = false]) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            Expanded(child: Text(tr(l), style: TextStyle(fontSize: 13, fontWeight: strong ? FontWeight.w700 : FontWeight.w400))),
+            Text(sar(v), style: TextStyle(fontSize: 13, fontWeight: strong ? FontWeight.w700 : FontWeight.w500)),
+          ]),
+        );
+    Widget cell(String t, bool first, {bool strong = false, bool head = false}) => Padding(
+          padding: EdgeInsets.fromLTRB(first ? 0 : 8, 6, 4, 6),
+          child: Text(t, textAlign: first ? TextAlign.left : TextAlign.right, style: TextStyle(fontSize: 11.5, fontWeight: strong || head ? FontWeight.w700 : first ? FontWeight.w500 : FontWeight.w400)),
+        );
+    TableRow line(List<Widget> cells, double w) => TableRow(decoration: BoxDecoration(border: Border(bottom: BorderSide(width: w, color: AppColors.foreground.withValues(alpha: .15)))), children: cells);
+    return ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+      SheetTitle('${s['label']} · Snapshot'),
+      Row(children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            icon: const Icon(Lucide.printer, size: 16),
+            label: Text(tr('Print / PDF')),
+            onPressed: () => sharePdf('monthly-snapshot-${p['month'] ?? p['period_label'] ?? riyadhToday()}.pdf', [
             pdfHeader('Monthly Snapshot', subtitle: '${p['month'] ?? p['period_label'] ?? ''}'),
             pdfSummary([['Total Cash Position', xMoney(c['total_cash_position'])], ['Total Bank Balance', xMoney(c['total_bank_balance'])], ['Total Invest', xMoney(c['total_invest'])], ['Wholesale Value', xMoney(c['wholesale_value'])]], title: 'Company'),
             pw.SizedBox(height: 10),
@@ -236,40 +266,51 @@ class _SnapshotView extends StatelessWidget {
             pdfSummary([['Given', xMoney(e['given'])], ['Received', xMoney(e['received'])], ['Balance', xMoney(e['balance'])]], title: 'Employees'),
             pdfSummary([['Total Due', xMoney((p['suppliers'] as Map?)?['total_due'])]], title: 'Suppliers'),
           ], landscape: true, text: 'Monthly Snapshot').catchError((err) => toastError(err)),
+          ),
         ),
-      ),
-      SectionCard(title: 'Company', child: Column(children: [
-        KV('Total Cash Position', sar(c['total_cash_position'])),
-        KV('Total Bank Balance', sar(c['total_bank_balance'])),
-        KV('Total Invest', sar(c['total_invest']), bold: true),
-        KV('Wholesale Value', sar(c['wholesale_value'])),
-      ])),
-      for (final s in (p['shops'] as List? ?? []))
-        SectionCard(title: '${s['shop_name']}', child: Column(children: [
-          KV('Total Sale', sar(s['total_sale'])),
-          KV('Cash Sale', sar(s['cash_sale'])),
-          KV('Bank Sale', sar(s['bank_sale'])),
-          KV('Credit Sale', sar(s['credit_sale'])),
-          KV('Purchase', sar(s['purchase'])),
-          KV('Expense', sar(s['expense'])),
-          KV('Withdraw', sar(s['withdraw'])),
-          KV('Expected Balance', sar(s['expected_balance'])),
-          KV('Cash Position', sar(s['cash_position']), bold: true),
-        ])),
-      SectionCard(title: 'Wholesale', child: Column(children: [KV('Current Stock', sar(w['current_stock'])), KV('Receivable', sar(w['receivable'])), KV('Value', sar(w['value']), bold: true)])),
-      SectionCard(title: 'Employees', child: Column(children: [KV('Given', sar(e['given'])), KV('Received', sar(e['received'])), KV('Balance', sar(e['balance']), bold: true)])),
-      SectionCard(title: 'Suppliers', child: KV('Total Due', sar((p['suppliers'] as Map?)?['total_due']))),
+        if (onDelete != null) ...[
+          const SizedBox(width: 10),
+          Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: onDelete, icon: const Icon(Lucide.trash2, size: 16), label: Text(tr('Delete')))),
+        ],
+      ]),
+      const SizedBox(height: 18),
+      Text('ShRiAh Group', textAlign: TextAlign.center, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 22, fontWeight: FontWeight.w700)),
+      Text(tr('Monthly Snapshot'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      Text('${s['label']} · ${fmtDateTime(s['created_at'])}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+      title('Company Summary'),
+      row('Total Cash Position', c['total_cash_position']),
+      row('Total Bank Balance', c['total_bank_balance']),
+      row('Total Invest', c['total_invest'], true),
+      row('Wholesale Value', c['wholesale_value']),
+      title('Shop Summary'),
+      if (shops.isEmpty)
+        Text(tr('No shop data.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted))
+      else
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Table(defaultColumnWidth: const IntrinsicColumnWidth(), children: [
+            line([cell(tr('Shop'), true, head: true), for (final x in cols) cell(tr(x.$1), false, head: true)], 1.5),
+            for (final x in shops) line([cell('${x['shop_name']}', true), for (final k in cols) cell(sar(x[k.$2]), false, strong: k.$2 == 'cash_position')], 1),
+            line([cell(tr('TOTAL'), true, strong: true), for (final k in cols) cell(sar(shops.fold<double>(0, (a, x) => a + toNum(x[k.$2]))), false, strong: true)], 1.5),
+          ]),
+        ),
+      title('Wholesale Summary'),
+      row('Current Stock', w['current_stock']),
+      row('Receivable', w['receivable']),
+      row('Wholesale Value', w['value'], true),
+      title('Employee Summary'),
+      row('Given (cumulative)', e['given']),
+      row('Received (cumulative)', e['received']),
+      row('Total Employee Balance', e['balance'], true),
+      title('Supplier Summary'),
+      row('Total Supplier Due', (p['suppliers'] as Map?)?['total_due'], true),
+      const SizedBox(height: 16),
+      Text(tr('This snapshot is a read-only archive. It does not affect any live calculations or reports.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
     ]);
   }
 }
 
 // ---------------- Monthly Closing ----------------
-String expectedReopenPassword(String monthIso) {
-  const short = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  final y = monthIso.substring(2, 4), m = int.parse(monthIso.substring(5, 7));
-  return '${short[m - 1]}$y';
-}
-
 Future<Map<String, dynamic>> buildClosingSnapshot(String monthKey) async {
   final d = DateTime.parse(monthKey);
   final from = _first(d), to = _last(d);
@@ -322,9 +363,31 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
   final bank = TextEditingController();
   bool busy = false;
 
+  Future<bool> _warn(String title, List<String> lead, List<String> points, String end, String ok, Color c) async =>
+      await showCardPopup<bool>(
+        context,
+        (x) => CardPopup(
+          title: Row(children: [Icon(Lucide.shieldAlert, size: 20, color: c), const SizedBox(width: 8), Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)))]),
+          footer: Row(children: [
+            Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(x, false), child: Text(tr('Cancel')))),
+            const SizedBox(width: 10),
+            Expanded(child: FilledButton(style: solidButton(c), onPressed: () => Navigator.pop(x, true), child: Text(tr(ok)))),
+          ]),
+          children: [
+            for (final l in lead) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(l, style: const TextStyle(fontSize: 14))),
+            for (final p in points) Padding(padding: const EdgeInsets.only(left: 10, bottom: 3), child: Text('•  ${tr(p)}', style: const TextStyle(fontSize: 12.5))),
+            const SizedBox(height: 8),
+            Text(end, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          ],
+        ),
+      ) ==
+      true;
+
   Future<void> _close() async {
     final uid = AppSession.instance.user!.id;
-    if (!await confirm(context, 'Close ${monthLabelIso(month)}?', message: tr('Entries of this month will be locked. Final profit carries forward to next month opening balance.'), ok: 'Close Month')) return;
+    if (!await _warn('WARNING', ['${tr('You are about to close:')} ${monthLabelIso(month)}', tr('After closing:')], const [
+      'Transactions cannot be edited or deleted', 'Purchases cannot be edited or deleted', 'Expenses cannot be edited or deleted', 'Company Transactions cannot be edited or deleted',
+    ], tr('Final profit carries forward to next month opening balance. Continue?'), 'Close Month', AppColors.danger)) return;
     setState(() => busy = true);
     try {
       final snap = await buildClosingSnapshot(month);
@@ -352,9 +415,9 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
   }
 
   Future<void> _reopen(Map c) async {
-    final pwd = await promptText(context, 'Reopen ${monthLabelIso('${c['month']}')}?', hint: tr('Enter reopen password'));
-    if (pwd == null) return;
-    if (pwd.trim() != expectedReopenPassword('${c['month']}')) return toast('Wrong password', error: true);
+    if (!await _warn('Reopen Closed Month', ['${tr('You are about to reopen a closed accounting month:')} ${monthLabelIso('${c['month']}')}', tr('Reopening a month may affect:')], const [
+      'Reports', 'Profit calculations', 'Dashboard values', 'Financial summaries', 'Closing history',
+    ], tr('Only reopen the month if you are certain that corrections are required.'), 'Reopen Month', AppColors.warning)) return;
     try {
       await db.from('monthly_closings').update({'status': 'reopened', 'reopened_at': DateTime.now().toUtc().toIso8601String(), 'reopened_by': AppSession.instance.user!.id}).eq('id', c['id']);
       toast('${monthLabelIso('${c['month']}')} reopened');
@@ -403,11 +466,31 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
                 lbl('Bank balance (SAR)'),
                 TextField(controller: bank, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0.00')),
                 const SizedBox(height: 12),
-                GradientButton(tr('Close Month'), icon: Lucide.lock, height: 42, onPressed: busy ? null : _close),
+                GradientButton(tr('Close Month'), icon: Lucide.lock, height: 44, onPressed: busy ? null : _close),
               ] else ...[
                 const SizedBox(height: 12),
-                OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Lucide.lockOpen), label: Text(tr('Reopen'))),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .05), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.danger.withValues(alpha: .3))),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [const Icon(Lucide.lock, size: 14, color: AppColors.danger), const SizedBox(width: 6), Expanded(child: Text(tr('Month is closed'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.danger)))]),
+                    const SizedBox(height: 3),
+                    Text(tr('All transactions, purchases, expenses and company entries in this month are locked. Reopen to make changes.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ]),
+                ),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(onPressed: () => _details(cur!, names), icon: const Icon(Lucide.eye, size: 16), label: Text(tr('View Details'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                  const SizedBox(width: 8),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Lucide.lockOpen, size: 16), label: Text(tr('Reopen Month'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                ]),
               ],
+              if (cur != null)
+                BoxCard(soft: true, children: [
+                  FactList(_numbers(cur), size: 12.5),
+                  const SizedBox(height: 4),
+                  Row(children: [Expanded(child: Text(tr('Final Business Profit'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))), Text(sar(cur['final_business_profit']), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))]),
+                ]),
             ]),
           ),
           Panel(
@@ -419,30 +502,75 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
           ),
           for (final c in list)
             Panel(
-              padding: EdgeInsets.zero,
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              child: ExpansionTile(
-                shape: const Border(),
-                title: Text(monthLabelIso('${c['month']}')),
-                subtitle: Text('${tr('${c['status']}')} · ${tr('Final Business Profit')} ${sar(c['final_business_profit'])}'),
-                childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                children: [
-                  KV('Shop income', sar(c['total_shop_income'])),
-                  KV('Shop expense', sar(c['total_shop_expense'])),
-                  KV('Shop profit', sar(c['total_shop_profit'])),
-                  KV('Company income', sar(c['company_income'])),
-                  KV('Company expense', sar(c['company_expense'])),
-                  KV('Bank balance', sar(c['bank_balance'])),
-                  KV('Final Business Profit', sar(c['final_business_profit']), bold: true),
-                  for (final s in (((c['snapshot'] as Map?)?['shops'] as List?) ?? [])) KV('  ${s['name']}', '${num2(s['income'])} − ${num2(s['expense'])} = ${num2(s['profit'])}'),
-                  KV('Closed', '${fmtDateTime(c['closed_at'])} · ${names['${c['closed_by']}'] ?? ''}'),
-                  if (c['reopened_at'] != null) KV('Reopened', '${fmtDateTime(c['reopened_at'])} · ${names['${c['reopened_by']}'] ?? ''}'),
-                  if (c['status'] == 'closed') TextButton(onPressed: () => _reopen(c), child: Text(tr('Reopen'))),
-                ],
-              ),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              onTap: () => _details(c, names),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [Flexible(child: Text(monthLabelIso('${c['month']}'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))), const SizedBox(width: 8), _badge(c)]),
+                    const SizedBox(height: 3),
+                    Text('${fmtDateTime(c['closed_at'])} · ${tr('by')} ${names['${c['closed_by']}'] ?? '—'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    const SizedBox(height: 3),
+                    Text('${tr('Final Profit')}: ${sar(c['final_business_profit'])}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+                Icon(Lucide.eye, size: 16, color: AppColors.muted),
+              ]),
             ),
         ]);
       },
+    );
+  }
+
+  Widget _badge(Map c) => TonePill(tr(c['status'] == 'closed' ? 'Closed' : 'Reopened'), c['status'] == 'closed' ? AppColors.danger : AppColors.success, filled: true, icon: c['status'] == 'closed' ? Lucide.lock : Lucide.lockOpen);
+
+  List<(String, String)> _numbers(Map c) => [
+        ('Shop Income', sar(c['total_shop_income'])), ('Shop Expense', sar(c['total_shop_expense'])), ('Shop Profit', sar(c['total_shop_profit'])), ('Company Income', sar(c['company_income'])),
+        ('Company Expense', sar(c['company_expense'])), ('Bank Balance', sar(c['bank_balance'])), ('Shop Cash Position', sar(c['total_shop_cash_position'])),
+      ];
+
+  void _details(Map<String, dynamic> c, Map<String, String> names) {
+    final shops = (((c['snapshot'] as Map?)?['shops'] as List?) ?? []).cast<Map>();
+    showSheet<void>(
+      context,
+      (x) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+        SheetTitle('${monthLabelIso('${c['month']}')} ${tr('Closing Details')}'),
+        BoxCard(soft: true, children: [
+          Row(children: [const Expanded(child: SmallCaps('Status')), _badge(c)]),
+          const SizedBox(height: 4),
+          FactList([
+            ('Closed Date', fmtDateTime(c['closed_at'])),
+            ('Closed By', names['${c['closed_by']}'] ?? '—'),
+            if (c['reopened_at'] != null) ('Reopened', '${fmtDateTime(c['reopened_at'])} · ${names['${c['reopened_by']}'] ?? '—'}'),
+          ], size: 12.5),
+        ]),
+        const SizedBox(height: 14),
+        const Align(alignment: Alignment.centerLeft, child: SmallCaps('Shop Summary')),
+        if (shops.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('No per-shop breakdown saved for this closing.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        for (final s in shops)
+          BoxCard(children: [
+            Text('${s['name']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 2),
+            FactList([('Income', sar(s['income'])), ('Expense', sar(s['expense'])), ('Profit', sar(s['profit']))], size: 12.5),
+          ]),
+        BoxCard(title: 'Company', children: [
+          FactList(_numbers(c), size: 12.5),
+          const SizedBox(height: 4),
+          Row(children: [Expanded(child: Text(tr('Final Business Profit'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))), Money(c['final_business_profit'], size: 17, color: toNum(c['final_business_profit']) < 0 ? AppColors.danger : AppColors.success)]),
+        ]),
+        if (c['status'] == 'closed') ...[
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.pop(x);
+              _reopen(c);
+            },
+            icon: const Icon(Lucide.lockOpen, size: 16),
+            label: Text(tr('Reopen Month')),
+          ),
+        ],
+      ]),
     );
   }
 }

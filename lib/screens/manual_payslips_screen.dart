@@ -11,6 +11,7 @@ import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../ui/share_card.dart';
 import '../ui/widgets.dart';
 import 'payslip_pdf.dart';
 import '../core/log.dart';
@@ -191,7 +192,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
               if (v == 'new') _set(() { list = [_blank()]; batchId = null; _title.clear(); });
               if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true)) _set(() { list = [_blank()]; batchId = null; });
             },
-            itemBuilder: (_) => [PopupMenuItem(value: 'new', child: Text(tr('New empty list'))), PopupMenuItem(value: 'clear', child: Text(tr('Clear all'), style: const TextStyle(color: AppColors.danger)))],
+            itemBuilder: (_) => [menuItem('new', Lucide.plus, 'New empty list'), menuItem('clear', Lucide.trash2, 'Clear all', danger: true)],
           ),
         ],
       ),
@@ -210,13 +211,10 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             )
           : null,
       body: ListView(padding: const EdgeInsets.all(12), children: [
-        SegmentedButton<String>(
-          segments: [
-            ButtonSegment(value: 'slips', label: Text('${tr('Slips')} (${f.length})')),
-            ButtonSegment(value: 'saved', icon: const Icon(Lucide.folderOpen, size: 16), label: Text('${tr('Saved lists')}${saved.isNotEmpty ? ' (${saved.length})' : ''}')),
-          ],
-          selected: {view},
-          onSelectionChanged: (s) => setState(() => view = s.first),
+        SegmentTabs(
+          items: [['slips', '${tr('Slips')} (${f.length})'], ['saved', '${tr('Saved lists')}${saved.isNotEmpty ? ' (${saved.length})' : ''}']],
+          value: view,
+          onChanged: (s) => setState(() => view = s),
         ),
         const SizedBox(height: 10),
         if (view == 'saved') ..._savedView() else ...[
@@ -227,11 +225,24 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
           ]),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: StatTile('Employees', f.length, money: false)),
-            const SizedBox(width: 6),
-            Expanded(child: StatTile('Cash in envelopes', f.fold<double>(0, (a, r) => a + net(r)))),
-            const SizedBox(width: 6),
-            Expanded(child: StatTile('Still due', f.fold<double>(0, (a, r) => a + stillOf(r)), color: AppColors.danger)),
+            for (final (i, x) in [
+              ('Employees', '${f.length}', null),
+              ('Cash in envelopes', _m(f.fold<double>(0, (a, r) => a + net(r))), null),
+              ('Still due', _m(f.fold<double>(0, (a, r) => a + stillOf(r))), AppColors.danger),
+            ].indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Panel(
+                  margin: EdgeInsets.zero,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SmallCaps(x.$1),
+                    const SizedBox(height: 2),
+                    Text(x.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: x.$3)),
+                  ]),
+                ),
+              ),
+            ],
           ]),
           const SizedBox(height: 8),
           TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, shop, iqama…')), onChanged: (v) => setState(() => q = v.trim())),
@@ -246,9 +257,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
   List<Widget> _savedView() {
     if (pass.trim().toLowerCase() != 'open') {
       return [
-        Card(
+        Panel(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${tr('To open type')} "Open"', style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
@@ -265,9 +276,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
         Expanded(child: Text(tr('Saved lists'), style: const TextStyle(fontWeight: FontWeight.w700))),
         OutlinedButton.icon(onPressed: () => setState(() { pass = ''; view = 'slips'; }), icon: const Icon(Lucide.check, size: 16), label: Text(tr('Close'))),
       ]),
-      Card(
+      Panel(
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: EdgeInsets.zero,
           child: Column(children: [
             TextField(controller: _title, decoration: InputDecoration(hintText: tr(current != null ? 'Rename current list (optional)' : 'Name for the list you save (optional)'))),
             const SizedBox(height: 8),
@@ -280,10 +291,11 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
         ),
       ),
       for (final b in saved)
-        Card(
+        Panel(
           color: b['id'] == batchId ? AppColors.primary.withValues(alpha: .06) : null,
+          borderColor: b['id'] == batchId ? AppColors.primary : null,
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${(b['title'] ?? '').toString().isEmpty ? b['month'] : b['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
               Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
@@ -311,39 +323,80 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     final still = stillOf(r);
     final nm = r['name']!.trim();
     final ini = nm.isEmpty ? '?' : nm.split(RegExp(r'\s+')).take(2).map((w) => w[0].toUpperCase()).join();
-    return Card(
-      child: Column(children: [
-        ListTile(
-          onTap: () => _edit(r),
-          leading: CircleAvatar(backgroundColor: AppColors.primary.withValues(alpha: .15), child: Text(ini, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700))),
-          title: Text(nm.isEmpty ? tr('New employee') : nm, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text([shopName(r), r['iqama']].where((x) => x!.isNotEmpty).join(' · ').isEmpty ? tr('tap to fill details') : [shopName(r), r['iqama']].where((x) => x!.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: has
-              ? Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(_m(net(r)), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(still > 0 ? '${tr('due')} ${_m(still)}' : tr('no due'), style: TextStyle(fontSize: 10, color: still > 0 ? AppColors.danger : AppColors.success)),
-                ])
-              : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'), style: const TextStyle(fontSize: 10, color: AppColors.warning)),
-        ),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          IconButton(tooltip: tr('Print this slip'), icon: const Icon(Lucide.printer, size: 20), onPressed: () => _print([r])),
-          IconButton(tooltip: tr('Duplicate'), icon: const Icon(Lucide.copy, size: 20), onPressed: () => _set(() => list.insert(list.indexOf(r) + 1, {...r, 'id': _uid()}))),
-          IconButton(
-            tooltip: tr('Remove'),
-            color: AppColors.danger,
-            icon: const Icon(Lucide.trash2, size: 20),
-            onPressed: () async {
-              if (!await confirm(context, '${tr('Remove')} ${nm.isEmpty ? tr('this slip') : nm}?', danger: true)) return;
-              _set(() => list.length > 1 ? list.remove(r) : list = [_blank()]);
-            },
+    final sub = [shopName(r), r['iqama']!].where((x) => x.isNotEmpty).join(' · ');
+    Widget act(String tip, IconData icon, VoidCallback onTap, [Color? c]) => Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: Tooltip(
+            message: tr(tip),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(9),
+              onTap: onTap,
+              child: Container(width: 34, height: 34, decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), border: Border.all(color: AppColors.border)), child: Icon(icon, size: 16, color: c ?? AppColors.foreground)),
+            ),
           ),
+        );
+    return Panel(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      onTap: () => _edit(r),
+      child: Column(children: [
+        Row(children: [
+          Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .15)), child: Text(ini, style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700))),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(nm.isEmpty ? tr('New employee') : nm, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(sub.isEmpty ? tr('tap to fill details') : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          has
+              ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(_m(net(r)), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  Text(still > 0 ? '${tr('due')} ${_m(still)}' : tr('no due'), style: TextStyle(fontSize: 10.5, color: still > 0 ? AppColors.danger : AppColors.success)),
+                ])
+              : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'), style: const TextStyle(fontSize: 10.5, color: AppColors.warning)),
+        ]),
+        const SizedBox(height: 8),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          act('Print this slip', Lucide.printer, () => _print([r])),
+          act('Send on WhatsApp', Lucide.messageCircle, () => _sendPicture(r), AppColors.success),
+          act('Duplicate', Lucide.copy, () => _set(() => list.insert(list.indexOf(r) + 1, {...r, 'id': _uid()}))),
+          act('Remove', Lucide.trash2, () async {
+            if (!await confirm(context, '${tr('Remove')} ${nm.isEmpty ? tr('this slip') : nm}?', danger: true)) return;
+            _set(() => list.length > 1 ? list.remove(r) : list = [_blank()]);
+          }, AppColors.danger),
         ]),
       ]),
     );
   }
 
+  /// The slip as a picture; the phone's share sheet then opens WhatsApp.
+  void _sendPicture(Map<String, String> r) => shareCardImage(
+        context,
+        ShareCardData(
+          subtitle: r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim(),
+          subtitleSecondary: shopName(r).isEmpty ? null : shopName(r),
+          amount: 'SAR ${_m(net(r))}',
+          amountLabel: 'Cash in envelope',
+          date: slipMonthLabel(widget.month),
+          badge: 'Pay slip',
+          rows: [
+            if (r['iqama']!.isNotEmpty) ShareRow('Iqama no.', r['iqama']!),
+            ShareRow('Salary (Basic)', _m(_n(r['salary']))),
+            if (_n(r['ot']) != 0) ShareRow('Overtime', _m(_n(r['ot']))),
+            if (_n(r['bonus']) != 0) ShareRow('Bonus', _m(_n(r['bonus']))),
+            ShareRow('Total due', _m(_n(r['thisDue']) + _n(r['prev']))),
+            if (_n(r['advance']) != 0) ShareRow('Deducted', _m(_n(r['advance']))),
+            ShareRow('Still due', _m(stillOf(r))),
+          ],
+          footerNote: 'Pay Slip By ShRiAh Group',
+          caption: 'Pay slip · ${slipMonthLabel(widget.month)}',
+        ),
+      );
+
   Future<void> _edit(Map<String, String> r) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _SlipEditor(row: r, shops: widget.shops, onChanged: () => _set(() {}), onPrint: () => _print([r]))));
+    await pushSheet(context, (_) => _SlipEditor(row: r, shops: widget.shops, onChanged: () => _set(() {}), onPrint: () => _print([r]), onSend: () => _sendPicture(r)));
     safeSet(() {});
   }
 }
@@ -351,8 +404,8 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
 class _SlipEditor extends StatefulWidget {
   final Map<String, String> row;
   final List<Map<String, dynamic>> shops;
-  final VoidCallback onChanged, onPrint;
-  const _SlipEditor({required this.row, required this.shops, required this.onChanged, required this.onPrint});
+  final VoidCallback onChanged, onPrint, onSend;
+  const _SlipEditor({required this.row, required this.shops, required this.onChanged, required this.onPrint, required this.onSend});
   @override
   State<_SlipEditor> createState() => _SlipEditorState();
 }
@@ -362,17 +415,19 @@ class _SlipEditorState extends State<_SlipEditor> {
 
   Widget _field(String label, String key, {TextInputType? kb, String? hint}) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: TextFormField(
+        child: Labeled(tr(label), child: TextFormField(
           key: Key('mp-$key'),
           initialValue: r[key],
           keyboardType: kb,
-          decoration: InputDecoration(labelText: tr(label), hintText: hint),
+          decoration: InputDecoration(hintText: hint),
           onChanged: (v) {
             setState(() => r[key] = v);
             widget.onChanged();
           },
-        ),
+        )),
       );
+
+  Widget _two(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)]);
 
   @override
   Widget build(BuildContext context) {
@@ -381,62 +436,51 @@ class _SlipEditorState extends State<_SlipEditor> {
     final still = max(0, _r2(totalDue - _n(r['advance'])));
     final net = _r2(_n(r['salary']) + _n(r['ot']) + _n(r['bonus']) - _n(r['advance']));
     return Scaffold(
-      appBar: AppBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            Expanded(child: FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print')))),
-            const SizedBox(width: 8),
-            Expanded(child: OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done')))),
-          ]),
-        ),
-      ),
-      body: ListView(padding: const EdgeInsets.all(12), children: [
-        SectionCard(
-          title: 'Fixed (saved for every month)',
-          child: Column(children: [
-            _field('Employee name', 'name'),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: r['shopId'],
-                decoration: InputDecoration(labelText: tr('Shop')),
-                items: [DropdownMenuItem(value: '', child: Text(tr('— none —'))), for (final s in widget.shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
-                onChanged: (v) {
-                  setState(() => r['shopId'] = v ?? '');
-                  widget.onChanged();
-                },
-              ),
-            ),
-            _field('Iqama no.', 'iqama', kb: TextInputType.number),
-            _field('WhatsApp number', 'phone', kb: TextInputType.phone, hint: '05xxxxxxxx'),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        SectionCard(
-          title: 'This month — type only these',
-          child: Column(children: [
-            _field('Salary (Basic)', 'salary', kb: dec, hint: '0'),
-            _field('Overtime', 'ot', kb: dec, hint: '0'),
-            _field('Bonus', 'bonus', kb: dec, hint: '0'),
-            _field('This month due (এই মাসের বাকি)', 'thisDue', kb: dec, hint: '0'),
-            _field('Old due (আগের বাকি)', 'prev', kb: dec, hint: '0'),
-            _field('Deduction from total due (কাটা)', 'advance', kb: dec, hint: '0'),
-            KV('Total due', _m(totalDue), bold: true),
-            KV('Still due', _m(still), bold: true, color: still > 0 ? AppColors.danger : AppColors.success),
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [
-                Expanded(child: Text(tr('Cash in envelope'), style: const TextStyle(color: Colors.white))),
-                Text('SAR ${_m(net)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-              ]),
-            ),
-          ]),
-        ),
+      appBar: SheetBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
+      bottomNavigationBar: FooterBar([
+          FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print'))),
+          OutlinedButton.icon(onPressed: widget.onSend, icon: Icon(Lucide.messageCircle, size: 16, color: AppColors.success), label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis)),
+          OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done'))),
+        ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 16), children: [
+        BoxCard(title: 'Fixed (saved for every month)', children: [
+          _field('Employee name', 'name'),
+          const FormLabel('Shop'),
+          SelectBox(
+            value: r['shopId'],
+            options: [('', '— none —'), for (final s in widget.shops) ('${s['id']}', '${s['name']}')],
+            onChanged: (v) {
+              setState(() => r['shopId'] = v);
+              widget.onChanged();
+            },
+          ),
+          const SizedBox(height: 10),
+          _two(_field('Iqama no.', 'iqama', kb: TextInputType.number), _field('WhatsApp number', 'phone', kb: TextInputType.phone, hint: '05xxxxxxxx')),
+        ]),
+        BoxCard(children: [
+          Align(alignment: Alignment.centerLeft, child: SmallCaps('This month — type only these', color: AppColors.primary)),
+          const SizedBox(height: 8),
+          _two(_field('Salary (Basic)', 'salary', kb: dec, hint: '0'), _field('Overtime', 'ot', kb: dec, hint: '0')),
+          _two(_field('Bonus', 'bonus', kb: dec, hint: '0'), _field('This month due (এই মাসের বাকি)', 'thisDue', kb: dec, hint: '0')),
+          _two(_field('Old due (আগের বাকি)', 'prev', kb: dec, hint: '0'), _field('Deduction from total due (কাটা)', 'advance', kb: dec, hint: '0')),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Expanded(child: Text('${tr('Total due')} ${_m(totalDue)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+              Text('${tr('Still due')} ${_m(still)}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: still > 0 ? AppColors.danger : AppColors.success)),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Expanded(child: Text(tr('Cash in envelope'), style: const TextStyle(fontSize: 13.5, color: Colors.white))),
+              Text('SAR ${_m(net)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        ]),
       ]),
     );
   }

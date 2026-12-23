@@ -123,6 +123,14 @@ Future<void> shareBytes(List<int> bytes, String name, String mime) async {
   await Share.shareXFiles([XFile(f.path, mimeType: mime)]);
 }
 
+Future<void> shareManyBytes(List<({List<int> bytes, String name, String mime})> files) async {
+  final out = <XFile>[];
+  for (final x in files) {
+    out.add(XFile((await _write(x.name, x.bytes)).path, mimeType: x.mime));
+  }
+  await Share.shareXFiles(out);
+}
+
 Future<void> shareFile(File f, {String? text}) async {
   final mime = f.path.endsWith('.pdf') ? 'application/pdf' : f.path.endsWith('.xlsx') ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : null;
   await Share.shareXFiles([XFile(f.path, mimeType: mime)], text: text);

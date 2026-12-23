@@ -2,7 +2,7 @@ part of 'purchase_tax_screen.dart';
 
 class _CompaniesTabState extends State<CompaniesTab> {
   final _k = GlobalKey<AsyncBodyState>();
-  String q = '', status = 'active';
+  String q = '', sort = 'alpha';
 
   bool get _admin => AppSession.instance.access!.isAdmin;
   bool get canAdd => _admin || widget.rules['sup_add'] == true;
@@ -10,17 +10,74 @@ class _CompaniesTabState extends State<CompaniesTab> {
   bool get canStatus => _admin || widget.rules['sup_delete'] == true;
   bool get needsReason => !_admin && widget.rules['sup_needs_approval'] == true;
 
+  Future<void> _toggle(Map<String, dynamic> c) async {
+    final on = c['is_active'] != false;
+    String? reason;
+    if (needsReason) {
+      reason = await promptText(context, on ? 'Why deactivate?' : 'Why activate?', hint: 'Write the reason');
+      if (reason == null || reason.trim().isEmpty) return;
+    } else if (!await confirm(context, on ? 'Deactivate company?' : 'Activate company?',
+        message: on ? 'It stays in the directory and history but will not be offered for new purchase entries.' : 'It will be available again for new purchase entries.', ok: on ? 'Deactivate' : 'Activate', tone: on ? ConfirmTone.warning : ConfirmTone.safe)) {
+      return;
+    }
+    try {
+      await db.from('purchaser_companies').update({'is_active': !on, if (reason != null) 'review_reason': reason.trim()}).eq('id', c['id']);
+      toast(needsReason ? 'Sent for review' : on ? 'Company deactivated' : 'Company activated');
+      _k.currentState?.reload();
+    } catch (e) {
+      ptError(e);
+    }
+  }
+
+  void _export(List<Map<String, dynamic>> all) => shareExcel('companies-${riyadhToday()}.xlsx', {
+        'Companies': [
+          ['Short Name', 'Legal Name', 'Arabic Name', 'VAT Number', 'CR Number', 'City', 'Mobile', 'Email', 'Status'],
+          for (final c in all) [c['code'], c['legal_name'] ?? c['name'], c['arabic_name'], c['vat_number'], c['cr_number'], c['city'], c['mobile_number'] ?? c['phone'], c['email'], c['is_active'] == false ? 'Archived' : 'Active'],
+        ],
+      }).catchError((Object e) => toastError(e));
+
+  Widget _row(Map<String, dynamic> c, Future<void> Function() reload) {
+    final on = c['is_active'] != false, code = or(c['code'], ''), review = c['review_status'];
+    return Opacity(
+      opacity: on ? 1 : .7,
+      child: Panel(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.fromLTRB(12, 11, 4, 11),
+        onTap: () => _detail(c, reload),
+        child: Row(children: [
+          Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Text(_initials(c).characters.take(2).toString(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary))),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(code.isEmpty ? '${c['name']}' : code, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              if (code.isNotEmpty) Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+              Text('${or(c['phone'], tr('No phone'))} · ${tr('Added')} ${fmtDate(c['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            ]),
+          ),
+          if (review != null && review != 'approved') TonePill(tr(review == 'pending' ? 'Pending review' : 'Rejected'), review == 'pending' ? const Color(0xFFB45309) : AppColors.danger, filled: true),
+          if (!on) TonePill(tr('Archived'), AppColors.muted, filled: true),
+          if (canEdit)
+            IconButton(
+              tooltip: tr('Edit'),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Lucide.pencil, size: 16),
+              onPressed: () async {
+                if (await supplierForm(context, row: c, needsReason: needsReason)) reload();
+              },
+            ),
+          if (canStatus) IconButton(tooltip: tr(on ? 'Archive Company' : 'Restore Company'), visualDensity: VisualDensity.compact, icon: Icon(on ? Lucide.archive : Lucide.archiveRestore, size: 16), onPressed: () => _toggle(c)),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: canAdd
-          ? FloatingActionButton(heroTag: null, 
-              key: const Key('pt-co-add'),
-              onPressed: () async {
+          ? AddFab(key: const Key('pt-co-add'), tooltip: tr('Add company'), onPressed: () async {
                 if (await supplierForm(context, needsReason: needsReason)) _k.currentState?.reload();
-              },
-              child: const Icon(Lucide.store),
-            )
+              })
           : null,
       body: AsyncBody<(List<Map<String, dynamic>>, int)>(
         key: _k,
@@ -35,84 +92,87 @@ class _CompaniesTabState extends State<CompaniesTab> {
         builder: (context, d, reload) {
           final (all, waiting) = d;
           final t = q.toLowerCase();
-          final list = all.where((c) => (status == 'all' || (status == 'active') == (c['is_active'] != false)) &&
-              (t.isEmpty || '${c['name']} ${c['code'] ?? ''} ${c['vat_number'] ?? ''} ${c['cr_number'] ?? ''} ${c['arabic_name'] ?? ''} ${c['mobile_number'] ?? ''}'.toLowerCase().contains(t))).toList();
-          return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 90), children: [
-            if (waiting > 0)
-              Card(
-                color: AppColors.warning.withValues(alpha: .08),
-                child: ListTile(title: Text('$waiting ${tr('waiting for your review')}'), trailing: Text(tr('Open Review →'), style: TextStyle(color: AppColors.primary))),
-              ),
-            TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, VAT, CR, mobile')), onChanged: (v) => setState(() => q = v.trim())),
-            Wrap(spacing: 6, children: [for (final s in const [['active', 'Active'], ['inactive', 'Inactive'], ['all', 'All']]) ChoiceChip(label: Text(tr(s[1])), selected: status == s[0], onSelected: (_) => setState(() => status = s[0]))]),
-            if (list.isEmpty) EmptyState('No companies'),
-            for (final c in list)
-              ListTile(
-                leading: CircleAvatar(child: Text(_initials(c), style: const TextStyle(fontSize: 11))),
-                title: Text('${c['name']}', style: TextStyle(color: c['is_active'] == false ? AppColors.muted : null)),
-                subtitle: Text([if (c['vat_number'] != null) 'VAT ${c['vat_number']}', c['mobile_number'] ?? c['phone'], c['city']].where((x) => x != null).join(' · ')),
-                trailing: c['verification_status'] == 'manually_verified' ? const Icon(Lucide.badgeCheck, color: AppColors.success, size: 18) : null,
-                onTap: () => _detail(c, reload),
-              ),
-          ]);
+          final list = all.where((c) => t.isEmpty || '${c['name']} ${c['code'] ?? ''} ${c['legal_name'] ?? ''} ${c['vat_number'] ?? ''} ${c['cr_number'] ?? ''} ${c['arabic_name'] ?? ''} ${c['mobile_number'] ?? ''} ${c['phone'] ?? ''}'.toLowerCase().contains(t)).toList();
+          if (sort != 'alpha') list.sort((a, b) => '${b[sort]}'.compareTo('${a[sort]}'));
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 90),
+            itemCount: (list.isEmpty ? 1 : list.length) + 1,
+            itemBuilder: (c, i) {
+              if (i > 0) return list.isEmpty ? Panel(padding: const EdgeInsets.all(30), child: Column(children: [Icon(Lucide.building2, size: 30, color: AppColors.muted), const SizedBox(height: 8), Text(tr(all.isEmpty ? 'No companies yet.' : 'No companies match.'), style: TextStyle(fontSize: 14, color: AppColors.muted))])) : _row(list[i - 1], reload);
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (waiting > 0)
+                  Panel(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    borderColor: AppColors.warning.withValues(alpha: .4),
+                    color: Color.alphaBlend(AppColors.warning.withValues(alpha: .05), AppColors.card),
+                    onTap: () => openPage(context, 'Review', (c) => buildScreen(c, 'approvals')),
+                    child: Row(children: [Expanded(child: Text('$waiting ${tr('waiting for your review')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), Text(tr('Open Review →'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary))]),
+                  ),
+                Row(children: [
+                  Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr('Search companies...')), onChanged: (v) => setState(() => q = v.trim()))),
+                  if (widget.rules['can_export'] == true || _admin) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                      child: PopupMenuButton<String>(tooltip: tr('Company actions'), padding: EdgeInsets.zero, icon: const Icon(Lucide.ellipsisVertical, size: 17), onSelected: (_) => _export(all), itemBuilder: (_) => [menuItem('export', Lucide.download, 'Export')]),
+                    ),
+                  ],
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.primary)), child: Text('${tr('All Companies')} ${all.length}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.primary))),
+                  const Spacer(),
+                  SizedBox(
+                    width: 160,
+                    child: PickField(small: true, title: 'Sort', value: sort, options: [for (final x in const [('alpha', 'Alphabetical'), ('created_at', 'Recently Added'), ('updated_at', 'Recently Updated')]) (value: x.$1, label: tr(x.$2), sub: null, search: '')], onChanged: (v) => setState(() => sort = v)),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+              ]);
+            },
+          );
         },
       ),
     );
   }
 
-  void _detail(Map<String, dynamic> c, Future<void> Function() reload) {
-    showSheet(
-      context,
-      (s) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
-        Text('${c['name']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        if (c['arabic_name'] != null) Text('${c['arabic_name']}', textDirection: TextDirection.rtl),
-        KV('Short Name', '${c['code'] ?? '—'}'),
-        KV('Company Type', supplierTypes[c['supplier_type']] ?? '—'),
-        KV('VAT Status', vatStatuses[c['vat_status']] ?? '—'),
-        KV('VAT Number', '${c['vat_number'] ?? '—'}'),
-        KV('CR Number', '${c['cr_number'] ?? '—'}'),
-        KV('Verification', verificationStatuses[c['verification_status']] ?? '—'),
-        if (c['contact_person'] != null) KV('Contact person', '${c['contact_person']}'),
-        if (c['mobile_number'] != null) KV('Mobile', '${c['mobile_number']}'),
-        if (c['email'] != null) KV('Email', '${c['email']}'),
-        if (c['full_address'] != null || c['city'] != null) KV('Address', [c['building_number'], c['street_name'], c['district'], c['city'], c['postal_code']].where((x) => x != null).join(', ')),
-        KV('Status', c['is_active'] == false ? tr('Inactive') : tr('Active')),
-        const SizedBox(height: 8),
-        Text(tr('Documents'), style: const TextStyle(fontWeight: FontWeight.w700)),
-        _CompanyDocs(companyId: '${c['id']}', canEdit: canEdit),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          if (canEdit)
-            OutlinedButton.icon(
-              onPressed: () async {
-                Navigator.pop(s);
-                if (await supplierForm(context, row: c, needsReason: needsReason)) reload();
-              },
-              icon: const Icon(Lucide.pencil, size: 16),
-              label: Text(tr('Edit')),
-            ),
-          if (canStatus)
-            OutlinedButton(
-              onPressed: () async {
-                String? reason;
-                if (needsReason) {
-                  reason = await promptText(s, 'Reason for this change');
-                  if (reason == null || reason.trim().isEmpty) return;
-                }
-                try {
-                  await db.from('purchaser_companies').update({'is_active': c['is_active'] == false, if (reason != null) 'review_reason': reason.trim()}).eq('id', c['id']);
-                  toast(needsReason ? 'Sent for review' : 'Saved');
-                  if (s.mounted) Navigator.pop(s);
-                  reload();
-                } catch (e) {
-                  ptError(e);
-                }
-              },
-              child: Text(tr(c['is_active'] == false ? 'Activate' : 'Deactivate')),
-            ),
-        ]),
-      ]),
+  Future<void> _detail(Map<String, dynamic> c, Future<void> Function() reload) async {
+    final edit = await showDialog<bool>(
+      context: context,
+      builder: (s) => SheetDialog(
+        title: Text(or(c['code'], '${c['name']}'), maxLines: 1, overflow: TextOverflow.ellipsis),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('${c['name']}', style: const TextStyle(fontSize: 14)),
+            if (c['arabic_name'] != null) Text('${c['arabic_name']}', textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 14)),
+            Divider(height: 20, color: AppColors.border),
+            FactList([
+              ('Company Type', tr(supplierTypes[c['supplier_type']] ?? '—')),
+              ('VAT Status', tr(vatStatuses[c['vat_status']] ?? '—')),
+              ('VAT Number', '${c['vat_number'] ?? '—'}'),
+              ('CR Number', '${c['cr_number'] ?? '—'}'),
+              ('Verification', tr(verificationStatuses[c['verification_status']] ?? '—')),
+              if (c['contact_person'] != null) ('Contact person', '${c['contact_person']}'),
+              if (c['mobile_number'] != null) ('Mobile', '${c['mobile_number']}'),
+              if (c['email'] != null) ('Email', '${c['email']}'),
+              if (c['full_address'] != null || c['city'] != null) ('Address', or(c['full_address'], [c['building_number'], c['street_name'], c['district'], c['city'], c['postal_code']].where((x) => x != null).join(', '))),
+              ('Status', tr(c['is_active'] == false ? 'Archived' : 'Active')),
+            ]),
+            const SizedBox(height: 12),
+            Text(tr('Documents'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            _CompanyDocs(companyId: '${c['id']}', canEdit: canEdit),
+          ]),
+        ),
+        actions: [
+          OutlinedButton(onPressed: () => Navigator.pop(s), child: Text(tr('Close'))),
+          if (canEdit) FilledButton.icon(onPressed: () => Navigator.pop(s, true), icon: const Icon(Lucide.pencil, size: 16), label: Text(tr('Edit'))),
+        ],
+      ),
     );
+    if (edit == true && mounted && await supplierForm(context, row: c, needsReason: needsReason)) reload();
   }
 }
 
@@ -128,8 +188,7 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
   var type = '${e['supplier_type'] ?? 'saudi_company'}', vatStatus = '${e['vat_status'] ?? (row == null ? 'registered' : 'unknown')}', verif = '${e['verification_status'] ?? 'not_checked'}';
   var active = e['is_active'] != false;
   final reason = TextEditingController();
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
       Future<void> save() async {
         String v(String k) => ctl[k]!.text.trim().replaceAll(RegExp(r'\s+'), ' ');
         final isSaudi = type != 'foreign_supplier';
@@ -180,24 +239,30 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
       }
 
       return Scaffold(
-        appBar: AppBar(title: Text(tr(row == null ? 'Add Company' : 'Edit Company'))),
+        appBar: SheetBar(title: Text(tr(row == null ? 'Add Company' : 'Edit Company'))),
         body: ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: type, decoration: InputDecoration(labelText: tr('Company Type')), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type)),
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(labelText: tr('VAT Status')), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus)),
+          Labeled(tr('Company Type'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: type, decoration: InputDecoration(), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type))),
+          Labeled(tr('VAT Status'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus))),
           for (final f in fields) ...[
-            TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration(labelText: tr(f[1]))),
+            Labeled(tr(f[1]), child: TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration())),
             if (const {'code': 'code', 'legal_name': 'name', 'arabic_name': 'arabic_name'}[f[0]] case final field?)
               _NameMatches(field: field, controller: ctl[f[0]]!, selfId: row?['id']?.toString()),
           ],
-          DropdownButtonFormField<String>(isExpanded: true, initialValue: verif, decoration: InputDecoration(labelText: tr('Verification')), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif)),
-          if (row == null) SwitchListTile(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
-          if (row != null && needsReason) TextField(controller: reason, decoration: InputDecoration(labelText: tr('Reason for this edit *'))),
-          const SizedBox(height: 12),
-          FilledButton(key: const Key('co-save'), onPressed: save, child: Text(tr('Save'))),
+          Labeled(tr('Verification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: verif, decoration: InputDecoration(), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif))),
+          if (row == null) SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
+          if (row != null && needsReason) Labeled(tr('Reason for this edit *'), child: TextField(controller: reason, decoration: InputDecoration())),
         ]),
+        bottomNavigationBar: Container(
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(ctx).bottom),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+          child: Row(children: [
+            Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel')))),
+            const SizedBox(width: 10),
+            Expanded(child: FilledButton(key: const Key('co-save'), onPressed: save, child: Text(tr(row == null ? 'Add Company' : 'Save Changes')))),
+          ]),
+        ),
       );
-    }),
-  ));
+    }));
   return r == true;
 }
 
@@ -210,7 +275,7 @@ class TaxLedgerTab extends StatefulWidget {
 }
 
 class _TaxLedgerTabState extends State<TaxLedgerTab> {
-  String period = 'month', company = '', shop = '', q = '';
+  String period = 'month', company = '', shop = '', buyer = '', q = '';
   late String from = '${riyadhToday().substring(0, 8)}01', to = riyadhToday();
   bool grouped = false;
 
@@ -240,7 +305,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
       load: () async {
         final out = <Map<String, dynamic>>[];
         for (var i = 0;; i += 1000) {
-          final r = rows(await db.from('pt_entries').select('*, purchaser_companies(name, vat_number, legal_name, arabic_name, cr_number)').eq('entry_type', 'purchase').eq('status', 'verified').eq('is_deleted', false).gte('entry_date', f).lte('entry_date', t).order('entry_date').order('created_at').range(i, i + 999));
+          final r = rows(await db.from('pt_entries').select('*, purchaser_companies(name, code, vat_number, legal_name, arabic_name, cr_number)').eq('entry_type', 'purchase').eq('status', 'verified').eq('is_deleted', false).gte('entry_date', f).lte('entry_date', t).order('entry_date').order('created_at').range(i, i + 999));
           out.addAll(r);
           if (r.length < 1000) break;
         }
@@ -249,7 +314,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
       builder: (context, d, reload) {
         final (data, names) = d;
         final s = q.toLowerCase();
-        final list = data.where((r) => (company.isEmpty || r['company_id'] == company) && (shop.isEmpty || r['shop_id'] == shop) &&
+        final list = data.where((r) => (company.isEmpty || r['company_id'] == company) && (shop.isEmpty || r['shop_id'] == shop) && (buyer.isEmpty || r['created_by'] == buyer) &&
             (s.isEmpty || '${(r['purchaser_companies'] as Map?)?['name'] ?? ''} ${r['supplier_vat_no'] ?? ''} ${r['invoice_no'] ?? ''} ${r['notes'] ?? ''}'.toLowerCase().contains(s))).toList();
         final net = list.fold<num>(0, (a, r) => a + toNum(r['net_halalas'])), vat = list.fold<num>(0, (a, r) => a + toNum(r['vat_halalas'])), gross = list.fold<num>(0, (a, r) => a + toNum(r['gross_halalas']));
         final cos = <String, String>{for (final r in data) '${r['company_id']}': '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'};
@@ -258,85 +323,102 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
           groups.putIfAbsent('${r['company_id']}', () => []).add(r);
         }
         String shopName(dynamic id) => '${widget.shops.where((x) => x['id'] == id).firstOrNull?['name'] ?? '—'}';
-        Widget line(Map<String, dynamic> r) => Card(
-              child: ListTile(
-                title: Text('${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
-                subtitle: Text('${r['entry_date']} · VAT No. ${r['supplier_vat_no'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'}\n${tr('Before tax')} ${fsar(r['net_halalas'])} · ${r['vat_treatment'] == 'standard' ? pctBp(r['vat_rate_bp']) : _treat[r['vat_treatment']]}'),
-                isThreeLine: true,
-                trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(fsar(r['gross_halalas']), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text('VAT ${fsar(r['vat_halalas'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                ]),
-                onTap: () => showSheet(
-                  context,
-                  (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
-                    Text(tr('Purchase Details'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                    KV('Company', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
-                    KV('Shop', shopName(r['shop_id'])),
-                    KV('Business date', '${r['entry_date']}'),
-                    KV('Purchaser', names['${r['created_by']}'] ?? '—'),
-                    KV('Company VAT No.', '${r['supplier_vat_no'] ?? '—'}'),
-                    KV('Tax invoice', '${r['invoice_no'] ?? '—'}'),
-                    KV('Invoice date', '${r['invoice_date'] ?? '—'}'),
-                    KV('Treatment', _treat[r['vat_treatment']] ?? ''),
-                    KV('Calculation', r['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive'),
-                    KV('VAT rate', pctBp(r['vat_rate_bp'])),
-                    KV('Before tax', fsar(r['net_halalas'])),
-                    KV('VAT amount', fsar(r['vat_halalas'])),
-                    KV('After tax', fsar(r['gross_halalas'])),
-                    KV('Payment', '${r['payment_type'] ?? ''}'.toUpperCase()),
-                    KV('Recoverable', r['recoverable'] == true ? 'Yes' : 'No'),
-                    KV('Recorded', fmtDateTime(r['created_at'])),
-                    if (r['notes'] != null) Text('${r['notes']}'),
+        final muted = TextStyle(fontSize: 11, color: AppColors.muted);
+        void details(Map<String, dynamic> r) => showDialog<void>(
+              context: context,
+              builder: (c) => SheetDialog(
+                title: Text(tr('Purchase Details')),
+                content: SingleChildScrollView(
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    FactList(size: 14, [
+                      ('Company', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
+                      ('Shop', shopName(r['shop_id'])),
+                      ('Business date', '${r['entry_date']}'),
+                      ('Purchaser', names['${r['created_by']}'] ?? '—'),
+                      ('Company VAT No.', '${r['supplier_vat_no'] ?? '—'}'),
+                      ('Tax invoice', '${r['invoice_no'] ?? '—'}'),
+                      ('Invoice date', '${r['invoice_date'] ?? '—'}'),
+                      ('Treatment', tr(_treat[r['vat_treatment']] ?? '')),
+                      ('Calculation', tr(r['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
+                      ('VAT rate', pctBp(r['vat_rate_bp'])),
+                      ('Before tax', fsar(r['net_halalas'])),
+                      ('VAT amount', fsar(r['vat_halalas'])),
+                      ('After tax', fsar(r['gross_halalas'])),
+                      ('Payment', '${r['payment_type'] ?? ''}'.toUpperCase()),
+                      ('Recoverable', tr(r['recoverable'] == true ? 'Yes' : 'No')),
+                      ('Recorded', fmtDateTime(r['created_at'])),
+                    ]),
+                    if (r['notes'] != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${r['notes']}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
                   ]),
                 ),
               ),
             );
-        return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
-          Row(children: [
-            Expanded(child: StatTile('Total Before Tax', net / 100)),
-            Expanded(child: StatTile('Total Input VAT', vat / 100)),
-            Expanded(child: StatTile('Total After Tax', gross / 100)),
-          ]),
-          Wrap(spacing: 6, children: [
-            for (final p in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['month', 'This month'], ['last-month', 'Last month'], ['custom', 'Custom']])
-              ChoiceChip(
-                label: Text(tr(p[1])),
-                selected: period == p[0],
-                onSelected: (_) async {
-                  if (p[0] == 'custom') {
-                    final r = await showDateRangePicker(context: context, firstDate: DateTime(2020), lastDate: DateTime.now(), initialDateRange: DateTimeRange(start: DateTime.parse(from), end: DateTime.parse(to)));
-                    if (r == null) return;
-                    from = ymd(r.start);
-                    to = ymd(r.end);
-                  }
-                  setState(() => period = p[0]);
-                },
+        Widget line(Map<String, dynamic> r) {
+          final co = r['purchaser_companies'] as Map?, code = or(co?['code'], '');
+          return Panel(
+            margin: const EdgeInsets.symmetric(vertical: 3),
+            padding: const EdgeInsets.all(12),
+            onTap: () => details(r),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(code.isEmpty ? '${co?['name'] ?? '—'}' : code, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    if (code.isNotEmpty) Text('${co?['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+                    Text('${r['entry_date']} · VAT No. ${r['supplier_vat_no'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'}', style: muted),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(fsar(r['gross_halalas']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)), Text('VAT ${fsar(r['vat_halalas'])}', style: muted)]),
+              ]),
+              const SizedBox(height: 4),
+              Text('${tr('Before tax')} ${fsar(r['net_halalas'])} · ${r['vat_treatment'] == 'standard' ? pctBp(r['vat_rate_bp']) : tr(_treat[r['vat_treatment']] ?? '')}', style: muted),
+            ]),
+          );
+        }
+
+        Widget total(String l, num v) => Expanded(
+              child: Panel(
+                margin: EdgeInsets.zero,
+                padding: const EdgeInsets.all(10),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted)), const SizedBox(height: 2), Text(fsar(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))]),
               ),
-          ]),
-          if (period == 'custom') Text('$from → $to', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            );
+        final buyers = <String>{for (final r in data) if (r['created_by'] != null) '${r['created_by']}'};
+        PickOption opt(String v, String l, [String search = '']) => (value: v, label: l, sub: null, search: search);
+        return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
+          Text(tr('Tax Ledger'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Row(children: [total('Total Before Tax', net), const SizedBox(width: 8), total('Total Input VAT', vat), const SizedBox(width: 8), total('Total After Tax', gross)]),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (final p in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['month', 'This Month'], ['last-month', 'Last Month'], ['custom', 'Custom']])
+                Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ChoicePill(label: Text(tr(p[1])), selected: period == p[0], onSelected: (_) => setState(() => period = p[0]))),
+            ]),
+          ),
+          if (period == 'custom') ...[
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: DateField(label: 'From Date', value: from, onChanged: (v) => setState(() => from = v))),
+              const SizedBox(width: 8),
+              Expanded(child: DateField(label: 'To Date', value: to, onChanged: (v) => setState(() => to = v))),
+            ]),
+          ],
+          const SizedBox(height: 8),
           Row(children: [
-            Expanded(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: company,
-                items: [DropdownMenuItem(value: '', child: Text(tr('All Companies'))), for (final c in cos.entries) DropdownMenuItem(value: c.key, child: Text(c.value, overflow: TextOverflow.ellipsis))],
-                onChanged: (v) => setState(() => company = v ?? ''),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: shop,
-                items: [DropdownMenuItem(value: '', child: Text(tr('All Shops'))), for (final x in widget.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))],
-                onChanged: (v) => setState(() => shop = v ?? ''),
-              ),
-            ),
+            Expanded(child: PickField(small: true, title: 'Select Company', value: company, options: [opt('', tr('All Companies')), for (final c in cos.entries) opt(c.key, c.value)], onChanged: (v) => setState(() => company = v))),
+            const SizedBox(width: 6),
+            Expanded(child: PickField(small: true, title: 'Select Shop', value: shop, options: [opt('', tr('All Shops')), for (final x in widget.shops) opt('${x['id']}', '${x['name']}')], onChanged: (v) => setState(() => shop = v))),
+            const SizedBox(width: 6),
+            Expanded(child: PickField(small: true, title: 'Select Purchaser', value: buyer, options: [opt('', tr('All Purchasers')), for (final b in buyers) opt(b, names[b] ?? '—')], onChanged: (v) => setState(() => buyer = v))),
           ]),
+          const SizedBox(height: 8),
           Row(children: [
-            Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search company, VAT no., invoice')), onChanged: (v) => setState(() => q = v.trim()))),
-            FilterChip(label: Text(tr('By company')), selected: grouped, onSelected: (v) => setState(() => grouped = v)),
+            Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 15), hintText: tr('Search company, VAT no., invoice')), onChanged: (v) => setState(() => q = v.trim()))),
+            const SizedBox(width: 6),
+            ChoicePill(label: Text(tr('By company')), selected: grouped, onSelected: (v) => setState(() => grouped = v)),
             IconButton(
               icon: const Icon(Lucide.share2),
               onPressed: list.isEmpty

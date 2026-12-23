@@ -1600,10 +1600,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   }
 
   Future<void> _editPlace({required double lat, required double lng, TrackPlace? place, String? suggestion}) async {
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (_) => _PlaceEditor(lat: place?.lat ?? lat, lng: place?.lng ?? lng, place: place, suggestion: suggestion),
-    ));
+    final saved = await pushSheet<bool>(context, (_) => _PlaceEditor(lat: place?.lat ?? lat, lng: place?.lng ?? lng, place: place, suggestion: suggestion));
     if (saved == true) {
       toast(tr('Place saved'));
       _loadWeek();
@@ -1707,7 +1704,7 @@ class _PlaceEditorState extends State<_PlaceEditor> {
   Widget build(BuildContext context) {
     final addr = PlaceNames.instance.label(lat, lng);
     return Scaffold(
-      appBar: AppBar(title: Text(tr(widget.place == null ? 'Name this place' : 'Edit place'))),
+      appBar: SheetBar(title: Text(tr(widget.place == null ? 'Name this place' : 'Edit place'))),
       body: Column(children: [
         Expanded(
           child: Stack(children: [
@@ -1758,21 +1755,20 @@ class _PlaceEditorState extends State<_PlaceEditor> {
                 Text(addr.place == null && addr.title != tr('Unnamed place') ? [addr.title, addr.sub].where((x) => x.isNotEmpty).join(' · ') : '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
                 const SizedBox(height: 8),
-                TextField(
+                Labeled(tr('Place name'), child: TextField(
                   key: const Key('lt-place-name'),
                   controller: name,
                   maxLength: 80,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(labelText: tr('Place name'), hintText: tr('e.g. Shop 1 – Waly Al Ahd'), counterText: ''),
-                ),
+                  decoration: InputDecoration(hintText: tr('e.g. Shop 1 – Waly Al Ahd'), counterText: ''),
+                )),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final k in placeKinds)
-                    ChoiceChip(
+                    ChoicePill(
                       label: Text('${placeKindIcon[k]} ${tr(placeKindLabel[k]!)}'),
                       selected: kind == k,
                       onSelected: (_) => setState(() => kind = k),
-                      visualDensity: VisualDensity.compact,
                     ),
                 ]),
                 const SizedBox(height: 4),

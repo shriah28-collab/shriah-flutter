@@ -542,18 +542,18 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   }
 
   static final _number = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
-  Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => TextField(
+  Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => Labeled(tr(label), child: TextField(
         key: Key(key),
         controller: c,
         enabled: !saving,
         keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
         inputFormatters: number ? _number : null,
-        decoration: InputDecoration(labelText: tr(label), isDense: true, suffixIcon: suffix),
+        decoration: InputDecoration(isDense: true, suffixIcon: suffix),
         onChanged: (v) {
           set(v);
           _touch();
         },
-      );
+      ));
 
   Widget _line(int i, _Card c) {
     final l = c.l, dup = l.barcode.isNotEmpty && cards.any((x) => x != c && x.l.barcode.trim() == l.barcode.trim());
@@ -579,13 +579,13 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                     },
             ),
             Expanded(
-              child: TextField(
+              child: Labeled('${tr('Product')} ${i + 1}', child: TextField(
                 key: Key('pci-name-$i'),
                 controller: c.name,
                 enabled: !saving,
                 minLines: 1,
                 maxLines: 3,
-                decoration: InputDecoration(labelText: '${tr('Product')} ${i + 1}', isDense: true),
+                decoration: InputDecoration(isDense: true),
                 onChanged: (t) {
                   l.name = t;
                   if (l.aiName.isEmpty) l.invoiceName = t;
@@ -601,7 +601,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                   });
                   _touch();
                 },
-              ),
+              )),
             ),
             IconButton(
               tooltip: tr('Remove'),
@@ -779,18 +779,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              if (AppSession.instance.access!.has('purchase_tax.entry.create')) ...[
-                Expanded(child: OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax')))),
-                const SizedBox(width: 8),
-              ],
-              Expanded(child: FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}'))),
-            ]),
-          ),
-        ),
+        bottomNavigationBar: FooterBar([
+          if (AppSession.instance.access!.has('purchase_tax.entry.create')) OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax'))),
+          FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
+        ]),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company Name *'),
           CompanyField(
@@ -811,16 +803,16 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
-              child: TextField(
+              child: Labeled(tr('Invoice No'), child: TextField(
                 key: const Key('pci-invoice-no'),
                 controller: invoiceNo,
                 maxLength: 60,
-                decoration: InputDecoration(labelText: tr('Invoice No'), counterText: ''),
+                decoration: InputDecoration(counterText: ''),
                 onChanged: (_) {
                   _checkDuplicate();
                   _touch();
                 },
-              ),
+              )),
             ),
             const SizedBox(width: 10),
             Expanded(child: _field('pci-total', 'Total after tax', total, (_) {})),
@@ -892,7 +884,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               const SizedBox(height: 6),
               Wrap(spacing: 6, children: [
                 for (final (k, t) in [('all', tr('All')), ('save', '${tr('To save')} $ready'), ('skip', tr('Skipped')), ('warn', '⚠ ${tones.where((t) => t == LineTone.odd).length}')])
-                  ChoiceChip(key: Key('pci-view-$k'), label: Text(t), selected: view == k, onSelected: (_) => setState(() => view = k)),
+                  ChoicePill(key: Key('pci-view-$k'), label: Text(t), selected: view == k, onSelected: (_) => setState(() => view = k)),
               ]),
             ],
           ]),
@@ -922,7 +914,7 @@ class PriceCompareImportHistory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Import history'))),
+      appBar: SheetBar(title: Text(tr('Import history'))),
       body: AsyncBody<List<dynamic>>(
         load: () async => (await db.from('price_compare_imports').select().order('created_at', ascending: false).limit(20)) as List,
         builder: (context, list, reload) {

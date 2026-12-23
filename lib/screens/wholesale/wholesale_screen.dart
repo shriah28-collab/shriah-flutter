@@ -15,20 +15,24 @@ import '../../ui/widgets.dart';
 import '../pages.dart';
 import 'invoice.dart';
 import 'pos_screen.dart';
-import '../low_stock_screen.dart';
 import 'products_screen.dart';
 import 'sales_return_screen.dart';
 import 'stock_count_screen.dart';
 import 'invoice_settings_screen.dart';
 import 'website_screen.dart';
 import 'sale_detail.dart';
+import 'share_pictures.dart';
+import '../settings_screen.dart' show RecycleBinScreen;
+import '../../core/log.dart';
 import 'wh_data.dart';
 import 'wh_tools.dart';
 import '../../logic/profit.dart';
 import '../../ui/offline_bar.dart';
 
 part 'wholesale_lists.dart';
+part 'wholesale_customers.dart';
 part 'wholesale_customer_statement.dart';
+part 'wholesale_orders.dart';
 part 'wholesale_expenses.dart';
 
 const _tabIcons = {
@@ -75,6 +79,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
 
   void bump() => setState(() => _v++);
   List<List<String>> _visibleTabs = [];
+  BuildContext? _inner; // below the tab controller
 
   @override
   Widget build(BuildContext context) {
@@ -105,12 +110,12 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
                 tabAlignment: TabAlignment.start,
                 dividerHeight: 0,
                 indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(color: AppColors.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
+                indicator: BoxDecoration(color: const Color(0x2610B981), borderRadius: BorderRadius.circular(999)),
                 labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-                labelColor: AppColors.primary,
+                labelColor: const Color(0xFF047857),
                 unselectedLabelColor: AppColors.muted,
-                labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                labelStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12, fontWeight: FontWeight.w500),
+                unselectedLabelStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12, fontWeight: FontWeight.w500),
                 splashBorderRadius: BorderRadius.circular(999),
                 tabs: [
                   for (final t in tabs)
@@ -127,7 +132,14 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
         ),
         Expanded(
           child: TabBarView(children: [
-            for (final t in tabs) KeyedSubtree(key: ValueKey('${t[0]}-$_v'), child: _tab(t[0])),
+            for (final t in tabs)
+              KeyedSubtree(
+                key: ValueKey('${t[0]}-$_v'),
+                child: Builder(builder: (c) {
+                  _inner = c;
+                  return _tab(t[0]);
+                }),
+              ),
           ]),
         ),
       ]),
@@ -135,38 +147,53 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
   }
 
   Widget _moreMenu(BuildContext context) {
-    final admin = AppSession.instance.access!.isAdmin;
-    final items = <List<dynamic>>[
-      ['qa-categories', Lucide.tag, 'Category', () => openPage(context, 'Categories', (_) => const CategoriesScreen())],
-      ['qa-ledger', Lucide.users, 'Customer Ledger', () => WholesaleScreen.goTab(context, 'customers')],
-      ['qa-alerts', Lucide.bell, 'Alert', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
-      ['qa-products', Lucide.package, 'Products', () => openPage(context, 'Products', (_) => const ProductsScreen())],
-      if (admin || AppSession.instance.access!.hasPage('invoice-settings')) ['qa-invoice', Lucide.receipt, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())],
-      ['qa-suppliers', Lucide.truck, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())],
-      ['qa-stockcount', Lucide.clipboardCheck, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())],
-      ['qa-lowstock', Lucide.triangleAlert, 'Low Stock', () => openPage(context, 'Low Stock', (_) => const LowStockScreen())],
-      if (sd!.can('allow_sales_return')) ['qa-return', Lucide.undo2, 'Sales Return', () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen())],
-      if (admin) ['qa-vyapar', Lucide.fileUp, 'Import (Vyapar)', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)],
-      if (admin) ['qa-website', Lucide.settings, 'Website Settings', () => openPage(context, 'Website', (_) => const WebsiteScreen())],
-      ['qa-report', Lucide.fileText, 'Export Wholesale Report', () => showWholesaleReportExport(context)],
-      ['qa-tabs', Lucide.slidersHorizontal, 'Customize Tabs', () async {
-        if (await showTabsCustomizer(context, _tabs.where((t) => AppSession.instance.access!.can(t[2])).toList())) bump();
-      }],
-    ];
+    final a = AppSession.instance.access!;
+    if (!a.can('wholesale.more_menu.view')) return const SizedBox();
+    // (permission, key, icon, label, action); null = separator. Same items and order as the web menu.
+    final items = <(String, String, IconData, String, VoidCallback)?>[
+      ('categories', 'qa-categories', Lucide.tag, 'Category', () => openPage(context, 'Categories', (_) => const CategoriesScreen())),
+      ('customer_ledger', 'qa-ledger', Lucide.users, 'Customer Ledger', () => WholesaleScreen.goTab(context, 'customers')),
+      ('alerts', 'qa-alerts', Lucide.bell, 'Alert', () => openPage(context, 'Alert', (_) => const WebsiteScreen(part: 'notifications', only: true))),
+      ('banner_ads', 'qa-ads', Lucide.image, 'Banner Ads', () => openPage(context, 'Banner Ads', (_) => const WebsiteScreen(part: 'ads', only: true))),
+      ('website_banners', 'qa-banners', Lucide.image, 'Website Banners', () => openPage(context, 'Website Banners', (_) => const WebsiteScreen(part: 'banners', only: true))),
+      if (a.isAdmin || a.rbaActive) ('website_settings', 'qa-website', Lucide.settings2, 'Website Settings', () => openWebsiteSettings(context)),
+      if (a.isAdmin || a.hasPage('invoice-settings')) ('invoice_settings', 'qa-invoice', Lucide.settings2, 'Invoice Settings', () => openPage(context, 'Invoice Settings', (_) => const InvoiceSettingsScreen())),
+      ('suppliers_menu', 'qa-suppliers', Lucide.truck, 'Suppliers', () => openPage(context, 'Suppliers', (_) => const SuppliersScreen())),
+      ('stock_count', 'qa-stockcount', Lucide.clipboardList, 'Stock Count', () => openPage(context, 'Stock Count', (_) => const StockCountScreen())),
+      if (a.isAdmin) ('import_vyapar', 'qa-vyapar', Lucide.fileSpreadsheet, 'Import (Vyapar)', () => launchUrl(Uri.parse('https://shriah.shop/store-admin'), mode: LaunchMode.externalApplication)),
+      null,
+      ('report_export', 'qa-report', Lucide.fileText, 'Export Wholesale Report', () => showWholesaleReportExport(context)),
+      (
+        'customize_tabs',
+        'qa-tabs',
+        Lucide.settings2,
+        'Customize Tabs',
+        () async {
+          if (await showTabsCustomizer(context, _tabs.where((t) => a.can(t[2])).toList())) bump();
+        }
+      ),
+    ].where((x) => x == null || a.can('wholesale.more_menu.${x.$1}')).toList();
     return PopupMenuButton<int>(
       key: const Key('wh-more'),
       tooltip: tr('More actions'),
-      icon: Icon(Lucide.ellipsisVertical, color: AppColors.muted),
-      onSelected: (i) => (items[i][3] as VoidCallback)(),
+      icon: Icon(Lucide.ellipsisVertical, size: 17, color: AppColors.muted),
+      onSelected: (i) => items[i]!.$5(),
       itemBuilder: (_) => [
-        for (var i = 0; i < items.length; i++)
-          PopupMenuItem(value: i, key: Key('${items[i][0]}'), child: Row(children: [Icon(items[i][1] as IconData, size: 18, color: AppColors.muted), const SizedBox(width: 10), Text(tr('${items[i][2]}'))])),
+        for (final (i, x) in items.indexed)
+          if (x == null)
+            const PopupMenuDivider()
+          else
+            PopupMenuItem(value: i, height: 42, key: Key(x.$2), child: Row(children: [Icon(x.$3, size: 17, color: AppColors.muted), const SizedBox(width: 10), Text(tr(x.$4), style: const TextStyle(fontSize: 14))])),
       ],
     );
   }
 
   Future<void> _newSale([Map<String, dynamic>? initial]) async {
-    if (await openPos(context, 'sale', initial: initial)) bump();
+    if (!await openPos(context, 'sale', initial: initial)) return;
+    bump();
+    // Like the web: a finished sale leads back to the dashboard.
+    final i = _visibleTabs.indexWhere((t) => t[0] == 'dashboard'), inner = _inner;
+    if (i >= 0 && inner != null && inner.mounted) DefaultTabController.of(inner).animateTo(i);
   }
 
   Future<void> _newPurchase() async {
@@ -201,9 +228,9 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
       case 'purchases':
         return TxnList(kind: 'purchase', onNew: _newPurchase);
       case 'customers':
-        return CustomersTab(sd: sd!, onPaymentIn: _paymentIn);
+        return CustomersTab(sd: sd!);
       case 'payments':
-        return PaymentsTab(onPaymentIn: _paymentIn);
+        return PaymentsTab(sd: sd!, onPaymentIn: _paymentIn);
       case 'orders':
         return OrdersTab(
           onConvert: (o) => _newSale({
@@ -401,7 +428,7 @@ class _DashboardState extends State<_Dashboard> {
   void _info(String title, String formula, List<List<String>> rowsL) => showSheet(
         context,
         (c) => ListView(shrinkWrap: true, padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + MediaQuery.paddingOf(c).bottom), children: [
-          Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          SheetTitle(tr(title)),
           const SizedBox(height: 8),
           Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Text(formula, style: const TextStyle(fontSize: 12))),
           const SizedBox(height: 8),
@@ -416,7 +443,7 @@ class _DashboardState extends State<_Dashboard> {
             final b = profit?[period];
             const labels = {'daily': 'Daily', 'monthly': 'Monthly', 'all': 'All Time'};
             return ListView(shrinkWrap: true, padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + MediaQuery.paddingOf(c).bottom), children: [
-              Text(tr('Profit details'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              SheetTitle(tr('Profit details')),
               const SizedBox(height: 10),
               SegmentTabs(
                 items: const [['daily', 'Daily'], ['monthly', 'Monthly'], ['all', 'All Time']],

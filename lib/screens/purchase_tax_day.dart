@@ -2,7 +2,7 @@ part of 'purchase_tax_screen.dart';
 
 class _DayViewState extends State<_DayView> {
   final _k = GlobalKey<AsyncBodyState>();
-  String q = '', sub = 'all', status = '', pay = '';
+  String q = '', sub = 'all', status = '', pay = '', sort = 'newest';
   final picked = <String>{};
   bool busy = false;
 
@@ -51,17 +51,17 @@ class _DayViewState extends State<_DayView> {
           }
           return t.isEmpty || '${(e['purchaser_companies'] as Map?)?['name'] ?? ''} ${e['invoice_no'] ?? ''} ${e['supplier_vat_no'] ?? ''} ${e['notes'] ?? ''}'.toLowerCase().contains(t);
         }).toList();
+        num amt(Map e) => toNum(e['gross_halalas']);
+        if (sort == 'oldest') list.sort((x, y) => '${x['created_at']}'.compareTo('${y['created_at']}'));
+        if (sort == 'highest') list.sort((x, y) => amt(y).compareTo(amt(x)));
+        if (sort == 'lowest') list.sort((x, y) => amt(x).compareTo(amt(y)));
         final eligible = list.where((e) => e['entry_type'] == 'purchase' && e['status'] == 'pending' && !d.locked).toList();
         return Scaffold(
           floatingActionButton: !widget.verify && a.has('purchase_tax.entry.create')
-              ? FloatingActionButton(heroTag: null, 
-                  key: const Key('pt-new'),
-                  onPressed: () async {
+              ? AddFab(key: const Key('pt-new'), onPressed: () async {
                     if (d.locked) return toast('This day is closed and locked. Reopen it from Daily Closing to add entries.');
                     if (await ptEntryForm(context, shopId: widget.shopId, date: widget.date, rules: widget.rules)) _reload();
-                  },
-                  child: const Icon(Lucide.plus),
-                )
+                  })
               : null,
           bottomNavigationBar: widget.verify && picked.isNotEmpty
               ? SafeArea(
@@ -86,7 +86,7 @@ class _DayViewState extends State<_DayView> {
                 InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: _filters,
-                  child: Container(width: 40, height: 42, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Badge(isLabelVisible: sub != 'all' || status.isNotEmpty || pay.isNotEmpty, child: Icon(Lucide.slidersHorizontal, size: 18, color: AppColors.foreground))),
+                  child: Container(width: 40, height: 42, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Badge(isLabelVisible: sub != 'all' || status.isNotEmpty || pay.isNotEmpty || sort != 'newest', child: Icon(Lucide.slidersHorizontal, size: 18, color: AppColors.foreground))),
                 ),
                 const SizedBox(width: 6),
                 SizedBox(width: 92, child: GradientButton('Share', icon: Lucide.share2, height: 42, onPressed: () => _share(list))),
@@ -94,7 +94,7 @@ class _DayViewState extends State<_DayView> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(2, 10, 2, 4),
                 child: Row(children: [
-                  Expanded(child: Text(tr('Recent Entries'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(tr(widget.verify ? 'Entries to Verify' : 'Recent Entries'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
                   Text(widget.date == riyadhToday() ? tr('Today') : widget.date, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
                 ]),
               ),
@@ -206,32 +206,46 @@ class _DayViewState extends State<_DayView> {
     );
   }
 
-  void _filters() {
-    showSheet(
-      context,
-      (c) => StatefulBuilder(
-        builder: (c, set) {
-          void up(VoidCallback f) {
-            setState(f);
-            set(() {});
-          }
-
-          return Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (widget.rules['can_cash_in'] != false) ...[
-                FieldLabel('Type'),
-                Wrap(spacing: 6, children: [for (final x in const [['all', 'All'], ['purchase', 'Purchases'], ['cash_in', 'Cash Received']]) ChoiceChip(label: Text(tr(x[1])), selected: sub == x[0], onSelected: (_) => up(() => sub = x[0]))]),
-              ],
-              FieldLabel('Payment'),
-              Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['cash', 'Cash'], ['bank', 'Bank'], ['due', 'Due']]) ChoiceChip(label: Text(tr(x[1])), selected: pay == x[0], onSelected: (_) => up(() => pay = x[0]))]),
-              FieldLabel('Status'),
-              Wrap(spacing: 6, children: [for (final x in const [['', 'All'], ['pending', 'Pending'], ['verified', 'Verified'], ['rejected', 'Rejected']]) ChoiceChip(label: Text(tr(x[1])), selected: status == x[0], onSelected: (_) => up(() => status = x[0]))]),
+  Future<void> _filters() async {
+    var type = sub, p = pay, st = status, so = sort;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => StatefulBuilder(
+        builder: (d, set) => SheetDialog(
+          title: Text(tr('Filters')),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (widget.rules['can_cash_in'] != false)
+                Labeled(tr('Transaction type'), child: EqualChoices(items: const [('all', 'All'), ('purchase', 'Purchases'), ('cash_in', 'Cash Received')], perRow: 3, value: type, onChanged: (v) => set(() => type = v))),
+              Labeled(tr('Payment type (purchases)'), child: EqualChoices(items: const [('', 'All'), ('cash', 'Cash'), ('bank', 'Bank'), ('due', 'Due')], value: p, onChanged: (v) => set(() => p = v))),
+              Labeled(tr('Status'), child: SelectBox(value: st, options: const [('', 'Any status'), ('pending', 'Pending'), ('verified', 'Verified'), ('rejected', 'Rejected')], onChanged: (v) => set(() => st = v))),
+              Labeled(tr('Sort'), child: EqualChoices(items: const [('newest', 'Newest first'), ('oldest', 'Oldest first'), ('highest', 'Highest amount'), ('lowest', 'Lowest amount')], perRow: 2, value: so, onChanged: (v) => set(() => so = v))),
+              const SizedBox(height: 8),
             ]),
-          );
-        },
+          ),
+          actions: [
+            OutlinedButton(
+              onPressed: () {
+                type = 'all';
+                p = st = '';
+                so = 'newest';
+                Navigator.pop(d, true);
+              },
+              child: Text(tr('Reset')),
+            ),
+            FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Apply'))),
+          ],
+        ),
       ),
     );
+    if (ok == true) {
+      safeSet(() {
+        sub = type;
+        pay = p;
+        status = st;
+        sort = so;
+      });
+    }
   }
 
   void _share(List<Map<String, dynamic>> list) {
@@ -333,165 +347,235 @@ class _DayViewState extends State<_DayView> {
     if (mounted) setState(() => busy = false);
   }
 
+  Future<void> _reject(Map<String, dynamic> e) async {
+    final r = await promptText(context, 'Reject ${e['entry_type'] == 'cash_in' ? 'Cash Received' : 'Purchase'}', hint: 'Rejection reason (required)');
+    if (r == null || r.trim().isEmpty) return;
+    await _call('pt_verify_one', {'_id': e['id'], '_action': 'reject', '_reason': r.trim()}, 'Entry rejected');
+  }
+
+  Future<void> _verifyOne(Map<String, dynamic> e) => _call('pt_verify_one', {'_id': e['id'], '_action': 'verify', '_reason': null}, 'Entry verified successfully.');
+
+  static Color _statusColor(String s) => s == 'verified' ? const Color(0xFF047857) : s == 'rejected' ? AppColors.muted : const Color(0xFFB45309);
+
+  /// 09:30 PM
+  static String _clock(dynamic v) => fmtDateTime(v).split(', ').last;
+
   Widget _entryCard(Map<String, dynamic> e, _DayData d, bool selectable) {
-    final cashIn = e['entry_type'] == 'cash_in';
-    final st = '${e['status']}';
-    final stColor = st == 'verified' ? AppColors.success : (st == 'rejected' ? AppColors.muted : AppColors.warning);
-    return Card(
+    final cashIn = e['entry_type'] == 'cash_in', st = '${e['status']}';
+    final tone = cashIn ? const Color(0xFF047857) : const Color(0xFFC2410C);
+    final small = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(0, 30)), padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: WidgetStatePropertyAll(TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12, fontWeight: FontWeight.w600)));
+    return Panel(
+      key: Key('pt-entry-${e['id']}'),
+      margin: const EdgeInsets.symmetric(vertical: 3),
+      padding: EdgeInsets.zero,
+      onTap: () => _detail(e, d),
       child: Column(children: [
-        ListTile(
-          key: Key('pt-entry-${e['id']}'),
-          leading: widget.verify && selectable
-              ? Checkbox(value: picked.contains(e['id']), onChanged: (v) => setState(() => v == true ? picked.add('${e['id']}') : picked.remove(e['id'])))
-              : Icon(cashIn ? Lucide.arrowDownLeft : Lucide.package, color: cashIn ? AppColors.success : Colors.orange),
-          title: Text(cashIn ? tr('Cash Received') : '${(e['purchaser_companies'] as Map?)?['name'] ?? 'Purchase'}', maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text('${fmtDateTime(e['created_at'])}${!cashIn ? ' · ${'${e['payment_type'] ?? ''}'.toUpperCase()} · ${_treat[e['vat_treatment']] ?? ''}${e['invoice_no'] != null ? ' · Inv ${e['invoice_no']}' : ''}' : ''}${widget.verify && e['created_by'] != null ? ' · ${tr('by')} ${d.names[e['created_by'].toString()] ?? '—'}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${cashIn ? '+ ' : (widget.rules['can_cash_in'] != false ? '− ' : '')}${fsar(e['gross_halalas'])}',
-                style: TextStyle(fontWeight: FontWeight.w800, color: cashIn ? AppColors.success : null, decoration: st == 'rejected' ? TextDecoration.lineThrough : null)),
-            Pill(tr(st), color: stColor),
-          ]),
-          onTap: () => _detail(e, d),
-        ),
-        if (widget.verify && st == 'pending' && !d.locked)
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-              onPressed: busy
-                  ? null
-                  : () async {
-                      final r = await promptText(context, 'Reject ${cashIn ? 'Cash Received' : 'Purchase'}', hint: 'Reason (required)');
-                      if (r == null || r.trim().isEmpty) return;
-                      await _call('pt_verify_one', {'_id': e['id'], '_action': 'reject', '_reason': r.trim()}, 'Entry rejected');
-                    },
-              child: Text(tr('Reject')),
-            ),
-            FilledButton.tonal(
-              key: Key('pt-verify-${e['id']}'),
-              onPressed: busy ? null : () => _call('pt_verify_one', {'_id': e['id'], '_action': 'verify', '_reason': null}, 'Entry verified successfully.'),
-              child: Text(tr('Verify')),
+        Padding(
+          padding: EdgeInsets.fromLTRB(widget.verify && selectable ? 2 : 11, 9, 11, 9),
+          child: Row(children: [
+            if (widget.verify && selectable) Checkbox(visualDensity: VisualDensity.compact, value: picked.contains(e['id']), onChanged: (v) => setState(() => v == true ? picked.add('${e['id']}') : picked.remove(e['id']))),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(cashIn ? tr('Cash Received') : '${(e['purchaser_companies'] as Map?)?['name'] ?? 'Purchase'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    _clock(e['created_at']),
+                    if (!cashIn) ...['${e['payment_type'] ?? ''}'.toUpperCase(), tr(_treat[e['vat_treatment']] ?? ''), if (e['invoice_no'] != null) 'Inv ${e['invoice_no']}', if (e['recoverable'] == false && toNum(e['vat_halalas']) > 0) tr('Non-recoverable')],
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ]),
             ),
             const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text('${cashIn ? '+ ' : (widget.rules['can_cash_in'] != false ? '− ' : '')}${fsar(e['gross_halalas'])}',
+                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: cashIn ? AppColors.success : st == 'rejected' ? AppColors.muted : null, decoration: st == 'rejected' ? TextDecoration.lineThrough : null)),
+              const SizedBox(height: 2),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1), decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)), child: Text(tr(cashIn ? 'Received' : 'Purchase').toUpperCase(), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: tone))),
+            ]),
           ]),
+        ),
+        if (widget.verify)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
+            child: Row(children: [
+              TonePill(tr(st), _statusColor(st), filled: true),
+              const SizedBox(width: 6),
+              Expanded(child: Text(e['created_by'] == null ? '' : '${tr('by')} ${d.names['${e['created_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted))),
+              if (st == 'pending' && !d.locked) ...[
+                TextButton(style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.danger)), onPressed: busy ? null : () => _reject(e), child: Text(tr('Reject'))),
+                const SizedBox(width: 4),
+                FilledButton(key: Key('pt-verify-${e['id']}'), style: small, onPressed: busy ? null : () => _verifyOne(e), child: Text(tr('Verify'))),
+              ],
+            ]),
+          ),
       ]),
     );
   }
 
-  void _detail(Map<String, dynamic> e, _DayData d) {
+  Future<void> _detail(Map<String, dynamic> e, _DayData d) async {
     final a = AppSession.instance.access!;
     final noVerify = widget.rules['needs_verify'] == false;
     final canChange = !d.locked && (e['status'] == 'pending' || (e['status'] == 'verified' && noVerify && !a.isAdmin && e['created_by'] == a.userId));
-    final p = paymentsForEntry(e);
-    final purchase = e['entry_type'] == 'purchase';
-    showSheet(
-      context,
-      (c) => FutureBuilder<(List<Map<String, dynamic>>, List<Map<String, dynamic>>, Map<String, String>)>(
-        future: () async {
-          final r = await Future.wait<dynamic>([
-            db.from('pt_audit').select().eq('entry_id', e['id']).order('created_at'),
-            db.from('pt_entry_attachments').select('id,path,file_name').eq('entry_id', e['id']).order('created_at'),
-            profileNames(),
-          ]);
-          return (rows(r[0]), rows(r[1]), r[2] as Map<String, String>);
-        }(),
-        builder: (c, s) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(14), children: [
-          Text(purchase ? tr('Purchase') : tr('Cash Received'), style: const TextStyle(fontWeight: FontWeight.w700)),
-          Text(fsar(e['gross_halalas']), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-          KV('Business date', '${e['entry_date'] ?? '—'}'),
-          KV('Created at', fmtDateTime(e['created_at'])),
-          if (e['created_by'] != null) KV('Created by', d.names[e['created_by'].toString()] ?? '—'),
-          KV('Status', tr('${e['status']}')),
-          if (purchase) ...[
-            KV('Company', '${(e['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
-            KV('Payment Status', tr(p.status)),
-            KV('Cash Paid', fsar(p.cash)),
-            KV('Bank Paid', fsar(p.bank)),
-            KV('Original Due', fsar(e['original_due_halalas'] ?? p.due)),
-            KV('Outstanding Due', fsar(p.outstanding)),
-            if (e['bank_payment_method'] != null) KV('Bank Payment Method', '${e['bank_payment_method']}'),
-            if (e['bank_account'] != null) KV('Bank Account', '${e['bank_account']}'),
-            if (e['bank_reference'] != null) KV('Transaction Reference', '${e['bank_reference']}'),
-            KV('Company VAT No.', '${e['supplier_vat_no'] ?? '—'}'),
-            KV('Tax invoice', '${e['invoice_no'] ?? '—'}'),
-            KV('Invoice date', '${e['invoice_date'] ?? '—'}'),
-            KV('Treatment', _treat[e['vat_treatment']] ?? ''),
-            KV('Classification', _class[e['classification']] ?? ''),
-            KV('Calculation', e['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive'),
-            KV('VAT rate', e['vat_treatment'] == 'standard' ? pctBp(e['vat_rate_bp']) : '0%'),
-            KV('Before tax', fsar(e['net_halalas'])),
-            KV('VAT amount', fsar(e['vat_halalas'])),
-            KV('After tax', fsar(e['gross_halalas'])),
-            KV('Recoverable', e['recoverable'] == true ? 'Yes' : 'No'),
-          ],
-          if (e['notes'] != null) KV('Note', '${e['notes']}'),
-          if (s.hasData && s.data!.$2.isNotEmpty) ...[
-            FieldLabel('Attachments'),
-            Wrap(spacing: 6, children: [
-              for (final att in s.data!.$2)
-                ActionChip(
-                  avatar: const Icon(Lucide.paperclip, size: 16),
-                  label: Text('${att['file_name'] ?? 'File'}', overflow: TextOverflow.ellipsis),
-                  onPressed: () async {
-                    try {
-                      final u = await db.storage.from(ptAttBucket).createSignedUrl('${att['path']}', 600);
-                      await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication);
-                    } catch (err) {
-                      toastError(err);
-                    }
-                  },
-                ),
+    final p = paymentsForEntry(e), purchase = e['entry_type'] == 'purchase', st = '${e['status']}';
+    final tone = purchase ? const Color(0xFFC2410C) : const Color(0xFF047857);
+    final extra = () async {
+      final r = await Future.wait<dynamic>([
+        db.from('pt_audit').select().eq('entry_id', e['id']).order('created_at'),
+        db.from('pt_entry_attachments').select('id,path,file_name').eq('entry_id', e['id']).order('created_at'),
+      ]);
+      return (rows(r[0]), rows(r[1]));
+    }();
+    final what = await showDialog<String>(
+      context: context,
+      builder: (c) => SheetDialog(
+        icon: Container(width: 34, height: 34, decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(11)), child: Icon(purchase ? Lucide.package : Lucide.arrowDownLeft, size: 17, color: tone)),
+        title: Text(tr(purchase ? 'Purchase' : 'Cash Received')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(fsar(e['gross_halalas']), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Wrap(spacing: 5, runSpacing: 5, children: [
+              if (purchase && e['payment_type'] != null) TonePill('${e['payment_type']}'.toUpperCase(), AppColors.primary, filled: true),
+              TonePill(tr(st), _statusColor(st), filled: true),
+              if (purchase) TonePill(tr(_treat[e['vat_treatment']] ?? ''), AppColors.muted, filled: true),
+              if (d.locked) TonePill(tr('Day locked'), AppColors.muted, filled: true, icon: Lucide.lock),
             ]),
-          ],
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, children: [
-            if (a.has('purchase_tax.entry.edit') && !widget.verify)
-              OutlinedButton.icon(
-                onPressed: canChange
-                    ? () async {
-                        Navigator.pop(c);
-                        if (await ptEntryForm(context, shopId: widget.shopId, date: widget.date, rules: widget.rules, edit: e)) _reload();
-                      }
-                    : null,
-                icon: const Icon(Lucide.pencil, size: 16),
-                label: Text(tr('Edit')),
-              ),
-            if (canChange && a.has('purchase_tax.entry.delete'))
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                onPressed: () async {
-                  final r = await promptText(c, 'Delete this entry?', hint: 'Reason (required)');
-                  if (r == null || r.trim().isEmpty) return;
-                  try {
-                    await db.from('pt_entries').update({'is_deleted': true, 'void_reason': r.trim()}).eq('id', e['id']);
-                    toast('Entry deleted');
-                    if (c.mounted) Navigator.pop(c);
-                    _reload();
-                  } catch (err) {
-                    ptError(err);
-                  }
-                },
-                icon: const Icon(Lucide.trash2, size: 16),
-                label: Text(tr('Delete')),
-              ),
+            Divider(height: 22, color: AppColors.border),
+            FactList([
+              ('Business date', '${e['entry_date'] ?? '—'}'),
+              ('Created at', fmtDateTime(e['created_at'])),
+              if (e['created_by'] != null) ('Created by', d.names['${e['created_by']}'] ?? '—'),
+              ('Status', tr(st)),
+              if (purchase) ...[
+                ('Company', '${(e['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
+                ('Payment Status', tr(p.status)),
+                ('Cash Paid', fsar(p.cash)),
+                ('Bank Paid', fsar(p.bank)),
+                ('Original Due', fsar(e['original_due_halalas'] ?? p.due)),
+                ('Outstanding Due', fsar(p.outstanding)),
+                if (e['bank_payment_method'] != null) ('Bank Payment Method', '${e['bank_payment_method']}'),
+                if (e['bank_account'] != null) ('Bank Account', '${e['bank_account']}'),
+                if (e['bank_reference'] != null) ('Transaction Reference', '${e['bank_reference']}'),
+                ('Company VAT No.', '${e['supplier_vat_no'] ?? '—'}'),
+                ('Tax invoice', '${e['invoice_no'] ?? '—'}'),
+                ('Invoice date', '${e['invoice_date'] ?? '—'}'),
+                ('Treatment', tr(_treat[e['vat_treatment']] ?? '')),
+                ('Classification', tr(_class[e['classification']] ?? '')),
+                ('Calculation', tr(e['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
+                ('VAT rate', e['vat_treatment'] == 'standard' ? pctBp(e['vat_rate_bp']) : '0%'),
+                ('Before tax', fsar(e['net_halalas'])),
+                ('VAT amount', fsar(e['vat_halalas'])),
+                ('After tax', fsar(e['gross_halalas'])),
+                ('Recoverable', tr(e['recoverable'] == true ? 'Yes' : 'No')),
+              ],
+              if (e['notes'] != null) ('Note', '${e['notes']}'),
+            ]),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              if (a.has('purchase_tax.entry.edit') && !widget.verify) OutlinedButton.icon(onPressed: canChange ? () => Navigator.pop(c, 'edit') : null, icon: const Icon(Lucide.pencil, size: 15), label: Text(tr('Edit'))),
+              if (canChange && a.has('purchase_tax.entry.delete')) OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: () => Navigator.pop(c, 'delete'), icon: const Icon(Lucide.trash2, size: 15), label: Text(tr('Delete'))),
+              OutlinedButton.icon(onPressed: () => Navigator.pop(c, 'share'), icon: const Icon(Lucide.share2, size: 15), label: Text(tr('Share'))),
+            ]),
+            FutureBuilder<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
+              future: extra,
+              builder: (c, s) => s.hasError
+                  ? Padding(padding: const EdgeInsets.only(top: 10), child: Text(friendlyError(s.error!), style: const TextStyle(fontSize: 12, color: AppColors.danger)))
+                  : !s.hasData
+                      ? const SizedBox()
+                      : _history(d, s.data!.$1, s.data!.$2),
+            ),
           ]),
-          if (s.hasData && s.data!.$1.isNotEmpty) ...[
-            const Divider(),
-            FieldLabel('Audit History'),
-            for (final au in s.data!.$1)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${const {'create': 'Created', 'update': 'Updated', 'delete': 'Deleted (voided)'}[au['action']] ?? au['action']} · ${s.data!.$3['${au['actor']}'] ?? ''} · ${fmtDateTime(au['created_at'])}',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  if (au['action'] == 'update')
-                    for (final df in _auditDiff(au['old_data'] as Map?, au['new_data'] as Map?)) Text('${df.$1}: ${df.$2} → ${df.$3}', style: const TextStyle(fontSize: 11)),
-                ]),
-              ),
-          ],
-        ]),
+        ),
+        actions: !widget.verify || st != 'pending' || !purchase || d.locked
+            ? null
+            : [
+                OutlinedButton.icon(onPressed: () => Navigator.pop(c, 'reject'), icon: const Icon(Lucide.x, size: 16), label: Text(tr('Reject'))),
+                FilledButton.icon(onPressed: () => Navigator.pop(c, 'verify'), icon: const Icon(Lucide.check, size: 16), label: Text(tr('Verify'))),
+              ],
       ),
     );
+    if (!mounted) return;
+    switch (what) {
+      case 'edit':
+        if (await ptEntryForm(context, shopId: widget.shopId, date: widget.date, rules: widget.rules, edit: e)) _reload();
+      case 'share':
+        _share([e]);
+      case 'reject':
+        await _reject(e);
+      case 'verify':
+        await _verifyOne(e);
+      case 'delete':
+        final r = await promptText(context, 'Delete this entry?', hint: 'Reason (required)');
+        if (r == null || r.trim().isEmpty) return;
+        try {
+          await db.from('pt_entries').update({'is_deleted': true, 'void_reason': r.trim()}).eq('id', e['id']);
+          toast('Entry deleted');
+          _reload();
+        } catch (err) {
+          ptError(err);
+        }
+    }
   }
+
+  Widget _history(_DayData d, List<Map<String, dynamic>> audit, List<Map<String, dynamic>> files) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (files.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps('Attachments')),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final att in files)
+              ActionChip(
+                avatar: const Icon(Lucide.paperclip, size: 14),
+                label: Text('${att['file_name'] ?? 'File'}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                onPressed: () async {
+                  try {
+                    final u = await db.storage.from(ptAttBucket).createSignedUrl('${att['path']}', 600);
+                    await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication);
+                  } catch (err) {
+                    toastError(err);
+                  }
+                },
+              ),
+          ]),
+        ],
+        if (audit.isNotEmpty) ...[
+          Divider(height: 24, color: AppColors.border),
+          Text(tr('Audit History'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+          for (final au in audit)
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(11)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(
+                    child: Text.rich(TextSpan(style: const TextStyle(fontSize: 11.5), children: [
+                      TextSpan(text: tr(const {'create': 'Created', 'update': 'Updated', 'delete': 'Deleted (voided)'}[au['action']] ?? '${au['action']}'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TextSpan(text: ' · ${d.names['${au['actor']}'] ?? '—'}', style: TextStyle(color: AppColors.muted)),
+                    ])),
+                  ),
+                  Text(fmtDateTime(au['created_at']), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                ]),
+                if (au['action'] == 'update')
+                  for (final df in _auditDiff(au['old_data'] as Map?, au['new_data'] as Map?))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text.rich(TextSpan(style: const TextStyle(fontSize: 11.5), children: [
+                        TextSpan(text: '${tr(df.$1)}: ', style: const TextStyle(fontWeight: FontWeight.w500)),
+                        TextSpan(text: df.$2, style: const TextStyle(color: AppColors.danger, decoration: TextDecoration.lineThrough)),
+                        const TextSpan(text: ' → '),
+                        TextSpan(text: df.$3, style: const TextStyle(color: Color(0xFF047857))),
+                      ])),
+                    ),
+              ]),
+            ),
+        ],
+      ]);
 
   static const _auditFields = {
     'entry_date': 'Business date', 'invoice_no': 'Tax invoice', 'invoice_date': 'Invoice date', 'supplier_vat_no': 'Company VAT No.', 'amount_mode': 'Calculation',

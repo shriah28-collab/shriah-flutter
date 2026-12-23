@@ -4,19 +4,35 @@ import 'package:flutter/material.dart';
 import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/i18n.dart';
+import '../core/log.dart';
+import '../core/rba_registry.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'rules_extra.dart';
+import 'rules_roles.dart';
 
 const baseRoleName = 'Basic';
 
 class RbaData {
-  final List<Map<String, dynamic>> users, roles, assigns, perms, shops, cashiers;
+  /// [roles] leaves out the automatic Basic role, [allRoles] starts with it.
+  final List<Map<String, dynamic>> users, roles, allRoles, assigns, shops, cashiers, employees;
   final Map<String, Set<String>> keysBy;
-  final Set<String> admins;
-  RbaData(this.users, this.roles, this.assigns, this.perms, this.shops, this.cashiers, this.keysBy, this.admins);
+  RbaData(this.users, this.roles, this.allRoles, this.assigns, this.shops, this.cashiers, this.employees, this.keysBy);
+
+  bool isBase(Map r) => r['name'] == baseRoleName;
+  Set<String> keysOf(dynamic roleId) => keysBy['$roleId'] ?? {};
+  int usersOf(dynamic roleId) => assigns.where((a) => a['role_id'] == roleId).length;
+  int employeesOf(dynamic roleId) => employees.where((e) => e['user_id'] != null && assigns.any((a) => a['role_id'] == roleId && a['user_id'] == e['user_id'])).length;
+
+  /// Keys a user really has: active roles, plus the Basic role everyone gets when [base].
+  Set<String> effective(dynamic userId, {bool base = false}) => {
+        for (final a in assigns.where((a) => a['user_id'] == userId && a['status'] == 'active'))
+          if (roles.any((r) => r['id'] == a['role_id'] && r['status'] == 'active')) ...keysOf(a['role_id']).where((k) => !(a['scope'] == 'hide' && k.startsWith('shop.'))),
+        if (base)
+          for (final r in allRoles.where((r) => isBase(r) && r['status'] == 'active')) ...keysOf(r['id']),
+      };
 }
 
 Future<RbaData> loadRba() async {
@@ -30,7 +46,7 @@ Future<RbaData> loadRba() async {
     db.from('rba_role_cashier_scope').select('user_role_id,cashier_id'),
     db.from('shops').select('id,name').eq('is_deleted', false).neq('status', 'archived').order('name'),
     db.from('cashiers').select('id,name,shop_id').eq('is_deleted', false).order('name'),
-    db.from('rba_permissions').select('permission_key,module,section,feature,action,description').order('permission_key'),
+    db.from('employees').select('id,name,user_id,shop_name,status').eq('is_deleted', false).order('name'),
   ]);
   final admins = rows(r[1]).where((x) => x['role'] == 'admin' || x['role'] == 'super_admin').map((x) => '${x['user_id']}').toSet();
   final supers = rows(r[1]).where((x) => x['role'] == 'super_admin').map((x) => '${x['user_id']}').toSet();
@@ -59,7 +75,8 @@ Future<RbaData> loadRba() async {
         'isSuper': supers.contains('${p['id']}'),
       },
   ]..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
-  return RbaData(users, rows(r[2]).where((x) => !baseIds.contains(x['id'])).toList(), assigns, rows(r[9]), rows(r[7]), rows(r[8]), keysBy, admins);
+  final all = rows(r[2])..sort((a, b) => (baseIds.contains(a['id']) ? 0 : 1).compareTo(baseIds.contains(b['id']) ? 0 : 1));
+  return RbaData(users, all.where((x) => !baseIds.contains(x['id'])).toList(), all, assigns, rows(r[7]), rows(r[8]), rows(r[9]), keysBy);
 }
 
 class RulesScreen extends StatefulWidget {
@@ -76,6 +93,15 @@ class _RulesScreenState extends State<RulesScreen> {
   String q = '';
 
   @override
+  void initState() {
+    super.initState();
+    // Any permission this app knows and the database does not is added, as the web does.
+    if (AppSession.instance.access!.isAdmin) {
+      db.from('rba_permissions').upsert(registryRows(), onConflict: 'permission_key', ignoreDuplicates: true).then((_) {}, onError: (Object e, StackTrace st) => logError('rules:registry', e, st));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can manage Rules & Permission.');
     return DefaultTabController(
@@ -88,7 +114,7 @@ class _RulesScreenState extends State<RulesScreen> {
         Expanded(
           child: TabBarView(children: [
             AsyncBody<RbaData>(key: _k, load: _load, builder: (context, d, reload) => _users(d, reload)),
-            AsyncBody<RbaData>(key: _k2, load: _load, builder: (context, d, reload) => _roles(d, reload)),
+            AsyncBody<RbaData>(key: _k2, load: _load, builder: (context, d, reload) => RolesTab(d, reload)),
             AsyncBody<RbaData>(key: _k3, load: _load, builder: (context, d, reload) => RbaOverviewTab(d: d)),
             const TrackingAccessTab(),
             const RbaAuditTab(),
@@ -118,7 +144,7 @@ class _RulesScreenState extends State<RulesScreen> {
             final nd = await loadRba();
             final u = nd.users.where((x) => '${x['id']}' == id).firstOrNull;
             if (u != null && mounted) {
-              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _UserAccess(user: u, initial: nd)));
+              await pushSheet<void>(context, (_) => _UserAccess(user: u, initial: nd, onEffective: _effective));
               reload();
             }
           }),
@@ -130,7 +156,7 @@ class _RulesScreenState extends State<RulesScreen> {
           final as = d.assigns.where((a) => a['user_id'] == u['id']).toList();
           final admin = u['isAdmin'] == true;
           Future<void> open() async {
-            await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _UserAccess(user: u, initial: d)));
+            await pushSheet<void>(context, (_) => _UserAccess(user: u, initial: d, onEffective: _effective));
             reload();
           }
 
@@ -156,19 +182,17 @@ class _RulesScreenState extends State<RulesScreen> {
               Wrap(spacing: 5, runSpacing: 5, children: [
                 if (admin)
                   Pill(tr(u['isSuper'] == true ? 'Super Admin · everything' : 'Manager · everything except Super Admin'))
-                else if (as.isEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
-                    child: Text(tr('No role'), style: const TextStyle(fontSize: 11)),
-                  )
-                else
-                  for (final x in as)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: x['status'] == 'active' ? AppColors.primary : AppColors.soft, borderRadius: BorderRadius.circular(999)),
-                      child: Text(_roleName(d, x['role_id']), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: x['status'] == 'active' ? Colors.white : AppColors.muted)),
-                    ),
+                else ...[
+                  if (as.isEmpty) TonePill(tr('Basic only'), AppColors.muted),
+                  for (final x in as.take(3)) TonePill(_roleName(d, x['role_id']), x['status'] == 'active' ? AppColors.primary : AppColors.muted, filled: x['status'] == 'active'),
+                  if (as.length > 3) TonePill('+${as.length - 3} ${tr('more')}', AppColors.muted),
+                  if (as.any((x) => x['scope'] == 'all_view'))
+                    TonePill(tr('ALL SHOP VIEW'), AppColors.primary)
+                  else if (as.isNotEmpty && as.every((x) => x['scope'] == 'hide'))
+                    TonePill(tr('ALL SHOP HIDE'), AppColors.muted)
+                  else
+                    for (final id in {for (final x in as) ...(x['shopIds'] as List)}) TonePill('${d.shops.where((s) => '${s['id']}' == '$id').firstOrNull?['name'] ?? 'Shop'}', AppColors.primary),
+                ],
               ]),
               if (!admin) ...[
                 const SizedBox(height: 8),
@@ -227,15 +251,15 @@ class _RulesScreenState extends State<RulesScreen> {
         }
       },
       itemBuilder: (_) => [
-        if (!admin) PopupMenuItem(value: 'edit', child: Text(tr('Edit User'))),
-        if (!admin) PopupMenuItem(value: 'access', child: Text(tr('Manage Access'))),
-        if (!admin) PopupMenuItem(value: 'eff', child: Text(tr('See what this user sees'))),
-        if (!admin) PopupMenuItem(value: 'toggle', child: Text(tr(disabled ? 'Enable User' : 'Disable User'))),
-        if (_meSuper && !sup && !admin) PopupMenuItem(value: 'manager', child: Text(tr('Make Manager'))),
-        if (_meSuper && !sup && admin) PopupMenuItem(value: 'staff', child: Text(tr('Remove Manager'))),
-        if (_meSuper && !sup) PopupMenuItem(value: 'super_admin', child: Text(tr('Make Super Admin'))),
-        if (_meSuper && sup && u['id'] != me) PopupMenuItem(value: 'manager', child: Text(tr('Make Manager'))),
-        if (u['id'] != me && (!admin || _meSuper)) PopupMenuItem(value: 'delete', child: Text(tr('Delete User'), style: const TextStyle(color: AppColors.danger))),
+        if (!admin) menuItem('edit', Lucide.pencil, 'Edit User'),
+        if (!admin) menuItem('access', Lucide.shieldCheck, 'Manage Access'),
+        if (!admin) menuItem('eff', Lucide.eye, 'See what this user sees'),
+        if (!admin) menuItem('toggle', Lucide.lock, disabled ? 'Enable User' : 'Disable User'),
+        if (_meSuper && !sup && !admin) menuItem('manager', Lucide.user, 'Make Manager'),
+        if (_meSuper && !sup && admin) menuItem('staff', Lucide.user, 'Remove Manager'),
+        if (_meSuper && !sup) menuItem('super_admin', Lucide.shieldCheck, 'Make Super Admin'),
+        if (_meSuper && sup && u['id'] != me) menuItem('manager', Lucide.user, 'Make Manager'),
+        if (u['id'] != me && (!admin || _meSuper)) menuItem('delete', Lucide.trash2, 'Delete User', danger: true),
       ],
     );
   }
@@ -247,19 +271,19 @@ class _RulesScreenState extends State<RulesScreen> {
     await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
           Widget f(String k, String hint, {TextInputType? kb, bool pw = false}) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw, decoration: InputDecoration(hintText: tr(hint))),
+                child: Labeled(tr(hint), child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw)),
               );
-          return Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(tr('Create User'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              SheetTitle(tr('Create User')),
               const SizedBox(height: 12),
               f('name', 'Full name *'),
               f('mobile', 'Phone number', kb: TextInputType.phone),
               f('email', 'Email (optional)', kb: TextInputType.emailAddress),
               f('username', 'Username (optional)'),
               f('password', 'Password / temporary password *', pw: true),
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+              SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
@@ -308,17 +332,17 @@ class _RulesScreenState extends State<RulesScreen> {
     final mobile = TextEditingController(text: '${u['mobile'] ?? ''}');
     final pass = TextEditingController();
     var active = u['is_disabled'] != true, busy = false, saved = false;
-    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Edit User'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            SheetTitle(tr('Edit User')),
             const SizedBox(height: 12),
-            TextField(controller: name, decoration: InputDecoration(hintText: tr('Full name'))),
+            Labeled(tr('Full name'), child: TextField(controller: name)),
             const SizedBox(height: 8),
-            TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration(hintText: tr('Phone number'))),
+            Labeled(tr('Phone number'), child: TextField(controller: mobile, keyboardType: TextInputType.phone)),
             const SizedBox(height: 8),
-            TextField(controller: pass, obscureText: true, decoration: InputDecoration(hintText: tr('New password (leave empty to keep)'))),
-            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+            Labeled(tr('New password (leave empty to keep)'), child: TextField(controller: pass, obscureText: true)),
+            SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
               const SizedBox(width: 8),
@@ -349,114 +373,74 @@ class _RulesScreenState extends State<RulesScreen> {
     return saved;
   }
 
-  void _effective(Map<String, dynamic> u, RbaData d) {
-    final active = [
-      for (final a in d.assigns.where((a) => a['user_id'] == u['id'] && a['status'] == 'active'))
-        if (d.roles.where((r) => r['id'] == a['role_id'] && r['status'] == 'active').firstOrNull case final r?) (a: a, r: r),
-    ];
-    final keys = {for (final x in active) ...?d.keysBy['${x.r['id']}']};
-    final byModule = <String, List<Map<String, dynamic>>>{};
-    for (final p in d.perms) {
-      byModule.putIfAbsent('${p['module']}', () => []).add(p);
-    }
-    String shopName(String id) => '${d.shops.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Shop'}';
-    String cashierName(String id) => '${d.cashiers.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Cashier'}';
-    Widget chip(String t, {bool solid = false}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(color: solid ? AppColors.primary : AppColors.soft, borderRadius: BorderRadius.circular(999)),
-          child: Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: solid ? Colors.white : AppColors.foreground)),
-        );
-    showSheet(context, (ctx) => DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: .85,
-          builder: (ctx, sc) => ListView(controller: sc, padding: const EdgeInsets.all(16), children: [
-            Text('${u['name']} · ${tr('Effective Access')}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            if (u['isAdmin'] == true)
-              Text(tr('Admin — full access to everything.'))
-            else if (!d.assigns.any((a) => a['user_id'] == u['id']))
-              Text(tr('No extra role — only Price Compare and My Wallet.'), style: TextStyle(color: AppColors.muted))
-            else ...[
-              Text(tr('ROLES'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted)),
-              const SizedBox(height: 4),
-              Wrap(spacing: 4, runSpacing: 4, children: active.isEmpty ? [chip(tr('No active role — no access'))] : [for (final x in active) chip('${x.r['name']}', solid: true)]),
-              for (final x in active)
-                Panel(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${x.r['name']} ${tr('works in')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Wrap(spacing: 4, runSpacing: 4, children: [
-                      if (x.a['scope'] == 'all_view') chip('ALL SHOP VIEW') else if (x.a['scope'] == 'hide') chip('ALL SHOP HIDE') else for (final id in (x.a['shopIds'] as List)) chip(shopName('$id')),
-                      if ((x.a['cashierIds'] as List).isEmpty) chip(tr('All cashiers')) else for (final id in (x.a['cashierIds'] as List)) chip(cashierName('$id')),
-                    ]),
-                  ]),
-                ),
-              for (final m in byModule.entries)
-                if (m.value.any((p) => keys.contains(p['permission_key'])))
-                  Panel(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr(m.key), style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      for (final p in m.value)
-                        Text('${keys.contains(p['permission_key']) ? '✅' : '❌'}  ${tr('${p['description'] ?? p['feature'] ?? p['permission_key']}')}', style: const TextStyle(fontSize: 12)),
-                    ]),
-                  ),
-            ],
-          ]),
-        ));
-  }
+  void _effective(Map<String, dynamic> u, RbaData d) => showEffective(context, u, d);
+}
 
-  Widget _roles(RbaData d, Future<void> Function() reload) {
-    return Scaffold(
-      floatingActionButton: FloatingActionButton(heroTag: null, 
-        onPressed: () async {
-          final n = await promptText(context, 'New role name');
-          if (n == null || n.trim().isEmpty) return;
-          try {
-            await db.from('rba_roles').insert({'name': n.trim(), 'status': 'active', 'created_by': AppSession.instance.user!.id});
-            reload();
-          } catch (e) {
-            showActionError(e);
-          }
-        },
-        child: const Icon(Lucide.plus),
-      ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 80), children: [
-        for (final r in d.roles)
-          Panel(
-            padding: EdgeInsets.zero,
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              title: Text('${r['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${d.keysBy['${r['id']}']?.length ?? 0} ${tr('permissions')} · ${d.assigns.where((a) => a['role_id'] == r['id']).length} ${tr('users')}${r['description'] != null ? '\n${r['description']}' : ''}'),
-              trailing: Switch(
-                value: r['status'] == 'active',
-                onChanged: (v) async {
-                  try {
-                    await db.from('rba_roles').update({'status': v ? 'active' : 'disabled', 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id']);
-                    reload();
-                  } catch (e) {
-                    showActionError(e);
-                  }
-                },
-              ),
-              onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _RolePerms(role: r, data: d)));
-                reload();
-              },
-            ),
-          ),
+/// What one user can really open and do.
+void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
+  final active = [
+    for (final a in d.assigns.where((a) => a['user_id'] == u['id'] && a['status'] == 'active'))
+      if (d.roles.where((r) => r['id'] == a['role_id'] && r['status'] == 'active').firstOrNull case final r?) (a: a, r: r),
+  ];
+  final keys = {for (final x in active) ...d.keysOf(x.r['id'])};
+  String shopName(String id) => '${d.shops.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Shop'}';
+  String cashierName(String id) => '${d.cashiers.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Cashier'}';
+  Widget box(List<Widget> c) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: c),
+      );
+  pushSheet<void>(
+    context,
+    (_) => Scaffold(
+      appBar: SheetBar(title: Text('${u['name']} · ${tr('Effective Access')}')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
+        if (u['isAdmin'] == true)
+          Text(tr('Admin — full access to everything.'))
+        else if (!d.assigns.any((a) => a['user_id'] == u['id']))
+          Text(tr('No extra role — only Price Compare and My Wallet.'), style: TextStyle(color: AppColors.muted))
+        else ...[
+          SmallCaps('Roles'),
+          const SizedBox(height: 6),
+          Wrap(spacing: 5, runSpacing: 5, children: active.isEmpty ? [TonePill(tr('No active role — no access'), AppColors.muted)] : [for (final x in active) TonePill('${x.r['name']}', AppColors.primary, filled: true)]),
+          const SizedBox(height: 12),
+          for (final x in active.where((x) => d.keysOf(x.r['id']).any(isShopKey)))
+            box([
+              Text('${x.r['name']} ${tr('works in')}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 5, runSpacing: 5, children: [
+                if (x.a['scope'] == 'all_view') TonePill(tr('ALL SHOP VIEW'), AppColors.primary) else if (x.a['scope'] == 'hide') TonePill(tr('ALL SHOP HIDE'), AppColors.muted) else for (final id in (x.a['shopIds'] as List)) TonePill(shopName('$id'), AppColors.primary),
+                if ((x.a['cashierIds'] as List).isEmpty) TonePill(tr('All cashiers'), AppColors.muted) else for (final id in (x.a['cashierIds'] as List)) TonePill(cashierName('$id'), AppColors.muted),
+              ]),
+            ]),
+          for (final p in rbaPages)
+            () {
+              final any = pageKeys(p).any(keys.contains), view = keys.contains(pageViewKey(p));
+              return box([
+                Row(children: [
+                  Expanded(child: Text(tr(p.label), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  TonePill(tr(view ? 'Page ✅' : any ? 'Page ❌' : 'No Access'), view ? AppColors.success : AppColors.muted),
+                ]),
+                if (any)
+                  for (final f in p.features) ...[
+                    const SizedBox(height: 6),
+                    Text(tr(f.label), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(!featureKeys(p, f).any(keys.contains) ? tr('No Access') : f.actions.map((a) => '${tr(actionLabel[a] ?? a)} ${keys.contains(featureKey(p, f, a)) ? '✅' : '❌'}').join(' · '), style: const TextStyle(fontSize: 12)),
+                  ],
+              ]);
+            }(),
+        ],
       ]),
-    );
-  }
+    ),
+  );
 }
 
 class _UserAccess extends StatefulWidget {
   final Map<String, dynamic> user;
   final RbaData initial;
-  const _UserAccess({required this.user, required this.initial});
+  final void Function(Map<String, dynamic>, RbaData) onEffective;
+  const _UserAccess({required this.user, required this.initial, required this.onEffective});
   @override
   State<_UserAccess> createState() => _UserAccessState();
 }
@@ -469,71 +453,137 @@ class _UserAccessState extends State<_UserAccess> {
     if (mounted) setState(() => d = n);
   }
 
+  Future<void> _edit([Map<String, dynamic>? a]) async {
+    if (await _assignForm(context, d, widget.user, assign: a)) await _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final as = d.assigns.where((a) => a['user_id'] == widget.user['id']).toList();
-    String shop(String id) => '${d.shops.where((s) => s['id'] == id).firstOrNull?['name'] ?? 'Shop'}';
-    String cashier(String id) => '${d.cashiers.where((s) => s['id'] == id).firstOrNull?['name'] ?? 'Cashier'}';
+    final u = widget.user;
+    final as = d.assigns.where((a) => a['user_id'] == u['id']).toList();
+    final emp = d.employees.where((e) => e['user_id'] != null && e['user_id'] == u['id']).firstOrNull;
+    final contact = [u['mobile'], u['username']].where((x) => '${x ?? ''}'.isNotEmpty).firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.user['name']}')),
-      floatingActionButton: FloatingActionButton.extended(heroTag: null, 
-        onPressed: () async {
-          if (await _assignForm(context, d, widget.user)) await _refresh();
-        },
-        icon: const Icon(Lucide.plus),
-        label: Text(tr('Add role')),
-      ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 90), children: [
-        if (as.isEmpty) EmptyState('No role assigned.'),
-        for (final a in as)
-          Card(
+      appBar: SheetBar(title: Text('${u['name']}')),
+      bottomNavigationBar: FooterBar([
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.pop(context);
+            widget.onEffective(u, d);
+          },
+          icon: const Icon(Lucide.eye, size: 16),
+          label: Text(tr('Preview access'), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        FilledButton.icon(key: const Key('rba-add-role'), onPressed: d.roles.isEmpty ? null : _edit, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('Add role'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+        Text('${contact ?? tr('Access & roles')}', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 5, runSpacing: 5, children: [
+          if (emp != null) TonePill(tr(emp['status'] == 'inactive' ? 'Inactive employee' : 'Active employee'), emp['status'] == 'inactive' ? AppColors.muted : AppColors.primary),
+          TonePill('${as.length} ${tr(as.length == 1 ? 'role' : 'roles')}', AppColors.muted, icon: Lucide.shieldCheck),
+          TonePill(tr('+ Price Compare & My Wallet'), AppColors.muted),
+        ]),
+        const SizedBox(height: 12),
+        if (emp?['status'] == 'inactive')
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)),
+            child: Text(tr('Login blocked while Employee is inactive.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          ),
+        if (as.isEmpty)
+          DottedBox(
             child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text('${d.roles.where((r) => r['id'] == a['role_id']).firstOrNull?['name'] ?? 'Role'}', style: const TextStyle(fontWeight: FontWeight.w700))),
-                  Switch(
-                    value: a['status'] == 'active',
-                    onChanged: (v) async {
-                      try {
-                        await db.from('rba_user_roles').update({'status': v ? 'active' : 'disabled'}).eq('id', a['id']);
-                        await _refresh();
-                      } catch (e) {
-                        showActionError(e);
-                      }
-                    },
-                  ),
-                ]),
-                Wrap(spacing: 4, runSpacing: 4, children: [
-                  if (a['scope'] == 'all_view') Pill(tr('All shops')) else if (a['scope'] == 'hide') Pill(tr('No shops'), color: AppColors.muted) else for (final s in (a['shopIds'] as List)) Pill(shop('$s')),
-                  for (final c in (a['cashierIds'] as List)) Pill(cashier('$c'), color: AppColors.muted),
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  TextButton(
-                    onPressed: () async {
-                      if (await _assignForm(context, d, widget.user, assign: a)) await _refresh();
-                    },
-                    child: Text(tr('Edit scope')),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                    onPressed: () async {
-                      if (!await confirm(context, 'Remove this role?', danger: true)) return;
-                      try {
-                        await db.from('rba_user_roles').delete().eq('id', a['id']);
-                        toast('Role removed');
-                        await _refresh();
-                      } catch (e) {
-                        showActionError(e);
-                      }
-                    },
-                    child: Text(tr('Remove')),
-                  ),
-                ]),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(children: [
+                Icon(Lucide.users, size: 24, color: AppColors.muted),
+                const SizedBox(height: 8),
+                Text(tr('No role yet'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 2),
+                Text(tr('This user only has Price Compare and My Wallet. Tap “Add role” to give more.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
           ),
+        for (final a in as) _role(a),
       ]),
+    );
+  }
+
+  Widget _role(Map<String, dynamic> a) {
+    final r = d.roles.where((r) => r['id'] == a['role_id']).firstOrNull;
+    final on = a['status'] == 'active', scope = '${a['scope']}';
+    final keys = d.keysOf(a['role_id']);
+    final shopRole = keys.any((k) => isShopKey(k) || isPaperKey(k)), cashierRole = keys.any(isShopKey);
+    String shop(String id) => '${d.shops.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Shop'}';
+    String cashier(String id) => '${d.cashiers.where((s) => '${s['id']}' == id).firstOrNull?['name'] ?? 'Cashier'}';
+    final small = TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 10));
+    return Opacity(
+      opacity: on ? 1 : .75,
+      child: Panel(
+        padding: const EdgeInsets.fromLTRB(12, 12, 8, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            IconTile(Lucide.shieldCheck, size: 36, bg: AppColors.accent, color: AppColors.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${r?['name'] ?? 'Role'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                if (r?['status'] == 'disabled') Text(tr('Role disabled'), style: const TextStyle(fontSize: 11, color: AppColors.danger)),
+                if ('${r?['description'] ?? ''}'.isNotEmpty) Text('${r!['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ]),
+            ),
+            Switch(
+              value: on,
+              onChanged: (v) async {
+                try {
+                  await db.from('rba_user_roles').update({'status': v ? 'active' : 'disabled'}).eq('id', a['id']);
+                  await _refresh();
+                } catch (e) {
+                  showActionError(e);
+                }
+              },
+            ),
+          ]),
+          if (shopRole)
+            Container(
+              margin: const EdgeInsets.only(top: 10, right: 4),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12)),
+              child: Wrap(spacing: 5, runSpacing: 5, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Icon(Lucide.store, size: 14, color: AppColors.muted),
+                if (scope == 'all_view')
+                  TonePill(tr('All shops'), AppColors.primary)
+                else if (scope == 'hide')
+                  TonePill(tr('No shops'), AppColors.muted)
+                else if ((a['shopIds'] as List).isEmpty)
+                  Text(tr('No shop chosen yet — tap “Edit shops”'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFB45309)))
+                else
+                  for (final s in (a['shopIds'] as List)) TonePill(shop('$s'), AppColors.primary),
+                if (cashierRole && scope != 'hide')
+                  if ((a['cashierIds'] as List).isEmpty) TonePill(tr('All cashiers'), AppColors.muted) else for (final c in (a['cashierIds'] as List)) TonePill(cashier('$c'), AppColors.muted),
+              ]),
+            ),
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            if (shopRole) TextButton.icon(style: small, onPressed: () => _edit(a), icon: const Icon(Lucide.pencil, size: 14), label: Text(tr('Edit shops'))),
+            TextButton.icon(
+              style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.danger)),
+              onPressed: () async {
+                if (!await confirm(context, '${tr('Remove')} ${r?['name'] ?? tr('role')}?', message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) return;
+                try {
+                  await db.from('rba_user_roles').delete().eq('id', a['id']);
+                  toast('Role removed');
+                  await _refresh();
+                } catch (e) {
+                  showActionError(e);
+                }
+              },
+              icon: const Icon(Lucide.trash2, size: 14),
+              label: Text(tr('Remove')),
+            ),
+          ]),
+        ]),
+      ),
     );
   }
 }
@@ -543,33 +593,35 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
   var scope = '${assign?['scope'] ?? 'specific'}';
   final shopIds = <String>{...((assign?['shopIds'] as List?) ?? []).map((e) => '$e')};
   final cashierIds = <String>{...((assign?['cashierIds'] as List?) ?? []).map((e) => '$e')};
-  final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
-      final cashierOpts = scope == 'hide' ? <Map<String, dynamic>>[] : d.cashiers.where((c) => scope == 'all_view' || shopIds.contains('${c['shop_id']}')).toList();
+  final taken = {for (final a in d.assigns.where((a) => a['user_id'] == user['id'])) '${a['role_id']}'};
+  var shopQ = '', cashQ = '', busy = false;
+  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
+      final cashierRole = roleId != null && d.keysOf(roleId).any(isShopKey);
+      final cashierOpts = scope == 'hide' || !cashierRole ? <Map<String, dynamic>>[] : d.cashiers.where((c) => scope == 'all_view' || shopIds.contains('${c['shop_id']}')).toList();
+      Widget row(bool on, VoidCallback? tap, Widget child) => Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(11),
+              onTap: tap,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .05) : null, borderRadius: BorderRadius.circular(11), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+                child: child,
+              ),
+            ),
+          );
+      Widget tick(String text, bool on, ValueChanged<bool> f, {String? sub}) => Container(
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+            child: CheckLine(text, on, f, sub: sub),
+          );
       return Scaffold(
-        appBar: AppBar(title: Text(tr(assign == null ? 'Add role' : 'Edit scope'))),
-        body: ListView(padding: const EdgeInsets.all(12), children: [
-          DropdownButtonFormField<String>(isExpanded: true, 
-            initialValue: roleId,
-            decoration: InputDecoration(labelText: tr('Role')),
-            items: [for (final r in d.roles.where((r) => r['status'] == 'active' || r['id'] == roleId)) DropdownMenuItem(value: '${r['id']}', child: Text('${r['name']}'))],
-            onChanged: assign != null ? null : (v) => set(() => roleId = v),
-          ),
-          const SizedBox(height: 8),
-          FieldLabel('Shops'),
-          Wrap(spacing: 6, children: [
-            for (final s in const [['specific', 'Specific shops'], ['all_view', 'All shops'], ['hide', 'No shops']]) ChoiceChip(label: Text(tr(s[1])), selected: scope == s[0], onSelected: (_) => set(() => scope = s[0])),
-          ]),
-          if (scope == 'specific')
-            for (final s in d.shops) CheckboxListTile(dense: true, value: shopIds.contains('${s['id']}'), title: Text('${s['name']}'), onChanged: (v) => set(() => v == true ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
-          if (cashierOpts.isNotEmpty) ...[
-            FieldLabel('Cashiers (none selected = all)'),
-            for (final c in cashierOpts) CheckboxListTile(dense: true, value: cashierIds.contains('${c['id']}'), title: Text('${c['name']}'), onChanged: (v) => set(() => v == true ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}'))),
-          ],
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () async {
-              if (roleId == null) return toast('Choose a role', error: true);
+        appBar: SheetBar(title: Text(tr(assign == null ? 'Assign role' : 'Edit assignment'))),
+        bottomNavigationBar: FormFooter(FilledButton(
+          key: const Key('rba-assign-save'),
+          onPressed: busy || roleId == null ? null : () async {
+            set(() => busy = true);
               try {
                 var id = assign?['id']?.toString();
                 final all = scope == 'all_view';
@@ -588,83 +640,65 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
                 if (ctx.mounted) Navigator.pop(ctx, true);
               } catch (e) {
                 showActionError(e);
+                set(() => busy = false);
               }
             },
-            child: Text(tr('Save')),
-          ),
+          child: Text(tr(busy ? 'Saving…' : assign == null ? 'Save Assignment' : 'Save Scope')),
+        )),
+        body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
+          SmallCaps('1 · Choose role'),
+          const SizedBox(height: 6),
+          for (final r in d.roles.where((r) => '${r['id']}' == roleId || !taken.contains('${r['id']}')))
+            row(
+              roleId == '${r['id']}',
+              assign != null ? null : () => set(() => roleId = '${r['id']}'),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${r['name']}${r['status'] == 'disabled' ? ' (${tr('disabled')})' : ''}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                    if ('${r['description'] ?? ''}'.isNotEmpty) Text('${r['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  ]),
+                ),
+                if (roleId == '${r['id']}') Icon(Lucide.check, size: 16, color: AppColors.primary),
+              ]),
+            ),
+          const SizedBox(height: 12),
+          SmallCaps('2 · Which shops?'),
+          const SizedBox(height: 4),
+          Text(tr('This user can use the role only in the shops you choose.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 6),
+          for (final s in const [('specific', 'Selected shops'), ('all_view', 'All shops'), ('hide', 'No shops')])
+            row(
+              scope == s.$1,
+              () => set(() => scope = s.$1),
+              Row(children: [
+                Container(width: 15, height: 15, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scope == s.$1 ? AppColors.primary : AppColors.muted, width: scope == s.$1 ? 5 : 1))),
+                const SizedBox(width: 10),
+                Text(tr(s.$2), style: const TextStyle(fontSize: 13.5)),
+              ]),
+            ),
+          if (scope == 'specific') ...[
+            TextField(decoration: InputDecoration(isDense: true, hintText: tr('Search Shops...')), onChanged: (v) => set(() => shopQ = v.trim().toLowerCase())),
+            const SizedBox(height: 6),
+            for (final s in d.shops.where((s) => '${s['name']}'.toLowerCase().contains(shopQ))) tick('${s['name']}', shopIds.contains('${s['id']}'), (v) => set(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
+          ],
+          if (scope != 'hide' && cashierRole) ...[
+            const SizedBox(height: 12),
+            SmallCaps('Allowed cashiers'),
+            const SizedBox(height: 4),
+            Text(tr('None ticked = any cashier of the chosen shops.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            const SizedBox(height: 6),
+            if (cashierOpts.isEmpty)
+              Text(tr('Choose a shop to see its cashiers.'), style: TextStyle(fontSize: 12, color: AppColors.muted))
+            else ...[
+              TextField(decoration: InputDecoration(isDense: true, hintText: tr('Search Cashiers...')), onChanged: (v) => set(() => cashQ = v.trim().toLowerCase())),
+              const SizedBox(height: 6),
+              for (final c in cashierOpts.where((c) => '${c['name']}'.toLowerCase().contains(cashQ)))
+                tick('${c['name']}', cashierIds.contains('${c['id']}'), (v) => set(() => v ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}')), sub: '${d.shops.where((s) => s['id'] == c['shop_id']).firstOrNull?['name'] ?? ''}'),
+            ],
+          ],
         ]),
       );
-    }),
-  ));
+    }));
   return r == true;
-}
-
-class _RolePerms extends StatefulWidget {
-  final Map<String, dynamic> role;
-  final RbaData data;
-  const _RolePerms({required this.role, required this.data});
-  @override
-  State<_RolePerms> createState() => _RolePermsState();
-}
-
-class _RolePermsState extends State<_RolePerms> {
-  late Set<String> keys = {...?widget.data.keysBy['${widget.role['id']}']};
-  late final Set<String> orig = {...keys};
-  bool busy = false;
-
-  Future<void> _save() async {
-    setState(() => busy = true);
-    try {
-      final add = keys.difference(orig).toList(), del = orig.difference(keys).toList();
-      if (del.isNotEmpty) await db.from('rba_role_permissions').delete().eq('role_id', widget.role['id']).inFilter('permission_key', del);
-      if (add.isNotEmpty) await db.from('rba_role_permissions').insert([for (final k in add) {'role_id': widget.role['id'], 'permission_key': k}]);
-      toast('Role saved');
-      if (mounted) Navigator.pop(context);
-    } catch (e) {
-      showActionError(e);
-    }
-    if (mounted) setState(() => busy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final byModule = <String, List<Map<String, dynamic>>>{};
-    for (final p in widget.data.perms) {
-      byModule.putIfAbsent('${p['module']}', () => []).add(p);
-    }
-    return Scaffold(
-      appBar: AppBar(title: Text('${widget.role['name']}'), actions: [
-        TextButton(onPressed: busy ? null : _save, child: Text(tr('Save'))),
-        PopupMenuButton<String>(
-          onSelected: (_) async {
-            if (!await confirm(context, 'Delete this role?', danger: true)) return;
-            try {
-              await db.from('rba_roles').delete().eq('id', widget.role['id']);
-              toast('Role deleted');
-              if (context.mounted) Navigator.pop(context);
-            } catch (e) {
-              showActionError(e);
-            }
-          },
-          itemBuilder: (_) => [PopupMenuItem(value: 'del', child: Text(tr('Delete role'), style: const TextStyle(color: AppColors.danger)))],
-        ),
-      ]),
-      body: ListView(children: [
-        for (final m in byModule.entries)
-          ExpansionTile(
-            title: Text(m.key.replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-            subtitle: Text('${m.value.where((p) => keys.contains(p['permission_key'])).length}/${m.value.length}'),
-            children: [
-              for (final p in m.value)
-                CheckboxListTile(
-                  dense: true,
-                  value: keys.contains(p['permission_key']),
-                  title: Text('${p['description'] ?? p['permission_key']}', style: const TextStyle(fontSize: 13)),
-                  onChanged: (v) => setState(() => v == true ? keys.add('${p['permission_key']}') : keys.remove('${p['permission_key']}')),
-                ),
-            ],
-          ),
-      ]),
-    );
-  }
 }

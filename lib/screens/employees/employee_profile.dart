@@ -48,17 +48,23 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                 Row(children: [
                   const SizedBox(width: 12),
                   Expanded(child: Text('${emp['name']}${emp['status'] == 'inactive' ? ' (${tr('Inactive')})' : ''}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
-                  IconButton(tooltip: tr('Share statement'), icon: const Icon(Lucide.share2), onPressed: () => _shareStatement(emp, entries, given, received)),
+                  IconButton(tooltip: tr('Share statement'), icon: const Icon(Lucide.messageCircle, color: AppColors.success, size: 20), onPressed: () => _shareStatementImage(emp, entries, given, received)),
                   PopupMenuButton<String>(
+                    icon: const Icon(Lucide.ellipsisVertical, size: 19),
                     onSelected: (v) => _menu(v, emp, entries),
                     itemBuilder: (c) => [
-                      PopupMenuItem(value: 'info', child: Text(tr('Employee Info'))),
-                      if (a.isAdmin) PopupMenuItem(value: 'edit', child: Text(tr('Edit Employee'))),
-                      if (a.isAdmin && emp['user_id'] != null) PopupMenuItem(value: 'roles', child: Text(tr('Manage Roles & Access'))),
-                      PopupMenuItem(value: 'docs', child: Text(tr('Documents'))),
-                      if (a.isAdmin) PopupMenuItem(value: 'activity', child: Text(tr('Activity Log'))),
-                      if (a.isAdmin) PopupMenuItem(value: 'status', child: Text(tr(emp['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive'))),
-                      if (a.isAdmin) PopupMenuItem(value: 'remove', child: Text(tr('Remove Employee'), style: const TextStyle(color: AppColors.danger))),
+                      menuItem('info', Lucide.idCard, 'Employee Info'),
+                      if (a.isAdmin) menuItem('edit', Lucide.pencil, 'Edit Employee'),
+                      if (a.isAdmin && emp['user_id'] != null) menuItem('roles', Lucide.shieldCheck, 'Manage Roles & Access'),
+                      menuItem('docs', Lucide.fileText, 'Documents'),
+                      menuItem('export', Lucide.download, 'Export Statement'),
+                      if (a.isAdmin) menuItem('activity', Lucide.history, 'Activity Log'),
+                      if (a.isAdmin && emp['user_id'] != null) menuItem('reset', Lucide.keyRound, 'Reset Password'),
+                      if (a.isAdmin) ...[
+                        const PopupMenuDivider(),
+                        menuItem('status', Lucide.power, emp['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive'),
+                        menuItem('remove', Lucide.trash2, 'Remove Employee', danger: true),
+                      ],
                     ],
                   ),
                 ]),
@@ -66,65 +72,34 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                 Expanded(
                   child: TabBarView(children: [
                     ListView(padding: const EdgeInsets.all(12), children: [
-                      Row(children: [
-                        Expanded(child: StatTile('Given', given, color: AppColors.danger)),
-                        const SizedBox(width: 6),
-                        Expanded(child: StatTile('Received', received, color: AppColors.success)),
-                        const SizedBox(width: 6),
-                        Expanded(child: StatTile('Outstanding', given - received)),
-                      ]),
-                      const SizedBox(height: 8),
+                      MoneyStrip([('Given', given, AppColors.danger), ('Received', received, AppColors.success), ('Outstanding', given - received, given - received < 0 ? AppColors.danger : AppColors.primary)]),
+                      const SizedBox(height: 6),
                       Row(children: [
                         Expanded(
-                          child: DropdownButtonFormField<String>(
-                            initialValue: dateF,
-                            isExpanded: true,
-                            items: [for (final o in [['all', 'All Dates'], ['month', 'This Month'], ['prev_month', 'Previous Month'], ['custom', 'Custom Date Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
-                            onChanged: (v) => setState(() => dateF = v ?? 'all'),
+                          child: SelectBox(
+                            value: dateF,
+                            options: const [('all', 'All Dates'), ('month', 'This Month'), ('prev_month', 'Previous Month'), ('custom', 'Custom Date Range')],
+                            onChanged: (v) => v == 'custom' ? _filter(custom: true) : setState(() => dateF = v),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            initialValue: typeF,
-                            isExpanded: true,
-                            items: [for (final o in [['all', 'All Transactions'], ['given', 'Money Given'], ['received', 'Money Received']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
-                            onChanged: (v) => setState(() => typeF = v ?? 'all'),
-                          ),
-                        ),
-                      ]),
-                      if (dateF == 'custom')
-                        Row(children: [
-                          Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.now()); if (x != null) setState(() => from = ymd(x)); }, child: Text(from.isEmpty ? tr('From') : from))),
-                          const SizedBox(width: 8),
-                          Expanded(child: OutlinedButton(onPressed: () async { final x = await pickDate(context, DateTime.now()); if (x != null) setState(() => to = ymd(x)); }, child: Text(to.isEmpty ? tr('To') : to))),
+                        const SizedBox(width: 8),
+                        Stack(clipBehavior: Clip.none, children: [
+                          OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero), onPressed: () => _filter(), child: const Icon(Lucide.slidersHorizontal, size: 17)),
+                          if (typeF != 'all' || dateF != 'all') Positioned(right: 4, top: 4, child: Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.danger))),
                         ]),
-                      const SizedBox(height: 6),
-                      FilledButton.icon(
-                        key: const Key('emp-entry-add'),
-                        onPressed: () async {
-                          if (await openEmployeeEntry(context, widget.employeeId, type: typeF == 'received' ? 'received' : 'given')) setState(() => reload++);
-                        },
-                        icon: const Icon(Lucide.plus),
-                        label: Text(tr('Add')),
-                      ),
-                      const SizedBox(height: 6),
-                      if (visible.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(tr('No matching transactions.'), textAlign: TextAlign.center)),
-                      for (final e in visible)
-                        Card(
-                          margin: const EdgeInsets.only(bottom: 6),
-                          child: ListTile(
-                            onTap: () => _entryDetail(emp, e),
-                            title: Row(children: [
-                              Text(tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                              if (e['attachment_url'] != null) const Icon(Lucide.paperclip, size: 14),
-                              offlineTagFor(e, padding: const EdgeInsets.only(left: 6)),
-                            ]),
-                            subtitle: Text('${fmtDateTime(e['created_at'] ?? e['txn_date'])}\n${or(e['notes'], 'Ref ${'${e['id']}'.substring(0, 8).toUpperCase()}')}', maxLines: 2),
-                            trailing: Text('${e['entry_type'] == 'given' ? '−' : '+'}${sar(e['amount'])}',
-                                style: TextStyle(fontWeight: FontWeight.w700, color: e['entry_type'] == 'given' ? AppColors.danger : AppColors.success)),
-                          ),
+                        const SizedBox(width: 8),
+                        FilledButton.icon(
+                          key: const Key('emp-entry-add'),
+                          onPressed: () async {
+                            if (await openEmployeeEntry(context, widget.employeeId, type: typeF == 'received' ? 'received' : 'given')) setState(() => reload++);
+                          },
+                          icon: const Icon(Lucide.plus, size: 16),
+                          label: Text(tr('Add')),
                         ),
+                      ]),
+                      const SizedBox(height: 6),
+                      if (visible.isEmpty) Padding(padding: const EdgeInsets.all(28), child: Text(tr('No matching transactions.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted))),
+                      for (final e in visible) _entryRow(emp, e),
                     ]),
                     _EmployeeWalletTab(employeeId: widget.employeeId),
                   ]),
@@ -135,107 +110,166 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
         },
       );
 
+  Widget _entryRow(Map emp, Map<String, dynamic> e) {
+    final given = e['entry_type'] == 'given';
+    return InkWell(
+      onTap: () => _entryDetail(emp, e),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 4),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .7)))),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: Text(tr(given ? 'Money Given' : 'Money Received'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                if (e['attachment_url'] != null) Padding(padding: const EdgeInsets.only(left: 5), child: Icon(Lucide.paperclip, size: 13, color: AppColors.primary)),
+                offlineTagFor(e, padding: const EdgeInsets.only(left: 6)),
+              ]),
+              const SizedBox(height: 2),
+              Text(fmtDateTime(e['created_at'] ?? e['txn_date']), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              Text('${or(e['notes'], 'Ref ${'${e['id']}'.substring(0, 8).toUpperCase()}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Text('${given ? '−' : '+'}${sar(e['amount'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: given ? AppColors.danger : AppColors.success)),
+        ]),
+      ),
+    );
+  }
+
+  void _filter({bool custom = false}) {
+    var ty = typeF, da = custom ? 'custom' : dateF, f = from, t = to;
+    showSheet<void>(
+      context,
+      (c) => StatefulBuilder(
+        builder: (c, set) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+          SheetTitle(tr('Filter transactions')),
+          RadioRows('Transaction Type', const [('all', 'All Transactions'), ('given', 'Money Given'), ('received', 'Money Received')], ty, (v) => set(() => ty = v)),
+          const SizedBox(height: 10),
+          RadioRows('Date', const [('all', 'All Dates'), ('month', 'This Month'), ('prev_month', 'Previous Month'), ('custom', 'Custom Date Range')], da, (v) => set(() => da = v)),
+          if (da == 'custom')
+            Row(children: [
+              Expanded(child: DateField(label: 'From', value: f, onChanged: (v) => set(() => f = v))),
+              const SizedBox(width: 8),
+              Expanded(child: DateField(label: 'To', value: t, onChanged: (v) => set(() => t = v))),
+            ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: OutlinedButton(onPressed: () => set(() { ty = 'all'; da = 'all'; f = ''; t = ''; }), child: Text(tr('Reset')))),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                onPressed: () {
+                  Navigator.pop(c);
+                  setState(() { typeF = ty; dateF = da; from = f; to = t; });
+                },
+                child: Text(tr('Apply Filter')),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
   void _entryDetail(Map emp, Map<String, dynamic> e) {
     final given = e['entry_type'] == 'given';
     showSheet(
       context,
       (c) => FutureBuilder<Map<String, String>>(
         future: profileNames(),
-        builder: (c, names) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          Text(tr(given ? 'Money Given' : 'Money Received'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          KV('Employee', '${emp['name']}'),
-          KV('Amount', sar(e['amount']), bold: true, color: given ? AppColors.danger : AppColors.success),
-          KV('Date', '${e['txn_date']}'),
-          KV('Entered by', names.data?['${e['created_by']}'] ?? '—'),
-          if ('${e['notes'] ?? ''}'.isNotEmpty) KV('Notes', '${e['notes']}'),
-          AttachmentView(e['attachment_url']?.toString()),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: () => showEditHistory(context, 'employee_entries', '${e['id']}'), icon: const Icon(Lucide.history), label: Text(tr('History')))),
+        builder: (c, names) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+          MoneyHead(given ? 'Money Given' : 'Money Received', toNum(e['amount']), isIn: !given, tag: '${emp['name']}'),
+          BoxCard(children: [
+            IconFact(Lucide.calendarDays, 'Date & time', '${fmtDate(e['txn_date'])}${e['created_at'] != null ? ' · ${fmtDateTime(e['created_at']).split(', ').last}' : ''}'),
+            IconFact(Lucide.fileText, 'Reference', '${e['id']}'.substring(0, 8).toUpperCase()),
+            if ('${e['notes'] ?? ''}'.isNotEmpty) IconFact(Lucide.fileText, 'Notes', '${e['notes']}'),
+            if (names.data?['${e['created_by']}'] != null) IconFact(Lucide.user, 'Created by', names.data!['${e['created_by']}']!),
+          ]),
+          if (e['attachment_url'] != null) ...[
+            const SizedBox(height: 14),
+            const Align(alignment: Alignment.centerLeft, child: SmallCaps('Attachment', icon: Lucide.paperclip)),
+            AttachmentView(e['attachment_url']?.toString()),
+          ],
+          const SizedBox(height: 10),
+          Wrap(spacing: 2, children: [
+            TextButton.icon(onPressed: () => _shareEntry(emp, e), icon: const Icon(Lucide.share2, size: 15), label: Text(tr('Share'))),
+            TextButton.icon(onPressed: () => showEditHistory(context, 'employee_entries', '${e['id']}'), icon: const Icon(Lucide.history, size: 15), label: Text(tr('History'))),
             if (a.isAdmin) ...[
-              const SizedBox(width: 6),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(c);
-                    if (await openEmployeeEntry(context, widget.employeeId, entry: e)) setState(() => reload++);
-                  },
-                  icon: const Icon(Lucide.pencil),
-                  label: Text(tr('Edit')),
-                ),
+              TextButton.icon(
+                onPressed: () async {
+                  Navigator.pop(c);
+                  if (await openEmployeeEntry(context, widget.employeeId, entry: e)) setState(() => reload++);
+                },
+                icon: const Icon(Lucide.pencil, size: 15),
+                label: Text(tr('Edit')),
               ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: FilledButton.icon(
-                  style: solidButton(AppColors.danger),
-                  onPressed: () async {
-                    if (!await confirm(c, 'Delete this entry?', danger: true, ok: 'Delete')) return;
-                    try {
-                      await softDelete('employee_entries', '${e['id']}');
-                      toast('Entry deleted');
-                      if (c.mounted) Navigator.pop(c);
-                      setState(() => reload++);
-                    } catch (err) {
-                      toastError(err);
-                    }
-                  },
-                  icon: const Icon(Lucide.trash2),
-                  label: Text(tr('Delete')),
-                ),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                onPressed: () async {
+                  if (!await confirm(c, 'Delete this entry?', danger: true, ok: 'Delete')) return;
+                  try {
+                    await softDelete('employee_entries', '${e['id']}');
+                    toast('Entry deleted');
+                    if (c.mounted) Navigator.pop(c);
+                    setState(() => reload++);
+                  } catch (err) {
+                    toastError(err);
+                  }
+                },
+                icon: const Icon(Lucide.trash2, size: 15),
+                label: Text(tr('Delete')),
               ),
             ],
           ]),
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            icon: const Icon(Lucide.share2),
-            label: Text(tr('Share as Image')),
-            onPressed: () => shareCardImage(
-              context,
-              ShareCardData(
-                subtitle: '${emp['name']}${emp['shop_name'] != null ? ' • ${emp['shop_name']}' : ''}',
-                amount: sar(e['amount']),
-                amountLabel: given ? 'Money Given' : 'Money Received',
-                date: fmtDate(e['txn_date']),
-                badge: given ? 'Money Given' : 'Money Received',
-                accent: given ? const Color(0xFFDC2626) : const Color(0xFF059669),
-                rows: [ShareRow('Employee', '${emp['name']}'), ShareRow('Date', '${e['txn_date']}')],
-                notes: e['notes']?.toString(),
-                footerNote: 'Employee Entry By ShRiAh Group',
-                caption: 'Employee Entry By ShRiAh Group',
-              ),
-            ),
-          ),
         ]),
       ),
     );
   }
 
-  void _shareStatement(Map emp, List<Map<String, dynamic>> entries, double given, double received) {
-    showSheet(context, (c) => Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Lucide.image), title: Text(tr('Share as Image')), onTap: () { Navigator.pop(c); _shareStatementImage(emp, entries, given, received); }),
-          ListTile(
-            leading: const Icon(Lucide.fileText),
-            title: Text(tr('Statement PDF')),
-            onTap: () {
-              Navigator.pop(c);
-              final asc = [...entries]..sort((a, b) => '${a['txn_date']}${a['created_at'] ?? ''}'.compareTo('${b['txn_date']}${b['created_at'] ?? ''}'));
-              double run = 0;
-              sharePdf('Employee_Statement_${'${emp['name']}'.replaceAll(RegExp(r'[^\w-]+'), '_')}.pdf', [
-                pdfHeader('Employee Statement', subtitle: '${emp['name']} · ${employeeReference('${emp['id']}')}'),
-                pdfTable(['Date', 'Type', 'Notes', 'Given', 'Received', 'Balance'], [
-                  for (final e in asc)
-                    () {
-                      final g = e['entry_type'] == 'given';
-                      run += g ? toNum(e['amount']).toDouble() : -toNum(e['amount']).toDouble();
-                      return ['${e['txn_date']}', g ? 'Money Given' : 'Money Received', '${e['notes'] ?? ''}', g ? xMoney(e['amount']) : '', g ? '' : xMoney(e['amount']), xMoney(run)];
-                    }(),
-                ], right: {3, 4, 5}, widths: {0: 1.2, 1: 1.4, 2: 2.6, 3: 1.1, 4: 1.1, 5: 1.2}),
-                pdfSummary([['Total Given', xMoney(given)], ['Total Received', xMoney(received)], ['Outstanding', xMoney(given - received)]]),
-              ], text: '${emp['name']} — Statement').catchError((e) => toastError(e));
-              toast('Making PDF…');
-            },
-          ),
-        ]));
+  void _shareEntry(Map emp, Map<String, dynamic> e) {
+    final given = e['entry_type'] == 'given';
+    shareCardImage(
+      context,
+      ShareCardData(
+        subtitle: '${emp['name']}${emp['shop_name'] != null ? ' • ${emp['shop_name']}' : ''}',
+        amount: sar(e['amount']),
+        amountLabel: given ? 'Money Given' : 'Money Received',
+        date: fmtDate(e['txn_date']),
+        badge: given ? 'Money Given' : 'Money Received',
+        accent: given ? const Color(0xFFDC2626) : const Color(0xFF059669),
+        rows: [ShareRow('Employee', '${emp['name']}'), ShareRow('Date', '${e['txn_date']}')],
+        notes: e['notes']?.toString(),
+        footerNote: 'Employee Entry By ShRiAh Group',
+        caption: 'Employee Entry By ShRiAh Group',
+      ),
+    );
+  }
+
+  void _statementPdf(Map emp, List<Map<String, dynamic>> entries) {
+    double given = 0, received = 0;
+    for (final e in entries) {
+      if (e['entry_type'] == 'given') {
+        given += toNum(e['amount']);
+      } else {
+        received += toNum(e['amount']);
+      }
+    }
+    final asc = [...entries]..sort((a, b) => '${a['txn_date']}${a['created_at'] ?? ''}'.compareTo('${b['txn_date']}${b['created_at'] ?? ''}'));
+    double run = 0;
+    sharePdf('Employee_Statement_${'${emp['name']}'.replaceAll(RegExp(r'[^\w-]+'), '_')}.pdf', [
+      pdfHeader('Employee Statement', subtitle: '${emp['name']} · ${employeeReference('${emp['id']}')}'),
+      pdfTable(['Date', 'Type', 'Notes', 'Given', 'Received', 'Balance'], [
+        for (final e in asc)
+          () {
+            final g = e['entry_type'] == 'given';
+            run += g ? toNum(e['amount']).toDouble() : -toNum(e['amount']).toDouble();
+            return ['${e['txn_date']}', g ? 'Money Given' : 'Money Received', '${e['notes'] ?? ''}', g ? xMoney(e['amount']) : '', g ? '' : xMoney(e['amount']), xMoney(run)];
+          }(),
+      ], right: {3, 4, 5}, widths: {0: 1.2, 1: 1.4, 2: 2.6, 3: 1.1, 4: 1.1, 5: 1.2}),
+      pdfSummary([['Total Given', xMoney(given)], ['Total Received', xMoney(received)], ['Outstanding', xMoney(given - received)]]),
+    ], text: '${emp['name']} — Statement').catchError((e) => toastError(e));
+    toast('Making PDF…');
   }
 
   void _shareStatementImage(Map emp, List<Map<String, dynamic>> entries, double given, double received) {
@@ -269,7 +303,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
         goRoute(context, 'rules-by-ahsan');
       case 'docs':
         showSheet(context, (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-              Text(tr('Documents'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              SheetTitle(tr('Documents')),
               if (emp['attachment_url'] != null) AttachmentView('${emp['attachment_url']}'),
               for (final e in entries.where((e) => e['attachment_url'] != null)) ...[
                 Text('${tr(e['entry_type'] == 'given' ? 'Money Given attachment' : 'Money Received attachment')} · ${e['txn_date']}'),
@@ -277,6 +311,10 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
               ],
               if (emp['attachment_url'] == null && !entries.any((e) => e['attachment_url'] != null)) Text(tr('No attachments yet.')),
             ]));
+      case 'export':
+        _statementPdf(emp, entries);
+      case 'reset':
+        await _resetPassword(context, emp);
       case 'activity':
         await showEditHistory(context, 'employee_login', '${emp['id']}');
       case 'status':
@@ -294,6 +332,17 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
     }
   }
 
+  Future<void> _resetPassword(BuildContext c, Map emp) async {
+    final pw = await promptText(c, 'New password', hint: 'At least 6 characters');
+    if (pw == null) return;
+    try {
+      await callServer(_fnEmp, 'resetEmployeePassword', {'employee_id': emp['id'], 'password': pw});
+      toast('Password updated');
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
   Future<void> _info(Map<String, dynamic> emp) async {
     Map? login;
     if (a.isAdmin && emp['user_id'] != null) {
@@ -307,17 +356,19 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
     await showSheet(
       context,
       (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-        Text(tr('Employee Info'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        KV('Name', '${emp['name']}'),
-        KV('Employee ID', employeeReference('${emp['id']}')),
-        KV('Phone', '${emp['mobile'] ?? '—'}'),
-        KV('Username', '${login?['username'] ?? '—'}'),
-        KV('Status', tr(emp['status'] == 'inactive' ? 'Inactive' : 'Active')),
-        KV('Monthly salary', sar(emp['monthly_salary'])),
-        KV('Joined', fmtDate(emp['created_at'])),
-        KV('Shop', '${emp['shop_name'] ?? '—'}'),
-        KV('Iqama', '${emp['iqama'] ?? '—'}'),
-        if ('${emp['notes'] ?? ''}'.isNotEmpty) KV('Notes', '${emp['notes']}'),
+        SheetTitle(tr('Employee Info')),
+        InfoGrid([
+          ('Name', '${emp['name']}'),
+          ('Employee ID', employeeReference('${emp['id']}')),
+          ('Phone', '${or(emp['mobile'], '—')}'),
+          ('Username', '${login?['username'] ?? '—'}'),
+          ('Status', tr(emp['status'] == 'inactive' ? 'Inactive' : 'Active')),
+          ('Monthly salary', sar(emp['monthly_salary'])),
+          ('Joined', fmtDate(emp['created_at'])),
+          ('Shop', '${or(emp['shop_name'], '—')}'),
+          ('Iqama', '${or(emp['iqama'], '—')}'),
+          if ('${emp['notes'] ?? ''}'.isNotEmpty) ('Notes', '${emp['notes']}'),
+        ]),
         const Divider(),
         if (emp['user_id'] == null) Text(tr('App login not enabled')),
         if (emp['user_id'] != null && !a.isAdmin) Text(tr('Login account linked')),
@@ -327,16 +378,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
           if (login['last_sign_in_at'] != null) KV('Last sign in', fmtDateTime(login['last_sign_in_at'])),
           Wrap(spacing: 6, runSpacing: 6, children: [
             OutlinedButton(
-              onPressed: () async {
-                final pw = await promptText(c, 'New password', hint: 'At least 6 characters');
-                if (pw == null) return;
-                try {
-                  await callServer(_fnEmp, 'resetEmployeePassword', {'employee_id': emp['id'], 'password': pw});
-                  toast('Password updated');
-                } catch (e) {
-                  toastError(e);
-                }
-              },
+              onPressed: () => _resetPassword(c, emp),
               child: Text(tr('Reset Password')),
             ),
             OutlinedButton(

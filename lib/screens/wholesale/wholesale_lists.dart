@@ -163,8 +163,8 @@ class _RecentEntriesState extends State<RecentEntries> {
               padding: EdgeInsets.zero,
               onSelected: (v) => sendSaleInvoiceToWhatsApp(context, '${e['id']}', v),
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'image', child: Text(tr('Invoice as picture'))),
-                PopupMenuItem(value: 'pdf', child: Text(tr('Invoice as PDF'))),
+                menuItem('image', Lucide.image, 'Invoice as picture'),
+                menuItem('pdf', Lucide.fileText, 'Invoice as PDF'),
               ],
               child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Lucide.messageCircle, size: 14, color: Color(0xFF25D366))),
             ),
@@ -187,271 +187,294 @@ class TxnList extends StatefulWidget {
 class _TxnListState extends State<TxnList> {
   final _k = GlobalKey<AsyncBodyState>();
   bool get sale => widget.kind == 'sale';
-  String q = '';
+  String q = '', sub = 'completed';
+  int cards = 0; // bump to reload the two total cards
 
-  @override
-  Widget build(BuildContext context) {
-    final table = sale ? 'shop_sales' : 'shop_purchases';
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-        child: Row(children: [
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr(sale ? 'Search invoice or customer' : 'Search invoice or supplier')),
-              onChanged: (v) => setState(() => q = v.trim().toLowerCase()),
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(key: Key('new-${widget.kind}'), onPressed: () => widget.onNew(), icon: const Icon(Lucide.plus), label: Text(tr(sale ? 'New Sale' : 'New purchase'))),
-        ]),
-      ),
+  void _reload() {
+    _k.currentState?.reload();
+    safeSet(() => cards++);
+  }
+
+  Widget _buttons() {
+    final style = FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600));
+    Widget one(Key key, IconData i, String t, VoidCallback f) => FilledButton(
+          key: key,
+          style: style,
+          onPressed: f,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 16), const SizedBox(width: 6), Flexible(child: Text(tr(t), maxLines: 1, overflow: TextOverflow.ellipsis))]),
+        );
+    if (!sale) return Align(alignment: AlignmentDirectional.centerEnd, child: one(const Key('new-purchase'), Lucide.plus, 'New purchase', () => widget.onNew()));
+    return Row(children: [
+      Expanded(child: one(const Key('new-sale'), Lucide.plus, 'New Sale', () => widget.onNew())),
+      const SizedBox(width: 8),
       Expanded(
-        child: AsyncBody<List<Map<String, dynamic>>>(
-          key: _k,
-          load: () async => rows(await db.from(table).select().eq('is_deleted', false).order('created_at', ascending: false).limit(200)),
-          builder: (context, data, reload) {
-            final list = data.where((r) => q.isEmpty || '${r['invoice_number']} ${r['customer_name'] ?? r['supplier_name'] ?? ''}'.toLowerCase().contains(q)).toList();
-            if (list.isEmpty) return EmptyState(sale ? 'No sales yet.' : 'No purchases yet.');
-            return RefreshIndicator(
-              onRefresh: () async => reload(),
-              child: ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: list.length,
-                itemBuilder: (c, i) {
-                  final r = list[i];
-                  return Card(
-                    child: ListTile(
-                      key: Key('${widget.kind}-row-$i'),
-                      onTap: () async {
-                        if (sale) {
-                          await showSaleDetail(context, '${r['id']}');
-                        } else {
-                          await showPurchaseDetail(context, '${r['id']}');
-                        }
-                      },
-                      title: Text('#${r['invoice_number']}  ${r[sale ? 'customer_name' : 'supplier_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}${sale && toNum(r['due_amount']) > 0 ? ' · ${tr('Due')} ${num2(r['due_amount'])}' : ''}'),
-                      trailing: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text('SAR ${toNum(r['total']).toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                        offlineTagFor(r),
-                        PopupMenuButton<String>(
-                          padding: EdgeInsets.zero,
-                          iconSize: 18,
-                          constraints: const BoxConstraints(),
-                          style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(28, 24)), maximumSize: WidgetStatePropertyAll(Size(28, 24)), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: WidgetStatePropertyAll(EdgeInsets.zero)),
-                          onSelected: (v) => _action(v, r, table, reload),
-                          itemBuilder: (_) => [
-                            if (sale) PopupMenuItem(value: 'share', child: Text(tr('Share invoice'))),
-                            if (!sale) PopupMenuItem(value: 'edit', child: Text(tr('Edit'))),
-                            PopupMenuItem(value: 'history', child: Text(tr('Edit history'))),
-                            if (AppSession.instance.access!.isAdmin) PopupMenuItem(value: 'delete', child: Text(tr('Move to Recycle Bin'), style: const TextStyle(color: AppColors.danger))),
-                          ],
-                        ),
-                      ]),
-                    ),
-                  );
-                },
-              ),
-            );
-          },
-        ),
+        child: one(const Key('new-return'), Lucide.undo2, 'New Sales Return', () async {
+          final sd = await salesDeliveryPerms();
+          if (!sd.can('allow_sales_return')) return toast('Sales return is not allowed for your account', error: true);
+          if (!mounted) return;
+          if (await pushSheet<bool>(context, (_) => const SalesReturnWizard()) == true) _reload();
+        }),
       ),
     ]);
   }
 
-  Future<void> _action(String v, Map<String, dynamic> r, String table, VoidCallback reload) async {
-    switch (v) {
-      case 'share':
-        await shareSaleInvoice(context, '${r['id']}');
-      case 'edit':
-        if (await openPos(context, 'purchase', editId: '${r['id']}')) reload();
-      case 'history':
-        await showEditHistory(context, table, '${r['id']}');
-      case 'delete':
-        if (!await confirm(context, 'Delete this ${widget.kind}?', message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true)) return;
-        try {
-          await softDelete(table, '${r['id']}');
-          toast('Moved to Recycle Bin — stock restored');
-          reload();
-        } catch (e) {
-          showActionError(e);
-        }
+  Widget _header() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (sale) ...[
+          _TotalSaleCard(key: ValueKey('total-$cards')),
+          const SizedBox(height: 10),
+          _ReturnsCard(key: ValueKey('returns-$cards')),
+          const SizedBox(height: 10),
+          SegmentTabs(items: const [['completed', 'Completed Sales'], ['bin', 'Recycle Bin']], value: sub, onChanged: (v) => setState(() => sub = v), keyPrefix: 'sale-sub-'),
+          const SizedBox(height: 10),
+        ],
+        if (sub == 'completed') ...[
+          _buttons(),
+          const SizedBox(height: 10),
+          TextField(
+            decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr(sale ? 'Search invoice or customer' : 'Search invoice or supplier')),
+            onChanged: (v) => setState(() => q = v.trim().toLowerCase()),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    const pad = EdgeInsets.fromLTRB(14, 10, 14, 90);
+    if (sub == 'bin') {
+      return ListView(padding: pad, children: [
+        _header(),
+        Panel(margin: EdgeInsets.zero, padding: const EdgeInsets.all(4), child: SizedBox(height: MediaQuery.sizeOf(context).height * .6, child: const RecycleBinScreen())),
+      ]);
+    }
+    final table = sale ? 'shop_sales' : 'shop_purchases';
+    return AsyncBody<List<Map<String, dynamic>>>(
+      key: _k,
+      load: () async => rows(await db.from(table).select().eq('is_deleted', false).order('created_at', ascending: false).limit(200)),
+      builder: (context, data, reload) {
+        final list = data.where((r) => q.isEmpty || '${r['invoice_number']} ${r['customer_name'] ?? r['supplier_name'] ?? ''}'.toLowerCase().contains(q)).toList();
+        return ListView.builder(
+          padding: pad,
+          itemCount: list.isEmpty ? 2 : list.length + 1,
+          itemBuilder: (c, i) => i == 0
+              ? _header()
+              : list.isEmpty
+                  ? Panel(padding: const EdgeInsets.all(36), child: Text(tr(sale ? 'No sales yet.' : 'No purchases yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)))
+                  : _row(i - 1, list[i - 1], table),
+        );
+      },
+    );
+  }
+
+  Widget _row(int i, Map<String, dynamic> r, String table) {
+    Widget act(IconData icon, Color c, String tip, VoidCallback f) => IconButton(
+          tooltip: tr(tip),
+          onPressed: f,
+          icon: Icon(icon, size: 16, color: c),
+          style: IconButton.styleFrom(minimumSize: const Size(30, 30), fixedSize: const Size(30, 30), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        );
+    return Panel(
+      key: Key('${widget.kind}-row-$i'),
+      padding: const EdgeInsets.all(12),
+      onTap: () async {
+        if (sale ? await showSaleDetail(context, '${r['id']}') : await showPurchaseDetail(context, '${r['id']}')) _reload();
+      },
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('#${r['invoice_number'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+            Text('${r[sale ? 'customer_name' : 'supplier_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            offlineTagFor(r),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text('SAR ${toNum(r['total']).toStringAsFixed(2)}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            if (sale) act(Lucide.messageCircle, const Color(0xFF059669), 'Share to WhatsApp', () => sendSaleInvoiceToWhatsApp(context, '${r['id']}', 'image')),
+            if (AppSession.instance.access!.isAdmin) act(Lucide.trash2, const Color(0xFFF43F5E), 'Move to Recycle Bin', () => _delete(r, table)),
+          ]),
+        ]),
+      ]),
+    );
+  }
+
+  Future<void> _delete(Map<String, dynamic> r, String table) async {
+    if (!await confirm(context, 'Delete this ${widget.kind}?', message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) return;
+    try {
+      await softDelete(table, '${r['id']}');
+      toast('Moved to Recycle Bin — stock restored');
+      _reload();
+    } catch (e) {
+      showActionError(e);
     }
   }
 }
 
-// ---------------- Payment In ----------------
-Future<bool> paymentInDialog(BuildContext context, SdPerms sd, {Map<String, dynamic>? customer}) async {
-  if (!sd.can('allow_due_collection')) {
-    toast('You do not have permission to collect dues', error: true);
-    return false;
+/// WholesaleTotalSaleCard: sales total of a day, week (from Sunday), month or own range.
+class _TotalSaleCard extends StatefulWidget {
+  const _TotalSaleCard({super.key});
+  @override
+  State<_TotalSaleCard> createState() => _TotalSaleCardState();
+}
+
+class _TotalSaleCardState extends State<_TotalSaleCard> {
+  static String mode = 'daily';
+  String anchor = riyadhToday(), from = riyadhToday(), to = riyadhToday();
+  double? total;
+  int _run = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
-  var c = customer ?? await pickCustomer(context, allowAdd: false);
-  if (c == null || !context.mounted) return false;
-  final bal = await fetchCustomerBalance('${c['id']}').catchError((_) => PosBalance(0, 0, 0, 0));
-  if (!context.mounted) return false;
-  final amount = TextEditingController(), notes = TextEditingController();
-  var method = 'cash';
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (d) => StatefulBuilder(
-      builder: (d, set) {
-        final amt = double.tryParse(amount.text) ?? 0;
-        return AlertDialog(
-          title: Text('${tr('Payment In')} · ${c['name']}'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              KV('Current due', sar(bal.currentDue), color: bal.currentDue > 0 ? AppColors.danger : null),
-              TextField(
-                key: const Key('payin-amount'),
-                controller: amount,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: tr('Amount')),
-                onChanged: (_) => set(() {}),
-              ),
-              Wrap(spacing: 6, children: [
-                for (final m in const [['cash', 'Cash'], ['bank', 'Bank'], ['pos', 'POS']]) ChoiceChip(label: Text(tr(m[1])), selected: method == m[0], onSelected: (_) => set(() => method = m[0])),
-              ]),
-              TextField(controller: notes, decoration: InputDecoration(labelText: tr('Notes'))),
-              if (amt > 0) KV('Due after', sar(bal.currentDue - amt)),
-              if (amt > bal.currentDue && bal.currentDue >= 0 && amt > 0)
-                Text('${tr('Overpayment of')} ${sar(amt - bal.currentDue)} ${tr('will be kept as credit balance.')}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+
+  Future<void> _load() async {
+    final run = ++_run;
+    setState(() => total = null);
+    final a = DateTime.parse('${anchor}T00:00:00Z');
+    final (DateTime s, DateTime e) = switch (mode) {
+      'weekly' => (a.subtract(Duration(days: a.weekday % 7)), a.add(Duration(days: 7 - a.weekday % 7))),
+      'monthly' => (DateTime.utc(a.year, a.month), DateTime.utc(a.year, a.month + 1)),
+      'custom' => (DateTime.parse('${from}T00:00:00Z'), DateTime.parse('${to}T00:00:00Z').add(const Duration(days: 1))),
+      _ => (a, a.add(const Duration(days: 1))),
+    };
+    // Days start at midnight in Saudi Arabia.
+    String at(DateTime d) => d.subtract(const Duration(hours: 3)).toIso8601String();
+    try {
+      final r = await fetchAllRows(() => db.from('shop_sales').select('id,total').eq('is_deleted', false).gte('created_at', at(s)).lt('created_at', at(e)).order('id'));
+      if (run == _run) safeSet(() => total = r.fold<double>(0, (x, y) => x + toNum(y['total'])));
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
+  void _set(VoidCallback f) {
+    f();
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) => Panel(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.all(12),
+        borderColor: const Color(0x3310B981),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x1A10B981), AppColors.card), AppColors.card]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('Total Sale').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted)),
+          const SizedBox(height: 2),
+          Text(total == null ? '…' : sar(total, decimals: false), key: const Key('total-sale'), style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF047857))),
+          const SizedBox(height: 10),
+          Wrap(runSpacing: 4, children: [
+            for (final m in const [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom']])
+              Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: _SmallPill(m[1], mode == m[0], () => _set(() => mode = m[0]))),
+          ]),
+          const SizedBox(height: 8),
+          if (mode == 'custom')
+            Row(children: [
+              Expanded(child: DateField(label: '', value: from, onChanged: (v) => _set(() => from = v))),
+              const SizedBox(width: 8),
+              Expanded(child: DateField(label: '', value: to, onChanged: (v) => _set(() => to = v))),
+            ])
+          else
+            DateField(label: '', value: anchor, onChanged: (v) => _set(() => anchor = v)),
+        ]),
+      );
+}
+
+/// Small round choice: solid main colour when chosen, soft grey when not.
+class _SmallPill extends StatelessWidget {
+  final String text;
+  final bool on;
+  final VoidCallback onTap;
+  const _SmallPill(this.text, this.on, this.onTap);
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.soft, borderRadius: BorderRadius.circular(99)),
+          child: Text(tr(text), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: on ? Colors.white : AppColors.muted)),
+        ),
+      );
+}
+
+/// WholesaleReturnsMiniCard
+class _ReturnsCard extends StatefulWidget {
+  const _ReturnsCard({super.key});
+  @override
+  State<_ReturnsCard> createState() => _ReturnsCardState();
+}
+
+class _ReturnsCardState extends State<_ReturnsCard> {
+  List<double> v = const [0, 0, 0];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await fetchAllRows(() => db.from('sales_returns').select('id,created_at,return_value').order('id'));
+      final t = riyadhToday();
+      final out = [0.0, 0.0, 0.0];
+      for (final x in r) {
+        final d = parseTs(x['created_at']), n = toNum(x['return_value']).toDouble();
+        if (d == null) continue;
+        if (ymd(d) == t) out[0] += n;
+        if (ymd(d).substring(0, 7) == t.substring(0, 7)) out[1] += n;
+        out[2] += n;
+      }
+      safeSet(() => v = out);
+    } catch (e, st) {
+      logError('wholesale returns card', e, st);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const tone = Color(0xFFB45309);
+    return Panel(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(12),
+      borderColor: const Color(0x55F59E0B),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x14F59E0B), AppColors.card), AppColors.card]),
+      onTap: () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen()),
+      child: Column(children: [
+        Row(children: [
+          Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(9)), child: const Icon(Lucide.undo2, size: 16, color: tone)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SmallCaps('Sales Returns', color: tone),
+              Text(tr('Tap to view full history'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
             ]),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
-            FilledButton(
-              key: const Key('payin-save'),
-              onPressed: () async {
-                final a = double.tryParse(amount.text) ?? 0;
-                if (a <= 0) return toast('Enter amount', error: true);
-                try {
-                  await db.from('pos_payments').insert({'customer_id': c['id'], 'amount': a, 'method': method, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'kind': 'payment_in'});
-                  toast('Payment recorded');
-                  if (d.mounted) Navigator.pop(d, true);
-                } catch (e) {
-                  showActionError(e);
-                }
-              },
-              child: Text(tr('Save')),
+          Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
+        ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          for (final (i, l) in const ['Today', 'This Month', 'Total'].indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .7), borderRadius: BorderRadius.circular(8)),
+                child: Column(children: [
+                  Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                  Text(sar(v[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: tone)),
+                ]),
+              ),
             ),
           ],
-        );
-      },
-    ),
-  );
-  return ok == true;
-}
-
-class PaymentsTab extends StatelessWidget {
-  final Future<void> Function([Map<String, dynamic>?]) onPaymentIn;
-  const PaymentsTab({super.key, required this.onPaymentIn});
-  @override
-  Widget build(BuildContext context) {
-    return AsyncBody<List<Map<String, dynamic>>>(
-      load: () async => rows(await db.from('pos_payments').select('id,amount,method,kind,notes,created_at,customer:pos_customers(name)').order('created_at', ascending: false).limit(200)),
-      builder: (context, data, reload) => ListView(padding: const EdgeInsets.all(12), children: [
-        Card(
-          child: ListTile(
-            title: Text(tr('Record customer payment'), style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(tr('Apply a payment against open dues or as advance.')),
-            trailing: FilledButton.icon(key: const Key('payments-payin'), onPressed: () => onPaymentIn(), icon: const Icon(Lucide.wallet), label: Text(tr('Payment In'))),
-          ),
-        ),
-        if (data.isEmpty) EmptyState('No payments yet.'),
-        for (final p in data)
-          ListTile(
-            leading: Icon(p['kind'] == 'refund' ? Lucide.undo2 : Lucide.arrowDownLeft, color: p['kind'] == 'payment_in' ? AppColors.primary : null),
-            title: Text('${(p['customer'] as Map?)?['name'] ?? '—'}'),
-            subtitle: Text('${tr('${p['kind']}')} · ${'${p['method'] ?? ''}'.toUpperCase()} · ${fmtDateTime(p['created_at'])}${p['notes'] != null ? '\n${p['notes']}' : ''}'),
-            trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(sar(p['amount']), style: const TextStyle(fontWeight: FontWeight.w700)),
-              offlineTagFor(p),
-            ]),
-          ),
+        ]),
       ]),
-    );
-  }
-}
-
-// ---------------- Customers ----------------
-class CustomersTab extends StatefulWidget {
-  final SdPerms sd;
-  final Future<void> Function([Map<String, dynamic>?]) onPaymentIn;
-  const CustomersTab({super.key, required this.sd, required this.onPaymentIn});
-  @override
-  State<CustomersTab> createState() => _CustomersTabState();
-}
-
-class _CustomersTabState extends State<CustomersTab> {
-  String q = '';
-  bool dueOnly = false;
-
-  Future<(List<Map<String, dynamic>>, Map<String, double>)> _load() async {
-    final r = await Future.wait<dynamic>([
-      db.from('pos_customers').select('id,name,phone,alias,opening_due,notes,is_active,created_at,tags,address,vat_number').eq('is_deleted', false).order('name').limit(2000),
-      posDueMap(),
-    ]);
-    return (rows(r[0]), r[1] as Map<String, double>);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AsyncBody<(List<Map<String, dynamic>>, Map<String, double>)>(
-      load: _load,
-      builder: (context, d, reload) {
-        final (all, due) = d;
-        final t = q.toLowerCase();
-        final list = all.where((c) => (t.isEmpty || '${c['name']} ${c['phone'] ?? ''} ${c['alias'] ?? ''}'.toLowerCase().contains(t)) && (!dueOnly || (due['${c['id']}'] ?? 0) > 0.009)).toList();
-        final totalDue = due.values.where((v) => v > 0).fold<double>(0, (s, v) => s + v);
-        return Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-            child: Row(children: [
-              Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search customer name or mobile')), onChanged: (v) => setState(() => q = v.trim()))),
-              if (widget.sd.can('allow_customer_create'))
-                IconButton.filled(
-                  key: const Key('cust-add'),
-                  onPressed: () async {
-                    if (await addCustomerDialog(context) != null) reload();
-                  },
-                  icon: const Icon(Lucide.userPlus),
-                ),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(children: [
-              FilterChip(label: Text(tr('Due only')), selected: dueOnly, onSelected: (v) => setState(() => dueOnly = v)),
-              const Spacer(),
-              Text('${list.length} · ${tr('Total due')} ${sar(totalDue)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            ]),
-          ),
-          Expanded(
-            child: list.isEmpty
-                ? EmptyState('No customers')
-                : ListView.builder(
-                    itemCount: list.length,
-                    itemBuilder: (c, i) {
-                      final x = list[i];
-                      final d = due['${x['id']}'] ?? 0;
-                      return ListTile(
-                        key: Key('cust-row-$i'),
-                        title: Text('${x['name']}'),
-                        subtitle: Text('${x['phone'] ?? ''}'),
-                        trailing: Text(sar(d), style: TextStyle(fontWeight: FontWeight.w700, color: d > 0.009 ? AppColors.danger : (d < -0.009 ? AppColors.primary : null))),
-                        onTap: () async {
-                          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => CustomerStatement(customer: x, sd: widget.sd, onPaymentIn: widget.onPaymentIn)));
-                          reload();
-                        },
-                      );
-                    },
-                  ),
-          ),
-        ]);
-      },
     );
   }
 }

@@ -33,6 +33,8 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
   String date = dhakaToday();
   String shopSel = 'all';
   int reload = 0;
+  int tab = 0;
+  List<Map<String, dynamic>> shops = const [];
 
   @override
   Widget build(BuildContext context) {
@@ -56,15 +58,19 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.calendar, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))]),
               ),
             ),
+            if (tab == 0 && shops.isNotEmpty) ...[
+              const SizedBox(width: 10),
+              Expanded(child: SelectBox(value: shopSel, options: [('all', tr('All Authorized Shops')), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: (v) => setState(() => shopSel = v))),
+            ],
           ]),
         ),
         const SizedBox(height: 8),
-        const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, padding: EdgeInsets.symmetric(horizontal: 10), tabs: [
+        TabBar(onTap: (i) => setState(() => tab = i), isScrollable: true, tabAlignment: TabAlignment.start, padding: const EdgeInsets.symmetric(horizontal: 10), tabs: const [
           Tab(text: 'Shop'), Tab(text: 'Wholesale'), Tab(text: 'Employee Management'), Tab(text: 'Company Transaction'),
         ]),
         Expanded(
-          child: TabBarView(children: [
-            _ShopTab(key: ValueKey('s$date$shopSel$reload'), date: date, shopSel: shopSel, onShop: (v) => setState(() => shopSel = v)),
+          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [
+            _ShopTab(key: ValueKey('s$date$reload'), date: date, shopSel: shopSel, onShops: (l) => setState(() => shops = l)),
             _WholesaleTab(key: ValueKey('w$date$reload'), date: date),
             _EmployeeTab(key: ValueKey('e$date$reload'), date: date),
             _CompanyTab(key: ValueKey('c$date$reload'), date: date),
@@ -84,8 +90,8 @@ class _StateMsg extends StatelessWidget {
 
 class _ShopTab extends StatelessWidget {
   final String date, shopSel;
-  final ValueChanged<String> onShop;
-  const _ShopTab({super.key, required this.date, required this.shopSel, required this.onShop});
+  final ValueChanged<List<Map<String, dynamic>>> onShops;
+  const _ShopTab({super.key, required this.date, required this.shopSel, required this.onShops});
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +100,7 @@ class _ShopTab extends StatelessWidget {
     return AsyncBody<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
       load: () async {
         final shops = sortShops(rows(await db.from('shops').select('id,name').eq('is_deleted', false))).where((s) => a.canAccessShop('${s['id']}')).toList();
+        if (context.mounted) onShops(shops);
         final ids = shops.map((s) => s['id']).toList();
         if (ids.isEmpty) return (shops, <Map<String, dynamic>>[]);
         final entries = await fetchAllRows(() => db
@@ -109,15 +116,6 @@ class _ShopTab extends StatelessWidget {
         final (shops, entries) = d;
         final visible = shopSel == 'all' ? shops : shops.where((s) => s['id'] == shopSel).toList();
         return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
-          DropdownButtonFormField<String>(isExpanded: true, 
-            initialValue: shopSel,
-            items: [
-              DropdownMenuItem(value: 'all', child: Text(tr('All Authorized Shops'))),
-              for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}')),
-            ],
-            onChanged: (v) => onShop(v ?? 'all'),
-          ),
-          const SizedBox(height: 8),
           if (visible.isEmpty) EmptyState('No authorized shops to show.', icon: Lucide.store),
           for (final s in visible) _card('${s['name']}', summarizeShopDay('${s['id']}', entries)),
         ]);
@@ -125,31 +123,38 @@ class _ShopTab extends StatelessWidget {
     );
   }
 
-  Widget _card(String name, Map<String, num> s) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: SectionCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Expanded(child: Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-              Text(fmtDate(date), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            ]),
-            if (s['entryCount'] == 0) Text(tr('No entries recorded for this date.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            KV('POS Sale', sar(s['pos'])),
-            KV('Cash Sale', sar(s['cash'])),
-            KV('Bank Sale', sar(s['bank'])),
-            KV('Credit Sale', sar(s['credit'])),
-            KV('Due Receivable', sar(s['dueReceivable'])),
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: 6),
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-              child: KV('Total Sale', sar(s['totalSale']), bold: true, color: AppColors.primary),
-            ),
-            KV('Purchase', sar(s['purchase'])),
-            KV('Withdraw', sar(s['withdraw'])),
-            KV('Expense', sar(s['expense'])),
+  Widget _row(String label, num? v) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
+        child: Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13.5, color: AppColors.muted))), Money(v ?? 0, decimals: true, size: 14)]),
+      );
+
+  Widget _card(String name, Map<String, num> s) => Panel(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
+            const SizedBox(width: 8),
+            Text(fmtDate(date), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
-        ),
+          const SizedBox(height: 4),
+          if (s['entryCount'] == 0) Text(tr('No entries recorded for this date.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          _row('POS Sale', s['pos']),
+          _row('Cash Sale', s['cash']),
+          _row('Bank Sale', s['bank']),
+          _row('Credit Sale', s['credit']),
+          _row('Due Receivable', s['dueReceivable']),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+            child: Row(children: [Expanded(child: Text(tr('Total Sale'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), Money(s['totalSale'], decimals: true, size: 17, color: AppColors.primary)]),
+          ),
+          _row('Purchase', s['purchase']),
+          _row('Withdraw', s['withdraw']),
+          _row('Expense', s['expense']),
+        ]),
       );
 }
 
@@ -186,34 +191,91 @@ class _Section extends StatelessWidget {
   final List<Widget> children;
   const _Section({required this.label, required this.icon, required this.total, required this.count, required this.tone, required this.children});
   @override
-  Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(bottom: 8),
-        child: ExpansionTile(
-          shape: const Border(),
-          leading: Icon(icon, color: _toneColor(tone)),
-          title: Row(children: [
-            Flexible(child: Text(tr(label), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
-            const SizedBox(width: 6),
-            Pill('$count', color: AppColors.muted),
+  Widget build(BuildContext context) => _Fold(
+        radius: 16,
+        margin: 8,
+        head: [
+          Icon(icon, size: 17, color: _toneColor(tone)),
+          const SizedBox(width: 9),
+          Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
+          const SizedBox(width: 7),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)), child: Text('$count', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.muted))),
+        ],
+        end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
+        children: count == 0
+            ? [
+                Container(
+                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(10)),
+                  child: Text(tr('No transactions for this date.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                ),
+              ]
+            : [Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))],
+      );
+}
+
+/// Box that opens and closes with a tap on its head line.
+class _Fold extends StatefulWidget {
+  final List<Widget> head, children;
+  final Widget end;
+  final double radius, margin;
+  const _Fold({required this.head, required this.end, required this.children, this.radius = 11, this.margin = 6});
+  @override
+  State<_Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<_Fold> {
+  bool open = false;
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: EdgeInsets.only(bottom: widget.margin),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(widget.radius), border: Border.all(color: AppColors.border)),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            InkWell(
+              onTap: () => setState(() => open = !open),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                child: Row(children: [
+                  Expanded(child: Row(children: widget.head)),
+                  const SizedBox(width: 8),
+                  widget.end,
+                  const SizedBox(width: 6),
+                  Icon(open ? Lucide.chevronDown : Lucide.chevronRight, size: 15, color: AppColors.muted),
+                ]),
+              ),
+            ),
+            if (open) ...widget.children,
           ]),
-          trailing: Text(sar(total), style: TextStyle(fontWeight: FontWeight.w700, color: _toneColor(tone))),
-          children: count == 0 ? [Padding(padding: const EdgeInsets.all(12), child: Text(tr('No transactions for this date.')))] : children,
         ),
       );
 }
 
-Widget _txn(String title, num amount, String time, String? ref, String? by, String tone, {VoidCallback? onTap}) => ListTile(
-      dense: true,
+Widget _txn(String title, num amount, String time, String? ref, String? by, String tone, {VoidCallback? onTap}) => InkWell(
+      borderRadius: BorderRadius.circular(9),
       onTap: onTap,
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('$time${ref != null ? ' · $ref' : ''}${by != null ? ' · ${tr('by')} $by' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Text(sar(amount), style: TextStyle(color: _toneColor(tone), fontWeight: FontWeight.w600)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 1),
+              Text('$time${ref != null ? ' · $ref' : ''}${by != null ? ' · ${tr('by')} $by' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Money(amount, decimals: true, size: 14, color: _toneColor(tone)),
+        ]),
+      ),
     );
 
-Widget _group(String name, num total, String tone, List<Widget> children) => ExpansionTile(
-      dense: true,
-      title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-      trailing: Text(sar(total), style: TextStyle(color: _toneColor(tone), fontWeight: FontWeight.w600)),
+Widget _group(String name, num total, String tone, List<Widget> children) => _Fold(
+      head: [Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)))],
+      end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
       children: children,
     );
 

@@ -498,7 +498,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Weekly'], ['month', 'Monthly'], ['custom', 'Custom']])
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
+                    child: ChoicePill(
                       key: Key('range-${o[0]}'),
                       label: Text(tr(o[1])),
                       selected: range == o[0],

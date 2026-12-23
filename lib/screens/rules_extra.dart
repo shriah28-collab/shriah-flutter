@@ -9,6 +9,7 @@ import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/rba_registry.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/location_tracker.dart';
@@ -33,33 +34,27 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
   @override
   Widget build(BuildContext context) {
     final d = widget.d;
-    final modules = <String, Set<String>>{};
-    for (final p in d.perms) {
-      final m = '${p['module'] ?? ''}';
-      if (m.isEmpty || m == 'ai_insights') continue;
-      modules.putIfAbsent(m, () => {}).add('${p['permission_key']}');
-    }
-    final mods = modules.keys.toList()..sort();
+    final pages = rbaPages.where((p) => p.key != 'ai_insights').toList();
     final t = q.toLowerCase();
-    final list = <({String name, String sub, Set<String> keys, bool full})>[
+    final list = <({String name, String sub, Set<String> keys, bool full, Map<String, dynamic>? user})>[
       if (mode == 'role')
-        for (final r in d.roles.where((r) => r['status'] == 'active' && '${r['name']}'.toLowerCase().contains(t)))
-          (name: '${r['name']}', sub: '${d.assigns.where((a) => a['role_id'] == r['id']).map((a) => a['user_id']).toSet().length} ${tr('users')}', keys: d.keysBy['${r['id']}'] ?? {}, full: false)
+        for (final r in d.allRoles.where((r) => r['status'] == 'active' && '${r['name']}'.toLowerCase().contains(t)))
+          (name: '${r['name']}', sub: d.isBase(r) ? tr('everyone') : '${d.usersOf(r['id'])} ${tr(d.usersOf(r['id']) == 1 ? 'user' : 'users')}', keys: d.keysOf(r['id']), full: false, user: null)
       else
         for (final u in d.users.where((u) => '${u['name']}'.toLowerCase().contains(t)))
           () {
-            final as = d.assigns.where((a) => a['user_id'] == u['id'] && a['status'] == 'active');
-            final keys = <String>{for (final a in as) ...?d.keysBy['${a['role_id']}']};
-            final names = as.map((a) => '${d.roles.where((r) => r['id'] == a['role_id']).firstOrNull?['name'] ?? ''}').where((x) => x.isNotEmpty).join(', ');
-            return (name: '${u['name']}', sub: u['isAdmin'] == true ? 'Admin' : (names.isEmpty ? 'Basic' : names), keys: keys, full: u['isAdmin'] == true);
+            final names = [for (final a in d.assigns.where((a) => a['user_id'] == u['id'])) for (final r in d.roles.where((r) => r['id'] == a['role_id'])) '${r['name']}'].join(', ');
+            final admin = u['isAdmin'] == true;
+            return (name: '${u['name']}', sub: u['isSuper'] == true ? 'Super Admin' : admin ? 'Manager' : (names.isEmpty ? 'Basic' : names), keys: d.effective(u['id'], base: true), full: admin, user: admin ? null : u);
           }(),
     ];
+    const amber = Color(0xFFB45309);
     Widget cell(String lv) {
-      final (label, c) = switch (lv) { 'full' => ('Full', AppColors.success), 'partial' => ('Partial', AppColors.warning), _ => ('–', AppColors.danger) };
+      final (label, c) = switch (lv) { 'full' => ('Full', AppColors.success), 'none' => ('–', AppColors.danger), 'view' => ('View', amber), 'entry' => ('Entry', amber), _ => ('Custom', amber) };
       return Container(
         width: 64,
         margin: const EdgeInsets.all(2),
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(6)),
         child: Text(tr(label), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c)),
@@ -67,13 +62,9 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
     }
 
     return ListView(padding: const EdgeInsets.all(12), children: [
+      SegmentTabs(items: [['role', 'By role'], ['user', 'By user']], value: mode, onChanged: (s) => setState(() => mode = s)),
+      const SizedBox(height: 8),
       Row(children: [
-        SegmentedButton<String>(
-          segments: [ButtonSegment(value: 'role', label: Text(tr('By role'))), ButtonSegment(value: 'user', label: Text(tr('By user')))],
-          selected: {mode},
-          onSelectionChanged: (s) => setState(() => mode = s.first),
-        ),
-        const SizedBox(width: 8),
         Expanded(child: TextField(decoration: InputDecoration(isDense: true, hintText: tr(mode == 'role' ? 'Search roles' : 'Search users')), onChanged: (v) => setState(() => q = v.trim()))),
       ]),
       const SizedBox(height: 8),
@@ -82,30 +73,32 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const SizedBox(width: 130),
-            for (final m in mods) SizedBox(width: 68, child: Text(m.replaceAll('_', ' '), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
+            for (final p in pages) SizedBox(width: 68, child: Text(tr(p.label.replaceAll(' Management', '').replaceAll('Home / ', '')), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
           ]),
           for (final r in list)
             Row(children: [
-              SizedBox(
-                width: 130,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                  Text(tr(r.sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
-                ]),
+              InkWell(
+                onTap: r.user == null ? null : () => showEffective(context, r.user!, d),
+                child: SizedBox(
+                  width: 130,
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                        Text(r.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                      ]),
+                    ),
+                    if (r.user != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Lucide.eye, size: 14, color: AppColors.muted)),
+                  ]),
+                ),
               ),
-              for (final m in mods)
-                cell(r.full
-                    ? 'full'
-                    : () {
-                        final have = modules[m]!.where(r.keys.contains).length;
-                        return have == 0 ? 'none' : have == modules[m]!.length ? 'full' : 'partial';
-                      }()),
+              for (final p in pages) cell(r.full ? 'full' : pageLevel(p, r.keys)),
             ]),
           if (list.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('Nothing to show'))),
         ]),
       ),
       const SizedBox(height: 6),
-      Text(tr(mode == 'user' ? 'Admins see everything.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text(tr(mode == 'user' ? 'Tap a user to see exactly what they can see.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
     ]);
   }
 }
@@ -143,14 +136,17 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
           final list = d[0].where((p) => '${p['name']}'.toLowerCase().contains(q.toLowerCase())).toList();
           final tracked = d[0].where((p) => tmap['${p['user_id']}']?['tracking_enabled'] == true).length;
           return ListView(padding: const EdgeInsets.all(12), children: [
-            Card(
-              child: ListTile(
-                leading: Icon(Lucide.mapPin, color: AppColors.primary),
-                title: Text(tr('Location tracking')),
-                subtitle: Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked.')}'),
-                trailing: TextButton(key: const Key('tracking-open-map'), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
-              ),
-            ),
+            Panel(padding: const EdgeInsets.all(12), child: Row(children: [
+                IconTile(Lucide.mapPin, size: 38, bg: AppColors.accent, color: AppColors.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('Location tracking'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    Text('$tracked ${tr('of')} ${d[0].length} ${tr('people tracked.')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ]),
+                ),
+                OutlinedButton(key: const Key('tracking-open-map'), style: OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
+              ])),
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search people')), onChanged: (v) => setState(() => q = v.trim())),
             if (list.isEmpty) EmptyState('No people found.'),
             for (final p in list)
@@ -158,7 +154,7 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
                 final t = tmap['${p['user_id']}'];
                 final on = t?['tracking_enabled'] == true;
                 final online = on && t?['last_at'] != null && DateTime.now().difference(DateTime.parse('${t!['last_at']}')).inMinutes < 3;
-                return SwitchListTile(
+                return SwitchRow(
                   secondary: Icon(Icons.circle, size: 12, color: online ? Colors.blue : Colors.grey),
                   title: Text('${p['name']}${p['user_id'] == AppSession.instance.user?.id ? ' (${tr('You')})' : ''}'),
                   subtitle: Text(!on ? tr('Tracking off') : online ? tr('Online now') : '${tr('Last seen')} ${_ago(t?['last_at']?.toString())}'),
@@ -238,10 +234,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search by person, role or action…')), onChanged: (v) => setState(() => q = v.trim())),
             if (list.isEmpty) EmptyState('No changes recorded yet. Role and access changes from now on appear here.'),
             for (final r in list)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Panel(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(
                         child: Text(tr(_auditLabel[r['action_type']] ?? '${r['action_type']}'.replaceAll('_', ' ')),
@@ -252,9 +245,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
                     if (r['target_user_id'] != null) Text('${tr('For')} ${names['${r['target_user_id']}'] ?? tr('Unknown user')}', style: const TextStyle(fontSize: 12)),
                     Text(_auditDetail(r), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     Text('${tr('By')} ${r['actor_user_id'] == null ? 'System / Super Admin' : names['${r['actor_user_id']}'] ?? 'Unknown'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-                  ]),
-                ),
-              ),
+                  ])),
           ]);
         },
       );
@@ -364,8 +355,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
     }
   }
 
-  Widget _sw(String label, bool v, ValueChanged<bool> on, {String? detail}) => SwitchListTile(
-        contentPadding: EdgeInsets.zero,
+  Widget _sw(String label, bool v, ValueChanged<bool> on, {String? detail}) => SwitchRow(
         title: Text(tr(label)),
         subtitle: detail == null ? null : Text(tr(detail), style: const TextStyle(fontSize: 12)),
         value: v,
@@ -374,16 +364,16 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
 
   Widget _num(String label, dynamic v, ValueChanged<num?> on, {String? hint, String? suffix}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: TextFormField(
+        child: Labeled(tr(label), child: TextFormField(
           key: ValueKey('$formKey/$tab/$label'),
           initialValue: v == null ? '' : num2(v).replaceAll(',', ''),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: tr(label), helperText: hint == null ? null : tr(hint), hintText: tr('No limit'), suffixText: suffix == null ? null : tr(suffix)),
+          decoration: InputDecoration(helperText: hint == null ? null : tr(hint), hintText: tr('No limit'), suffixText: suffix == null ? null : tr(suffix)),
           onChanged: (s) => on(s.trim().isEmpty ? null : (num.tryParse(s) ?? 0).clamp(0, 1e12)),
-        ),
+        )),
       );
 
-  Widget _sec(String t, List<Widget> c) => Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)), ...c])));
+  Widget _sec(String t, List<Widget> c) => Panel(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, color: AppColors.muted, fontWeight: FontWeight.w600)), const SizedBox(height: 4), ...c]));
 
   @override
   Widget build(BuildContext context) {
@@ -392,60 +382,53 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
     final types = (rules['types'] as Map);
     final picked = ((m['visible_categories'] as List?) ?? const []).map((e) => '$e').toList();
     return Scaffold(
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(children: [
-            Expanded(child: FilledButton(onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : scope == 'default' ? 'Save default rules' : 'Save rules for this user')))),
-            if (hasOverride) ...[const SizedBox(width: 8), OutlinedButton(onPressed: _resetUser, child: Text(tr('Use default')))],
-          ]),
-        ),
-      ),
+      bottomNavigationBar: FooterBar([
+          FilledButton(onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : scope == 'default' ? 'Save default rules' : 'Save rules for this user'))),
+          if (hasOverride) OutlinedButton(onPressed: _resetUser, child: Text(tr('Use default'))),
+        ]),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         Text(tr('Limits for staff. Admins are never limited. Empty number = no limit.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (pending.isNotEmpty)
-          Card(
-            color: AppColors.warning.withValues(alpha: .06),
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Panel(color: AppColors.warning.withValues(alpha: .06), padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${tr('Waiting for your approval')} (${pending.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
                 for (final a in pending)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('${a['who']} · ${a['action']} ${a['entry_type'] == 'suppliers' ? 'supplier' : '${a['entry_type'] ?? ''}'.replaceAll('_', ' ')}${a['amount'] != null ? ' · ${sar(a['amount'])}' : ''}'),
-                    subtitle: '${a['reason'] ?? ''}'.isEmpty ? null : Text('${a['reason']}'),
-                    trailing: Wrap(children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${a['who']} · ${a['action']} ${a['entry_type'] == 'suppliers' ? 'supplier' : '${a['entry_type'] ?? ''}'.replaceAll('_', ' ')}${a['amount'] != null ? ' · ${sar(a['amount'])}' : ''}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                          if ('${a['reason'] ?? ''}'.isNotEmpty) Text('${a['reason']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        ]),
+                      ),
                       IconButton(color: AppColors.success, icon: const Icon(Lucide.circleCheck), onPressed: () => _decide('${a['id']}', true)),
                       IconButton(color: AppColors.danger, icon: const Icon(Lucide.circleX), onPressed: () => _decide('${a['id']}', false)),
                     ]),
                   ),
-              ]),
-            ),
-          ),
+              ])),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
+        Labeled(tr('Page'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           isExpanded: true,
           initialValue: tab,
-          decoration: InputDecoration(labelText: tr('Page')),
+          decoration: InputDecoration(),
           items: [for (final t in _erTabs) DropdownMenuItem(value: t[0], child: Text(tr(t[1])))],
           onChanged: (v) async {
             setState(() { tab = v ?? 'shop'; scope = 'default'; loading = true; });
             await _load();
           },
-        ),
+        )),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
+        Labeled(tr('Rules for'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           key: ValueKey('scope/$tab'),
           isExpanded: true,
           initialValue: scope,
-          decoration: InputDecoration(labelText: tr('Rules for')),
+          decoration: InputDecoration(),
           items: [
             DropdownMenuItem(value: 'default', child: Text(tr('Everyone (default)'))),
             for (final u in users) DropdownMenuItem(value: '${u['id']}', child: Text('${u['full_name'] ?? u['email']}${ruleRows.any((r) => r['user_id'] == u['id']) ? ' ★' : ''}', overflow: TextOverflow.ellipsis)),
           ],
           onChanged: (v) => setState(() { scope = v ?? 'default'; _merge(); }),
-        ),
+        )),
         if (scope != 'default') Text(tr(hasOverride ? 'This user has their own rules (★).' : 'This user follows the default rules. Saving creates their own.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
         const SizedBox(height: 8),
         if (tab == 'shop') ...[
@@ -515,7 +498,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         ],
         if (tab == 'company-vault') ...[
           _sec('Which shops they can see', [
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
               key: ValueKey('vs/$formKey/$scope'),
               isExpanded: true,
               initialValue: m['shop_scope'] == 'own' ? 'own' : 'all',
@@ -536,15 +519,10 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
           _sec('Document types they can see', [
             Text(tr('Leave all unticked to show every type.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             for (final c in cats)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${c['name']}'),
-                value: picked.contains('${c['id']}'),
-                onChanged: (v) {
-                  final next = v == true ? [...picked, '${c['id']}'] : picked.where((x) => x != '${c['id']}').toList();
+              CheckLine('${c['name']}', picked.contains('${c['id']}'), (v) {
+                  final next = v ? [...picked, '${c['id']}'] : picked.where((x) => x != '${c['id']}').toList();
                   setMod({'visible_categories': next.isEmpty ? null : next});
-                },
-              ),
+                }),
             if (cats.isEmpty) Text(tr('No document types yet.')),
           ]),
         ],
@@ -698,7 +676,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
               TextField(key: const Key('ls-new'), controller: pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: InputDecoration(hintText: tr('New password')), onChanged: (_) => set(() {})),
               const SizedBox(height: 10),
               TextField(key: const Key('ls-new2'), controller: pw2, obscureText: true, decoration: InputDecoration(hintText: tr('Repeat new password'))),
-              if (!mine) CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: out, onChanged: (v) => set(() => out = v ?? true), title: Text(tr('Sign out from all devices'))),
+              if (!mine) CheckLine(tr('Sign out from all devices'), out, (v) => set(() => out = v)),
               const SizedBox(height: 10),
               FilledButton(key: const Key('ls-save'), onPressed: busy || pw.text.length < 6 || (mine && cur.text.isEmpty) ? null : go, child: Text(tr('Save password'))),
               if (!mine) ...[
@@ -900,8 +878,8 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
               key: const Key('ls-change-mine'),
               style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .2), foregroundColor: Colors.white, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 10)).copyWith(backgroundBuilder: (context, states, child) => child ?? const SizedBox.shrink()),
               onPressed: () => _passwordSheet(mine: true, title: 'Change my password'),
-              icon: const Icon(Lucide.key, size: 16),
-              label: Text(tr('Change password')),
+              icon: const Icon(Lucide.key, size: 14),
+              label: Text(tr('Change password'), style: const TextStyle(fontSize: 12)),
             ),
           ]),
         ),

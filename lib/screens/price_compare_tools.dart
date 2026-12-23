@@ -99,13 +99,10 @@ class _ProductSearchState extends State<_ProductSearch> {
 }
 
 /// Pick one existing product; null when closed.
-Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (c) => Scaffold(
-        appBar: AppBar(title: Text(tr('Choose product'))),
+Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => pushSheet<Map<String, dynamic>>(context, (c) => Scaffold(
+        appBar: SheetBar(title: Text(tr('Choose product'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [_ProductSearch(showAll: true, limit: 60, onPick: (p) => Navigator.pop(c, p))]),
-      ),
-    ));
+      ));
 
 // ---------------- Matching Rules ----------------
 const _ruleKinds = [
@@ -287,15 +284,10 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         if (!didPop) Navigator.pop(context, changed);
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(tr('Matching Rules'))),
+        appBar: SheetBar(title: Text(tr('Matching Rules'))),
         bottomNavigationBar: p == null
             ? null
-            : SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: FilledButton(key: const Key('mr-save'), onPressed: saving ? null : _saveReading, child: Text(tr(saving ? 'Saving…' : 'Save all changes'))),
-                ),
-              ),
+            : FormFooter(FilledButton(key: const Key('mr-save'), onPressed: saving ? null : _saveReading, child: Text(tr(saving ? 'Saving…' : 'Save all changes')))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           if (p == null)
             _ProductSearch(onPick: _choose)
@@ -356,7 +348,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
           ],
           Panel(
             padding: EdgeInsets.zero,
-            child: ExpansionTile(
+            child: Material(type: MaterialType.transparency, child: ExpansionTile(
               key: const Key('mr-global'),
               shape: const Border(),
               title: Text(tr('Global word rules (all products)'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
@@ -371,7 +363,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
                     _addRow(kind, words[kind]!, hint, () => _addRule(kind)),
                   ]),
               ],
-            ),
+            )),
           ),
         ]),
       ),
@@ -477,7 +469,7 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
+        appBar: SheetBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
         body: Column(children: [
           if (!review)
             SizedBox(
@@ -495,14 +487,9 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
             ),
           Expanded(child: _list()),
         ]),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              Expanded(child: OutlinedButton(onPressed: s.items.isEmpty ? null : () => setState(s.undo), child: Text(tr('Undo last scan'), textAlign: TextAlign.center))),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
+        bottomNavigationBar: FooterBar([
+          OutlinedButton(onPressed: s.items.isEmpty ? null : () => setState(s.undo), child: Text(tr('Undo last scan'), textAlign: TextAlign.center)),
+          OutlinedButton(
                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                   onPressed: s.items.isEmpty
                       ? null
@@ -511,10 +498,7 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
                         },
                   child: Text(tr('Clear all')),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
+          FilledButton(
                   key: const Key('ms-done'),
                   onPressed: () async {
                     if (!review && s.items.isNotEmpty) {
@@ -525,9 +509,6 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
                   },
                   child: Text(tr(review || s.items.isEmpty ? 'Done' : 'Finish')),
                 ),
-              ),
-            ]),
-          ),
-        ),
+        ]),
       );
 }

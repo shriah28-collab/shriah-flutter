@@ -398,11 +398,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tr('QR code position')), _tag('Display only')])),
-              SegmentedButton<String>(
-                segments: [ButtonSegment(value: 'left', label: Text(tr('Left'))), ButtonSegment(value: 'right', label: Text(tr('Right')))],
-                selected: {'${a4['qr_position'] ?? 'right'}'},
-                onSelectionChanged: (v) => _setA4('qr_position', v.first),
-              ),
+              SizedBox(width: 130, child: SegmentTabs(items: [['left', 'Left'], ['right', 'Right']], value: '${a4['qr_position'] ?? 'right'}', onChanged: (v) => _setA4('qr_position', v))),
             ]),
           ], desc: 'Changes how the A4 page looks for new documents. They never change amounts, the QR code or the XML.'),
           _card('Long invoices', [
@@ -557,7 +553,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final d in const [(0, 'Due immediately'), (7, '7 days'), (15, '15 days'), (30, '30 days')])
-                ChoiceChip(label: Text(tr(d.$2)), selected: s['payment_terms_days'] == d.$1, onSelected: (_) => setState(() {
+                ChoicePill(label: Text(tr(d.$2)), selected: s['payment_terms_days'] == d.$1, onSelected: (_) => setState(() {
                   s['payment_terms_days'] = d.$1;
                   fk++;
                 })),
@@ -690,7 +686,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             for (final s in _sections)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(key: Key('is-sec-${s.$1}'), label: Text(tr(s.$2)), selected: sec == s.$1, onSelected: (_) => setState(() => sec = s.$1)),
+                child: ChoicePill(key: Key('is-sec-${s.$1}'), label: Text(tr(s.$2)), selected: sec == s.$1, onSelected: (_) => setState(() => sec = s.$1)),
               ),
           ]),
         ),

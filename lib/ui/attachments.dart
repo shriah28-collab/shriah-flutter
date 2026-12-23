@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'lucide.dart';
+import 'popup.dart';
 import '../core/i18n.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
@@ -23,16 +24,11 @@ class PickedFile {
 
 /// Image from camera/gallery (compressed like prepareUpload) or a PDF.
 Future<PickedFile?> pickAttachment(BuildContext context, {bool allowPdf = true}) async {
-  final choice = await showModalBottomSheet<String>(
-    context: context,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Lucide.camera), title: Text(tr('Camera')), onTap: () => Navigator.pop(c, 'camera')),
-        ListTile(leading: const Icon(Lucide.images), title: Text(tr('Gallery')), onTap: () => Navigator.pop(c, 'gallery')),
-        if (allowPdf) ListTile(leading: const Icon(Lucide.fileText), title: Text(tr('PDF file')), onTap: () => Navigator.pop(c, 'pdf')),
-      ]),
-    ),
-  );
+  final choice = await pickOne(context, [
+    ('camera', Lucide.camera, 'Camera'),
+    ('gallery', Lucide.images, 'Gallery'),
+    if (allowPdf) ('pdf', Lucide.fileText, 'PDF file'),
+  ]);
   return choice == null ? null : pickAttachmentFrom(choice);
 }
 
@@ -114,4 +110,45 @@ class AttachmentView extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// Thin box with a paper clip to add a file; shows the file already saved with an ✕.
+class PickFileRow extends StatelessWidget {
+  final PickedFile? file;
+  final bool hasOld, allowPdf;
+  final ValueChanged<PickedFile> onPick;
+  final VoidCallback? onRemoveOld;
+  const PickFileRow({super.key, required this.file, required this.hasOld, required this.onPick, this.onRemoveOld, this.allowPdf = true});
+  @override
+  Widget build(BuildContext context) {
+    Widget box(Widget child, {VoidCallback? onTap}) => InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Container(
+            height: 42,
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+            child: child,
+          ),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (hasOld && file == null)
+        box(Row(children: [
+          Expanded(child: Text(tr('Existing attachment'), style: const TextStyle(fontSize: 12.5))),
+          if (onRemoveOld != null) InkWell(onTap: onRemoveOld, child: Padding(padding: const EdgeInsets.all(6), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
+        ])),
+      box(
+        Row(children: [
+          Icon(Lucide.paperclip, size: 15, color: AppColors.muted),
+          const SizedBox(width: 8),
+          Expanded(child: Text(file?.name ?? tr('Choose file'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: file == null ? AppColors.muted : null))),
+        ]),
+        onTap: () async {
+          final f = await pickAttachment(context, allowPdf: allowPdf);
+          if (f != null) onPick(f);
+        },
+      ),
+    ]);
+  }
 }

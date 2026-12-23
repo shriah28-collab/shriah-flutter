@@ -34,7 +34,8 @@ const websiteDefaults = <String, dynamic>{
 };
 
 class WebsiteSettingsBody extends StatefulWidget {
-  const WebsiteSettingsBody({super.key});
+  final String tab;
+  const WebsiteSettingsBody({super.key, this.tab = 'branding'});
   @override
   State<WebsiteSettingsBody> createState() => _WebsiteSettingsBodyState();
 }
@@ -42,7 +43,7 @@ class WebsiteSettingsBody extends StatefulWidget {
 class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
   Map<String, dynamic> saved = {}, d = {};
   bool loaded = false, dirty = false, saving = false;
-  String tab = 'branding';
+  late String tab = widget.tab;
   String waSaved = '';
   final wa = TextEditingController();
   bool waSaving = false;
@@ -183,13 +184,9 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     );
   }
 
-  Widget _toggle(String k, String label, {String? hint}) => SwitchListTile(
-        key: Key('ws-$k'),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        title: Text(tr(label), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-        subtitle: hint == null ? null : Text(tr(hint), style: const TextStyle(fontSize: 11)),
-        value: d[k] == true,
-        onChanged: (v) => _set(k, v),
+  Widget _toggle(String k, String label, {String? hint}) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SwitchRow(key: Key('ws-$k'), title: Text(tr(label)), subtitle: hint == null ? null : Text(tr(hint)), value: d[k] == true, onChanged: (v) => _set(k, v)),
       );
 
   Widget _field(String label, Widget child, {String? hint}) => Padding(
@@ -230,7 +227,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
 
   Widget _select(String label, String value, Map<String, String> opts, ValueChanged<String> on, {String? hint}) => _field(
         label,
-        DropdownButtonFormField<String>(
+        DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
           key: ValueKey('$label-$formKey'),
           initialValue: value,
           isExpanded: true,
@@ -476,7 +473,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
             for (final t in tabs)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
+                child: ChoicePill(
                   key: Key('ws-tab-${t.$1}'),
                   avatar: Icon(t.$3, size: 14, color: tab == t.$1 ? Colors.white : AppColors.muted),
                   label: Text(tr(t.$2)),

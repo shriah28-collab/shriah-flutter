@@ -130,7 +130,11 @@ ThemeData buildTheme() {
     textTheme: text.copyWith(
       headlineSmall: disp(text.headlineSmall),
       titleLarge: disp(text.titleLarge),
-      titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      titleMedium: text.titleMedium?.copyWith(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w500), // drop-down fields
+      bodyLarge: text.bodyLarge?.copyWith(letterSpacing: 0), // text fields
+      bodyMedium: text.bodyMedium?.copyWith(letterSpacing: 0),
+      bodySmall: text.bodySmall?.copyWith(letterSpacing: 0),
+      labelLarge: text.labelLarge?.copyWith(letterSpacing: 0),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: c.bg,
@@ -149,7 +153,18 @@ ThemeData buildTheme() {
       margin: const EdgeInsets.symmetric(vertical: 4),
       shape: RoundedRectangleBorder(borderRadius: cardR, side: BorderSide(color: c.border.withValues(alpha: .6))),
     ),
-    listTileTheme: ListTileThemeData(iconColor: c.mutedFg, textColor: c.fg, shape: RoundedRectangleBorder(borderRadius: cardR)),
+    listTileTheme: ListTileThemeData(
+      iconColor: c.mutedFg,
+      textColor: c.fg,
+      shape: RoundedRectangleBorder(borderRadius: cardR),
+      horizontalTitleGap: 12,
+      minLeadingWidth: 0,
+      minVerticalPadding: 9,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      titleTextStyle: TextStyle(fontFamily: u.font, fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, color: c.fg),
+      subtitleTextStyle: TextStyle(fontFamily: u.font, fontSize: 12, height: 1.35, color: c.mutedFg),
+      leadingAndTrailingTextStyle: TextStyle(fontFamily: u.font, fontSize: 13.5, color: c.fg),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: u.aurora ? c.soft.withValues(alpha: .7) : c.card,
@@ -165,6 +180,7 @@ ThemeData buildTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(44, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         backgroundColor: c.primary,
         foregroundColor: Colors.white,
         elevation: u.aurora ? 3 : null,
@@ -177,6 +193,7 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(44, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         foregroundColor: c.fg,
         backgroundColor: c.card,
         side: BorderSide(color: c.border),
