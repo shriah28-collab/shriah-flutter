@@ -26,7 +26,6 @@ import '../../core/offline_query.dart';
 import '../../ui/offline_bar.dart';
 import '../../logic/shop_totals.dart';
 import '../../ui/load_state.dart';
-import '../../core/num_input.dart';
 import '../../ui/kept_pages.dart';
 import '../../data/books.dart';
 
