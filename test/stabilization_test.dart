@@ -18,6 +18,7 @@ import 'package:shriah_erp/ui/kept_pages.dart';
 import 'package:shriah_erp/ui/load_state.dart';
 import 'package:shriah_erp/ui/lucide.dart';
 import 'package:shriah_erp/ui/popup.dart';
+import 'package:shriah_erp/ui/unsaved.dart';
 import 'package:shriah_erp/ui/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
@@ -240,6 +241,27 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(const Key('f')), findsNothing);
     });
+    testWidgets('a page form that was saved does not ask, and the next page starts clean', (t) async {
+      final guard = GlobalKey<UnsavedGuardState>();
+      late BuildContext inner;
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: UnsavedGuard(key: guard, route: false, child: Builder(builder: (c) {
+        inner = c;
+        return const TextField();
+      })))));
+      await t.tap(find.byType(TextField));
+      await t.pump();
+      await t.enterText(find.byType(TextField), '1000');
+      await t.pump();
+      expect(guard.currentState!.dirty, isTrue);
+      UnsavedGuard.saved(inner);
+      await t.pump();
+      expect(await guard.currentState!.leave(), isTrue);
+      await t.enterText(find.byType(TextField), '1200');
+      expect(guard.currentState!.dirty, isTrue);
+      guard.currentState!.forget();
+      expect(guard.currentState!.dirty, isFalse);
+    });
+
     testWidgets('closes at once when nothing was typed or it is only a search', (t) async {
       await open(t, form());
       await t.tap(find.byType(RoundClose));

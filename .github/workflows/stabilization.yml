@@ -1,5 +1,5 @@
 # Quick checks for the stabilization branch. Never touches releases, the in-app update or the LIVE app.
-# Words in the commit message add work: [apk] release APK, [aab] release AAB, [debug] debug APK, [e2e] emulator tests on TEST.
+# Words in the commit message add work: [fix] a patch with the analyzer's own fixes and the formatter, [apk] release APK, [aab] release AAB, [debug] debug APK, [e2e] emulator tests on TEST.
 name: Stabilization checks
 
 on:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -34,6 +34,15 @@ jobs:
         env: { MAPS_API_KEY: "${{ secrets.MAPS_API_KEY }}" }
         run: bash tools/ci_prepare_android.sh
       - run: flutter pub get 2>&1 | tee ci_pub.txt
+      - name: Patches of dart fix and dart format (only saved, not committed)
+        if: contains(github.event.head_commit.message, '[fix]')
+        run: |
+          dart fix --apply 2>&1 | tail -40 > ci_fix.txt
+          git diff -- lib test integration_test > ci_fix_patch.txt
+          git stash -q -- lib test integration_test && git stash pop -q
+          cp -r lib /tmp/lib_fixed && dart format lib test integration_test 2>&1 | tail -3 >> ci_fix.txt
+          git diff -- lib test integration_test | gzip > ci_all_patch.gz
+          git checkout -q -- lib test integration_test
       - id: analyze
         continue-on-error: true
         run: flutter analyze --no-fatal-infos 2>&1 | tee ci_analyze.txt; exit ${PIPESTATUS[0]}
@@ -66,7 +75,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk || true
           rm -rf ~/.gradle/caches/transforms-* || true
       - id: e2e
-        timeout-minutes: 45
+        timeout-minutes: 65
         if: contains(github.event.head_commit.message, '[e2e]') && steps.testapk.outcome == 'success'
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
@@ -84,7 +93,7 @@ jobs:
         run: |
           set +e
           mkdir -p out
-          cp ci_*.txt out/ 2>/dev/null; cp pubspec.lock out/; cp -r e2e-out/. out/ 2>/dev/null; cp -r test/failures out/ 2>/dev/null; cp -r build/shots out/ 2>/dev/null
+          cp ci_*.txt ci_*.gz out/ 2>/dev/null; cp pubspec.lock out/; cp -r e2e-out/. out/ 2>/dev/null; cp -r test/failures out/ 2>/dev/null; cp -r build/shots out/ 2>/dev/null
           printf '{"run": %s, "sha": "%s", "analyze": "%s", "unit": "%s", "debug": "%s", "apk": "%s", "aab": "%s", "e2e": "%s"}\n' "${{ github.run_number }}" "$GITHUB_SHA" \
             "${{ steps.analyze.outcome }}" "${{ steps.unit.outcome }}" "${{ steps.debug.outcome }}" "${{ steps.apk.outcome }}" "${{ steps.aab.outcome }}" "${{ steps.e2e.outcome }}" > out/status.json
           url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"

@@ -16,6 +16,7 @@ import '../ui/widgets.dart';
 import 'payslip_pdf.dart';
 import '../core/log.dart';
 import '../core/num_input.dart';
+import '../ui/unsaved.dart';
 
 const _key = 'manual-payslips-v1';
 const _fields = ['id', 'name', 'shopId', 'iqama', 'salary', 'ot', 'bonus', 'thisDue', 'prev', 'advance', 'phone'];
@@ -130,6 +131,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       await _persist();
       await _loadSaved();
       toast('Saved');
+      if (mounted) UnsavedGuard.saved(context);
     } catch (e) {
       toastError(e);
     }

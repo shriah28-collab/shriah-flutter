@@ -103,11 +103,14 @@ void main() {
     await pumpFor(t, const Duration(seconds: 5));
     expect(AppSession.instance.user, isNull, reason: 'wrong password must not sign in');
 
-    for (final user in ['admin', 'cashier', 'wholesaler']) {
+    for (final user in ['admin', 'cashier', 'wholesaler', 'purchaser', 'verifier']) {
       await login(t, user);
       expect(AppSession.instance.access, isNotNull, reason: '$user access loaded');
       await shot(binding, t, '${user}_01_home');
+      if (user == 'admin' || user == 'cashier') await rememberNewest();
       await runFlows(binding, t, user, shot);
+      if (user == 'admin') await runLooks(binding, t, shot);
+      if (user == 'admin' || user == 'cashier') await cleanUp();
       await logout(t);
     }
     FlutterError.onError = origOnError;

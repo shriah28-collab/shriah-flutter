@@ -132,7 +132,11 @@ class ShellState extends State<Shell> {
 
   /// Forms on a main page that is not kept (Daily Closing, Payroll, settings): ask before leaving them.
   final _guard = GlobalKey<UnsavedGuardState>();
-  Future<bool> _mayLeave() async => KeptPages.keep.contains(_route) || await (_guard.currentState?.leave() ?? Future.value(true));
+  Future<bool> _mayLeave() async {
+    final ok = KeptPages.keep.contains(_route) || await (_guard.currentState?.leave() ?? Future.value(true));
+    if (ok) _guard.currentState?.forget();
+    return ok;
+  }
 
   Future<void> go(String route) async {
     if (!await _mayLeave() || !mounted) return;
@@ -175,7 +179,7 @@ class ShellState extends State<Shell> {
     if (what == 'sale') done = await openPos(context, 'sale');
     if (what == 'pay') done = await paymentInDialog(context, sd);
     if (what == 'expense') await openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd));
-    if ((done || what == 'expense') && mounted) setState(() => _refresh++); // the page behind shows it at once
+    if ((done || what == 'expense') && mounted && !(_guard.currentState?.dirty ?? false)) setState(() => _refresh++); // the page behind shows it at once, unless something is typed there
   }
 
   final _history = PageHistory();

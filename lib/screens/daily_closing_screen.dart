@@ -15,6 +15,7 @@ import '../logic/daily_closing.dart';
 import '../logic/money.dart';
 import '../core/num_input.dart';
 import '../ui/load_state.dart';
+import '../ui/unsaved.dart';
 
 const _warehouseTarget = 'Wholesale';
 
@@ -226,6 +227,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         }
         toast(wasNew ? 'Closing saved' : 'Closing updated');
         await _load();
+        if (mounted) UnsavedGuard.saved(context);
       } catch (e) {
         toastError(e);
       }

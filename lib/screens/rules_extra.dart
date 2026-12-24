@@ -19,6 +19,7 @@ import 'live_tracking_screen.dart';
 import 'pages.dart' show openPage;
 import 'rules_screen.dart';
 import '../core/num_input.dart';
+import '../ui/unsaved.dart';
 
 // ---------------- Overview ----------------
 class RbaOverviewTab extends StatefulWidget {
@@ -326,6 +327,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
       final patch = mod.isNotEmpty ? {'modules': {mod: m}} : {for (final k in EntryRules.shopDefaults.keys) k: rules[k]};
       await db.rpc('er_save_rules', params: {'_user': scope == 'default' ? null : scope, '_patch': patch});
       toast('Saved');
+      if (mounted) UnsavedGuard.saved(context);
       ruleRows = rows(await db.from('entry_rules').select('user_id,rules'));
     } catch (e) {
       toastError(e);

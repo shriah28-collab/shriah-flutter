@@ -17,6 +17,9 @@ class UnsavedGuard extends StatefulWidget {
   /// For work that is not typing (a cart, a picked file).
   static void mark(BuildContext context, bool dirty) => context.findAncestorStateOfType<UnsavedGuardState>()?._setMarked(dirty);
 
+  /// After a save that leaves the form open: what is in the fields now is what is saved.
+  static void saved(BuildContext context) => context.findAncestorStateOfType<UnsavedGuardState>()?.clean();
+
   @override
   State<UnsavedGuard> createState() => UnsavedGuardState();
 }
@@ -68,6 +71,21 @@ class UnsavedGuardState extends State<UnsavedGuard> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
+  void clean() {
+    _start.updateAll((c, _) => c.text);
+    _marked = false;
+    _check();
+  }
+
+  /// Another page is open now: its fields are remembered anew.
+  void forget() {
+    for (final c in _start.keys) {
+      c.removeListener(_check);
+    }
+    _start.clear();
+    _marked = _dirty = false;
+  }
+
   /// True when it is fine to go: nothing was changed, or the user said so.
   Future<bool> leave() async {
     if (!dirty) return true;
@@ -75,13 +93,7 @@ class UnsavedGuardState extends State<UnsavedGuard> {
     _asking = true;
     final yes = await confirm(context, 'Leave without saving?', message: 'What you typed here is not saved yet.', ok: 'Leave', danger: true, icon: Lucide.triangleAlert);
     _asking = false;
-    if (yes) {
-      for (final c in _start.keys) {
-        c.removeListener(_check);
-      }
-      _start.clear();
-      _marked = _dirty = false;
-    }
+    if (yes) forget();
     return yes;
   }
 

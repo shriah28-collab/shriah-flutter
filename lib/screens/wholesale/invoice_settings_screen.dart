@@ -12,6 +12,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/widgets.dart';
 import '../shell.dart';
+import '../../ui/unsaved.dart';
 
 const _sellerReq = [
   ['legal_name', 'Legal business name'], ['vat_number', 'VAT registration number'], ['cr_number', 'CR / registration number'],
@@ -170,6 +171,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
       }
       toast('Saved — new invoices and prints (A4 and 88mm by AM) use these settings now');
       await _load();
+      if (mounted) UnsavedGuard.saved(context);
     } catch (e) {
       toastError(e);
     }

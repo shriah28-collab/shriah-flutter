@@ -2,8 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shriah_erp/core/i18n.dart';
 import 'package:shriah_erp/core/session.dart';
 import 'package:shriah_erp/screens/shell.dart';
+import 'package:shriah_erp/ui/kept_pages.dart';
 import 'package:shriah_erp/ui/lucide.dart';
 import 'package:shriah_erp/ui/widgets.dart';
 
@@ -69,7 +71,78 @@ Future<void> _go(WidgetTester t, String route) async {
   await _pump(t, 1);
   final st = t.state<ShellState>(find.byType(Shell));
   st.go(route);
+  await _pump(t, 1);
+  await _leaveForm(t);
+  if (KeptPages.keep.contains(route)) st.go(route); // the same page again: built new, at its top
   await _pump(t, 5);
+}
+
+/// Answers "Leave without saving?" with Leave.
+Future<bool> _leaveForm(WidgetTester t) async {
+  if (find.text('Leave without saving?').evaluate().isEmpty) return false;
+  await _tap(t, find.widgetWithText(FilledButton, 'Leave').last);
+  await _pump(t, 1);
+  return true;
+}
+
+// ---- what this run makes is taken away again at the end ----
+const _soft = ['shops', 'vault_documents', 'company_transactions', 'ahsan_account_entries', 'employee_entries', 'shop_entries', 'wholesale_expenses', 'pt_entries', 'shop_sales', 'daily_closings'];
+const _hard = {'pos_payments': 'created_by', 'price_compare_imports': 'created_by', 'price_compare_products': 'user_id'};
+final _newest = <String, String>{};
+
+/// The newest row of each table before anything is made.
+Future<void> rememberNewest() async {
+  for (final table in [..._soft, ..._hard.keys]) {
+    final r = await db.from(table).select('created_at').order('created_at', ascending: false).limit(1);
+    _newest[table] = r.isEmpty ? '2000-01-01' : '${r.first['created_at']}';
+  }
+}
+
+/// Only rows this user made since then. Entries go to the recycle bin, as when a person deletes them.
+Future<void> cleanUp() async {
+  final me = AppSession.instance.user!.id;
+  for (final table in _newest.keys) {
+    await _step('clean up $table', () async {
+      if (_soft.contains(table)) {
+        await db.from(table).update({'is_deleted': true}).eq('created_by', me).gt('created_at', _newest[table]!);
+        final left = await db.from(table).select('id').eq('created_by', me).gt('created_at', _newest[table]!).eq('is_deleted', false);
+        if (left.isNotEmpty) throw '${left.length} rows left';
+      } else {
+        await db.from(table).delete().eq(_hard[table]!, me).gt('created_at', _newest[table]!);
+      }
+    });
+  }
+}
+
+// ---- other languages and screen sizes ----
+const _looks = [('bn', Size(320, 640)), ('ar', Size(390, 844)), ('bn', Size(390, 844)), ('en', Size(800, 1280)), ('ar', Size(320, 640))];
+
+/// Every page in Bengali and Arabic, on a small phone, a usual phone and a tablet: nothing may run out of its place.
+Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Shot shot) async {
+  final before = FlutterError.onError, dpr = t.view.devicePixelRatio, lang = I18n.instance.lang;
+  final wide = <String>{};
+  for (final (l, size) in _looks) {
+    final name = '${l}_${size.width.toInt()}';
+    await I18n.instance.setLang(l);
+    t.view.physicalSize = size * dpr;
+    await _pump(t, 1);
+    for (final r in adminRoutes) {
+      await _step('look $name $r', () async {
+        wide.clear();
+        FlutterError.onError = (d) => d.toString().contains('overflowed') ? wide.add(d.exceptionAsString().split('\n').first) : before?.call(d);
+        await _go(t, r);
+        await _down(t);
+        FlutterError.onError = before;
+        await shot(b, t, 'look_${name}_$r');
+        if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
+        if (wide.isNotEmpty) throw wide.join(' / ');
+      });
+      FlutterError.onError = before;
+    }
+  }
+  t.view.resetPhysicalSize();
+  await I18n.instance.setLang(lang);
+  await _pump(t, 1);
 }
 
 Future<int> _count(String table) async => (await db.from(table).select('id')).length;
@@ -116,6 +189,14 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       }
     });
   }
+  if (user != 'admin') {
+    await _step('$user cannot open owner pages', () async {
+      for (final r in ['rules-by-ahsan', 'ahsan-account']) {
+        await _go(t, r);
+        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty) throw '$r is open';
+      }
+    });
+  }
   if (user == 'cashier') {
     await _step('cashier adds a shop cash-in entry', () async {
       final before = await _count('shop_entries');
@@ -136,6 +217,28 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     });
   }
   if (user != 'admin') return;
+
+  await _step('admin back goes to the page before', () async {
+    await _go(t, 'summary');
+    await _go(t, 'reports');
+    await _go(t, 'payroll');
+    await t.binding.handlePopRoute();
+    await _pump(t, 2);
+    if (find.byKey(const Key('rep-generate')).evaluate().isEmpty) throw 'Back did not open Reports again';
+  });
+  await _step('admin a typed form asks before it closes', () async {
+    await _go(t, 'shop-management');
+    await _tap(t, find.byKey(const Key('shop-add')));
+    if (!await _waitFor(t, find.byKey(const Key('shop-name')))) throw 'shop form missing';
+    await t.tap(find.byKey(const Key('shop-name')), warnIfMissed: false);
+    await _pump(t, 1);
+    await t.enterText(find.byKey(const Key('shop-name')), 'E2E not saved');
+    await _pump(t, 1);
+    await t.binding.handlePopRoute();
+    await _pump(t, 2);
+    if (!await _leaveForm(t)) throw 'no question before leaving';
+    if (find.byKey(const Key('shop-name')).evaluate().isNotEmpty) throw 'form still open';
+  });
 
   await _step('admin shop popups', () async {
     Future<void> close() async {
@@ -672,6 +775,10 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     }
     await _pump(t, 4);
     if ((await db.from('daily_closings').select('id').limit(1)).isEmpty) throw 'closing not saved';
+    // Saved: the next page opens without a question.
+    t.state<ShellState>(find.byType(Shell)).go('summary');
+    await _pump(t, 2);
+    if (await _leaveForm(t)) throw 'asks "Leave without saving?" after the closing was saved';
   });
 
   await simpleAdd('admin shop management add', 'shops', 'shop-management', [('shop-add', null), ('shop-name', 'E2E Shop ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('shop-save', null)]);
