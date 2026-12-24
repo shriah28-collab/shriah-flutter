@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 import 'dart:math';
 
@@ -32,9 +33,10 @@ class AppUpdate {
 
 /// What the channel file says to this phone. Null: nothing to do.
 /// `min_build`: older builds are stopped. `rollout`: percent of phones that are offered the new build.
-AppUpdate? readUpdate(Map<dynamic, dynamic> j, {required int current, required int phone}) {
+/// A 32-bit phone gets its own file.
+AppUpdate? readUpdate(Map<dynamic, dynamic> j, {required int current, required int phone, bool arm32 = false}) {
   final b = (j['build'] as num?)?.toInt() ?? 0, min = (j['min_build'] as num?)?.toInt() ?? 0;
-  final url = '${j['url'] ?? ''}';
+  final url = '${(arm32 ? j['url_arm32'] : null) ?? j['url'] ?? ''}';
   if (b <= current || !url.startsWith(_releases)) return null;
   final required = current < min;
   if (!required && phone >= ((j['rollout'] as num?)?.toInt() ?? 100)) return null;
@@ -62,14 +64,14 @@ Future<AppUpdate?> checkForUpdate() async {
     final res = await req.close().timeout(const Duration(seconds: 15));
     if (res.statusCode != 200) return null;
     final body = await res.transform(utf8.decoder).join();
-    final u = readUpdate(jsonDecode(body) as Map, current: appBuild, phone: await _phoneSlot(prefs));
+    final u = readUpdate(jsonDecode(body) as Map, current: appBuild, phone: await _phoneSlot(prefs), arm32: Abi.current() == Abi.androidArm);
     u?.required == true ? await prefs.setString(_requiredKey, body) : await prefs.remove(_requiredKey);
     return u;
   } catch (e, st) {
     logError('app_update:check', e, st);
     try {
       final last = prefs.getString(_requiredKey);
-      final u = last == null ? null : readUpdate(jsonDecode(last) as Map, current: appBuild, phone: 0);
+      final u = last == null ? null : readUpdate(jsonDecode(last) as Map, current: appBuild, phone: 0, arm32: Abi.current() == Abi.androidArm);
       return u?.required == true ? u : null;
     } catch (_) {
       return null;

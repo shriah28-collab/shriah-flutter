@@ -149,6 +149,11 @@ void main() {
       expect(readUpdate({'build': 6, 'rollout': 20, 'url': url}, current: 5, phone: 20), isNull);
       expect(readUpdate({'build': 6, 'rollout': 20, 'url': url}, current: 5, phone: 19), isNotNull);
     });
+    test('PERF-06 a 32-bit phone gets its own file', () {
+      final j = {'build': 6, 'url': url, 'url_arm32': url.replaceAll('app.apk', 'app32.apk')};
+      expect(readUpdate(j, current: 5, phone: 0, arm32: true)!.url, endsWith('app32.apk'));
+      expect(readUpdate(j, current: 5, phone: 0)!.url, endsWith('app.apk'));
+    });
     test('a link to anywhere else is refused', () => expect(readUpdate({'build': 9, 'url': 'https://evil.example/app.apk'}, current: 5, phone: 0), isNull));
   });
 

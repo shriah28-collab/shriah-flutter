@@ -1,4 +1,6 @@
 // The web app's popup pieces: entry popup (centred card), detail rows, SAR amounts and the big amount field.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -317,13 +319,37 @@ class _FitHeightState extends State<_FitHeight> {
     _watch();
   }
 
-  // Runs after every drawn frame, so the pop-up follows parts of the form that open or close. It asks for no frames itself.
+  final _since = Stopwatch()..start();
+  Timer? _late;
+  bool _first = true;
+
+  // Follows parts of the form that open or close. Measuring goes through the whole form, so while it is moving
+  // (scrolling, opening) that happens at most ten times a second, and once more when it stands still.
   void _watch() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        final want = _wanted();
-        if (want != height && (want == null || height == null || (want - height!).abs() > 1)) setState(() => height = want);
+        if (_first || _since.elapsedMilliseconds >= 100) {
+          _first = false;
+          _measure();
+        } else {
+          _late ??= Timer(const Duration(milliseconds: 100), _measure);
+        }
         _watch();
       });
+
+  void _measure() {
+    _late?.cancel();
+    _late = null;
+    if (!mounted) return;
+    _since.reset();
+    final want = _wanted();
+    if (want != height && (want == null || height == null || (want - height!).abs() > 1)) setState(() => height = want);
+  }
+
+  @override
+  void dispose() {
+    _late?.cancel();
+    super.dispose();
+  }
 
   double? _wanted() {
     final box = context.findRenderObject();

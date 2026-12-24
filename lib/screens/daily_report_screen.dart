@@ -311,9 +311,11 @@ class _WholesaleTab extends StatelessWidget {
           Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           const SizedBox(height: 6),
           _Section(label: 'Sale', icon: Lucide.trendingUp, total: _sum(sales, 'total'), count: sales.length, tone: 'success', children: [
-            for (final s in sales)
-              _txn(or(s['customer_name'], 'Walk-in Customer'), toNum(s['total']), timeOf(s['created_at']), s['invoice_number'] != null ? 'Invoice #${s['invoice_number']}' : null,
-                  names['${s['created_by']}'], 'success', onTap: () => showSaleDetail(context, '${s['id']}')),
+            MoreRows(count: sales.length, row: (i) {
+ final s = sales[i];
+ return _txn(or(s['customer_name'], 'Walk-in Customer'), toNum(s['total']), timeOf(s['created_at']), s['invoice_number'] != null ? 'Invoice #${s['invoice_number']}' : null,
+                  names['${s['created_by']}'], 'success', onTap: () => showSaleDetail(context, '${s['id']}'));
+ }),
           ]),
           _Section(label: 'Purchase', icon: Lucide.truck, total: _sum(purchases, 'total'), count: purchases.length, tone: 'warning', children: [
             for (final p in purchases)

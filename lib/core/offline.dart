@@ -646,6 +646,10 @@ class MemorySnapshotStore implements SnapshotStore {
   Future<int> size() async => _m.length;
 }
 
+/// Longer texts are read and written beside the screen's own thread, so scrolling never stops for them.
+const _bigText = 200000;
+Map<String, dynamic> _decode(String text) => jsonDecode(text) as Map<String, dynamic>;
+
 /// One JSON file per table, in a folder per account.
 class FileSnapshotStore implements SnapshotStore {
   final Directory dir;
@@ -659,7 +663,8 @@ class FileSnapshotStore implements SnapshotStore {
     await for (final f in d.list()) {
       if (f is! File || !f.path.endsWith('.json')) continue;
       try {
-        final s = Snapshot.fromJson(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+        final text = await f.readAsString();
+        final s = Snapshot.fromJson(text.length < _bigText ? jsonDecode(text) as Map<String, dynamic> : await compute(_decode, text));
         out[s.table] = s;
       } catch (e, st) {
         logError('offline:snapshot-read', e, st);
@@ -674,7 +679,8 @@ class FileSnapshotStore implements SnapshotStore {
     await d.create(recursive: true);
     final f = File('${d.path}/${s.table}.json');
     final tmp = File('${f.path}.tmp');
-    await tmp.writeAsString(jsonEncode(s.toJson()), flush: true);
+    final j = s.toJson();
+    await tmp.writeAsString(s.rows.length < 300 ? jsonEncode(j) : await compute(jsonEncode, j), flush: true);
     await tmp.rename(f.path);
   }
 

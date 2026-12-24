@@ -289,7 +289,7 @@ class _ItemsState extends State<_Items> {
             width: popup ? 60 : 84,
             height: 60,
             color: AppColors.soft,
-            child: (image ?? '').isEmpty ? Icon(popup ? Lucide.megaphone : Lucide.image, size: 18, color: AppColors.muted) : Image.network(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.imageOff, size: 18, color: AppColors.muted)),
+            child: (image ?? '').isEmpty ? Icon(popup ? Lucide.megaphone : Lucide.image, size: 18, color: AppColors.muted) : Image.network(image!, cacheWidth: 200, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.imageOff, size: 18, color: AppColors.muted)),
           ),
         ),
         const SizedBox(width: 10),

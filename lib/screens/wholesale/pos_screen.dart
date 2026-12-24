@@ -792,7 +792,7 @@ class _PosScreenState extends State<PosScreen> {
           color: AppColors.soft,
           child: url == null || url.isEmpty
               ? Icon(Lucide.package, size: 16, color: AppColors.muted.withValues(alpha: .6))
-              : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.package, size: 16, color: AppColors.muted)),
+              : Image.network(url, cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.package, size: 16, color: AppColors.muted)),
         ),
       );
 

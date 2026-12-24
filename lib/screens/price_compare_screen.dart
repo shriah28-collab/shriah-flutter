@@ -292,7 +292,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           height: size,
           color: AppColors.soft,
           child: url != null && '$url'.isNotEmpty
-              ? Image.network('$url', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: icon, color: AppColors.muted))
+              ? Image.network('$url', cacheWidth: 240, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: icon, color: AppColors.muted))
               : Icon(Lucide.package, size: icon, color: AppColors.muted),
         ),
       );
@@ -669,7 +669,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GestureDetector(onTap: () => _photo('${p['image_url']}'), child: Container(color: Colors.white, height: 208, child: Image.network('${p['image_url']}', fit: BoxFit.contain, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 40, color: AppColors.muted)))),
+            GestureDetector(onTap: () => _photo('${p['image_url']}'), child: Container(color: Colors.white, height: 208, child: Image.network('${p['image_url']}', cacheWidth: 900, fit: BoxFit.contain, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 40, color: AppColors.muted)))),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1768,7 +1768,7 @@ class _ProductFormState extends State<_ProductForm> {
                 ? const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
                 : photo.isEmpty
                     ? Icon(Lucide.imagePlus, color: AppColors.muted)
-                    : Image.network(photo, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted)),
+                    : Image.network(photo, cacheWidth: 300, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted)),
           ),
           if (photo.isNotEmpty)
             Positioned(
@@ -1817,7 +1817,7 @@ class _ProductFormState extends State<_ProductForm> {
                       height: 32,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)),
-                      child: or(p['image_url'], '').isEmpty ? Icon(Lucide.package, size: 15, color: AppColors.muted) : Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 15, color: AppColors.muted)),
+                      child: or(p['image_url'], '').isEmpty ? Icon(Lucide.package, size: 15, color: AppColors.muted) : Image.network('${p['image_url']}', cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 15, color: AppColors.muted)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(

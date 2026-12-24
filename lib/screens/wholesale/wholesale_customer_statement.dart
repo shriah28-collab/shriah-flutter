@@ -170,6 +170,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
         load: _load,
         builder: (context, d, reload) {
           final (b, ledger) = d;
+          final newest = ledger.reversed.toList();
           return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
             Row(children: [
               _stat('Opening', b.opening),
@@ -200,8 +201,9 @@ class _CustomerStatementState extends State<CustomerStatement> {
                 ]),
               ),
               if (ledger.isEmpty) Container(padding: const EdgeInsets.all(24), decoration: line, child: Text(tr('No activity yet'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
-              for (final e in ledger.reversed)
-                InkWell(
+              MoreRows(count: newest.length, row: (i) {
+ final e = newest[i];
+ return InkWell(
                   onTap: '${e['key']}'.startsWith('sale:')
                       ? () async {
                           if (await showSaleDetail(context, '${e['key']}'.substring(5))) reload();
@@ -225,7 +227,8 @@ class _CustomerStatementState extends State<CustomerStatement> {
                       ]),
                     ]),
                   ),
-                ),
+                );
+ }),
             ]),
           ]);
         },

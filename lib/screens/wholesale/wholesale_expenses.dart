@@ -151,8 +151,9 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
             if (_manage && list.isNotEmpty) ...[_breakdown('By category', _group(list, (r) => '${r['category']}')), _breakdown('By user', _group(list, (r) => _name(r['created_by'])))],
             const SizedBox(height: 6),
             if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('No expenses found'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
-            for (final r in list)
-              Panel(
+MoreRows(count: list.length, row: (i) {
+ final r = list[i];
+ return Panel(
                 margin: const EdgeInsets.symmetric(vertical: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 onTap: () => _detail(r),
@@ -167,7 +168,8 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                   const SizedBox(width: 12),
                   Text(sar(r['amount']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 ]),
-              ),
+              );
+ }),
           ]);
         },
       );

@@ -193,7 +193,10 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                   Text(tr('Click Add to record income or expense.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
-            for (final r in list) _row(r),
+            MoreRows(count: list.length, row: (i) {
+ final r = list[i];
+ return _row(r);
+ }),
           ]),
         );
       },

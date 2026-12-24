@@ -49,6 +49,8 @@ PlainError plainError(Object e) {
       final n = RegExp(r'[\d.]+').allMatches(m).map((x) => x.group(0)!.replaceFirst(RegExp(r'\.$'), '')).toList();
       return (text: 'The customer would go over the credit limit. Take a payment first, or ask an admin.', detail: n.length < 2 ? null : '${n[0]} / ${n[1]}');
     }
+    if (m.startsWith('MONTH_CLOSED')) return (text: 'This month is closed. Entries cannot be added or changed.', detail: null);
+    if (m.startsWith('FUTURE_DATE')) return (text: 'The date is in the future.', detail: null);
     if (code == '23505') return (text: 'This is already saved, it cannot be added twice.', detail: RegExp(r'\)=\((.+?)\)').firstMatch(more)?.group(1));
     if (code == '23502') return (text: 'A needed field is empty.', detail: RegExp(r'column "(\w+)"').firstMatch(m)?.group(1)?.replaceAll('_', ' '));
     if (code == '23514' && !_ownWords(m)) {

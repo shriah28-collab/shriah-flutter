@@ -143,7 +143,8 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
             // No distance filter: a phone standing still must keep reporting, or the live
             // view shows it offline. _onFix thins the fixes (25 m / 20 s, 1 per minute idle).
             distanceFilter: 0,
-            intervalDuration: const Duration(seconds: 15),
+            // While driving _tick asks for a fix every 15 s itself; standing still, half as many GPS wake-ups are enough.
+            intervalDuration: const Duration(seconds: 30),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
               notificationTitle: 'ShRiAh ERP',
               notificationText: 'Location tracking is active',

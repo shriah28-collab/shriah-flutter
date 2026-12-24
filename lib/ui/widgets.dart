@@ -227,6 +227,25 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> with ReloadOnShow {
       );
 }
 
+/// A long list: the first rows at once, the next ones on a tap, so a big month opens as fast as a small one.
+class MoreRows extends StatefulWidget {
+  final int count, step;
+  final Widget Function(int i) row;
+  const MoreRows({super.key, required this.count, required this.row, this.step = 60});
+  @override
+  State<MoreRows> createState() => _MoreRowsState();
+}
+
+class _MoreRowsState extends State<MoreRows> {
+  late int shown = widget.step;
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < widget.count && i < shown; i++) widget.row(i),
+        if (widget.count > shown)
+          TextButton(key: const Key('more-rows'), onPressed: () => setState(() => shown += widget.step), child: Text('${tr('Show more')} (${widget.count - shown})')),
+      ]);
+}
+
 /// White card used everywhere on the web (rounded-2xl, 1px border, --shadow-soft).
 class Panel extends StatelessWidget {
   final Widget child;

@@ -64,8 +64,9 @@ class _LowStockScreenState extends State<LowStockScreen> {
           ),
           const SizedBox(height: 4),
           if (list.isEmpty) EmptyState('All stock levels look good.'),
-          for (final p in list)
-            () {
+          MoreRows(count: list.length, row: (i) {
+ final p = list[i];
+ return () {
               final st = toNum(p['stock']);
               final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
               const orange = Color(0xFFEA580C);
@@ -87,7 +88,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
                         height: 50,
                         color: AppColors.soft,
                         child: '${p['image_url'] ?? ''}'.startsWith('http')
-                            ? Image.network('${p['image_url']}', fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted))
+                            ? Image.network('${p['image_url']}', cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted))
                             : Icon(Lucide.package, color: AppColors.muted),
                       ),
                     ),
@@ -135,7 +136,8 @@ class _LowStockScreenState extends State<LowStockScreen> {
                   ]),
                 ]),
               );
-            }(),
+            }();
+ }),
         ]);
       },
     );

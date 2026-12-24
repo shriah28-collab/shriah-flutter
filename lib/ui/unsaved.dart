@@ -1,7 +1,6 @@
 // "Leave without saving?" for every form: a wrong tap on Back or ✕ never throws away what was typed.
 import 'package:flutter/material.dart';
 
-import '../core/i18n.dart';
 import 'lucide.dart';
 import 'widgets.dart';
 

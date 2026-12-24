@@ -61,7 +61,7 @@ class _Logo extends StatelessWidget {
           ? letters
           : FutureBuilder<String>(
               future: _logoUrl('${shop['logo_url']}'),
-              builder: (c, x) => x.hasData ? Image.network(x.data!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => letters) : letters,
+              builder: (c, x) => x.hasData ? Image.network(x.data!, cacheWidth: 240, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => letters) : letters,
             ),
     );
   }

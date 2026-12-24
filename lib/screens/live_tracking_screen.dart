@@ -142,10 +142,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     });
     _loadPeople();
     _poll = Timer.periodic(const Duration(seconds: 15), (_) {
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state != null && state != AppLifecycleState.resumed) return; // nobody is looking
       _tick++;
       _loadTracks();
       if (tab == 'live' && _tick % 4 == 0) _loadToday();
-      if (tab == 'report' && (week || date == _today())) _loadRoute();
+      if (tab == 'report' && (week || date == _today())) _loadRoute(quiet: true);
     });
   }
 
@@ -191,11 +193,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
   }
 
-  Future<List<Pt>> _fetch(String user, String fromDay, int days) async {
+  /// The points of one person in some days. [known]: what is on the screen already, so only what came after it is read.
+  /// Points sent late (the phone had no internet) come with the full read every 10 minutes.
+  Future<List<Pt>> _fetch(String user, String fromDay, int days, {List<Pt> known = const []}) async {
     final day0 = DateTime.parse('${fromDay}T00:00:00+03:00');
-    final from = day0.toUtc().toIso8601String();
+    final add = known.isNotEmpty && _tick % 40 != 0;
+    final from = (add ? known.last.t.add(const Duration(microseconds: 1)) : day0).toUtc().toIso8601String();
     final to = day0.add(Duration(days: days)).toUtc().toIso8601String();
-    final all = <Pt>[];
+    final all = <Pt>[if (add) ...known];
     for (var page = 0; page < 40; page++) {
       final d = await db.from('emp_locations').select('lat,lng,speed,accuracy,recorded_at').eq('user_id', user).gte('recorded_at', from).lt('recorded_at', to).order('recorded_at').range(page * 1000, page * 1000 + 999);
       for (final x in d) {
@@ -210,31 +215,42 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final u = sel;
     if (u == null) return;
     try {
-      final pts = await _fetch(u, _today(), 1);
+      final key = '$u|${_today()}';
+      final pts = await _fetch(u, _today(), 1, known: _todayKey == key ? todayRoute : const []);
       if (!mounted || sel != u) return;
+      _todayKey = key;
       setState(() => todayRoute = pts);
     } catch (e, st) {
       logError('live_tracking_screen:today', e, st);
     }
   }
 
-  Future<void> _loadRoute() async {
+  String? _todayKey, _routeKey;
+
+  /// [quiet]: the regular refresh of an open report, without the loading sign.
+  Future<void> _loadRoute({bool quiet = false}) async {
     final u = sel;
     if (u == null) return;
-    setState(() => loadingRoute = true);
-    var all = <Pt>[];
+    if (!quiet) setState(() => loadingRoute = true);
+    final List<Pt> all;
+    final String key;
     try {
       final start = week ? _dayOf(DateTime.parse('${date}T12:00:00+03:00').subtract(const Duration(days: 6))) : date;
-      all = await _fetch(u, start, week ? 7 : 1);
+      key = '$u|$start|$week';
+      all = await _fetch(u, start, week ? 7 : 1, known: quiet && _routeKey == key ? route : const []);
     } catch (e) {
-      toastError(e);
+      if (!quiet) toastError(e); // what is on the screen stays
+      if (mounted) setState(() => loadingRoute = false);
+      return;
     }
     if (!mounted || sel != u) return;
+    if (quiet && all.length == route.length && _routeKey == key) return; // nothing new
+    _routeKey = key;
     setState(() {
       route = all;
       loadingRoute = false;
     });
-    _fit();
+    if (!quiet) _fit();
   }
 
   void _setTab(String t) {
