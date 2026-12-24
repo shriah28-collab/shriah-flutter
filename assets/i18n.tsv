@@ -2965,3 +2965,927 @@ will lose this role. Users and business data are not deleted.	سيفقد هذا 
 works in	يعمل في	কাজ করে:
 — None —	— لا شيء —	— কোনোটা নয় —
 ✓ Checked	✓ تم الفحص	✓ যাচাই করা
+Categories (select one or more)	الفئات (اختر واحدة أو أكثر)	ক্যাটাগরি (এক বা বেশি বাছো)
+OPEN	مفتوح	খোলা
+advances	السلف	অগ্রিম
+archived	مؤرشف	আর্কাইভ করা
+auto	تلقائي	নিজে থেকে
+categories	فئات	ক্যাটাগরি
+compare	قارن	তুলনা
+count	عدد	গোনা
+days	أيام	দিন
+deducting	يُخصم	কাটা হবে
+deleted	محذوف	মোছা
+disabled	معطل	বন্ধ
+documents	مستندات	ডকুমেন্ট
+due	مستحق	বাকি
+employees	موظفون	কর্মচারী
+entries	قيود	এন্ট্রি
+everyone	الجميع	সবাই
+images	صور	ছবি
+imported	مستورد	ইমপোর্ট হয়েছে
+inactive	غير نشط	নিষ্ক্রিয়
+list	قائمة	তালিকা
+logs	سجلات	ইতিহাস
+more	المزيد	আরও
+off	متوقف	বন্ধ
+offline	غير متصل	অফলাইন
+overdue	متأخر	সময় পেরিয়েছে
+pending	معلق	বাকি আছে
+previous	السابق	আগের
+products	منتجات	পণ্য
+received	مستلم	পাওয়া
+records	سجلات	রেকর্ড
+remaining	المتبقي	বাকি থাকল
+revision	مراجعة	সংশোধন
+role	دور	রোল
+selected	محدد	বাছাই করা
+sessions	جلسات	বার
+slips	قسائم	স্লিপ
+statement	كشف	স্টেটমেন্ট
+stock	مخزون	স্টক
+tags	وسوم	ট্যাগ
+unlimited	بلا حد	সীমা নেই
+unread	غير مقروء	পড়া হয়নি
+valid	صالح	ঠিক
+verified	متحقق	যাচাই করা
+"Only X Left" threshold	حد عرض "بقي X فقط"	"আর মাত্র X টি" দেখানোর সীমা
++1 per scan	+1 لكل مسح	প্রতি স্ক্যানে +১
+0 = only today's entries	0 = قيود اليوم فقط	0 = শুধু আজকের এন্ট্রি
+0 = only today's entries. Older ones need admin approval	0 = قيود اليوم فقط. الأقدم تحتاج موافقة المدير	0 = শুধু আজকের এন্ট্রি। পুরনো হলে অ্যাডমিনের অনুমোদন লাগবে
+3-Dot Menu	قائمة النقاط الثلاث	৩-ডট মেনু
+30+ days	أكثر من 30 يوماً	৩০+ দিন
+60+ days	أكثر من 60 يوماً	৬০+ দিন
+88mm Invoice	فاتورة 88mm	88mm ইনভয়েস
+88mm by AM Fields	حقول 88mm by AM	88mm by AM-এর ঘর
+90+ days	أكثر من 90 يوماً	৯০+ দিন
+A Manager can do everything except change a Super Admin. Only a Super Admin can remove a Manager.	المشرف يفعل كل شيء عدا تغيير المدير العام. المدير العام فقط يزيل المشرف.	সুপার অ্যাডমিন বদলানো ছাড়া ম্যানেজার সবকিছু পারে। ম্যানেজারকে শুধু সুপার অ্যাডমিন সরাতে পারে।
+A contact card near the bottom of the store.	بطاقة اتصال قرب أسفل المتجر.	দোকানের পাতার নিচে যোগাযোগের কার্ড।
+A4 Invoice	فاتورة A4	A4 ইনভয়েস
+A4 Invoice Design	تصميم فاتورة A4	A4 ইনভয়েসের নকশা
+A4 Product Columns	أعمدة المنتج A4	A4 পণ্যের কলাম
+A4 invoice	فاتورة A4	A4 ইনভয়েস
+A4 invoice design	تصميم فاتورة A4	A4 ইনভয়েসের নকশা
+ACTIVITY	النشاط	কাজ
+Above this, staff must ask for admin approval	فوق هذا الحد تلزم موافقة المدير	এর বেশি হলে অ্যাডমিনের অনুমোদন লাগবে
+Absent days	أيام الغياب	অনুপস্থিত দিন
+Account level granted	مُنح مستوى الحساب	অ্যাকাউন্টের পদ দেওয়া হয়েছে
+Account level removed	أُزيل مستوى الحساب	অ্যাকাউন্টের পদ সরানো হয়েছে
+Account name	اسم الحساب	অ্যাকাউন্টের নাম
+Accounts	الحسابات	অ্যাকাউন্ট
+Activate / Deactivate	تفعيل / تعطيل	চালু / বন্ধ করা
+Activate Employee	تفعيل الموظف	কর্মচারী চালু করো
+Active Employees	الموظفون النشطون	সক্রিয় কর্মচারী
+Active ads	الإعلانات النشطة	চালু বিজ্ঞাপন
+Active banners	البانرات النشطة	চালু ব্যানার
+Activity & History	النشاط والسجل	কাজ ও ইতিহাস
+Actual Cash	النقد الفعلي	আসল নগদ
+Actual − Expected	الفعلي − المتوقع	আসল − থাকার কথা
+Add / edit saves at once, but entries cannot be added to that supplier until you approve it on the Review page	الإضافة والتعديل يُحفظان فوراً، لكن لا يمكن إضافة قيود لذلك المورد حتى توافق عليه في المراجعة	যোগ বা এডিট সঙ্গে সঙ্গে সেভ হয়, কিন্তু তুমি Review-তে অনুমোদন না দিলে ওই সাপ্লায়ারে এন্ট্রি দেওয়া যাবে না
+Add Documents	إضافة مستندات	ডকুমেন্ট যোগ
+Add Payment	إضافة دفعة	পেমেন্ট যোগ
+Add Transactions	إضافة معاملات	লেনদেন যোগ
+Add a note for audit trail.	أضف ملاحظة للتدقيق.	পরে বোঝার জন্য নোট লেখো।
+Add an image or a title	أضف صورة أو عنواناً	ছবি বা শিরোনাম দাও
+Added since	أُضيف منذ	যেদিন থেকে যোগ
+Additional Invoice Notes	ملاحظات إضافية للفاتورة	ইনভয়েসের বাড়তি নোট
+Additional No.	الرقم الإضافي	বাড়তি নম্বর
+Additional Number	الرقم الإضافي	বাড়তি নম্বর
+Additional address	عنوان إضافي	বাড়তি ঠিকানা
+Address (AR)	العنوان (عربي)	ঠিকানা (আরবি)
+Address (EN)	العنوان (إنجليزي)	ঠিকানা (ইংরেজি)
+Adds purchase entries in Purchase Tax Management for the chosen shops. Cannot verify.	يضيف قيود الشراء في إدارة الضريبة للمتاجر المختارة. لا يمكنه التحقق.	বাছাই করা দোকানে ক্রয় ট্যাক্সের এন্ট্রি দেয়। যাচাই করতে পারে না।
+Adds shop entries (sale, withdraw, purchase, expense) for the shops you choose.	يضيف قيود المتجر (بيع، سحب، شراء، مصروف) للمتاجر التي تختارها.	তুমি যে দোকান বাছো সেখানে এন্ট্রি দেয় (বিক্রি, উত্তোলন, ক্রয়, খরচ)।
+Adjustment	تسوية	ঠিক করা
+Admin Override	تجاوز المدير	অ্যাডমিনের বদল
+Admins and the uploader always have access. Download and share follow each person's Company Vault permissions.	للمديرين ومن رفع الملف وصول دائم. التنزيل والمشاركة حسب صلاحيات كل شخص.	অ্যাডমিন ও যে আপলোড করেছে তারা সব সময় দেখতে পারে। ডাউনলোড ও শেয়ার প্রত্যেকের ভল্টের অনুমতি অনুযায়ী।
+Advance deduction	خصم السلفة	অগ্রিম কাটা
+Advanced	متقدم	বিস্তারিত
+After tax	بعد الضريبة	ট্যাক্সের পরে
+Alert	تنبيه	সতর্কতা
+Alerts	التنبيهات	সতর্কতা
+All Employees	كل الموظفين	সব কর্মচারী
+All Papers	كل الأوراق	সব কাগজ
+All Time	كل الأوقات	সব সময়
+All Transactions	كل المعاملات	সব লেনদেন
+All View	عرض الكل	সব দেখা
+All amounts come from one calculation used by the A4 invoice, notes and XML.	كل المبالغ من حساب واحد تستخدمه فاتورة A4 والإشعارات وXML.	সব টাকা একই হিসাব থেকে আসে, যা A4 ইনভয়েস, নোট ও XML-এ চলে।
+All cash that came in today	كل النقد الداخل اليوم	আজ যত নগদ ঢুকেছে
+All cash that went out today	كل النقد الخارج اليوم	আজ যত নগদ বেরিয়েছে
+All products are already in this category.	كل المنتجات موجودة في هذه الفئة.	সব পণ্য আগেই এই ক্যাটাগরিতে আছে।
+Allow Ordering Out of Stock Products (Backorder / Pre-Order)	السماح بطلب المنتجات النافدة (طلب مسبق)	স্টক শেষ পণ্যেরও অর্ডার নাও (আগাম অর্ডার)
+Allow Unlimited Backorder Quantity	السماح بكمية غير محدودة للطلب المسبق	আগাম অর্ডারে পরিমাণের সীমা নেই
+Allow all the time	السماح طوال الوقت	সব সময় অনুমতি দাও
+Allowed	مسموح	অনুমতি আছে
+Alphabetical	أبجدي	বর্ণমালা অনুযায়ী
+Alt. Mobile	جوال بديل	অন্য মোবাইল
+An amount cannot be negative.	لا يمكن أن يكون المبلغ سالباً.	টাকা ঋণাত্মক হতে পারে না।
+Announcement Text (thin bar under the header)	نص الإعلان (شريط تحت الرأس)	ঘোষণার লেখা (ওপরের সরু পট্টি)
+Any role	أي دور	যেকোনো রোল
+Any status	أي حالة	যেকোনো অবস্থা
+Anyone responsible	أي مسؤول	দায়িত্বে যে কেউ
+Anyone with Company Vault access can view. Download and share follow each person's permissions.	كل من لديه وصول للخزنة يمكنه العرض. التنزيل والمشاركة حسب صلاحيات كل شخص.	ভল্টের অনুমতি থাকলে যে কেউ দেখতে পারে। ডাউনলোড ও শেয়ার প্রত্যেকের অনুমতি অনুযায়ী।
+App Display Name	اسم عرض التطبيق	অ্যাপের নাম
+Approve & reopen	موافقة وإعادة فتح	অনুমোদন ও আবার খোলা
+Approved for 24 hours	معتمد لمدة 24 ساعة	২৪ ঘণ্টার জন্য অনুমোদিত
+Approved for 24 hours (one use)	معتمد لمدة 24 ساعة (استخدام واحد)	২৪ ঘণ্টার জন্য অনুমোদিত (একবার)
+Arabic Legal Name	الاسم القانوني بالعربية	আরবি আইনি নাম
+Arabic Name	الاسم بالعربية	আরবি নাম
+Arabic business name	اسم المنشأة بالعربية	ব্যবসার আরবি নাম
+Arabic name	الاسم بالعربية	আরবি নাম
+Assign a cashier so the cash trail is clear.	عيّن كاشيراً ليكون مسار النقد واضحاً.	টাকা কার হাতে তা বোঝার জন্য ক্যাশিয়ার দাও।
+Assign cash to shops or confirm withdraw stays in drawer.	وزع النقد على المتاجر أو أكد بقاء السحب في الدرج.	নগদ দোকানে ভাগ করো বা উত্তোলনের টাকা ড্রয়ারে আছে তা নিশ্চিত করো।
+Attach file	إرفاق ملف	ফাইল দাও
+Attach file (PDF or image)	إرفاق ملف (PDF أو صورة)	ফাইল দাও (PDF বা ছবি)
+Attach the verification image.	أرفق صورة التحقق.	যাচাইয়ের ছবি দাও।
+Auto-created from website order	أُنشئ تلقائياً من طلب الموقع	ওয়েবসাইটের অর্ডার থেকে নিজে তৈরি
+Automation	الأتمتة	নিজে থেকে হওয়া কাজ
+Automation never edits, deletes or re-numbers an issued document, and never hides ZATCA errors.	الأتمتة لا تعدّل أو تحذف أو تعيد ترقيم مستند صادر ولا تخفي أخطاء ZATCA.	নিজে থেকে হওয়া কাজ কখনো দেওয়া ডকুমেন্ট এডিট, মোছা বা নম্বর বদল করে না, ZATCA-র ভুলও লুকায় না।
+Avg / return	المتوسط / مرتجع	গড় / ফেরত
+BALANCE	الرصيد	ব্যালেন্স
+Backups are made on the server. Open the web app to back up, download or restore.	النسخ الاحتياطي على الخادم. افتح تطبيق الويب للنسخ أو التنزيل أو الاستعادة.	ব্যাকআপ সার্ভারে হয়। ব্যাকআপ, ডাউনলোড বা ফেরাতে ওয়েব অ্যাপ খোলো।
+Balance label	تسمية الرصيد	ব্যালেন্সের লেখা
+Bank Amount must be zero or a positive amount with up to 2 decimals.	يجب أن يكون المبلغ البنكي صفراً أو موجباً بمنزلتين عشريتين كحد أقصى.	ব্যাংকের টাকা শূন্য বা তার বেশি হবে, দশমিকের পরে ২ ঘর পর্যন্ত।
+Bank Purchase	شراء بنكي	ব্যাংকে ক্রয়
+Bank method	طريقة البنك	ব্যাংকের ধরন
+Bank name	اسم البنك	ব্যাংকের নাম
+Bank paid	مدفوع بنكياً	ব্যাংকে পরিশোধ
+Bank reference	مرجع البنك	ব্যাংকের রেফারেন্স
+Bank sale	بيع بنكي	ব্যাংকে বিক্রি
+Banner ads	إعلانات البانر	ব্যানার বিজ্ঞাপন
+Banner image is required	صورة البانر مطلوبة	ব্যানারের ছবি লাগবে
+Basic	أساسي	সাধারণ
+Both	كلاهما	দুটোই
+Branding & Text	العلامة والنص	ব্র্যান্ড ও লেখা
+Building No.	رقم المبنى	ভবন নম্বর
+Building Number	رقم المبنى	ভবন নম্বর
+Building number (4 digits)	رقم المبنى (4 أرقام)	ভবন নম্বর (৪ সংখ্যা)
+Business & seller information	معلومات المنشأة والبائع	ব্যবসা ও বিক্রেতার তথ্য
+Business Information	معلومات المنشأة	ব্যবসার তথ্য
+Business address	عنوان المنشأة	ব্যবসার ঠিকানা
+Business date	تاريخ العمل	ব্যবসার তারিখ
+By Category	حسب الفئة	ক্যাটাগরি ধরে
+By Shop	حسب المتجر	দোকান ধরে
+By role	حسب الدور	রোল ধরে
+CR / registration number	السجل التجاري / رقم التسجيل	CR / নিবন্ধন নম্বর
+CR numbers are 10 digits.	السجل التجاري من 10 أرقام.	CR নম্বর ১০ সংখ্যার।
+CREDIT	دائن	জমা
+CUSTOMER STATEMENT	كشف حساب العميل	কাস্টমারের স্টেটমেন্ট
+Calculation	الحساب	হিসাব
+Carried forward from the previous month's Final Business Profit. Admins only.	مرحّل من صافي ربح الشهر السابق. للمديرين فقط.	আগের মাসের শেষ লাভ থেকে এসেছে। শুধু অ্যাডমিন।
+Cash + Bank cannot exceed Purchase After Tax.	لا يمكن أن يتجاوز النقد + البنك الشراء بعد الضريبة.	নগদ + ব্যাংক ট্যাক্সসহ ক্রয়ের বেশি হতে পারে না।
+Cash Amount must be zero or a positive amount with up to 2 decimals.	يجب أن يكون المبلغ النقدي صفراً أو موجباً بمنزلتين عشريتين كحد أقصى.	নগদ টাকা শূন্য বা তার বেশি হবে, দশমিকের পরে ২ ঘর পর্যন্ত।
+Cash Customer	عميل نقدي	নগদ কাস্টমার
+Cash Holders	حاملو النقد	নগদ যাদের কাছে
+Cash In Hand History	سجل النقد في اليد	হাতে নগদের ইতিহাস
+Cash Purchase	شراء نقدي	নগদে ক্রয়
+Cash Shortage	عجز نقدي	নগদ কম
+Cash distributed for next-day purchases	نقد موزع لمشتريات اليوم التالي	পরের দিনের ক্রয়ের জন্য ভাগ করা নগদ
+Cash in Hand Snapshot	لقطة النقد في اليد	হাতে নগদের হিসাব
+Cash paid	مدفوع نقداً	নগদ পরিশোধ
+Cash position	الوضع النقدي	নগদের অবস্থা
+Cash refund	استرداد نقدي	নগদ ফেরত
+Cash sale	بيع نقدي	নগদ বিক্রি
+Cash sale → Cash In · Bank sale → Bank balance · Credit → no cash effect	بيع نقدي ← نقد داخل · بيع بنكي ← رصيد البنك · آجل ← بلا أثر نقدي	নগদ বিক্রি → নগদ ঢোকে · ব্যাংকে বিক্রি → ব্যাংকের ব্যালেন্স · বাকি → নগদে প্রভাব নেই
+Cashier Wise	حسب الكاشير	ক্যাশিয়ার ধরে
+Cashier added	أُضيف الكاشير	ক্যাশিয়ার যোগ হয়েছে
+Cashier updated	حُدّث الكاشير	ক্যাশিয়ার বদলানো হয়েছে
+Category Wise	حسب الفئة	ক্যাটাগরি ধরে
+Category archived	أُرشفت الفئة	ক্যাটাগরি আর্কাইভ হয়েছে
+Category deleted	حُذفت الفئة	ক্যাটাগরি মোছা হয়েছে
+Category is in use — archived instead	الفئة مستخدمة — أُرشفت بدلاً من الحذف	ক্যাটাগরি ব্যবহার হচ্ছে — তাই আর্কাইভ হয়েছে
+Changes how the A4 page looks for new documents. They never change amounts, the QR code or the XML.	يغيّر شكل صفحة A4 للمستندات الجديدة ولا يغيّر المبالغ أو رمز QR أو XML.	নতুন A4 ডকুমেন্টের চেহারা বদলায়। টাকা, QR বা XML বদলায় না।
+Chat with us on WhatsApp anytime.	تواصل معنا عبر واتساب في أي وقت.	যেকোনো সময় WhatsApp-এ কথা বলুন।
+Choose a company	اختر شركة	কোম্পানি বাছো
+Choose company	اختر الشركة	কোম্পানি বাছো
+Choose company…	اختر الشركة…	কোম্পানি বাছো…
+Classic	كلاسيكي	আগের মতো
+Close Day	إقفال اليوم	দিন বন্ধ
+Closing Notes	ملاحظات الإقفال	ক্লোজিংয়ের নোট
+Closing history	سجل الإقفال	ক্লোজিংয়ের ইতিহাস
+Closing saved	حُفظ الإقفال	ক্লোজিং সেভ হয়েছে
+Closing updated	حُدّث الإقفال	ক্লোজিং বদলানো হয়েছে
+Closings	الإقفالات	ক্লোজিং
+Commercial Registration (CR)	السجل التجاري	বাণিজ্যিক নিবন্ধন (CR)
+Commercial Registration Certificate	شهادة السجل التجاري	বাণিজ্যিক নিবন্ধনের সনদ
+Company Information / Name	معلومات / اسم الشركة	কোম্পানির তথ্য / নাম
+Company Net	صافي الشركة	কোম্পানির নিট
+Company Summary	ملخص الشركة	কোম্পানির সারাংশ
+Company Transaction	معاملة الشركة	কোম্পানির লেনদেন
+Company VAT No.	الرقم الضريبي للشركة	কোম্পানির VAT নম্বর
+Company Vault documents and files for the chosen shops. No transactions or setup.	مستندات وملفات الخزنة للمتاجر المختارة. بلا معاملات أو إعداد.	বাছাই করা দোকানের ভল্টের কাগজ ও ফাইল। লেনদেন বা সেটআপ নয়।
+Company activated	فُعّلت الشركة	কোম্পানি চালু হয়েছে
+Company added	أُضيفت الشركة	কোম্পানি যোগ হয়েছে
+Company deactivated	عُطّلت الشركة	কোম্পানি বন্ধ হয়েছে
+Company opening	افتتاحي الشركة	কোম্পানির শুরু
+Company opening balance	الرصيد الافتتاحي للشركة	কোম্পানির শুরুর ব্যালেন্স
+Company transaction	معاملة الشركة	কোম্পানির লেনদেন
+Company transactions	معاملات الشركة	কোম্পানির লেনদেন
+Complete	إتمام	সম্পন্ন
+Complete Sale	إتمام البيع	বিক্রি শেষ করো
+Completed Sales	مبيعات مكتملة	শেষ হওয়া বিক্রি
+Configure	إعداد	ঠিক করা
+Confirm Closing	تأكيد الإقفال	ক্লোজিং নিশ্চিত করো
+Contact Person	جهة الاتصال	যোগাযোগের মানুষ
+Contact WhatsApp number	رقم واتساب للتواصل	যোগাযোগের WhatsApp নম্বর
+Contact person	جهة الاتصال	যোগাযোগের মানুষ
+Contact us	اتصل بنا	যোগাযোগ
+Convert order to sale	تحويل الطلب إلى بيع	অর্ডার থেকে বিক্রি বানাও
+Converted = Opening Balance − Wholesale Value	المحوّل = الرصيد الافتتاحي − قيمة الجملة	নগদ হয়েছে = শুরুর ব্যালেন্স − হোলসেলের মূল্য
+Converted to cash	محوّل إلى نقد	নগদ হয়েছে
+Could not load your access	تعذر تحميل صلاحياتك	তোমার অনুমতি লোড হয়নি
+Counted	معدود	গোনা
+Country code	رمز الدولة	দেশের কোড
+Create New Login	إنشاء دخول جديد	নতুন লগইন বানাও
+Credit & Debit Notes	إشعارات دائنة ومدينة	ক্রেডিট ও ডেবিট নোট
+Credit & debit notes	إشعارات دائنة ومدينة	ক্রেডিট ও ডেবিট নোট
+Credit / Due	الآجل / المستحق	বাকি
+Credit / due sale is not allowed for your account	البيع الآجل غير مسموح لحسابك	তোমার অ্যাকাউন্টে বাকিতে বিক্রি করা যাবে না
+Credit Customer	عميل آجل	বাকির কাস্টমার
+Credit note prefix	بادئة الإشعار الدائن	ক্রেডিট নোটের শুরুর অক্ষর
+Credit sale	بيع آجل	বাকিতে বিক্রি
+Currency code	رمز العملة	মুদ্রার কোড
+Currency symbol	علامة العملة	মুদ্রার চিহ্ন
+Current Due Receivable	المستحق الحالي	এখনকার পাওনা
+Current Warehouse Value	قيمة المستودع الحالية	গুদামের এখনকার মূল্য
+Custom Backorder Price (SAR)	سعر مخصص للطلب المسبق (ريال)	আগাম অর্ডারের নিজের দাম (SAR)
+Custom Range	فترة مخصصة	নিজের তারিখ
+Customer Balance	رصيد العميل	কাস্টমারের ব্যালেন্স
+Customer Ledger	حساب العميل	কাস্টমারের খাতা
+Customer Payment	دفعة العميل	কাস্টমারের পেমেন্ট
+Customer Sales	مبيعات العملاء	কাস্টমারের বিক্রি
+Customer VAT	ضريبة العميل	কাস্টমারের VAT
+DEBIT	مدين	খরচ
+Daily Entries	القيود اليومية	দিনের এন্ট্রি
+Daily Report only, view only, for the chosen shops.	التقرير اليومي فقط، للعرض فقط، للمتاجر المختارة.	বাছাই করা দোকানের শুধু দৈনিক রিপোর্ট, শুধু দেখা।
+Daily closing	الإقفال اليومي	দৈনিক ক্লোজিং
+Damaged	تالف	নষ্ট
+Date range	الفترة	তারিখ
+Day Closing	إقفال اليوم	দিনের ক্লোজিং
+Debit note prefix	بادئة الإشعار المدين	ডেবিট নোটের শুরুর অক্ষর
+Deducted	مخصوم	কাটা হয়েছে
+Default Invoice	الفاتورة الافتراضية	সাধারণ ইনভয়েস
+Default Order WhatsApp Message (added above the order details)	رسالة واتساب الافتراضية للطلب (تُضاف فوق التفاصيل)	অর্ডারের WhatsApp-এ শুরুতে যা লেখা থাকবে
+Default invoice note	ملاحظة الفاتورة الافتراضية	ইনভয়েসের সাধারণ নোট
+Default terms & conditions	الشروط والأحكام الافتراضية	সাধারণ শর্ত
+Delete / Archive Documents	حذف / أرشفة المستندات	ডকুমেন্ট মোছা / আর্কাইভ
+Delete All Shop Entries	حذف كل قيود المتجر	দোকানের সব এন্ট্রি মোছা
+Delete Assigned Cashiers	حذف قيود الكاشيرين المعينين	নিজের ক্যাশিয়ারদেরটা মোছা
+Delete Own	حذف الخاص به	নিজেরটা মোছা
+Deleted (voided)	محذوف (ملغى)	মোছা (বাতিল)
+Deleting all data is done only in the web app, with extra checks.	حذف كل البيانات يتم فقط في تطبيق الويب مع تحقق إضافي.	সব তথ্য মোছা শুধু ওয়েব অ্যাপে হয়, বাড়তি যাচাইসহ।
+Deliveries	التوصيلات	ডেলিভারি
+Delivery Amount	مبلغ التوصيل	ডেলিভারির টাকা
+Delivery Charge	رسوم التوصيل	ডেলিভারি চার্জ
+Delivery Entry	قيد توصيل	ডেলিভারি এন্ট্রি
+Delivery Entry By ShRiAh Group	قيد توصيل من مجموعة ShRiAh	ডেলিভারি এন্ট্রি, ShRiAh Group
+Delivery saved	حُفظ التوصيل	ডেলিভারি সেভ হয়েছে
+Delivery updated	حُدّث التوصيل	ডেলিভারি বদলানো হয়েছে
+Deposit saved	حُفظ الإيداع	জমা সেভ হয়েছে
+Deposit submitted — pending admin verification	أُرسل الإيداع — بانتظار تحقق المدير	জমা দেওয়া হয়েছে — অ্যাডমিনের যাচাই বাকি
+Description	الوصف	বিবরণ
+Detailed Report	تقرير مفصل	বিস্তারিত রিপোর্ট
+Disable	تعطيل	বন্ধ করো
+Display only	للعرض فقط	শুধু দেখানো
+Distribution breakdown	تفصيل التوزيع	ভাগের বিবরণ
+Doc categories	فئات المستندات	ডকুমেন্টের ধরন
+Document added	أُضيف المستند	ডকুমেন্ট যোগ হয়েছে
+Document renewed	جُدّد المستند	ডকুমেন্ট নবায়ন হয়েছে
+Document updated	حُدّث المستند	ডকুমেন্ট বদলানো হয়েছে
+Domestic	محلي	দেশের ভেতরে
+Download Documents	تنزيل المستندات	ডকুমেন্ট নামানো
+Due (credit)	آجل	বাকি
+Due Purchase	شراء آجل	বাকিতে ক্রয়
+Due reduced	خُفض المستحق	বাকি কমেছে
+EXPENSE	مصروف	খরচ
+Earlier	سابقاً	আগে
+Edit / Delete Transactions	تعديل / حذف المعاملات	লেনদেন এডিট / মোছা
+Edit / Renew Documents	تعديل / تجديد المستندات	ডকুমেন্ট এডিট / নবায়ন
+Edit All Shop Entries	تعديل كل قيود المتجر	দোকানের সব এন্ট্রি এডিট
+Edit Assigned Cashiers	تعديل قيود الكاشيرين المعينين	নিজের ক্যাশিয়ারদেরটা এডিট
+Edit Own	تعديل الخاص به	নিজেরটা এডিট
+Edit Popup	تعديل النافذة	পপআপ এডিট
+Edit Transactions	تعديل المعاملات	লেনদেন এডিট
+Edit password	كلمة مرور التعديل	এডিটের পাসওয়ার্ড
+Editing…	جارٍ التعديل…	এডিট হচ্ছে…
+Email	البريد الإلكتروني	ইমেইল
+Email (optional)	البريد الإلكتروني (اختياري)	ইমেইল (না দিলেও চলে)
+Email address	عنوان البريد	ইমেইল ঠিকানা
+Employee Balance Report	تقرير أرصدة الموظفين	কর্মচারীর ব্যালেন্স রিপোর্ট
+Employee Entry By ShRiAh Group	قيد موظف من مجموعة ShRiAh	কর্মচারীর এন্ট্রি, ShRiAh Group
+Employee Expenses	مصروفات الموظفين	কর্মচারীর খরচ
+Employee Management	إدارة الموظفين	কর্মচারী পরিচালনা
+Employee Payment	دفعة موظف	কর্মচারীর পেমেন্ট
+Employee Payment Given	دفعة مُعطاة لموظف	কর্মচারীকে টাকা দেওয়া
+Employee Payment Received	دفعة مستلمة من موظف	কর্মচারী থেকে টাকা পাওয়া
+Employee Records	سجلات الموظفين	কর্মচারীর রেকর্ড
+Employee Report By ShRiAh Group	تقرير الموظفين من مجموعة ShRiAh	কর্মচারীর রিপোর্ট, ShRiAh Group
+Employee Role Access	صلاحيات أدوار الموظفين	কর্মচারীর রোল
+Employee Statement By ShRiAh Group	كشف الموظف من مجموعة ShRiAh	কর্মচারীর স্টেটমেন্ট, ShRiAh Group
+Employee Summary	ملخص الموظفين	কর্মচারীর সারাংশ
+Employee Wallet (Admin)	محفظة الموظفين (المدير)	কর্মচারীর ওয়ালেট (অ্যাডমিন)
+Employee activated	فُعّل الموظف	কর্মচারী চালু হয়েছে
+Employee added	أُضيف الموظف	কর্মচারী যোগ হয়েছে
+Employee entries	قيود الموظفين	কর্মচারীর এন্ট্রি
+Employee made inactive	عُطّل الموظف	কর্মচারী নিষ্ক্রিয় হয়েছে
+Employee shop only	متجر الموظف فقط	শুধু কর্মচারীর দোকান
+Employee updated	حُدّث الموظف	কর্মচারী বদলানো হয়েছে
+Enable Online Orders	تفعيل الطلبات عبر الإنترنت	অনলাইন অর্ডার চালু
+Enable Order Notes	تفعيل ملاحظات الطلب	অর্ডারে নোট চালু
+Enable User	تفعيل المستخدم	ইউজার চালু করো
+English	الإنجليزية	ইংরেজি
+English Legal Name *	الاسم القانوني بالإنجليزية *	ইংরেজি আইনি নাম *
+English Name	الاسم بالإنجليزية	ইংরেজি নাম
+Enter a valid amount (up to 2 decimals)	أدخل مبلغاً صحيحاً (منزلتان عشريتان كحد أقصى)	ঠিক টাকা লেখো (দশমিকের পরে ২ ঘর পর্যন্ত)
+Enter a valid email address.	أدخل بريداً صحيحاً.	ঠিক ইমেইল লেখো।
+Enter a valid website address.	أدخل عنوان موقع صحيحاً.	ঠিক ওয়েবসাইট ঠিকানা লেখো।
+Enter an amount greater than 0	أدخل مبلغاً أكبر من 0	০-এর বেশি টাকা লেখো
+Enter the cashier's name	أدخل اسم الكاشير	ক্যাশিয়ারের নাম লেখো
+Entered amount	المبلغ المدخل	লেখা টাকা
+Entry type	نوع القيد	এন্ট্রির ধরন
+Estimated Delivery Time	وقت التوصيل المتوقع	ডেলিভারির আনুমানিক সময়
+Estimated Reopen Time	وقت إعادة الفتح المتوقع	আবার খোলার আনুমানিক সময়
+Everyone gets this automatically: Price Compare and My Wallet.	يحصل الجميع تلقائياً على: مقارنة الأسعار ومحفظتي.	সবাই নিজে থেকেই পায়: দাম তুলনা ও আমার ওয়ালেট।
+Exempt	معفى	ছাড়
+Expense Entries	قيود المصروفات	খরচের এন্ট্রি
+Expense amount	مبلغ المصروف	খরচের টাকা
+Expense saved	حُفظ المصروف	খরচ সেভ হয়েছে
+Expense updated	حُدّث المصروف	খরচ বদলানো হয়েছে
+Expired	منتهٍ	মেয়াদ শেষ
+Expires today	ينتهي اليوم	আজ মেয়াদ শেষ
+Expiring Soon	ينتهي قريباً	মেয়াদ শেষ হচ্ছে
+Expiring soon	ينتهي قريباً	মেয়াদ শেষ হচ্ছে
+Expiry from	الانتهاء من	মেয়াদ শুরু
+Expiry to	الانتهاء إلى	মেয়াদ পর্যন্ত
+Extra Cash	نقد زائد	বাড়তি নগদ
+Extra Cash Found	وُجد نقد زائد	বাড়তি নগদ পাওয়া গেছে
+Extra cash detected	رُصد نقد زائد	বাড়তি নগদ ধরা পড়েছে
+Extra qty	كمية زائدة	বাড়তি পরিমাণ
+Facebook URL	رابط فيسبوك	Facebook লিংক
+February	فبراير	ফেব্রুয়ারি
+File / Attachment	ملف / مرفق	ফাইল / সংযুক্তি
+Final Verification	التحقق النهائي	শেষ যাচাই
+Find Image & Hosting	البحث عن الصور والاستضافة	ছবি খোঁজা ও রাখা
+Fixed (saved for every month)	ثابت (يُحفظ لكل شهر)	স্থির (প্রতি মাসে থাকে)
+Footer	التذييل	নিচের লেখা
+Footer & Terms	التذييل والشروط	নিচের লেখা ও শর্ত
+Footer Text	نص التذييل	নিচের লেখা
+Footer text	نص التذييل	নিচের লেখা
+For general questions. Leave empty to use the Order WhatsApp number.	للأسئلة العامة. اتركه فارغاً لاستخدام رقم واتساب الطلبات.	সাধারণ প্রশ্নের জন্য। ফাঁকা রাখলে অর্ডারের WhatsApp নম্বর চলবে।
+Foreign Company	شركة أجنبية	বিদেশি কোম্পানি
+Format Validated	تم التحقق من الصيغة	গঠন ঠিক আছে
+Free Delivery Limit (0 = disabled)	حد التوصيل المجاني (0 = معطل)	ফ্রি ডেলিভারির সীমা (0 = বন্ধ)
+From Date	من تاريخ	শুরুর তারিখ
+Full Address	العنوان الكامل	পুরো ঠিকানা
+Full Address (Arabic)	العنوان الكامل (عربي)	পুরো ঠিকানা (আরবি)
+Full Address (English)	العنوان الكامل (إنجليزي)	পুরো ঠিকানা (ইংরেজি)
+Full access to the Wholesale page: sale, purchase and everything inside it.	وصول كامل لصفحة الجملة: البيع والشراء وكل ما فيها.	হোলসেল পেজের পুরো অনুমতি: বিক্রি, ক্রয় ও ভেতরের সবকিছু।
+Full control	تحكم كامل	পুরো অনুমতি
+Full name *	الاسم الكامل *	পুরো নাম *
+Fully Paid	مدفوع بالكامل	পুরো পরিশোধ
+Generate / Submit	إنشاء / إرسال	তৈরি / পাঠাও
+Google Sheets Integration	ربط Google Sheets	Google Sheets সংযোগ
+Google Sheets sync is set up on the server. Open the web app to connect or check it.	مزامنة Google Sheets على الخادم. افتح تطبيق الويب للربط أو الفحص.	Google Sheets সার্ভারে ঠিক করা আছে। যুক্ত করতে বা দেখতে ওয়েব অ্যাপ খোলো।
+Government Entity	جهة حكومية	সরকারি প্রতিষ্ঠান
+Hard Warning	تحذير صارم	শক্ত সতর্কতা
+Head office	المكتب الرئيسي	হেড অফিস
+Header Subtitle / Tagline	العنوان الفرعي للرأس	ওপরের ছোট শিরোনাম
+Hide filters	إخفاء التصفية	বাছাই লুকাও
+Hide them completely	إخفاؤها تماماً	একেবারে লুকাও
+High Due	مستحق مرتفع	বেশি বাকি
+Highest amount	أعلى مبلغ	সবচেয়ে বেশি টাকা
+History is kept forever	السجل محفوظ دائماً	ইতিহাস সব সময় থাকে
+Home /	الرئيسية /	হোম /
+Home / Summary	الرئيسية / الملخص	হোম / সারাংশ
+Homepage	الصفحة الرئيسية	প্রথম পাতা
+Homepage Hero Subtitle	العنوان الفرعي للصفحة الرئيسية	প্রথম পাতার ছোট শিরোনাম
+Homepage Hero Title	عنوان الصفحة الرئيسية	প্রথম পাতার শিরোনাম
+If today was an active business day, entries may be missing.	إذا كان اليوم يوم عمل فقد تكون هناك قيود ناقصة.	আজ কাজের দিন হলে কিছু এন্ট্রি বাদ পড়েছে হতে পারে।
+Image search and hosting keys are managed on the server. Open the web app to change them.	مفاتيح البحث عن الصور والاستضافة على الخادم. افتح تطبيق الويب لتغييرها.	ছবি খোঁজা ও রাখার চাবি সার্ভারে থাকে। বদলাতে ওয়েব অ্যাপ খোলো।
+Import (Vyapar)	استيراد (Vyapar)	ইমপোর্ট (Vyapar)
+Important	مهم	জরুরি
+Important Papers	أوراق مهمة	জরুরি কাগজ
+Imported from file	مستورد من ملف	ফাইল থেকে ইমপোর্ট করা
+Inactive Employees	الموظفون غير النشطين	নিষ্ক্রিয় কর্মচারী
+Instagram URL	رابط إنستغرام	Instagram লিংক
+Inventory diff	فرق المخزون	স্টকের পার্থক্য
+Invoice Address (Arabic)	عنوان الفاتورة (عربي)	ইনভয়েসের ঠিকানা (আরবি)
+Invoice Address (English)	عنوان الفاتورة (إنجليزي)	ইনভয়েসের ঠিকানা (ইংরেজি)
+Invoice Columns	أعمدة الفاتورة	ইনভয়েসের কলাম
+Invoice Contact Number	رقم التواصل في الفاتورة	ইনভয়েসে যোগাযোগের নম্বর
+Invoice Display Name (Arabic)	اسم العرض في الفاتورة (عربي)	ইনভয়েসের নাম (আরবি)
+Invoice Display Name (English)	اسم العرض في الفاتورة (إنجليزي)	ইনভয়েসের নাম (ইংরেজি)
+Invoice Numbering	ترقيم الفواتير	ইনভয়েসের নম্বর
+Invoice date	تاريخ الفاتورة	ইনভয়েসের তারিখ
+Invoice edit is not allowed for your account	تعديل الفاتورة غير مسموح لحسابك	তোমার অ্যাকাউন্টে ইনভয়েস এডিট করা যাবে না
+Invoice numbering	ترقيم الفواتير	ইনভয়েসের নম্বর
+Invoice prefix	بادئة الفاتورة	ইনভয়েসের শুরুর অক্ষর
+Invoice system readiness	جاهزية نظام الفواتير	ইনভয়েস দেওয়ার প্রস্তুতি
+Invoices	الفواتير	ইনভয়েস
+Item Code	رمز الصنف	পণ্যের কোড
+Kept the original photo	أُبقيت الصورة الأصلية	আগের ছবিই রাখা হয়েছে
+Kind	النوع	ধরন
+Landline	هاتف ثابت	ল্যান্ডফোন
+Large	كبير	বড়
+Last 7 days	آخر 7 أيام	গত ৭ দিন
+Last Month	الشهر الماضي	গত মাস
+Last Price	آخر سعر	শেষ দাম
+Leave empty to hide comparison	اتركه فارغاً لإخفاء المقارنة	তুলনা লুকাতে ফাঁকা রাখো
+Leave empty to use the default	اتركه فارغاً لاستخدام الافتراضي	সাধারণটা চালাতে ফাঁকা রাখো
+Legal Business Name (Arabic)	الاسم القانوني للمنشأة (عربي)	ব্যবসার আইনি নাম (আরবি)
+Legal Business Name (English)	الاسم القانوني للمنشأة (إنجليزي)	ব্যবসার আইনি নাম (ইংরেজি)
+Legal Name	الاسم القانوني	আইনি নাম
+Legal Name (AR)	الاسم القانوني (عربي)	আইনি নাম (আরবি)
+Legal Name (EN)	الاسم القانوني (إنجليزي)	আইনি নাম (ইংরেজি)
+Legal business name	الاسم القانوني للمنشأة	ব্যবসার আইনি নাম
+Legal name	الاسم القانوني	আইনি নাম
+License	رخصة	লাইসেন্স
+Likely missing an expense or unrecorded withdrawal.	غالباً مصروف ناقص أو سحب غير مسجل.	হয়তো কোনো খরচ বা উত্তোলন লেখা হয়নি।
+Line Total	إجمالي السطر	লাইনের মোট
+Link Existing Login User	ربط مستخدم دخول موجود	আগের লগইন ইউজার যুক্ত করো
+Live formula breakdown	تفصيل المعادلة	হিসাবের বিবরণ
+Location	الموقع	জায়গা
+Location tracking is active	تتبع الموقع مفعّل	লোকেশন ট্র্যাকিং চালু
+Login disabled	عُطّل الدخول	লগইন বন্ধ হয়েছে
+Login enabled	فُعّل الدخول	লগইন চালু হয়েছে
+Logo image link	رابط صورة الشعار	লোগোর লিংক
+Long invoices	الفواتير الطويلة	লম্বা ইনভয়েস
+Low	منخفض	কম
+Low stock page	صفحة المخزون المنخفض	কম স্টকের পেজ
+Lowest amount	أقل مبلغ	সবচেয়ে কম টাকা
+Lowest price	أقل سعر	সবচেয়ে কম দাম
+Maintenance Message	رسالة الصيانة	মেরামতের বার্তা
+Maintenance Mode (site offline)	وضع الصيانة (الموقع متوقف)	মেরামত চালু (সাইট বন্ধ)
+Manage	إدارة	পরিচালনা
+Manage Ads	إدارة الإعلانات	বিজ্ঞাপন পরিচালনা
+Manage Banners	إدارة البانرات	ব্যানার পরিচালনা
+Manage Categories	إدارة الفئات	ক্যাটাগরি পরিচালনা
+Manage Invoice Settings	إدارة إعدادات الفاتورة	ইনভয়েস সেটিংস পরিচালনা
+Manage Notifications	إدارة الإشعارات	নোটিফিকেশন পরিচালনা
+Manage Popup Ads	إدارة إعلانات النوافذ	পপআপ বিজ্ঞাপন পরিচালনা
+Manage Shops	إدارة المتاجر	দোকান পরিচালনা
+Manager	مشرف	ম্যানেজার
+Manual qty	كمية يدوية	হাতে লেখা পরিমাণ
+Manually Verified	تحقق يدوي	হাতে যাচাই করা
+Mark Complete	تحديد كمكتمل	শেষ দেখাও
+Marked as done	حُدد كمنجز	শেষ দেখানো হয়েছে
+Marked as pending	حُدد كمعلق	বাকি দেখানো হয়েছে
+Market	السوق	বাজার
+Matching transactions	معاملات مطابقة	মেলা লেনদেন
+Maximum Backorder Quantity (per item)	أقصى كمية للطلب المسبق (لكل صنف)	আগাম অর্ডারের সর্বোচ্চ পরিমাণ (প্রতি পণ্য)
+Maximum Order Amount (0 = no limit)	أقصى مبلغ للطلب (0 = بلا حد)	অর্ডারের সর্বোচ্চ টাকা (0 = সীমা নেই)
+Me	أنا	আমি
+Memo	مذكرة	মেমো
+Min Stock	أدنى مخزون	কম স্টকের সীমা
+Minimum Order Amount	أدنى مبلغ للطلب	অর্ডারের সর্বনিম্ন টাকা
+Minimum stock	أدنى مخزون	কম স্টকের সীমা
+Missing qty	كمية ناقصة	কম পরিমাণ
+Mobile Number	رقم الجوال	মোবাইল নম্বর
+Money in categories	فئات الوارد	টাকা আসার ক্যাটাগরি
+Month opening	افتتاحي الشهر	মাসের শুরু
+Monthly Salary	الراتب الشهري	মাসিক বেতন
+My Wallet (Employee)	محفظتي (الموظف)	আমার ওয়ালেট (কর্মচারী)
+Name (AR)	الاسم (عربي)	নাম (আরবি)
+Name (EN)	الاسم (إنجليزي)	নাম (ইংরেজি)
+Names	الأسماء	নাম
+Needs Attention	يحتاج انتباهاً	দেখা দরকার
+Negative	سالب	ঋণাত্মক
+Negative stock	مخزون سالب	ঋণাত্মক স্টক
+Net Bank	صافي البنك	নিট ব্যাংক
+Net Cash	صافي النقد	নিট নগদ
+New UI	الواجهة الجديدة	নতুন চেহারা
+New amount	المبلغ الجديد	নতুন টাকা
+New deposit	إيداع جديد	নতুন জমা
+New expense	مصروف جديد	নতুন খরচ
+New file	ملف جديد	নতুন ফাইল
+New file uploaded	رُفع ملف جديد	নতুন ফাইল আপলোড হয়েছে
+New purchase	شراء جديد	নতুন ক্রয়
+New username	اسم مستخدم جديد	নতুন ইউজারনেম
+Newest First (Descending Date)	الأحدث أولاً	নতুন আগে
+Newest first	الأحدث أولاً	নতুন আগে
+No Expiry	بلا انتهاء	মেয়াদ নেই
+No Role	بلا دور	রোল নেই
+No add / edit / delete on a closed date	لا إضافة / تعديل / حذف في تاريخ مقفل	বন্ধ তারিখে যোগ / এডিট / মোছা নয়
+No anomalies detected by the assistant.	لم يُرصد أي شذوذ.	অস্বাভাবিক কিছু পাওয়া যায়নি।
+No certificate yet	لا شهادة بعد	এখনও সনদ নেই
+No documents yet. Tap Add to store your first paper.	لا مستندات بعد. اضغط إضافة لحفظ أول ورقة.	এখনও কোনো কাগজ নেই। প্রথমটি রাখতে Add চাপো।
+No employees yet	لا موظفين بعد	এখনও কর্মচারী নেই
+No entries for this shop and date.	لا قيود لهذا المتجر والتاريخ.	এই দোকান ও তারিখে এন্ট্রি নেই।
+No history yet.	لا سجل بعد.	এখনও ইতিহাস নেই।
+No matches.	لا نتائج.	কিছু মেলেনি।
+No matching employees	لا موظفين مطابقين	কর্মচারী মেলেনি
+No outstanding due available — this customer currently has no outstanding due to adjust.	لا مستحقات حالية على هذا العميل للتسوية.	এই কাস্টমারের এখন কোনো বাকি নেই, তাই মেলানো যাবে না।
+No results	لا نتائج	কিছু পাওয়া যায়নি
+No shop	بلا متجر	দোকান নেই
+No shop visibility	لا رؤية للمتاجر	দোকান দেখা যাবে না
+No transactions.	لا معاملات.	লেনদেন নেই।
+Not VAT Registered	غير مسجل في الضريبة	VAT নিবন্ধিত নয়
+Not known	غير معروف	জানা নেই
+Notes & Tags	ملاحظات ووسوم	নোট ও ট্যাগ
+Nothing is waiting for review.	لا شيء بانتظار المراجعة.	যাচাই বাকি কিছু নেই।
+Nothing was deleted: it is already deleted or you may not delete it	لم يُحذف شيء: محذوف مسبقاً أو لا يحق لك حذفه	মোছা যায়নি: আগেই মোছা, বা তোমার মোছার অনুমতি নেই
+Nothing was restored: it is already back or you may not restore it	لم يُستعد شيء: أُعيد مسبقاً أو لا يحق لك استعادته	ফেরানো যায়নি: আগেই ফিরেছে, বা তোমার অনুমতি নেই
+Number of digits	عدد الأرقام	সংখ্যার ঘর
+Off = Purchase entries only. No cash needed in hand, and Cash Received / Cash Remaining are hidden in the summary	إيقاف = قيود الشراء فقط. لا يلزم نقد في اليد ويُخفى النقد المستلم والمتبقي	বন্ধ = শুধু ক্রয় এন্ট্রি। হাতে নগদ লাগে না, নগদ পাওয়া ও থাকা দেখায় না
+Off = their entries count as verified straight away, and they can still edit or delete their own	إيقاف = تُعد قيودهم متحققة فوراً ويمكنهم تعديل أو حذف قيودهم	বন্ধ = তাদের এন্ট্রি সঙ্গে সঙ্গে যাচাই করা ধরা হয়, নিজেরটা এডিট বা মুছতেও পারে
+Off hides the Delete buttons	الإيقاف يخفي أزرار الحذف	বন্ধ করলে Delete বোতাম লুকায়
+Off hides the Edit buttons	الإيقاف يخفي أزرار التعديل	বন্ধ করলে Edit বোতাম লুকায়
+Office Expense	مصروف المكتب	অফিসের খরচ
+Old price	السعر القديم	আগের দাম
+Older entries are hidden from the shop page	القيود الأقدم مخفية من صفحة المتجر	দোকানের পেজে পুরনো এন্ট্রি লুকানো
+Oldest First (Ascending Date)	الأقدم أولاً	পুরনো আগে
+Oldest first	الأقدم أولاً	পুরনো আগে
+On	مفعّل	চালু
+On, but ZATCA isn't connected	مفعّل لكن ZATCA غير مربوطة	চালু, কিন্তু ZATCA যুক্ত নেই
+Only X Left	بقي X فقط	আর মাত্র X টি
+Only admins can delete or restore records	المديرون فقط يحذفون أو يستعيدون السجلات	রেকর্ড মোছা বা ফেরানো শুধু অ্যাডমিন পারে
+Only products marked as Featured appear on the website.	تظهر في الموقع المنتجات المميزة فقط.	শুধু "বাছাই করা" পণ্য ওয়েবসাইটে দেখায়।
+Open distribution panel and split cash by shop.	افتح لوحة التوزيع وقسّم النقد حسب المتجر.	ভাগ করার ঘর খুলে দোকান ধরে নগদ ভাগ করো।
+Opening Cash (SAR)	النقد الافتتاحي (ريال)	শুরুর নগদ (SAR)
+Opening Credit / Baki	الآجل الافتتاحي	শুরুর বাকি
+Opening Due	المستحق الافتتاحي	শুরুর বাকি
+Order WhatsApp Number	رقم واتساب الطلبات	অর্ডারের WhatsApp নম্বর
+Order success page	صفحة نجاح الطلب	অর্ডার হওয়ার পাতা
+Orders	الطلبات	অর্ডার
+Other Cash In	وارد نقدي آخر	অন্য নগদ আয়
+Other In	وارد آخر	অন্য আয়
+Out of scope	خارج النطاق	VAT-এর বাইরে
+Out of stock	نفد المخزون	স্টক নেই
+Outstanding due	المستحق القائم	বাকি
+Overrode block & saved	تم تجاوز المنع والحفظ	বাধা সরিয়ে সেভ করা
+Overtime	العمل الإضافي	ওভারটাইম
+Overtime amount	مبلغ العمل الإضافي	ওভারটাইমের টাকা
+Overtime hours	ساعات العمل الإضافي	ওভারটাইমের ঘণ্টা
+Own shop	متجره	নিজের দোকান
+PAYMENT RECEIPT	إيصال دفع	পেমেন্টের রসিদ
+PDF file	ملف PDF	PDF ফাইল
+PDF, Excel and share on the Shop page	PDF وExcel والمشاركة في صفحة المتجر	দোকানের পেজে PDF, Excel ও শেয়ার
+PERMISSION	الصلاحية	অনুমতি
+Paid from: All	مدفوع من: الكل	যেখান থেকে পরিশোধ: সব
+Partially Paid	مدفوع جزئياً	আংশিক পরিশোধ
+Password / temporary password *	كلمة المرور / المؤقتة *	পাসওয়ার্ড / প্রথম পাসওয়ার্ড *
+Pay Fee	دفع الرسوم	ফি দাও
+Pay Slip By ShRiAh Group	قسيمة راتب من مجموعة ShRiAh	পেস্লিপ, ShRiAh Group
+Pay slip	قسيمة الراتب	পেস্লিপ
+Payment (out)	دفعة (صادر)	টাকা দেওয়া
+Payment Received	دفعة مستلمة	টাকা পাওয়া গেছে
+Payment received	دفعة مستلمة	টাকা পাওয়া গেছে
+Payment type	نوع الدفع	পরিশোধের ধরন
+Payments	المدفوعات	পেমেন্ট
+Payments & Terms	المدفوعات والشروط	পেমেন্ট ও শর্ত
+Payments & terms	المدفوعات والشروط	পেমেন্ট ও শর্ত
+Penalty	غرامة	জরিমানা
+Permissions & Security	الصلاحيات والأمان	অনুমতি ও নিরাপত্তা
+Permissions & security	الصلاحيات والأمان	অনুমতি ও নিরাপত্তা
+Please wait — loading the customer due	انتظر — جارٍ تحميل مستحق العميل	একটু অপেক্ষা — কাস্টমারের বাকি লোড হচ্ছে
+Please write a reason	اكتب السبب	কারণ লেখো
+Plus / Minus (Total Sale − POS Sale)	الزيادة / النقص (إجمالي البيع − بيع POS)	কম / বেশি (মোট বিক্রি − POS বিক্রি)
+Plus/Minus	الزيادة / النقص	কম / বেশি
+Postal code (5 digits)	الرمز البريدي (5 أرقام)	পোস্টাল কোড (৫ সংখ্যা)
+Previous Balance is shown for account information only and is not included in current invoice VAT/ZATCA totals.	الرصيد السابق للاطلاع فقط ولا يدخل في إجماليات الضريبة لهذه الفاتورة.	আগের বাকি শুধু জানার জন্য, এই ইনভয়েসের VAT/ZATCA মোটে নেই।
+Previous balance	الرصيد السابق	আগের বাকি
+Previous closing	الإقفال السابق	আগের ক্লোজিং
+Pricing	التسعير	দাম
+Primary Color	اللون الأساسي	মূল রঙ
+Product / Service	المنتج / الخدمة	পণ্য / সেবা
+Product Name	اسم المنتج	পণ্যের নাম
+Product Sales	مبيعات المنتجات	পণ্যের বিক্রি
+Product form	نموذج المنتج	পণ্যের ফর্ম
+Product updated	حُدّث المنتج	পণ্য বদলানো হয়েছে
+Products & prices	المنتجات والأسعار	পণ্য ও দাম
+Products and price records. Not changed until you approve	المنتجات والأسعار. لا تتغير حتى توافق	পণ্য ও দামের রেকর্ড। তুমি অনুমোদন না দিলে বদলাবে না
+Products and price records. Not deleted until you approve	المنتجات والأسعار. لا تُحذف حتى توافق	পণ্য ও দামের রেকর্ড। তুমি অনুমোদন না দিলে মুছবে না
+Products and price records. Off hides the Add buttons	المنتجات والأسعار. الإيقاف يخفي أزرار الإضافة	পণ্য ও দামের রেকর্ড। বন্ধ করলে Add বোতাম লুকায়
+Profit calculations	حسابات الربح	লাভের হিসাব
+Purchase After Tax (SAR)	الشراء بعد الضريبة (ريال)	ট্যাক্সসহ ক্রয় (SAR)
+Purchase Before Tax (SAR)	الشراء قبل الضريبة (ريال)	ট্যাক্স ছাড়া ক্রয় (SAR)
+Purchase Deleted	حُذف الشراء	ক্রয় মোছা
+Purchase Entries	قيود الشراء	ক্রয় এন্ট্রি
+Purchase Tax	ضريبة المشتريات	ক্রয় ট্যাক্স
+Purchase Tax By ShRiAh Group	ضريبة المشتريات من مجموعة ShRiAh	ক্রয় ট্যাক্স, ShRiAh Group
+Purchase Tax Ledger	سجل ضريبة المشتريات	ক্রয় ট্যাক্সের খাতা
+Purchase Tax Verification Statement	كشف تحقق ضريبة المشتريات	ক্রয় ট্যাক্স যাচাইয়ের স্টেটমেন্ট
+Purchase amount	مبلغ الشراء	ক্রয়ের টাকা
+Purchase updated	حُدّث الشراء	ক্রয় বদলানো হয়েছে
+Purchases cannot be edited or deleted	لا يمكن تعديل المشتريات أو حذفها	ক্রয় এডিট বা মোছা যাবে না
+QR read — company not found, pick it	قُرئ QR — الشركة غير موجودة، اخترها	QR পড়া হয়েছে — কোম্পানি পাওয়া যায়নি, বেছে দাও
+QR read: company, date and amount filled	قُرئ QR: عُبئت الشركة والتاريخ والمبلغ	QR পড়া হয়েছে: কোম্পানি, তারিখ ও টাকা বসেছে
+Quantity	الكمية	পরিমাণ
+REOPENED	أُعيد فتحه	আবার খোলা
+Ready	جاهز	তৈরি
+Ready to Close	جاهز للإقفال	বন্ধের জন্য তৈরি
+Reason (required)	السبب (مطلوب)	কারণ (লাগবে)
+Reason / note	السبب / ملاحظة	কারণ / নোট
+Received (in)	مستلم (وارد)	টাকা পাওয়া
+Recently Added	أُضيف حديثاً	নতুন যোগ করা
+Recently Updated	حُدّث حديثاً	নতুন বদলানো
+Recorded as Bank Withdraw (adds to Cash in Hand)	يُسجل كسحب بنكي (يزيد النقد في اليد)	ব্যাংক উত্তোলন হিসেবে লেখা হবে (হাতে নগদ বাড়ে)
+Recorded as Shop Expense (Cash Out)	يُسجل كمصروف متجر (نقد خارج)	দোকানের খরচ হিসেবে লেখা হবে (নগদ বের)
+Recorded as Warehouse Purchase (Cash Out)	يُسجل كشراء مستودع (نقد خارج)	গুদামের ক্রয় হিসেবে লেখা হবে (নগদ বের)
+Recoverable	قابل للاسترداد	ফেরত পাওয়া যায়
+Recycle Bin	سلة المحذوفات	রিসাইকেল বিন
+Refund	استرداد	টাকা ফেরত
+Reg. Expiry	انتهاء التسجيل	নিবন্ধনের মেয়াদ
+Region	المنطقة	অঞ্চল
+Region / Province	المنطقة / المحافظة	অঞ্চল / প্রদেশ
+Registration Expiry Date	تاريخ انتهاء التسجيل	নিবন্ধনের মেয়াদ শেষ
+Rejection reason (required)	سبب الرفض (مطلوب)	বাতিলের কারণ (লাগবে)
+Reminder: renewal required soon	تذكير: التجديد مطلوب قريباً	মনে করানো: শিগগির নবায়ন লাগবে
+Reminders	التذكيرات	মনে করানো
+Reminders & Actions	التذكيرات والإجراءات	মনে করানো ও কাজ
+Renew Now	جدد الآن	এখনই নবায়ন
+Replace file	استبدال الملف	ফাইল বদলাও
+Replaced file	ملف مستبدل	বদলানো ফাইল
+Report output	شكل التقرير	রিপোর্টের ধরন
+Request failed	فشل الطلب	অনুরোধ যায়নি
+Request to reopen a closed day · Purchase Tax	طلب إعادة فتح يوم مقفل · ضريبة المشتريات	বন্ধ দিন আবার খোলার অনুরোধ · ক্রয় ট্যাক্স
+Required for ZATCA	مطلوب لـ ZATCA	ZATCA-র জন্য লাগবে
+Return credit	رصيد مرتجع	ফেরতের জমা
+Returns	المرتجعات	ফেরত
+Review and remove the accidental copy.	راجع وأزل النسخة المكررة.	দেখে ভুল করে হওয়া কপিটি সরাও।
+Role access changed	تغيرت صلاحيات الدور	রোলের অনুমতি বদলেছে
+Role created	أُنشئ الدور	রোল তৈরি হয়েছে
+Role given	مُنح الدور	রোল দেওয়া হয়েছে
+Role permissions added	أُضيفت صلاحيات الدور	রোলে অনুমতি যোগ হয়েছে
+Role permissions removed	أُزيلت صلاحيات من الدور	রোল থেকে অনুমতি সরানো হয়েছে
+Role renamed / status changed	تغير اسم الدور / حالته	রোলের নাম / অবস্থা বদলেছে
+Salary & Payment Entries	قيود الرواتب والدفعات	বেতন ও পেমেন্টের এন্ট্রি
+Salary Expense	مصروف الرواتب	বেতনের খরচ
+Sale Deleted	حُذف البيع	বিক্রি মোছা
+Sale Edited	عُدّل البيع	বিক্রি এডিট করা
+Sale Rate	سعر البيع	বিক্রির দাম
+Sale Return	مرتجع بيع	বিক্রি ফেরত
+Sale completed	اكتمل البيع	বিক্রি শেষ হয়েছে
+Sale options	خيارات البيع	বিক্রির বাছাই
+Sale payment	دفعة بيع	বিক্রির টাকা
+Saudi Arabia	المملكة العربية السعودية	সৌদি আরব
+Saudi Company	شركة سعودية	সৌদি কোম্পানি
+Saudi Individual Establishment	مؤسسة فردية سعودية	সৌদি একক প্রতিষ্ঠান
+Saudi VAT numbers are 15 digits.	الرقم الضريبي السعودي من 15 رقماً.	সৌদি VAT নম্বর ১৫ সংখ্যার।
+Save delivery	حفظ التوصيل	ডেলিভারি সেভ
+Save delivery changes	حفظ تغييرات التوصيل	ডেলিভারির বদল সেভ
+Search supplier…	ابحث عن مورد…	সাপ্লায়ার খোঁজো…
+Section description	وصف القسم	অংশের বিবরণ
+Section title	عنوان القسم	অংশের শিরোনাম
+Select Company	اختر الشركة	কোম্পানি বাছো
+Select Purchaser	اختر المشتري	ক্রেতা বাছো
+Select a customer	اختر عميلاً	কাস্টমার বাছো
+Select invoice	اختر الفاتورة	ইনভয়েস বাছো
+Select receipt	اختر الإيصال	রসিদ বাছো
+Selected shops	المتاجر المحددة	বাছাই করা দোকান
+Sensitive, transactions & setup	حساس ومعاملات وإعداد	সংবেদনশীল, লেনদেন ও সেটআপ
+Sent for review	أُرسل للمراجعة	যাচাইয়ে পাঠানো হয়েছে
+Settings History	سجل الإعدادات	সেটিংসের ইতিহাস
+Settings history	سجل الإعدادات	সেটিংসের ইতিহাস
+Settled	تمت التسوية	মিটেছে
+Share Documents	مشاركة المستندات	ডকুমেন্ট শেয়ার
+Shared content. A4 and 88mm by AM each lay it out to fit their size.	محتوى مشترك يرتبه كل من A4 و88mm by AM حسب مقاسه.	একই লেখা। A4 আর 88mm by AM নিজের মাপে সাজায়।
+Shop Entry	قيد المتجر	দোকানের এন্ট্রি
+Shop Entry By ShRiAh Group	قيد متجر من مجموعة ShRiAh	দোকানের এন্ট্রি, ShRiAh Group
+Shop Expense	مصروف المتجر	দোকানের খরচ
+Shop Ledger	دفتر المتجر	দোকানের খাতা
+Shop Name	اسم المتجر	দোকানের নাম
+Shop Page	صفحة المتجر	দোকানের পেজ
+Shop Purchase	شراء المتجر	দোকানের ক্রয়
+Shop Sale	بيع المتجر	দোকানের বিক্রি
+Shop Wise	حسب المتجر	দোকান ধরে
+Shop activated	فُعّل المتجر	দোকান চালু হয়েছে
+Shop archived — hidden from new entries, history kept	أُرشف المتجر — مخفي من القيود الجديدة والسجل محفوظ	দোকান আর্কাইভ হয়েছে — নতুন এন্ট্রিতে আসবে না, ইতিহাস থাকবে
+Shop cash	نقد المتجر	দোকানের নগদ
+Shop created	أُنشئ المتجر	দোকান তৈরি হয়েছে
+Shop deactivated	عُطّل المتجر	দোকান বন্ধ হয়েছে
+Shop entries	قيود المتجر	দোকানের এন্ট্রি
+Shop restored	استُعيد المتجر	দোকান ফেরানো হয়েছে
+Shop updated	حُدّث المتجر	দোকান বদলানো হয়েছে
+Shop: All shops ▾	المتجر: كل المتاجر ▾	দোকান: সব দোকান ▾
+Short Address	العنوان المختصر	ছোট ঠিকানা
+Short Name *	الاسم المختصر *	ছোট নাম *
+Short National Address	العنوان الوطني المختصر	ছোট জাতীয় ঠিকানা
+Short name	الاسم المختصر	ছোট নাম
+Show "Only X Left"	عرض "بقي X فقط"	"আর মাত্র X টি" দেখাও
+Show Best Selling Products	عرض الأكثر مبيعاً	সবচেয়ে বিক্রি হওয়া পণ্য দেখাও
+Show Call button	عرض زر الاتصال	কল বোতাম দেখাও
+Show Categories	عرض الفئات	ক্যাটাগরি দেখাও
+Show Discount Percentage	عرض نسبة الخصم	ডিসকাউন্টের শতাংশ দেখাও
+Show Featured Products	عرض المنتجات المميزة	বাছাই করা পণ্য দেখাও
+Show Hero Banner	عرض البانر الرئيسي	ওপরের বড় ব্যানার দেখাও
+Show New Arrival Section	عرض قسم الجديد	নতুন পণ্যের অংশ দেখাও
+Show Offers Section	عرض قسم العروض	অফারের অংশ দেখাও
+Show Original Price	عرض السعر الأصلي	আগের দাম দেখাও
+Show Savings Amount	عرض مبلغ التوفير	কত বাঁচল দেখাও
+Show WhatsApp button	عرض زر واتساب	WhatsApp বোতাম দেখাও
+Show bank information	عرض معلومات البنك	ব্যাংকের তথ্য দেখাও
+Show contact section on the website	عرض قسم الاتصال في الموقع	ওয়েবসাইটে যোগাযোগের অংশ দেখাও
+Show discounted prices	عرض الأسعار المخفضة	কমানো দাম দেখাও
+Show email	عرض البريد	ইমেইল দেখাও
+Show featured products only	عرض المنتجات المميزة فقط	শুধু বাছাই করা পণ্য দেখাও
+Show on website	عرض في الموقع	ওয়েবসাইটে দেখাও
+Show payment instructions	عرض تعليمات الدفع	পরিশোধের নিয়ম দেখাও
+Show phone	عرض الهاتف	ফোন দেখাও
+Show prices	عرض الأسعار	দাম দেখাও
+Show stock quantity	عرض كمية المخزون	স্টকের পরিমাণ দেখাও
+Show terms & conditions	عرض الشروط	শর্ত দেখাও
+Show website	عرض الموقع	ওয়েবসাইট দেখাও
+Show with an "Out of stock" label	عرض مع وسم "نفد المخزون"	"স্টক নেই" লেখাসহ দেখাও
+Shown on the customer storefront top carousel.	يظهر في الشريط العلوي للمتجر.	ওয়েবসাইটের ওপরের ছবির সারিতে দেখায়।
+Shown when a customer opens the website, then shrink to a small floating badge.	يظهر عند فتح الموقع ثم يتصغر إلى شارة عائمة.	কাস্টমার ওয়েবসাইট খুললে দেখায়, তারপর ছোট হয়ে যায়।
+Shows how many are left on products that allow it.	يعرض المتبقي للمنتجات التي تسمح بذلك.	যে পণ্যে চালু আছে সেখানে কত বাকি দেখায়।
+Shows the reduced price when a product has a compare price.	يعرض السعر المخفض عند وجود سعر مقارنة.	পণ্যের আগের দাম থাকলে কমানো দাম দেখায়।
+Signature area	مكان التوقيع	সইয়ের জায়গা
+Simple Shops	متاجر النقد البسيط	শুধু নগদের দোকান
+Simple banners for the home page and order success page.	بانرات بسيطة للصفحة الرئيسية وصفحة نجاح الطلب.	প্রথম পাতা ও অর্ডার হওয়ার পাতার সাধারণ ব্যানার।
+Simulation	محاكاة	পরীক্ষামূলক
+Small	صغير	ছোট
+Sort: Added	الترتيب: الإضافة	সাজাও: যোগ
+Sort: Expiry	الترتيب: الانتهاء	সাজাও: মেয়াদ
+Sort: Most urgent	الترتيب: الأكثر إلحاحاً	সাজাও: সবচেয়ে জরুরি
+Sort: Name	الترتيب: الاسم	সাজাও: নাম
+Sort: Updated	الترتيب: التحديث	সাজাও: বদলানো
+Spend categories	فئات الإنفاق	খরচের ক্যাটাগরি
+Split	تقسيم	ভাগ
+Staff can change only entries they added	يمكن للموظفين تغيير قيودهم فقط	কর্মচারী শুধু নিজের দেওয়া এন্ট্রি বদলাতে পারে
+Stamp area	مكان الختم	সিলের জায়গা
+Standard rated (S)	النسبة الأساسية (S)	সাধারণ হার (S)
+Stock Item	صنف المخزون	স্টকের পণ্য
+Stock Value	قيمة المخزون	স্টকের মূল্য
+Stock item	صنف المخزون	স্টকের পণ্য
+Stock update	تحديث المخزون	স্টক বদল
+Stock value	قيمة المخزون	স্টকের মূল্য
+Street	الشارع	রাস্তা
+Street (AR)	الشارع (عربي)	রাস্তা (আরবি)
+Street (EN)	الشارع (إنجليزي)	রাস্তা (ইংরেজি)
+Street Name	اسم الشارع	রাস্তার নাম
+Street Name (Arabic)	اسم الشارع (عربي)	রাস্তার নাম (আরবি)
+Street Name (English)	اسم الشارع (إنجليزي)	রাস্তার নাম (ইংরেজি)
+Submission behaviour	سلوك الإرسال	পাঠানোর নিয়ম
+Summary Report	تقرير ملخص	সারাংশ রিপোর্ট
+Super Admin	المدير العام	সুপার অ্যাডমিন
+Supervisor Payment	دفعة المشرف	সুপারভাইজারের পেমেন্ট
+Supplier Payment	دفعة المورد	সাপ্লায়ারের পেমেন্ট
+Supplier Purchase	شراء من المورد	সাপ্লায়ারের ক্রয়
+Supplier Summary	ملخص الموردين	সাপ্লায়ারের সারাংশ
+Supplier details	تفاصيل المورد	সাপ্লায়ারের বিবরণ
+Supplier list download	تنزيل قائمة الموردين	সাপ্লায়ারের তালিকা নামানো
+Supplier name required	اسم المورد مطلوب	সাপ্লায়ারের নাম লাগবে
+Supporting Document	مستند داعم	প্রমাণের কাগজ
+Surplus	فائض	বাড়তি
+System / Super Admin	النظام / المدير العام	সিস্টেম / সুপার অ্যাডমিন
+System qty	كمية النظام	সিস্টেমের পরিমাণ
+Tables & text	الجداول والنص	টেবিল ও লেখা
+Tax Invoice Date cannot be in the future	لا يمكن أن يكون تاريخ الفاتورة الضريبية في المستقبل	ট্যাক্স ইনভয়েসের তারিখ সামনের দিনের হতে পারে না
+Tax Invoice Number is required.	رقم الفاتورة الضريبية مطلوب.	ট্যাক্স ইনভয়েস নম্বর লাগবে।
+Tax inclusive (wholesale prices include VAT)	شامل الضريبة (أسعار الجملة تشمل الضريبة)	ট্যাক্সসহ (হোলসেলের দামে VAT আছে)
+Tax invoice	فاتورة ضريبية	ট্যাক্স ইনভয়েস
+Taxable Amount	المبلغ الخاضع للضريبة	ট্যাক্সযোগ্য টাকা
+Terms & conditions	الشروط والأحكام	শর্ত
+Text	نص	লেখা
+The customer's due adjustment will be reversed.	ستُعكس تسوية مستحق العميل.	কাস্টমারের বাকি মেলানো উল্টে যাবে।
+The deduction will be reversed.	سيُعكس الخصم.	কাটা টাকা ফিরে যাবে।
+These parts did not load	لم تُحمّل هذه الأجزاء	এগুলো লোড হয়নি
+They lose Manager/Super Admin power and keep only the roles you assign.	يفقدون صلاحية المشرف/المدير العام ويحتفظون بالأدوار التي تعينها فقط.	ম্যানেজার/সুপার অ্যাডমিনের ক্ষমতা যাবে, শুধু তোমার দেওয়া রোল থাকবে।
+This day is closed and locked.	هذا اليوم مقفل.	এই দিন বন্ধ ও লক করা।
+This day's closing	إقفال هذا اليوم	এই দিনের ক্লোজিং
+This determines which invoice format opens from the normal Invoice / Print Invoice actions. The other format remains available manually.	يحدد أي تنسيق فاتورة يُفتح من إجراءات الفاتورة العادية. ويبقى الآخر متاحاً يدوياً.	সাধারণ Invoice / Print Invoice চাপলে কোনটা খুলবে তা ঠিক করে। অন্যটা হাতে খোলা যাবে।
+This username is already taken	اسم المستخدم مستخدم مسبقاً	এই ইউজারনেম আগেই নেওয়া
+This week	هذا الأسبوع	এই সপ্তাহ
+TikTok URL	رابط تيك توك	TikTok লিংক
+Time	الوقت	সময়
+To Date	إلى تاريخ	শেষ তারিখ
+Today's bank withdrawals	سحوبات البنك اليوم	আজকের ব্যাংক উত্তোলন
+Today's cash sales by shop	المبيعات النقدية اليوم حسب المتجر	দোকান ধরে আজকের নগদ বিক্রি
+Today's expenses (non-employee)	مصروفات اليوم (غير الموظفين)	আজকের খরচ (কর্মচারী ছাড়া)
+Today's payments to employees	دفعات اليوم للموظفين	আজ কর্মচারীদের দেওয়া টাকা
+Today's purchase cash out	نقد المشتريات الخارج اليوم	আজ ক্রয়ে যাওয়া নগদ
+Tomorrow's purchases	مشتريات الغد	কালকের ক্রয়
+Total Bank Balance	إجمالي رصيد البنك	মোট ব্যাংক ব্যালেন্স
+Total Bank Sale	إجمالي البيع البنكي	মোট ব্যাংকে বিক্রি
+Total Cash Position	إجمالي الوضع النقدي	মোট নগদের অবস্থা
+Total Cash Received	إجمالي النقد المستلم	মোট নগদ পাওয়া
+Total Cash Sale	إجمالي البيع النقدي	মোট নগদ বিক্রি
+Total Due Sale	إجمالي البيع الآجل	মোট বাকিতে বিক্রি
+Total Employee Balance	إجمالي رصيد الموظفين	কর্মচারীদের মোট ব্যালেন্স
+Total Employees	إجمالي الموظفين	মোট কর্মচারী
+Total Outstanding	إجمالي المستحق	মোট বাকি
+Total POS Sale	إجمالي بيع POS	মোট POS বিক্রি
+Total Shops	إجمالي المتاجر	মোট দোকান
+Total Supplier Due	إجمالي مستحق الموردين	সাপ্লায়ারদের মোট বাকি
+Total Withdraw	إجمالي السحب	মোট উত্তোলন
+Total outstanding label	تسمية إجمالي المستحق	মোট বাকির লেখা
+Total qty	إجمالي الكمية	মোট পরিমাণ
+Total return	إجمالي المرتجع	মোট ফেরত
+Total · VAT incl.	الإجمالي · شامل الضريبة	মোট · VAT সহ
+Transaction added	أُضيفت المعاملة	লেনদেন যোগ হয়েছে
+Transaction updated	حُدّثت المعاملة	লেনদেন বদলানো হয়েছে
+Turn off	إيقاف	বন্ধ করো
+Turn off to hide all prices on the website.	أوقفه لإخفاء كل الأسعار في الموقع.	ওয়েবসাইটে সব দাম লুকাতে বন্ধ করো।
+Twitter / X URL	رابط تويتر / X	Twitter / X লিংক
+Txn categories	فئات المعاملات	লেনদেনের ক্যাটাগরি
+Type a name, amount, note, product or page.	اكتب اسماً أو مبلغاً أو ملاحظة أو منتجاً أو صفحة.	নাম, টাকা, নোট, পণ্য বা পেজ লেখো।
+Type or paste the barcode	اكتب الباركود أو الصقه	বারকোড লেখো বা পেস্ট করো
+Unarchived	أُلغيت الأرشفة	আর্কাইভ থেকে ফেরানো
+Unit	الوحدة	একক
+Unit Price	سعر الوحدة	এককের দাম
+Unknown	غير معروف	অজানা
+Unknown / Not Provided	غير معروف / غير مقدم	অজানা / দেওয়া হয়নি
+Unpaid	غير مدفوع	অপরিশোধিত
+Unpin	إلغاء التثبيت	আটকানো তুলে নাও
+Update Closing	تحديث الإقفال	ক্লোজিং বদলাও
+Update Document	تحديث المستند	ডকুমেন্ট বদলাও
+Update Purchase	تحديث الشراء	ক্রয় বদলাও
+Use Custom Price	استخدام سعر مخصص	নিজের দাম দাও
+Use Sale Price (default)	استخدام سعر البيع (افتراضي)	বিক্রির দাম (সাধারণ)
+Use Special / Compare Price	استخدام السعر الخاص / المقارن	বিশেষ / আগের দাম
+Used on every new invoice and in the ZATCA XML. Already issued invoices keep the details they were issued with.	تُستخدم في كل فاتورة جديدة وفي XML. الفواتير الصادرة تحتفظ ببياناتها.	প্রতিটি নতুন ইনভয়েস ও ZATCA XML-এ লাগে। আগেরগুলো আগের তথ্যই রাখে।
+User	المستخدم	ইউজার
+User disabled	عُطّل المستخدم	ইউজার বন্ধ হয়েছে
+User enabled	فُعّل المستخدم	ইউজার চালু হয়েছে
+Username (optional)	اسم المستخدم (اختياري)	ইউজারনেম (না দিলেও চলে)
+VAT & Tax	الضريبة	VAT ও ট্যাক্স
+VAT & tax	الضريبة	VAT ও ট্যাক্স
+VAT Amount	مبلغ الضريبة	VAT-এর টাকা
+VAT rate must be above 0 and at most 100%	يجب أن تكون نسبة الضريبة أكبر من 0 وحتى 100%	VAT হার ০-এর বেশি ও সর্বোচ্চ ১০০%
+VAT registration number	رقم التسجيل الضريبي	VAT নিবন্ধন নম্বর
+Valid format	صيغة صحيحة	গঠন ঠিক
+Validation & Readiness	التحقق والجاهزية	যাচাই ও প্রস্তুতি
+Validation & readiness	التحقق والجاهزية	যাচাই ও প্রস্তুতি
+Vault Document	مستند الخزنة	ভল্টের কাগজ
+Vault Transaction	معاملة الخزنة	ভল্টের লেনদেন
+Vault action	إجراء الخزنة	ভল্টের কাজ
+Vault category	فئة الخزنة	ভল্টের ক্যাটাগরি
+Vault document	مستند الخزنة	ভল্টের কাগজ
+Vault money	أموال الخزنة	ভল্টের টাকা
+Vault transaction	معاملة الخزنة	ভল্টের লেনদেন
+Verification Failed	فشل التحقق	যাচাই হয়নি
+Verification Notes	ملاحظات التحقق	যাচাইয়ের নোট
+Verification Pending	التحقق معلق	যাচাই বাকি
+Verification notes	ملاحظات التحقق	যাচাইয়ের নোট
+Verified	متحقق	যাচাই করা
+Verifies or rejects purchase entries, does final verification and closes the day. Cannot add entries.	يتحقق من قيود الشراء أو يرفضها ويجري التحقق النهائي ويقفل اليوم. لا يمكنه الإضافة.	ক্রয় এন্ট্রি যাচাই বা বাতিল করে, শেষ যাচাই করে ও দিন বন্ধ করে। এন্ট্রি দিতে পারে না।
+Verify / Reject	تحقق / رفض	যাচাই / বাতিল
+Verify these are intentional separate transactions.	تأكد أن هذه معاملات منفصلة مقصودة.	এগুলো ইচ্ছা করে আলাদা করা লেনদেন কি না দেখো।
+Versions & Files	الإصدارات والملفات	সংস্করণ ও ফাইল
+View & entry	عرض وإدخال	দেখা ও এন্ট্রি
+View All Authorized Purchasers	عرض كل المشترين المصرح بهم	অনুমতি আছে এমন সব ক্রেতা দেখা
+View Assigned Cashiers	عرض الكاشيرين المعينين	নিজের ক্যাশিয়ারদেরটা দেখা
+View Assigned Purchasers	عرض المشترين المعينين	নিজের ক্রেতাদেরটা দেখা
+View Company Vault	عرض خزنة الشركة	ভল্ট দেখা
+View Cost	عرض التكلفة	কেনা দাম দেখা
+View Full Details	عرض كل التفاصيل	পুরো বিবরণ দেখা
+View Own	عرض الخاص به	নিজেরটা দেখা
+View Profit	عرض الربح	লাভ দেখা
+View Sensitive Data	عرض البيانات الحساسة	সংবেদনশীল তথ্য দেখা
+View Sensitive Documents	عرض المستندات الحساسة	সংবেদনশীল কাগজ দেখা
+View Transactions	عرض المعاملات	লেনদেন দেখা
+View only	عرض فقط	শুধু দেখা
+Wallet entry updated	حُدّث قيد المحفظة	ওয়ালেট এন্ট্রি বদলানো হয়েছে
+Warehouse Entry	قيد المستودع	গুদামের এন্ট্রি
+Warehouse Purchase	شراء المستودع	গুদামের ক্রয়
+Warehouse Sale	بيع المستودع	গুদামের বিক্রি
+Warehouse entry	قيد المستودع	গুদামের এন্ট্রি
+Website Ads	إعلانات الموقع	ওয়েবসাইটের বিজ্ঞাপন
+Website Header Title	عنوان رأس الموقع	ওয়েবসাইটের ওপরের নাম
+Website order	طلب من الموقع	ওয়েবসাইটের অর্ডার
+What customers see when a product has no stock.	ما يراه العملاء عند نفاد المخزون.	পণ্যের স্টক না থাকলে কাস্টমার যা দেখে।
+WhatsApp number	رقم واتساب	WhatsApp নম্বর
+Who changed what. Secrets are never recorded.	من غيّر ماذا. لا تُسجل الأسرار أبداً.	কে কী বদলেছে। গোপন কিছু লেখা হয় না।
+Wholesale Report	تقرير الجملة	হোলসেল রিপোর্ট
+Wholesale Summary	ملخص الجملة	হোলসেলের সারাংশ
+Wholesale Value	قيمة الجملة	হোলসেলের মূল্য
+Wholesale Value = Current Stock + Receivable − Customer advances	قيمة الجملة = المخزون الحالي + المستحق − سلف العملاء	হোলসেলের মূল্য = এখনকার স্টক + পাওনা − কাস্টমারের অগ্রিম
+With difference	مع فرق	পার্থক্য আছে
+With due	مع مستحق	বাকি আছে
+Withdraw amount	مبلغ السحب	উত্তোলনের টাকা
+Write the reason	اكتب السبب	কারণ লেখো
+You don't have permission to manage Invoice Settings. Ask an admin to grant "Manage Invoice Settings" in Rules & Permission.	لا تملك صلاحية إدارة إعدادات الفاتورة. اطلب من المدير منحك "إدارة إعدادات الفاتورة".	ইনভয়েস সেটিংসের অনুমতি তোমার নেই। অ্যাডমিনকে বলো Rules & Permission-এ "Manage Invoice Settings" দিতে।
+You don't have permission to view sales returns.	لا تملك صلاحية عرض مرتجعات المبيعات.	বিক্রি ফেরত দেখার অনুমতি তোমার নেই।
+YouTube URL	رابط يوتيوب	YouTube লিংক
+Your change is dropped and the other person's stays.	يُلغى تعديلك ويبقى تعديل الشخص الآخر.	তোমার বদল বাদ যাবে, অন্যজনেরটা থাকবে।
+ZATCA connection	اتصال ZATCA	ZATCA সংযোগ
+Zero	صفر	শূন্য
+Zero-rated	صفري النسبة	শূন্য হার
+already saved	محفوظ مسبقاً	আগেই সেভ আছে
+days old	يوماً	দিনের পুরনো
+e.g. Azzouz	مثل عزوز	যেমন Azzouz
+e.g. Bata Quraish	مثل بطحاء قريش	যেমন Bata Quraish
+invoice name → product	اسم الفاتورة ← المنتج	ইনভয়েসের নাম → পণ্য
+no access	لا وصول	অনুমতি নেই
+no internet	لا إنترنت	নেট নেই
+no signal	لا إشارة	সিগন্যাল নেই
+not tested	لم يُختبر	পরীক্ষা হয়নি
+per invoice	لكل فاتورة	প্রতি ইনভয়েসে
+pieces in 1 carton	قطع في الكرتون	১ কার্টনে পিস
+same row	نفس الصف	একই সারি
+this invoice name (and item code) = this product	اسم الفاتورة هذا (ورمز الصنف) = هذا المنتج	এই ইনভয়েসের নাম (ও কোড) = এই পণ্য
+type it	اكتبه	লিখে দাও
+units returned	وحدات مرتجعة	পিস ফেরত
+view page	عرض الصفحة	পেজ দেখো
+— Select login user —	— اختر مستخدم الدخول —	— লগইন ইউজার বাছো —
+— Tomorrow Distribution	— توزيع الغد	— কালকের ভাগ
+— Total Given	— إجمالي المعطى	— মোট দেওয়া
+— Total Received	— إجمالي المستلم	— মোট পাওয়া
+— none —	— لا شيء —	— কোনোটা নয় —
+⭐ Recommended (top of home)	⭐ موصى به (أعلى الصفحة الرئيسية)	⭐ পছন্দের (প্রথম পাতার ওপরে)
+🆕 New Arrival	🆕 وصل حديثاً	🆕 নতুন পণ্য
+🏷 Offer Items	🏷 منتجات العروض	🏷 অফারের পণ্য
+🔥 Best Seller	🔥 الأكثر مبيعاً	🔥 সবচেয়ে বিক্রি
+Employee profile connection needs repair.\nThis sign-in is not connected to an employee record. Please contact your administrator.	يحتاج ربط ملف الموظف إلى إصلاح.\nهذا الدخول غير مرتبط بسجل موظف. تواصل مع المدير.	কর্মচারীর প্রোফাইল যুক্ত নেই।\nএই লগইনের সঙ্গে কোনো কর্মচারীর রেকর্ড যুক্ত নয়। অ্যাডমিনকে জানাও।
