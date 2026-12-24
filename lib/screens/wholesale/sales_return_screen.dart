@@ -31,10 +31,10 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
   final _k = GlobalKey<AsyncBodyState>();
 
   String? get _from {
-    final n = DateTime.now();
-    if (range == 'today') return DateTime(n.year, n.month, n.day).toUtc().toIso8601String();
-    if (range == 'week') return n.subtract(const Duration(days: 7)).toUtc().toIso8601String();
-    if (range == 'month') return DateTime(n.year, n.month, 1).toUtc().toIso8601String();
+    // Midnight in Saudi Arabia, whatever the phone's own clock zone is.
+    if (range == 'today') return DateTime.parse('${riyadhToday()}T00:00:00+03:00').toUtc().toIso8601String();
+    if (range == 'week') return DateTime.now().toUtc().subtract(const Duration(days: 7)).toIso8601String();
+    if (range == 'month') return DateTime.parse('${riyadhToday().substring(0, 7)}-01T00:00:00+03:00').toUtc().toIso8601String();
     return null;
   }
 

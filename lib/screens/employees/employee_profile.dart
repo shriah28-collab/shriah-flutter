@@ -33,8 +33,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
             }
           }
           final month = riyadhMonth();
-          final now = DateTime.now();
-          final pm = DateTime(now.year, now.month - 1, 1);
+          final pm = DateTime(int.parse(month.substring(0, 4)), int.parse(month.substring(5, 7)) - 1, 1);
           final pmKey = '${pm.year}-${pm.month.toString().padLeft(2, '0')}';
           final visible = entries.where((e) {
             if (typeF != 'all' && e['entry_type'] != typeF) return false;
