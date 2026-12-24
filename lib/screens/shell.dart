@@ -95,6 +95,8 @@ class ShellState extends State<Shell> {
     super.initState();
     _route = AppSession.instance.access?.primaryRoute ?? 'summary';
     WorkingDate.instance.addListener(_dateChanged);
+    _seenLook = _lookNow();
+    _look.addListener(_lookChanged);
     OrderNotifications.instance.start();
     syncUiPrefs();
     syncForOffline(); // keep the offline copies fresh in the background (ui/offline_bar.dart)
@@ -123,12 +125,24 @@ class ShellState extends State<Shell> {
   @override
   void dispose() {
     WorkingDate.instance.removeListener(_dateChanged);
+    _look.removeListener(_lookChanged);
     LocationTracker.instance.removeListener(_trk);
     OfflineQueue.instance.removeListener(syncForOffline);
     super.dispose();
   }
 
   void _dateChanged() => safeSet(() => _refresh++);
+
+  /// Another language or colour theme: the kept pages are built new, or they would stay in the old one.
+  final _look = Listenable.merge([I18n.instance, UiPrefs.instance]);
+  String _lookNow() => '${I18n.instance.lang}|${UiPrefs.instance.ui}|${UiPrefs.instance.palette}';
+  String _seenLook = '';
+  void _lookChanged() {
+    final now = _lookNow();
+    if (now == _seenLook) return;
+    _seenLook = now;
+    _dateChanged();
+  }
 
   /// Forms on a main page that is not kept (Daily Closing, Payroll, settings): ask before leaving them.
   final _guard = GlobalKey<UnsavedGuardState>();

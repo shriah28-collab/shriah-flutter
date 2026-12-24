@@ -37,7 +37,7 @@ jobs:
       - name: Patches of dart fix and dart format (only saved, not committed)
         if: contains(github.event.head_commit.message, '[fix]')
         run: |
-          dart fix --apply 2>&1 | tail -40 > ci_fix.txt
+          for c in $(flutter analyze --no-fatal-infos 2>/dev/null | grep -oE "[a-z_]+$" | sort -u | grep -v -e deprecated_member_use -e issues); do dart fix --apply --code=$c 2>&1 | tail -1 >> ci_fix.txt; done
           git diff -- lib test integration_test > ci_fix_patch.txt
           git stash -q -- lib test integration_test && git stash pop -q
           cp -r lib /tmp/lib_fixed && dart format lib test integration_test 2>&1 | tail -3 >> ci_fix.txt

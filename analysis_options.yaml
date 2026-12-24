@@ -2,3 +2,10 @@ include: package:flutter_lints/flutter.yaml
 
 formatter:
   page_width: 160
+
+linter:
+  rules:
+    # Labels, titles and empty states translate themselves while they are built. A const widget is never
+    # built again, so it would stay in the old language after a language change.
+    prefer_const_constructors: false
+    prefer_const_literals_to_create_immutables: false
