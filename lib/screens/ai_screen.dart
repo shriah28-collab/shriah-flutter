@@ -43,7 +43,7 @@ const _examples = [
   ('store-admin', 'Wholesale sale this month'),
   ('price-compare', 'Who sells Pepsi cheapest?'),
   ('purchase-tax', 'Total purchase VAT this month'),
-  ('employees', 'Which employee has the highest balance?'),
+  ('employees', 'Highest employee balance?'),
   ('company-vault', 'Which documents expire soon?'),
 ];
 
@@ -80,7 +80,7 @@ class _AiScreenState extends State<AiScreen> {
   }
 
   void _toEnd() {
-    if (scroll.hasClients) scroll.animateTo(scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    if (scroll.hasClients && _talk.isNotEmpty) scroll.animateTo(scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
   }
 
   Future<void> _saveRecent(List<String> l) async {
@@ -226,7 +226,7 @@ class _AiScreenState extends State<AiScreen> {
         if (busy) Padding(padding: const EdgeInsets.all(14), child: Row(children: [const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), const SizedBox(width: 10), Text(tr('Thinking…'), style: TextStyle(color: AppColors.muted))])),
         if (_talk.isNotEmpty && !busy) ...[
           const SizedBox(height: 8),
-          Text(tr('AI can make mistakes. Check important numbers on the page itself.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          if (_talk.any((t) => t.answer != null)) Text(tr('AI can make mistakes. Check important numbers on the page itself.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
           TextButton(onPressed: () => setState(_talk.clear), child: Text(tr('Clear conversation'))),
         ],
       ]);

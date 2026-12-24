@@ -151,26 +151,6 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
   }
   if (user != 'admin') return;
 
-  await _step('admin find image', () async {
-    final r = await callAi('img_search', {'text': 'Pepsi can'});
-    final n = (r['suggestions'] as List).length;
-    debugPrint('E2E INFO image search: $n pictures, from ${r['from']} ${r['used']} ${r['note']}');
-    if (n == 0) throw 'no pictures: ${r['note']}';
-    await _go(t, 'price-compare');
-    await _tap(t, find.byKey(const Key('pc-add-product')));
-    if (!await _waitFor(t, find.byKey(const Key('pp-name')))) throw 'product form missing';
-    await t.enterText(find.byKey(const Key('pp-name')), 'Pepsi can');
-    await _pump(t, 1);
-    await _tap(t, find.byKey(const Key('pp-find-image')));
-    await _pump(t, 15);
-    await shot(b, t, 'admin_96_find_image_auto');
-    await _tap(t, find.byKey(const Key('pp-find-image')));
-    if (!await _waitFor(t, find.byKey(const Key('fi-query')), seconds: 20)) throw 'picture list did not open';
-    await _pump(t, 8);
-    await shot(b, t, 'admin_96_find_image_list');
-    final lib = await callAi('img_search', {'text': 'pepsi  CAN'});
-    if (lib['from'] == 'api') throw 'the same words spent a second search';
-  });
   await _step('admin find image settings', () async {
     await _go(t, 'settings');
     await _tap(t, find.text('Find Image & AI'));
@@ -720,6 +700,26 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await shot(b, t, 'admin_90_product_low');
   });
 
+  await _step('admin find image', () async {
+    final r = await callAi('img_search', {'text': 'Pepsi can'});
+    final n = (r['suggestions'] as List).length;
+    debugPrint('E2E INFO image search: $n pictures, from ${r['from']} ${r['used']} ${r['note']}');
+    if (n == 0) throw 'no pictures: ${r['note']}';
+    await _go(t, 'price-compare');
+    await _tap(t, find.byKey(const Key('pc-add-product')));
+    if (!await _waitFor(t, find.byKey(const Key('pp-name')))) throw 'product form missing';
+    await t.enterText(find.byKey(const Key('pp-name')), 'Pepsi can');
+    await _pump(t, 1);
+    await _tap(t, find.byKey(const Key('pp-find-image')));
+    await _pump(t, 15);
+    await shot(b, t, 'admin_96_find_image_auto');
+    await _tap(t, find.byKey(const Key('pp-find-image')));
+    if (!await _waitFor(t, find.byKey(const Key('fi-query')), seconds: 20)) throw 'picture list did not open';
+    await _pump(t, 8);
+    await shot(b, t, 'admin_96_find_image_list');
+    final lib = await callAi('img_search', {'text': 'pepsi  CAN'});
+    if (lib['from'] == 'api') throw 'the same words spent a second search';
+  });
   await _step('admin daily closing save', () async {
     await _go(t, 'daily-closing');
     await _pump(t, 3);
