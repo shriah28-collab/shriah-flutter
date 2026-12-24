@@ -1528,119 +1528,119 @@ Picture added — tap Find image again for others	أُضيفت الصورة — 
 No good picture found — pick one	لم يتم العثور على صورة جيدة — اختر واحدة	ভালো ছবি পাওয়া যায়নি — একটা বাছো
 Find all images	ابحث عن كل الصور	সব ছবি খোঁজো
 Finding pictures…	جارٍ البحث عن الصور…	ছবি খুঁজছে…
-Product actions		প্রোডাক্ট কাজ
-Company Name *		কোম্পানির নাম *
-Company name is required		কোম্পানির নাম লিখতে হবে
-Purchase Price *		ক্রয় মূল্য *
-Invoice No.		ইনভয়েস নম্বর
-Add another invoice for this company		এই কোম্পানির জন্য আরেকটি ইনভয়েস যোগ করুন
-Each invoice is saved as its own price in the company history.		প্রতিটা ইনভয়েস আলাদা দাম হিসেবে কোম্পানির ইতিহাসে সেভ হবে।
-Adding prices is not allowed		দাম যোগ করার অনুমতি নেই
-Invalid sale price		সেল মূল্য ভুল
-Pieces per carton must be a positive whole number		কার্টনে কয়টি পিস তা পূর্ণ সংখ্যা হতে হবে
-Background could not be removed		ব্যাকগ্রাউন্ড সরানো যায়নি
-Could not rotate the photo		ছবি ঘোরানো যায়নি
-Could not save		সেভ করা যায়নি
-Could not refresh product		প্রোডাক্ট রিফ্রেশ করা যায়নি
-Could not load products		প্রোডাক্ট লোড করা যায়নি
-Could not load products · Retry		প্রোডাক্ট লোড হয়নি · আবার চেষ্টা করুন
-Could not load the product and its prices. Please retry.		প্রোডাক্ট ও দাম লোড হয়নি। আবার চেষ্টা করুন।
-Could not look up barcode		বারকোড খোঁজা যায়নি
-Could not save favorites		পছন্দের তালিকা সেভ হয়নি
-Could not recognise the product		প্রোডাক্টটি চেনা যায়নি
-Barcode lookup failed. Please retry.		বারকোড খোঁজা ব্যর্থ। আবার চেষ্টা করুন।
-Barcode lookup failed. Scan it again.		বারকোড খোঁজা ব্যর্থ। আবার স্ক্যান করুন।
-All price records for this product will also be removed. This action cannot be undone.		এই প্রোডাক্টের সব দামের রেকর্ডও মুছে যাবে। এটা আর ফেরানো যাবে না।
-All product photos are already clean		সব প্রোডাক্টের ছবি আগেই পরিষ্কার
-BEST		সেরা
-BUY		ক্রয়
-Inv		ইনভ
-Checking which products already exist…		কোন প্রোডাক্ট আগে থেকেই আছে তা দেখা হচ্ছে…
-Clear search		সার্চ মুছুন
-Scanned products		স্ক্যান করা প্রোডাক্ট
-Scanned		স্ক্যান হয়েছে
-Matched		মিলেছে
-Not found		পাওয়া যায়নি
-Nothing scanned yet.		এখনো কিছু স্ক্যান হয়নি।
-Undo last scan		শেষ স্ক্যান আনডু করুন
-Keep		রাখুন
-Right		ঠিক
-Wrong		ভুল
-Right — remember this		ঠিক — এটা মনে রাখো
-Wrong — pick the right one		ভুল — সঠিকটি বেছে নাও
-Didn't catch that — try again		শোনা যায়নি — আবার চেষ্টা করুন
-Didn't hear anything — try again		কিছু শোনা যায়নি — আবার চেষ্টা করুন
-Microphone not allowed here. Tip: use the 🎤 on your keyboard, or update the app.		এখানে মাইক্রোফোনের অনুমতি নেই। কীবোর্ডের 🎤 ব্যবহার করুন, বা অ্যাপ আপডেট করুন।
-Microphone not available		মাইক্রোফোন পাওয়া যাচ্ছে না
-Name says another pack size		নামে অন্য প্যাক সাইজ লেখা আছে
-Price comparison mode		দাম তুলনার মোড
-Lowest recorded price per company · All dates		কোম্পানি প্রতি সবচেয়ে কম রেকর্ড করা দাম · সব তারিখ
-Set pieces per carton to include per-piece prices in comparisons, exports and shares.		তুলনা, এক্সপোর্ট ও শেয়ারে পিস-দাম দেখাতে কার্টনে কয়টি পিস তা সেট করুন।
-Retry loading prices		দাম আবার লোড করুন
-pcs not set		পিস সেট নেই
-set pcs/ctn		পিস/কার্টন সেট করুন
-Search product…		প্রোডাক্ট খুঁজুন…
-Find a product…		প্রোডাক্ট খুঁজুন…
-Show earlier purchases		আগের কেনাকাটা দেখুন
-Start New		নতুন শুরু করুন
-Resume Previous Draft		আগের ড্রাফট চালু রাখুন
-Discard Draft		ড্রাফট বাদ দিন
-Discard Changes		পরিবর্তন বাদ দিন
-Save Draft & Close		ড্রাফট সেভ করে বন্ধ করুন
-Unfinished product		অসম্পূর্ণ প্রোডাক্ট
-Unfinished price		অসম্পূর্ণ দাম
-Draft saved		ড্রাফট সেভ হয়েছে
-Remove invoice		ইনভয়েস সরান
-You did not finish the last form. Pick one:		আগের ফর্মটি শেষ হয়নি। একটি বেছে নিন:
-Scan or type		স্ক্যান করুন বা লিখুন
-e.g. 24		যেমন ২৪
-e.g. 378071		যেমন ৩৭৮০৭১
-Remove link		লিংক সরান
-Link removed		লিংক সরানো হয়েছে
-Remove rule		নিয়ম সরান
-Regenerate		আবার তৈরি করুন
-Retry failed		ব্যর্থগুলো আবার চেষ্টা
-Pause		থামান
-Progress		অগ্রগতি
-Completed		সম্পন্ন
-Total products		মোট প্রোডাক্ট
-Total tags		মোট ট্যাগ
-No tags		কোনো ট্যাগ নেই
-Delete tag		ট্যাগ মুছুন
-Add your own tag		নিজের ট্যাগ যোগ করুন
-AI search tags		AI সার্চ ট্যাগ
-Mini player (watch while using the app)		মিনি প্লেয়ার (অ্যাপ ব্যবহার করতে করতে দেখুন)
-The video for this page is coming soon.		এই পেজের ভিডিও শীঘ্রই আসছে।
-Recent		সাম্প্রতিক
-Scan another page		আরেক পাতা স্ক্যান করুন
-Max 6 pages per invoice.		প্রতি ইনভয়েসে সর্বোচ্চ ৬ পাতা।
-No company found		কোনো কোম্পানি পাওয়া যায়নি
-Search company		কোম্পানি খুঁজুন
-Sample invoice		নমুনা ইনভয়েস
-No rules yet		এখনো কোনো নিয়ম নেই
-Loading rules…		নিয়ম লোড হচ্ছে…
-Teach a company once — its invoices are then read the same way every time.		একবার কোম্পানিকে শেখান — তারপর তার ইনভয়েস সবসময় একইভাবে পড়া হবে।
-Rule needs fixing		নিয়ম ঠিক করা দরকার
-Nothing here		এখানে কিছু নেই
-Not this product		এটি এই প্রোডাক্ট নয়
-Pick the company first.		আগে কোম্পানি বেছে নিন।
-Nothing to save — tick the rows you want to import.		সেভ করার কিছু নেই — যেগুলো ইমপোর্ট করবেন সেগুলোতে টিক দিন।
-No pages found in that file.		ফাইলে কোনো পাতা পাওয়া যায়নি।
-These got more expensive — check their sale price		এগুলোর দাম বেড়েছে — বিক্রয় মূল্য দেখে নিন
-Type a percent, e.g. 15		শতাংশ লিখুন, যেমন ১৫
-memo not attached		মেমো যুক্ত নেই
-no photo		ছবি নেই
-view scan		স্ক্যান দেখুন
-Blue = typed by you (kept on regenerate) · grey = AI · tap a tag to turn it off		নীল = আপনার লেখা (আবার তৈরিতেও থাকবে) · ধূসর = AI · ট্যাগে চাপ দিলে বন্ধ হবে
-Blue = taught here · grey = learned from “Wrong? Pick” / searches		নীল = এখানে শেখানো · ধূসর = “ভুল? বাছাই” / সার্চ থেকে শেখা
-None yet		এখনো কিছু নেই
-Nothing yet		এখনো কিছু নেই
-Failed products will be tried again		ব্যর্থ প্রোডাক্ট আবার চেষ্টা হবে
-Tags will be made again		ট্যাগ আবার তৈরি হবে
-English, Arabic, Bangla, Banglish and voice variations, made in the background.		ইংরেজি, আরবি, বাংলা, বাংলিশ ও ভয়েসের বিভিন্ন রূপ — পেছনে তৈরি হয়।
-AI finds the company from the invoice		AI ইনভয়েস থেকে কোম্পানি খুঁজবে
-Scan one invoice of this company.		এই কোম্পানির একটি ইনভয়েস স্ক্যান করুন।
-Teach a company once		একবার কোম্পানি শেখান
+Product actions	إجراءات المنتج	প্রোডাক্ট কাজ
+Company Name *	اسم الشركة *	কোম্পানির নাম *
+Company name is required	اسم الشركة مطلوب	কোম্পানির নাম লিখতে হবে
+Purchase Price *	سعر الشراء *	ক্রয় মূল্য *
+Invoice No.	رقم الفاتورة	ইনভয়েস নম্বর
+Add another invoice for this company	إضافة فاتورة أخرى لهذه الشركة	এই কোম্পানির জন্য আরেকটি ইনভয়েস যোগ করুন
+Each invoice is saved as its own price in the company history.	كل فاتورة تُحفظ كسعر مستقل في سجل الشركة.	প্রতিটা ইনভয়েস আলাদা দাম হিসেবে কোম্পানির ইতিহাসে সেভ হবে।
+Adding prices is not allowed	إضافة الأسعار غير مسموحة	দাম যোগ করার অনুমতি নেই
+Invalid sale price	سعر بيع غير صالح	সেল মূল্য ভুল
+Pieces per carton must be a positive whole number	عدد القطع في الكرتون يجب أن يكون رقماً صحيحاً موجباً	কার্টনে কয়টি পিস তা পূর্ণ সংখ্যা হতে হবে
+Background could not be removed	تعذرت إزالة الخلفية	ব্যাকগ্রাউন্ড সরানো যায়নি
+Could not rotate the photo	تعذر تدوير الصورة	ছবি ঘোরানো যায়নি
+Could not save	تعذر الحفظ	সেভ করা যায়নি
+Could not refresh product	تعذر تحديث المنتج	প্রোডাক্ট রিফ্রেশ করা যায়নি
+Could not load products	تعذر تحميل المنتجات	প্রোডাক্ট লোড করা যায়নি
+Could not load products · Retry	تعذر تحميل المنتجات · أعد المحاولة	প্রোডাক্ট লোড হয়নি · আবার চেষ্টা করুন
+Could not load the product and its prices. Please retry.	تعذر تحميل المنتج وأسعاره. أعد المحاولة.	প্রোডাক্ট ও দাম লোড হয়নি। আবার চেষ্টা করুন।
+Could not look up barcode	تعذر البحث عن الباركود	বারকোড খোঁজা যায়নি
+Could not save favorites	تعذر حفظ المفضلة	পছন্দের তালিকা সেভ হয়নি
+Could not recognise the product	تعذر التعرف على المنتج	প্রোডাক্টটি চেনা যায়নি
+Barcode lookup failed. Please retry.	فشل البحث عن الباركود. أعد المحاولة.	বারকোড খোঁজা ব্যর্থ। আবার চেষ্টা করুন।
+Barcode lookup failed. Scan it again.	فشل البحث عن الباركود. امسحه مجدداً.	বারকোড খোঁজা ব্যর্থ। আবার স্ক্যান করুন।
+All price records for this product will also be removed. This action cannot be undone.	ستُزال كل أسعار هذا المنتج أيضاً. لا يمكن التراجع.	এই প্রোডাক্টের সব দামের রেকর্ডও মুছে যাবে। এটা আর ফেরানো যাবে না।
+All product photos are already clean	كل صور المنتجات نظيفة	সব প্রোডাক্টের ছবি আগেই পরিষ্কার
+BEST	الأفضل	সেরা
+BUY	شراء	ক্রয়
+Inv	فاتورة	ইনভ
+Checking which products already exist…	جارٍ التحقق من المنتجات الموجودة…	কোন প্রোডাক্ট আগে থেকেই আছে তা দেখা হচ্ছে…
+Clear search	مسح البحث	সার্চ মুছুন
+Scanned products	المنتجات الممسوحة	স্ক্যান করা প্রোডাক্ট
+Scanned	تم المسح	স্ক্যান হয়েছে
+Matched	مطابق	মিলেছে
+Not found	غير موجود	পাওয়া যায়নি
+Nothing scanned yet.	لم يُمسح شيء بعد.	এখনো কিছু স্ক্যান হয়নি।
+Undo last scan	تراجع عن آخر مسح	শেষ স্ক্যান আনডু করুন
+Keep	إبقاء	রাখুন
+Right	صحيح	ঠিক
+Wrong	خطأ	ভুল
+Right — remember this	صحيح — تذكّر هذا	ঠিক — এটা মনে রাখো
+Wrong — pick the right one	خطأ — اختر الصحيح	ভুল — সঠিকটি বেছে নাও
+Didn't catch that — try again	لم أفهم — حاول مجدداً	শোনা যায়নি — আবার চেষ্টা করুন
+Didn't hear anything — try again	لم أسمع شيئاً — حاول مجدداً	কিছু শোনা যায়নি — আবার চেষ্টা করুন
+Microphone not allowed here. Tip: use the 🎤 on your keyboard, or update the app.	الميكروفون غير مسموح هنا. نصيحة: استخدم 🎤 في لوحة المفاتيح أو حدّث التطبيق.	এখানে মাইক্রোফোনের অনুমতি নেই। কীবোর্ডের 🎤 ব্যবহার করুন, বা অ্যাপ আপডেট করুন।
+Microphone not available	الميكروفون غير متوفر	মাইক্রোফোন পাওয়া যাচ্ছে না
+Name says another pack size	الاسم يذكر حجم عبوة آخر	নামে অন্য প্যাক সাইজ লেখা আছে
+Price comparison mode	وضع مقارنة الأسعار	দাম তুলনার মোড
+Lowest recorded price per company · All dates	أقل سعر مسجل لكل شركة · كل التواريخ	কোম্পানি প্রতি সবচেয়ে কম রেকর্ড করা দাম · সব তারিখ
+Set pieces per carton to include per-piece prices in comparisons, exports and shares.	حدد عدد القطع في الكرتون لإظهار سعر القطعة في المقارنات والتصدير والمشاركة.	তুলনা, এক্সপোর্ট ও শেয়ারে পিস-দাম দেখাতে কার্টনে কয়টি পিস তা সেট করুন।
+Retry loading prices	إعادة تحميل الأسعار	দাম আবার লোড করুন
+pcs not set	القطع غير محددة	পিস সেট নেই
+set pcs/ctn	حدد قطعة/كرتون	পিস/কার্টন সেট করুন
+Search product…	ابحث عن منتج…	প্রোডাক্ট খুঁজুন…
+Find a product…	جد منتجاً…	প্রোডাক্ট খুঁজুন…
+Show earlier purchases	عرض المشتريات السابقة	আগের কেনাকাটা দেখুন
+Start New	بدء جديد	নতুন শুরু করুন
+Resume Previous Draft	متابعة المسودة السابقة	আগের ড্রাফট চালু রাখুন
+Discard Draft	تجاهل المسودة	ড্রাফট বাদ দিন
+Discard Changes	تجاهل التغييرات	পরিবর্তন বাদ দিন
+Save Draft & Close	حفظ المسودة والإغلاق	ড্রাফট সেভ করে বন্ধ করুন
+Unfinished product	منتج غير مكتمل	অসম্পূর্ণ প্রোডাক্ট
+Unfinished price	سعر غير مكتمل	অসম্পূর্ণ দাম
+Draft saved	حُفظت المسودة	ড্রাফট সেভ হয়েছে
+Remove invoice	إزالة الفاتورة	ইনভয়েস সরান
+You did not finish the last form. Pick one:	لم تُكمل النموذج الأخير. اختر واحداً:	আগের ফর্মটি শেষ হয়নি। একটি বেছে নিন:
+Scan or type	امسح أو اكتب	স্ক্যান করুন বা লিখুন
+e.g. 24	مثل 24	যেমন ২৪
+e.g. 378071	مثل 378071	যেমন ৩৭৮০৭১
+Remove link	إزالة الرابط	লিংক সরান
+Link removed	أُزيل الرابط	লিংক সরানো হয়েছে
+Remove rule	إزالة القاعدة	নিয়ম সরান
+Regenerate	إعادة الإنشاء	আবার তৈরি করুন
+Retry failed	إعادة محاولة الفاشل	ব্যর্থগুলো আবার চেষ্টা
+Pause	إيقاف مؤقت	থামান
+Progress	التقدم	অগ্রগতি
+Completed	مكتمل	সম্পন্ন
+Total products	إجمالي المنتجات	মোট প্রোডাক্ট
+Total tags	إجمالي الوسوم	মোট ট্যাগ
+No tags	لا وسوم	কোনো ট্যাগ নেই
+Delete tag	حذف الوسم	ট্যাগ মুছুন
+Add your own tag	أضف وسمك	নিজের ট্যাগ যোগ করুন
+AI search tags	وسوم البحث بالذكاء الاصطناعي	AI সার্চ ট্যাগ
+Mini player (watch while using the app)	مشغل مصغر (شاهد أثناء استخدام التطبيق)	মিনি প্লেয়ার (অ্যাপ ব্যবহার করতে করতে দেখুন)
+The video for this page is coming soon.	فيديو هذه الصفحة قريباً.	এই পেজের ভিডিও শীঘ্রই আসছে।
+Recent	الأخيرة	সাম্প্রতিক
+Scan another page	مسح صفحة أخرى	আরেক পাতা স্ক্যান করুন
+Max 6 pages per invoice.	6 صفحات كحد أقصى لكل فاتورة.	প্রতি ইনভয়েসে সর্বোচ্চ ৬ পাতা।
+No company found	لم يُعثر على شركة	কোনো কোম্পানি পাওয়া যায়নি
+Search company	ابحث عن شركة	কোম্পানি খুঁজুন
+Sample invoice	فاتورة نموذجية	নমুনা ইনভয়েস
+No rules yet	لا قواعد بعد	এখনো কোনো নিয়ম নেই
+Loading rules…	جارٍ تحميل القواعد…	নিয়ম লোড হচ্ছে…
+Teach a company once — its invoices are then read the same way every time.	علّم شركة مرة واحدة — ثم تُقرأ فواتيرها بنفس الطريقة كل مرة.	একবার কোম্পানিকে শেখান — তারপর তার ইনভয়েস সবসময় একইভাবে পড়া হবে।
+Rule needs fixing	القاعدة تحتاج إصلاحاً	নিয়ম ঠিক করা দরকার
+Nothing here	لا شيء هنا	এখানে কিছু নেই
+Not this product	ليس هذا المنتج	এটি এই প্রোডাক্ট নয়
+Pick the company first.	اختر الشركة أولاً.	আগে কোম্পানি বেছে নিন।
+Nothing to save — tick the rows you want to import.	لا شيء للحفظ — حدد الصفوف التي تريد استيرادها.	সেভ করার কিছু নেই — যেগুলো ইমপোর্ট করবেন সেগুলোতে টিক দিন।
+No pages found in that file.	لا صفحات في ذلك الملف.	ফাইলে কোনো পাতা পাওয়া যায়নি।
+These got more expensive — check their sale price	ارتفع سعر هذه — راجع سعر بيعها	এগুলোর দাম বেড়েছে — বিক্রয় মূল্য দেখে নিন
+Type a percent, e.g. 15	اكتب نسبة، مثل 15	শতাংশ লিখুন, যেমন ১৫
+memo not attached	المذكرة غير مرفقة	মেমো যুক্ত নেই
+no photo	لا صورة	ছবি নেই
+view scan	عرض المسح	স্ক্যান দেখুন
+Blue = typed by you (kept on regenerate) · grey = AI · tap a tag to turn it off	الأزرق = كتبته أنت (يبقى عند إعادة الإنشاء) · الرمادي = ذكاء اصطناعي · اضغط الوسم لإيقافه	নীল = আপনার লেখা (আবার তৈরিতেও থাকবে) · ধূসর = AI · ট্যাগে চাপ দিলে বন্ধ হবে
+Blue = taught here · grey = learned from “Wrong? Pick” / searches	الأزرق = عُلّم هنا · الرمادي = من "خطأ؟ اختر" / عمليات البحث	নীল = এখানে শেখানো · ধূসর = “ভুল? বাছাই” / সার্চ থেকে শেখা
+None yet	لا شيء بعد	এখনো কিছু নেই
+Nothing yet	لا شيء بعد	এখনো কিছু নেই
+Failed products will be tried again	ستُعاد محاولة المنتجات الفاشلة	ব্যর্থ প্রোডাক্ট আবার চেষ্টা হবে
+Tags will be made again	ستُنشأ الوسوم مجدداً	ট্যাগ আবার তৈরি হবে
+English, Arabic, Bangla, Banglish and voice variations, made in the background.	أشكال إنجليزية وعربية وبنغالية وصوتية تُنشأ في الخلفية.	ইংরেজি, আরবি, বাংলা, বাংলিশ ও ভয়েসের বিভিন্ন রূপ — পেছনে তৈরি হয়।
+AI finds the company from the invoice	يجد الذكاء الاصطناعي الشركة من الفاتورة	AI ইনভয়েস থেকে কোম্পানি খুঁজবে
+Scan one invoice of this company.	امسح فاتورة واحدة لهذه الشركة.	এই কোম্পানির একটি ইনভয়েস স্ক্যান করুন।
+Teach a company once	علّم الشركة مرة واحدة	একবার কোম্পানি শেখান
 Ahsan Account	حساب أحسن	আহসান অ্যাকাউন্ট
 Admin only · Income & expenses	للمدير فقط · الدخل والمصروفات	শুধু অ্যাডমিন · আয় ও খরচ
 Copy summary	نسخ الملخص	সারাংশ কপি করুন
@@ -1874,3 +1874,1094 @@ Invoice import	استيراد فاتورة	ইনভয়েস ইমপোর
 Invoice rule	قاعدة الفاتورة	ইনভয়েস নিয়ম
 h ago	ساعة مضت	ঘণ্টা আগে
 It also refreshes by itself every few hours while the phone has internet, even when the app is closed.	ويتحدث تلقائياً كل بضع ساعات ما دام في الهاتف إنترنت، حتى والتطبيق مغلق.	ফোনে ইন্টারনেট থাকলে অ্যাপ বন্ধ থাকলেও কয়েক ঘণ্টা পরপর নিজে থেকে আপডেট হয়।
+"Other" with a written explanation is always available.	خيار "أخرى" مع شرح مكتوب متاح دائماً.	লিখিত কারণসহ "অন্যান্য" সব সময় বেছে নেওয়া যায়।
+"Own shop" hides other shops' papers and also stops adding, editing or deleting them. Papers with no shop are hidden too.	"متجره فقط" يخفي أوراق المتاجر الأخرى ويمنع إضافتها أو تعديلها أو حذفها. والأوراق بلا متجر تُخفى أيضاً.	"নিজের দোকান" দিলে অন্য দোকানের কাগজ দেখা, যোগ, বদল বা মোছা যাবে না। দোকান লেখা নেই এমন কাগজও দেখা যাবে না।
++ Price Compare & My Wallet	+ مقارنة الأسعار ومحفظتي	+ দাম তুলনা ও আমার ওয়ালেট
+1 year	سنة واحدة	১ বছর
+1 · Choose role	1 · اختر الدور	১ · রোল বাছো
+2 · Which shops?	2 · أي المتاجر؟	২ · কোন দোকান?
+3 wrong passwords	3 محاولات بكلمة مرور خاطئة	৩ বার ভুল পাসওয়ার্ড
+7 days	7 أيام	৭ দিন
+A "Pre-Order" badge is shown on out-of-stock products instead of "Out of Stock". Customers can add up to	تظهر شارة "طلب مسبق" على المنتجات النافدة بدلاً من "نفد المخزون". يمكن للعميل إضافة حتى	স্টক শেষ পণ্যে "স্টক নেই"-এর বদলে "আগাম অর্ডার" লেখা দেখাবে। কাস্টমার যোগ করতে পারবে সর্বোচ্চ
+A company with this exact name or short name already exists.	توجد شركة بهذا الاسم أو الاسم المختصر.	এই নাম বা ছোট নামের কোম্পানি আগেই আছে।
+A needed field is empty.	حقل مطلوب فارغ.	দরকারি একটি ঘর ফাঁকা আছে।
+A new product can be created.	يمكن إنشاء منتج جديد.	নতুন পণ্য বানানো যাবে।
+A role with this name already exists	يوجد دور بهذا الاسم	এই নামের রোল আগেই আছে
+A user with several roles gets everything from all of them.	من لديه عدة أدوار يحصل على صلاحياتها كلها.	একজনের একাধিক রোল থাকলে সবগুলোর অনুমতি পায়।
+ALL SHOP HIDE	إخفاء كل المتاجر	সব দোকান লুকানো
+ALL SHOP VIEW	عرض كل المتاجر	সব দোকান দেখা
+Access & roles	الصلاحيات والأدوار	অনুমতি ও রোল
+Active (shown in search)	نشط (يظهر في البحث)	সক্রিয় (খোঁজায় দেখাবে)
+Active employee	موظف نشط	সক্রিয় কর্মচারী
+Active session	جلسة نشطة	চালু লগইন
+Active — can sign in if login is enabled.	نشط — يمكنه الدخول إذا كان تسجيل الدخول مفعلاً.	সক্রিয় — লগইন চালু থাকলে ঢুকতে পারবে।
+Actual Cash In Hand	النقد الفعلي في اليد	হাতে আসল নগদ
+Add Cash Field	إضافة خانة نقد	নগদের ঘর যোগ
+Add Company Transaction	إضافة معاملة للشركة	কোম্পানির লেনদেন যোগ
+Add Document	إضافة مستند	ডকুমেন্ট যোগ
+Add Holder	إضافة حامل نقد	টাকা যার কাছে তার নাম যোগ
+Add Next Action	إضافة الإجراء التالي	পরের কাজ যোগ
+Add Shop	إضافة متجر	দোকান যোগ
+Add Wholesale Expense	إضافة مصروف الجملة	হোলসেলের খরচ যোগ
+Add a new customer	إضافة عميل جديد	নতুন কাস্টমার যোগ
+Add any context about today's closing…	أضف أي ملاحظة عن إقفال اليوم…	আজকের ক্লোজিং নিয়ে কিছু বলার থাকলে লেখো…
+Add at least one item	أضف صنفاً واحداً على الأقل	অন্তত একটি পণ্য যোগ করো
+Add company	إضافة شركة	কোম্পানি যোগ
+Add employee	إضافة موظف	কর্মচারী যোগ
+Add every person or location that physically holds cash.	أضف كل شخص أو مكان يوجد فيه نقد.	যার কাছে বা যেখানে নগদ টাকা আছে, সবগুলো যোগ করো।
+Add invoice photo	إضافة صورة الفاتورة	ইনভয়েসের ছবি যোগ
+Add notes (optional)	أضف ملاحظات (اختياري)	নোট লেখো (না দিলেও চলে)
+Add product — search by name or barcode…	أضف منتجاً — ابحث بالاسم أو الباركود…	পণ্য যোগ — নাম বা বারকোড দিয়ে খোঁজো…
+Add products	إضافة منتجات	পণ্য যোগ
+Add products to	إضافة منتجات إلى	পণ্য যোগ হবে:
+Added	أُضيف	যোগ হয়েছে
+Admin	المدير	অ্যাডমিন
+Admin only.	للمدير فقط.	শুধু অ্যাডমিন।
+Admin — full access to everything.	مدير — صلاحية كاملة لكل شيء.	অ্যাডমিন — সবকিছুর পুরো অনুমতি।
+Admin/manager only	للمدير أو المشرف فقط	শুধু অ্যাডমিন/ম্যানেজার
+Admins always have full access. Tick the roles allowed for each action. A user with several roles gets every right any of their roles has. Users also need the "Company Vault" page turned on in Rules & Permission.	للمديرين صلاحية كاملة دائماً. حدد الأدوار المسموح لها بكل إجراء. من لديه عدة أدوار يحصل على حقوقها كلها. ويجب أيضاً تفعيل صفحة "خزنة الشركة" في القواعد والصلاحيات.	অ্যাডমিনের সব অনুমতি সব সময় থাকে। প্রতিটি কাজের জন্য কোন রোল পারবে তা টিক দাও। একাধিক রোল থাকলে সবগুলোর অনুমতি পায়। Rules & Permission-এ "Company Vault" পেজও চালু থাকতে হবে।
+Advance owed	السلفة المستحقة	অগ্রিম বাকি
+Advanced: individual permissions	متقدم: صلاحيات فردية	বিস্তারিত: আলাদা আলাদা অনুমতি
+Advances	السلف	অগ্রিম
+Advances are deducted.	تُخصم السلف.	অগ্রিম কেটে রাখা হয়।
+After closing:	بعد الإقفال:	বন্ধ করার পর:
+After the admin approves, do the same action again.	بعد موافقة المدير، كرر الإجراء نفسه.	অ্যাডমিন অনুমোদন দিলে কাজটি আবার করো।
+All Authorized Shops	كل المتاجر المصرح بها	অনুমতি আছে এমন সব দোকান
+All Companies	كل الشركات	সব কোম্পানি
+All Purchasers	كل المشترين	সব ক্রেতা
+All Shops · Recent Entries	كل المتاجر · آخر القيود	সব দোকান · সাম্প্রতিক এন্ট্রি
+All changes saved	حُفظت كل التغييرات	সব পরিবর্তন সেভ হয়েছে
+All new entries, edits, deletes and restores	كل القيود الجديدة والتعديلات والحذف والاستعادة	সব নতুন এন্ট্রি, এডিট, মোছা ও ফেরানো
+All paid	الكل مدفوع	সব পরিশোধ
+All products loaded	تم تحميل كل المنتجات	সব পণ্য দেখানো হয়েছে
+All settlements	كل التسويات	সব ধরনের নিষ্পত্তি
+All slips PDF	PDF لكل القسائم	সব স্লিপের PDF
+All stock levels look good.	كل مستويات المخزون جيدة.	সব পণ্যের স্টক ঠিক আছে।
+All transactions	كل المعاملات	সব লেনদেন
+All transactions, purchases, expenses and company entries in this month are locked. Reopen to make changes.	كل معاملات ومشتريات ومصروفات وقيود الشركة في هذا الشهر مقفلة. أعد فتحه لإجراء تغييرات.	এই মাসের সব লেনদেন, ক্রয়, খরচ ও কোম্পানির এন্ট্রি বন্ধ। বদলাতে হলে মাস আবার খোলো।
+Allocate advance	تخصيص السلفة	অগ্রিম মেলানো
+Allocated	مخصص	মেলানো হয়েছে
+Allocation amount	مبلغ التخصيص	মেলানোর টাকা
+Allocation history	سجل التخصيص	মেলানোর ইতিহাস
+Allow App Login to create the employee's sign-in.	فعّل الدخول إلى التطبيق لإنشاء حساب الموظف.	কর্মচারীর লগইন বানাতে "App Login" চালু করো।
+Allow location	السماح بالموقع	লোকেশনের অনুমতি দাও
+Already entered on	سُجل مسبقاً في	আগেই লেখা হয়েছে
+Already in the list — tap to open it	موجود في القائمة — اضغط لفتحه	তালিকায় আছে — চাপলে খুলবে
+Also record payment transaction	سجّل معاملة الدفع أيضاً	পেমেন্টের লেনদেনও লেখো
+Always on: long invoices continue onto page 2, 3 and so on at normal size, with the table header repeated, "Page X of Y" at the bottom and totals kept together. This can't be turned off.	مفعّل دائماً: الفواتير الطويلة تستمر في صفحات 2 و3 وما بعدها بالحجم العادي، مع تكرار رأس الجدول و"صفحة X من Y" أسفلها وإبقاء الإجماليات معاً. لا يمكن إيقافه.	সব সময় চালু: লম্বা ইনভয়েস স্বাভাবিক মাপে ২, ৩ বা আরও পাতায় যায়, প্রতি পাতায় টেবিলের শিরোনাম, নিচে "Page X of Y" আর মোট একসঙ্গে থাকে। এটা বন্ধ করা যায় না।
+Amount (SAR) *	المبلغ (ريال) *	টাকা (SAR) *
+Analyze Closing	تحليل الإقفال	ক্লোজিং যাচাই
+Any	أي	যেকোনো
+Any Diff	أي فرق	যেকোনো পার্থক্য
+App	التطبيق	অ্যাপ
+App login not enabled	دخول التطبيق غير مفعل	অ্যাপ লগইন চালু নেই
+Application display name is required	اسم عرض التطبيق مطلوب	অ্যাপে দেখানো নাম লাগবে
+Apply Stock	تطبيق المخزون	স্টকে বসাও
+Apply Stock Count?	تطبيق جرد المخزون؟	গোনা স্টক বসাবে?
+Apply This Stock Count	تطبيق هذا الجرد	এই গোনা বসাও
+Apply a payment against open dues or as advance.	خصص الدفعة للمستحقات أو كسلفة.	বাকির বিপরীতে বা অগ্রিম হিসেবে টাকা বসাও।
+Approve & adjust stock	اعتماد وتعديل المخزون	অনুমোদন ও স্টক ঠিক করা
+Approve Stock Count	اعتماد جرد المخزون	স্টক গোনা অনুমোদন
+Approve without them	اعتماد بدونها	ওগুলো ছাড়াই অনুমোদন
+Approved	معتمد	অনুমোদিত
+Archive Company	أرشفة الشركة	কোম্পানি আর্কাইভ
+Are you sure you want to finish this Stock Count? System stock will be replaced by the counted quantities and the comparison report will be generated. This cannot be undone.	هل تريد إنهاء الجرد؟ سيُستبدل مخزون النظام بالكميات المعدودة ويُنشأ تقرير المقارنة. لا يمكن التراجع.	স্টক গোনা শেষ করবে? সিস্টেমের স্টক গোনা সংখ্যায় বদলে যাবে এবং তুলনার রিপোর্ট তৈরি হবে। এটা ফেরানো যাবে না।
+Ask ShRiAh AI	اسأل ShRiAh AI	ShRiAh AI-কে জিজ্ঞেস করো
+Assign role	تعيين دور	রোল দাও
+Assigned Employees	الموظفون المعينون	যাদের দেওয়া হয়েছে
+Assignment saved	حُفظ التعيين	রোল দেওয়া সেভ হয়েছে
+Attachment (image or PDF)	مرفق (صورة أو PDF)	সংযুক্তি (ছবি বা PDF)
+Attachments	المرفقات	সংযুক্তি
+Audit History	سجل التدقيق	যাচাইয়ের ইতিহাস
+Auto from	تلقائي من	নিজে থেকে এসেছে:
+Auto-filled from	تعبئة تلقائية من	নিজে থেকে বসেছে:
+Automatic	تلقائي	স্বয়ংক্রিয়
+Available	متاح	আছে
+Average	المتوسط	গড়
+Backdated entries are not allowed for your account	القيود بتاريخ سابق غير مسموحة لحسابك	তোমার অ্যাকাউন্টে পেছনের তারিখের এন্ট্রি দেওয়া যাবে না
+Bal	رصيد	বাকি
+Balance labels are required (max 40 characters).	تسميات الرصيد مطلوبة (40 حرفاً كحد أقصى).	ব্যালেন্সের লেখা লাগবে (সর্বোচ্চ ৪০ অক্ষর)।
+Bank Account	الحساب البنكي	ব্যাংক অ্যাকাউন্ট
+Bank Amount (SAR)	المبلغ البنكي (ريال)	ব্যাংকে টাকা (SAR)
+Bank Payment Method	طريقة الدفع البنكي	ব্যাংকে পরিশোধের ধরন
+Bank balance	رصيد البنك	ব্যাংকের ব্যালেন্স
+Bank details are under Payments & Terms. Phone / email / website come from Business Information.	تفاصيل البنك ضمن المدفوعات والشروط. الهاتف والبريد والموقع من معلومات المنشأة.	ব্যাংকের তথ্য আছে Payments & Terms-এ। ফোন, ইমেইল ও ওয়েবসাইট আসে Business Information থেকে।
+Banner image *	صورة البانر *	ব্যানারের ছবি *
+Barcode already exists	الباركود موجود مسبقاً	এই বারকোড আগেই আছে
+Basic only	الأساسي فقط	শুধু মূল তথ্য
+Before tax	قبل الضريبة	ট্যাক্সের আগে
+Blind	مخفي	না দেখিয়ে
+Branding & seller	العلامة والبائع	ব্র্যান্ড ও বিক্রেতা
+Business Activity Log	سجل نشاط العمل	কাজের ইতিহাস
+Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.	تواريخ العمل وقيم الفواتير والعملة المحفوظة لا تتغير. صفحة البداية الخاصة بالمستخدم لها الأولوية.	ব্যবসার তারিখ, ইনভয়েসের টাকা ও মুদ্রা বদলায় না। কারও নিজের প্রথম পেজ ঠিক করা থাকলে সেটাই খুলবে।
+Business information is incomplete. Complete the required fields before issuing a compliant invoice.	معلومات المنشأة ناقصة. أكمل الحقول المطلوبة قبل إصدار فاتورة نظامية.	ব্যবসার তথ্য অসম্পূর্ণ। নিয়মমতো ইনভয়েস দেওয়ার আগে দরকারি ঘরগুলো পূরণ করো।
+Button text (optional)	نص الزر (اختياري)	বোতামের লেখা (না দিলেও চলে)
+By company	حسب الشركة	কোম্পানি ধরে
+Calculated from the Employee Profile salary; ledger balances are excluded.	محسوب من راتب ملف الموظف؛ أرصدة الحساب غير مشمولة.	কর্মচারীর প্রোফাইলের বেতন থেকে হিসাব; খাতার বাকি এতে নেই।
+Captures month totals + current wholesale / employee / supplier balances.	يحفظ إجماليات الشهر وأرصدة الجملة والموظفين والموردين الحالية.	মাসের মোট আর এখনকার হোলসেল, কর্মচারী ও সাপ্লায়ারের ব্যালেন্স রেখে দেয়।
+Carried forward · Month of	مرحّل · شهر	আগের থেকে আসা · মাস
+Carried from	مرحّل من	আগের থেকে এসেছে:
+Cash Amount (SAR)	المبلغ النقدي (ريال)	নগদ টাকা (SAR)
+Cash In App is not known yet. Reload and try again.	النقد في التطبيق غير معروف بعد. أعد التحميل وحاول مجدداً.	অ্যাপের হিসাবের নগদ এখনও জানা যায়নি। আবার লোড করে চেষ্টা করো।
+Cash In Hand − Cash In App	النقد في اليد − النقد في التطبيق	হাতে নগদ − অ্যাপের হিসাবে নগদ
+Cash Out	نقد خارج	নগদ বের
+Cash Received	نقد مستلم	নগদ পাওয়া
+Cash Remaining	النقد المتبقي	নগদ থাকল
+Cash counted across all holders	النقد المعدود لدى الجميع	সবার কাছে গোনা নগদ
+Cash given out tonight for tomorrow's purchases	نقد أُعطي الليلة لمشتريات الغد	কালকের ক্রয়ের জন্য আজ রাতে দেওয়া নগদ
+Cash on hand before today	النقد في اليد قبل اليوم	আজকের আগে হাতে নগদ
+Cash out to customer	نقد مدفوع للعميل	কাস্টমারকে নগদ ফেরত
+Cash, paid in full: save	نقداً ومدفوع بالكامل: حفظ	নগদ, পুরো পরিশোধ: সেভ
+Cashiers	الكاشيرون	ক্যাশিয়ার
+Category image / icon	صورة / أيقونة الفئة	ক্যাটাগরির ছবি / আইকন
+Change Status	تغيير الحالة	অবস্থা বদলাও
+Change edit password	تغيير كلمة مرور التعديل	এডিটের পাসওয়ার্ড বদল
+Change history retention?	تغيير مدة حفظ السجل؟	ইতিহাস রাখার সময় বদলাবে?
+Change image	تغيير الصورة	ছবি বদলাও
+Change invoice numbering?	تغيير ترقيم الفواتير؟	ইনভয়েস নম্বরের নিয়ম বদলাবে?
+Change the edit password.	غيّر كلمة مرور التعديل.	এডিটের পাসওয়ার্ড বদলাও।
+Change username	تغيير اسم المستخدم	ইউজারনেম বদল
+Changed	تغيّر	বদলেছে
+Changes apply to future documents only. Numbers keep counting up and are never reused.	التغييرات للمستندات القادمة فقط. الأرقام تستمر ولا يُعاد استخدامها.	পরিবর্তন শুধু নতুন ডকুমেন্টে লাগবে। নম্বর বাড়তেই থাকে, আগের নম্বর আর আসে না।
+Chargeable	يُحسب	দাম ধরা হবে
+Checked	تم الفحص	যাচাই করা
+Choose a category	اختر فئة	ক্যাটাগরি বাছো
+Choose a product	اختر منتجاً	পণ্য বাছো
+Choose a shop and period, then click Generate Report.	اختر المتجر والفترة ثم اضغط إنشاء التقرير.	দোকান ও সময় বেছে "Generate Report" চাপো।
+Choose a shop to see its cashiers.	اختر متجراً لعرض كاشيريه.	ক্যাশিয়ার দেখতে দোকান বাছো।
+Choose the new file	اختر الملف الجديد	নতুন ফাইল বাছো
+Classification	التصنيف	ধরন
+Clear all manual slips?	مسح كل القسائم اليدوية؟	হাতে লেখা সব স্লিপ মুছবে?
+Clear device notification history	مسح سجل إشعارات الجهاز	ফোনের নোটিফিকেশনের ইতিহাস মুছো
+Click Add to record income or expense.	اضغط إضافة لتسجيل دخل أو مصروف.	আয় বা খরচ লিখতে "Add" চাপো।
+Client cache cleared	مُسحت النسخة المؤقتة	ফোনের জমা কপি মোছা হয়েছে
+Close & Lock Day	إقفال اليوم	দিন বন্ধ ও লক
+Close & Lock this day?	إقفال هذا اليوم؟	এই দিন বন্ধ ও লক করবে?
+Close Month	إقفال الشهر	মাস বন্ধ করো
+Closed month data is not auto-loaded. View it from Monthly Closing History.	بيانات الشهر المقفل لا تُحمّل تلقائياً. اعرضها من سجل الإقفال الشهري.	বন্ধ মাসের তথ্য নিজে থেকে আসে না। Monthly Closing History থেকে দেখো।
+Closing	الإقفال	ক্লোজিং
+Closing Details	تفاصيل الإقفال	ক্লোজিংয়ের বিবরণ
+Closing Notes (optional)	ملاحظات الإقفال (اختياري)	ক্লোজিংয়ের নোট (না দিলেও চলে)
+Closing deleted	حُذف الإقفال	ক্লোজিং মোছা হয়েছে
+Coming Soon	قريباً	শিগগির আসছে
+Company Net Profit	صافي ربح الشركة	কোম্পানির নিট লাভ
+Company Opening Balance updated	حُدّث الرصيد الافتتاحي للشركة	কোম্পানির শুরুর ব্যালেন্স বদলানো হয়েছে
+Company Type	نوع الشركة	কোম্পানির ধরন
+Company VAT Number	الرقم الضريبي للشركة	কোম্পানির VAT নম্বর
+Company Vault	خزنة الشركة	কোম্পানির ভল্ট
+Company Vault permissions	صلاحيات خزنة الشركة	ভল্টের অনুমতি
+Company Vault permissions saved	حُفظت صلاحيات الخزنة	ভল্টের অনুমতি সেভ হয়েছে
+Company actions	إجراءات الشركة	কোম্পানির কাজ
+Complete Final Verification?	إتمام التحقق النهائي؟	শেষ যাচাই সম্পন্ন করবে?
+Confirm Return	تأكيد المرتجع	ফেরত নিশ্চিত করো
+Contact details, footer and product columns are set in Footer & Terms and Invoice Columns (shared with 88mm by AM).	بيانات الاتصال والتذييل وأعمدة المنتجات تُضبط في التذييل والشروط وأعمدة الفاتورة (مشتركة مع 88mm by AM).	যোগাযোগ, নিচের লেখা ও পণ্যের কলাম ঠিক করা হয় Footer & Terms আর Invoice Columns-এ (88mm by AM-এর সঙ্গে একই)।
+Continue counting	متابعة الجرد	গোনা চালিয়ে যাও
+Continuing — negative stock is allowed.	متابعة — المخزون السالب مسموح.	চলছে — ঋণাত্মক স্টক অনুমোদিত।
+Convert	تحويل	বদলাও
+Copied from	نُسخ من	কপি করা হয়েছে:
+Copy Summary	نسخ الملخص	সারাংশ কপি
+Copy from role…	نسخ من دور…	অন্য রোল থেকে কপি…
+Could not create session. Try again.	تعذر إنشاء الجلسة. حاول مرة أخرى.	শুরু করা যায়নি। আবার চেষ্টা করো।
+Could not load advance balances — "Advance due" on these slips may show 0. Check the connection and try again.	تعذر تحميل أرصدة السلف — قد تظهر "السلفة المستحقة" 0 في القسائم. تحقق من الاتصال وحاول مجدداً.	অগ্রিমের হিসাব লোড হয়নি — স্লিপে "অগ্রিম বাকি" ০ দেখাতে পারে। নেট দেখে আবার চেষ্টা করো।
+Could not load login information.	تعذر تحميل معلومات الدخول.	লগইনের তথ্য লোড হয়নি।
+Could not load returns — returned quantities are not shown on this invoice.	تعذر تحميل المرتجعات — الكميات المرتجعة غير ظاهرة في الفاتورة.	ফেরতের তথ্য লোড হয়নি — ইনভয়েসে ফেরত পরিমাণ দেখানো হয়নি।
+Could not load the customer balance — previous due is not shown on this invoice.	تعذر تحميل رصيد العميل — المستحق السابق غير ظاهر في الفاتورة.	কাস্টমারের বাকি লোড হয়নি — ইনভয়েসে আগের বাকি দেখানো হয়নি।
+Could not open the document.	تعذر فتح المستند.	ডকুমেন্ট খোলা যায়নি।
+Could not open the page	تعذر فتح الصفحة	পেজ খোলা যায়নি
+Create	إنشاء	তৈরি করো
+Create & Add	إنشاء وإضافة	তৈরি ও যোগ
+Create & assign roles	إنشاء الأدوار وتعيينها	রোল বানাও ও দাও
+Create Monthly Snapshot	إنشاء لقطة شهرية	মাসের স্ন্যাপশট বানাও
+Create Snapshot	إنشاء لقطة	স্ন্যাপশট বানাও
+Create a product and add it to the cart. You can edit full details later.	أنشئ منتجاً وأضفه للسلة. يمكنك تعديل التفاصيل لاحقاً.	পণ্য বানিয়ে কার্টে দাও। বাকি তথ্য পরে দেওয়া যাবে।
+Create custom role	إنشاء دور مخصص	নিজের রোল বানাও
+Create payslips	إنشاء قسائم الرواتب	পেস্লিপ বানাও
+Create purchase	إنشاء شراء	ক্রয় বানাও
+Create role	إنشاء دور	রোল বানাও
+Create your first month-end snapshot above.	أنشئ أول لقطة نهاية شهر أعلاه.	ওপরে মাস শেষের প্রথম স্ন্যাপশট বানাও।
+Created from each active employee's monthly salary.	تُنشأ من الراتب الشهري لكل موظف نشط.	প্রতিটি সক্রিয় কর্মচারীর মাসিক বেতন থেকে তৈরি।
+Creating…	جارٍ الإنشاء…	তৈরি হচ্ছে…
+Credit note reasons	أسباب الإشعار الدائن	ক্রেডিট নোটের কারণ
+Current Invoice	الفاتورة الحالية	এখনকার ইনভয়েস
+Currently active	نشط حالياً	এখন সক্রিয়
+Custom action	إجراء مخصص	নিজের কাজ
+Custom days	أيام مخصصة	নিজের দিনসংখ্যা
+Customer has ledger history and cannot be deleted	للعميل سجل حساب ولا يمكن حذفه	কাস্টমারের খাতায় লেনদেন আছে, মোছা যাবে না
+Customer name * — search or add	اسم العميل * — ابحث أو أضف	কাস্টমারের নাম * — খোঁজো বা যোগ করো
+Customer name required	اسم العميل مطلوب	কাস্টমারের নাম লাগবে
+Daily Report	التقرير اليومي	দৈনিক রিপোর্ট
+Daily Salary = Monthly Salary ÷ 30 · Period	الراتب اليومي = الراتب الشهري ÷ 30 · الفترة	দৈনিক বেতন = মাসিক বেতন ÷ ৩০ · সময়
+Daily verification completed successfully.	اكتمل التحقق اليومي بنجاح.	দিনের যাচাই শেষ হয়েছে।
+Day locked	اليوم مقفل	দিন লক করা
+Day's Financial Summary	الملخص المالي لليوم	দিনের টাকার সারাংশ
+Dear	عزيزي	প্রিয়
+Debit note reasons	أسباب الإشعار المدين	ডেবিট নোটের কারণ
+Default payment terms	شروط الدفع الافتراضية	পরিশোধের সাধারণ শর্ত
+Delete ALL activity logs?	حذف كل سجلات النشاط؟	কাজের সব ইতিহাস মুছবে?
+Delete All Logs	حذف كل السجلات	সব ইতিহাস মুছো
+Delete Order	حذف الطلب	অর্ডার মুছো
+Delete Order?	حذف الطلب؟	অর্ডার মুছবে?
+Delete Product?	حذف المنتج؟	পণ্য মুছবে?
+Delete Role	حذف الدور	রোল মুছো
+Delete Selected	حذف المحدد	বাছাই করাগুলো মুছো
+Delete User	حذف المستخدم	ইউজার মুছো
+Delete activity log	حذف سجل النشاط	কাজের ইতিহাস মুছো
+Delete all	حذف الكل	সব মুছো
+Delete cancelled: a reason is required	أُلغي الحذف: السبب مطلوب	মোছা বাতিল: কারণ লিখতে হবে
+Delete payment receipt?	حذف إيصال الدفع؟	পেমেন্টের রসিদ মুছবে?
+Delete purchase?	حذف الشراء؟	ক্রয় মুছবে?
+Delete role	حذف الدور	রোল মুছো
+Delete this customer?	حذف هذا العميل؟	এই কাস্টমার মুছবে?
+Delete this delivery entry	حذف قيد التوصيل	এই ডেলিভারি এন্ট্রি মুছো
+Delete this delivery entry?	حذف قيد التوصيل هذا؟	এই ডেলিভারি এন্ট্রি মুছবে?
+Delete this document?	حذف هذا المستند؟	এই ডকুমেন্ট মুছবে?
+Delete this notification?	حذف هذا الإشعار؟	এই নোটিফিকেশন মুছবে?
+Delete this saved list?	حذف هذه القائمة المحفوظة؟	এই সেভ করা তালিকা মুছবে?
+Deleting…	جارٍ الحذف…	মোছা হচ্ছে…
+Delivery deleted	حُذف التوصيل	ডেলিভারি মোছা হয়েছে
+Deny	رفض	নিষেধ
+Description (optional)	الوصف (اختياري)	বিবরণ (না দিলেও চলে)
+Deselect All	إلغاء تحديد الكل	বাছাই তুলে নাও
+Device onboarding (OTP, CSID and private key) is done on the server for security — open it in the web app.	ربط الجهاز (OTP وCSID والمفتاح الخاص) يتم على الخادم للأمان — افتحه في تطبيق الويب.	নিরাপত্তার জন্য ডিভাইস যুক্ত করা (OTP, CSID ও প্রাইভেট কি) সার্ভারে হয় — ওয়েব অ্যাপে খোলো।
+Disable login	تعطيل الدخول	লগইন বন্ধ করো
+Discard Session	إلغاء الجلسة	গোনা বাতিল
+Discard Stock Count Session?	إلغاء جلسة الجرد؟	স্টক গোনা বাতিল করবে?
+Discard changes	تجاهل التغييرات	পরিবর্তন বাতিল
+Discard unsaved changes?	تجاهل التغييرات غير المحفوظة؟	সেভ না করা পরিবর্তন বাতিল করবে?
+Discount & notes	الخصم والملاحظات	ডিসকাউন্ট ও নোট
+Discount (SAR)	الخصم (ريال)	ডিসকাউন্ট (SAR)
+Discount not allowed	الخصم غير مسموح	ডিসকাউন্ট দেওয়া যাবে না
+Discount share	حصة الخصم	ডিসকাউন্টের অংশ
+Display preferences saved	حُفظت تفضيلات العرض	দেখানোর সেটিং সেভ হয়েছে
+Distribution reset to auto values	أُعيد التوزيع إلى القيم التلقائية	ভাগের টাকা আবার আগের হিসাবে এসেছে
+Document deleted	حُذف المستند	ডকুমেন্ট মোছা হয়েছে
+Document name is required	اسم المستند مطلوب	ডকুমেন্টের নাম লাগবে
+Document number	رقم المستند	ডকুমেন্ট নম্বর
+Document removed	أُزيل المستند	ডকুমেন্ট সরানো হয়েছে
+Document replaced	استُبدل المستند	ডকুমেন্ট বদলানো হয়েছে
+Document uploaded	رُفع المستند	ডকুমেন্ট আপলোড হয়েছে
+Download a pre-filled template with the right columns.	نزّل قالباً جاهزاً بالأعمدة الصحيحة.	ঠিক কলামসহ তৈরি নমুনা ফাইল নামাও।
+Duplicates are not allowed.	التكرار غير مسموح.	একই জিনিস দুবার দেওয়া যাবে না।
+Each row shows name, amount, time, invoice/reference and entry creator	كل صف يعرض الاسم والمبلغ والوقت والفاتورة/المرجع ومن أدخله	প্রতি সারিতে নাম, টাকা, সময়, ইনভয়েস/রেফারেন্স ও কে লিখেছে দেখা যায়
+Edit Banner	تعديل البانر	ব্যানার এডিট
+Edit Closing	تعديل الإقفال	ক্লোজিং এডিট
+Edit Company	تعديل الشركة	কোম্পানি এডিট
+Edit Company Transaction	تعديل معاملة الشركة	কোম্পানির লেনদেন এডিট
+Edit Document	تعديل المستند	ডকুমেন্ট এডিট
+Edit Next Action	تعديل الإجراء التالي	পরের কাজ এডিট
+Edit Transaction	تعديل المعاملة	লেনদেন এডিট
+Edit Wholesale Expense	تعديل مصروف الجملة	হোলসেলের খরচ এডিট
+Edit assignment	تعديل التعيين	রোল দেওয়া এডিট
+Edit category	تعديل الفئة	ক্যাটাগরি এডিট
+Edit customer	تعديل العميل	কাস্টমার এডিট
+Edit employee	تعديل الموظف	কর্মচারী এডিট
+Edit mode	وضع التعديل	এডিট চালু
+Edit notification	تعديل الإشعار	নোটিফিকেশন এডিট
+Edit party	تعديل الطرف	পার্টি এডিট
+Edit password saved	حُفظت كلمة مرور التعديل	এডিটের পাসওয়ার্ড সেভ হয়েছে
+Edit product	تعديل المنتج	পণ্য এডিট
+Edit purchase	تعديل الشراء	ক্রয় এডিট
+Edit role	تعديل الدور	রোল এডিট
+Edit stock	تعديل المخزون	স্টক এডিট
+Edit wallet entry	تعديل قيد المحفظة	ওয়ালেট এন্ট্রি এডিট
+Edited	مُعدّل	এডিট করা
+Effective Access	الصلاحيات الفعلية	এখন যা যা পারে
+Email address is not valid.	البريد الإلكتروني غير صالح.	ইমেইল ঠিক নয়।
+Employee status	حالة الموظف	কর্মচারীর অবস্থা
+Enable login	تفعيل الدخول	লগইন চালু করো
+Enable notifications	تفعيل الإشعارات	নোটিফিকেশন চালু করো
+Enabled	مفعّل	চালু
+End Stock Count	إنهاء الجرد	স্টক গোনা শেষ
+End this Stock Count?	إنهاء جرد المخزون؟	স্টক গোনা শেষ করবে?
+Enter a category name	أدخل اسم الفئة	ক্যাটাগরির নাম লেখো
+Enter a mobile number, email or username	أدخل رقم الجوال أو البريد أو اسم المستخدم	মোবাইল নম্বর, ইমেইল বা ইউজারনেম লেখো
+Enter a positive receipt amount	أدخل مبلغ إيصال موجباً	রসিদের টাকা শূন্যের বেশি লেখো
+Enter a valid link starting with https:// or /	أدخل رابطاً صحيحاً يبدأ بـ https:// أو /	https:// বা / দিয়ে শুরু ঠিক লিংক দাও
+Enter a valid number	أدخل رقماً صحيحاً	ঠিক সংখ্যা লেখো
+Enter a valid opening balance	أدخل رصيداً افتتاحياً صحيحاً	শুরুর ব্যালেন্স ঠিক করে লেখো
+Enter amount	أدخل المبلغ	টাকা লেখো
+Enter delivery count for at least one delivery man	أدخل عدد التوصيلات لعامل واحد على الأقل	অন্তত একজন ডেলিভারি কর্মীর সংখ্যা লেখো
+Enter expense amount	أدخل مبلغ المصروف	খরচের টাকা লেখো
+Enter purchase amount	أدخل مبلغ الشراء	ক্রয়ের টাকা লেখো
+Enter sale amounts	أدخل مبالغ البيع	বিক্রির টাকা লেখো
+Enter the action	أدخل الإجراء	কাজটি লেখো
+Enter the actual cash in hand	أدخل النقد الفعلي في اليد	হাতে আসল নগদ লেখো
+Enter the new expiry date	أدخل تاريخ الانتهاء الجديد	মেয়াদের নতুন তারিখ লেখো
+Enter withdraw amount	أدخل مبلغ السحب	উত্তোলনের টাকা লেখো
+Enter your account and password	أدخل الحساب وكلمة المرور	অ্যাকাউন্ট ও পাসওয়ার্ড লেখো
+Entries are blocked outside these hours. Leave empty for any time.	تُمنع القيود خارج هذه الساعات. اتركه فارغاً لأي وقت.	এই সময়ের বাইরে এন্ট্রি বন্ধ থাকবে। যেকোনো সময় চাইলে ফাঁকা রাখো।
+Entries to Verify	قيود للتحقق	যাচাই বাকি এন্ট্রি
+Entry date is	تاريخ القيد هو	এন্ট্রির তারিখ
+Errors must be fixed before issuing compliant invoices. Warnings can wait but need attention.	يجب إصلاح الأخطاء قبل إصدار فواتير نظامية. التحذيرات يمكن أن تنتظر لكنها تحتاج انتباهاً.	নিয়মমতো ইনভয়েস দেওয়ার আগে ভুলগুলো ঠিক করতে হবে। সতর্কতা পরে দেখলেও চলে।
+Every line needs a quantity	كل سطر يحتاج كمية	প্রতি লাইনে পরিমাণ লাগবে
+Everyone (default)	الجميع (افتراضي)	সবাই (সাধারণ)
+Exclusive	غير شامل	ছাড়া
+Existing companies with	شركات موجودة مع	এমন কোম্পানি আগেই আছে:
+Exists	موجود	আছে
+Expected Cash	النقد المتوقع	থাকার কথা যত নগদ
+Expense categories	فئات المصروفات	খরচের ক্যাটাগরি
+Expense deleted — balances restored	حُذف المصروف — أُعيدت الأرصدة	খরচ মোছা হয়েছে — ব্যালেন্স ফিরেছে
+Expenses are not shown to your account	المصروفات لا تظهر لحسابك	তোমার অ্যাকাউন্টে খরচ দেখা যায় না
+Expiry date cannot be before issue date	لا يمكن أن يسبق تاريخ الانتهاء تاريخ الإصدار	মেয়াদের তারিখ দেওয়ার তারিখের আগে হতে পারে না
+Extra	زيادة	বাড়তি
+Failed password attempts	محاولات كلمة المرور الفاشلة	ভুল পাসওয়ার্ড কতবার
+Featured	مميز	বাছাই করা
+File has no rows	لا توجد صفوف في الملف	ফাইলে কোনো সারি নেই
+File is larger than 10 MB.	الملف أكبر من 10 ميجابايت.	ফাইল ১০ MB-এর বেশি।
+Filter employees	تصفية الموظفين	কর্মচারী বাছাই
+Final Actual Cash In Hand	النقد الفعلي النهائي في اليد	শেষ গোনা হাতে নগদ
+Final Profit	الربح النهائي	শেষ লাভ
+Final Verification is not available for your account.	التحقق النهائي غير متاح لحسابك.	তোমার অ্যাকাউন্টে শেষ যাচাই নেই।
+Final Verification reopened. History is kept.	أُعيد فتح التحقق النهائي. السجل محفوظ.	শেষ যাচাই আবার খোলা হয়েছে। ইতিহাস থাকবে।
+Final Verified	تم التحقق النهائي	শেষ যাচাই হয়েছে
+Final Verify Day	التحقق النهائي لليوم	দিনের শেষ যাচাই
+Final profit carries forward to next month opening balance. Continue?	سيُرحّل الربح النهائي إلى رصيد الشهر التالي. متابعة؟	শেষ লাভ পরের মাসের শুরুর ব্যালেন্সে যাবে। চালিয়ে যাবে?
+Financial Summary Report	تقرير الملخص المالي	টাকার সারাংশ রিপোর্ট
+First, set a hard edit password (min 8 characters, letters + numbers). You will need it every time you edit.	أولاً، عيّن كلمة مرور قوية للتعديل (8 أحرف على الأقل، حروف وأرقام). ستحتاجها في كل تعديل.	আগে এডিটের জন্য একটি শক্ত পাসওয়ার্ড দাও (কমপক্ষে ৮ অক্ষর, অক্ষর + সংখ্যা)। প্রতিবার এডিটে লাগবে।
+Folder	مجلد	ফোল্ডার
+Font size changes the whole app at once.	حجم الخط يغيّر التطبيق كله مرة واحدة.	লেখার মাপ পুরো অ্যাপে একসঙ্গে বদলায়।
+Footer text is too long (max 1000 characters).	نص التذييل طويل جداً (1000 حرف كحد أقصى).	নিচের লেখা বেশি লম্বা (সর্বোচ্চ ১০০০ অক্ষর)।
+Forever	دائماً	সব সময়
+Free	مجاني	ফ্রি
+Free products are not allowed for your account	المنتجات المجانية غير مسموحة لحسابك	তোমার অ্যাকাউন্টে ফ্রি পণ্য দেওয়া যাবে না
+Full ERP	ERP كامل	পুরো ERP
+Generates a single A4 PDF with the Customer Due report and the Product Stock report.	ينشئ ملف PDF واحداً بحجم A4 يضم مستحقات العملاء ومخزون المنتجات.	এক A4 PDF-এ কাস্টমারের বাকি আর পণ্যের স্টকের রিপোর্ট বানায়।
+Get insights on demand	احصل على التحليلات عند الطلب	চাইলেই বিশ্লেষণ পাও
+Give this password to the employee now. It cannot be read again later.	أعطِ كلمة المرور للموظف الآن. لا يمكن قراءتها لاحقاً.	এই পাসওয়ার্ড এখনই কর্মচারীকে দাও। পরে আর দেখা যাবে না।
+Given	مُعطى	দেওয়া
+Given and Received follow the selected period. Outstanding is always the current balance.	المعطى والمستلم حسب الفترة المختارة. المستحق دائماً هو الرصيد الحالي.	দেওয়া ও পাওয়া বাছাই করা সময়ের। বাকি সব সময় এখনকার।
+Given to every user automatically	يُمنح لكل مستخدم تلقائياً	সব ইউজার নিজে থেকেই পায়
+Global defaults are read-only. Administrator access is required to save changes.	الإعدادات العامة للقراءة فقط. حفظ التغييرات يتطلب صلاحية مدير.	সবার জন্য সেটিং শুধু দেখা যায়। বদলাতে অ্যাডমিন লাগবে।
+Gross profit − Wholesale expense	إجمالي الربح − مصروف الجملة	মোট লাভ − হোলসেলের খরচ
+Hand	اليد	হাত
+Head office income & expenses — not linked to any shop.	إيرادات ومصروفات المكتب الرئيسي — غير مرتبطة بأي متجر.	হেড অফিসের আয় ও খরচ — কোনো দোকানের সঙ্গে যুক্ত নয়।
+Healthy Position	وضع جيد	ভালো অবস্থা
+Hidden	مخفي	লুকানো
+Hide advanced options	إخفاء الخيارات المتقدمة	বিস্তারিত লুকাও
+Hide details	إخفاء التفاصيل	বিবরণ লুকাও
+Hide, rename or reorder the Wholesale tabs on this phone.	أخفِ تبويبات الجملة أو أعد تسميتها أو ترتيبها على هذا الهاتف.	এই ফোনে হোলসেলের ট্যাব লুকাও, নাম বদলাও বা সাজাও।
+Holder	الحامل	যার কাছে
+How dates, times, numbers and money are shown across the app.	كيف تظهر التواريخ والأوقات والأرقام والمبالغ في التطبيق.	পুরো অ্যাপে তারিখ, সময়, সংখ্যা ও টাকা কীভাবে দেখাবে।
+ID number	رقم الهوية	আইডি নম্বর
+Image	صورة	ছবি
+Image added	أُضيفت الصورة	ছবি যোগ হয়েছে
+Import	استيراد	ইমপোর্ট
+Import the duplicates too	استيراد المكرر أيضاً	একই রকম সারিও ইমপোর্ট করো
+Importing…	جارٍ الاستيراد…	ইমপোর্ট হচ্ছে…
+Inactive employee	موظف غير نشط	নিষ্ক্রিয় কর্মচারী
+Inactive — archived, login blocked. Nothing is deleted.	غير نشط — مؤرشف والدخول محظور. لم يُحذف شيء.	নিষ্ক্রিয় — আর্কাইভ করা, লগইন বন্ধ। কিছুই মোছা হয়নি।
+Inclusive	شامل	সহ
+Input VAT is recoverable	ضريبة المدخلات قابلة للاسترداد	ইনপুট VAT ফেরত পাওয়া যায়
+Insufficient stock for	مخزون غير كافٍ لـ	স্টক কম:
+Internal	داخلي	ভেতরের
+Invalid settings file	ملف إعدادات غير صالح	সেটিংসের ফাইল ঠিক নয়
+Invoice date is always the moment you issue it; the supply date is the sale date.	تاريخ الفاتورة هو لحظة إصدارها دائماً؛ وتاريخ التوريد هو تاريخ البيع.	ইনভয়েসের তারিখ সব সময় দেওয়ার মুহূর্ত; সরবরাহের তারিখ বিক্রির তারিখ।
+Invoice photo attached	أُرفقت صورة الفاتورة	ইনভয়েসের ছবি যোগ হয়েছে
+It goes to the Recycle Bin, an admin can bring it back.	ينتقل إلى سلة المحذوفات ويمكن للمدير استعادته.	এটা রিসাইকেল বিনে যাবে, অ্যাডমিন ফেরাতে পারবে।
+It goes to the Recycle Bin. No other totals are affected.	ينتقل إلى سلة المحذوفات. لا تتأثر أي إجماليات أخرى.	এটা রিসাইকেল বিনে যাবে। অন্য কোনো মোট বদলাবে না।
+It moves to the Recycle Bin.	ينتقل إلى سلة المحذوفات.	এটা রিসাইকেল বিনে যাবে।
+It stays in the directory and history but will not be offered for new purchase entries.	يبقى في الدليل والسجل لكنه لن يُعرض للمشتريات الجديدة.	তালিকা ও ইতিহাসে থাকবে, কিন্তু নতুন ক্রয়ে আর আসবে না।
+It will be available again for new purchase entries.	سيتاح مجدداً لقيود الشراء الجديدة.	নতুন ক্রয়ে আবার বেছে নেওয়া যাবে।
+Its prices go too. An admin can bring everything back from the Recycle Bin.	تذهب أسعاره أيضاً. يمكن للمدير استعادة كل شيء من سلة المحذوفات.	এর দামগুলোও যাবে। অ্যাডমিন রিসাইকেল বিন থেকে সব ফেরাতে পারবে।
+Keep all history forever?	الاحتفاظ بكل السجل دائماً؟	সব ইতিহাস সব সময় রাখবে?
+Keep history for	الاحتفاظ بالسجل لمدة	ইতিহাস রাখবে
+Keep mine	الإبقاء على تعديلي	আমারটা রাখো
+Keep theirs	الإبقاء على تعديلهم	ওদেরটা রাখো
+Label (e.g. Main Drawer)	الاسم (مثل الدرج الرئيسي)	নাম (যেমন Main Drawer)
+Language saved	حُفظت اللغة	ভাষা সেভ হয়েছে
+Last	آخر	শেষ
+Last activity	آخر نشاط	শেষ কাজ
+Last generated	آخر إنشاء	শেষ তৈরি
+Last payment	آخر دفعة	শেষ পেমেন্ট
+Last seen	آخر ظهور	শেষ দেখা
+Last sign in	آخر دخول	শেষ লগইন
+Last successful clearance	آخر اعتماد ناجح	শেষ সফল ক্লিয়ারেন্স
+Last successful reporting	آخر إبلاغ ناجح	শেষ সফল রিপোর্টিং
+Leave	مغادرة	বের হও
+Leave all unticked to show every type.	اتركها كلها دون تحديد لعرض كل الأنواع.	সব ধরন দেখাতে কোনোটাই টিক দিও না।
+Leave without saving?	المغادرة دون حفظ؟	সেভ না করেই বের হবে?
+Ledger entries stay unchanged. Current due will recalculate as: opening + sales due − payments in.	قيود الحساب لا تتغير. يُعاد حساب المستحق: الافتتاحي + مستحق المبيعات − الدفعات.	খাতার এন্ট্রি বদলাবে না। এখনকার বাকি হবে: শুরু + বিক্রির বাকি − পাওয়া টাকা।
+Ledger history stays intact; only the base balance changes.	يبقى سجل الحساب كما هو؛ يتغير الرصيد الأساسي فقط.	খাতার ইতিহাস ঠিক থাকবে; শুধু শুরুর ব্যালেন্স বদলাবে।
+Less	أقل	কম
+Limits for staff. Admins are never limited. Empty number = no limit.	حدود الموظفين. المديرون بلا حدود. الرقم الفارغ = بلا حد.	কর্মচারীদের সীমা। অ্যাডমিনের কোনো সীমা নেই। সংখ্যা ফাঁকা = সীমা নেই।
+Line	سطر	লাইন
+Linked document	مستند مرتبط	যুক্ত ডকুমেন্ট
+Linked ledger history is preserved. You can restore this party anytime from the Recycle Bin.	يبقى سجل الحساب المرتبط. يمكنك استعادة الطرف في أي وقت من سلة المحذوفات.	যুক্ত খাতার ইতিহাস থাকবে। রিসাইকেল বিন থেকে যেকোনো সময় ফেরানো যাবে।
+Linked transactions will be reversed. You can restore this from the Recycle Bin.	ستُعكس المعاملات المرتبطة. يمكنك الاستعادة من سلة المحذوفات.	যুক্ত লেনদেন উল্টে যাবে। রিসাইকেল বিন থেকে ফেরানো যাবে।
+Live	مباشر	লাইভ
+Live Tracking	التتبع المباشر	লাইভ ট্র্যাকিং
+Load More	تحميل المزيد	আরও দেখাও
+Location is blocked. Open phone Settings → this app → Location → Allow, then come back.	الموقع محظور. افتح إعدادات الهاتف ← هذا التطبيق ← الموقع ← سماح، ثم عُد.	লোকেশন বন্ধ করা আছে। ফোনের Settings → এই অ্যাপ → Location → Allow করে ফিরে এসো।
+Location permission required	إذن الموقع مطلوب	লোকেশনের অনুমতি লাগবে
+Login	تسجيل الدخول	লগইন
+Login account	حساب الدخول	লগইন অ্যাকাউন্ট
+Login account linked	رُبط حساب الدخول	লগইন অ্যাকাউন্ট যুক্ত হয়েছে
+Login blocked while Employee is inactive.	الدخول محظور ما دام الموظف غير نشط.	কর্মচারী নিষ্ক্রিয় থাকলে লগইন বন্ধ।
+Login locked until	الدخول مقفل حتى	লগইন বন্ধ থাকবে
+Login unlinked	أُلغي ربط الدخول	লগইন আলাদা করা হয়েছে
+Logo must be 5 MB or smaller.	يجب ألا يتجاوز الشعار 5 ميجابايت.	লোগো ৫ MB বা তার কম হতে হবে।
+MONTH	الشهر	মাস
+Maintenance mode is ON — customers cannot open the website until you turn it off and save.	وضع الصيانة مفعّل — لا يمكن للعملاء فتح الموقع حتى توقفه وتحفظ.	মেরামত চালু আছে — বন্ধ করে সেভ না করা পর্যন্ত কাস্টমার ওয়েবসাইট খুলতে পারবে না।
+Make	اجعل	করো
+Make Inactive	تعطيل	নিষ্ক্রিয় করো
+Make Super Admin	جعله مديراً عاماً	সুপার অ্যাডমিন করো
+Making PDF…	جارٍ إنشاء PDF…	PDF তৈরি হচ্ছে…
+Manage categories employees can pick when submitting expenses. Disable to hide from the picker.	أدر الفئات التي يختارها الموظفون عند إدخال المصروفات. عطّلها لإخفائها.	কর্মচারীরা খরচ দেওয়ার সময় যে ক্যাটাগরি বাছে সেগুলো ঠিক করো। তালিকা থেকে লুকাতে বন্ধ করো।
+Manage in Rules & Permission	أدِر في القواعد والصلاحيات	Rules & Permission-এ ঠিক করো
+Manager · everything except Super Admin	مشرف · كل شيء عدا المدير العام	ম্যানেজার · সুপার অ্যাডমিন ছাড়া সবকিছু
+Manual	يدوي	হাতে লেখা
+Manual Override	تجاوز يدوي	হাতে বদলানো
+Manual pay slips (type yourself)	قسائم رواتب يدوية (اكتبها بنفسك)	হাতে লেখা পেস্লিপ (নিজে লেখো)
+Manually entered	أُدخل يدوياً	হাতে লেখা
+Mark all paid	تحديد الكل كمدفوع	সব পরিশোধ করা দেখাও
+Mark as read	تحديد كمقروء	পড়া হয়েছে
+Mark paid (saved values)	تحديد كمدفوع (القيم المحفوظة)	পরিশোধ করা দেখাও (সেভ করা টাকা)
+Mark read	تمت القراءة	পড়া হয়েছে
+Max	الحد الأقصى	সর্বোচ্চ
+Maximum allowed	الحد المسموح	সর্বোচ্চ যত দেওয়া যাবে
+Maximum allowed discount is	أقصى خصم مسموح هو	সর্বোচ্চ ডিসকাউন্ট দেওয়া যাবে
+Menu	القائمة	মেনু
+Minimizes after	يتصغر بعد	ছোট হয়ে যাবে
+Missing	ناقص	নেই
+Money Given attachment	مرفق المبلغ المُعطى	দেওয়া টাকার সংযুক্তি
+Money Received attachment	مرفق المبلغ المستلم	পাওয়া টাকার সংযুক্তি
+Month closed, but next month's opening balance could not be saved. Set it in Company Transactions → Opening Balance.	أُقفل الشهر لكن تعذر حفظ رصيد الشهر التالي. عيّنه في معاملات الشركة ← الرصيد الافتتاحي.	মাস বন্ধ হয়েছে, কিন্তু পরের মাসের শুরুর ব্যালেন্স সেভ হয়নি। Company Transactions → Opening Balance-এ বসাও।
+Month is closed	الشهر مقفل	মাস বন্ধ
+Monthly Closing	الإقفال الشهري	মাস শেষের ক্লোজিং
+Monthly Closing can only be performed by an administrator.	الإقفال الشهري للمدير فقط.	মাস বন্ধ শুধু অ্যাডমিন করতে পারে।
+Monthly Salary (SAR)	الراتب الشهري (ريال)	মাসিক বেতন (SAR)
+Move entry to Recycle Bin?	نقل القيد إلى سلة المحذوفات؟	এন্ট্রি রিসাইকেল বিনে পাঠাবে?
+Move party to Recycle Bin?	نقل الطرف إلى سلة المحذوفات؟	পার্টি রিসাইকেল বিনে পাঠাবে?
+Move to Bin	نقل إلى السلة	বিনে পাঠাও
+Moved to Recycle Bin — stock restored	نُقل إلى السلة — أُعيد المخزون	রিসাইকেল বিনে গেছে — স্টক ফিরেছে
+Mute	كتم	শব্দ বন্ধ
+Name (Arabic)	الاسم (عربي)	নাম (আরবি)
+Name (Bengali)	الاسم (بنغالي)	নাম (বাংলা)
+Name for the list you save (optional)	اسم القائمة المحفوظة (اختياري)	সেভ করা তালিকার নাম (না দিলেও চলে)
+Name is required	الاسم مطلوب	নাম লাগবে
+Need a starting point?	هل تحتاج نقطة بداية؟	শুরু করার নমুনা লাগবে?
+Negative Position	وضع سالب	ঋণাত্মক অবস্থা
+Net Total (All Entries)	الصافي (كل القيود)	নিট মোট (সব এন্ট্রি)
+Net pay	صافي الراتب	হাতে পাবে
+New Wholesale Order	طلب جملة جديد	নতুন হোলসেল অর্ডার
+New assignments start with no shops selected. Set the shops from the user's Manage Access.	التعيينات الجديدة تبدأ بلا متاجر. حدد المتاجر من إدارة وصول المستخدم.	নতুন রোলে শুরুতে কোনো দোকান থাকে না। ইউজারের Manage Access থেকে দোকান ঠিক করো।
+New due for this sale	المستحق الجديد لهذا البيع	এই বিক্রির নতুন বাকি
+New employee	موظف جديد	নতুন কর্মচারী
+New empty list	قائمة فارغة جديدة	নতুন ফাঁকা তালিকা
+New entry	قيد جديد	নতুন এন্ট্রি
+New file (PDF or image)	ملف جديد (PDF أو صورة)	নতুন ফাইল (PDF বা ছবি)
+New notification	إشعار جديد	নতুন নোটিফিকেশন
+New party	طرف جديد	নতুন পার্টি
+New password (leave empty to keep)	كلمة مرور جديدة (اتركها فارغة للإبقاء)	নতুন পাসওয়ার্ড (আগেরটা রাখতে ফাঁকা রাখো)
+New reason	سبب جديد	নতুন কারণ
+New sale	بيع جديد	নতুন বিক্রি
+Next action saved	حُفظ الإجراء التالي	পরের কাজ সেভ হয়েছে
+Next month	الشهر التالي	পরের মাস
+No	لا	না
+No Access	لا وصول	অনুমতি নেই
+No Diff	لا فرق	পার্থক্য নেই
+No Match Found	لا يوجد تطابق	মিল পাওয়া যায়নি
+No Shop Access	لا وصول للمتاجر	দোকানের অনুমতি নেই
+No VAT number	لا يوجد رقم ضريبي	VAT নম্বর নেই
+No access	لا وصول	অনুমতি নেই
+No active categories. Ask admin to add some in Wallet → ⋮ → Expense Categories.	لا توجد فئات نشطة. اطلب من المدير إضافتها من المحفظة ← ⋮ ← فئات المصروفات.	কোনো সক্রিয় ক্যাটাগরি নেই। অ্যাডমিনকে বলো Wallet → ⋮ → Expense Categories-এ যোগ করতে।
+No active role — no access	لا دور نشط — لا وصول	সক্রিয় রোল নেই — অনুমতি নেই
+No active stock count. Start a new session to snapshot current wholesale stock.	لا يوجد جرد نشط. ابدأ جلسة جديدة لحفظ لقطة من مخزون الجملة.	স্টক গোনা চলছে না। এখনকার হোলসেল স্টক ধরে নতুন গোনা শুরু করো।
+No activity	لا نشاط	কোনো কাজ নেই
+No activity in range.	لا نشاط في هذه الفترة.	এই সময়ে কোনো কাজ নেই।
+No activity in this period.	لا نشاط في هذه الفترة.	এই সময়ে কোনো কাজ নেই।
+No advance allocations recorded.	لا توجد تخصيصات سلف مسجلة.	অগ্রিম মেলানোর কোনো লেখা নেই।
+No authorized shops to show.	لا توجد متاجر مصرح بها للعرض.	দেখার অনুমতি আছে এমন দোকান নেই।
+No barcode	لا باركود	বারকোড নেই
+No changes recorded yet. Role and access changes from now on appear here.	لا تغييرات مسجلة بعد. ستظهر هنا تغييرات الأدوار والصلاحيات من الآن.	এখনও কোনো পরিবর্তন লেখা নেই। এখন থেকে রোল ও অনুমতির বদল এখানে আসবে।
+No changes yet.	لا تغييرات بعد.	এখনও কোনো পরিবর্তন নেই।
+No companies match.	لا شركات مطابقة.	কোনো কোম্পানি মেলেনি।
+No companies yet.	لا شركات بعد.	এখনও কোনো কোম্পানি নেই।
+No company transactions in this period	لا معاملات للشركة في هذه الفترة	এই সময়ে কোম্পানির লেনদেন নেই
+No completed stock counts yet.	لا يوجد جرد مكتمل بعد.	এখনও কোনো গোনা শেষ হয়নি।
+No customers match.	لا عملاء مطابقين.	কোনো কাস্টমার মেলেনি।
+No customers yet	لا عملاء بعد	এখনও কোনো কাস্টমার নেই
+No delivery men for this shop. Admin can add them in Shop Management.	لا عمال توصيل لهذا المتجر. يمكن للمدير إضافتهم من إدارة المتاجر.	এই দোকানে ডেলিভারি কর্মী নেই। অ্যাডমিন Shop Management-এ যোগ করতে পারে।
+No details	لا تفاصيل	বিবরণ নেই
+No differences — stock matched the snapshot exactly.	لا فروقات — المخزون مطابق تماماً.	কোনো পার্থক্য নেই — স্টক পুরোপুরি মিলেছে।
+No document types yet.	لا أنواع مستندات بعد.	এখনও ডকুমেন্টের কোনো ধরন নেই।
+No documents attached yet.	لا مستندات مرفقة بعد.	এখনও কোনো ডকুমেন্ট যোগ হয়নি।
+No due date	لا تاريخ استحقاق	শেষ তারিখ নেই
+No employee with a login yet.	لا موظف لديه دخول بعد.	লগইন আছে এমন কর্মচারী নেই।
+No employees configured for this scope.	لا موظفين معينين لهذا النطاق.	এখানে কোনো কর্মচারী ঠিক করা নেই।
+No employees found	لا موظفين	কর্মচারী পাওয়া যায়নি
+No employees in that list	لا موظفين في تلك القائمة	ওই তালিকায় কর্মচারী নেই
+No employees match the filters.	لا موظفين يطابقون التصفية.	কোনো কর্মচারী মেলেনি।
+No entries for	لا قيود لـ	এন্ট্রি নেই:
+No entries for this filter.	لا قيود لهذه التصفية.	এই বাছাইয়ে কোনো এন্ট্রি নেই।
+No entries in range.	لا قيود في الفترة.	এই সময়ে কোনো এন্ট্রি নেই।
+No entries match your search.	لا قيود تطابق البحث.	খোঁজায় কোনো এন্ট্রি মেলেনি।
+No entries on this date.	لا قيود في هذا التاريخ.	এই তারিখে কোনো এন্ট্রি নেই।
+No entries recorded for this date.	لا قيود مسجلة لهذا التاريخ.	এই তারিখে কোনো এন্ট্রি লেখা নেই।
+No errors in the last 90 days.	لا أخطاء خلال 90 يوماً.	গত ৯০ দিনে কোনো ত্রুটি নেই।
+No expiry	لا انتهاء	মেয়াদ নেই
+No extra role — only Price Compare and My Wallet.	لا دور إضافي — مقارنة الأسعار ومحفظتي فقط.	আলাদা রোল নেই — শুধু দাম তুলনা ও আমার ওয়ালেট।
+No file	لا ملف	ফাইল নেই
+No file to share	لا ملف للمشاركة	শেয়ার করার ফাইল নেই
+No internet, or the connection is too slow. Check it and try again.	لا يوجد إنترنت أو الاتصال بطيء جداً. تحقق منه وحاول مجدداً.	নেট নেই বা খুব ধীর। নেট দেখে আবার চেষ্টা করো।
+No linked transactions	لا معاملات مرتبطة	যুক্ত লেনদেন নেই
+No login	لا دخول	লগইন নেই
+No match	لا تطابق	মেলেনি
+No match for	لا تطابق لـ	মেলেনি:
+No matching results	لا نتائج مطابقة	কিছু মেলেনি
+No notes	لا ملاحظات	নোট নেই
+No options	لا خيارات	বাছাই করার কিছু নেই
+No order notifications on this device.	لا إشعارات طلبات على هذا الجهاز.	এই ফোনে অর্ডারের নোটিফিকেশন নেই।
+No orders yet.	لا طلبات بعد.	এখনও কোনো অর্ডার নেই।
+No payslips for	لا قسائم رواتب لـ	পেস্লিপ নেই:
+No pending action	لا إجراء معلق	বাকি কাজ নেই
+No people found.	لم يُعثر على أحد.	কাউকে পাওয়া যায়নি।
+No per-shop breakdown saved for this closing.	لا تفصيل محفوظ لكل متجر لهذا الإقفال.	এই ক্লোজিংয়ে দোকান ধরে হিসাব রাখা নেই।
+No phone	لا هاتف	ফোন নেই
+No prior closing — enter manually	لا إقفال سابق — أدخل يدوياً	আগের ক্লোজিং নেই — নিজে লেখো
+No product matches	لا منتج مطابق	পণ্য মেলেনি
+No products in this category yet. Tap + to add some.	لا منتجات في هذه الفئة. اضغط + للإضافة.	এই ক্যাটাগরিতে পণ্য নেই। যোগ করতে + চাপো।
+No products match.	لا منتجات مطابقة.	কোনো পণ্য মেলেনি।
+No products yet	لا منتجات بعد	এখনও কোনো পণ্য নেই
+No purchases yet.	لا مشتريات بعد.	এখনও কোনো ক্রয় নেই।
+No recent activity	لا نشاط حديث	সাম্প্রতিক কোনো কাজ নেই
+No reminders	لا تذكيرات	মনে করানোর কিছু নেই
+No report generated yet	لم يُنشأ تقرير بعد	এখনও রিপোর্ট বানানো হয়নি
+No report yet	لا تقرير بعد	এখনও রিপোর্ট নেই
+No returnable invoices for this customer.	لا فواتير قابلة للإرجاع لهذا العميل.	এই কাস্টমারের ফেরত নেওয়ার মতো ইনভয়েস নেই।
+No returns match the current filters.	لا مرتجعات تطابق التصفية.	কোনো ফেরত মেলেনি।
+No sales yet.	لا مبيعات بعد.	এখনও কোনো বিক্রি নেই।
+No saved lists yet	لا قوائم محفوظة بعد	এখনও কোনো তালিকা সেভ নেই
+No saved snapshots yet. Save your first daily cash count above.	لا لقطات محفوظة بعد. احفظ أول جرد نقدي يومي أعلاه.	এখনও কোনো হিসাব সেভ নেই। ওপরে দিনের প্রথম নগদ গোনা সেভ করো।
+No shop chosen yet — tap “Edit shops”	لم يُختر متجر بعد — اضغط "تعديل المتاجر"	এখনও দোকান বাছা হয়নি — “Edit shops” চাপো
+No shop data.	لا بيانات متاجر.	দোকানের তথ্য নেই।
+No shops	لا متاجر	দোকান নেই
+No shops match your search.	لا متاجر تطابق البحث.	কোনো দোকান মেলেনি।
+No shops yet.	لا متاجر بعد.	এখনও কোনো দোকান নেই।
+No shops yet. Add your first shop to get started.	لا متاجر بعد. أضف أول متجر للبدء.	এখনও কোনো দোকান নেই। প্রথম দোকান যোগ করে শুরু করো।
+No snapshots saved yet	لا لقطات محفوظة بعد	এখনও কোনো স্ন্যাপশট সেভ নেই
+No snapshots yet	لا لقطات بعد	এখনও কোনো স্ন্যাপশট নেই
+No tags. Tap Edit to add.	لا وسوم. اضغط تعديل للإضافة.	ট্যাগ নেই। যোগ করতে Edit চাপো।
+No tomorrow purchase entries found for	لا قيود شراء للغد لـ	কালকের ক্রয়ের এন্ট্রি নেই:
+No unallocated customer payment receipts.	لا إيصالات دفع غير مخصصة.	মেলানো বাকি এমন কোনো রসিদ নেই।
+No valid rows to import	لا صفوف صالحة للاستيراد	ইমপোর্ট করার মতো ঠিক সারি নেই
+No verified purchases for these filters.	لا مشتريات متحقق منها لهذه التصفية.	এই বাছাইয়ে যাচাই করা ক্রয় নেই।
+No wholesale access	لا وصول للجملة	হোলসেলের অনুমতি নেই
+Nobody can see a password. If it is forgotten, set a new one.	لا أحد يستطيع رؤية كلمة المرور. إذا نُسيت عيّن واحدة جديدة.	পাসওয়ার্ড কেউ দেখতে পারে না। ভুলে গেলে নতুন দাও।
+Non-recoverable	غير قابل للاسترداد	ফেরত পাওয়া যায় না
+None ticked = any cashier of the chosen shops.	بلا تحديد = أي كاشير في المتاجر المختارة.	কোনোটা টিক না দিলে = বাছাই করা দোকানের যেকোনো ক্যাশিয়ার।
+Not Checked	لم يُفحص	যাচাই হয়নি
+Not allowed	غير مسموح	অনুমতি নেই
+Not counted	لم يُعد	গোনা হয়নি
+Not loaded	لم يُحمّل	লোড হয়নি
+Note (optional)	ملاحظة (اختياري)	নোট (না দিলেও চলে)
+Notes (optional)	ملاحظات (اختياري)	নোট (না দিলেও চলে)
+Notes available	توجد ملاحظات	নোট আছে
+Notes is required.	الملاحظات مطلوبة.	নোট লাগবে।
+Nothing to save	لا شيء للحفظ	সেভ করার কিছু নেই
+Nothing to show	لا شيء للعرض	দেখানোর কিছু নেই
+Nothing to show for this filter.	لا شيء للعرض لهذه التصفية.	এই বাছাইয়ে দেখানোর কিছু নেই।
+Nothing was changed. The record may be gone already, or your account may not change it.	لم يتغير شيء. ربما حُذف السجل أو لا يحق لحسابك تغييره.	কিছুই বদলায়নি। হয়তো আগেই মোছা হয়েছে, বা তোমার বদলানোর অনুমতি নেই।
+Notification preference saved	حُفظ تفضيل الإشعارات	নোটিফিকেশনের সেটিং সেভ হয়েছে
+Off: the file is generated, and you send it with "Generate / Submit" on the invoice. Only works once ZATCA is connected. Failed sends are not retried automatically — you retry from the invoice, so nothing is sent twice.	إيقاف: يُنشأ الملف وترسله من "إنشاء / إرسال" في الفاتورة. يعمل فقط بعد ربط ZATCA. لا يُعاد الإرسال الفاشل تلقائياً — تعيده أنت من الفاتورة فلا يُرسل مرتين.	বন্ধ: ফাইল তৈরি হয়, ইনভয়েস থেকে "Generate / Submit" চেপে পাঠাও। ZATCA যুক্ত থাকলেই কাজ করে। না গেলে নিজে থেকে আবার যায় না — তুমি আবার পাঠাবে, তাই দুবার যায় না।
+Older entries will be deleted and cannot be restored.	ستُحذف القيود الأقدم ولا يمكن استعادتها.	পুরনো এন্ট্রি মুছে যাবে, আর ফেরানো যাবে না।
+One of the dates is not correct.	أحد التواريخ غير صحيح.	একটি তারিখ ঠিক নয়।
+One of the numbers is too big.	أحد الأرقام كبير جداً.	একটি সংখ্যা অনেক বড়।
+One of the values has the wrong form. Check the numbers and dates.	إحدى القيم بصيغة خاطئة. تحقق من الأرقام والتواريخ.	একটি ঘরের লেখা ঠিক নয়। সংখ্যা ও তারিখ দেখো।
+Online orders are turned off	الطلبات عبر الإنترنت متوقفة	অনলাইন অর্ডার বন্ধ আছে
+Only admin can manage Rules & Permission.	المدير فقط يدير القواعد والصلاحيات.	Rules & Permission শুধু অ্যাডমিন বদলাতে পারে।
+Only admin can open Review.	المدير فقط يفتح المراجعة.	Review শুধু অ্যাডমিন খুলতে পারে।
+Only admin can open the Recycle Bin.	المدير فقط يفتح سلة المحذوفات.	রিসাইকেল বিন শুধু অ্যাডমিন খুলতে পারে।
+Only admin can see payroll.	المدير فقط يرى الرواتب.	বেতন শুধু অ্যাডমিন দেখতে পারে।
+Only admin or manager can change opening balance	المدير أو المشرف فقط يغيّر الرصيد الافتتاحي	শুরুর ব্যালেন্স শুধু অ্যাডমিন বা ম্যানেজার বদলাতে পারে
+Only admins can manage website settings.	المديرون فقط يديرون إعدادات الموقع.	ওয়েবসাইটের সেটিংস শুধু অ্যাডমিন বদলাতে পারে।
+Only an admin can delete history.	المدير فقط يحذف السجل.	ইতিহাস শুধু অ্যাডমিন মুছতে পারে।
+Only for your login. Default follows the company language.	لحسابك فقط. الافتراضي يتبع لغة الشركة.	শুধু তোমার লগইনের জন্য। না বদলালে কোম্পানির ভাষা চলে।
+Only future documents will use the new format. Issued documents keep their numbers.	الصيغة الجديدة للمستندات القادمة فقط. الصادرة تحتفظ بأرقامها.	নতুন নিয়ম শুধু সামনের ডকুমেন্টে লাগবে। আগেরগুলোর নম্বর থাকবে।
+Only images are allowed	الصور فقط مسموحة	শুধু ছবি দেওয়া যাবে
+Only reopen the month if you are certain that corrections are required.	أعد فتح الشهر فقط إذا كنت متأكداً من ضرورة التصحيح.	সত্যিই ঠিক করা দরকার হলে তবেই মাস আবার খোলো।
+Only their own shop	متجره فقط	শুধু নিজের দোকান
+Open Monthly Closing History	فتح سجل الإقفال الشهري	Monthly Closing History খোলো
+Open Review →	فتح المراجعة ←	Review খোলো →
+Open ZATCA setup in web app	فتح إعداد ZATCA في تطبيق الويب	ওয়েব অ্যাপে ZATCA সেটআপ খোলো
+Open existing product	فتح المنتج الموجود	আগের পণ্য খোলো
+Open product	فتح المنتج	পণ্য খোলো
+Open receipt	فتح الإيصال	রসিদ খোলো
+Opened	فُتح	খোলা হয়েছে
+Opening + Company Income − Company Expense	الافتتاحي + إيراد الشركة − مصروف الشركة	শুরু + কোম্পানির আয় − কোম্পানির খরচ
+Opening + Withdraw + Other In + Emp Received − Distribution − Expense − Emp Given	الافتتاحي + السحب + وارد آخر + مستلم من الموظفين − التوزيع − المصروف − المعطى للموظفين	শুরু + উত্তোলন + অন্য আয় + কর্মচারী থেকে পাওয়া − ভাগ − খরচ − কর্মচারীকে দেওয়া
+Opening Cash reset to auto value	أُعيد النقد الافتتاحي للقيمة التلقائية	শুরুর নগদ আবার আগের হিসাবে এসেছে
+Opening balance (SAR)	الرصيد الافتتاحي (ريال)	শুরুর ব্যালেন্স (SAR)
+Opening balance saved, but its change history could not be saved.	حُفظ الرصيد الافتتاحي لكن تعذر حفظ سجل تغييره.	শুরুর ব্যালেন্স সেভ হয়েছে, কিন্তু বদলের ইতিহাস সেভ হয়নি।
+Opening cash	النقد الافتتاحي	শুরুর নগদ
+Opening credit	الآجل الافتتاحي	শুরুর বাকি
+Optional invoice display information	معلومات اختيارية للعرض في الفاتورة	ইনভয়েসে বাড়তি তথ্য (না দিলেও চলে)
+Optional, e.g. Al Rajhi ****1234	اختياري، مثل الراجحي ****1234	না দিলেও চলে, যেমন Al Rajhi ****1234
+Order	طلب	অর্ডার
+Order WhatsApp number saved	حُفظ رقم واتساب الطلبات	অর্ডারের WhatsApp নম্বর সেভ হয়েছে
+Order notifications	إشعارات الطلبات	অর্ডারের নোটিফিকেশন
+Order updated	حُدّث الطلب	অর্ডার বদলানো হয়েছে
+Original invoice	الفاتورة الأصلية	মূল ইনভয়েস
+Original version	النسخة الأصلية	প্রথম কপি
+Other records still use this, so it cannot be removed.	سجلات أخرى ما زالت تستخدمه، لذا لا يمكن حذفه.	অন্য জায়গায় এটা ব্যবহার হচ্ছে, তাই মোছা যাবে না।
+Override auto-calculated value?	تجاوز القيمة المحسوبة تلقائياً؟	নিজে থেকে আসা টাকা বদলাবে?
+Override auto-calculated values?	تجاوز القيم المحسوبة تلقائياً؟	নিজে থেকে আসা টাকাগুলো বদলাবে?
+PREVIEW	معاينة	নমুনা
+Page ✅	الصفحة ✅	পেজ ✅
+Page ❌	الصفحة ❌	পেজ ❌
+Paid (SAR)	المدفوع (ريال)	পরিশোধ (SAR)
+Paid Qty	الكمية المدفوعة	দাম দেওয়া পরিমাণ
+Pay date	تاريخ الدفع	পরিশোধের তারিখ
+Payment exceeds current due — customer will have credit balance.	الدفعة تتجاوز المستحق — سيبقى للعميل رصيد دائن.	বাকির চেয়ে বেশি টাকা — বাকিটা কাস্টমারের অগ্রিম থাকবে।
+Payment method comes from each sale.	طريقة الدفع من كل عملية بيع.	পরিশোধের ধরন প্রতিটি বিক্রি থেকে আসে।
+Payment type (purchases)	نوع الدفع (المشتريات)	পরিশোধের ধরন (ক্রয়)
+Pending review	بانتظار المراجعة	যাচাই বাকি
+Per-shop summary	ملخص لكل متجر	দোকান ধরে সারাংশ
+Permission denied: you are not allowed to create this entry for this shop	لا يُسمح لك بإنشاء هذا القيد لهذا المتجر	এই দোকানে এই এন্ট্রি দেওয়ার অনুমতি তোমার নেই
+Phone push alerts (when the app is closed) are not set up in this app yet.	تنبيهات الهاتف (عند إغلاق التطبيق) غير مهيأة بعد.	অ্যাপ বন্ধ থাকলে ফোনে নোটিফিকেশন এখনও চালু হয়নি।
+Physical qty	الكمية الفعلية	গোনা পরিমাণ
+Pick a category	اختر فئة	ক্যাটাগরি বাছো
+Pick a customer	اختر عميلاً	কাস্টমার বাছো
+Pick a date range and tap Generate Report.	اختر الفترة ثم اضغط إنشاء التقرير.	তারিখ বেছে "Generate Report" চাপো।
+Pick a level for each page. Tap a page to fine-tune parts of it or individual actions.	اختر مستوى لكل صفحة. اضغط على الصفحة لضبط أجزائها.	প্রতি পেজের অনুমতি বাছো। খুঁটিনাটি ঠিক করতে পেজে চাপো।
+Pick the invoice being returned for	اختر الفاتورة المراد إرجاعها	কোন ইনভয়েসের ফেরত তা বাছো
+Pinned	مثبت	ওপরে আটকানো
+Pinned (banner)	مثبت (بانر)	ওপরে আটকানো (ব্যানার)
+Please pay when you can. Thank you.	نرجو السداد عند الإمكان. شكراً لكم.	সুবিধামতো পরিশোধ করবেন। ধন্যবাদ।
+Please write a reason (at least 3 letters)	اكتب السبب (3 أحرف على الأقل)	কারণ লেখো (কমপক্ষে ৩ অক্ষর)
+Please write the reason for this edit	اكتب سبب هذا التعديل	এডিটের কারণ লেখো
+Possible existing products — tap to edit instead	منتجات محتملة موجودة — اضغط لتعديلها	হয়তো আগেই আছে — চাপলে সেটাই এডিট হবে
+Prefilled from this month's advances	مأخوذ من سلف هذا الشهر	এই মাসের অগ্রিম থেকে বসানো
+Prefixes must be different and use only letters, numbers and dashes (max 10).	يجب أن تختلف البادئات وتستخدم الحروف والأرقام والشرطات فقط (10 كحد أقصى).	শুরুর অক্ষরগুলো আলাদা হতে হবে, শুধু অক্ষর, সংখ্যা ও ড্যাশ (সর্বোচ্চ ১০)।
+Prefixes must be different and use only letters, numbers and dashes.	يجب أن تختلف البادئات وتستخدم الحروف والأرقام والشرطات فقط.	শুরুর অক্ষরগুলো আলাদা হতে হবে, শুধু অক্ষর, সংখ্যা ও ড্যাশ।
+Preparing files…	جارٍ تجهيز الملفات…	ফাইল তৈরি হচ্ছে…
+Price change is not allowed for your account	تغيير السعر غير مسموح لحسابك	তোমার অ্যাকাউন্টে দাম বদলানো যাবে না
+Print all	طباعة الكل	সব প্রিন্ট
+Processed by	تمت بواسطة	যে করেছে
+Product Barcode	باركود المنتج	পণ্যের বারকোড
+Product Differences	فروقات المنتجات	পণ্যের পার্থক্য
+Product added	أُضيف المنتج	পণ্য যোগ হয়েছে
+Product already exists — added to cart	المنتج موجود — أُضيف للسلة	পণ্য আগেই আছে — কার্টে যোগ হয়েছে
+Product barcode set	عُيّن باركود المنتج	পণ্যের বারকোড বসানো হয়েছে
+Product images	صور المنتج	পণ্যের ছবি
+Products assigned here automatically appear in the matching home section on the customer website.	المنتجات المضافة هنا تظهر تلقائياً في القسم المطابق في موقع العملاء.	এখানে দেওয়া পণ্য ওয়েবসাইটের প্রথম পাতার ওই অংশে নিজে থেকেই দেখাবে।
+Products in stock	منتجات متوفرة	স্টকে থাকা পণ্য
+Products synced	تمت مزامنة المنتجات	পণ্য মেলানো হয়েছে
+Purchase Details	تفاصيل الشراء	ক্রয়ের বিবরণ
+Purchase Tax Management	إدارة ضريبة المشتريات	ক্রয় ট্যাক্স
+Purchase price	سعر الشراء	কেনা দাম
+Purchases today	مشتريات اليوم	আজকের ক্রয়
+QR code position	موضع رمز QR	QR কোডের জায়গা
+QR: fast, no photo	QR: سريع بلا صورة	QR: দ্রুত, ছবি লাগে না
+Qty	الكمية	পরিমাণ
+READ-ONLY	للقراءة فقط	শুধু দেখা
+Re-analyze	إعادة التحليل	আবার যাচাই
+Read-only archive	أرشيف للقراءة فقط	শুধু দেখার আর্কাইভ
+Real-world cash holders	حاملو النقد الفعليون	যাদের কাছে নগদ আছে
+Reason for reopening this Final Verification?	سبب إعادة فتح التحقق النهائي؟	শেষ যাচাই আবার খোলার কারণ?
+Reason for this edit *	سبب هذا التعديل *	এডিটের কারণ *
+Receipt note	ملاحظة الإيصال	রসিদের নোট
+Receipt photo * (camera or gallery only)	صورة الإيصال * (الكاميرا أو المعرض فقط)	রসিদের ছবি * (শুধু ক্যামেরা বা গ্যালারি)
+Receipt photo is required	صورة الإيصال مطلوبة	রসিদের ছবি লাগবে
+Receivable auto-recalculates	يُعاد حساب المستحق تلقائياً	পাওনা নিজে থেকেই আবার হিসাব হয়
+Received	مستلم	পাওয়া
+Recent & due	الحديث والمستحق	সাম্প্রতিক ও বাকি
+Recent entries	آخر القيود	সাম্প্রতিক এন্ট্রি
+Record customer payment	تسجيل دفعة عميل	কাস্টমারের টাকা লেখো
+Recovery: update the current Wholesale stock using the counted quantities from this session. History is not changed.	استرداد: حدّث مخزون الجملة الحالي بكميات هذه الجلسة. السجل لا يتغير.	উদ্ধার: এই গোনার সংখ্যা দিয়ে হোলসেলের স্টক বদলায়। ইতিহাস বদলায় না।
+Recycle Bin is empty.	سلة المحذوفات فارغة.	রিসাইকেল বিন ফাঁকা।
+Refresh Report	تحديث التقرير	রিপোর্ট আবার বানাও
+Reject & undo	رفض وتراجع	বাতিল ও আগের মতো
+Remember me	تذكرني	মনে রাখো
+Reminder schedule	جدول التذكير	মনে করানোর সময়
+Reminders (days before expiry)	التذكيرات (أيام قبل الانتهاء)	মনে করানো (মেয়াদের কত দিন আগে)
+Remove Manager	إزالة المشرف	ম্যানেজার সরাও
+Remove all unpaid payslips?	إزالة كل القسائم غير المدفوعة؟	অপরিশোধিত সব পেস্লিপ সরাবে?
+Remove document?	إزالة المستند؟	ডকুমেন্ট সরাবে?
+Remove from category	إزالة من الفئة	ক্যাটাগরি থেকে সরাও
+Remove this category?	إزالة هذه الفئة؟	এই ক্যাটাগরি সরাবে?
+Remove this customer payment and recalculate the customer balance. Allocation history remains retained.	تُزال دفعة العميل ويُعاد حساب رصيده. يبقى سجل التخصيص.	এই পেমেন্ট সরিয়ে কাস্টমারের বাকি আবার হিসাব হবে। মেলানোর ইতিহাস থাকবে।
+Remove unpaid	إزالة غير المدفوع	অপরিশোধিত সরাও
+Rename	إعادة تسمية	নাম বদলাও
+Rename current list (optional)	إعادة تسمية القائمة الحالية (اختياري)	এই তালিকার নাম বদলাও (না দিলেও চলে)
+Renew Document	تجديد المستند	ডকুমেন্ট নবায়ন
+Renewal fee pending	رسوم التجديد معلقة	নবায়নের ফি বাকি
+Reopen	إعادة فتح	আবার খোলো
+Reopen Day	إعادة فتح اليوم	দিন আবার খোলো
+Reopen Month	إعادة فتح الشهر	মাস আবার খোলো
+Reopen request sent — waiting for the Admin.	أُرسل طلب إعادة الفتح — بانتظار المدير.	আবার খোলার অনুরোধ গেছে — অ্যাডমিনের অপেক্ষা।
+Reopen this day?	إعادة فتح هذا اليوم؟	এই দিন আবার খুলবে?
+Reopening a month may affect:	إعادة فتح الشهر قد تؤثر على:	মাস আবার খুললে বদলাতে পারে:
+Replace File	استبدال الملف	ফাইল বদলাও
+Report	تقرير	রিপোর্ট
+Reports stay paused for speed. Choose your tab and date range, then tap Generate Report.	التقارير متوقفة للسرعة. اختر التبويب والفترة ثم اضغط إنشاء التقرير.	দ্রুত চলার জন্য রিপোর্ট নিজে থেকে হয় না। ট্যাব ও তারিখ বেছে "Generate Report" চাপো।
+Request to Reopen	طلب إعادة الفتح	আবার খোলার অনুরোধ
+Request to reopen this day	طلب إعادة فتح هذا اليوم	এই দিন আবার খোলার অনুরোধ
+Required	مطلوب	লাগবে
+Reset counts	تصفير العد	গোনা আবার শূন্য করো
+Reset stock count?	تصفير جرد المخزون؟	স্টক গোনা শূন্য করবে?
+Reset to Auto	إعادة للتلقائي	আগের হিসাবে ফেরাও
+Restore Company	استعادة الشركة	কোম্পানি ফেরাও
+Restricted / Sensitive	مقيد / حساس	গোপন / সংবেদনশীল
+Returned	مرتجع	ফেরত
+Reverse advance allocation?	عكس تخصيص السلفة؟	অগ্রিম মেলানো উল্টাবে?
+Reverse allocation	عكس التخصيص	মেলানো উল্টাও
+Review Required — entries changed after Final Verification	المراجعة مطلوبة — تغيرت قيود بعد التحقق النهائي	আবার দেখা দরকার — শেষ যাচাইয়ের পরে এন্ট্রি বদলেছে
+Review Stock Count	مراجعة جرد المخزون	স্টক গোনা দেখো
+Role	الدور	রোল
+Role deleted	حُذف الدور	রোল মোছা হয়েছে
+Role disabled	عُطّل الدور	রোল বন্ধ করা হয়েছে
+Role duplicated	نُسخ الدور	রোলের কপি হয়েছে
+Role name is required	اسم الدور مطلوب	রোলের নাম লাগবে
+Row	صف	সারি
+Rule-based anomaly check — runs on demand	فحص الشذوذ حسب القواعد — عند الطلب	নিয়ম ধরে অস্বাভাবিক এন্ট্রি খোঁজা — চাইলে চলে
+Rules for	قواعد	নিয়ম:
+SELECT MONTH	اختر الشهر	মাস বাছো
+Sale price	سعر البيع	বিক্রির দাম
+Sale price is the final price customers pay — 15% VAT is already included. If you enter SAR 15, the customer sees SAR 15.	سعر البيع هو السعر النهائي للعميل — ضريبة 15% مشمولة. إذا أدخلت 15 ريالاً يرى العميل 15 ريالاً.	বিক্রির দামই কাস্টমারের শেষ দাম — ১৫% VAT এর ভেতরে। ১৫ রিয়াল লিখলে কাস্টমার ১৫ রিয়ালই দেখবে।
+Sales Return	مرتجع المبيعات	বিক্রি ফেরত
+Sales return is not allowed for your account	مرتجع المبيعات غير مسموح لحسابك	তোমার অ্যাকাউন্টে বিক্রি ফেরত নেওয়া যাবে না
+Sales return recorded	سُجل مرتجع المبيعات	বিক্রি ফেরত লেখা হয়েছে
+Sales today	مبيعات اليوم	আজকের বিক্রি
+Save Assignment	حفظ التعيين	রোল দেওয়া সেভ
+Save Purchase	حفظ الشراء	ক্রয় সেভ
+Save Scope	حفظ النطاق	দোকান সেভ
+Save Snapshot	حفظ اللقطة	স্ন্যাপশট সেভ
+Save Today	حفظ اليوم	আজকেরটা সেভ
+Save action	حفظ الإجراء	কাজ সেভ
+Save default rules	حفظ القواعد الافتراضية	সাধারণ নিয়ম সেভ
+Save entry	حفظ القيد	এন্ট্রি সেভ
+Save expense	حفظ المصروف	খরচ সেভ
+Save numbering	حفظ الترقيم	নম্বরের নিয়ম সেভ
+Save permissions	حفظ الصلاحيات	অনুমতি সেভ
+Save role	حفظ الدور	রোল সেভ
+Save rules for this user	حفظ قواعد هذا المستخدم	এই ইউজারের নিয়ম সেভ
+Saved snapshot for	حُفظت لقطة لـ	স্ন্যাপশট সেভ হয়েছে:
+Saved snapshots	اللقطات المحفوظة	সেভ করা স্ন্যাপশট
+Saved — new invoices and prints (A4 and 88mm by AM) use these settings now	حُفظ — الفواتير والطباعة الجديدة (A4 و88mm by AM) تستخدم هذه الإعدادات الآن	সেভ হয়েছে — নতুন ইনভয়েস ও প্রিন্টে (A4 ও 88mm by AM) এখন থেকে এটাই চলবে
+Saved.	تم الحفظ.	সেভ হয়েছে।
+Scan or type barcode	امسح الباركود أو اكتبه	বারকোড স্ক্যান করো বা লেখো
+Scan or type barcode / SKU	امسح أو اكتب الباركود / SKU	বারকোড / SKU স্ক্যান করো বা লেখো
+Search activity…	ابحث في النشاط…	কাজ খোঁজো…
+Search anything...	ابحث عن أي شيء...	যেকোনো কিছু খোঁজো...
+Search by name, code, VAT, CR, mobile or city…	ابحث بالاسم أو الرمز أو الضريبي أو السجل أو الجوال أو المدينة…	নাম, কোড, VAT, CR, মোবাইল বা শহর দিয়ে খোঁজো…
+Search by name, phone or alias…	ابحث بالاسم أو الهاتف أو اللقب…	নাম, ফোন বা অন্য নাম দিয়ে খোঁজো…
+Search by person, role or action…	ابحث بالشخص أو الدور أو الإجراء…	মানুষ, রোল বা কাজ দিয়ে খোঁজো…
+Search by product	ابحث بالمنتج	পণ্য দিয়ে খোঁজো
+Search companies...	ابحث عن الشركات...	কোম্পানি খোঁজো...
+Search company, VAT no., invoice	ابحث بالشركة أو الرقم الضريبي أو الفاتورة	কোম্পানি, VAT নম্বর বা ইনভয়েস খোঁজো
+Search customer name or mobile	ابحث باسم العميل أو جواله	কাস্টমারের নাম বা মোবাইল খোঁজো
+Search employees…	ابحث عن الموظفين…	কর্মচারী খোঁজো…
+Search invoice or customer	ابحث بالفاتورة أو العميل	ইনভয়েস বা কাস্টমার খোঁজো
+Search invoice or supplier	ابحث بالفاتورة أو المورد	ইনভয়েস বা সাপ্লায়ার খোঁজো
+Search name or barcode	ابحث بالاسم أو الباركود	নাম বা বারকোড খোঁজো
+Search name, shop, iqama…	ابحث بالاسم أو المتجر أو الإقامة…	নাম, দোকান, ইকামা খোঁজো…
+Search note, reference…	ابحث بالملاحظة أو المرجع…	নোট বা রেফারেন্স খোঁজো…
+Search papers and transactions…	ابحث في الأوراق والمعاملات…	কাগজ ও লেনদেন খোঁজো…
+Search return #, invoice, customer…	ابحث برقم المرتجع أو الفاتورة أو العميل…	ফেরত নম্বর, ইনভয়েস, কাস্টমার খোঁজো…
+Search transactions…	ابحث في المعاملات…	লেনদেন খোঁজো…
+Search users	ابحث عن المستخدمين	ইউজার খোঁজো
+See what this user sees	شاهد ما يراه هذا المستخدم	এই ইউজার যা দেখে তা দেখো
+Select	تحديد	বাছো
+Select / Bulk	تحديد / جماعي	বাছাই / একসঙ্গে
+Select Visible	تحديد الظاهر	যা দেখা যাচ্ছে সব বাছো
+Select a cashier	اختر كاشيراً	ক্যাশিয়ার বাছো
+Select a category	اختر فئة	ক্যাটাগরি বাছো
+Select a company	اختر شركة	কোম্পানি বাছো
+Select a login user to link	اختر مستخدماً للربط	যুক্ত করতে লগইন ইউজার বাছো
+Select a shop	اختر متجراً	দোকান বাছো
+Select customer	اختر العميل	কাস্টমার বাছো
+Select the customer who is returning items.	اختر العميل الذي يعيد المنتجات.	যে কাস্টমার পণ্য ফেরত দিচ্ছে তাকে বাছো।
+Selected	محدد	বাছাই করা
+Sensitive document	مستند حساس	সংবেদনশীল ডকুমেন্ট
+Sent to admin for approval	أُرسل للمدير للموافقة	অনুমোদনের জন্য অ্যাডমিনের কাছে গেছে
+Session	الجلسة	লগইন
+Settings imported — click Save to apply.	استُوردت الإعدادات — اضغط حفظ للتطبيق.	সেটিংস আনা হয়েছে — লাগাতে Save চাপো।
+Settings updated	حُدّثت الإعدادات	সেটিংস বদলানো হয়েছে
+Share / Save PDF	مشاركة / حفظ PDF	শেয়ার / PDF সেভ
+Share WhatsApp	مشاركة واتساب	WhatsApp-এ পাঠাও
+Share as Images	مشاركة كصور	ছবি হিসেবে শেয়ার
+Share as PDF	مشاركة PDF	PDF হিসেবে শেয়ার
+Share as text	مشاركة كنص	লেখা হিসেবে শেয়ার
+Shop Net Profit	صافي ربح المتجر	দোকানের নিট লাভ
+Shop actions	إجراءات المتجر	দোকানের কাজ
+Shops	المتاجر	দোকান
+Shortage	نقص	কম
+Show more	عرض المزيد	আরও দেখাও
+Show or hide the password	إظهار أو إخفاء كلمة المرور	পাসওয়ার্ড দেখাও বা লুকাও
+Show results	عرض النتائج	ফল দেখাও
+Show stock	عرض المخزون	স্টক দেখাও
+Shrink to badge after (seconds)	يتصغر إلى شارة بعد (ثوانٍ)	এত পরে ছোট হবে (সেকেন্ড)
+Sign in	تسجيل الدخول	লগইন
+Sign in to continue	سجّل الدخول للمتابعة	চালিয়ে যেতে লগইন করো
+Sign out this user?	تسجيل خروج هذا المستخدم؟	এই ইউজারকে লগআউট করবে?
+Signed in as	مسجل الدخول باسم	লগইন আছে:
+Signed out	تم تسجيل الخروج	লগআউট হয়েছে
+Signing a user out ends their sessions on all devices. They can log in again with their password. To stop a person for good, deactivate them from Employees or Rules & Permission.	تسجيل الخروج ينهي جلسات المستخدم على كل الأجهزة، ويمكنه الدخول مجدداً بكلمة مروره. لإيقافه نهائياً عطّله من الموظفين أو القواعد والصلاحيات.	লগআউট করলে সব ফোনে তার লগইন শেষ হয়। পাসওয়ার্ড দিয়ে আবার ঢুকতে পারবে। একেবারে বন্ধ করতে Employees বা Rules & Permission থেকে নিষ্ক্রিয় করো।
+Simple Cash	نقد بسيط	শুধু নগদ
+Simplified tax invoices & their notes: ZATCA Reporting — reported after issue.	الفواتير الضريبية المبسطة وإشعاراتها: إبلاغ ZATCA بعد الإصدار.	সরল ট্যাক্স ইনভয়েস ও তার নোট: ZATCA Reporting — দেওয়ার পর জানানো হয়।
+Slips	القسائم	স্লিপ
+Slips PDF	PDF القسائم	স্লিপের PDF
+Smart section (optional)	القسم الذكي (اختياري)	বিশেষ অংশ (না দিলেও চলে)
+Snapshot	لقطة	স্ন্যাপশট
+Snapshot saved	حُفظت اللقطة	স্ন্যাপশট সেভ হয়েছে
+Some recent documents failed or were rejected by ZATCA. Open them from Wholesale sales to see why and retry.	بعض المستندات الأخيرة فشلت أو رفضتها ZATCA. افتحها من مبيعات الجملة لمعرفة السبب وإعادة المحاولة.	কিছু ডকুমেন্ট যায়নি বা ZATCA বাতিল করেছে। Wholesale sales থেকে খুলে কারণ দেখে আবার পাঠাও।
+Something went wrong on this page. The error was reported.	حدث خطأ في هذه الصفحة. تم الإبلاغ عنه.	এই পাতায় সমস্যা হয়েছে। ত্রুটি জানানো হয়েছে।
+Sort	ترتيب	সাজাও
+Sort Order	ترتيب العرض	সাজানোর ক্রম
+Sort order	ترتيب العرض	সাজানোর ক্রম
+Standalone module for processing and tracking returns.	وحدة مستقلة لمعالجة المرتجعات ومتابعتها.	ফেরত নেওয়া ও দেখার আলাদা অংশ।
+Standard	قياسي	সাধারণ
+Standard Access	وصول قياسي	সাধারণ অনুমতি
+Standard tax invoices & their notes: ZATCA Clearance — must be cleared before they count as issued to the customer.	الفواتير الضريبية القياسية وإشعاراتها: اعتماد ZATCA قبل اعتبارها صادرة للعميل.	স্ট্যান্ডার্ড ট্যাক্স ইনভয়েস ও নোট: ZATCA Clearance — কাস্টমারকে দেওয়ার আগে অনুমোদন লাগবে।
+Start Stock Count	بدء جرد المخزون	স্টক গোনা শুরু
+Started	بدأ	শুরু হয়েছে
+Statement PDF	كشف حساب PDF	স্টেটমেন্ট PDF
+Status: No Login Account	الحالة: لا حساب دخول	অবস্থা: লগইন নেই
+Stays open	يبقى مفتوحاً	খোলা থাকে
+Step	خطوة	ধাপ
+Stock Already Applied	طُبق المخزون مسبقاً	স্টক আগেই বসানো হয়েছে
+Stock Count	جرد المخزون	স্টক গোনা
+Stock Count History	سجل الجرد	স্টক গোনার ইতিহাস
+Stock Summary	ملخص المخزون	স্টকের সারাংশ
+Stock count session discarded	أُلغيت جلسة الجرد	স্টক গোনা বাতিল হয়েছে
+Stock updated	حُدّث المخزون	স্টক বদলানো হয়েছে
+Stock will be adjusted to match counted quantities. This action cannot be undone.	سيُعدل المخزون ليطابق الكميات المعدودة. لا يمكن التراجع.	গোনা সংখ্যা অনুযায়ী স্টক বদলাবে। এটা ফেরানো যাবে না।
+Stock will be restored. You can recover it from Recycle Bin.	سيُعاد المخزون. يمكنك استعادته من سلة المحذوفات.	স্টক ফিরে আসবে। রিসাইকেল বিন থেকে ফেরানো যাবে।
+Sub of	فرع من	যার ভেতরে:
+Subtitle (optional)	عنوان فرعي (اختياري)	ছোট শিরোনাম (না দিলেও চলে)
+Super Admin · everything	مدير عام · كل شيء	সুপার অ্যাডমিন · সবকিছু
+Supplier mobile number not found.	رقم جوال المورد غير موجود.	সাপ্লায়ারের মোবাইল নম্বর নেই।
+Supplier name *	اسم المورد *	সাপ্লায়ারের নাম *
+Switch camera	تبديل الكاميرا	ক্যামেরা বদলাও
+TOTAL	الإجمالي	মোট
+TOTAL TO PAY	الإجمالي المستحق	মোট দিতে হবে
+Tabs saved	حُفظت التبويبات	ট্যাব সেভ হয়েছে
+Tags (comma separated)	وسوم (مفصولة بفواصل)	ট্যাগ (কমা দিয়ে আলাদা)
+Tap + above to create this product	اضغط + أعلاه لإنشاء هذا المنتج	এই পণ্য বানাতে ওপরের + চাপো
+Tap a thumbnail to set as main.	اضغط صورة مصغرة لتعيينها رئيسية.	মূল ছবি করতে ছোট ছবিতে চাপো।
+Tap a user to see exactly what they can see.	اضغط مستخدماً لترى ما يراه بالضبط.	একজন ইউজার কী দেখে জানতে তার নামে চাপো।
+Tap the + button to add your first product.	اضغط زر + لإضافة أول منتج.	প্রথম পণ্য যোগ করতে + বোতাম চাপো।
+Tap to add an image	اضغط لإضافة صورة	ছবি যোগ করতে চাপো
+Tax / VAT number	الرقم الضريبي	ট্যাক্স / VAT নম্বর
+Tax Invoice Date	تاريخ الفاتورة الضريبية	ট্যাক্স ইনভয়েসের তারিখ
+Tax Invoice Number *	رقم الفاتورة الضريبية *	ট্যাক্স ইনভয়েস নম্বর *
+Tax Ledger	سجل الضريبة	ট্যাক্সের খাতা
+Tax Ledger PDF	سجل الضريبة PDF	ট্যাক্সের খাতা PDF
+Tax invoice total (ZATCA)	إجمالي الفاتورة الضريبية (ZATCA)	ট্যাক্স ইনভয়েসের মোট (ZATCA)
+The amount cannot be less than what is already allocated	لا يمكن أن يقل المبلغ عما تم تخصيصه	যত মেলানো হয়েছে তার চেয়ে টাকা কম হতে পারে না
+The attachment did not load.	لم يُحمّل المرفق.	সংযুক্তি লোড হয়নি।
+The balance comes from the customer ledger (opening balance, sales, payments, returns and adjustments) — the same figure shown in customer due.	الرصيد من حساب العميل (الافتتاحي والمبيعات والدفعات والمرتجعات والتسويات) — نفس رقم مستحق العميل.	ব্যালেন্স আসে কাস্টমারের খাতা থেকে (শুরু, বিক্রি, পেমেন্ট, ফেরত ও ঠিক করা) — কাস্টমারের বাকিতে যা দেখায় তাই।
+The barcode	الباركود	বারকোড
+The closing opens when the whole day is loaded, so a wrong total can never be saved.	يُفتح الإقفال بعد تحميل اليوم كاملاً حتى لا يُحفظ إجمالي خاطئ.	দিনের সব তথ্য এলে তবেই ক্লোজিং খুলবে, যাতে ভুল মোট সেভ না হয়।
+The company owes you this amount.	الشركة مدينة لك بهذا المبلغ.	কোম্পানির কাছে তোমার এই টাকা পাওনা।
+The customer will be moved to the recycle bin. Existing sales and payments remain unchanged.	سيُنقل العميل إلى سلة المحذوفات. تبقى المبيعات والدفعات كما هي.	কাস্টমার রিসাইকেল বিনে যাবে। আগের বিক্রি ও পেমেন্ট থাকবে।
+The customer would go over the credit limit. Take a payment first, or ask an admin.	سيتجاوز العميل حد الائتمان. خذ دفعة أولاً أو اسأل المدير.	কাস্টমারের বাকির সীমা পেরিয়ে যাবে। আগে টাকা নাও, না হলে অ্যাডমিনকে বলো।
+The date is in the future.	التاريخ في المستقبل.	তারিখটা সামনের দিনের।
+The discount is more than the bill	الخصم أكبر من الفاتورة	ডিসকাউন্ট বিলের চেয়ে বেশি
+The entry is saved, but a picture did not go up. Press Save again to send only the picture.	حُفظ القيد لكن لم تُرفع صورة. اضغط حفظ مجدداً لإرسال الصورة فقط.	এন্ট্রি সেভ হয়েছে, কিন্তু একটি ছবি যায়নি। শুধু ছবি পাঠাতে আবার Save চাপো।
+The entry was not deleted. It may be gone already, or your account may not delete it.	لم يُحذف القيد. ربما حُذف مسبقاً أو لا يحق لحسابك حذفه.	এন্ট্রি মোছা যায়নি। হয়তো আগেই মোছা, বা তোমার মোছার অনুমতি নেই।
+The file is too big.	الملف كبير جداً.	ফাইল অনেক বড়।
+The login account and its roles are removed and they can never log in again. Everything they entered stays, with their name. To stop a login for a while, use Disable User.	يُزال حساب الدخول وأدواره ولا يمكنه الدخول مجدداً. يبقى كل ما أدخله باسمه. لإيقاف مؤقت استخدم تعطيل المستخدم.	লগইন ও তার রোল সরে যাবে, আর কখনো ঢুকতে পারবে না। তার লেখা সবকিছু নামসহ থাকবে। কিছুদিনের জন্য বন্ধ করতে "Disable User" ব্যবহার করো।
+The record will be moved to the recycle bin. Admins can restore it.	سيُنقل السجل إلى سلة المحذوفات ويمكن للمديرين استعادته.	রেকর্ড রিসাইকেল বিনে যাবে। অ্যাডমিন ফেরাতে পারবে।
+The same date, shop, cashier and total is already saved. These rows are skipped unless you tick this.	نفس التاريخ والمتجر والكاشير والإجمالي محفوظ مسبقاً. تُتخطى هذه الصفوف ما لم تحدد هذا.	একই তারিখ, দোকান, ক্যাশিয়ার ও মোট আগেই সেভ আছে। টিক না দিলে এই সারিগুলো বাদ যাবে।
+The server has a problem. Try again in a minute.	مشكلة في الخادم. حاول بعد دقيقة.	সার্ভারে সমস্যা। এক মিনিট পরে চেষ্টা করো।
+The server is busy. Try again.	الخادم مشغول. حاول مجدداً.	সার্ভার ব্যস্ত। আবার চেষ্টা করো।
+The server took too long. Try again.	استغرق الخادم وقتاً طويلاً. حاول مجدداً.	সার্ভার অনেক সময় নিয়েছে। আবার চেষ্টা করো।
+Their past entries stay intact. You can restore the cashier from the Recycle Bin.	تبقى قيوده السابقة. يمكنك استعادة الكاشير من سلة المحذوفات.	তার আগের এন্ট্রি থাকবে। রিসাইকেল বিন থেকে ক্যাশিয়ার ফেরানো যাবে।
+These are optional invoice display overrides. When left empty, invoices fall back to the Shop Identity and Address information. The same Shop Logo is used for branding and invoices — no separate upload needed.	هذه قيم عرض اختيارية للفواتير. عند تركها فارغة تُستخدم معلومات هوية المتجر وعنوانه. نفس شعار المتجر يُستخدم للعلامة والفواتير.	এগুলো ইনভয়েসে আলাদা দেখানোর জন্য, না দিলেও চলে। ফাঁকা রাখলে দোকানের নাম ও ঠিকানা থেকে আসে। একই লোগো ব্র্যান্ড ও ইনভয়েসে চলে।
+They will be moved to the Recycle Bin. You can restore them later.	ستُنقل إلى سلة المحذوفات ويمكنك استعادتها لاحقاً.	রিসাইকেল বিনে যাবে। পরে ফেরানো যাবে।
+This cannot be undone.	لا يمكن التراجع عن هذا.	এটা ফেরানো যাবে না।
+This cannot be undone. The business records themselves are not deleted.	لا يمكن التراجع. سجلات العمل نفسها لا تُحذف.	এটা ফেরানো যাবে না। ব্যবসার আসল রেকর্ড মোছা হবে না।
+This category is used by existing expenses. It will be archived instead of permanently deleted.	هذه الفئة مستخدمة في مصروفات. ستُؤرشف بدلاً من حذفها.	আগের খরচে এই ক্যাটাগরি আছে। তাই মোছার বদলে আর্কাইভ হবে।
+This clears all counted values and re-snapshots the Previous Stock baseline from your current warehouse stock. Actual warehouse stock is NOT changed.	يمسح كل القيم المعدودة ويعيد أخذ لقطة المخزون السابق من مخزونك الحالي. المخزون الفعلي لا يتغير.	সব গোনা সংখ্যা মুছে এখনকার স্টক আবার "আগের স্টক" হিসেবে নেবে। আসল স্টক বদলাবে না।
+This company already has a purchase with this Tax Invoice Number	لدى هذه الشركة شراء بنفس رقم الفاتورة الضريبية	এই কোম্পানির এই ট্যাক্স ইনভয়েস নম্বরে ক্রয় আগেই আছে
+This could not be done.	تعذر تنفيذ ذلك.	কাজটি করা যায়নি।
+This customer has no mobile number	لا يوجد رقم جوال لهذا العميل	এই কাস্টমারের মোবাইল নম্বর নেই
+This day is closed and locked. Reopen it from Daily Closing to add entries.	هذا اليوم مقفل. أعد فتحه من الإقفال اليومي لإضافة قيود.	এই দিন বন্ধ ও লক করা। এন্ট্রি দিতে Daily Closing থেকে আবার খোলো।
+This employee can sign in to the app.	يمكن لهذا الموظف الدخول إلى التطبيق.	এই কর্মচারী অ্যাপে ঢুকতে পারে।
+This is already saved, it cannot be added twice.	هذا محفوظ مسبقاً ولا يمكن إضافته مرتين.	এটা আগেই সেভ আছে, দুবার দেওয়া যাবে না।
+This is not an invoice QR code	هذا ليس رمز QR لفاتورة	এটা ইনভয়েসের QR নয়
+This month is closed.	هذا الشهر مقفل.	এই মাস বন্ধ।
+This month is closed. Entries cannot be added or changed.	هذا الشهر مقفل. لا يمكن إضافة القيود أو تغييرها.	এই মাস বন্ধ। এন্ট্রি দেওয়া বা বদলানো যাবে না।
+This month is closed. Open Monthly Closing History to view it.	هذا الشهر مقفل. افتح سجل الإقفال الشهري لعرضه.	এই মাস বন্ধ। দেখতে Monthly Closing History খোলো।
+This month — type only these	هذا الشهر — اكتب هذه فقط	এই মাস — শুধু এগুলো লেখো
+This only removes the wallet record. It does not affect any company accounting.	يُزيل سجل المحفظة فقط. لا يؤثر على محاسبة الشركة.	শুধু ওয়ালেটের রেকর্ড মুছবে। কোম্পানির হিসাবে কোনো প্রভাব নেই।
+This order will move to Recycle Bin. You can restore it later.	سينتقل الطلب إلى سلة المحذوفات ويمكنك استعادته لاحقاً.	অর্ডার রিসাইকেল বিনে যাবে। পরে ফেরানো যাবে।
+This page is being built	هذه الصفحة قيد الإنشاء	এই পেজ তৈরি হচ্ছে
+This part of the app needs a newer server or a newer app. Tell the admin.	هذا الجزء يحتاج خادماً أو تطبيقاً أحدث. أخبر المدير.	অ্যাপের এই অংশের জন্য সার্ভার বা অ্যাপ আপডেট লাগবে। অ্যাডমিনকে জানাও।
+This permanently removes the saved month-end summary. No transactions are affected.	يحذف ملخص نهاية الشهر نهائياً. لا تتأثر المعاملات.	মাস শেষের সেভ করা সারাংশ একেবারে মুছে যাবে। কোনো লেনদেন বদলাবে না।
+This product already exists, so it was opened.	هذا المنتج موجود، لذا تم فتحه.	পণ্যটি আগেই আছে, তাই সেটাই খোলা হয়েছে।
+This product already exists. Edit the existing one instead.	هذا المنتج موجود. عدّل الموجود بدلاً من ذلك.	পণ্যটি আগেই আছে। আগেরটাই এডিট করো।
+This product will move to Recycle Bin. You can restore it later.	سينتقل المنتج إلى سلة المحذوفات ويمكنك استعادته لاحقاً.	পণ্য রিসাইকেল বিনে যাবে। পরে ফেরানো যাবে।
+This record was not found. It may have been deleted.	لم يُعثر على السجل. ربما حُذف.	রেকর্ডটি পাওয়া যায়নি। হয়তো মোছা হয়েছে।
+This removes the current Stock Count session and all counted progress. No stock adjustments will be applied.	يزيل جلسة الجرد الحالية وكل ما عُدّ. لن يُعدل المخزون.	এই গোনা ও গোনা সংখ্যা সব মুছে যাবে। স্টক বদলাবে না।
+This removes the saved profit summary. No transactions are affected.	يزيل ملخص الربح المحفوظ. لا تتأثر المعاملات.	সেভ করা লাভের সারাংশ মুছবে। কোনো লেনদেন বদলাবে না।
+This snapshot is a read-only archive. It does not affect any live calculations or reports.	هذه اللقطة أرشيف للقراءة فقط ولا تؤثر على الحسابات أو التقارير الحالية.	এটা শুধু দেখার কপি। চলতি হিসাব বা রিপোর্ট বদলায় না।
+This user can use the role only in the shops you choose.	يستخدم هذا المستخدم الدور في المتاجر التي تختارها فقط.	তুমি যে দোকান বাছবে শুধু সেগুলোতেই এই রোল চলবে।
+This user follows the default rules. Saving creates their own.	يتبع هذا المستخدم القواعد الافتراضية. الحفظ ينشئ قواعده الخاصة.	এই ইউজারের সাধারণ নিয়ম চলছে। সেভ করলে নিজের নিয়ম হবে।
+This user has their own rules (★).	لهذا المستخدم قواعده الخاصة (★).	এই ইউজারের নিজের নিয়ম আছে (★)।
+This user now follows the default rules	يتبع هذا المستخدم الآن القواعد الافتراضية	এখন থেকে এই ইউজারের সাধারণ নিয়ম চলবে
+This user only has Price Compare and My Wallet. Tap “Add role” to give more.	لهذا المستخدم مقارنة الأسعار ومحفظتي فقط. اضغط "إضافة دور" لمنح المزيد.	এই ইউজারের শুধু দাম তুলনা ও আমার ওয়ালেট আছে। আরও দিতে “Add role” চাপো।
+This version can show wrong amounts, so it can no longer be used.	قد تعرض هذه النسخة مبالغ خاطئة، لذا لم يعد استخدامها ممكناً.	এই ভার্সনে টাকার হিসাব ভুল দেখাতে পারে, তাই এটা আর চলবে না।
+This will move the purchase to Recycle Bin and reverse the stock movement. You can restore it later.	سينتقل الشراء إلى سلة المحذوفات ويُعكس المخزون. يمكنك استعادته لاحقاً.	ক্রয় রিসাইকেল বিনে যাবে আর স্টক উল্টে যাবে। পরে ফেরানো যাবে।
+This will update the current Wholesale stock using the counted quantities from this completed Stock Count session. History will remain unchanged. This can only be done once.	سيُحدّث مخزون الجملة الحالي بكميات هذا الجرد المكتمل. السجل لا يتغير. يمكن تنفيذه مرة واحدة فقط.	এই শেষ হওয়া গোনার সংখ্যা দিয়ে হোলসেলের স্টক বদলাবে। ইতিহাস বদলাবে না। এটা একবারই করা যায়।
+Title (optional)	العنوان (اختياري)	শিরোনাম (না দিলেও চলে)
+Title *	العنوان *	শিরোনাম *
+Title is required	العنوان مطلوب	শিরোনাম লাগবে
+Title required	العنوان مطلوب	শিরোনাম লাগবে
+Today's Financial Summary	الملخص المالي لليوم	আজকের টাকার সারাংশ
+Today's activity	نشاط اليوم	আজকের কাজ
+Tomorrow purchases	مشتريات الغد	কালকের ক্রয়
+Top level	المستوى الأعلى	সবার ওপরে
+Total Available	الإجمالي المتاح	মোট আছে
+Total Cash In Hand	إجمالي النقد في اليد	হাতে মোট নগদ
+Total Distributed	إجمالي الموزع	মোট ভাগ করা
+Totals that need it are shown as —	الإجماليات المعتمدة عليه تظهر —	এর ওপর নির্ভর করা মোট — দেখাবে
+Tracking off	التتبع متوقف	ট্র্যাকিং বন্ধ
+Tracking on	التتبع مفعّل	ট্র্যাকিং চালু
+Tracking only — does not affect company accounting.	للمتابعة فقط — لا يؤثر على محاسبة الشركة.	শুধু হিসাব রাখার জন্য — কোম্পানির হিসাবে প্রভাব নেই।
+Transaction	معاملة	লেনদেন
+Transaction History	سجل المعاملات	লেনদেনের ইতিহাস
+Transaction Reference	مرجع المعاملة	লেনদেনের রেফারেন্স
+Transaction Type	نوع المعاملة	লেনদেনের ধরন
+Transaction alerts	تنبيهات المعاملات	লেনদেনের নোটিফিকেশন
+Transaction deleted	حُذفت المعاملة	লেনদেন মোছা হয়েছে
+Type the barcode instead	اكتب الباركود بدلاً من ذلك	বারকোড লিখে দাও
+Unassigned	غير معين	কাউকে দেওয়া হয়নি
+Uncategorized	بلا فئة	ক্যাটাগরি নেই
+Undo paid	التراجع عن الدفع	পরিশোধ উল্টাও
+Unknown user	مستخدم غير معروف	অজানা ইউজার
+Unmute	إلغاء الكتم	শব্দ চালু
+Unread	غير مقروء	পড়া হয়নি
+Unselect Visible	إلغاء تحديد الظاهر	যা দেখা যাচ্ছে বাছাই তুলে নাও
+Untitled	بلا عنوان	নাম নেই
+Update needed	التحديث مطلوب	আপডেট লাগবে
+Update opening balance?	تحديث الرصيد الافتتاحي؟	শুরুর ব্যালেন্স বদলাবে?
+Update stock	تحديث المخزون	স্টক বদলাও
+Upload	رفع	আপলোড
+Upload image	رفع صورة	ছবি আপলোড
+Used by both the A4 invoice and 88mm by AM. Already issued A4 tax invoices keep the legal details they were issued with.	تُستخدم في فاتورة A4 و88mm by AM. الفواتير الضريبية A4 الصادرة تحتفظ ببياناتها.	A4 ইনভয়েস ও 88mm by AM দুটোতেই লাগে। আগে দেওয়া A4 ট্যাক্স ইনভয়েসের তথ্য বদলায় না।
+User created — now assign roles	أُنشئ المستخدم — الآن عيّن الأدوار	ইউজার তৈরি হয়েছে — এবার রোল দাও
+User deleted	حُذف المستخدم	ইউজার মোছা হয়েছে
+User saved	حُفظ المستخدم	ইউজার সেভ হয়েছে
+Username, mobile or email	اسم المستخدم أو الجوال أو البريد	ইউজারনেম, মোবাইল বা ইমেইল
+Username: 2–60 letters, numbers, dot, dash or underscore	اسم المستخدم: 2–60 من الحروف والأرقام والنقطة والشرطة	ইউজারনেম: ২–৬০ অক্ষর, সংখ্যা, ডট, ড্যাশ বা আন্ডারস্কোর
+VAT Calculation Type	نوع حساب الضريبة	VAT হিসাবের ধরন
+VAT Number not available	الرقم الضريبي غير متوفر	VAT নম্বর নেই
+VAT Rate (%)	نسبة الضريبة (%)	VAT হার (%)
+VAT Status	حالة الضريبة	VAT অবস্থা
+VAT Treatment	المعالجة الضريبية	VAT কীভাবে ধরা হয়
+Verification	التحقق	যাচাই
+Verified & Locked	متحقق ومقفل	যাচাই ও লক করা
+Verify every purchase and resolve rejected entries before closing this day.	تحقق من كل المشتريات وعالج المرفوض قبل إقفال اليوم.	দিন বন্ধের আগে সব ক্রয় যাচাই করো আর বাতিলগুলো ঠিক করো।
+Verify selected	تحقق من المحدد	বাছাই করাগুলো যাচাই
+View Edit History	عرض سجل التعديل	এডিটের ইতিহাস দেখো
+View Image	عرض الصورة	ছবি দেখো
+View details	عرض التفاصيل	বিবরণ দেখো
+Visit Website	زيارة الموقع	ওয়েবসাইট খোলো
+W. Expense	مصروف الجملة	হোলসেলের খরচ
+WORKING DATE	تاريخ العمل	কাজের তারিখ
+Waiting for your approval	بانتظار موافقتك	তোমার অনুমোদন বাকি
+Walk-in	عميل عابر	খুচরা কাস্টমার
+Walk-in Customer	عميل عابر	খুচরা কাস্টমার
+Wallet Balance	رصيد المحفظة	ওয়ালেটের ব্যালেন্স
+Website cache rebuilt	أُعيد بناء نسخة الموقع	ওয়েবসাইটের কপি নতুন করা হয়েছে
+Website settings saved — changes are live now.	حُفظت إعدادات الموقع — التغييرات مباشرة الآن.	ওয়েবসাইটের সেটিংস সেভ হয়েছে — এখনই চালু।
+Website visible	الموقع ظاهر	ওয়েবসাইট দেখা যাচ্ছে
+What you typed here is not saved yet.	ما كتبته هنا لم يُحفظ بعد.	যা লিখেছ তা এখনও সেভ হয়নি।
+WholeSale Report	تقرير الجملة	হোলসেল রিপোর্ট
+Wholesale	الجملة	হোলসেল
+Wholesale & Employee	الجملة والموظفون	হোলসেল ও কর্মচারী
+Wholesale Stock Count	جرد مخزون الجملة	হোলসেলের স্টক গোনা
+Wholesale Store	متجر الجملة	হোলসেল দোকান
+Why are you deleting this entry?	لماذا تحذف هذا القيد؟	এই এন্ট্রি কেন মুছছ?
+Why are you deleting this?	لماذا تحذف هذا؟	এটা কেন মুছছ?
+Working date	تاريخ العمل	কাজের তারিখ
+Working date is	تاريخ العمل هو	কাজের তারিখ
+Write a reason	اكتب السبب	কারণ লেখো
+Yes	نعم	হ্যাঁ
+Yes, change	نعم، غيّر	হ্যাঁ, বদলাও
+You	أنت	তুমি
+You are about to close:	أنت على وشك إقفال:	তুমি বন্ধ করছ:
+You are about to reopen a closed accounting month:	أنت على وشك إعادة فتح شهر محاسبي مقفل:	তুমি বন্ধ করা হিসাবের মাস আবার খুলছ:
+You are overriding automatically calculated finance values. Opening Cash is normally carried forward from the previous day's closing.	أنت تتجاوز قيماً محسوبة تلقائياً. النقد الافتتاحي يُرحّل عادة من إقفال اليوم السابق.	তুমি নিজে থেকে আসা টাকা বদলাচ্ছ। শুরুর নগদ সাধারণত আগের দিনের ক্লোজিং থেকে আসে।
+You are overriding automatically calculated finance values. Tomorrow Purchase Distribution is normally filled from the next day's purchase entries.	أنت تتجاوز قيماً محسوبة تلقائياً. توزيع مشتريات الغد يأتي عادة من قيود شراء اليوم التالي.	তুমি নিজে থেকে আসা টাকা বদলাচ্ছ। কালকের ক্রয়ের ভাগ সাধারণত পরের দিনের ক্রয় এন্ট্রি থেকে আসে।
+You are still holding this much company money.	ما زال لديك هذا المبلغ من مال الشركة.	তোমার কাছে কোম্পানির এত টাকা এখনও আছে।
+You can return at most	أقصى ما يمكنك إرجاعه	সর্বোচ্চ ফেরত দেওয়া যাবে
+You do not have access to Company Vault.	ليس لديك وصول إلى خزنة الشركة.	Company Vault-এর অনুমতি তোমার নেই।
+You do not have access to Purchase Tax Management.	ليس لديك وصول إلى إدارة ضريبة المشتريات.	ক্রয় ট্যাক্সের অনুমতি তোমার নেই।
+You do not have permission to add customers	لا تملك صلاحية إضافة العملاء	কাস্টমার যোগ করার অনুমতি তোমার নেই
+You do not have permission to add expenses	لا تملك صلاحية إضافة المصروفات	খরচ যোগ করার অনুমতি তোমার নেই
+You do not have permission to change this receipt	لا تملك صلاحية تغيير هذا الإيصال	এই রসিদ বদলানোর অনুমতি তোমার নেই
+You do not have permission to collect dues	لا تملك صلاحية تحصيل المستحقات	বাকি আদায়ের অনুমতি তোমার নেই
+You do not have permission to delete this receipt	لا تملك صلاحية حذف هذا الإيصال	এই রসিদ মোছার অনুমতি তোমার নেই
+You do not have permission to edit customers	لا تملك صلاحية تعديل العملاء	কাস্টমার এডিটের অনুমতি তোমার নেই
+You do not have permission to edit invoices.	لا تملك صلاحية تعديل الفواتير.	ইনভয়েস এডিটের অনুমতি তোমার নেই।
+You don't have permission to do this.	لا تملك صلاحية القيام بذلك.	এই কাজের অনুমতি তোমার নেই।
+You have unsaved changes in this shop form. Closing now will lose them.	لديك تغييرات غير محفوظة في نموذج المتجر. الإغلاق الآن يفقدها.	দোকানের ফর্মে সেভ না করা বদল আছে। এখন বন্ধ করলে হারাবে।
+Your balance with us is	رصيدكم لدينا هو	আপনার কাছে আমাদের পাওনা
+Your location is being tracked for work. Please allow location access to continue using the app.	يتم تتبع موقعك لأغراض العمل. اسمح بالوصول للموقع لمتابعة استخدام التطبيق.	কাজের জন্য তোমার লোকেশন দেখা হয়। অ্যাপ চালাতে লোকেশনের অনুমতি দাও।
+Your permissions are still loading. Try again in a moment.	صلاحياتك ما زالت تُحمّل. حاول بعد لحظة.	তোমার অনুমতি এখনও লোড হচ্ছে। একটু পরে চেষ্টা করো।
+Your sign-in has expired. Sign in again.	انتهت صلاحية دخولك. سجّل الدخول مجدداً.	তোমার লগইনের মেয়াদ শেষ। আবার লগইন করো।
+ZATCA required information	معلومات ZATCA المطلوبة	ZATCA-র দরকারি তথ্য
+Zero-rated, exempt and out-of-scope sales aren't supported yet: wholesale products don't have their own VAT category. These settings are shown for reference and can't be changed here, so invoices, notes and XML can never calculate differently.	المبيعات الصفرية والمعفاة وخارج النطاق غير مدعومة بعد: لا توجد فئة ضريبية لكل منتج. هذه الإعدادات للاطلاع فقط ولا يمكن تغييرها هنا، فلا تختلف الحسابات بين الفواتير والإشعارات وXML.	শূন্য হার, ছাড় বা VAT-এর বাইরের বিক্রি এখনও চলে না: পণ্যের আলাদা VAT ধরন নেই। এগুলো শুধু দেখার জন্য, এখানে বদলানো যায় না, তাই ইনভয়েস, নোট ও XML-এ হিসাব কখনো আলাদা হবে না।
+amounts empty	المبالغ فارغة	টাকার ঘর ফাঁকা
+as new product	كمنتج جديد	নতুন পণ্য হিসেবে
+assigned user	مستخدم معين	জনকে দেওয়া
+assigned users	مستخدمون معينون	জনকে দেওয়া
+assignment off	التعيين متوقف	দেওয়া বন্ধ
+days ago	يوم مضى	দিন আগে
+days left	يوم متبقٍ	দিন বাকি
+default store number	رقم المتجر الافتراضي	সাধারণ স্টোর নম্বর
+due in	يستحق خلال	বাকি আছে
+due today	يستحق اليوم	আজ শেষ দিন
+e.g. Mega Sale	مثل تخفيضات كبرى	যেমন Mega Sale
+e.g. Morshed	مثل مرشد	যেমন Morshed
+e.g. wsuperv	مثل wsuperv	যেমন wsuperv
+filters changed	تغيرت التصفية	বাছাই বদলেছে
+in range	ضمن الفترة	এই সময়ে
+inactive match	تطابق غير نشط	নিষ্ক্রিয়টি মিলেছে
+is already assigned to	معين مسبقاً إلى	আগেই দেওয়া আছে:
+is now	أصبح الآن	এখন
+item	صنف	পণ্য
+items	أصناف	পণ্য
+log entries	سجلات	টি ইতিহাস
+log entries will be deleted. This cannot be undone. The business records themselves are not deleted.	سجلات ستُحذف. لا يمكن التراجع. سجلات العمل نفسها لا تُحذف.	টি ইতিহাস মুছবে। এটা ফেরানো যাবে না। ব্যবসার আসল রেকর্ড মোছা হবে না।
+log entry	سجل	টি ইতিহাস
+no due	لا مستحق	বাকি নেই
+not saved yet	لم يُحفظ بعد	এখনও সেভ হয়নি
+note added	أُضيفت ملاحظة	নোট যোগ হয়েছে
+old due	مستحق سابق	আগের বাকি
+old entries deleted	قيود قديمة حُذفت	টি পুরনো এন্ট্রি মোছা হয়েছে
+older entries will be deleted now and cannot be restored. After that, older entries are removed automatically every day.	قيود أقدم ستُحذف الآن ولا يمكن استعادتها. بعد ذلك تُزال القيود الأقدم تلقائياً كل يوم.	টি পুরনো এন্ট্রি এখনই মুছবে, আর ফেরানো যাবে না। এরপর পুরনোগুলো রোজ নিজে থেকেই মুছবে।
+paid ones stay.	المدفوعة تبقى.	পরিশোধ করাগুলো থাকবে।
+pcs when stock is 0.	قطعة عندما يكون المخزون 0.	পিস, যখন স্টক ০।
+pending actions	إجراءات معلقة	টি কাজ বাকি
+people tracked.	أشخاص يتم تتبعهم.	জনকে ট্র্যাক করা হচ্ছে।
+previous version is kept in history	النسخة السابقة محفوظة في السجل	আগের কপি ইতিহাসে থাকে
+product(s) added	منتجات أُضيفت	টি পণ্য যোগ হয়েছে
+product(s) moved to Recycle Bin	منتجات نُقلت إلى سلة المحذوفات	টি পণ্য রিসাইকেল বিনে গেছে
+product(s)?	منتجات؟	টি পণ্য?
+products are not counted yet. Their stock stays as it is.	منتجات لم تُعد بعد. يبقى مخزونها كما هو.	টি পণ্য এখনও গোনা হয়নি। সেগুলোর স্টক আগের মতোই থাকবে।
+purchase entries on	قيود شراء بتاريخ	টি ক্রয় এন্ট্রি, তারিখ
+qty	الكمية	পরিমাণ
+ready-made, you can edit them afterwards.	جاهزة، يمكنك تعديلها لاحقاً.	তৈরি করা আছে, পরে এডিট করা যাবে।
+returns	مرتجعات	ফেরত
+same employees (name, shop, iqama, phone), amounts empty, last month's Still due becomes this month's Old due.	نفس الموظفين (الاسم والمتجر والإقامة والهاتف)، المبالغ فارغة، والمتبقي من الشهر الماضي يصبح المستحق السابق.	একই কর্মচারী (নাম, দোকান, ইকামা, ফোন), টাকা ফাঁকা, গত মাসের বাকি এই মাসের আগের বাকি হবে।
+save history	سجل الحفظ	সেভের ইতিহাস
+standard role	دور قياسي	সাধারণ রোল
+standard roles	أدوار قياسية	সাধারণ রোল
+standard roles created	أدوار قياسية أُنشئت	টি সাধারণ রোল তৈরি হয়েছে
+still due after	المتبقي بعد	এরপরও বাকি
+tap to fill details	اضغط لإدخال التفاصيل	তথ্য দিতে চাপো
+this slip	هذه القسيمة	এই স্লিপ
+total after	الإجمالي بعد	এরপর মোট
+waiting for your review	بانتظار مراجعتك	তোমার যাচাই বাকি
+will be moved to the recycle bin. You can restore it later if needed.	سيُنقل إلى سلة المحذوفات. يمكنك استعادته لاحقاً عند الحاجة.	রিসাইকেল বিনে যাবে। দরকার হলে পরে ফেরানো যাবে।
+will be signed out from all devices and must log in again.	سيُسجل خروجه من كل الأجهزة وعليه الدخول مجدداً.	সব ফোন থেকে লগআউট হবে, আবার লগইন করতে হবে।
+will lose this role's permissions.	سيفقد صلاحيات هذا الدور.	এই রোলের অনুমতি হারাবে।
+will lose this role. Users and business data are not deleted.	سيفقد هذا الدور. لا يُحذف المستخدمون ولا بيانات العمل.	এই রোল হারাবে। ইউজার বা ব্যবসার তথ্য মোছা হয় না।
+works in	يعمل في	কাজ করে:
+— None —	— لا شيء —	— কোনোটা নয় —
+✓ Checked	✓ تم الفحص	✓ যাচাই করা

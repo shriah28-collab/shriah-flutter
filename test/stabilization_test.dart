@@ -290,11 +290,27 @@ void main() {
     expect(odd, isEmpty);
   });
 
+  test('I18N-01 every text has a Bengali and an Arabic translation', () {
+    final table = <String, List<String>>{
+      for (final l in File('assets/i18n.tsv').readAsLinesSync().map((l) => l.split('\t')))
+        if (l.length >= 3) l[0].trim(): [l[1].trim(), l[2].trim()],
+    };
+    final missing = <String>{for (final e in table.entries) if (e.value.any((v) => v.isEmpty)) e.key};
+    final direct = RegExp(r'''\b(?:tr|toast|EmptyState|FieldLabel|SmallCaps|PopupTitle|SheetTitle|FormLabel|InputError|MissingParts)\(\s*(?:const \[)?'((?:[^'\\$]|\\.)*)'\s*[,)\]]''');
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      for (final m in direct.allMatches(f.readAsStringSync())) {
+        final t = m[1]!.replaceAll(r"\'", "'").trim();
+        if (RegExp('[A-Za-z]{3}').hasMatch(t) && !table.containsKey(t)) missing.add('$t   (${f.path})');
+      }
+    }
+    expect(missing, isEmpty);
+  });
+
   test('A11Y-02 every icon button has a name', () {
     final odd = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       final s = f.readAsStringSync();
-      for (final m in RegExp(r'\bIconButton(\.\w+)?\(').allMatches(s)) {
+      for (final m in RegExp(r'\bIconButton(\.(?!styleFrom)\w+)?\(').allMatches(s)) {
         var d = 1, k = m.end;
         while (d > 0) {
           d += s[k] == '(' ? 1 : s[k] == ')' ? -1 : 0;
