@@ -10,7 +10,6 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
-import '../ui/popup.dart';
 import '../ui/widgets.dart';
 import '../core/num_input.dart';
 
@@ -221,10 +220,12 @@ class _ShopDetailState extends State<ShopDetail> {
 
   Future<void> _refresh() async {
     final r = await db.from('shops').select().eq('id', s['id']).maybeSingle();
-    if (r != null && mounted) setState(() {
+    if (r != null && mounted) {
+      setState(() {
       s = r;
       _v++;
     });
+    }
   }
 
   Future<void> _setStatus(String st, String label) async {

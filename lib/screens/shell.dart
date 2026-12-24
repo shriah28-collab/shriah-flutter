@@ -19,7 +19,6 @@ import '../core/location_tracker.dart';
 import '../ui/kept_pages.dart';
 import '../ui/unsaved.dart';
 import '../core/rules.dart';
-import '../ui/popup.dart';
 import 'shop/shop_screen.dart';
 import 'wholesale/pos_screen.dart';
 
@@ -190,10 +189,16 @@ class ShellState extends State<Shell> {
     final sd = await salesDeliveryPerms();
     if (!mounted) return;
     var done = false;
-    if (what == 'sale') done = await openPos(context, 'sale');
-    if (what == 'pay') done = await paymentInDialog(context, sd);
-    if (what == 'expense') await openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd));
-    if ((done || what == 'expense') && mounted && !(_guard.currentState?.dirty ?? false)) setState(() => _refresh++); // the page behind shows it at once, unless something is typed there
+    switch (what) {
+      case 'sale':
+        done = await openPos(context, 'sale');
+      case 'pay':
+        done = await paymentInDialog(context, sd);
+      case 'expense':
+        await openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd));
+        done = true;
+    }
+    if (done && mounted && !(_guard.currentState?.dirty ?? false)) setState(() => _refresh++); // the page behind shows it at once, unless something is typed there
   }
 
   final _history = PageHistory();

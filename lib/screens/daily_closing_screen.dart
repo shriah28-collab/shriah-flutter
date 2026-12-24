@@ -228,7 +228,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         }
         toast(wasNew ? 'Closing saved' : 'Closing updated');
         await _load();
-        if (mounted) UnsavedGuard.saved(context);
+        if (mounted) UnsavedGuard.saved(this.context);
       } catch (e) {
         toastError(e);
       }
@@ -561,7 +561,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${fmtDate(c['closing_date'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  Text(fmtDate(c['closing_date']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                   const SizedBox(height: 2),
                   Text('Exp ${num2(c['expected_cash'])} · Cnt ${num2(c['counted_cash'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),

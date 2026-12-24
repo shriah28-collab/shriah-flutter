@@ -176,7 +176,7 @@ MoreRows(count: list.length, row: (i) {
 
   void _detail(Map<String, dynamic> r) {
     final facts = [
-      ('Amount', sar(r['amount'])), ('Category', '${r['category']}'), ('Expense date', '${fmtDate(r['expense_date'])}'), ('Paid from', _paidText(r)), ('Reference', or(r['reference_no'], '—')),
+      ('Amount', sar(r['amount'])), ('Category', '${r['category']}'), ('Expense date', (fmtDate(r['expense_date']))), ('Paid from', _paidText(r)), ('Reference', or(r['reference_no'], '—')),
       ('Note', or(r['notes'], '—')), ('Source', tr('Wholesale')), ('Created by', _name(r['created_by'])), ('Created at', fmtDateTime(r['created_at'])), ('Expense ID', '${r['id']}'.substring(0, 8).toUpperCase()),
     ];
     showDialog<void>(

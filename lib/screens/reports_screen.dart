@@ -417,8 +417,8 @@ class _ShopReportState extends State<ShopReport> {
         return r != 0 ? r : groups[b]![1].compareTo(groups[a]![1]);
       });
     Color? sign(num v) => v < 0 ? AppColors.danger : v > 0 ? AppColors.success : null;
-    final saleHeads = const ['Date', 'Shop', 'Cashier', 'POS', 'Cash', 'Bank', 'Credit', 'Total', '+/−'];
-    final otherHeads = const ['Date', 'Type', 'Shop', 'Cashier', 'Notes', 'Amount'];
+    const saleHeads = ['Date', 'Shop', 'Cashier', 'POS', 'Cash', 'Bank', 'Credit', 'Total', '+/−'];
+    const otherHeads = ['Date', 'Type', 'Shop', 'Cashier', 'Notes', 'Amount'];
     final summary = <(String, num)>[for (final l in lines) (l.$1, l.$2), if (showPos) ('Cash Position', cashPos)];
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

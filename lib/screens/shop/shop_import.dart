@@ -12,7 +12,6 @@ import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
-import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import '../../core/num_input.dart';
 import '../../data/books.dart';

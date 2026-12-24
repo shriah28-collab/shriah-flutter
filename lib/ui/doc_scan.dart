@@ -1,7 +1,6 @@
 // Android document scanner (Google ML Kit, same as Google Drive scan): finds the page, crops, straightens and cleans it.
 // Returns JPEG bytes per page; empty list when cancelled or on platforms without the scanner.
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 

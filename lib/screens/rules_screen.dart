@@ -241,7 +241,9 @@ class _RulesScreenState extends State<RulesScreen> {
               if (!await confirm(context, '${tr('Delete')} ${u['name']}?',
                   message: tr('The login account and its roles are removed and they can never log in again. Everything they entered stays, with their name. To stop a login for a while, use Disable User.'),
                   ok: 'Delete User',
-                  danger: true)) return;
+                  danger: true)) {
+                return;
+              }
               await callServer('flutter-rba', 'deleteRbaUser', {'user_id': u['id']});
               toast('User deleted');
               await reload();

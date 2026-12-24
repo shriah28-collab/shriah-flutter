@@ -14,7 +14,6 @@ import '../../core/format.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../ui/lucide.dart';
-import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import 'shop_data.dart';
 import '../../logic/shop_totals.dart';

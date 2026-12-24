@@ -271,10 +271,12 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   /// Which product is this line? Name memory of the company first, then the same name, else only a suggestion.
   Future<void> _match(_Card c, {bool keep = false}) async {
     final l = c.l, name = l.name;
-    if (name.trim().isEmpty) return safeSet(() {
+    if (name.trim().isEmpty) {
+      return safeSet(() {
       l.match = l.suggest = null;
       l.recs = const [];
     });
+    }
     try {
       final index = await PcSearch.instance.index();
       await _loadAliases();
@@ -389,7 +391,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     final now = <String, dynamic>{
       if (sale != null) ...{'sale_price': sale, 'sale_price_unit': l.unit},
       if (l.pack != null && (old == null || pcsOf(old) == null)) 'pcs_per_ctn': l.pack,
-      if ('${l.img ?? ''}'.isNotEmpty && l.img != old?['image_url']) 'image_url': l.img,
+      if ((l.img ?? '').isNotEmpty && l.img != old?['image_url']) 'image_url': l.img,
       if (l.barcode.trim().isNotEmpty && l.barcode.trim() != '${old?['barcode'] ?? ''}') 'barcode': l.barcode.trim(),
     };
     final id = old?['id']?.toString() ?? made[pcMatchKey(l.name)];
@@ -542,7 +544,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     };
   }
 
-  static final _number = numInput;
+  static const _number = numInput;
   Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => Labeled(tr(label), child: TextField(
         key: Key(key),
         controller: c,

@@ -1,7 +1,6 @@
 // Port of web src/routes/_app/ahsan-account.tsx + lib/ahsan-account-pdf.ts: the owner's own income / expense book.
 // Admin only (the database checks it too). Shop and employee are labels: their balances never change here.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
@@ -166,7 +165,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 icon: const Icon(Lucide.ellipsisVertical, size: 18),
                 onSelected: (v) async {
                   if (v == 'pdf') await _pdf(list, p, opening, party);
-                  if (v == 'cats') {
+                  if (v == 'cats' && context.mounted) {
                     await pushSheet<void>(context, (_) => Scaffold(appBar: SheetBar(title: Text(tr('Manage categories'))), body: const _Categories()));
                     _refresh();
                   }
@@ -305,7 +304,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               ]),
               const SizedBox(height: 3),
               Row(children: [
-                Flexible(child: Text('${ahsanDayLabel('${fmtDate(r['txn_date'])}')}${note.isEmpty ? '' : ' · $note'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                Flexible(child: Text('${ahsanDayLabel(fmtDate(r['txn_date']))}${note.isEmpty ? '' : ' · $note'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 if (file.isNotEmpty)
                   InkWell(
                     onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(16), child: AttachmentView(file, bucket: ahsanFilesBucket))),

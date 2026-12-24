@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../ui/lucide.dart';
@@ -323,7 +322,7 @@ class _PosScreenState extends State<PosScreen> {
       if (!mounted) return;
       final page = Navigator.of(context, rootNavigator: true).context; // this form is gone by the time the invoice is ready
       Navigator.pop(context, true);
-      if (action == 'save') return;
+      if (action == 'save' || !page.mounted) return;
       if (sale) {
         action == 'share' ? await sendSaleInvoiceToWhatsApp(page, '${row['id']}', 'image') : await shareSaleInvoice(page, '${row['id']}');
       } else if (action == 'share') {

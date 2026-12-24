@@ -393,7 +393,9 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
     final uid = AppSession.instance.user!.id;
     if (!await _warn('WARNING', ['${tr('You are about to close:')} ${monthLabelIso(month)}', tr('After closing:')], const [
       'Transactions cannot be edited or deleted', 'Purchases cannot be edited or deleted', 'Expenses cannot be edited or deleted', 'Company Transactions cannot be edited or deleted',
-    ], tr('Final profit carries forward to next month opening balance. Continue?'), 'Close Month', AppColors.danger)) return;
+    ], tr('Final profit carries forward to next month opening balance. Continue?'), 'Close Month', AppColors.danger)) {
+      return;
+    }
     safeSet(() => busy = true);
     try {
       final snap = await buildClosingSnapshot(month);
@@ -423,7 +425,9 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
   Future<void> _reopen(Map c) async {
     if (!await _warn('Reopen Closed Month', ['${tr('You are about to reopen a closed accounting month:')} ${monthLabelIso('${c['month']}')}', tr('Reopening a month may affect:')], const [
       'Reports', 'Profit calculations', 'Dashboard values', 'Financial summaries', 'Closing history',
-    ], tr('Only reopen the month if you are certain that corrections are required.'), 'Reopen Month', AppColors.warning)) return;
+    ], tr('Only reopen the month if you are certain that corrections are required.'), 'Reopen Month', AppColors.warning)) {
+      return;
+    }
     try {
       await Books.monthlyClosings.change(c['id'], {'status': 'reopened', 'reopened_at': DateTime.now().toUtc().toIso8601String(), 'reopened_by': AppSession.instance.user!.id});
       toast('${monthLabelIso('${c['month']}')} reopened');

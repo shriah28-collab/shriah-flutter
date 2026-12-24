@@ -14,7 +14,6 @@ import '../../core/rules.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
-import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import 'shop_data.dart';
 import '../../core/log.dart';

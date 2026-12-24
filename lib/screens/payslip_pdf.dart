@@ -28,7 +28,7 @@ Map<String, dynamic> slipRow(Map<String, dynamic> s) => {
 
 const _grey = PdfColor.fromInt(0xFF888888);
 const _light = PdfColor.fromInt(0xFFEEEEEE);
-final _mm = PdfPageFormat.mm;
+const _mm = PdfPageFormat.mm;
 
 pw.Widget _box(pw.Widget child, {double w = .25, PdfColor? fill}) => pw.Container(
       decoration: pw.BoxDecoration(border: pw.Border.all(color: w > .3 ? PdfColors.black : _grey, width: w * _mm), borderRadius: pw.BorderRadius.circular(1.2 * _mm), color: fill),

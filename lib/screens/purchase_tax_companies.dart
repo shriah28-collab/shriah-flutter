@@ -333,11 +333,11 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                     FactList(size: 14, [
                       ('Company', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
                       ('Shop', shopName(r['shop_id'])),
-                      ('Business date', '${fmtDate(r['entry_date'])}'),
+                      ('Business date', (fmtDate(r['entry_date']))),
                       ('Purchaser', names['${r['created_by']}'] ?? '—'),
                       ('Company VAT No.', '${r['supplier_vat_no'] ?? '—'}'),
                       ('Tax invoice', '${r['invoice_no'] ?? '—'}'),
-                      ('Invoice date', '${or(fmtDate(r['invoice_date']), '—')}'),
+                      ('Invoice date', (or(fmtDate(r['invoice_date']), '—'))),
                       ('Treatment', tr(_treat[r['vat_treatment']] ?? '')),
                       ('Calculation', tr(r['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
                       ('VAT rate', pctBp(r['vat_rate_bp'])),

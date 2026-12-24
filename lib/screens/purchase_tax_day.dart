@@ -447,7 +447,7 @@ class _DayViewState extends State<_DayView> {
             ]),
             Divider(height: 22, color: AppColors.border),
             FactList([
-              ('Business date', '${or(fmtDate(e['entry_date']), '—')}'),
+              ('Business date', (or(fmtDate(e['entry_date']), '—'))),
               ('Created at', fmtDateTime(e['created_at'])),
               if (e['created_by'] != null) ('Created by', d.names['${e['created_by']}'] ?? '—'),
               ('Status', tr(st)),
@@ -463,7 +463,7 @@ class _DayViewState extends State<_DayView> {
                 if (e['bank_reference'] != null) ('Transaction Reference', '${e['bank_reference']}'),
                 ('Company VAT No.', '${e['supplier_vat_no'] ?? '—'}'),
                 ('Tax invoice', '${e['invoice_no'] ?? '—'}'),
-                ('Invoice date', '${or(fmtDate(e['invoice_date']), '—')}'),
+                ('Invoice date', (or(fmtDate(e['invoice_date']), '—'))),
                 ('Treatment', tr(_treat[e['vat_treatment']] ?? '')),
                 ('Classification', tr(_class[e['classification']] ?? '')),
                 ('Calculation', tr(e['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),

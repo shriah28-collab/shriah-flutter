@@ -21,7 +21,7 @@ int? parseSAR(String input) {
   final s = input.replaceAll(RegExp(r'[,\s]'), '').replaceFirst(RegExp(r'^SAR', caseSensitive: false), '');
   if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(s)) return null;
   final p = s.split('.');
-  final v = int.parse(p[0]) * 100 + int.parse(((p.length > 1 ? p[1] : '') + '00').substring(0, 2));
+  final v = int.parse(p[0]) * 100 + int.parse(('${p.length > 1 ? p[1] : ''}00').substring(0, 2));
   return v > 0 ? v : null;
 }
 
@@ -33,7 +33,7 @@ int? parsePayment(String input) {
   if (s.isEmpty) return 0;
   if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(s)) return null;
   final p = s.split('.');
-  return int.parse(p[0]) * 100 + int.parse(((p.length > 1 ? p[1] : '') + '00').substring(0, 2));
+  return int.parse(p[0]) * 100 + int.parse(('${p.length > 1 ? p[1] : ''}00').substring(0, 2));
 }
 
 ({int net, int vat, int gross}) computeVat(int entered, String mode, int rateBp) {

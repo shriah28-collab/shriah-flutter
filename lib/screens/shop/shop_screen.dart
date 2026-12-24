@@ -13,7 +13,6 @@ import '../../core/rules.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/attachments.dart';
-import '../../ui/popup.dart';
 import '../../ui/share_card.dart';
 import '../../ui/widgets.dart';
 import '../shell.dart';
@@ -244,7 +243,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
       context,
       title: '${t[0].toUpperCase()}${t.substring(1)} Entry',
       children: (c) => [
-        PopRow('Date', '${fmtDate(e['txn_date'])}'),
+        PopRow('Date', fmtDate(e['txn_date'])),
         PopRow('Shop', data!.shopName('${e['shop_id']}')),
         PopRow('Cashier', data!.cashierName(e['cashier_id']?.toString()) ?? '—'),
         PopRow('Entered by', null, child: _enteredBy(e)),
@@ -340,7 +339,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
       'withdraw': ['Withdraw Entry', const Color(0xFF2563EB)],
     }[t] ?? ['Entry', const Color(0xFF0F172A)];
     final amount = t == 'sale' ? toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) : shopEntryAmount(e);
-    final rowsL = <ShareRow>[ShareRow('Date', '${fmtDate(e['txn_date'])}')];
+    final rowsL = <ShareRow>[ShareRow('Date', fmtDate(e['txn_date']))];
     final created = parseTs(e['created_at']);
     if (created != null) rowsL.add(ShareRow('Time', '${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}'));
     ({String label, String amount, String tone})? hl;
@@ -377,7 +376,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
       context,
       title: 'Delivery entry',
       children: (c) => [
-        PopRow('Date', '${fmtDate(r['entry_date'])}'),
+        PopRow('Date', fmtDate(r['entry_date'])),
         PopRow('Shop', data!.shopName('${r['shop_id']}')),
         PopRow('Entered by', null, child: _enteredBy(r)),
         for (final l in (r['lines'] as List? ?? [])) PopRow('${l['name']}', '${l['count']}', bold: true),
@@ -430,7 +429,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
           badge: 'Delivery Entry',
           accent: const Color(0xFF6366F1),
           rows: [
-            ShareRow('Date', '${fmtDate(r['entry_date'])}'),
+            ShareRow('Date', fmtDate(r['entry_date'])),
             for (final l in (r['lines'] as List? ?? [])) ShareRow('${l['name']}', '${l['count']} deliveries'),
             ShareRow('Total Delivery', '${r['total_count']}'),
             if (r['attachment_url'] != null) const ShareRow('Attachment', 'Yes'),
@@ -969,7 +968,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             icon: Lucide.bike,
             tint: AppColors.primary,
             badges: [_shopBadge('${r['shop_id']}'), _badge(tr('Delivery').toUpperCase(), AppColors.primary, AppColors.primary.withValues(alpha: .15), AppColors.primary.withValues(alpha: .3))],
-            line: '${fmtDate(r['entry_date'])}',
+            line: fmtDate(r['entry_date']),
             amount: r['total_amount'],
             under: Text('${r['total_count']} ${tr('deliveries')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
           ),

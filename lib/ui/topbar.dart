@@ -414,7 +414,10 @@ class _GlobalSearchState extends State<GlobalSearch> {
       if (a.hasPage('store-admin'))
         _safe(() async => [
               for (final r in rows(await db.from('pos_customers').select('id,name,phone').eq('is_deleted', false).or('name.ilike.$like,name_ar.ilike.$like,phone.ilike.$like,alias.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user, open: (c) async => openCustomer(c, r, await salesDeliveryPerms())),
+                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user, open: (c) async {
+                  final sd = await salesDeliveryPerms();
+                  if (c.mounted) await openCustomer(c, r, sd);
+                }),
             ]),
       if (a.hasPage('store-admin'))
         _safe(() async => [

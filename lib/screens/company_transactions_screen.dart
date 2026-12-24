@@ -234,7 +234,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             Row(children: [
               TonePill(tr(inc ? 'Income' : 'Expense').toUpperCase(), c, filled: true, icon: inc ? Lucide.trendingUp : Lucide.trendingDown),
               const SizedBox(width: 8),
-              Flexible(child: Text('${fmtDate(r['txn_date'])}', maxLines: 1, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              Flexible(child: Text(fmtDate(r['txn_date']), maxLines: 1, style: TextStyle(fontSize: 12, color: AppColors.muted))),
             ]),
             const SizedBox(height: 6),
             Text(tr('${r['category']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),

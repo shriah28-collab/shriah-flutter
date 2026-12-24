@@ -524,7 +524,7 @@ Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? 
       final t = TextPainter(text: const TextSpan(text: 'STOP', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w900)), textDirection: TextDirection.ltr)..layout();
       t.paint(c, r.center - Offset(t.width / 2, t.height / 2));
       if (n != null) {
-        final nt = TextPainter(text: TextSpan(text: '$n', style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800)), textDirection: TextDirection.ltr)..layout();
+        final nt = TextPainter(text: TextSpan(text: n, style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800)), textDirection: TextDirection.ltr)..layout();
         final bw = math.max(14.0, nt.width + 6);
         final badge = RRect.fromRectAndRadius(Rect.fromLTWH(r.right - bw + 3, r.top - 1.5, bw, 14), const Radius.circular(7));
         c.drawRRect(badge.inflate(1.5), Paint()..color = Colors.white);

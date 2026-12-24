@@ -1218,7 +1218,7 @@ Map<String, dynamic> _changed(Map old, Map<String, dynamic> now) => {
         if (e.value is num || old[e.key] is num ? (e.value == null) != (old[e.key] == null) || toNum(e.value) != toNum(old[e.key]) : '${e.value ?? ''}' != '${old[e.key] ?? ''}') e.key: e.value,
     };
 
-final _priceInput = numInput;
+const _priceInput = numInput;
 
 /// "= 9.10 per piece" under a price.
 Widget _convHint(String price, String unit, int? pcs) {
@@ -1807,7 +1807,7 @@ class _ProductFormState extends State<_ProductForm> {
               InkWell(
                 onTap: () async {
                   await _dropDraft();
-                  if (mounted) Navigator.pop(context, {'_open': p});
+                  if (context.mounted) Navigator.pop(context, {'_open': p});
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),

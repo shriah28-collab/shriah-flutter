@@ -23,7 +23,7 @@ const _fields = ['id', 'name', 'shopId', 'iqama', 'salary', 'ot', 'bonus', 'this
 
 String _uid() => '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 30)}';
 Map<String, String> _blank() => {for (final f in _fields) f: '', 'id': _uid()};
-double _n(String? v) => parseNum('${v ?? ''}') ?? 0;
+double _n(String? v) => parseNum(v ?? '') ?? 0;
 double _r2(num v) => (v * 100).round() / 100;
 String _m(num v) => num2(v);
 

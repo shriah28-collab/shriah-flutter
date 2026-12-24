@@ -18,7 +18,6 @@ import 'package:shriah_erp/logic/shop_totals.dart';
 import 'package:shriah_erp/ui/kept_pages.dart';
 import 'package:shriah_erp/ui/load_state.dart';
 import 'package:shriah_erp/ui/lucide.dart';
-import 'package:shriah_erp/ui/popup.dart';
 import 'package:shriah_erp/ui/unsaved.dart';
 import 'package:shriah_erp/ui/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../ui/popup.dart';
 import '../ui/widgets.dart';
 import 'config.dart';
 import 'format.dart';

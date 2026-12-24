@@ -255,10 +255,12 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
     });
     final r = rows(await db.from('shop_sales').select('id,invoice_number,created_at,subtotal,discount,total,paid_amount,due_amount,status,items').eq('customer_id', c['id']).eq('is_deleted', false).not('status', 'in', '(fully_returned,cancelled)').order('created_at', ascending: false).limit(200));
     final b = await fetchCustomerBalance('${c['id']}');
-    if (mounted) setState(() {
+    if (mounted) {
+      setState(() {
       sales = r;
       balance = b;
     });
+    }
   });
 
   Future<void> _pickSale(Map<String, dynamic> s) => _run(() async {
