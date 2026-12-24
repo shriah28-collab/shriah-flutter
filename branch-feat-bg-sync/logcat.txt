@@ -1,0 +1,166 @@
+12-24 09:56:51.749  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:00.394  2252  2252 I flutter : E2E OK   admin daily closing save
+12-24 09:57:10.614  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 09:57:10.621  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 09:57:10.760  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:10.783  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:10.785  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:10.856   803  2385 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 09:57:12.444  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:12.521  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:12.522  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:20.038  2252  2252 I flutter : E2E OK   admin shop management add
+12-24 09:57:27.323  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 09:57:27.327  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 09:57:27.378  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:27.394  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:27.395  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:27.550  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 09:57:27.620   803  2385 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 09:57:32.095  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:32.111  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:32.114  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 09:57:33.176  2252  2252 I flutter : E2E OK   admin global search
+12-24 09:57:42.343  2252  2252 I flutter : E2E OK   admin notification bell
+12-24 09:57:50.926  2252  2252 I flutter : E2E OK   admin working date chip
+12-24 09:58:00.700  2252  2252 I flutter : E2E OK   admin vault tabs
+12-24 09:58:32.315  2252  2252 I flutter : E2E OK   admin rules tabs
+12-24 09:59:17.993  2252  2252 I flutter : E2E OK   admin users and roles
+12-24 09:59:19.314  2252  2252 I flutter :   [1m[flutter_map][0m
+12-24 09:59:19.314  2252  2252 I flutter :     We want to help keep OpenStreetMap available for everyone. Our examples
+12-24 09:59:19.314  2252  2252 I flutter :     and demo app use the public tile servers, but they are NOT free to use by
+12-24 09:59:19.314  2252  2252 I flutter :     everyone! Please review whether the OpenStreetMap tile servers are suitable
+12-24 09:59:19.314  2252  2252 I flutter :     for your project.
+12-24 09:59:19.314  2252  2252 I flutter :     See:
+12-24 09:59:19.314  2252  2252 I flutter :       * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+12-24 09:59:19.314  2252  2252 I flutter :       * https://docs.fleaflet.dev/osm-warn for more information about this warning
+12-24 09:59:43.969  2252  2252 I flutter : E2E OK   admin live tracking
+12-24 09:59:56.752  2252  2252 I flutter : E2E OK   admin website settings
+12-24 10:00:13.163  2252  2252 I flutter : E2E OK   admin invoice settings
+12-24 10:01:00.864  2252  2252 I flutter : E2E OK   admin settings sections
+12-24 10:01:11.577  2252  2252 I flutter : E2E OK   admin closing assistant
+12-24 10:01:20.760  2252  2252 I flutter : E2E OK   admin manual payslips
+12-24 10:01:21.847  2252  2252 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-24 10:01:21.854  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:01:21.854  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:01:21.854  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:01:21.854  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:01:21.854  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:01:21.854  2252  2252 I flutter : 
+12-24 10:01:21.856  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:01:21.856  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:01:21.856  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:01:21.856  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:01:21.856  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:01:21.856  2252  2252 I flutter : 
+12-24 10:01:22.913  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:01:22.914  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:01:22.914  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:01:22.914  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:01:22.914  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:01:22.914  2252  2252 I flutter : 
+12-24 10:01:25.200  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:01:25.202  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:01:25.262  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:01:25.263  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:01:25.347  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:01:25.365  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:01:25.367  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:01:25.393  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:01:25.415  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:01:25.417  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:01:38.893  2252  2252 I flutter : E2E OK   cashier visits summary
+12-24 10:01:45.454  2252  2252 I flutter : E2E OK   cashier visits shop
+12-24 10:01:52.095  2252  2252 I flutter : E2E OK   cashier visits store-admin
+12-24 10:01:58.743  2252  2252 I flutter : E2E OK   cashier visits reports
+12-24 10:02:05.393  2252  2252 I flutter : E2E OK   cashier visits purchase-tax
+12-24 10:02:12.045  2252  2252 I flutter : E2E OK   cashier visits my-expenses
+12-24 10:02:18.695  2252  2252 I flutter : E2E OK   cashier visits daily-report
+12-24 10:02:25.362  2252  2252 I flutter : E2E OK   cashier visits settings
+12-24 10:02:34.705  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:02:34.713  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:02:34.749  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:34.793  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:34.794  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:34.853  2252  2252 I flutter : [ShRiAh][offline:cache-put] PathNotFoundException: Cannot rename file to '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/4400dc372dae1f9ee9.json', path = '/data/user/0/com.shriahgroup.erp.flutter/files/offline/cache/4400dc372dae1f9ee9.json.tmp' (OS Error: No such file or directory, errno = 2)
+12-24 10:02:34.853  2252  2252 I flutter : #0      _checkForErrorResponse (dart:io/common.dart:58:9)
+12-24 10:02:34.853  2252  2252 I flutter : #1      _File.rename.<anonymous closure> (dart:io/file_impl.dart:373:7)
+12-24 10:02:34.853  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:34.853  2252  2252 I flutter : #2      FileReadCache.put (package:shriah_erp/core/offline.dart:479:5)
+12-24 10:02:34.853  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:34.853  2252  2252 I flutter : 
+12-24 10:02:35.184   803  2385 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 10:02:36.411  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:36.429  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:36.430  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:47.922  2252  2252 I flutter : E2E OK   cashier adds a shop cash-in entry
+12-24 10:02:47.923  2252  2252 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-24 10:02:47.927  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:02:47.927  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:02:47.927  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:47.928  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:02:47.928  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:47.928  2252  2252 I flutter : 
+12-24 10:02:47.929  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:02:47.929  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:02:47.930  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:47.930  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:02:47.930  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:47.931  2252  2252 I flutter : 
+12-24 10:02:48.346  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:02:48.346  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:02:48.346  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:48.347  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:02:48.347  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:02:48.347  2252  2252 I flutter : 
+12-24 10:02:50.816  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:02:50.819  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:02:50.878  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:02:50.879  2252  2252 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{35d9810 VFE...... .F...... 0,0-320,640 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-24 10:02:50.881  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:50.897  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:50.897  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:50.912  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:50.927  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:50.928  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:02:50.930  2252  2252 D FlutterJNI: Sending viewport metrics to the engine.
+12-24 10:03:07.294  2252  2252 I flutter : E2E OK   wholesaler visits summary
+12-24 10:03:13.943  2252  2252 I flutter : E2E OK   wholesaler visits shop
+12-24 10:03:20.449  2252  2252 I flutter : E2E OK   wholesaler visits store-admin
+12-24 10:03:27.095  2252  2252 I flutter : E2E OK   wholesaler visits reports
+12-24 10:03:33.744  2252  2252 I flutter : E2E OK   wholesaler visits purchase-tax
+12-24 10:03:40.394  2252  2252 I flutter : E2E OK   wholesaler visits my-expenses
+12-24 10:03:47.043  2252  2252 I flutter : E2E OK   wholesaler visits daily-report
+12-24 10:03:53.713  2252  2252 I flutter : E2E OK   wholesaler visits settings
+12-24 10:03:53.714  2252  2252 I flutter : supabase.auth: INFO: Signing out user with scope: local 
+12-24 10:03:53.717  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:03:53.718  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:03:53.718  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:03:53.718  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:03:53.719  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:03:53.719  2252  2252 I flutter : 
+12-24 10:03:53.720  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:03:53.721  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:03:53.721  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:03:53.721  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:03:53.722  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:03:53.722  2252  2252 I flutter : 
+12-24 10:03:54.611  2252  2252 I flutter : [ShRiAh][offline:auto-sync] Bad state: Please sign in again.
+12-24 10:03:54.611  2252  2252 I flutter : #0      OfflineQueue.download (package:shriah_erp/core/offline.dart:1052:43)
+12-24 10:03:54.612  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:03:54.612  2252  2252 I flutter : #1      syncForOffline (package:shriah_erp/ui/offline_bar.dart:142:5)
+12-24 10:03:54.612  2252  2252 I flutter : <asynchronous suspension>
+12-24 10:03:54.613  2252  2252 I flutter : 
+12-24 10:03:56.838  2252  2252 I flutter : 22:17 +1: (tearDownAll)
+12-24 10:03:57.730  2252  2252 I flutter : 22:18 +2: All tests passed!
+12-24 10:04:00.931   559  2157 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: from pid 4733
+12-24 10:04:00.933   559  2157 I ActivityManager: Killing 2252:com.shriahgroup.erp.flutter/u0a126 (adj 0): stop com.shriahgroup.erp.flutter due to from pid 4733
+12-24 10:04:00.936   559  2157 W ActivityTaskManager: Force removing ActivityRecord{88a9564 u0 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity} t9 f}}: app died, no saved state
+12-24 10:04:00.941   559  2157 W InputManager-JNI: Input channel object 'af5ba21 com.shriahgroup.erp.flutter/com.shriahgroup.shriah_erp.MainActivity (client)' was disposed without first being removed with the input manager!
+12-24 10:04:00.958   993   993 D CarrierSvcBindHelper: onHandleForceStop: [com.shriahgroup.erp.flutter]
+12-24 10:04:01.057   559   588 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=-1: deletePackageX
+12-24 10:04:01.076   559   610 I PackageManager: Removing permission com.shriahgroup.erp.flutter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION that used to be declared by com.shriahgroup.erp.flutter
+12-24 10:04:01.080   559   737 V ActivityManager: Got obituary of 2252:com.shriahgroup.erp.flutter
+12-24 10:04:01.152   559  1829 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 10:04:01.154   559   610 I ActivityManager: Force stopping com.shriahgroup.erp.flutter appid=10126 user=0: pkg removed
+12-24 10:04:01.192   559  1829 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
