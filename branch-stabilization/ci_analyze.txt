@@ -4,6 +4,9 @@ Analyzing shriah-flutter...
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • integration_test/flows.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/app_update.dart:7:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/company_dir.dart:3:1 • deprecated_member_use
+warning • The value of the local variable 'line' isn't used. Try removing the variable or using it • lib/core/i18n.dart:20:16 • unused_local_variable
+  error • Local variable 'line' can't be referenced before it is declared. Try moving the declaration to before the first use, or renaming the local variable so that it doesn't hide a name from an enclosing scope • lib/core/i18n.dart:21:21 • referenced_before_declaration
+  error • The method 'split' isn't defined for the type 'String Function(String)'. Try correcting the name to the name of an existing method, or defining a method named 'split' • lib/core/i18n.dart:21:26 • undefined_method
    info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/core/offline_query.dart:231:14 • library_private_types_in_public_api
    info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/core/offline_query.dart:232:14 • library_private_types_in_public_api
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/core/rules.dart:6:1 • deprecated_member_use
@@ -292,4 +295,4 @@ Analyzing shriah-flutter...
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/stabilization_test.dart:5:1 • deprecated_member_use
    info • The import of 'package:shriah_erp/ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of 'package:shriah_erp/ui/widgets.dart'. Try removing the import directive • test/stabilization_test.dart:20:8 • unnecessary_import
 
-291 issues found. (ran in 11.7s)
+294 issues found. (ran in 12.2s)
