@@ -776,13 +776,44 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Future<void> setOwner(String? owner) async {
+  Future<void> setOwner(String? owner, {bool flushNow = true}) async {
     if (owner == _owner) return;
     _owner = owner;
     items = [];
+    lastSync = null;
     notifyListeners();
     await refresh();
-    if (pending > 0) flush();
+    unawaited(_loadLastSync());
+    if (flushNow && pending > 0) flush();
+  }
+
+  /// When the offline copy was last downloaded (here or by the background sync), for "Updated …".
+  DateTime? lastSync;
+
+  Future<void> _loadLastSync() async {
+    try {
+      lastSync = await lastDownload();
+      notifyListeners();
+    } catch (e, st) {
+      logError('offline:last-sync', e, st);
+    }
+  }
+
+  /// Cross-isolate guard for sending (the open app and the background sync share the queue files).
+  Future<bool> Function()? lockFlush;
+  Future<void> Function()? unlockFlush;
+
+  /// Reads the queue and the downloaded copy again from the phone (after the background sync ran).
+  Future<void> reloadFromDisk() async {
+    try {
+      _snapSave?.cancel();
+      await _saveDirty();
+      _snapMem.clear();
+      await refresh();
+      await _loadLastSync();
+    } catch (e, st) {
+      logError('offline:reload', e, st);
+    }
   }
 
   Future<void> refresh() async {
@@ -889,7 +920,13 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     flushing = true;
     notifyListeners();
     var sent = 0, failedNow = 0;
+    final lock = lockFlush;
+    var locked = false;
     try {
+      if (lock != null) {
+        locked = await lock();
+        if (!locked) return const FlushResult(0, 0); // the background sync is sending right now
+      }
       final token = await tokenProvider();
       final owner = tokenOwner(token);
       if (token == null || owner == null) return const FlushResult(0, 0);
@@ -950,6 +987,7 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     } catch (e, st) {
       logError('offline:flush', e, st);
     } finally {
+      if (locked) await unlockFlush?.call();
       flushing = false;
       await refresh();
     }
@@ -1058,6 +1096,10 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     } finally {
       downloading = false;
       downloadStep = null;
+      notifyListeners();
+    }
+    if (tables > 0) {
+      lastSync = DateTime.now();
       notifyListeners();
     }
     final hook = afterDownload, owner = _owner;

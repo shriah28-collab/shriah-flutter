@@ -48,6 +48,8 @@ class OfflinePill extends StatelessWidget {
                           Icon(Lucide.refreshCw, size: 16, color: AppColors.primary),
                         const SizedBox(width: 6),
                         if (q.offline || (q.pending == 0 && q.failed == 0)) Text(tr(q.offline ? 'Offline' : 'Saved copy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        if ((q.offline || q.usedSavedCopy) && q.lastSync != null)
+                          Text(' · ${tr('Updated')} ${_ago(q.lastSync!)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                         if (q.pending > 0) _chip('${q.pending} ${tr('waiting to send')}', AppColors.warning),
                         if (q.failed > 0) _chip('${q.failed} ${tr('rejected')}', AppColors.danger),
                       ]),
@@ -66,6 +68,15 @@ class OfflinePill extends StatelessWidget {
         decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(99)),
         child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c == AppColors.warning ? const Color(0xFFB45309) : c)),
       );
+}
+
+/// "5 min ago", "3 h ago", or the date for older copies.
+String _ago(DateTime t) {
+  final d = DateTime.now().difference(t);
+  if (d.inMinutes < 1) return tr('just now');
+  if (d.inMinutes < 60) return '${d.inMinutes} ${tr('min ago')}';
+  if (d.inHours < 24) return '${d.inHours} ${tr('h ago')}';
+  return fmtDateTime(t);
 }
 
 /// Small "Not sent yet" mark for a row that is only on this phone.
@@ -171,6 +182,10 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
               const SizedBox(height: 4),
               Text(
                 tr('Keeps shops, products, customers, employees and the last 90 days of entries on this phone, so every entry page and list works without internet.'),
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+              Text(
+                tr('It also refreshes by itself every few hours while the phone has internet, even when the app is closed.'),
                 style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
               const SizedBox(height: 4),

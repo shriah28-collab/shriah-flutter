@@ -31,6 +31,7 @@ dependencies:
   latlong2: ^0.9.1
   google_maps_flutter: ^2.10.0
   geocoding: ^3.0.0
+  workmanager: ^0.10.11
 
 dev_dependencies:
   flutter_test:

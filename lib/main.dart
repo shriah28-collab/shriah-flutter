@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/background_sync.dart';
 import 'core/calc.dart';
 import 'core/config.dart';
 import 'core/i18n.dart';
@@ -32,7 +33,12 @@ Future<void> main() async {
   offline.tokenProvider = freshAccessToken;
   offline.onFlushed = announceOfflineSync;
   offline.afterDownload = prefetchProductPhotos;
+  // Background sync (core/background_sync.dart): queue and login are shared with it through lock files.
+  offline.lockFlush = flushLock.tryLock;
+  offline.unlockFlush = flushLock.unlock;
   offline.start();
+  AppHeartbeat.instance.start();
+  scheduleBackgroundSync(); // also while nobody opens the app for days
   await I18n.instance.load();
   await WorkingDate.instance.load();
   await UiPrefs.instance.load();

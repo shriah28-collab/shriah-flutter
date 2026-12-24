@@ -11,6 +11,7 @@ import 'location_tracker.dart';
 import 'log.dart';
 import 'offline.dart';
 import 'image_store.dart';
+import 'auth_share.dart';
 
 SupabaseClient get db => Supabase.instance.client;
 
@@ -63,14 +64,12 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
   /// Renew the access token from the stored refresh token. Without internet this is a no-op,
   /// so the user stays signed in on the phone until the refresh token itself has expired.
   Future<void> _renewSession() async {
-    final s = db.auth.currentSession;
-    if (s == null) return;
-    if (s.isExpired) {
-      try {
-        await db.auth.refreshSession();
-      } catch (e, st) {
-        logError('session:renew', e, st);
-      }
+    if (db.auth.currentSession == null) return;
+    try {
+      // Renews when expired, and takes over a newer login the background sync stored (core/auth_share.dart).
+      await renewSessionShared(db.auth);
+    } catch (e, st) {
+      logError('session:renew', e, st);
     }
     _tokenTimer?.cancel();
     _tokenTimer = Timer.periodic(const Duration(minutes: 40), (_) => unawaited(_renewSession()));
@@ -133,7 +132,7 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
         // An empty answer often means the login token went stale while the app slept: renew it and ask once more
         // before showing "no access" (web use-user-access).
         try {
-          await db.auth.refreshSession();
+          await renewSessionShared(db.auth, force: true);
           basics = (await db.rpc('my_access_basics') as Map?) ?? {};
           rba = await db.rpc('rba_access_of', params: {'_uid': u.id});
         } catch (e, st) {
@@ -225,17 +224,15 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
 
 /// Access token for sending saved offline entries; refreshed first when it has expired.
 Future<String?> freshAccessToken() async {
-  var s = db.auth.currentSession;
+  final s = db.auth.currentSession;
   if (s == null) return null;
-  if (s.isExpired) {
-    try {
-      s = (await db.auth.refreshSession()).session;
-    } catch (e, st) {
-      logError('session:refresh-token', e, st);
-      return null;
-    }
+  if (!s.isExpired) return s.accessToken;
+  try {
+    return (await renewSessionShared(db.auth))?.accessToken;
+  } catch (e, st) {
+    logError('session:refresh-token', e, st);
+    return null;
   }
-  return s?.accessToken;
 }
 
 /// Calls a Flutter edge function action (server-side twin of a web createServerFn).

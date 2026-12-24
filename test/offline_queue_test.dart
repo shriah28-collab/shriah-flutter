@@ -417,4 +417,68 @@ void main() {
     final f = await q.flush();
     expect(f.failed, 2);
   });
+
+  test('opened again days later with no internet: old data shows, new entries are kept and sent later', () async {
+    final dir = await Directory.systemTemp.createTemp('offline_days');
+    addTearDown(() => dir.delete(recursive: true));
+    Future<(OfflineQueue, OfflineClient)> open(FakeServer server, String token) async {
+      final q = OfflineQueue.forTest();
+      await q.init(
+        inner: server.client,
+        supabaseUrl: base,
+        apiKey: 'pk',
+        store: FileQueueStore(Directory('${dir.path}/queue')),
+        cache: FileReadCache(Directory('${dir.path}/cache')),
+        snapshots: FileSnapshotStore(Directory('${dir.path}/tables')),
+      );
+      q.tokenProvider = () async => token;
+      await q.setOwner('u1');
+      return (q, OfflineClient(q));
+    }
+
+    String daysAgo(int n) => DateTime.now().subtract(Duration(days: n)).toIso8601String().substring(0, 10);
+    // Day 1, online: the app downloads the offline copy, then an entry is made without internet.
+    final s1 = FakeServer();
+    s1.answer = (r) => r.url.pathSegments.last == 'shop_entries'
+        ? http.Response(jsonEncode([{'id': 'e1', 'shop_id': 'A', 'txn_date': daysAgo(4), 'cash_sale': 50, 'is_deleted': false}]), 200)
+        : http.Response('[]', 200);
+    final (q1, c1) = await open(s1, jwt('u1'));
+    await q1.download();
+    s1.online = false;
+    await c1.send(insert('shop_entries', {'shop_id': 'A', 'txn_date': daysAgo(4), 'cash_sale': 10}));
+
+    // Four days later: the app starts again (new memory), no internet, the login token has long expired.
+    final s2 = FakeServer()..online = false;
+    final expired = jwt('u1'); // the phone only reads the user id from it; the server checks it when it is sent
+    final (q2, c2) = await open(s2, expired);
+    expect(q2.pending, 1);
+    expect(await q2.lastDownload(), isNotNull);
+    final since = daysAgo(30);
+    final l = await listOf(c2, 'shop_entries?select=id,cash_sale&shop_id=eq.A&txn_date=gte.$since&order=cash_sale.desc');
+    expect(l.map((r) => r['cash_sale']), [50, 10]);
+    await c2.send(insert('shop_entries', {'shop_id': 'A', 'txn_date': daysAgo(0), 'cash_sale': 7}));
+    expect(q2.pending, 2);
+
+    // Internet is back: both wait-listed entries go out, oldest first.
+    s2.online = true;
+    s2.answer = (r) => http.Response('', 201);
+    expect((await q2.flush()).sent, 2);
+    expect(s2.seen.map((r) => (jsonDecode(r.body) as Map)['cash_sale']), [10, 7]);
+  });
+
+  test('sending waits while the background sync holds the queue', () async {
+    final (q, client, server) = await setup();
+    server.online = false;
+    await client.send(insert('shop_entries', {'cash_sale': 1}));
+    server.online = true;
+    q.lockFlush = () async => false;
+    expect((await q.flush()).sent, 0);
+    expect(server.seen, isEmpty);
+    var unlocked = false;
+    q.lockFlush = () async => true;
+    q.unlockFlush = () async => unlocked = true;
+    server.answer = (r) => http.Response('', 201);
+    expect((await q.flush()).sent, 1);
+    expect(unlocked, isTrue);
+  });
 }
