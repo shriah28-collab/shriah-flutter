@@ -1,4 +1,5 @@
 import 'activity_screen.dart';
+import 'ai_screen.dart';
 import 'ahsan_account_screen.dart';
 import 'approvals_screen.dart';
 import 'rules_screen.dart';
@@ -31,6 +32,7 @@ import 'wholesale/wholesale_screen.dart';
 /// Every finished screen is registered here by its web route name.
 void registerScreens() {
   screenRegistry.addAll({
+    'ai-insights': (c) => const AiScreen(),
     'summary': (c) => const SummaryScreen(),
     'shop': (c) => const ShopScreen(),
     'daily-report': (c) => const DailyReportScreen(),

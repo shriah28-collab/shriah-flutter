@@ -10,7 +10,7 @@ import 'package:shriah_erp/ui/widgets.dart';
 typedef Shot = Future<void> Function(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String name);
 
 const adminRoutes = [
-  'summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'price-compare', 'company-vault', 'company-transactions', 'approvals',
+  'summary', 'ai-insights', 'shop', 'store-admin', 'reports', 'purchase-tax', 'price-compare', 'company-vault', 'company-transactions', 'approvals',
   'ahsan-account',
   'employees', 'daily-closing', 'daily-report', 'my-expenses', 'monthly-snapshot', 'profit-summary', 'monthly-closing', 'settings',
   'payroll', 'stock-count', 'low-stock', 'sales-return', 'shop-management', 'activity', 'rules-by-ahsan', 'live-tracking',

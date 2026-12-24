@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../ui/lucide.dart';
+import '../core/ai.dart';
 import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';

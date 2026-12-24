@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../ui/attachments.dart';
 import '../../ui/scanner.dart';
 import '../../ui/widgets.dart';
+import '../../ui/find_image.dart';
 import '../price_compare_screen.dart' show uploadProductFile;
 import 'product_list_export.dart';
 
@@ -414,6 +415,13 @@ class _ProductFormState extends State<_ProductForm> {
     safeSet(() => uploading = false);
   }
 
+  Future<void> _findImage() async {
+    final words = [c['name']!, c['item_code']!].map((x) => x.text.trim()).firstWhere((x) => x.isNotEmpty, orElse: () => '');
+    if (words.isEmpty) return toast('Type the product name first', error: true);
+    final u = await pickWebImage(context, words);
+    if (u != null) safeSet(() => images.add(u));
+  }
+
   _Row? _sameAs() {
     String l(dynamic v) => '${v ?? ''}'.trim().toLowerCase();
     final n = l(c['name']!.text), code = l(c['item_code']!.text), old = l(e?['barcode']);
@@ -501,7 +509,7 @@ class _ProductFormState extends State<_ProductForm> {
         ]),
       ],
       const SizedBox(height: 8),
-      Row(children: [b(Lucide.camera, 'Camera', full ? null : () => _addImage('camera')), const SizedBox(width: 8), b(Lucide.upload, 'Gallery', full ? null : () => _addImage('gallery'))]),
+      Row(children: [b(Lucide.camera, 'Camera', full ? null : () => _addImage('camera')), const SizedBox(width: 8), b(Lucide.upload, 'Gallery', full ? null : () => _addImage('gallery')), const SizedBox(width: 8), b(Lucide.sparkles, 'Find', full ? null : _findImage)]),
       const SizedBox(height: 4),
       Text('${images.length}/$_maxImages ${tr('images')} · ${tr('Tap a thumbnail to set as main.')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
     ]);

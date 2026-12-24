@@ -1,7 +1,8 @@
 // Import from Invoice → Check prices (web components/price-compare/invoice-import-dialog.tsx), typed lines.
-// Reading the photo with AI is not here yet. Every line is saved on its own, in one database transaction:
+// AI reads the photo (edge function flutter-ai) and fills the lines; the person checks them. Every line is saved on its own, in one database transaction:
 // saved lines leave the list, lines that failed stay for another try and are never saved twice.
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../ui/lucide.dart';
+import '../core/ai.dart';
 import '../core/calc.dart' show fetchAllRows, rows;
 import '../core/company_dir.dart';
 import '../core/format.dart';
@@ -26,6 +28,7 @@ import '../logic/price_import.dart';
 import '../logic/price_search.dart';
 import '../ui/attachments.dart';
 import '../ui/doc_scan.dart';
+import '../ui/find_image.dart';
 import '../ui/memo_view.dart';
 import '../ui/scanner.dart';
 import '../ui/widgets.dart';
@@ -68,8 +71,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   Map<String, String> aliases = const {};
   String? aliasesOf, duplicateWarning, attachment, draftId;
   PickedFile? file; // the invoice picture of this session, for Purchase Tax
-  bool saving = false, uploading = false, savedSome = false, finished = false;
-  Map<String, dynamic> _webResult = {}; // what the web app's AI read, kept when its draft is continued here
+  bool saving = false, uploading = false, savedSome = false, finished = false, reading = false, finding = false;
+  List<Uint8List> pages = []; // the invoice photos AI reads
+  bool? totalsMatch; // false: the lines AI read do not add up to the invoice total
+  Map<String, dynamic> _webResult = {}; // what AI read, also kept when a draft is continued
   int _dupAsk = 0, _resumed = 0;
   Timer? _draftWait;
   Future<void> _draftChain = Future.value();
@@ -182,6 +187,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       if ('${st['masterDate'] ?? ''}'.isNotEmpty) invoiceDate = '${st['masterDate']}';
       attachment = st['attachment']?.toString();
       file = null;
+      pages = [];
+      totalsMatch = res['totals_match'] is bool ? res['totals_match'] as bool : null;
       cards
         ..clear()
         ..addAll([for (final r in (st['rows'] as List? ?? const []).whereType<Map>()) _Card(ImportLine.fromDraft(r, uuidV4()))..ticked = true]);
@@ -189,6 +196,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     });
     _checkDuplicate();
     _matchAll();
+    if (lines.isEmpty && attachment != null && !attachment!.toLowerCase().endsWith('.pdf')) _readWithAi(); // a photo kept for later: read it now
   }
 
   Future<void> _discard(Map<String, dynamic> d) async {
@@ -345,8 +353,11 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       safeSet(() {
         attachment = u;
         file = f;
+        if (photoType(f.bytes) != null) pages = [f.bytes];
       });
       _touch();
+      safeSet(() => uploading = false);
+      if (pages.isNotEmpty && lines.isEmpty) await _readWithAi();
     } on PlatformException catch (e) {
       toast(e.message ?? tr('Scanner not available'), error: true);
     } catch (e) {
@@ -359,6 +370,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   Future<PickedFile?> _scan() async {
     final pages = await nativeDocScan();
     if (pages.isEmpty) return null;
+    this.pages = pages;
     if (pages.length == 1) return PickedFile('invoice.jpg', pages.first);
     final doc = pw.Document();
     for (final p in pages) {
@@ -366,6 +378,104 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero, build: (_) => pw.Center(child: pw.Image(img, fit: pw.BoxFit.contain))));
     }
     return PickedFile('invoice.pdf', await doc.save());
+  }
+
+  Future<List<Uint8List>> _photos() async {
+    if (pages.isNotEmpty) return pages;
+    final url = await resolveMemo(attachment);
+    if (url == null) return const [];
+    final r = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
+    if (r.statusCode != 200) throw Exception('The invoice picture could not be loaded.');
+    return pages = [r.bodyBytes];
+  }
+
+  /// AI reads the invoice page by page and fills company, number, date, total and every line. Nothing is saved.
+  Future<void> _readWithAi() async {
+    if (reading || saving) return;
+    if (lines.isNotEmpty && !await confirm(context, 'Read the invoice again?', message: 'The lines below are replaced.', ok: 'Read again')) return;
+    if (!mounted) return;
+    FocusScope.of(context).unfocus();
+    setState(() => reading = true);
+    try {
+      final photos = [for (final p in await _photos()) aiPhoto(p)];
+      if (photos.isEmpty) return;
+      await CompanyDirectory.instance.load();
+      var id = companyId;
+      final read = <Map<String, dynamic>>[];
+      for (final image in photos) {
+        final r = await callAi('ai_scan_items', {'image': image, if (id != null) 'companyId': id});
+        id ??= r['company_key']?.toString();
+        read.add(r);
+      }
+      if (!mounted) return;
+      T? first<T>(Iterable<Map<String, dynamic>> l, String k) => l.map((r) => r[k]).whereType<T>().firstOrNull;
+      final no = first<String>(read, 'invoice_no'), day = first<String>(read, 'invoice_date'), sum = first<num>(read.reversed, 'total_after_tax');
+      final found = [for (final r in read) for (final it in (r['items'] as List? ?? const []).whereType<Map>()) ImportLine.fromAi(it, uuidV4())];
+      final co = CompanyDirectory.instance.list.where((c) => c.id == id).firstOrNull;
+      final old = [...cards];
+      setState(() {
+        _resumed++;
+        if (company.trim().isEmpty) company = co?.name ?? first<String>(read, 'company_text') ?? '';
+        if (no != null) invoiceNo.text = no;
+        if (day != null) invoiceDate = day;
+        if (sum != null) total.text = sum.toStringAsFixed(2);
+        final added = found.fold<double>(0, (s, l) => s + l.amount * (l.qty ?? 1));
+        totalsMatch = sum == null || sum <= 0 ? null : (added - sum).abs() / sum <= .05;
+        _webResult = {...read.first, 'items': const [], 'totals_match': totalsMatch};
+        view = 'all';
+        cards
+          ..clear()
+          ..addAll([for (final l in found) _Card(l)]);
+        if (cards.isEmpty) cards.add(_Card(ImportLine(uuidV4())));
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final c in old) {
+          c.dispose();
+        }
+      });
+      toast('${tr('AI read the invoice. Check every price before saving.')} (${found.length})');
+      _checkDuplicate();
+      _touch();
+      await _matchAll();
+    } catch (e, st) {
+      logError('pc import ai', e, st);
+      toastError(e);
+    } finally {
+      safeSet(() => reading = false);
+    }
+  }
+
+  List<_Card> get _noPhoto => [for (final c in cards) if (c.l.match == null && c.l.include && c.l.name.trim().isNotEmpty && '${c.l.img ?? ''}'.isEmpty) c];
+
+  /// Pictures from the web for the new products of this invoice, one after the other.
+  Future<void> _findPhotos() async {
+    setState(() => finding = true);
+    var ok = 0;
+    for (final c in _noPhoto) {
+      if (!mounted || saving) break;
+      safeSet(() => c.photo = true);
+      try {
+        final name = c.l.name.trim(), url = await autoFindImage(name);
+        if (url != null && c.l.name.trim() == name && '${c.l.img ?? ''}'.isEmpty) {
+          c.l.img = url;
+          ok++;
+        }
+      } catch (e, st) {
+        logError('pc import find photo', e, st);
+      }
+      safeSet(() => c.photo = false);
+    }
+    safeSet(() => finding = false);
+    if (mounted) _touch();
+    toast('$ok ${tr('pictures found')}');
+  }
+
+  Future<void> _findPhoto(_Card c) async {
+    if (c.l.name.trim().isEmpty) return toast('Type the product name first', error: true);
+    final url = await pickWebImage(context, c.l.name.trim());
+    if (url == null || !mounted) return;
+    c.l.img = url;
+    _touch();
   }
 
   Future<void> _productPhoto(_Card c) async {
@@ -475,6 +585,14 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
         });
       } catch (e, st) {
         logError('pc import log', e, st); // the prices are saved; only the history line is missing
+      }
+      final learned = [for (final l in done) for (final x in l.corrections()) {...x, 'company_id': companyId}];
+      if (companyId != null && learned.isNotEmpty) {
+        try {
+          await db.from('price_compare_import_corrections').insert(learned);
+        } catch (e, st) {
+          logError('pc import corrections', e, st);
+        }
       }
     }
     if (!mounted) return;
@@ -620,7 +738,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Column(children: [
               c.photo ? const SizedBox(width: 56, height: 56, child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))) : pcThumb(l.img, 56),
-              TextButton(onPressed: saving || c.photo ? null : () => _productPhoto(c), child: Text(tr('Photo'), style: const TextStyle(fontSize: 11.5))),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(tooltip: tr('Photo'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.camera, size: 17), onPressed: saving || c.photo ? null : () => _productPhoto(c)),
+                IconButton(key: Key('pci-find-$i'), tooltip: tr('Find image'), visualDensity: VisualDensity.compact, icon: Icon(Lucide.sparkles, size: 17, color: AppColors.primary), onPressed: saving || c.photo ? null : () => _findPhoto(c)),
+              ]),
             ]),
             const SizedBox(width: 8),
             Expanded(
@@ -780,8 +901,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           ],
         ),
         bottomNavigationBar: FooterBar([
-          if (AppSession.instance.access!.has('purchase_tax.entry.create')) OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax'))),
-          FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
+          if (AppSession.instance.access!.has('purchase_tax.entry.create')) OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading || reading ? null : () => _save(tax: true), child: Text(tr('Save + Tax'))),
+          FilledButton(key: const Key('pci-save'), onPressed: saving || uploading || reading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
         ]),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company Name *'),
@@ -864,11 +985,27 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                     ? null
                     : () {
                         attachment = file = null;
+                        pages = [];
                         _touch();
                       },
               ),
             ]),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (attachment != null && !attachment!.toLowerCase().endsWith('.pdf') || pages.isNotEmpty)
+              FilledButton.icon(
+                key: const Key('pci-ai'),
+                onPressed: reading || uploading || saving ? null : _readWithAi,
+                icon: reading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.sparkles, size: 18),
+                label: Text(tr(reading ? 'AI is reading the invoice…' : typed.isEmpty ? 'Read with AI' : 'Read again with AI')),
+              ),
+            if (totalsMatch == false) _note('⚠ ${tr("Lines don't add up to the total — check prices.")}', _amber),
+            if (_noPhoto.length > 1 || finding)
+              TextButton.icon(
+                key: const Key('pci-find-all'),
+                onPressed: finding || saving || reading ? null : _findPhotos,
+                icon: const Icon(Lucide.images, size: 18),
+                label: Text(finding ? tr('Finding pictures…') : '${tr('Find pictures for new products')} (${_noPhoto.length})'),
+              ),
             if (fresh) ...[
               TextButton.icon(key: const Key('pci-several'), onPressed: uploading ? null : _severalInvoices, icon: const Icon(Lucide.images, size: 18), label: Text(tr('Photos of several invoices'))),
               if (drafts.isNotEmpty) _unfinished(),

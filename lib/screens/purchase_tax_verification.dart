@@ -202,7 +202,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                   ? 'due'
                   : 'split';
   final atts = <PickedFile>[if (prefill?.file != null) prefill!.file!];
-  var saving = false;
+  var saving = false, scanning = false;
   // Same company + same invoice number already saved? Warn while typing (the database also blocks it).
   String? dupDate;
   Timer? dupTimer;
@@ -305,6 +305,44 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
         });
       }
 
+      /// AI Scan: a photo of the invoice fills the form (the QR Reader is exact and free, so it stays the first choice).
+      Future<void> readAi(String from) async {
+        try {
+          final f = await pickAttachmentFrom(from);
+          if (f == null || !ctx.mounted) return;
+          set(() => scanning = true);
+          final r = await callAi('ai_scan_memo', {'image': aiPhoto(f.bytes)});
+          if (!ctx.mounted) return;
+          final co = companies.where((c) => c['id'] == r['company_key'] && c['is_active'] != false).firstOrNull;
+          final after = r['total_after_tax'], before = r['total_before_tax'], vat = r['vat_amount'];
+          if (co == null && r['company_text'] == null && r['invoice_no'] == null && after == null && before == null) return toast('Could not read this invoice. Take a clearer photo, straight and in good light.', error: true);
+          set(() {
+            atts.add(f);
+            if (co != null) {
+              companyId = '${co['id']}';
+              vatNo = '${co['vat_number'] ?? ''}';
+            }
+            if (r['invoice_no'] != null) invoice.text = '${r['invoice_no']}';
+            if (r['invoice_date'] != null) invDate = '${r['invoice_date']}';
+            if (after is num || before is num) {
+              amount.text = ((after ?? before) as num).toStringAsFixed(2);
+              mode = after is num ? 'inclusive' : 'exclusive';
+            }
+          });
+          checkInvoice(invoice.text);
+          final off = after is num && before is num && vat is num && (before + vat - after).abs() > 1;
+          toast(
+            off ? 'Amounts do not add up — check the total' : co == null ? '${tr('AI read the invoice. Company not found, pick it')}: ${r['company_text'] ?? '—'}' : 'AI read the invoice. Check every value before saving.',
+            error: off,
+          );
+        } catch (e, st) {
+          logError('pt ai scan', e, st);
+          toastError(e);
+        } finally {
+          if (ctx.mounted) set(() => scanning = false);
+        }
+      }
+
       Future<void> attach(String from) async {
         try {
           final f = await pickAttachmentFrom(from);
@@ -346,6 +384,12 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
           if (purchase) ...[
             if (edit == null) ...[
               FilledButton.icon(key: const Key('pt-qr'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)), onPressed: readQr, icon: const Icon(Lucide.scanLine, size: 18), label: Text(tr('QR Reader'))),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: OutlinedButton.icon(key: const Key('pt-ai'), onPressed: scanning || saving ? null : () => readAi('camera'), icon: scanning ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.sparkles, size: 17), label: Text(tr(scanning ? 'AI is reading…' : 'AI Scan'), maxLines: 1))),
+                const SizedBox(width: 8),
+                Expanded(child: OutlinedButton.icon(onPressed: scanning || saving ? null : () => readAi('gallery'), icon: const Icon(Lucide.image, size: 17), label: Text(tr('AI: from gallery'), maxLines: 1))),
+              ]),
               const SizedBox(height: 4),
               Text(tr('QR: fast, no photo'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
             ],
@@ -451,7 +495,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
           decoration: BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border))),
           child: FilledButton.icon(
             key: const Key('pt-save'),
-            onPressed: saving || (purchase && payErr != null) ? null : save,
+            onPressed: saving || scanning || (purchase && payErr != null) ? null : save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
             icon: const Icon(Lucide.save, size: 18),
             label: Text(tr(saving ? 'Saving…' : edit != null ? 'Save Changes' : purchase ? 'Save Purchase' : 'Save'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
