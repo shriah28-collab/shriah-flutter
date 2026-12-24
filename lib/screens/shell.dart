@@ -18,6 +18,10 @@ import 'package:geolocator/geolocator.dart';
 import '../core/location_tracker.dart';
 import '../ui/kept_pages.dart';
 import '../ui/unsaved.dart';
+import '../core/rules.dart';
+import '../ui/popup.dart';
+import 'shop/shop_screen.dart';
+import 'wholesale/pos_screen.dart';
 
 class _Nav {
   final String route, label;
@@ -147,6 +151,33 @@ class ShellState extends State<Shell> {
     _scaffold.currentState?.closeDrawer();
   }
 
+  /// The entries this user may make, from any page in two taps.
+  List<(String, IconData, String)> get _quick {
+    final a = AppSession.instance.access!, sale = a.hasPage('store-admin');
+    return [
+      if (sale) ('sale', Lucide.shoppingBag, 'New sale'),
+      if (a.hasPage('shop')) ('shop', Lucide.store, 'Shop entry'),
+      if (sale) ('pay', Lucide.arrowDownLeft, 'Payment In'),
+      if (sale && a.can('wholesale.expense.view')) ('expense', Lucide.wallet, 'W. Expense'),
+    ];
+  }
+
+  Future<void> _add() async {
+    final what = await pickOne(context, _quick, title: 'New entry');
+    if (what == null || !mounted) return;
+    if (what == 'shop') {
+      ShopScreen.openNew = true;
+      return go('shop');
+    }
+    final sd = await salesDeliveryPerms();
+    if (!mounted) return;
+    var done = false;
+    if (what == 'sale') done = await openPos(context, 'sale');
+    if (what == 'pay') done = await paymentInDialog(context, sd);
+    if (what == 'expense') await openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd));
+    if ((done || what == 'expense') && mounted) setState(() => _refresh++); // the page behind shows it at once
+  }
+
   final _history = PageHistory();
 
   /// Back: the page before this one, then the first page, then out of the app.
@@ -194,15 +225,13 @@ class ShellState extends State<Shell> {
             child: SizedBox(
               height: 57,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 11),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Stack(alignment: Alignment.center, children: [
                   Row(children: [
                     HeaderButton(key: const Key('menu'), icon: Lucide.menu, tooltip: tr('Menu'), onTap: () => _scaffold.currentState?.openDrawer()),
-                    const SizedBox(width: 5),
                     const WorkingDateChip(),
                     const Spacer(),
                     HeaderButton(key: const Key('search'), icon: Lucide.sparkles, tooltip: tr('Search anything'), shadow: true, onTap: () => GlobalSearch.open(context, _searchPages, go)),
-                    const SizedBox(width: 4),
                     NotificationBell(onGo: go),
                   ]),
                   GestureDetector(
@@ -220,7 +249,7 @@ class ShellState extends State<Shell> {
             : allowed
             ? _withBackgroundHint(UnsavedGuard(key: _guard, route: false, child: KeptPages(route: _route, refresh: _refresh, build: buildScreen)))
             : EmptyState("You don't have permission to access this page.", icon: Lucide.lock),
-        bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
+        bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route), onAdd: _quick.isEmpty ? null : _add),
       ),
     ),
     );
@@ -263,7 +292,7 @@ class ShellState extends State<Shell> {
             },
             child: Text(tr('Fix')),
           ),
-          IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() => _hideBgHint = true)),
+          IconButton(tooltip: tr('Close'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() => _hideBgHint = true)),
         ]),
       ),
       Expanded(child: body),
@@ -413,7 +442,7 @@ class HeaderButton extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
-          child: Container(
+          child: SizedBox(width: 48, height: 48, child: Center(child: Container(
             width: 38,
             height: 41,
             decoration: BoxDecoration(
@@ -423,7 +452,7 @@ class HeaderButton extends StatelessWidget {
               boxShadow: shadow ? softShadow() : null,
             ),
             child: badge == null ? Icon(icon, size: 19, color: AppColors.foreground) : Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [Icon(icon, size: 20, color: AppColors.foreground), Positioned(right: 4, top: 4, child: badge!)]),
-          ),
+          ))),
         ),
       );
 }
@@ -433,7 +462,10 @@ class FloatingNav extends StatelessWidget {
   final List<({IconData icon, String label, String key})> items;
   final int index;
   final ValueChanged<int> onTap;
-  const FloatingNav({super.key, required this.items, required this.index, required this.onTap});
+
+  /// The big + in the middle: every new entry from any page.
+  final VoidCallback? onAdd;
+  const FloatingNav({super.key, required this.items, required this.index, required this.onTap, this.onAdd});
   @override
   Widget build(BuildContext context) => Container(
         color: AppColors.background,
@@ -452,7 +484,23 @@ class FloatingNav extends StatelessWidget {
               ],
             ),
             child: Row(children: [
-              for (var i = 0; i < items.length; i++)
+              for (var i = 0; i < items.length; i++) ...[
+                if (onAdd != null && i == items.length ~/ 2)
+                  Semantics(
+                    button: true,
+                    label: tr('New entry'),
+                    child: InkWell(
+                      key: const Key('nav-add'),
+                      customBorder: const CircleBorder(),
+                      onTap: onAdd,
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(shape: BoxShape.circle, gradient: primaryGradient()),
+                        child: const Icon(Lucide.plus, size: 26, color: Colors.white),
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: InkWell(
                     key: Key(items[i].key),
@@ -471,10 +519,11 @@ class FloatingNav extends StatelessWidget {
                         child: Icon(items[i].icon, size: 21, color: i == index ? Colors.white : AppColors.muted),
                       ),
                       const SizedBox(height: 3),
-                      Text(items[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i == index ? AppColors.primary : AppColors.muted)),
+                      FitText(items[i].label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i == index ? AppColors.primary : AppColors.muted)),
                     ]),
                   ),
                 ),
+              ],
             ]),
           ),
         ),

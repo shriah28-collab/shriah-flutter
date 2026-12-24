@@ -179,7 +179,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           tooltip: tr(tip),
           onPressed: f,
           icon: Icon(ic, size: 15, color: color),
-          style: IconButton.styleFrom(minimumSize: const Size(30, 34), fixedSize: const Size(30, 34), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          style: IconButton.styleFrom(minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         );
     final state = _stockState(p);
     return GestureDetector(
@@ -264,14 +264,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         decoration: InputDecoration(
                           prefixIcon: const Icon(Lucide.search, size: 16),
                           hintText: tr('Search name, barcode, SKU…'),
-                          suffixIcon: search.text.isEmpty ? null : IconButton(icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(search.clear)),
+                          suffixIcon: search.text.isEmpty ? null : IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(search.clear)),
                         ),
                       ),
                     ),
                     if (selecting) ...[
                       Checkbox(value: ids.isNotEmpty && picked.containsAll(ids), onChanged: (v) => setState(() => picked = v == true ? {...ids} : {})),
                       Text('${picked.length}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                      IconButton(
+                      IconButton(tooltip: tr('Close'), 
                         icon: const Icon(Lucide.x, size: 17),
                         onPressed: () => setState(() {
                           selecting = false;
@@ -726,7 +726,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         tooltip: tip == null ? null : tr(tip),
         onPressed: f,
         icon: Icon(i, size: 17, color: f == null ? null : color),
-        style: IconButton.styleFrom(minimumSize: const Size(31, 34), fixedSize: const Size(31, 34), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        style: IconButton.styleFrom(minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       );
 
   @override

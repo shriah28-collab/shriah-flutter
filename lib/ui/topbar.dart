@@ -333,7 +333,7 @@ class NotificationBell extends StatelessWidget {
                       icon: const Icon(Lucide.messageCircle, size: 16),
                       label: const Text('WhatsApp'),
                     ),
-                    if (!n.read) IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.check, size: 18), onPressed: () => o.markRead(n.id)),
+                    if (!n.read) IconButton(tooltip: tr('Mark as read'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.check, size: 18), onPressed: () => o.markRead(n.id)),
                   ]),
                 ]),
               );
@@ -478,7 +478,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           onChanged: _changed,
           onSubmitted: (v) => _run(v.trim()),
         ),
-        actions: [if (_q.text.isNotEmpty) IconButton(icon: const Icon(Lucide.x), onPressed: () { _q.clear(); _run(''); })],
+        actions: [if (_q.text.isNotEmpty) IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x), onPressed: () { _q.clear(); _run(''); })],
       ),
       body: loading
           ? const Loading()

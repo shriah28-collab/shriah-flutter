@@ -192,7 +192,7 @@ class _CompanyFieldState extends State<CompanyField> {
               autocorrect: false,
               decoration: InputDecoration(
                 hintText: tr(widget.placeholder),
-                suffixIcon: widget.allowClear && ctl.text.isNotEmpty ? IconButton(icon: const Icon(Lucide.x, size: 18), onPressed: () => _pick('')) : null,
+                suffixIcon: widget.allowClear && ctl.text.isNotEmpty ? IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 18), onPressed: () => _pick('')) : null,
               ),
               onChanged: (v) {
                 widget.onChanged(v);

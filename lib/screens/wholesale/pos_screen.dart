@@ -433,7 +433,7 @@ class _PosScreenState extends State<PosScreen> {
             hintText: tr('Customer name * — search or add'),
             suffixIcon: !picking
                 ? null
-                : IconButton(
+                : IconButton(tooltip: tr('Close'), 
                     icon: const Icon(Lucide.x, size: 16),
                     onPressed: () => setState(() {
                       custQ.clear();
@@ -590,7 +590,7 @@ class _PosScreenState extends State<PosScreen> {
                 ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(attachmentUrl!, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Lucide.fileText))),
                 const SizedBox(width: 8),
                 Expanded(child: Text(tr('Invoice photo attached'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
-                IconButton(icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(() => attachmentUrl = null)),
+                IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(() => attachmentUrl = null)),
               ])
             else
               OutlinedButton(
@@ -669,7 +669,7 @@ class _PosScreenState extends State<PosScreen> {
                       hintText: tr('Search products, barcode…'),
                       suffixIcon: search.text.isEmpty
                           ? null
-                          : IconButton(
+                          : IconButton(tooltip: tr('Close'), 
                               icon: const Icon(Lucide.x, size: 16),
                               onPressed: () {
                                 search.clear();
@@ -1055,7 +1055,7 @@ class _PosScreenState extends State<PosScreen> {
                       key: const Key('pos-paid'),
                       controller: paid,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                      inputFormatters: numInput,
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(hintText: tr('Paid (SAR)')),
                       onChanged: (_) => up(() {}),
@@ -1110,6 +1110,22 @@ class _PosScreenState extends State<PosScreen> {
               decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.warning.withValues(alpha: .4))),
               child: Text('⚠ ${tr('Select customer before completing sale')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning)),
             ),
+          if (sale && !needCustomer && total > 0 && paidAmount == 0 && method != 'due') ...[
+            OutlinedButton.icon(
+              key: const Key('pos-cash-save'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+              onPressed: blocked
+                  ? null
+                  : () {
+                      method = 'cash';
+                      paid.text = total.toStringAsFixed(2);
+                      done('save');
+                    },
+              icon: const Icon(Lucide.banknote, size: 16),
+              label: FitText(tr('Cash, paid in full: save')),
+            ),
+            const SizedBox(height: 8),
+          ],
           if (narrow) ...[
             Row(children: [action(sale ? 'Complete Sale' : (isEdit ? 'Update Purchase' : 'Save Purchase'), Lucide.circleCheck, 'save', key: const Key('pos-complete'), main: true)]),
             const SizedBox(height: 8),

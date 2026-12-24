@@ -386,10 +386,10 @@ class _WholesaleReportState extends State<WholesaleReport> {
           final days = '${x['oldest']}'.isEmpty ? 0 : DateTime.parse(riyadhToday()).difference(DateTime.parse('${x['oldest']}')).inDays;
           return {...x, 'days': days};
         }).toList()
-          ..sort((a, b) => (b['due'] as double).compareTo(a['due'] as double));
-        return _WsData('Credit / Due', tr('Now'), [('Total Due', arr.fold<double>(0, (s, x) => s + x['due'])), ('Overdue 30d+', arr.where((x) => x['days'] > 30).fold<double>(0, (s, x) => s + x['due']))], count: ('Customers', arr.length), headers: const ['Customer', 'Phone', 'Days', 'Due'], rightFrom: 2, tones: [AppColors.warning, AppColors.danger], hint: 'Search customer / phone…', filters: const [('all', 'All'), ('late', 'Overdue 30d+')], rows: [
+          ..sort((a, b) => a['days'] == b['days'] ? (b['due'] as double).compareTo(a['due'] as double) : (b['days'] as int).compareTo(a['days'] as int)); // the oldest due first
+        return _WsData('Credit / Due', tr('Now'), [('Total Due', arr.fold<double>(0, (s, x) => s + x['due'])), ('Overdue 30d+', arr.where((x) => x['days'] > 30).fold<double>(0, (s, x) => s + x['due']))], count: ('Customers', arr.length), headers: const ['Customer', 'Phone', 'Days', 'Due'], rightFrom: 2, tones: [AppColors.warning, AppColors.danger], hint: 'Search customer / phone…', filters: const [('all', 'All'), ('30', '30+ days'), ('60', '60+ days'), ('90', '90+ days')], rows: [
           for (final x in arr) ['${x['name']}', or(x['phone'], '—'), x['days'], x['due']],
-        ], keep: (r, v) => v == 'all' || toNum(r[2]) > 30);
+        ], keep: (r, v) => v == 'all' || toNum(r[2]) > int.parse(v), tap: (r) => remindDue('${r[0]}', '${r[1]}', toNum(r[3]).toDouble()));
     }
   }
 }
@@ -405,7 +405,8 @@ class _WsData {
   final String? hint;
   final List<(String, String)> filters;
   final bool Function(List<dynamic> row, String filter)? keep;
-  _WsData(this.title, this.meta, this.summary, {(String, num)? count, List<(String, num)>? counts, this.tones = const [], required this.headers, required this.rows, this.rightFrom, this.hint, this.filters = const [], this.keep}) : counts = counts ?? [if (count != null) count];
+  final void Function(List<dynamic> row)? tap;
+  _WsData(this.title, this.meta, this.summary, {(String, num)? count, List<(String, num)>? counts, this.tones = const [], required this.headers, required this.rows, this.rightFrom, this.hint, this.filters = const [], this.keep, this.tap}) : counts = counts ?? [if (count != null) count];
 }
 
 class _WsView extends StatefulWidget {
@@ -440,8 +441,16 @@ class _WsViewState extends State<_WsView> {
         headers: d.headers,
         rightFrom: right,
         empty: 'No data',
-        rows: [for (final r in list) (cells: [for (var i = 0; i < d.headers.length; i++) r[i] is num ? (plain(d.headers[i]) ? num2(r[i]) : sar(r[i])) : '${r[i]}'], colors: null, onTap: null)],
+        rows: [for (final r in list) (cells: [for (var i = 0; i < d.headers.length; i++) r[i] is num ? (plain(d.headers[i]) ? num2(r[i]) : sar(r[i])) : '${r[i]}'], colors: null, onTap: d.tap == null ? null : () => d.tap!(r))],
       ),
     ]);
   }
+}
+
+/// Opens WhatsApp with a polite reminder of the due; the user reads and sends it himself.
+Future<void> remindDue(String name, String phone, double due) async {
+  final to = normalizeMobile(phone);
+  if (to.isEmpty) return toast('This customer has no mobile number', error: true);
+  final text = '${tr('Dear')} $name,\n${tr('Your balance with us is')} ${sar(due)}. ${tr('Please pay when you can. Thank you.')}\nShRiAh Group';
+  await launchUrl(Uri.parse('https://wa.me/$to?text=${Uri.encodeComponent(text)}'), mode: LaunchMode.externalApplication);
 }

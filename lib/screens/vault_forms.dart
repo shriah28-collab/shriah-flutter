@@ -377,7 +377,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
               onChanged: (v) => setState(() => parent = v ?? ''),
             ),
           ),
-          IconButton.filled(onPressed: _add, icon: const Icon(Lucide.plus)),
+          IconButton.filled(tooltip: tr('Add'), onPressed: _add, icon: const Icon(Lucide.plus)),
         ]),
         const SizedBox(height: 8),
         if (ordered.isEmpty) EmptyState('Nothing yet'),
@@ -388,7 +388,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
             decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: Row(children: [
               Expanded(child: Text('${c['name']}${c['is_active'] == false ? ' (${tr('archived')})' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c['is_active'] == false ? AppColors.muted : null))),
-              if (c['is_active'] != false) IconButton(icon: const Icon(Lucide.trash2, size: 16, color: AppColors.danger), onPressed: () => _remove(c)) else const SizedBox(height: 44),
+              if (c['is_active'] != false) IconButton(tooltip: tr('Delete'), icon: const Icon(Lucide.trash2, size: 16, color: AppColors.danger), onPressed: () => _remove(c)) else const SizedBox(height: 44),
             ]),
           ),
       ]),

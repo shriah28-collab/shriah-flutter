@@ -90,7 +90,7 @@ class ShriahApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * UiPrefs.instance.scale)),
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear((MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3) * UiPrefs.instance.scale).clamp(.85, 1.4)) /* bigger than this the amounts leave their cards */),
             child: ToastHost(child: child!),
           ),
           home: const _Root(),

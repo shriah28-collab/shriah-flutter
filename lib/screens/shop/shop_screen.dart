@@ -36,6 +36,9 @@ const _shopTones = [
 
 class ShopScreen extends StatefulWidget {
   static String? openEntry;
+
+  /// Set by the + of the bottom bar: the page opens with an empty form.
+  static bool openNew = false;
   const ShopScreen({super.key});
   @override
   State<ShopScreen> createState() => _ShopScreenState();
@@ -47,6 +50,10 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
 
   /// Opens the entry that was tapped in the search.
   Future<void> _openWanted() async {
+    if (ShopScreen.openNew && data != null) {
+      ShopScreen.openNew = false;
+      return _openForm();
+    }
     final id = ShopScreen.openEntry;
     ShopScreen.openEntry = null;
     if (id == null || data == null) return;
@@ -1048,10 +1055,12 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
   final _fabKey = GlobalKey();
 
   /// Tap = new sale. Long press = the web's speed dial (Purchase, Withdraw, Expense) above the button.
-  Widget _fab() => GestureDetector(
-        key: _fabKey,
-        onLongPress: _speedDial,
-        child: RoundFab(key: const Key('shop-fab'), icon: Lucide.shoppingCart, tooltip: '', onPressed: () => _openForm(kind: 'sale')),
+  Widget _fab() => HideOnScroll(
+        child: GestureDetector(
+          key: _fabKey,
+          onLongPress: _speedDial,
+          child: RoundFab(key: const Key('shop-fab'), icon: Lucide.shoppingCart, tooltip: tr('New sale'), onPressed: () => _openForm(kind: 'sale')),
+        ),
       );
 
   Future<void> _speedDial() async {

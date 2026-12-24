@@ -242,7 +242,7 @@ class _SummaryViewState extends State<_SummaryView> {
                     },
                   ),
                 ),
-                IconButton(
+                IconButton(tooltip: tr('Delete'), 
                   icon: Icon(Lucide.trash2, color: AppColors.muted, size: 20),
                   onPressed: holders.length <= 1
                       ? null
@@ -305,7 +305,7 @@ class _SummaryViewState extends State<_SummaryView> {
                           Text('${tr('Hand')} ${num2(s['cash_in_hand'])} · ${tr('App')} ${num2(s['cash_in_app'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
-                      IconButton(icon: Icon(Lucide.trash2, size: 16, color: AppColors.muted), onPressed: () => _deleteSnapshot('${s['id']}')),
+                      IconButton(tooltip: tr('Delete'), icon: Icon(Lucide.trash2, size: 16, color: AppColors.muted), onPressed: () => _deleteSnapshot('${s['id']}')),
                     ]),
                   ),
               ]),

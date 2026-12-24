@@ -12,6 +12,7 @@ import '../core/theme.dart';
 import 'lucide.dart';
 import 'unsaved.dart';
 import 'widgets.dart';
+import '../core/num_input.dart';
 
 final _whole = NumberFormat('#,##0'), _two = NumberFormat('#,##0.00');
 
@@ -79,7 +80,7 @@ class RoundClose extends StatelessWidget {
         child: Material(
           color: AppColors.soft.withValues(alpha: .7),
           shape: CircleBorder(side: BorderSide(color: AppColors.border.withValues(alpha: .6))),
-          child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 36, height: 36, child: Icon(Lucide.x, size: 16, color: AppColors.foreground.withValues(alpha: .7)))),
+          child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 44, height: 44, child: Icon(Lucide.x, size: 18, color: AppColors.foreground.withValues(alpha: .7)))),
         ),
       );
 }
@@ -156,7 +157,7 @@ class SarField extends StatelessWidget {
           key: fieldKey,
           controller: controller,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+          inputFormatters: numInput,
           style: TextStyle(fontSize: big ? 24 : 20, fontWeight: FontWeight.w700, letterSpacing: -.3),
           decoration: InputDecoration(
             hintText: '0.00',

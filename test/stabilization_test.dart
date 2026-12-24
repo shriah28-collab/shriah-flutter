@@ -1,5 +1,6 @@
 // Regression tests of the December 2026 stabilization. The issue number is in each name.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -251,6 +252,58 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(const Key('f')), findsNothing);
     });
+  });
+
+  testWidgets('UI-01 the floating button goes away while the list moves down', (t) async {
+    await t.pumpWidget(MaterialApp(home: Scaffold(floatingActionButton: AddFab(onPressed: () {}), body: ListView(children: [for (var i = 0; i < 60; i++) SizedBox(height: 60, child: Text('$i'))]))));
+    double shown() => t.widget<AnimatedOpacity>(find.descendant(of: find.byType(HideOnScroll), matching: find.byType(AnimatedOpacity))).opacity;
+    expect(shown(), 1);
+    await t.drag(find.byType(ListView), const Offset(0, -300));
+    await t.pumpAndSettle();
+    expect(shown(), 0);
+    await t.drag(find.byType(ListView), const Offset(0, 100));
+    await t.pumpAndSettle();
+    expect(shown(), 1);
+  });
+
+  testWidgets('PERF-03 a long list builds the first rows only', (t) async {
+    var built = 0;
+    await t.pumpWidget(MaterialApp(home: SingleChildScrollView(child: MoreRows(count: 500, row: (i) {
+      built++;
+      return Text('$i');
+    }))));
+    expect(built, 60);
+    expect(find.textContaining('(440)'), findsOneWidget);
+  });
+
+  test('UI-06 text sizes and corners come from one scale', () {
+    const fonts = {'12', '13', '14', '15', '16', '18', '20', '22', '24', '28'}, corners = {'4', '8', '12', '16', '24', '99'};
+    // Printed papers, shared pictures and the map keep their own sizes.
+    const own = {'invoice.dart', 'payslip_pdf.dart', 'share_pictures.dart', 'track_map.dart', 'share_card.dart'};
+    final odd = <String>[];
+    for (final f in [...Directory('lib/screens').listSync(recursive: true), ...Directory('lib/ui').listSync()].whereType<File>()) {
+      if (!f.path.endsWith('.dart') || own.contains(f.uri.pathSegments.last)) continue;
+      final s = f.readAsStringSync();
+      odd.addAll(RegExp(r'fontSize: ([\d.]+)').allMatches(s).map((m) => m[1]!).where((v) => double.parse(v) < 29 && !fonts.contains(v)).map((v) => '${f.path}: font $v'));
+      odd.addAll(RegExp(r'Radius\.circular\(([\d.]+)\)').allMatches(s).map((m) => m[1]!).where((v) => !corners.contains(v)).map((v) => '${f.path}: corner $v'));
+    }
+    expect(odd, isEmpty);
+  });
+
+  test('A11Y-02 every icon button has a name', () {
+    final odd = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final s = f.readAsStringSync();
+      for (final m in RegExp(r'\bIconButton(\.\w+)?\(').allMatches(s)) {
+        var d = 1, k = m.end;
+        while (d > 0) {
+          d += s[k] == '(' ? 1 : s[k] == ')' ? -1 : 0;
+          k++;
+        }
+        if (!s.substring(m.start, k).contains('tooltip:')) odd.add('${f.path}:${'\n'.allMatches(s.substring(0, m.start)).length + 1}');
+      }
+    }
+    expect(odd, isEmpty);
   });
 
   test('FUN-06 a typed bracket or comma does not break the search', () => expect(searchTerm('  rice (5kg), "x"%'), 'rice 5kg x'));

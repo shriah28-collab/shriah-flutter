@@ -542,7 +542,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     };
   }
 
-  static final _number = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
+  static final _number = numInput;
   Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => Labeled(tr(label), child: TextField(
         key: Key(key),
         controller: c,

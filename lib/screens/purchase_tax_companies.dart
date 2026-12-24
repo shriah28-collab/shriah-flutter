@@ -419,7 +419,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
             Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 15), hintText: tr('Search company, VAT no., invoice')), onChanged: (v) => setState(() => q = v.trim()))),
             const SizedBox(width: 6),
             ChoicePill(label: Text(tr('By company')), selected: grouped, onSelected: (v) => setState(() => grouped = v)),
-            IconButton(
+            IconButton(tooltip: tr('Share'), 
               icon: const Icon(Lucide.share2),
               onPressed: list.isEmpty
                   ? null

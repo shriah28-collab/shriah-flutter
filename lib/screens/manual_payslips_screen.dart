@@ -311,7 +311,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
                 Expanded(child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Lucide.calendarDays, size: 16), label: Text(tr('Next month')))),
                 const SizedBox(width: 6),
                 Expanded(child: OutlinedButton(onPressed: () => _open(b), child: Text(tr('Open')))),
-                IconButton(color: AppColors.danger, icon: const Icon(Lucide.trash2), onPressed: () => _remove('${b['id']}')),
+                IconButton(tooltip: tr('Delete'), color: AppColors.danger, icon: const Icon(Lucide.trash2), onPressed: () => _remove('${b['id']}')),
               ]),
             ]),
           ),

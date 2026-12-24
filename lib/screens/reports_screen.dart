@@ -20,6 +20,7 @@ import '../logic/shop_totals.dart';
 import '../logic/payments.dart';
 import '../logic/profit.dart';
 import '../ui/kept_pages.dart';
+import 'wholesale/invoice.dart';
 
 part 'reports_txn_report.dart';
 part 'reports_widgets.dart';

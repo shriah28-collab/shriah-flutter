@@ -281,7 +281,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
           TextField(controller: iqama, maxLength: 30, decoration: InputDecoration(hintText: tr('ID number'), counterText: '')),
           const SizedBox(height: 14),
           const FormLabel('Monthly Salary (SAR)'),
-          TextField(controller: salary, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))], decoration: InputDecoration(hintText: tr('e.g. 1500'))),
+          TextField(controller: salary, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: InputDecoration(hintText: tr('e.g. 1500'))),
           _hint('Used in Profit Summary salary calculation. Does not affect the employee ledger.'),
           if (admin) ...[
             const SizedBox(height: 6),

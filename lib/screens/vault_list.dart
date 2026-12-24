@@ -734,7 +734,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                       Text([fmtDate(v['created_at']), who(v['created_by']), if (v['expiry_date'] != null) 'exp ${fmtDate(v['expiry_date'])}', if (toNum(v['renewal_cost']) > 0) sar(v['renewal_cost'])].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
-                  if (or(v['file_path'], '').isNotEmpty && p.can('download', doc)) IconButton(icon: const Icon(Lucide.download, size: 17), onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),
+                  if (or(v['file_path'], '').isNotEmpty && p.can('download', doc)) IconButton(tooltip: tr('Download'), icon: const Icon(Lucide.download, size: 17), onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),
                 ]),
             ]),
             _acc('access', Lucide.lock, 'Access & Security', tr(doc['is_sensitive'] == true ? 'Restricted' : 'Standard Access'), [

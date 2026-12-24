@@ -237,9 +237,9 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                         height: 46,
                         decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                         child: Row(children: [
-                          IconButton(icon: const Icon(Lucide.chevronLeft, size: 18), onPressed: () => _shiftMonth(-1)),
+                          IconButton(tooltip: tr('Previous'), icon: const Icon(Lucide.chevronLeft, size: 18), onPressed: () => _shiftMonth(-1)),
                           Expanded(child: Center(child: Text(_range.$3, style: const TextStyle(fontWeight: FontWeight.w500)))),
-                          IconButton(icon: const Icon(Lucide.chevronRight, size: 18), onPressed: () => _shiftMonth(1)),
+                          IconButton(tooltip: tr('Next'), icon: const Icon(Lucide.chevronRight, size: 18), onPressed: () => _shiftMonth(1)),
                         ]),
                       ),
                     ] else

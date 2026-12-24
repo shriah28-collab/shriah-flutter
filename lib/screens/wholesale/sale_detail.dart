@@ -377,7 +377,7 @@ class _SaleDetailState extends State<_SaleDetail> {
               onChanged: (v) => setState(() => it['price'] = parseNum(v) ?? 0),
             ),
           ),
-          IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 15, color: _rose), onPressed: () => setState(() { items.removeAt(i); fk++; })),
+          IconButton(tooltip: tr('Delete'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 15, color: _rose), onPressed: () => setState(() { items.removeAt(i); fk++; })),
         ]),
       ]),
     );

@@ -26,12 +26,12 @@ String _first(DateTime d) => ymd(DateTime(d.year, d.month, 1));
 String _last(DateTime d) => ymd(DateTime(d.year, d.month + 1, 0));
 
 Widget monthPicker(String iso, void Function(String) onChange) => Row(children: [
-      IconButton(icon: const Icon(Lucide.chevronLeft), onPressed: () {
+      IconButton(tooltip: tr('Previous'), icon: const Icon(Lucide.chevronLeft), onPressed: () {
         final d = DateTime.parse(iso);
         onChange(_first(DateTime(d.year, d.month - 1, 1)));
       }),
       Expanded(child: Center(child: Text(monthLabelIso(iso), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)))),
-      IconButton(icon: const Icon(Lucide.chevronRight), onPressed: () {
+      IconButton(tooltip: tr('Next'), icon: const Icon(Lucide.chevronRight), onPressed: () {
         final d = DateTime.parse(iso);
         onChange(_first(DateTime(d.year, d.month + 1, 1)));
       }),

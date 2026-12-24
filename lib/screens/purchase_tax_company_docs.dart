@@ -109,8 +109,8 @@ class _CompanyDocsState extends State<_CompanyDocs> {
           onTap: () => _open(d),
           trailing: widget.canEdit
               ? Wrap(children: [
-                  IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.upload, size: 18), onPressed: busy ? null : () => _upload(replace: d)),
-                  IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 18, color: AppColors.danger), onPressed: () => _remove(d)),
+                  IconButton(tooltip: tr('Replace'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.upload, size: 18), onPressed: busy ? null : () => _upload(replace: d)),
+                  IconButton(tooltip: tr('Delete'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 18, color: AppColors.danger), onPressed: () => _remove(d)),
                 ])
               : null,
         ),

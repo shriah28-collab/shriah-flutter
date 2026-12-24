@@ -653,7 +653,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           backgroundColor: Colors.black,
           child: Stack(children: [
             Center(child: InteractiveViewer(child: Image.network(url))),
-            Positioned(top: 8, right: 8, child: IconButton(color: Colors.white, icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d))),
+            Positioned(top: 8, right: 8, child: IconButton(tooltip: tr('Close'), color: Colors.white, icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d))),
           ]),
         ),
       );
@@ -1218,7 +1218,7 @@ Map<String, dynamic> _changed(Map old, Map<String, dynamic> now) => {
         if (e.value is num || old[e.key] is num ? (e.value == null) != (old[e.key] == null) || toNum(e.value) != toNum(old[e.key]) : '${e.value ?? ''}' != '${old[e.key] ?? ''}') e.key: e.value,
     };
 
-final _priceInput = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
+final _priceInput = numInput;
 
 /// "= 9.10 per piece" under a price.
 Widget _convHint(String price, String unit, int? pcs) {

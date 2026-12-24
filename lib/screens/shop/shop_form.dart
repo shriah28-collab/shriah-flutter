@@ -328,7 +328,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
                 Text(tr(hard ? 'Verify before creating another entry' : 'Please verify before continuing'), style: const TextStyle(fontSize: 12, color: Color(0xE6FFFFFF))),
               ]),
             ),
-            IconButton(visualDensity: VisualDensity.compact, onPressed: () => Navigator.pop(c, 'cancel'), icon: const Icon(Lucide.x, size: 17, color: Colors.white)),
+            IconButton(tooltip: tr('Close'), visualDensity: VisualDensity.compact, onPressed: () => Navigator.pop(c, 'cancel'), icon: const Icon(Lucide.x, size: 17, color: Colors.white)),
           ]),
         ),
         Flexible(

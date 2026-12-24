@@ -196,7 +196,7 @@ Widget _act(IconData i, String tip, VoidCallback? f, {Color? color}) => IconButt
       tooltip: tr(tip),
       onPressed: f,
       icon: Icon(i, size: 16, color: f == null ? null : color),
-      style: IconButton.styleFrom(minimumSize: const Size(32, 28), fixedSize: const Size(32, 28), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      style: IconButton.styleFrom(minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     );
 
 class _Items extends StatefulWidget {

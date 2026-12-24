@@ -276,7 +276,7 @@ class _TxnListState extends State<TxnList> {
           tooltip: tr(tip),
           onPressed: f,
           icon: Icon(icon, size: 16, color: c),
-          style: IconButton.styleFrom(minimumSize: const Size(30, 30), fixedSize: const Size(30, 30), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          style: IconButton.styleFrom(minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         );
     return Panel(
       key: Key('${widget.kind}-row-$i'),

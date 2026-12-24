@@ -98,7 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   onSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Lucide.lock),
-                    suffixIcon: IconButton(icon: Icon(_show ? Lucide.eyeOff : Lucide.eye), onPressed: () => setState(() => _show = !_show)),
+                    suffixIcon: IconButton(tooltip: tr('Show or hide the password'), icon: Icon(_show ? Lucide.eyeOff : Lucide.eye), onPressed: () => setState(() => _show = !_show)),
                   ),
                 ),
                 const SizedBox(height: 8),

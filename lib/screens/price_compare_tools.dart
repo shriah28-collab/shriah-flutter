@@ -248,7 +248,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
           Expanded(child: TextField(key: Key('mr-$key'), controller: c, decoration: InputDecoration(hintText: tr(hint), isDense: true), onSubmitted: (_) => add())),
           if (mic != null) mic,
           const SizedBox(width: 6),
-          IconButton.filled(key: Key('mr-$key-add'), icon: const Icon(Lucide.plus, size: 20), onPressed: add),
+          IconButton.filled(tooltip: tr('Add'), key: Key('mr-$key-add'), icon: const Icon(Lucide.plus, size: 20), onPressed: add),
         ]),
       );
 
@@ -463,9 +463,9 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
             onTap: i.product == null ? null : () => Navigator.pop<ScanChoice>(context, (open: i.product, add: null)),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (i.product == null && widget.canAdd) TextButton(onPressed: () => Navigator.pop<ScanChoice>(context, (open: null, add: i.code)), child: Text(tr('Add Product'))),
-              IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.minus, size: 18), onPressed: i.qty == 1 ? null : () => setState(() => s.change(i.code, -1))),
+              IconButton(tooltip: tr('Less'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.minus, size: 18), onPressed: i.qty == 1 ? null : () => setState(() => s.change(i.code, -1))),
               Text('${i.qty}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.plus, size: 18), onPressed: () => setState(() => s.change(i.code, 1))),
+              IconButton(tooltip: tr('Add'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.plus, size: 18), onPressed: () => setState(() => s.change(i.code, 1))),
               IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Remove'), icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() => s.remove(i.code))),
             ]),
           ),

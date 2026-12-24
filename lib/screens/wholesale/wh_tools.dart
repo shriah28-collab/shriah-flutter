@@ -113,8 +113,8 @@ Future<bool> showTabsCustomizer(BuildContext context, List<List<String>> allTabs
                         decoration: InputDecoration(isDense: true, border: InputBorder.none, filled: false, hintText: tr(order[i][1])),
                       ),
                     ),
-                    IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.chevronUp), onPressed: i == 0 ? null : () => set(() => order.insert(i - 1, order.removeAt(i)))),
-                    IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.chevronDown), onPressed: i == order.length - 1 ? null : () => set(() => order.insert(i + 1, order.removeAt(i)))),
+                    IconButton(tooltip: tr('Move up'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.chevronUp), onPressed: i == 0 ? null : () => set(() => order.insert(i - 1, order.removeAt(i)))),
+                    IconButton(tooltip: tr('Move down'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.chevronDown), onPressed: i == order.length - 1 ? null : () => set(() => order.insert(i + 1, order.removeAt(i)))),
                     Switch(
                       value: !hidden.contains(order[i][0]),
                       onChanged: order[i][0] == 'dashboard' ? null : (v) => set(() => v ? hidden.remove(order[i][0]) : hidden.add(order[i][0])),
