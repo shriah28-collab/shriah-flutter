@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../ui/lucide.dart';
-import '../core/calc.dart' show rows;
+import '../core/calc.dart' show mustChange, rows;
 import '../core/company_dir.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';

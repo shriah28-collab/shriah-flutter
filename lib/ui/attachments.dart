@@ -14,6 +14,7 @@ import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/image_store.dart';
+import 'widgets.dart';
 
 class PickedFile {
   final String name;

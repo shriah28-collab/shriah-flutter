@@ -1,3 +1,4 @@
+import 'dart:convert';
 // Port of src/components/transaction-dialog.tsx (New sale / New purchase / Edit purchase).
 import 'dart:async';
 
@@ -20,6 +21,7 @@ import 'invoice.dart';
 import 'wh_data.dart';
 import '../../core/num_input.dart';
 import '../../logic/sale_math.dart';
+import '../../ui/unsaved.dart';
 
 class PosLine {
   String productId, name;
@@ -124,6 +126,7 @@ class _PosScreenState extends State<PosScreen> {
     });
   }
 
+  String? _firstCart;
   int _turn = 0;
   Future<void> _loadPage({bool reset = false}) async {
     if (loading && !reset) return;
@@ -627,6 +630,9 @@ class _PosScreenState extends State<PosScreen> {
   @override
   Widget build(BuildContext context) {
     if (sd == null) return const Scaffold(body: Loading());
+    final cart = jsonEncode([for (final l in lines) l.toJson()]);
+    _firstCart ??= isEdit && lines.isEmpty ? null : cart; // what was there when the form opened
+    UnsavedGuard.mark(context, _firstCart != null && cart != _firstCart);
     final title = sale ? (widget.initial?['orderId'] != null ? 'Convert order to sale' : 'New sale') : (isEdit ? '${tr('Edit purchase')}${invoiceNumber != null ? ' #$invoiceNumber' : ''}' : 'New purchase');
     final inCart = {for (final l in lines) l.productId: l};
     final q = search.text.trim();

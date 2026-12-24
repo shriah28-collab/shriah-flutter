@@ -76,6 +76,7 @@ do $$ declare s text := pg_get_functiondef('public.end_stock_count_session(uuid)
 end $$;
 
 -- MON-21, FUN-13: a closed month is closed everywhere; no entry is dated in the future.
+-- Only a shop purchase may be for tomorrow: Daily Closing hands out the money for it the evening before.
 -- Arguments: date column, then the columns that may not change in a closed month (empty = none may change).
 create or replace function public.money_date_guard() returns trigger language plpgsql security definer set search_path to 'public' as $$
 declare o jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end; n jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) end;
@@ -88,7 +89,7 @@ begin
   end if;
   if od is not null and is_month_closed(od) then raise exception 'MONTH_CLOSED: % is inside a closed month (%). Reopen the month to make changes.', tg_table_name, to_char(od, 'YYYY-MM'); end if;
   if nd is not null and is_month_closed(nd) then raise exception 'MONTH_CLOSED: cannot save into a closed month (%).', to_char(nd, 'YYYY-MM'); end if;
-  if nd is not null and nd is distinct from od and nd > (timezone('Asia/Riyadh', now()))::date then raise exception 'FUTURE_DATE: the date (%) is in the future.', nd; end if;
+  if nd is not null and nd is distinct from od and nd > (timezone('Asia/Riyadh', now()))::date + coalesce((tg_table_name = 'shop_entries' and n->>'entry_type' = 'purchase')::int, 0) then raise exception 'FUTURE_DATE: the date (%) is in the future.', nd; end if;
   return coalesce(new, old);
 end $$;
 revoke all on function public.money_date_guard() from public, anon, authenticated;

@@ -15,6 +15,8 @@ import 'package:shriah_erp/logic/payments.dart';
 import 'package:shriah_erp/logic/shop_totals.dart';
 import 'package:shriah_erp/ui/kept_pages.dart';
 import 'package:shriah_erp/ui/load_state.dart';
+import 'package:shriah_erp/ui/lucide.dart';
+import 'package:shriah_erp/ui/popup.dart';
 import 'package:shriah_erp/ui/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
@@ -204,6 +206,45 @@ void main() {
       await t.pumpWidget(app('shop'));
       await t.pumpWidget(app('daily-closing'));
       expect(find.text('x'), findsNothing);
+    });
+  });
+
+  group('UX-02 nothing typed is thrown away by a wrong tap', () {
+    Future<void> open(WidgetTester t, Widget form) async {
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => showSheet<void>(c, (_) => form), child: const Text('open'))))));
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+    }
+
+    Widget form({InputDecoration? look}) => Column(mainAxisSize: MainAxisSize.min, children: [const PopupTitle('Form'), Material(child: TextField(key: const Key('f'), decoration: look))]);
+
+    testWidgets('asks when something was typed, and stays when the answer is no', (t) async {
+      await open(t, form());
+      await t.enterText(find.byKey(const Key('f')), '125');
+      await t.pumpAndSettle();
+      await t.tap(find.byType(RoundClose));
+      await t.pumpAndSettle();
+      expect(find.text('Leave without saving?'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(find.text('125'), findsOneWidget);
+      await t.tap(find.byType(RoundClose));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Leave'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('f')), findsNothing);
+    });
+    testWidgets('closes at once when nothing was typed or it is only a search', (t) async {
+      await open(t, form());
+      await t.tap(find.byType(RoundClose));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('f')), findsNothing);
+      await open(t, form(look: const InputDecoration(prefixIcon: Icon(Lucide.search))));
+      await t.enterText(find.byKey(const Key('f')), 'rice');
+      await t.pumpAndSettle();
+      await t.tap(find.byType(RoundClose));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('f')), findsNothing);
     });
   });
 

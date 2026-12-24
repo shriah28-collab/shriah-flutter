@@ -793,7 +793,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   _btn(Lucide.pencil, () => _edit(c, cats.length), tip: 'Edit'),
                   _btn(Lucide.trash2, () async {
                     if (!await confirm(context, '${tr('Delete')} "${c['name']}"?', ok: 'Delete', danger: true)) return;
-                    await _run(() async => await mustChange(db.from('shop_categories').delete().eq('id', c['id']), 'Deleted'));
+                    await _run(() async => await mustChange(db.from('shop_categories').delete().eq('id', c['id'])), 'Deleted');
                   }, color: _rose, tip: 'Delete'),
                 ]),
               ),

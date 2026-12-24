@@ -17,6 +17,7 @@ import 'settings_sections.dart' show syncUiPrefs;
 import 'package:geolocator/geolocator.dart';
 import '../core/location_tracker.dart';
 import '../ui/kept_pages.dart';
+import '../ui/unsaved.dart';
 
 class _Nav {
   final String route, label;
@@ -125,7 +126,12 @@ class ShellState extends State<Shell> {
 
   void _dateChanged() => safeSet(() => _refresh++);
 
-  void go(String route) {
+  /// Forms on a main page that is not kept (Daily Closing, Payroll, settings): ask before leaving them.
+  final _guard = GlobalKey<UnsavedGuardState>();
+  Future<bool> _mayLeave() async => KeptPages.keep.contains(_route) || await (_guard.currentState?.leave() ?? Future.value(true));
+
+  Future<void> go(String route) async {
+    if (!await _mayLeave() || !mounted) return;
     final i = route.indexOf(':');
     if (i > 0) {
       if (route.startsWith('store-admin')) WholesaleScreen.initialTab = route.substring(i + 1);
@@ -144,7 +150,8 @@ class ShellState extends State<Shell> {
   final _history = PageHistory();
 
   /// Back: the page before this one, then the first page, then out of the app.
-  void _back() {
+  Future<void> _back() async {
+    if (!await _mayLeave() || !mounted) return;
     final home = AppSession.instance.access!.primaryRoute;
     setState(() => _route = _history.back() ?? home);
   }
@@ -211,7 +218,7 @@ class ShellState extends State<Shell> {
         body: LocationTracker.instance.enabled && !LocationTracker.instance.permitted && !_skipLoc
             ? _locationGate(a.isAdmin)
             : allowed
-            ? _withBackgroundHint(KeptPages(route: _route, refresh: _refresh, build: buildScreen))
+            ? _withBackgroundHint(UnsavedGuard(key: _guard, route: false, child: KeptPages(route: _route, refresh: _refresh, build: buildScreen)))
             : EmptyState("You don't have permission to access this page.", icon: Lucide.lock),
         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),

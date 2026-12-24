@@ -140,7 +140,7 @@ class _VaultScreenState extends State<VaultScreen> {
                       sel(fStatus, [['', 'All statuses'], ['valid', 'Valid'], ['expiring', 'Expiring soon'], ['expired', 'Expired'], ['no_expiry', 'No expiry'], ['archived', 'Archived']], (v) => fStatus = v)),
                   _two(sel(fCat, [['', 'All categories'], for (final c in d.categories.where((c) => c['kind'] == null || c['kind'] == 'document')) ['${c['id']}', '${c['parent_id'] != null ? '— ' : ''}${c['name']}']], (v) => fCat = v), sel(fShop, shopOpts, (v) => fShop = v)),
                   _two(sel(fWho, [['', 'Anyone responsible'], for (final e in d.users.entries) [e.key, e.value]], (v) => fWho = v), const SizedBox()),
-                  _two(DateField(label: 'Expiry from', value: fExpFrom, onChanged: (v) => setState(() => fExpFrom = v)), DateField(label: 'Expiry to', value: fExpTo, onChanged: (v) => setState(() => fExpTo = v))),
+                  _two(DateField(future: true, label: 'Expiry from', value: fExpFrom, onChanged: (v) => setState(() => fExpFrom = v)), DateField(future: true, label: 'Expiry to', value: fExpTo, onChanged: (v) => setState(() => fExpTo = v))),
                   _two(
                     DateField(label: 'Added since', value: fAdded, onChanged: (v) => setState(() => fAdded = v)),
                     Padding(padding: const EdgeInsets.only(top: 18), child: TextButton(onPressed: () => setState(() { fStatus = ''; fCat = ''; fShop = ''; fWho = ''; fExpFrom = ''; fExpTo = ''; fAdded = ''; }), child: Text(tr('Clear filters')))),
@@ -798,7 +798,7 @@ Widget _dateBtn(BuildContext c, String label, String? v, void Function(String?) 
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         FormLabel(label),
         Row(children: [
-          Expanded(child: DateField(label: '', value: v ?? '', onChanged: set)),
+          Expanded(child: DateField(future: true, label: '', value: v ?? '', onChanged: set)),
           if (v != null && v.isNotEmpty) InkWell(customBorder: const CircleBorder(), onTap: () => set(null), child: Padding(padding: const EdgeInsets.all(9), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
         ]),
       ]),

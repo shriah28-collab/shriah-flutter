@@ -290,7 +290,7 @@ class _ShopDetailState extends State<ShopDetail> {
           ),
           _statusBadge(st),
           const SizedBox(width: 10),
-          RoundClose(onTap: () => Navigator.pop(context)),
+          RoundClose(onTap: () => Navigator.maybePop(context)),
         ]),
       ),
       Flexible(
@@ -709,7 +709,7 @@ class _ShopFormState extends State<_ShopForm> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       FormLabel(label),
       if (k == 'reg_expiry')
-        DateField(label: '', value: ctl[k]!.text, onChanged: (d) => ctl[k]!.text = d)
+        DateField(future: true, label: '', value: ctl[k]!.text, onChanged: (d) => ctl[k]!.text = d)
       else
         TextField(
           key: Key(money ? 'shop-${k.replaceAll('_', '-')}' : 'shop-$k'),

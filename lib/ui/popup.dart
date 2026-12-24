@@ -8,6 +8,7 @@ import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 import 'lucide.dart';
+import 'unsaved.dart';
 import 'widgets.dart';
 
 final _whole = NumberFormat('#,##0'), _two = NumberFormat('#,##0.00');
@@ -42,7 +43,7 @@ class SarText extends StatelessWidget {
 Future<T?> showEntryPopup<T>(BuildContext context, {required String title, required List<Widget> Function(BuildContext) children, List<Widget> Function(BuildContext)? actions}) => showDialog<T>(
       context: context,
       barrierColor: AppColors.foreground.withValues(alpha: .4),
-      builder: (c) => PopupBlur(
+      builder: (c) => UnsavedGuard(child: PopupBlur(
         child: Dialog(
           insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
           clipBehavior: Clip.antiAlias,
@@ -54,7 +55,7 @@ Future<T?> showEntryPopup<T>(BuildContext context, {required String title, requi
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.3))),
-                  RoundClose(onTap: () => Navigator.pop(c)),
+                  RoundClose(onTap: () => Navigator.maybePop(c)),
                 ]),
                 const SizedBox(height: 4),
                 ...children(c),
@@ -63,7 +64,7 @@ Future<T?> showEntryPopup<T>(BuildContext context, {required String title, requi
             ),
           ),
         ),
-      ),
+      )),
     );
 
 /// Round grey ✕ of every web popup.
@@ -100,7 +101,7 @@ class PopupTitle extends StatelessWidget {
               if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
-          trailing ?? RoundClose(onTap: () => Navigator.pop(context)),
+          trailing ?? RoundClose(onTap: () => Navigator.maybePop(context)),
         ]),
       );
 }
@@ -436,7 +437,7 @@ class SheetDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final buttons = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(44, 48)), shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))));
     final t = Theme.of(context);
-    return PopupBlur(
+    return UnsavedGuard(child: PopupBlur(
       child: AnimatedPadding(
         duration: const Duration(milliseconds: 120),
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom, top: MediaQuery.paddingOf(context).top + 8),
@@ -490,7 +491,7 @@ class SheetDialog extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -559,7 +560,7 @@ class CardPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line = BorderSide(color: AppColors.border);
-    return PopupBlur(
+    return UnsavedGuard(child: PopupBlur(
       child: Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
         clipBehavior: Clip.antiAlias,
@@ -573,7 +574,7 @@ class CardPopup extends StatelessWidget {
               child: Row(children: [
                 Expanded(child: DefaultTextStyle.merge(style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.3, color: AppColors.foreground), child: title)),
                 const SizedBox(width: 8),
-                RoundClose(onTap: () => Navigator.pop(context)),
+                RoundClose(onTap: () => Navigator.maybePop(context)),
               ]),
             ),
             Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))),
@@ -582,7 +583,7 @@ class CardPopup extends StatelessWidget {
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -834,7 +835,7 @@ class _PickListState extends State<_PickList> {
         padding: const EdgeInsets.fromLTRB(20, 0, 14, 8),
         child: Row(children: [
           Expanded(child: Text(tr(widget.title), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700))),
-          RoundClose(onTap: () => Navigator.pop(context)),
+          RoundClose(onTap: () => Navigator.maybePop(context)),
         ]),
       ),
       if (widget.options.length > 6)

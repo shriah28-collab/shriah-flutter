@@ -607,7 +607,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               key: const Key('form-date'),
               borderRadius: BorderRadius.circular(14),
               onTap: () async {
-                final d = await pickDate(context, DateTime.parse(date));
+                final d = await pickDate(context, DateTime.parse(date), last: kind == 'purchase' ? DateTime.parse(riyadhToday()).add(const Duration(days: 1)) : null);
                 if (d != null) setState(() => date = ymd(d));
               },
               child: Container(

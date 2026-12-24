@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'kept_pages.dart';
 import 'lucide.dart';
+import 'unsaved.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
@@ -562,12 +563,13 @@ Future<String?> promptText(BuildContext context, String title, {String? hint, St
   return r;
 }
 
-Future<DateTime?> pickDate(BuildContext context, DateTime initial) => showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
+/// Entries are for today or earlier; [last] later than today only for expiry dates, plans and tomorrow's purchases.
+Future<DateTime?> pickDate(BuildContext context, DateTime initial, {DateTime? last}) {
+  final today = DateTime.parse(riyadhToday()), first = DateTime(2020);
+  var end = last ?? today;
+  if (initial.isAfter(end)) end = initial;
+  return showDatePicker(context: context, initialDate: initial.isBefore(first) ? first : initial, firstDate: first, lastDate: end);
+}
 
 class _BlurSheetRoute<T> extends ModalBottomSheetRoute<T> {
   _BlurSheetRoute({required super.builder, super.capturedThemes, super.barrierLabel, super.backgroundColor, super.modalBarrierColor, super.shape, super.clipBehavior, super.enableDrag})
@@ -588,11 +590,13 @@ Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) buil
     clipBehavior: Clip.antiAlias,
     enableDrag: drag,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-    builder: (c) => ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.92),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SheetHandle(), Flexible(child: builder(c))]),
+    builder: (c) => UnsavedGuard(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.92),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SheetHandle(), Flexible(child: Builder(builder: builder))]),
+        ),
       ),
     ),
   ));
@@ -779,7 +783,10 @@ class DateField extends StatelessWidget {
   final String label;
   final String value;
   final ValueChanged<String> onChanged;
-  const DateField({super.key, required this.label, required this.value, required this.onChanged});
+
+  /// True for expiry dates and plans; an entry is never in the future.
+  final bool future;
+  const DateField({super.key, required this.label, required this.value, required this.onChanged, this.future = false});
   @override
   Widget build(BuildContext context) {
     final d = DateTime.tryParse(value);
@@ -788,7 +795,7 @@ class DateField extends StatelessWidget {
       InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () async {
-          final x = await pickDate(context, d ?? DateTime.now());
+          final x = await pickDate(context, d ?? DateTime.parse(riyadhToday()), last: future ? DateTime(2100) : null);
           if (x != null) onChanged('${x.year}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}');
         },
         child: Container(
