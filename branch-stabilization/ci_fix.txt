@@ -1,0 +1,43 @@
+lib/ui/memo_view.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/offline_bar.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/popup.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/scanner.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/share_card.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/topbar.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/tutorial.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/unsaved.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/voice.dart
+  deprecated_member_use - 1 fix
+
+lib/ui/widgets.dart
+  deprecated_member_use - 1 fix
+
+pubspec.yaml
+  missing_dependency - 1 fix
+
+test/sheet_height_test.dart
+  deprecated_member_use - 1 fix
+
+test/stabilization_test.dart
+  deprecated_member_use - 1 fix
+
+282 fixes made in 83 files.
+Formatted integration_test/app_test.dart
+Formatted integration_test/flows.dart
+Formatted 151 files (144 changed) in 0.99 seconds.
