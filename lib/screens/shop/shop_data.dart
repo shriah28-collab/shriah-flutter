@@ -3,13 +3,14 @@ import '../../core/calc.dart';
 import '../../core/format.dart';
 import '../../core/log.dart';
 import '../../core/session.dart';
+import '../../logic/shop_totals.dart';
 
 const shopKinds = ['sale', 'purchase', 'expense', 'withdraw'];
 
 double shopEntryAmount(Map e) {
   switch (e['entry_type']) {
     case 'sale':
-      return (toNum(e['pos_sale']) + toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale'])).toDouble();
+      return shopSale(e);
     case 'purchase':
       return toNum(e['purchase_amount']).toDouble();
     case 'expense':

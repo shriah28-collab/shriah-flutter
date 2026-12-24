@@ -16,6 +16,10 @@ import '../logic/money.dart';
 import '../ui/attachments.dart';
 import '../ui/share_card.dart';
 import '../ui/widgets.dart';
+import '../ui/load_state.dart';
+import '../logic/shop_totals.dart';
+import '../logic/payments.dart';
+import '../logic/profit.dart';
 
 part 'reports_txn_report.dart';
 part 'reports_widgets.dart';
@@ -28,7 +32,7 @@ const txnLabels = {
 double entryAmount(Map e) {
   switch (e['entry_type']) {
     case 'sale':
-      return (e['total_sale'] != null ? toNum(e['total_sale']) : toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale'])).toDouble();
+      return shopSale(e);
     case 'purchase':
       return toNum(e['purchase_amount']).toDouble();
     case 'expense':
@@ -43,37 +47,36 @@ class ReportData {
   final List<Map<String, dynamic>> txns, shops, cashiers, parties, wh, shopEntries, categories, employees, employeeEntries;
   final Map<String, dynamic>? settings;
   /// Current wholesale balances (web audit phase 2: Master Summary shows current, not historical, warehouse value and due).
-  final WholesaleFinancials wholesale;
-  ReportData(this.txns, this.shops, this.cashiers, this.parties, this.wh, this.shopEntries, this.categories, this.settings, this.employees, this.employeeEntries, this.wholesale);
+  final WholesaleFinancials? wholesale;
+  final List<Map<String, dynamic>>? shopSums;
+
+  /// Parts that could not be read. A report that needs one of them is not shown with a wrong total.
+  final List<String> failed;
+  ReportData(this.txns, this.shops, this.cashiers, this.parties, this.wh, this.shopEntries, this.categories, this.settings, this.employees, this.employeeEntries, this.wholesale, this.shopSums, this.failed);
   String shopName(dynamic id) => id == null ? '—' : '${shops.where((s) => s['id'] == id).firstOrNull?['name'] ?? '—'}';
   String cashierName(dynamic id) => id == null ? '—' : '${cashiers.where((s) => s['id'] == id).firstOrNull?['name'] ?? '—'}';
 }
 
 Future<ReportData> loadReportData() async {
-  // Each query answers on its own: while offline, a table with no copy on the phone
-  // contributes "no data" instead of failing the whole page.
-  dynamic part(dynamic Function() fn) =>
-      fn().then<dynamic>(
-        (v) => v,
-        onError: (Object e, StackTrace st) {
-          logError('reports:load', e, st);
-          return null;
-        },
-      );
+  // Each read answers on its own; the ones that fail are named on the page.
+  final p = LoadParts();
+  Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
   final r = await Future.wait<dynamic>([
-    part(() => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
-    part(() => db.from('shops').select().eq('is_deleted', false)),
-    part(() => db.from('cashiers').select().eq('is_deleted', false)),
-    part(() => db.from('parties').select().eq('is_deleted', false).order('name')),
-    part(() => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
-    part(() => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
-    part(() => db.from('categories').select().eq('is_deleted', false)),
-    part(() => db.from('app_settings').select().eq('id', 1).maybeSingle()),
-    part(() => db.from('employees').select().eq('is_deleted', false).order('name')),
-    part(() => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
-    part(() => fetchWholesaleFinancials()),
+    list('Transactions', () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    list('Shops', () => db.from('shops').select().eq('is_deleted', false)),
+    list('Cashiers', () => db.from('cashiers').select().eq('is_deleted', false)),
+    list('Suppliers', () => db.from('parties').select().eq('is_deleted', false).order('name')),
+    list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    list('Categories', () => db.from('categories').select().eq('is_deleted', false)),
+    p.get('Settings', () => db.from('app_settings').select().eq('id', 1).maybeSingle()),
+    list('Employees', () => db.from('employees').select().eq('is_deleted', false).order('name')),
+    list('Employee entries', () => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    p.get('Wholesale', fetchWholesaleFinancials),
+    p.get('Shop cash', fetchShopSums),
   ]);
-  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]), (r[10] as WholesaleFinancials?) ?? WholesaleFinancials(0, 0, 0, 0, 0, 0, 0, 0, 0));
+  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]),
+      r[10] as WholesaleFinancials?, r[11] as List<Map<String, dynamic>>?, p.failed);
 }
 
 class ReportsScreen extends StatefulWidget {
@@ -212,6 +215,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             if (s.hasError) return ErrorView(friendlyError(s.error!), onRetry: () => _generate(force: true));
             if (!s.hasData) return const Padding(padding: EdgeInsets.all(30), child: Loading());
             final d = s.data!;
+            const needs = {
+              'all': ['Transactions', 'Shops', 'Shop entries', 'Warehouse', 'Wholesale'], 'shop': ['Shops', 'Shop entries', 'Shop cash'], 'transaction': ['Transactions'], 'employee': ['Employees', 'Employee entries'],
+            };
+            final missing = d.failed.where((f) => (needs[gTab] ?? needs['all']!).contains(f)).toList();
+            if (missing.isNotEmpty) return MissingParts(missing, () => _generate(force: true));
             bool inRange(dynamic x) => '$x'.compareTo(gFrom!) >= 0 && '$x'.compareTo(gTo!) <= 0;
             return switch (gTab) {
               'shop' => ShopReport(key: ValueKey('s$gen'), d: d, from: gFrom!, to: gTo!, inRange: inRange),
@@ -248,8 +256,8 @@ class AllReport extends StatelessWidget {
     final bankBalance = -bankWithdraw;
     final totalExpense = cashOut + purchases + expenses;
     // Current balances, not historical stock at the selected end date (same as web reports.tsx).
-    final dueRecv = d.wholesale.receivable.toDouble();
-    final whValue = d.wholesale.warehouseValue.toDouble();
+    final dueRecv = d.wholesale!.receivable;
+    final whValue = d.wholesale!.warehouseValue;
     final net = cashInHand + bankBalance + whValue - totalExpense;
     final summary = <(String, num)>[('Cash In Hand', cashInHand), ('Bank Balance', bankBalance), ('Current Warehouse Value', whValue), ('Total Expense', totalExpense), ('Current Due Receivable', dueRecv), ('Net Position', net)];
     final recent = <Map<String, dynamic>>[
@@ -258,8 +266,7 @@ class AllReport extends StatelessWidget {
       for (final e in d.shopEntries.where((e) => inRange(e['txn_date'])))
         {
           'date': e['txn_date'], 'kind': 'Shop', 'label': '${e['entry_type']} · ${d.shopName(e['shop_id'])}',
-          'amount': e['entry_type'] == 'sale' ? toNum(e['cash_sale']) + toNum(e['bank_sale']) : toNum(e['purchase_amount']) + toNum(e['withdraw_amount']),
-          'sign': e['entry_type'] == 'purchase' ? -1 : 1,
+          'amount': entryAmount(e), 'sign': e['entry_type'] == 'purchase' || e['entry_type'] == 'expense' ? -1 : 1,
         },
       for (final e in d.wh.where((e) => inRange(e['txn_date'])))
         {'date': e['txn_date'], 'kind': 'Warehouse', 'label': '${e['entry_type']} · ${e['party_name'] ?? ''}', 'amount': toNum(e['amount']), 'sign': e['entry_type'] == 'warehouse_purchase' || e['entry_type'] == 'supplier_payment' ? -1 : 1},
@@ -340,7 +347,7 @@ class _ShopReportState extends State<ShopReport> {
     final total = sales.fold<double>(0, (a, e) => a + entryAmount(e));
     final cash = s('cash_sale'), bank = s('bank_sale'), pos = s('pos_sale'), credit = s('credit_sale'), due = s('due_receivable'), diff = s('difference');
     final wd = x('withdraw', 'withdraw_amount'), pur = x('purchase', 'purchase_amount'), exp = x('expense', 'expense_amount');
-    final posn = computeShopPositions(d.shops, d.shopEntries);
+    final posn = shopPositionsFromSums(d.shops, d.shopSums ?? const []);
     final cashPos = (shopIds.isNotEmpty ? shopIds : erp).fold<double>(0, (a, id) => a + (posn.byId[id] ?? 0));
     final names = [for (final sh in d.shops) if (shopIds.isNotEmpty ? shopIds.contains('${sh['id']}') : erp.contains('${sh['id']}')) '${sh['name']}'];
     final title = names.isEmpty ? tr('All Shops') : names.join(' + ');

@@ -38,6 +38,7 @@ import 'price_compare_import.dart';
 import 'price_compare_invoice_rules.dart';
 import 'price_compare_tools.dart';
 import '../core/image_store.dart';
+import '../core/num_input.dart';
 
 const productImagesBucket = 'shop-product-images';
 
@@ -156,7 +157,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         }));
   }
 
-  bool _rule(String k) => rules == null || rules!.admin || rules!.module('price_compare')[k] != false;
+  bool _rule(String k) => rules != null && (rules!.admin || rules!.module('price_compare')[k] != false);
   bool get canCreate => a.can('price_compare.create') && _rule('can_add');
   bool get canEdit => a.can('price_compare.edit') && _rule('can_edit');
   bool get canDel => a.can('price_compare.delete') && _rule('can_delete');
@@ -731,7 +732,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-                child: FilledButton.icon(
+                child: SaveButton.icon(
                   key: const Key('pc-add-record'),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   onPressed: () async {
@@ -1221,7 +1222,7 @@ final _priceInput = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
 
 /// "= 9.10 per piece" under a price.
 Widget _convHint(String price, String unit, int? pcs) {
-  final p = double.tryParse(price) ?? 0;
+  final p = parseNum(price) ?? 0;
   if (p <= 0) return const SizedBox.shrink();
   final v = convPrice(p, unit, pcs, unit == 'ctn' ? 'pc' : 'ctn');
   return Padding(
@@ -1246,7 +1247,7 @@ class _Block {
   bool uploading = false, deleted = false;
   _Block([this.old]);
 
-  double get amount => double.tryParse(price.text.trim()) ?? 0;
+  double get amount => parseNum(price.text.trim()) ?? 0;
   bool get isEmpty => company.trim().isEmpty && price.text.trim().isEmpty && memo == null && invoice.text.trim().isEmpty;
   String get stamp => '$company|${price.text}|$date|$memo|${invoice.text}|$deleted';
 
@@ -1691,7 +1692,7 @@ class _ProductFormState extends State<_ProductForm> {
     final n = name.text.trim();
     if (n.isEmpty) return toast('Product name is required', error: true);
     if (pcs.text.trim().isNotEmpty && (_pcs ?? 0) < 1) return toast('Pieces per carton must be a positive whole number', error: true);
-    final sale = salePrice.text.trim().isEmpty ? null : double.tryParse(salePrice.text.trim());
+    final sale = salePrice.text.trim().isEmpty ? null : parseNum(salePrice.text.trim());
     if (salePrice.text.trim().isNotEmpty && sale == null) return toast('Invalid sale price', error: true);
     final changes = <Map<String, dynamic>>[];
     for (final b in blocks) {

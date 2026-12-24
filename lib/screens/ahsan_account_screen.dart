@@ -18,6 +18,7 @@ import '../logic/money.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
 import 'company_transactions_screen.dart' show resolvePeriod;
+import '../core/num_input.dart';
 
 const ahsanFilesBucket = 'ahsan-account-files';
 const _green = Color(0xFF16A34A), _red = Color(0xFFDC2626);
@@ -325,7 +326,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
   Future<void> _opening(String monthKey, double current) async {
     final v = await askOpeningBalance(context, monthKey, current);
     if (v == null) return;
-    final amt = v.trim().isEmpty ? 0 : double.tryParse(v.trim());
+    final amt = v.trim().isEmpty ? 0 : parseNum(v.trim());
     if (amt == null) return toast('Enter a valid amount', error: true);
     try {
       await db.from('ahsan_account_openings').upsert({
@@ -414,7 +415,7 @@ class _EntryFormState extends State<_EntryForm> {
   }
 
   Future<void> _save() async {
-    final amt = double.tryParse(amount.text.trim()) ?? 0;
+    final amt = parseNum(amount.text.trim()) ?? 0;
     if (amt <= 0) return toast('Enter a valid amount', error: true);
     if (category.isEmpty && shop.isEmpty && emp.isEmpty) return toast('Pick a category, shop or employee', error: true);
     setState(() => saving = true);

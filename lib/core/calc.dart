@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'format.dart';
+import 'offline.dart';
 import 'session.dart';
 import '../logic/ledger.dart';
 export '../logic/ledger.dart';
@@ -34,10 +35,11 @@ bool isSimpleShop(Map? s) => s?['shop_type'] == 'simple_cash';
 Future<List<Map<String, dynamic>>> fetchAllRows(dynamic Function() build) async {
   final out = <Map<String, dynamic>>[];
   for (var offset = 0;; offset += 1000) {
-    final data = await build().range(offset, offset + 999);
-    final l = rows(data);
+    final l = rows(await build().range(offset, offset + 999));
     out.addAll(l);
-    if (l.length < 1000) return out;
+    // A page is only the last one when it is really short. Deletes that still wait on this phone are taken
+    // out of a full page, so up to that many missing rows do not mean the end.
+    if (l.isEmpty || l.length < 1000 - OfflineQueue.instance.waitingRemovals) return out;
   }
 }
 
@@ -78,42 +80,39 @@ class WorkingDate extends ChangeNotifier {
 }
 
 // ---------- company opening ----------
-const defaultCompanyOpening = 175000.0;
+/// The company's opening money. A failed read is an error, never an assumed amount.
+Future<double> fetchCompanyOpening() async => toNum(await db.rpc('get_company_opening')).toDouble();
 
-Future<double> fetchCompanyOpening() async {
-  try {
-    final v = await db.rpc('get_company_opening');
-    if (v == null) return defaultCompanyOpening;
-    return toNum(v).toDouble();
-  } catch (_) {
-    return defaultCompanyOpening;
-  }
-}
-
-// ---------- wholesale value ----------
-
+// ---------- totals (added up in the database, see supabase/sql/stabilization/04_totals.sql) ----------
 Future<WholesaleFinancials> fetchWholesaleFinancials() async {
-  final opening = await fetchCompanyOpening();
-  final r = await Future.wait<dynamic>([
-    fetchAllRows(() => db.from('shop_products_safe').select('id,stock,purchase_price,price').eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('pos_customers').select('opening_due').eq('is_active', true).eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('shop_sales').select('due_amount').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
-    fetchAllRows(() => db.from('pos_payments').select('amount,allocated_amount,kind').order('id')),
-    fetchAllRows(() => db.from('wholesale_expenses').select('amount').eq('is_deleted', false).order('id')),
-  ]);
-  return computeWholesaleFinancials(opening, rows(r[0]), rows(r[1]), rows(r[2]), rows(r[3]), rows(r[4]));
+  final r = await Future.wait<dynamic>([fetchCompanyOpening(), db.rpc('wholesale_totals')]);
+  return WholesaleFinancials.fromServer(r[0] as double, r[1] as Map);
 }
 
-Future<List<Map<String, dynamic>>> fetchAllShopEntries() async =>
-    rows(await fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('id')));
+/// Sums of the shop entries per shop; no dates = everything.
+Future<List<Map<String, dynamic>>> fetchShopSums({String? from, String? to}) async =>
+    rows(await db.rpc('shop_entry_sums', params: {'_from': from, '_to': to}));
 
-// ---------- employee outstanding ----------
+/// Given and received per employee; no dates = everything.
+Future<List<Map<String, dynamic>>> fetchEmployeeSums({String? from, String? to}) async =>
+    rows(await db.rpc('employee_entry_sums', params: {'_from': from, '_to': to}));
+
 Future<List<Map<String, dynamic>>> fetchEmployeeBalances() async {
-  final emps = rows(await db.from('employees').select('id, name, shop_id, shop_name, mobile, iqama, status, user_id').eq('is_deleted', false).order('name'));
-  if (emps.isEmpty) return [];
-  final ids = emps.map((e) => e['id']).toList();
-  final entries = rows(await fetchAllRows(() => db.from('employee_entries').select('employee_id, entry_type, amount, txn_date').inFilter('employee_id', ids).eq('is_deleted', false).order('id')));
-  return withEmployeeBalances(emps, entries);
+  final r = await Future.wait<dynamic>([
+    fetchAllRows(() => db.from('employees').select('id, name, shop_id, shop_name, mobile, iqama, status, user_id').eq('is_deleted', false).order('name').order('id')),
+    fetchEmployeeSums(),
+  ]);
+  return withEmployeeBalances(rows(r[0]), rows(r[1]));
 }
 
-
+/// Revenue and cost per day plus the expenses, for the profit card and the profit report.
+/// Expenses are null for people who may not see all of them: their profit is shown as gross profit.
+Future<({List<Map<String, dynamic>> days, List<Map<String, dynamic>>? expenses})> fetchProfit(String from, String to) async {
+  final a = AppSession.instance.access;
+  final all = a != null && (a.isAdmin || a.isManager);
+  final r = await Future.wait<dynamic>([
+    db.rpc('wholesale_profit_days', params: {'_from': from, '_to': to}),
+    if (all) fetchAllRows(() => db.from('wholesale_expenses').select('id,amount,expense_date').eq('is_deleted', false).gte('expense_date', from).lte('expense_date', to).order('id')),
+  ]);
+  return (days: rows(r[0]), expenses: all ? rows(r[1]) : null);
+}

@@ -16,6 +16,7 @@ import '../../ui/widgets.dart';
 import '../../ui/offline_bar.dart';
 import '../pages.dart';
 import 'employees_screen.dart';
+import '../../core/num_input.dart';
 
 String riyadhMonth() => riyadhToday().substring(0, 7);
 String addDaysYmd(String d, int n) => ymd(DateTime.parse(d).add(Duration(days: n)));
@@ -312,7 +313,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
   }
 
   Future<void> _save() async {
-    final amt = double.tryParse(amount.text) ?? 0;
+    final amt = parseNum(amount.text) ?? 0;
     if (amt <= 0) return toast('Enter a valid amount', error: true);
     if (kind == 'expense' && (category == null || category!.isEmpty)) return toast('Select a category', error: true);
     if (file == null && keepUrl == null) return toast('Receipt photo is required', error: true);

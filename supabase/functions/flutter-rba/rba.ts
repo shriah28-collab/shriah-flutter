@@ -22,7 +22,8 @@ async function assertManager(ctx: Ctx) {
 }
 
 async function isSuper(ctx: Ctx, uid: string) {
-  const { data } = await ctx.admin.from("user_roles").select("role").eq("user_id", uid).eq("role", "super_admin");
+  const { data, error } = await ctx.admin.from("user_roles").select("role").eq("user_id", uid).eq("role", "super_admin");
+  if (error) throw new Error("Could not check the account level. Try again."); // unknown is never a yes
   return !!data?.length;
 }
 
@@ -71,7 +72,8 @@ export const rbaActions: Record<string, Action> = {
     const mobile = str(d.mobile, 32) || null;
     const active = d.active !== false;
     const new_password = pw(d.new_password, true);
-    const { data: adm } = await ctx.admin.from("user_roles").select("role").eq("user_id", user_id).in("role", ["admin", "super_admin"]);
+    const { data: adm, error: admErr } = await ctx.admin.from("user_roles").select("role").eq("user_id", user_id).in("role", ["admin", "super_admin"]);
+    if (admErr) throw new Error(admErr.message);
     if (adm?.length) throw new Error("Manager and Super Admin accounts are changed from the account level menu");
     const { error } = await ctx.admin.from("profiles").update({ full_name, mobile, is_disabled: !active }).eq("id", user_id);
     if (error) throw new Error(error.message);
@@ -90,15 +92,9 @@ export const rbaActions: Record<string, Action> = {
     if (!["staff", "manager", "super_admin"].includes(level)) throw new Error("Invalid level");
     if (!(await isSuper(ctx, ctx.userId))) throw new Error("Only a Super Admin can change account levels");
     if (user_id === ctx.userId && level !== "super_admin") throw new Error("You cannot lower your own level");
-    const { error: dErr } = await ctx.admin.from("user_roles").delete().eq("user_id", user_id).in("role", ["super_admin", "admin", "manager"]);
-    if (dErr) throw new Error(dErr.message);
-    const roles = level === "super_admin" ? ["super_admin", "admin"] : level === "manager" ? ["admin"] : [];
-    if (roles.length) {
-      const { error } = await ctx.admin.from("user_roles").insert(roles.map((role) => ({ user_id, role })));
-      if (error) throw new Error(error.message);
-    } else {
-      await ctx.admin.rpc("rba_assign_basic", { _uid: user_id });
-    }
+    // One transaction: the old level goes and the new one comes together, or nothing changes.
+    const { error } = await ctx.admin.rpc("set_account_level", { _user: user_id, _level: level });
+    if (error) throw new Error(error.message);
     return { ok: true };
   },
 
@@ -106,10 +102,20 @@ export const rbaActions: Record<string, Action> = {
     await assertManager(ctx);
     const user_id = uuid(d.user_id);
     if (user_id === ctx.userId) throw new Error("You cannot delete your own account");
-    const { data: target } = await ctx.admin.from("user_roles").select("role").eq("user_id", user_id).in("role", ["admin", "super_admin"]);
+    const { data: target, error: tErr } = await ctx.admin.from("user_roles").select("role").eq("user_id", user_id).in("role", ["admin", "super_admin"]);
+    if (tErr) throw new Error(tErr.message);
     if (target?.length && !(await isSuper(ctx, ctx.userId))) throw new Error("Only a Super Admin can delete a Manager or Super Admin");
-    const { error } = await ctx.admin.auth.admin.deleteUser(user_id);
-    if (error) throw new Error(error.message);
+    // The login is closed for good, but the account row stays, so everything this person entered
+    // (prices, sales, expenses) keeps its owner and nothing is deleted with it.
+    const { error: banErr } = await ctx.admin.auth.admin.updateUserById(user_id, { ban_duration: "876000h", password: `Gone-${crypto.randomUUID()}-Closed!9` });
+    if (banErr) throw new Error(banErr.message);
+    const { error } = await ctx.admin.rpc("retire_user", { _user: user_id, _by: ctx.userId });
+    if (error) {
+      await ctx.admin.auth.admin.updateUserById(user_id, { ban_duration: "none" });
+      throw new Error(error.message);
+    }
+    // Frees the username, email or mobile for a new account.
+    await ctx.admin.auth.admin.updateUserById(user_id, { email: `deleted-${user_id}@users.local`, email_confirm: true });
     return { ok: true };
   },
 };

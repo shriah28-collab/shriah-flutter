@@ -11,6 +11,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
   var sensitive = e['is_sensitive'] == true, feePending = e['renewal_fee_pending'] == true;
   PickedFile? file;
   var asTxn = false;
+  String? madeId; // the document is made once, also when its file has to be sent again
   final docCats = d.categories.where((x) => x['kind'] == 'document' && (x['is_active'] != false || x['id'] == cat)).toList();
   final ok = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
       Future<void> save() async {
@@ -36,10 +37,14 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
               });
             }
           } else {
-            final row = await db.from('vault_documents').insert(payload).select('id').single();
-            final up = file == null ? null : await uploadVaultFile(file!, 'docs/${row['id']}');
+            if (madeId == null) {
+              madeId = '${(await db.from('vault_documents').insert(payload).select('id').single())['id']}';
+            } else {
+              await db.from('vault_documents').update(payload).eq('id', madeId!);
+            }
+            final up = file == null ? null : await uploadVaultFile(file!, 'docs/$madeId');
             await db.rpc('vault_add_version', params: {
-              '_doc': row['id'], '_file_path': up?.path, '_file_name': up?.name, '_mime': up?.mime, '_issue': issue, '_expiry': expiry, '_cost': null, '_notes': null,
+              '_doc': madeId, '_file_path': up?.path, '_file_name': up?.name, '_mime': up?.mime, '_issue': issue, '_expiry': expiry, '_cost': null, '_notes': null,
               '_label': issue != null ? '${issue!.substring(0, 4)} Version' : 'Original', '_kind': 'initial', '_create_txn': false, '_txn_method': null,
             });
           }
@@ -110,7 +115,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
           if ((doc == null && d.perms.can('upload_attachment')) || (doc != null && d.perms.can('replace_attachment', doc)))
             Padding(padding: const EdgeInsets.only(top: 14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FormLabel(doc == null ? 'Attach file (PDF or image)' : 'Replace file'), PickFileRow(file: file, hasOld: false, onPick: (f) => set(() => file = f))])),
         ]),
-        bottomNavigationBar: FormFooter(FilledButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save')))),
+        bottomNavigationBar: FormFooter(SaveButton(key: const Key('vd-save'), onPressed: save, child: Text(tr('Save')))),
       );
     }));
   if (asTxn && context.mounted) return vaultTxnForm(context, d);
@@ -138,7 +143,7 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
             _dateBtn(c, 'Issue date', issue, (v) => set(() => issue = v)),
             _dateBtn(c, 'Expiry date', expiry, (v) => set(() => expiry = v)),
             if (mode == 'renew') ...[
-              Labeled(tr('Renewal cost'), child: TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
+              Labeled(tr('Renewal cost'), child: TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: InputDecoration())),
               if (canAddTxn) CheckLine(tr('Also record payment transaction'), createTxn, (v) => set(() => createTxn = v)),
               if (createTxn)
                 Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
@@ -153,8 +158,9 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
-          FilledButton(
+          SaveButton(
             onPressed: () async {
+              if (cost.text.trim().isNotEmpty && parseNum(cost.text) == null) return toast('Enter a valid amount', error: true);
               if (mode == 'replace' && file == null) return toast('Choose the new file', error: true);
               if (mode == 'renew' && expiry == null) return toast('Enter the new expiry date', error: true);
               if (issue != null && expiry != null && expiry!.compareTo(issue!) < 0) return toast('Expiry date cannot be before issue date', error: true);
@@ -162,7 +168,7 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
                 final up = file == null ? null : await uploadVaultFile(file!, 'docs/${doc['id']}');
                 await db.rpc('vault_add_version', params: {
                   '_doc': doc['id'], '_file_path': up?.path, '_file_name': up?.name, '_mime': up?.mime, '_issue': issue, '_expiry': expiry,
-                  '_cost': cost.text.isEmpty ? null : double.tryParse(cost.text), '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+                  '_cost': parseNum(cost.text), '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
                   '_label': mode == 'renew' ? '${(issue ?? riyadhToday()).substring(0, 4)} Version' : 'Replaced file',
                   '_kind': mode == 'renew' ? 'renewal' : 'upload', '_create_txn': mode == 'renew' && createTxn, '_txn_method': method,
                 });
@@ -208,7 +214,7 @@ Future<bool> vaultActionForm(BuildContext context, VaultData d, Map<String, dyna
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
-          FilledButton(
+          SaveButton(
             onPressed: () async {
               final t = type == 'Custom Action' ? custom.text.trim() : type;
               if (t.isEmpty) return toast('Enter the action', error: true);
@@ -251,7 +257,7 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
           Labeled(tr('Title *'), child: TextField(controller: title, decoration: InputDecoration())),
           const SizedBox(height: 12),
           InOutTiles(outItem: const ('payment', 'Payment (out)'), inItem: const ('receipt', 'Received (in)'), value: type, onChanged: (s) => set(() => type = s)),
-          Labeled(tr('Amount *'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration())),
+          Labeled(tr('Amount *'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: InputDecoration())),
           _dateBtn(ctx, 'Date', date, (v) => set(() => date = v ?? date)),
           Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: method, decoration: InputDecoration(), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash'))),
           Labeled(tr('Category'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: cat, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v))),
@@ -264,9 +270,9 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
           const FormLabel('Receipt'),
           PickFileRow(file: file, hasOld: false, onPick: (f) => set(() => file = f)),
         ]),
-        bottomNavigationBar: FormFooter(FilledButton(
+        bottomNavigationBar: FormFooter(SaveButton(
             onPressed: () async {
-              final amt = double.tryParse(amount.text);
+              final amt = parseNum(amount.text);
               if (title.text.trim().isEmpty) return toast('Title is required', error: true);
               if (amt == null || amt < 0) return toast('Enter a valid amount', error: true);
               String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();

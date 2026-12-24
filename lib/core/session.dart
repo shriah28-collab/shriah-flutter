@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'access.dart';
 import 'location_tracker.dart';
 import 'log.dart';
+import 'login_store.dart';
 import 'offline.dart';
 import 'image_store.dart';
 import 'auth_share.dart';
@@ -47,6 +48,7 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
         profile = null;
         access = null;
         notifyListeners();
+        unawaited(wipeLocalData()); // also when an administrator signed this phone out
       }
     });
     // Renew the session on our own schedule (see _renewSession) so that while the phone is
@@ -190,21 +192,39 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> signOut() async {
-    await LocationTracker.instance.stopAll();
-    await db.auth.signOut();
-    // The saved copy of lists and access goes; entries still waiting stay on the phone for that account.
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_localKey);
-      await OfflineQueue.instance.clearCache();
-      await ImageStore.clear();
-    } catch (e, st) {
-      logError('session:offline-cache', e, st);
+    Future<void> step(String name, Future<void> Function() run) async {
+      try {
+        await run();
+      } catch (e, st) {
+        logError('session:sign-out-$name', e, st);
+      }
     }
-    await OfflineQueue.instance.setOwner(null);
+
+    // Every step runs even when an earlier one fails (no internet: the server part fails, the phone is still cleared).
+    await step('tracking', LocationTracker.instance.stopAll);
+    await step('server', db.auth.signOut);
+    if (db.auth.currentSession != null) await step('local', () => db.auth.signOut(scope: SignOutScope.local));
+    await step('login', LoginStore.clear);
+    await wipeLocalData();
+    await step('queue', () => OfflineQueue.instance.setOwner(null));
     profile = null;
     access = null;
     notifyListeners();
+  }
+
+  /// The saved copy of lists, pictures and access. Entries still waiting stay on the phone for that account.
+  Future<void> wipeLocalData() async {
+    for (final (name, run) in <(String, Future<void> Function())>[
+      ('access', () async => (await SharedPreferences.getInstance()).remove(_localKey)),
+      ('lists', OfflineQueue.instance.clearCache),
+      ('pictures', ImageStore.clear),
+    ]) {
+      try {
+        await run();
+      } catch (e, st) {
+        logError('session:wipe-$name', e, st);
+      }
+    }
   }
 
   /// app_settings.presentation_preferences (General Settings).

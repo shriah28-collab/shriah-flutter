@@ -9,11 +9,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show GoTrueClient, Session;
 
 import 'config.dart';
 import 'log.dart';
+import 'login_store.dart';
 
 /// Where the Supabase package keeps the login on the phone (its own name for it).
 String get sessionStorageKey => 'sb-${Uri.parse(supabaseUrl).host.split('.').first}-auth-token';
@@ -80,9 +80,7 @@ final _authLock = FileLock('auth');
 Future<Session?> renewSessionShared(GoTrueClient auth, {bool force = false, bool persist = false}) async {
   final locked = await _authLock.lock();
   try {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.reload(); // the other side may have stored a newer login
-    final stored = prefs.getString(sessionStorageKey);
+    final stored = await LoginStore.read(); // the other side may have stored a newer login
     final cur = auth.currentSession;
     if (stored != null) {
       Session? s;
@@ -99,7 +97,7 @@ Future<Session?> renewSessionShared(GoTrueClient auth, {bool force = false, bool
         }
         if (s.refreshToken != null) {
           final r = await auth.setSession(s.refreshToken!);
-          if (persist) await _store(prefs, r.session);
+          if (persist) await _store(r.session);
           return r.session;
         }
       }
@@ -108,14 +106,13 @@ Future<Session?> renewSessionShared(GoTrueClient auth, {bool force = false, bool
     if (now == null) return null;
     if (!force && !now.isExpired) return now;
     final r = await auth.refreshSession();
-    if (persist) await _store(prefs, r.session);
+    if (persist) await _store(r.session);
     return r.session;
   } finally {
     if (locked) await _authLock.unlock();
   }
 }
 
-Future<void> _store(SharedPreferences prefs, Session? s) async {
-  if (s == null) return;
-  await prefs.setString(sessionStorageKey, jsonEncode(s.toJson()));
+Future<void> _store(Session? s) async {
+  if (s != null) await LoginStore.write(jsonEncode(s.toJson()));
 }

@@ -66,3 +66,15 @@ String uuidV4() {
   final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
   return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
 }
+
+/// Only the fields a form really changed. A field another person changed meanwhile is then left alone.
+Map<String, dynamic> changedOnly(Map<String, dynamic> before, Map<String, dynamic> after) {
+  bool same(dynamic a, dynamic b) {
+    if (a == b || (a ?? '') == (b ?? '')) return true;
+    if (a is List && b is List) return a.length == b.length && [for (var i = 0; i < a.length; i++) same(a[i], b[i])].every((x) => x);
+    if (a is num || b is num) return num.tryParse('$a') != null && num.tryParse('$a') == num.tryParse('$b');
+    return false;
+  }
+
+  return {for (final e in after.entries) if (!before.containsKey(e.key) || !same(before[e.key], e.value)) e.key: e.value};
+}

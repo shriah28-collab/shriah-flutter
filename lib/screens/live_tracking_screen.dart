@@ -1515,7 +1515,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       const SizedBox(height: 10),
       Row(children: [
         Expanded(child: Text(tr('Named places'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
-        FilledButton.icon(
+        SaveButton.icon(
           key: const Key('lt-place-add'),
           onPressed: () async {
             final here = tracks[AppSession.instance.user?.id];

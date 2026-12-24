@@ -8,6 +8,7 @@ import 'core/calc.dart';
 import 'core/config.dart';
 import 'core/i18n.dart';
 import 'core/image_store.dart';
+import 'core/login_store.dart';
 import 'core/offline.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
@@ -28,7 +29,7 @@ Future<void> main() async {
     url: supabaseUrl,
     publishableKey: supabaseAnonKey,
     httpClient: OfflineClient(offline),
-    authOptions: FlutterAuthClientOptions(autoRefreshToken: false),
+    authOptions: const FlutterAuthClientOptions(autoRefreshToken: false, localStorage: SecureLoginStorage()),
   );
   offline.tokenProvider = freshAccessToken;
   offline.onFlushed = announceOfflineSync;

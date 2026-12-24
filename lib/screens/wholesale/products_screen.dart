@@ -13,6 +13,7 @@ import '../../ui/scanner.dart';
 import '../../ui/widgets.dart';
 import '../price_compare_screen.dart' show uploadProductFile;
 import 'product_list_export.dart';
+import '../../core/num_input.dart';
 
 typedef _Row = Map<String, dynamic>;
 
@@ -438,29 +439,40 @@ class _ProductFormState extends State<_ProductForm> {
 
   Future<void> _save() async {
     String? t(String f) => c[f]!.text.trim().isEmpty ? null : c[f]!.text.trim();
-    double n(String f, [double def = 0]) => double.tryParse(c[f]!.text.trim()) ?? def;
+    const names = {'price': 'Sale price', 'compare_price': 'Old price', 'purchase_price': 'Purchase price', 'tax_rate': 'VAT %', 'stock': 'Stock', 'min_stock': 'Minimum stock'};
+    double n(String f, [double def = 0]) => needNum(c[f]!.text, tr(names[f] ?? f), empty: def, negative: f == 'stock');
     if (t('name') == null) return toast('Name required', error: true);
     final same = _sameAs();
     if (same != null) {
       toast('This product already exists. Edit the existing one instead.', error: true);
       return setState(() => _fill(same));
     }
-    setState(() => saving = true);
-    final payload = {
+    final Map<String, dynamic> payload;
+    final double stock;
+    try {
+      stock = n('stock');
+      payload = {
       'name': t('name'), 'name_bn': t('name_bn'), 'name_ar': t('name_ar'), 'description': t('description'),
       'image_url': images.firstOrNull, 'gallery_image_urls': images.skip(1).toList(), 'item_code': t('item_code'),
       'price': n('price'), 'compare_price': t('compare_price') == null ? null : n('compare_price'),
       // Hidden from people who may not see buying prices: then it stays as it is.
       if (e == null || e!['purchase_price'] != null) 'purchase_price': n('purchase_price'),
-      'tax_rate': n('tax_rate', 15), 'tax_inclusive': true, 'stock': n('stock'), 'min_stock': n('min_stock'),
+      'tax_rate': n('tax_rate', 15), 'tax_inclusive': true, 'min_stock': n('min_stock'),
       'category_id': catIds.firstOrNull, 'category_ids': catIds.toList(),
       'is_visible': visible, 'is_active': active, 'is_featured': featured, 'show_stock': showStock,
-    };
+      };
+    } on InputError catch (err) {
+      return toastError(err);
+    }
+    setState(() => saving = true);
     try {
       if (e == null) {
-        await db.from('shop_products').insert(payload);
+        await db.from('shop_products').insert({...payload, 'stock': stock});
       } else {
-        await db.from('shop_products').update(payload).eq('id', e!['id']).select('id').single();
+        final changed = changedOnly(e!, payload), delta = stock - toNum(e!['stock']);
+        if (changed.isNotEmpty) await db.from('shop_products').update(changed).eq('id', e!['id']).select('id').single();
+        // Sales made while this form was open stay counted: only the difference typed here is added.
+        if (delta != 0) await db.rpc('adjust_product_stock', params: {'_product': e!['id'], '_delta': delta, '_reason': 'Product form'});
       }
       toast('Saved');
       if (mounted) Navigator.pop(context, true);
@@ -558,6 +570,7 @@ class _ProductFormState extends State<_ProductForm> {
             maxLines: lines == 1 ? 1 : 5,
             textDirection: rtl ? TextDirection.rtl : null,
             keyboardType: number ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null,
+            inputFormatters: number ? (f == 'stock' ? signedInput : numInput) : null,
             onChanged: redraw ? (_) => setState(() {}) : null,
             decoration: InputDecoration(hintText: hint == null ? null : tr(hint)),
           ),
@@ -1097,13 +1110,18 @@ class _PartyFormState extends State<_PartyForm> {
 
   Future<void> _save() async {
     String? t(String f) => c[f]!.text.trim().isEmpty ? null : c[f]!.text.trim();
-    double n(String f) => double.tryParse(c[f]!.text.trim()) ?? 0;
+    double n(String f) => needNum(c[f]!.text, tr('Amount'));
     if (t('name') == null) return toast('Name required', error: true);
-    setState(() => busy = true);
-    final payload = {
+    final Map<String, dynamic> payload;
+    try {
+      payload = {
       'name': t('name'), 'party_type': type, 'phone': t('phone'), 'address': t('address'),
       'opening_due': n('opening_due'), 'opening_advance': n('opening_advance'), 'opening_payable': n('opening_payable'), 'opening_notes': t('opening_notes'),
-    };
+      };
+    } on InputError catch (err) {
+      return toastError(err);
+    }
+    setState(() => busy = true);
     try {
       if (widget.old == null) {
         await db.from('parties').insert({...payload, 'created_by': AppSession.instance.user!.id});
@@ -1128,6 +1146,7 @@ class _PartyFormState extends State<_PartyForm> {
             minLines: lines,
             maxLines: lines == 1 ? 1 : 4,
             keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : k == 'phone' ? TextInputType.phone : null,
+            inputFormatters: number ? numInput : null,
             decoration: InputDecoration(hintText: hint),
           ),
         );

@@ -32,7 +32,8 @@ Deno.serve(async (req) => {
   });
 
   // 3 wrong passwords lock the account for 5 minutes, even for the right password (same as the web).
-  const { data: lockedUntil } = await admin.rpc("erp_login_locked_until", { _identifier: identifier });
+  const { data: lockedUntil, error: lockError } = await admin.rpc("erp_login_locked_until", { _identifier: identifier });
+  if (lockError) return json({ ok: false, reason: "error" }, 500);
   if (lockedUntil) return json({ ok: false, reason: "locked", until: String(lockedUntil) });
 
   const { data: matches, error } = await admin.rpc("verify_erp_login", { _identifier: identifier, _password: password });
@@ -45,11 +46,13 @@ Deno.serve(async (req) => {
     return json({ ok: false, tries_left: typeof fail?.tries_left === "number" ? fail.tries_left : null });
   }
 
-  const { data: prof } = await admin.from("profiles").select("id").ilike("email", match.email).maybeSingle();
-  if (prof?.id) {
-    const { data: emp } = await admin.from("employees").select("status").eq("user_id", prof.id).maybeSingle();
-    if (emp?.status === "inactive") return json({ ok: false, reason: "inactive" });
-  }
+  // An account that cannot be checked is not let in.
+  const { data: prof, error: profError } = await admin.from("profiles").select("id,is_disabled").eq("id", match.user_id).maybeSingle();
+  if (profError || !prof) return json({ ok: false, reason: "error" }, 500);
+  if (prof.is_disabled) return json({ ok: false, reason: "inactive" });
+  const { data: emps, error: empError } = await admin.from("employees").select("status").eq("user_id", prof.id);
+  if (empError) return json({ ok: false, reason: "error" }, 500);
+  if (emps?.some((e: any) => e.status === "inactive")) return json({ ok: false, reason: "inactive" });
 
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email: match.email });
   if (linkError) return json({ ok: false, reason: "error" }, 500);

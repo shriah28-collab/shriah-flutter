@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'wholesale/pos_screen.dart' show openPos;
 import 'wholesale/products_screen.dart' show productForm;
+import '../core/num_input.dart';
 
 class LowStockScreen extends StatefulWidget {
   const LowStockScreen({super.key});
@@ -158,10 +159,11 @@ class _LowStockScreenState extends State<LowStockScreen> {
   Future<void> _edit(Map<String, dynamic> p, Future<void> Function() reload) async {
     final v = await promptText(context, '${tr('Update stock')} · ${p['name']}', initial: '${p['stock'] ?? 0}');
     if (v == null) return;
-    final n = double.tryParse(v);
+    final n = parseNum(v, negative: true);
     if (n == null) return toast('Enter a valid number', error: true);
     try {
-      await db.from('shop_products').update({'stock': n}).eq('id', p['id']);
+      final delta = n - toNum(p['stock']);
+      if (delta != 0) await db.rpc('adjust_product_stock', params: {'_product': p['id'], '_delta': delta, '_reason': 'Low stock page'});
       toast('Stock updated');
       reload();
     } catch (e) {

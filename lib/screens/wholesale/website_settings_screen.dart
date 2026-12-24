@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../core/export_kit.dart';
 import '../../ui/widgets.dart';
 import '../../core/log.dart';
+import '../../core/num_input.dart';
 
 /// Same defaults as the web hook use-website-settings.ts (website_settings.settings, id = 1).
 const websiteDefaults = <String, dynamic>{
@@ -217,7 +218,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
         TextFormField(
           key: Key('ws-$k-$formKey'),
           initialValue: '${d[k] ?? 0}',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
           onChanged: (v) {
             final n = num.tryParse(v) ?? 0;
             _set(k, n < min ? min : n);

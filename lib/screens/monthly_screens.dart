@@ -12,6 +12,9 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import '../core/log.dart';
+import '../core/num_input.dart';
+import '../logic/shop_totals.dart';
+import '../logic/money.dart';
 
 const _mn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 String monthLabelIso(String iso) {
@@ -51,10 +54,10 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
   final summaries = [
     for (final s in shops)
       () {
-        double pos = 0, cash = 0, bank = 0, credit = 0, pur = 0, ex = 0, wd = 0, sIn = 0, sEx = 0;
+        final mine = entries.where((e) => e['shop_id'] == s['id']).toList(), sale = shopSaleOf(mine);
+        double cash = 0, bank = 0, credit = 0, pur = 0, ex = 0, wd = 0, sIn = 0, sEx = 0;
         final simple = s['shop_type'] == 'simple_cash';
-        for (final e in entries.where((e) => e['shop_id'] == s['id'])) {
-          pos += toNum(e['pos_sale']);
+        for (final e in mine) {
           cash += toNum(e['cash_sale']);
           bank += toNum(e['bank_sale']);
           credit += toNum(e['credit_sale']);
@@ -67,7 +70,7 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
           }
         }
         return {
-          'shop_id': s['id'], 'shop_name': s['name'], 'total_sale': simple ? sIn : pos, 'cash_sale': simple ? sIn : cash, 'bank_sale': simple ? 0 : bank,
+          'shop_id': s['id'], 'shop_name': s['name'], 'total_sale': simple ? sIn : sale, 'cash_sale': simple ? sIn : cash, 'bank_sale': simple ? 0 : bank,
           'credit_sale': simple ? 0 : credit, 'purchase': simple ? 0 : pur, 'expense': simple ? sEx : ex, 'withdraw': simple ? 0 : wd,
           'expected_balance': simple ? 0 : bank - wd, 'cash_position': simple ? sIn - sEx : (cash + wd) - (pur + ex),
         };
@@ -76,16 +79,17 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
   final tcp = summaries.fold<double>(0, (a, x) => a + toNum(x['cash_position']));
   final tbb = summaries.fold<double>(0, (a, x) => a + toNum(x['expected_balance']));
   final wh = Map<String, dynamic>.from(r[2] as Map);
-  final stock = toNum(wh['current_stock']).toDouble(), recv = toNum(wh['receivable']).toDouble();
+  final stock = toNum(wh['current_stock']).toDouble(), recv = toNum(wh['receivable']).toDouble(), advance = toNum(wh['customer_advance']).toDouble();
+  final whValue = diffSar(sumSar([stock, recv]), advance);
   double given = 0, received = 0;
   for (final e in rows(r[3])) {
     e['entry_type'] == 'given' ? given += toNum(e['amount']) : received += toNum(e['amount']);
   }
   final sup = rows(r[4]).where((p) => p['party_type'] == 'supplier').fold<double>(0, (a, x) => a + toNum(x['opening_payable']));
   return {
-    'company': {'total_cash_position': tcp, 'total_bank_balance': tbb, 'total_invest': opening + tcp, 'wholesale_value': stock + recv},
+    'company': {'total_cash_position': tcp, 'total_bank_balance': tbb, 'total_invest': opening + tcp, 'wholesale_value': whValue},
     'shops': summaries,
-    'wholesale': {'current_stock': stock, 'receivable': recv, 'value': stock + recv},
+    'wholesale': {'current_stock': stock, 'receivable': recv, 'customer_advance': advance, 'value': whValue},
     'employees': {'given': given, 'received': received, 'balance': given - received},
     'suppliers': {'total_due': sup},
     'meta': {'company_opening': opening, 'generated_at': DateTime.now().toUtc().toIso8601String(), 'wholesale_as_of': to},
@@ -297,6 +301,7 @@ class _SnapshotView extends StatelessWidget {
       title('Wholesale Summary'),
       row('Current Stock', w['current_stock']),
       row('Receivable', w['receivable']),
+      if (toNum(w['customer_advance']) > 0) row('Customer advances (we owe)', -toNum(w['customer_advance'])),
       row('Wholesale Value', w['value'], true),
       title('Employee Summary'),
       row('Given (cumulative)', e['given']),
@@ -391,7 +396,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
     setState(() => busy = true);
     try {
       final snap = await buildClosingSnapshot(month);
-      final b = double.tryParse(bank.text) ?? 0;
+      final b = needNum(bank.text, tr('Bank balance'));
       await db.from('monthly_closings').upsert({
         'month': month, 'status': 'closed', 'closed_at': DateTime.now().toUtc().toIso8601String(), 'closed_by': uid, 'reopened_at': null, 'reopened_by': null,
         'bank_balance': b, 'total_shop_income': snap['total_shop_income'], 'total_shop_expense': snap['total_shop_expense'], 'total_shop_profit': snap['total_shop_profit'],
@@ -464,7 +469,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
               ),
               if (!closed) ...[
                 lbl('Bank balance (SAR)'),
-                TextField(controller: bank, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0.00')),
+                TextField(controller: bank, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')),
                 const SizedBox(height: 12),
                 GradientButton(tr('Close Month'), icon: Lucide.lock, height: 44, onPressed: busy ? null : _close),
               ] else ...[

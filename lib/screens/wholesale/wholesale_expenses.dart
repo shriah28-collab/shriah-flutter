@@ -96,7 +96,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
               const SizedBox(width: 8),
               Expanded(child: Text(tr('W. Expense'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
               if (_manage) IconButton(tooltip: tr('Manage categories'), icon: Icon(Lucide.settings2, size: 17, color: AppColors.muted), onPressed: () => showDialog<void>(context: context, builder: (_) => const _ExpenseCategories())),
-              FilledButton.icon(
+              SaveButton.icon(
                 key: const Key('wexp-add'),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12)),
                 onPressed: () async {
@@ -217,7 +217,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                   icon: const Icon(Lucide.trash2, size: 16),
                   label: Text(tr('Delete')),
                 ),
-                FilledButton.icon(
+                SaveButton.icon(
                   onPressed: () async {
                     Navigator.pop(d);
                     if (await expenseForm(context, widget.sd, initial: r)) _k.currentState?.reload();
@@ -395,7 +395,7 @@ class _ExpenseFormState extends State<_ExpenseForm> {
     }
   }
 
-  double get amt => double.tryParse(amount.text) ?? 0;
+  double get amt => parseNum(amount.text) ?? 0;
 
   String? get _custError => paidFrom != 'customer' || cust == null || due == null
       ? null

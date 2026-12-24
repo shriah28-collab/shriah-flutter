@@ -258,7 +258,7 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
           child: Row(children: [
             Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel')))),
             const SizedBox(width: 10),
-            Expanded(child: FilledButton(key: const Key('co-save'), onPressed: save, child: Text(tr(row == null ? 'Add Company' : 'Save Changes')))),
+            Expanded(child: SaveButton(key: const Key('co-save'), onPressed: save, child: Text(tr(row == null ? 'Add Company' : 'Save Changes')))),
           ]),
         ),
       );

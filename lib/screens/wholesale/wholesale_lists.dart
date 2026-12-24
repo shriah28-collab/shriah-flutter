@@ -25,7 +25,7 @@ class _RecentEntriesState extends State<RecentEntries> {
       final r = await Future.wait<dynamic>([
         q('shop_sales', 'id,invoice_number,total,created_at,customer_name'),
         q('shop_purchases', 'id,invoice_number,total,created_at,supplier_name'),
-        q('pos_payments', 'id,amount,created_at,kind,notes,customer:pos_customers(name)'),
+        q('pos_payments', 'id,amount,created_at,kind,method,notes,customer:pos_customers(name)'),
       ]);
       final merged = [
         if (filter == 'all' || filter == 'sale')
@@ -34,7 +34,7 @@ class _RecentEntriesState extends State<RecentEntries> {
           for (final s in rows(r[1])) {'kind': 'purchase', 'id': s['id'], 'title': s['supplier_name'] ?? tr('Supplier'), 'sub': '${tr('Invoice')} #${s['invoice_number']}', 'amount': s['total'], 'at': s['created_at']},
         if (filter == 'all' || filter == 'payment')
           for (final s in rows(r[2]))
-            {'kind': s['kind'] == 'payment_in' ? 'payment_in' : s['kind'], 'id': s['id'], 'title': (s['customer'] as Map?)?['name'] ?? tr(s['kind'] == 'payment_in' ? 'Customer' : 'Expense'), 'sub': s['notes'] ?? tr(s['kind'] == 'payment_in' ? 'Payment received' : 'Payment out'), 'amount': s['amount'], 'at': s['created_at']},
+{'kind': 'payment', 'meaning': paymentMeaning(s['kind'], s['method']), 'id': s['id'], 'title': (s['customer'] as Map?)?['name'] ?? tr('Customer'), 'sub': s['notes'] ?? '', 'amount': s['amount'], 'at': s['created_at']},
       ]..sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
       final page = merged.take(10).toList();
       items.addAll(page);
@@ -128,8 +128,11 @@ class _RecentEntriesState extends State<RecentEntries> {
     final (IconData icon, Color fg, String label, String sign) = switch (k) {
       'sale' => (Lucide.shoppingBag, const Color(0xFF059669), 'Sale', '+'),
       'purchase' => (Lucide.truck, const Color(0xFFD97706), 'Purchase', '−'),
-      'payment_in' => (Lucide.arrowDownLeft, const Color(0xFF059669), 'Payment In', '+'),
-      _ => (Lucide.arrowUpRight, const Color(0xFFE11D48), k == 'refund' ? 'Refund' : 'Payment Out', '−'),
+      _ => switch (e['meaning'] as ({String label, PayFlow flow})) {
+          (label: final l, flow: PayFlow.moneyIn) => (Lucide.arrowDownLeft, AppColors.success, l, '+'),
+          (label: final l, flow: PayFlow.moneyOut) => (Lucide.arrowUpRight, AppColors.danger, l, '−'),
+          (label: final l, flow: PayFlow.noCash) => (Lucide.refreshCw, AppColors.muted, l, ''),
+        },
     };
     final t = DateTime.tryParse('${e['at']}')?.toUtc().add(const Duration(hours: 3));
     final when = t == null ? '' : '${DateFormat('dd MMM').format(t)} ${DateFormat('HH:mm').format(t)}';

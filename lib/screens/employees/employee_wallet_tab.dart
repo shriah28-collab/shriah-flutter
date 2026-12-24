@@ -97,7 +97,7 @@ class _EntryFormState extends State<_EntryForm> {
   bool busy = false;
 
   Future<void> _save() async {
-    final amt = double.tryParse(amount.text) ?? 0;
+    final amt = parseNum(amount.text) ?? 0;
     if (amt <= 0) return toast('Enter a valid amount', error: true);
     setState(() => busy = true);
     try {
@@ -211,7 +211,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
       final payload = {
         'name': name.text.trim(), 'shop_id': shopId.isEmpty ? null : shopId, 'shop_name': shop?['name'],
         'mobile': mobile.text.trim().isEmpty ? null : mobile.text.trim(), 'iqama': iqama.text.trim().isEmpty ? null : iqama.text.trim(),
-        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'monthly_salary': double.tryParse(salary.text) ?? 0, 'attachment_url': url,
+        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'monthly_salary': needNum(salary.text, tr('Monthly salary')), 'attachment_url': url,
       };
       var empId = '${emp?['id'] ?? ''}';
       if (emp != null) {

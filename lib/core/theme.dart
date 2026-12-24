@@ -74,9 +74,9 @@ class AppColors {
   static Color get accent => _p.accent;
   static Color get accentFg => _p.accentFg;
   static Color get border => _p.border;
-  static const danger = Color(0xFFEF4444);
-  static const success = Color(0xFF16A34A);
-  static const warning = Color(0xFFF59E0B);
+  static const danger = Color(0xFFDC2626); // 4.8:1 on white, as text and as a filled button
+  static const success = Color(0xFF15803D); // 5.0:1
+  static const warning = Color(0xFFB45309); // 5.0:1
 }
 
 /// --shadow-soft

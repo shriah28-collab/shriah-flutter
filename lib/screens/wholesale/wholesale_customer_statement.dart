@@ -10,10 +10,15 @@ List<Map<String, dynamic>> customerStatementLedger(double opening, List<Map<Stri
       items.add({'key': 'sale-payment:${s['id']}', 'ts': '${s['created_at']}', 'label': 'Sale payment', 'sub': 'Via ${s['payment_method']}', 'debit': 0, 'credit': toNum(s['paid_amount'])});
     }
   }
+  for (final s in sales) {
+    // Goods that came back and lowered this bill.
+    if (s['is_deleted'] == true || s['status'] == 'cancelled' || !(toNum(s['returned_amount']) > 0)) continue;
+    items.add({'key': 'returned:${s['id']}', 'ts': '${s['updated_at'] ?? s['created_at']}', 'label': 'Sales Return', 'sub': 'Sale #${s['invoice_number']}', 'debit': 0, 'credit': toNum(s['returned_amount'])});
+  }
   for (final p in payments) {
     if (p['kind'] == 'sale_partial') continue;
     items.add({
-      'key': 'payment:${p['id']}', 'ts': '${p['created_at']}', 'label': p['kind'] == 'refund' ? 'Refund' : 'Payment In', 'sub': p['notes'] ?? 'via ${p['method']}',
+      'key': 'payment:${p['id']}', 'ts': '${p['created_at']}', 'label': paymentMeaning(p['kind'], p['method']).label, 'sub': p['notes'] ?? 'via ${p['method']}',
       'debit': 0, 'credit': p['kind'] == 'payment_in' ? unallocatedPaymentAmount(p) : toNum(p['amount']),
     });
   }
@@ -91,7 +96,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
           OutlinedButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
           FilledButton(
             onPressed: () {
-              final n = double.tryParse(value.text.trim());
+              final n = parseNum(value.text.trim());
               if (n == null || n < 0) return toast('Enter a valid opening balance', error: true);
               Navigator.pop(d, true);
             },

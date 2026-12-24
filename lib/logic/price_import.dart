@@ -1,5 +1,6 @@
 // Import from Invoice rules that need no screen (tested in test/price_import_test.dart).
 import 'price_compare.dart';
+import '../core/num_input.dart';
 
 /// Same matching as the web app: ignore spaces, symbols and case. Bangla and Arabic letters count.
 String pcMatchKey(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9\u0600-\u06ff\u0980-\u09ff]+'), '');
@@ -41,7 +42,7 @@ class ImportLine {
   String aiName = '', aiPrice = '';
   ImportLine(this.requestId, {this.name = '', this.invoiceName = ''});
 
-  double get amount => double.tryParse(price.trim()) ?? 0;
+  double get amount => parseNum(price.trim()) ?? 0;
   bool get isEmpty => name.trim().isEmpty && price.trim().isEmpty && barcode.trim().isEmpty;
 
   /// Pieces per carton: what the invoice says first, else the product's own number.

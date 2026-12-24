@@ -257,35 +257,35 @@ class _WholesaleReportState extends State<WholesaleReport> {
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false).order('id')),
           fetchAllRows(() => db.from('shop_sales').select('id,customer_id,customer_name,txn_date,total,paid_amount,due_amount,payment_method,status').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
-          fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
+          fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,kind,method,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
+          db.rpc('customer_balances'),
         ]);
-        final by = <String, Map<String, dynamic>>{};
-        Map<String, dynamic> ensure(dynamic id, String name, [String phone = '']) =>
-            by.putIfAbsent('${id ?? '__walkin__'}', () => {'name': id != null ? name : 'Walk-in', 'phone': phone, 'total': 0.0, 'paid': 0.0, 'due': 0.0, 'inv': 0});
-        for (final c in rows(r[0])) {
-          final x = ensure(c['id'], '${c['name']}', '${c['phone'] ?? ''}');
-          x['due'] = x['due'] + toNum(c['opening_due']);
+        // Due is what the customer owes today (the same number as his own page); sales and payments are of this period.
+        final by = <String, Map<String, dynamic>>{
+          for (final c in rows(r[0])) '${c['id']}': {'name': '${c['name']}', 'phone': '${c['phone'] ?? ''}', 'total': 0.0, 'paid': 0.0, 'due': 0.0, 'inv': 0},
+        };
+        Map<String, dynamic> ensure(dynamic id, String name) => by.putIfAbsent('${id ?? '__walkin__'}', () => {'name': id != null ? name : 'Walk-in', 'phone': '', 'total': 0.0, 'paid': 0.0, 'due': 0.0, 'inv': 0});
+        for (final b in rows(r[3])) {
+          by['${b['customer_id']}']?['due'] = toNum(b['current_due']).toDouble();
         }
         for (final s in rows(r[1])) {
           if (s['status'] == 'cancelled') continue;
           final x = ensure(s['customer_id'], '${s['customer_name'] ?? ''}');
-          x['total'] += toNum(s['total']);
-          x['paid'] += toNum(s['paid_amount']);
-          x['due'] += toNum(s['due_amount']);
+          x['total'] = sumSar([x['total'], s['total']]);
+          if (s['customer_id'] == null) x['due'] = sumSar([x['due'], s['due_amount']]);
           x['inv'] += 1;
         }
         for (final p in rows(r[2])) {
-          if (p['kind'] != 'payment_in') continue;
+          if (paymentMeaning(p['kind'], p['method']).flow != PayFlow.moneyIn) continue;
           final x = ensure(p['customer_id'], '');
-          x['paid'] += unallocatedPaymentAmount(p);
-          x['due'] -= unallocatedPaymentAmount(p);
+          x['paid'] = sumSar([x['paid'], p['amount']]);
         }
-        final arr = by.values.where((x) => x['inv'] > 0 || x['due'] != 0).toList()..sort((a, b) => (b['total'] as double).compareTo(a['total'] as double));
+        final arr = by.values.where((x) => x['inv'] > 0 || x['due'] != 0 || x['paid'] != 0).toList()..sort((a, b) => (b['total'] as double).compareTo(a['total'] as double));
         return _WsData('Customer Sales', '$f → $t', [
-          ('Total Sales', arr.fold<double>(0, (s, x) => s + x['total'])),
-          ('Total Paid', arr.fold<double>(0, (s, x) => s + x['paid'])),
-          ('Total Due', arr.fold<double>(0, (s, x) => s + (x['due'] > 0 ? x['due'] : 0))),
-        ], count: ('Customers', arr.length), headers: const ['Customer', 'Phone', 'Invoices', 'Total Sales', 'Paid', 'Due'], tones: [AppColors.primary, AppColors.success, AppColors.warning], hint: 'Search customer / phone…', filters: const [('all', 'All'), ('paid', 'Paid'), ('unpaid', 'Unpaid'), ('high', 'High Due')], rows: [
+          ('Total Sales', sumSar(arr.map((x) => x['total']))),
+          ('Received', sumSar(arr.map((x) => x['paid']))),
+          ('Due now (all time)', sumSar(arr.map((x) => x['due']).where((d) => d > 0))),
+        ], count: ('Customers', arr.length), headers: const ['Customer', 'Phone', 'Invoices', 'Total Sales', 'Received', 'Due now'], tones: [AppColors.primary, AppColors.success, AppColors.warning], hint: 'Search customer / phone…', filters: const [('all', 'All'), ('paid', 'Paid'), ('unpaid', 'Unpaid'), ('high', 'High Due')], rows: [
           for (final x in arr) ['${x['name']}', or(x['phone'], '—'), x['inv'], x['total'], x['paid'], x['due'] > 0 ? x['due'] : 0],
         ], keep: (r, v) => v == 'all' || (v == 'paid' ? toNum(r[5]) <= .01 : v == 'unpaid' ? toNum(r[5]) > .01 : toNum(r[5]) > 1000));
       case 'suppliers':
@@ -330,39 +330,26 @@ class _WholesaleReportState extends State<WholesaleReport> {
           for (final x in arr) ['${x['name']}', x['stock'], x['pv'], x['sv'], x['min']],
         ], keep: (r, v) => v == 'all' || (v == 'out' ? toNum(r[1]) <= 0 : toNum(r[1]) > 0 && toNum(r[1]) <= toNum(r[4])));
       case 'profit':
-        final r = await Future.wait<dynamic>([
-          fetchAllRows(() => db.from('shop_sales').select('items,status,txn_date').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
-          fetchAllRows(() => db.from('wholesale_expenses').select('amount').gte('expense_date', f).lte('expense_date', t).eq('is_deleted', false).order('id')),
-        ]);
-        final byDay = <String, List<double>>{};
-        for (final s in rows(r[0])) {
-          if (s['status'] == 'cancelled') continue;
-          final d0 = byDay.putIfAbsent('${s['txn_date']}', () => [0, 0]);
-          for (final it in (s['items'] as List? ?? [])) {
-            final q = toNum(it['qty']).toDouble();
-            d0[0] += q * toNum(it['price']);
-            d0[1] += q * toNum(it['purchase_price']);
-          }
-        }
-        final exp = rows(r[1]).fold<double>(0, (s, x) => s + toNum(x['amount']));
-        final sale = byDay.values.fold<double>(0, (s, x) => s + x[0]), cost = byDay.values.fold<double>(0, (s, x) => s + x[1]);
-        final days = byDay.entries.toList()..sort((a, b) => b.key.compareTo(a.key));
-        return _WsData('Wholesale Profit', '$f → $t', [('Total Sale', sale), ('Total Cost', cost), ('Gross Profit', sale - cost), ('Wholesale Expense', exp), ('Net Profit', sale - cost - exp)], headers: const ['Date', 'Sale', 'Cost', 'Profit'], tones: [AppColors.primary, AppColors.warning, AppColors.success, AppColors.danger, AppColors.success], rows: [
-          for (final x in days) [x.key, x.value[0], x.value[1], x.value[0] - x.value[1]],
+        final d = await fetchProfit(f, t);
+        final sum = sumProfit(d.days, d.expenses);
+        final days = [...d.days]..sort((a, b) => '${b['day']}'.compareTo('${a['day']}'));
+        return _WsData('Wholesale Profit', '$f → $t', [
+          ('Total Sale', sum.revenue), ('Total Cost', sum.cost), ('Gross Profit', sum.gross),
+          if (sum.expense != null) ('Wholesale Expense', sum.expense!),
+          if (sum.net != null) ('Net Profit', sum.net!),
+        ], headers: const ['Date', 'Sale', 'Cost', 'Profit'], tones: [AppColors.primary, AppColors.warning, sum.gross < 0 ? AppColors.danger : AppColors.success, AppColors.danger, (sum.net ?? 0) < 0 ? AppColors.danger : AppColors.success], rows: [
+          for (final x in days) ['${x['day']}', toNum(x['revenue']), toNum(x['cost']), diffSar(x['revenue'], x['cost'])],
         ]);
       case 'payments':
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('pos_payments').select('id,customer_id,amount,allocated_amount,kind,method,txn_date,notes,customer:pos_customers(name)').gte('txn_date', f).lte('txn_date', t).order('id')),
           fetchAllRows(() => db.from('shop_sales').select('due_amount,status').gte('txn_date', f).lte('txn_date', t).eq('is_deleted', false).order('id')),
         ]);
-        double pin = 0, pout = 0;
-        for (final p in rows(r[0])) {
-          p['kind'] == 'payment_in' ? pin += toNum(p['amount']) : pout += toNum(p['amount']);
-        }
+        final pin = moneyIn(rows(r[0])), pout = moneyOut(rows(r[0]));
         final dueAdded = rows(r[1]).where((s) => s['status'] != 'cancelled').fold<double>(0, (s, x) => s + toNum(x['due_amount']));
         final pays = rows(r[0])..sort((a, b) => '${b['txn_date']}'.compareTo('${a['txn_date']}'));
         return _WsData('Payments', '$f → $t', [('Payment In', pin), ('Payment Out', pout), ('New Dues', dueAdded)], headers: const ['Date', 'Customer', 'Type', 'Method', 'Amount'], rightFrom: 4, tones: [AppColors.success, AppColors.danger, AppColors.warning], rows: [
-          for (final p in pays) ['${p['txn_date']}', or((p['customer'] as Map?)?['name'], '—'), tr(p['kind'] == 'payment_in' ? 'Payment In' : 'Payment Out'), or(p['method'], '—'), toNum(p['amount'])],
+          for (final p in pays) ['${p['txn_date']}', or((p['customer'] as Map?)?['name'], '—'), tr(paymentMeaning(p['kind'], p['method']).label), or(p['method'], '—'), toNum(p['amount'])],
         ]);
       case 'activity':
         final r = await Future.wait<dynamic>([

@@ -88,7 +88,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                           if (typeF != 'all' || dateF != 'all') Positioned(right: 4, top: 4, child: Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.danger))),
                         ]),
                         const SizedBox(width: 8),
-                        FilledButton.icon(
+                        SaveButton.icon(
                           key: const Key('emp-entry-add'),
                           onPressed: () async {
                             if (await openEmployeeEntry(context, widget.employeeId, type: typeF == 'received' ? 'received' : 'given')) setState(() => reload++);

@@ -1,0 +1,152 @@
+// Regression tests of the December 2026 stabilization. The issue number is in each name.
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:shriah_erp/core/app_update.dart';
+import 'package:shriah_erp/core/format.dart';
+import 'package:shriah_erp/core/num_input.dart';
+import 'package:shriah_erp/core/once.dart';
+import 'package:shriah_erp/logic/money.dart';
+import 'package:shriah_erp/logic/payments.dart';
+import 'package:shriah_erp/logic/shop_totals.dart';
+import 'package:shriah_erp/ui/load_state.dart';
+import 'package:shriah_erp/ui/widgets.dart';
+
+void main() {
+  group('MON-20 numbers people type', () {
+    test('commas, Bengali and Arabic digits', () {
+      const ok = {'12.5': 12.5, '12,5': 12.5, '1,250': 1250, '1,250.50': 1250.5, '1,250,000': 1250000, '১২.৫': 12.5, '١٢٫٥': 12.5, ' 7 ': 7, '.5': .5, '3.': 3};
+      ok.forEach((k, v) => expect(parseNum(k), v, reason: k));
+    });
+    test('unclear text is no number, and never 0', () {
+      for (final t in ['', 'abc', '1.2.3', '12a', '1,25,0', '-5', '1e5']) {
+        expect(parseNum(t), isNull, reason: t);
+      }
+      expect(parseNum('-5', negative: true), -5);
+      expect(needNum('', 'Paid'), 0);
+      expect(() => needNum('12,34,5', 'Paid'), throwsA(isA<InputError>()));
+    });
+  });
+
+  group('DAT-03 one tap, one entry', () {
+    final url = Uri.parse('https://x.supabase.co/rest/v1/shop_purchases');
+    test('what is guarded', () {
+      expect(onceKey('POST', url, '{"a":1}'), isNotNull);
+      expect(onceKey('PATCH', url, '{"a":1}'), isNull);
+      expect(onceKey('POST', Uri.parse('https://x.supabase.co/rest/v1/rpc/payroll_mark_paid'), '{}'), isNotNull);
+      expect(onceKey('POST', Uri.parse('https://x.supabase.co/rest/v1/rpc/customer_balances'), '{}'), isNull);
+    });
+    test('a second identical save gets the first answer; later it is a new save', () async {
+      var t = DateTime(2026), sent = 0;
+      final o = SendOnce(now: () => t);
+      final wait = Completer<http.Response>();
+      final a = o.run('k', () {
+        sent++;
+        return wait.future;
+      });
+      expect(o.running('k'), isNotNull);
+      wait.complete(http.Response('[]', 201));
+      await a;
+      t = t.add(const Duration(seconds: 3));
+      expect((await o.running('k')!).statusCode, 201);
+      t = t.add(const Duration(seconds: 10));
+      expect(o.running('k'), isNull);
+      expect(sent, 1);
+    });
+    test('after a failure the retry uses the same row ids', () async {
+      final o = SendOnce();
+      o.keepIds('k', ['id-1']);
+      await o.run('k', () async => http.Response('', 500));
+      expect(o.running('k'), isNull);
+      expect(o.idsOf('k'), ['id-1']);
+      await o.run('k', () async => http.Response('', 201));
+      expect(o.idsOf('k'), isNull);
+    });
+    testWidgets('SaveButton runs once however fast it is tapped', (tester) async {
+      var saves = 0;
+      final done = Completer<void>();
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: SaveButton(onPressed: () {
+        saves++;
+        return done.future;
+      }, child: const Text('Save')))));
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      await tester.tap(find.byType(SaveButton), warnIfMissed: false);
+      await tester.pump();
+      expect(saves, 1);
+      done.complete();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      expect(saves, 2);
+    });
+  });
+
+  group('MON-03/MON-13 one sale formula', () {
+    test('cash + bank + credit − old dues; the machine total is only compared', () {
+      final e = {'pos_sale': 1000, 'cash_sale': 700, 'bank_sale': 250, 'credit_sale': 100, 'due_receivable': 50};
+      expect((shopSale(e), shopPlusMinus(e)), (1000.0, 0.0));
+      expect(shopSale({'cash_sale': .1, 'bank_sale': .2}), .3);
+      expect(shopSaleOf([e, {'cash_sale': '5.5'}]), 1005.5);
+    });
+  });
+
+  test('MON-19 what a payment row means', () {
+    expect(paymentMeaning('sale_partial', 'cash'), (label: 'Sale payment', flow: PayFlow.moneyIn));
+    expect(paymentMeaning('payment_in', 'return_credit').flow, PayFlow.noCash);
+    expect(paymentMeaning('refund', null), (label: 'Refund', flow: PayFlow.moneyOut));
+    final l = [{'kind': 'payment_in', 'amount': 100}, {'kind': 'sale_partial', 'amount': 40}, {'kind': 'payment_in', 'method': 'return_credit', 'amount': 7}, {'kind': 'refund', 'amount': 5}];
+    expect((moneyIn(l), moneyOut(l)), (140.0, 5.0));
+  });
+
+  group('MON-05/MON-21 a return follows the discount', () {
+    test('part, then the rest: together exactly the bill', () {
+      // 3 pieces at 100, discount 50: the bill was 250.
+      final first = returnNet(gross: 100, subtotal: 300, total: 250, returnedBefore: 0, lastPieces: false);
+      expect(first, 83.33);
+      expect(returnNet(gross: 200, subtotal: 300, total: 250, returnedBefore: first, lastPieces: true), 166.67);
+    });
+    test('never more than what is left of the bill', () => expect(returnNet(gross: 500, subtotal: 300, total: 250, returnedBefore: 200, lastPieces: false), 50));
+  });
+
+  test('MON-24 a quantity keeps its decimals', () => expect([1.5, 2.0, .333, 12.25].map(qtyText), ['1.5', '2', '0.333', '12.25']));
+
+  test('FUN-03 invoice time is Saudi time, once', () {
+    // 18:30 UTC is 21:30 in Makkah the same day.
+    expect(fmtDateTime(DateTime.parse('2026-12-24T18:30:00Z').toUtc()), '24 Dec 2026, 09:30 PM');
+  });
+
+  group('MON-12 a part that did not load is not 0', () {
+    test('sums', () {
+      expect(sumKnown([1, null]), isNull);
+      expect(sumKnown([1, 2.5]), 3.5);
+    });
+    test('the missing part has a name', () async {
+      final p = LoadParts();
+      expect(await p.get('Shops', () async => throw Exception('x')), isNull);
+      expect(await p.get('Bank', () async => 5), 5);
+      expect(p.failed, ['Shops']);
+    });
+    testWidgets('Money shows a dash', (t) async {
+      await t.pumpWidget(const MaterialApp(home: Money(null)));
+      expect(find.textContaining('—'), findsOneWidget);
+    });
+  });
+
+  group('REL-02/REL-03/SEC-07 updates', () {
+    const url = 'https://github.com/shriah28-collab/shriah-flutter/releases/download/x/app.apk';
+    test('newer, required, step by step', () {
+      expect(readUpdate({'build': 5, 'url': url}, current: 5, phone: 0), isNull);
+      expect(readUpdate({'build': 6, 'url': url}, current: 5, phone: 99)!.required, isFalse);
+      expect(readUpdate({'build': 6, 'min_build': 6, 'rollout': 0, 'url': url}, current: 5, phone: 99)!.required, isTrue);
+      expect(readUpdate({'build': 6, 'rollout': 20, 'url': url}, current: 5, phone: 20), isNull);
+      expect(readUpdate({'build': 6, 'rollout': 20, 'url': url}, current: 5, phone: 19), isNotNull);
+    });
+    test('a link to anywhere else is refused', () => expect(readUpdate({'build': 9, 'url': 'https://evil.example/app.apk'}, current: 5, phone: 0), isNull));
+  });
+
+  test('DAT-07 an edit sends only what changed', () {
+    expect(changedOnly({'name': 'A', 'phone': '1', 'stock': 5}, {'name': 'A', 'phone': '2', 'stock': 5}), {'phone': '2'});
+  });
+}

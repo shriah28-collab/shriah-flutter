@@ -91,6 +91,41 @@ void announceOfflineSync(int sent, int failed) {
   }
 }
 
+/// A button that saves: while its work is running it cannot be pressed again.
+class SaveButton extends StatefulWidget {
+  final FutureOr<void> Function()? onPressed;
+  final Widget child;
+  final Widget? icon;
+  final ButtonStyle? style;
+  const SaveButton({super.key, required this.onPressed, required this.child, this.icon, this.style});
+  const SaveButton.icon({super.key, required this.onPressed, required Widget label, required this.icon, this.style}) : child = label;
+
+  @override
+  State<SaveButton> createState() => _SaveButtonState();
+}
+
+class _SaveButtonState extends State<SaveButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onPressed!();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tap = widget.onPressed == null || _busy ? null : _run;
+    const spin = SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
+    if (widget.icon != null) return FilledButton.icon(onPressed: tap, style: widget.style, icon: _busy ? spin : widget.icon, label: widget.child);
+    return FilledButton(onPressed: tap, style: widget.style, child: _busy ? Stack(alignment: Alignment.center, children: [Opacity(opacity: .35, child: widget.child), spin]) : widget.child);
+  }
+}
+
 class Loading extends StatelessWidget {
   const Loading({super.key});
   @override
@@ -247,15 +282,17 @@ class Money extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = toNum(value);
-    final txt = sar(v, decimals: decimals).replaceFirst('SAR ', '').replaceFirst('SAR', '').trim();
-    return Text.rich(
+    // An unknown amount (it could not be loaded) is a dash, never 0.
+    final txt = value == null ? '—' : sar(v, decimals: decimals).replaceFirst('SAR ', '').replaceFirst('SAR', '').trim();
+    final line = Text.rich(
       TextSpan(children: [
         TextSpan(text: 'SAR ', style: TextStyle(fontSize: (size * .5).clamp(9, 13).toDouble(), fontWeight: FontWeight.w500, color: AppColors.muted)),
         TextSpan(text: txt, style: TextStyle(fontSize: size, fontWeight: weight, letterSpacing: -.4, color: color ?? (v < 0 ? AppColors.danger : AppColors.foreground))),
       ]),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
+    // Too narrow: the whole amount gets smaller. A cut amount would be read as another number.
+    return FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: line);
   }
 }
 

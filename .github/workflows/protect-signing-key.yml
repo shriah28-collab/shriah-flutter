@@ -1,0 +1,22 @@
+# Run once by hand after adding the repository secret SIGNING_PASS (any long text; keep a copy of it).
+# Moves the APK signing key from the open cache into an encrypted one and deletes the open copy.
+name: Protect signing key
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  protect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: ci-keystore, key: shriah-signing-keystore-v1, fail-on-cache-miss: true }
+      - run: bash tools/ci_sign_apk.sh --protect
+        env: { SIGNING_PASS: "${{ secrets.SIGNING_PASS }}" }
+      - uses: actions/cache/save@v4
+        with: { path: ci-keystore, key: shriah-signing-keystore-v2 }
+      - name: Delete the open copy
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh cache delete shriah-signing-keystore-v1 -R "$GITHUB_REPOSITORY"

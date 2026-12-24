@@ -30,7 +30,8 @@ export async function assertAdmin(ctx: Ctx) {
 // Your own account is not checked here (own password is changed through changeMyPassword).
 async function assertProtectedTarget(ctx: Ctx, userId: string) {
   if (userId === ctx.userId) return;
-  const { data } = await ctx.admin.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "super_admin"]);
+  const { data, error } = await ctx.admin.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "super_admin"]);
+  if (error) throw new Error("Could not check the account level. Try again."); // unknown is never a yes
   if (!data?.length) return;
   const { data: mine } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId).eq("role", "super_admin").maybeSingle();
   if (!mine) throw new Error("Only a Super Admin can modify a Manager or Super Admin account");

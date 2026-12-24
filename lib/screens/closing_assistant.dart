@@ -7,6 +7,7 @@ import '../ui/widgets.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
+import '../logic/shop_totals.dart';
 
 class Finding {
   final String id, severity, title;
@@ -34,7 +35,7 @@ List<Finding> analyzeClosing({
   for (final e in shopEntries) {
     final t = '${e['entry_type']}';
     final a = t == 'purchase' ? toNum(e['purchase_amount']) : t == 'withdraw' ? toNum(e['withdraw_amount']) : t == 'expense' ? toNum(e['expense_amount'])
-        : t == 'sale' ? toNum(e['cash_sale']) + toNum(e['pos_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) : 0;
+        : t == 'sale' ? shopSale(e) : 0;
     if (a > 0) rs.add((id: '${e['id']}', type: 'shop_$t', amount: a, at: '${e['created_at']}'));
   }
   for (final e in empEntries) {

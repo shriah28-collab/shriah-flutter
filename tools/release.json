@@ -1,0 +1,6 @@
+{
+  "min_build_test": 0,
+  "min_build_live": 0,
+  "rollout_live": 100,
+  "notes": "হিসাব ও নিরাপত্তার ভুল ঠিক করা হয়েছে।"
+}

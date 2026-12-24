@@ -30,6 +30,7 @@ import 'package:path_provider/path_provider.dart';
 import 'log.dart';
 import 'offline_ops.dart';
 import 'offline_query.dart';
+import 'once.dart';
 
 const offlineTables = {
   'shop_entries',
@@ -75,6 +76,13 @@ const cachedRpcs = {
   'wh_customer_due',
   'shop_credit_balance',
   'pos_customer_balance',
+  // Totals: offline the last answer from the server is shown, never a sum of the few rows on the phone.
+  'get_company_opening',
+  'wholesale_totals',
+  'wholesale_profit_days',
+  'shop_entry_sums',
+  'employee_entry_sums',
+  'customer_balances',
   'price_compare_company_names',
   'pt_list_shops',
   'get_company_opening', // the wholesale value calculation must not fail on an offline open
@@ -190,12 +198,21 @@ String newUuid() {
 }
 
 /// Gives every inserted row an `id` (kept if the form already set one). Returns null if the body is not JSON rows.
-String? addInsertIds(String body) {
+/// [reuse]: the ids of an earlier try of the same save; [used] receives the ids that were given.
+String? addInsertIds(String body, {List<String>? reuse, List<String>? used}) {
   try {
     final parsed = jsonDecode(body);
     final list = parsed is List ? parsed : [parsed];
     if (!list.every((r) => r is Map)) return null;
-    final withIds = [for (final r in list) (r as Map)['id'] == null ? {...r, 'id': newUuid()} : r];
+    var i = 0;
+    String next() {
+      final id = reuse != null && i < reuse.length ? reuse[i] : newUuid();
+      i++;
+      used?.add(id);
+      return id;
+    }
+
+    final withIds = [for (final r in list) (r as Map)['id'] == null ? {...r, 'id': next()} : r];
     return jsonEncode(parsed is List ? withIds : withIds.first);
   } catch (_) {
     return null;
@@ -850,6 +867,9 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
   /// True right after an entry was kept on the phone because there was no internet (for the save message).
   bool get justSavedOffline => lastQueuedOffline != null && DateTime.now().difference(lastQueuedOffline!) < const Duration(seconds: 4);
 
+  /// Rows that waiting deletes (or moves to the Recycle Bin) may take out of a list answer.
+  int get waitingRemovals => items.where((i) => i.pending && i.kind == ReqKind.rest && (i.method == 'DELETE' || i.method == 'PATCH')).length;
+
   Future<bool> hasPendingFor(String owner) async => (await store.all()).any((i) => i.ownerId == owner && i.pending);
 
   Future<http.StreamedResponse> enqueue(QueuedItem item, Uint8List? raw, {required bool noInternet}) async {
@@ -1343,15 +1363,55 @@ class OfflineClient extends http.BaseClient {
   final OfflineQueue q;
   OfflineClient(this.q);
 
+  final once = SendOnce();
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = request is http.Request && _ours(request.url) ? request.body : null;
+    final key = body == null ? null : onceKey(request.method, request.url, body);
+    if (key == null) return _route(request, null);
+    final owned = '${tokenOwner(_header(request.headers, 'authorization'))}|$key';
+    final first = once.running(owned);
+    final r = await (first ?? once.run(owned, () async => http.Response.fromStream(await _route(request, owned))));
+    return http.StreamedResponse(Stream.value(r.bodyBytes), r.statusCode,
+        contentLength: r.bodyBytes.length, headers: r.headers, reasonPhrase: r.reasonPhrase, request: request);
+  }
+
+  Future<http.StreamedResponse> _route(http.BaseRequest request, String? saveKey) async {
     final cls = classifyRequest(request.url, request.method, q.base);
-    if (cls == null) return _pass(request);
+    if (cls == null) return saveKey != null && !request.url.path.contains('/rpc/') ? _insertOnline(request as http.Request, saveKey) : _pass(request);
     if (cls.kind == ReqKind.read) return _read(request, cls);
-    return _write(request, cls);
+    return _write(request, cls, saveKey);
   }
 
   bool _ours(Uri u) => u.host == q.base.host;
+
+  /// The ids for a new row: the ones of the first try when the same save is sent again.
+  ({String body, bool retry}) _withIds(String body, String? saveKey) {
+    if (saveKey == null) return (body: addInsertIds(body) ?? body, retry: false);
+    final earlier = once.idsOf(saveKey), used = <String>[];
+    final out = addInsertIds(body, reuse: earlier, used: used) ?? body;
+    if (used.isNotEmpty) once.keepIds(saveKey, used);
+    return (body: out, retry: earlier != null);
+  }
+
+  /// The database refused a copy of a row that an earlier try of this save already wrote.
+  static bool alreadySaved(int status, String body) => status == 409 && body.contains('_pkey');
+
+  /// An insert into a table that is not kept for offline use.
+  Future<http.StreamedResponse> _insertOnline(http.Request request, String saveKey) async {
+    if (!onceTables.contains(request.url.pathSegments.last) || isUpsert(request.url, _header(request.headers, 'prefer'))) return _pass(request);
+    final w = _withIds(request.body, saveKey);
+    final send = http.Request(request.method, request.url)
+      ..headers.addAll(request.headers)
+      ..body = w.body;
+    final r = await _pass(send);
+    if (!w.retry || r.statusCode != 409) return r;
+    final res = await http.Response.fromStream(r);
+    if (!alreadySaved(res.statusCode, res.body)) return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers, reasonPhrase: res.reasonPhrase);
+    return syntheticResponse(QueuedItem(
+        ownerId: '', createdAt: 0, kind: ReqKind.rest, method: 'POST', url: request.url.toString(), headers: request.headers, body: w.body, label: '', summary: ''));
+  }
 
   Future<http.StreamedResponse> _pass(http.BaseRequest request) async {
     try {
@@ -1434,17 +1494,20 @@ class OfflineClient extends http.BaseClient {
     return http.StreamedResponse(Stream.value(bytes), status, contentLength: bytes.length, headers: headers, reasonPhrase: reason, request: request);
   }
 
-  Future<http.StreamedResponse> _write(http.BaseRequest request, Classified cls) async {
+  Future<http.StreamedResponse> _write(http.BaseRequest request, Classified cls, String? saveKey) async {
     final owner = tokenOwner(_header(request.headers, 'authorization'));
     if (owner == null) return _pass(request);
 
     String? body;
     Uint8List? raw;
+    var retry = false;
     final headers = Map<String, String>.of(request.headers);
     if (request is http.Request) {
       body = request.body;
       if (cls.kind == ReqKind.rest && request.method.toUpperCase() == 'POST' && !isUpsert(request.url, _header(headers, 'prefer'))) {
-        body = addInsertIds(body) ?? body; // an upsert keeps its own key (on_conflict), so no new id there
+        final w = _withIds(body, saveKey); // an upsert keeps its own key (on_conflict), so no new id there
+        body = w.body;
+        retry = w.retry;
       }
       if (cls.kind != ReqKind.storage) body = q.swapKnownIds(body);
     } else {
@@ -1503,6 +1566,11 @@ class OfflineClient extends http.BaseClient {
       final r = await q.inner.send(send).timeout(const Duration(seconds: 30));
       q.markOnline();
       final ok = r.statusCode >= 200 && r.statusCode < 300;
+      if (retry && r.statusCode == 409) {
+        final res = await http.Response.fromStream(r);
+        if (alreadySaved(res.statusCode, res.body)) return syntheticResponse(item());
+        return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers, reasonPhrase: res.reasonPhrase);
+      }
       if (ok && cls.kind == ReqKind.rest) {
         unawaited(q.noteWrite(owner, request.method.toUpperCase(), url.toString(), body, headers: headers));
       } else if (ok && cls.name == 'pc_save_product') {

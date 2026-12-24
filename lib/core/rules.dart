@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../ui/popup.dart';
@@ -20,7 +21,14 @@ import 'image_store.dart';
 class EntryRules {
   final Map<String, dynamic> raw;
   final bool admin;
-  EntryRules(this.raw, this.admin);
+
+  /// The rules could not be read and no earlier copy exists: every permission is off until they load.
+  final bool locked;
+  EntryRules(this.raw, this.admin, {this.locked = false});
+  EntryRules.unknown() : raw = const {}, admin = false, locked = true;
+
+  /// Same rule as the web: the server marks administrators; anything else is a normal user.
+  factory EntryRules.fromServer(Map<String, dynamic> m) => EntryRules(m, m['admin'] == true);
 
   static const shopDefaults = <String, dynamic>{
     'types': {'sale': true, 'purchase': true, 'expense': true, 'withdraw': true},
@@ -38,32 +46,48 @@ class EntryRules {
     'company_vault': {'delete_reason': false, 'delete_needs_approval': false, 'visible_categories': null, 'shop_scope': 'all', 'can_add': true, 'can_edit': true, 'can_delete': true},
   };
 
-  dynamic _get(String k) => admin || !raw.containsKey(k) ? shopDefaults[k] : raw[k];
+  dynamic _get(String k) => locked && shopDefaults[k] == true ? false : admin || !raw.containsKey(k) ? shopDefaults[k] : raw[k];
   bool get viewCash => _get('view_cash') != false;
   bool get canExport => _get('can_export') != false;
   bool get canViewReports => _get('can_view_reports') != false;
   bool get deleteReason => _get('delete_reason') == true;
   int? get viewDays => _get('view_days') == null ? null : (_get('view_days') as num).toInt();
   Map<String, dynamic> module(String m) => {
-        ...moduleDefaults[m]!,
+        for (final e in moduleDefaults[m]!.entries) e.key: locked && e.value == true && e.key.startsWith('can_') ? false : e.value,
         if (!admin && raw['modules'] is Map && raw['modules'][m] is Map) ...Map<String, dynamic>.from(raw['modules'][m]),
       };
 }
 
 EntryRules? _rulesCache;
+String? _rulesUser;
 DateTime? _rulesAt;
 
 Future<EntryRules> myEntryRules({bool fresh = false}) async {
-  if (!fresh && _rulesCache != null && DateTime.now().difference(_rulesAt!) < const Duration(minutes: 1)) return _rulesCache!;
+  final uid = AppSession.instance.user?.id;
+  final mine = _rulesCache != null && _rulesUser == uid;
+  if (!fresh && mine && DateTime.now().difference(_rulesAt!) < const Duration(minutes: 1)) return _rulesCache!;
+  final key = 'entry_rules_$uid';
   try {
     final r = await db.rpc('er_my_rules');
-    final m = r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
-    _rulesCache = EntryRules(m, m['admin'] == true || m.isEmpty);
-  } catch (_) {
-    _rulesCache = EntryRules({}, true); // while unknown, nothing is hidden (same as web)
+    if (r is! Map) throw const FormatException('er_my_rules returned nothing');
+    final m = Map<String, dynamic>.from(r);
+    _rulesCache = EntryRules.fromServer(m);
+    _rulesUser = uid;
+    _rulesAt = DateTime.now();
+    unawaited(SharedPreferences.getInstance().then((p) => p.setString(key, jsonEncode(m))));
+    return _rulesCache!;
+  } catch (e, st) {
+    logError('rules:load', e, st);
   }
-  _rulesAt = DateTime.now();
-  return _rulesCache!;
+  // Not readable now: the last known rules of this user, else nothing is allowed. Never administrator power.
+  if (mine) return _rulesCache!;
+  try {
+    final raw = (await SharedPreferences.getInstance()).getString(key);
+    if (raw != null) return EntryRules.fromServer(Map<String, dynamic>.from(jsonDecode(raw) as Map));
+  } catch (e, st) {
+    logError('rules:last-known', e, st);
+  }
+  return EntryRules.unknown();
 }
 
 /// Understands ER_BLOCKED / ER_NEEDS_APPROVAL messages from the Entry Rules trigger.
@@ -111,14 +135,16 @@ Future<void> softDelete(String table, String id) async {
   final uid = AppSession.instance.user!.id;
   final r = await db.from('user_roles').select('role').eq('user_id', uid).eq('role', 'admin').maybeSingle();
   if (r == null) throw Exception('Only admins can delete or restore records');
-  await db.from(table).update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': uid}).eq('id', id).eq('is_deleted', false);
+  final done = await db.from(table).update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': uid}).eq('id', id).eq('is_deleted', false).select('id');
+  if (done.isEmpty) throw Exception('Nothing was deleted: it is already deleted or you may not delete it');
 }
 
 Future<void> restoreRecord(String table, String id) async {
   final uid = AppSession.instance.user!.id;
   final r = await db.from('user_roles').select('role').eq('user_id', uid).eq('role', 'admin').maybeSingle();
   if (r == null) throw Exception('Only admins can delete or restore records');
-  await db.from(table).update({'is_deleted': false, 'deleted_at': null, 'deleted_by': null}).eq('id', id).eq('is_deleted', true);
+  final done = await db.from(table).update({'is_deleted': false, 'deleted_at': null, 'deleted_by': null}).eq('id', id).eq('is_deleted', true).select('id');
+  if (done.isEmpty) throw Exception('Nothing was restored: it is already back or you may not restore it');
 }
 
 // ---------------- people names ----------------

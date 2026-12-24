@@ -3,7 +3,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../ui/lucide.dart';
 import '../core/calc.dart';
@@ -19,6 +18,7 @@ import '../ui/widgets.dart';
 import 'live_tracking_screen.dart';
 import 'pages.dart' show openPage;
 import 'rules_screen.dart';
+import '../core/num_input.dart';
 
 // ---------------- Overview ----------------
 class RbaOverviewTab extends StatefulWidget {
@@ -367,7 +367,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         child: Labeled(tr(label), child: TextFormField(
           key: ValueKey('$formKey/$tab/$label'),
           initialValue: v == null ? '' : num2(v).replaceAll(',', ''),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
           decoration: InputDecoration(helperText: hint == null ? null : tr(hint), hintText: tr('No limit'), suffixText: suffix == null ? null : tr(suffix)),
           onChanged: (s) => on(s.trim().isEmpty ? null : (num.tryParse(s) ?? 0).clamp(0, 1e12)),
         )),
@@ -595,7 +595,6 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
   bool loading = true, failed = false;
   String q = '';
   String? openDev;
-  final Map<String, String?> shown = {};
   Timer? _timer;
 
   bool get isAdmin => AppSession.instance.access?.isAdmin == true;
@@ -684,7 +683,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(12)),
-                  child: Text(tr('Only a Super Admin can see it. Passwords set from now on can be shown; older ones are locked and nobody can read them.'), style: const TextStyle(fontSize: 11, color: Color(0xFF92400E))),
+                  child: Text(tr('Give this password to the employee now. It cannot be read again later.'), style: const TextStyle(fontSize: 11, color: Color(0xFF92400E))),
                 ),
               ],
             ]),
@@ -705,18 +704,6 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
     }
   }
 
-  Future<void> _reveal(String userId) async {
-    if (shown[userId] != null) return setState(() => shown[userId] = null);
-    try {
-      final r = await callServer('flutter-employee', 'revealUserPassword', {'userId': userId});
-      final pw = (r as Map)['password']?.toString();
-      if (pw == null) toast('Not saved yet', error: true);
-      safeSet(() => shown[userId] = pw);
-    } catch (e) {
-      toastError(e);
-    }
-  }
-
   Widget _stat(String label, String value, {Color? color}) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -728,36 +715,16 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
         ),
       );
 
-  Widget _passwordView(Map<String, dynamic> u) {
-    final id = '${u['user_id']}';
-    if (u['has_password_copy'] != true) {
-      return Container(
+  /// Nobody can read a password, not even a Super Admin; a forgotten one is replaced.
+  Widget _passwordView() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
-        child: Row(children: [Icon(Lucide.lock, size: 14, color: AppColors.muted), const SizedBox(width: 8), Expanded(child: Text(tr('Not saved yet — set a new password once'), style: TextStyle(fontSize: 11, color: AppColors.muted)))]),
+        child: Row(children: [
+          Icon(Lucide.lock, size: 14, color: AppColors.muted),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr('Nobody can see a password. If it is forgotten, set a new one.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+        ]),
       );
-    }
-    final pw = shown[id];
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Icon(Lucide.lock, size: 14, color: AppColors.muted),
-        const SizedBox(width: 8),
-        Expanded(child: Text(pw ?? '••••••••', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'monospace', fontSize: 14, letterSpacing: 1.2))),
-        if (isSuper) IconButton(tooltip: tr(pw == null ? 'Show password' : 'Hide password'), icon: Icon(pw == null ? Lucide.eye : Lucide.eyeOff, size: 18), onPressed: () => _reveal(id)),
-        if (pw != null)
-          IconButton(
-            tooltip: tr('Copy password'),
-            icon: const Icon(Lucide.copy, size: 18),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: pw));
-              toast('Copied');
-            },
-          ),
-      ]),
-    );
-  }
 
   Widget _user(Map<String, dynamic> u) {
     final id = '${u['user_id']}';
@@ -828,7 +795,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
           ),
         ],
         const SizedBox(height: 10),
-        _passwordView(u),
+        _passwordView(),
         if (u['locked_until'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Login locked until')} ${_riyadhTime(u['locked_until'])} (${tr('3 wrong passwords')})', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger))),
         if (failedN > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Failed password attempts')}: $failedN${u['last_failed_at'] != null ? ' (last ${_ago(u['last_failed_at'])})' : ''}', style: const TextStyle(fontSize: 11, color: AppColors.warning))),
         if (isSuper) ...[

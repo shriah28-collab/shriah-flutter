@@ -25,6 +25,16 @@ if [ -f tools/android_permissions.txt ]; then
   done < tools/android_permissions.txt
 fi
 
+# Business data and the login never go into the phone's cloud backup or to another phone.
+if ! grep -q 'android:allowBackup' "$MAN"; then
+  sed -i 's#<application#<application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup"#' "$MAN"
+fi
+mkdir -p android/app/src/main/res/xml
+cat > android/app/src/main/res/xml/no_backup.xml <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules><cloud-backup><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></cloud-backup><device-transfer><exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/></device-transfer></data-extraction-rules>
+XML
+
 # Google Maps key (GitHub secret MAPS_API_KEY). Never committed: written only into the CI-generated manifest.
 if [ -n "${MAPS_API_KEY:-}" ] && ! grep -q 'com.google.android.geo.API_KEY' "$MAN"; then
   sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"${MAPS_API_KEY}\"/>\n    </application>#" "$MAN"

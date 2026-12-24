@@ -17,13 +17,14 @@ import '../../ui/lucide.dart';
 import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import 'shop_data.dart';
+import '../../logic/shop_totals.dart';
 
 class _Row {
   final String name;
   final bool simple;
-  double pos = 0, cash = 0, bank = 0, credit = 0, purchase = 0, expense = 0, withdraw = 0, diff = 0;
+  double pos = 0, cash = 0, bank = 0, credit = 0, due = 0, purchase = 0, expense = 0, withdraw = 0, diff = 0;
   _Row(this.name, this.simple);
-  double get totalSale => pos + cash + bank + credit;
+  double get totalSale => shopSale({'cash_sale': cash, 'bank_sale': bank, 'credit_sale': credit, 'due_receivable': due});
 }
 
 List<_Row> _perShop(ShopData d, List<Map<String, dynamic>> entries, String shopFilter) {
@@ -38,6 +39,7 @@ List<_Row> _perShop(ShopData d, List<Map<String, dynamic>> entries, String shopF
     r.cash += toNum(e['cash_sale']);
     r.bank += toNum(e['bank_sale']);
     r.credit += toNum(e['credit_sale']);
+    r.due += toNum(e['due_receivable']);
     r.diff += toNum(e['difference']);
     r.withdraw += toNum(e['withdraw_amount']);
     if (e['entry_type'] == 'expense') r.expense += toNum(e['expense_amount']);
@@ -52,7 +54,7 @@ class _Report {
       : rows = _perShop(d, entries, shopFilter),
         scope = shopFilter == 'all' ? 'All Shops' : d.shopName(shopFilter);
   double sum(double Function(_Row) f) => rows.fold(0, (s, r) => s + f(r));
-  late final pos = sum((r) => r.pos), cash = sum((r) => r.cash), bank = sum((r) => r.bank), credit = sum((r) => r.credit);
+  late final pos = sum((r) => r.pos), cash = sum((r) => r.cash), bank = sum((r) => r.bank), credit = sum((r) => r.credit), due = sum((r) => r.due);
   late final totalSale = sum((r) => r.totalSale), purchase = sum((r) => r.purchase), expense = sum((r) => r.expense), withdraw = sum((r) => r.withdraw), diff = sum((r) => r.diff);
   String get title => '$scope · $range';
   String get fileName => title.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').toLowerCase();
@@ -60,14 +62,14 @@ class _Report {
   /// Text sent together with the picture (same lines as the web).
   String get text => [
         'ShRiAh Group', title, 'Scope: $scope', 'Range: $range', '',
-        'POS Sale: ${sar(pos)}', 'Cash Sale: ${sar(cash)}', 'Bank Sale: ${sar(bank)}', 'Credit Sale: ${sar(credit)}', 'Total Sale: ${sar(totalSale)}',
+        'POS Sale: ${sar(pos)}', 'Cash Sale: ${sar(cash)}', 'Bank Sale: ${sar(bank)}', 'Credit Sale: ${sar(credit)}', 'Old Due Received: ${sar(due)}', 'Total Sale: ${sar(totalSale)}',
         'Purchase: ${sar(purchase)}', 'Expense: ${sar(expense)}', 'Withdraw: ${sar(withdraw)}', 'Plus/Minus: ${sar(diff)}',
       ].join('\n');
 
   List<List<Object?>> get table => [
-        ['Shop', 'POS Sale', 'Cash Sale', 'Bank Sale', 'Credit Sale', 'Total Sale', 'Purchase', 'Expense', 'Withdraw', 'Plus/Minus'],
-        for (final r in rows) [r.name, r.pos, r.cash, r.bank, r.credit, r.totalSale, r.purchase, r.expense, r.withdraw, r.diff],
-        if (rows.length > 1) ['TOTAL', pos, cash, bank, credit, totalSale, purchase, expense, withdraw, diff],
+        ['Shop', 'POS Sale', 'Cash Sale', 'Bank Sale', 'Credit Sale', 'Old Due Received', 'Total Sale', 'Purchase', 'Expense', 'Withdraw', 'Plus/Minus'],
+        for (final r in rows) [r.name, r.pos, r.cash, r.bank, r.credit, r.due, r.totalSale, r.purchase, r.expense, r.withdraw, r.diff],
+        if (rows.length > 1) ['TOTAL', pos, cash, bank, credit, due, totalSale, purchase, expense, withdraw, diff],
       ];
 }
 
@@ -128,7 +130,7 @@ class _ReportSheetState extends State<_ReportSheet> {
   Widget build(BuildContext context) {
     final r = widget.r;
     final cards = [
-      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), ('Total Sale', r.totalSale),
+      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), if (r.due != 0) ('Old Due Received', -r.due), ('Total Sale', r.totalSale),
       ('Purchase', r.purchase), ('Expense', r.expense), ('Withdraw', r.withdraw), ('Plus / Minus', r.diff),
     ];
     Widget card((String, double) x) => Container(
@@ -193,7 +195,7 @@ class _ReportPicture extends StatelessWidget {
     TextStyle st(double size, FontWeight w, Color c) => TextStyle(fontFamily: 'Inter', fontSize: size, fontWeight: w, color: c, height: 1.3);
     final now = riyadhNow();
     final stats = [
-      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), ('Total Sale', r.totalSale),
+      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), if (r.due != 0) ('Old Due Received', -r.due), ('Total Sale', r.totalSale),
       ('Purchase', r.purchase), ('Expense', r.expense), ('Withdraw', r.withdraw),
     ];
     String signed(double v) => '${v >= 0 ? '+' : '−'}${num2(v.abs())}';

@@ -545,7 +545,7 @@ class _AlertsState extends State<_Alerts> {
           ),
           actions: [
             OutlinedButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
-            FilledButton(
+            SaveButton(
               onPressed: () async {
                 if (title.text.trim().isEmpty) return toast('Title required', error: true);
                 final payload = {'title': title.text.trim(), 'message': msg.text.trim().isEmpty ? null : msg.text.trim(), 'type': type, 'is_active': active, 'is_pinned': pinned};

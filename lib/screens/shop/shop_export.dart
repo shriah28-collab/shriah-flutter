@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../core/export_kit.dart';
 import '../../core/format.dart';
 import 'shop_data.dart';
+import '../../logic/shop_totals.dart';
 
 String _type(Map e) => switch ('${e['entry_type']}') { 'sale' => 'Sale', 'purchase' => 'Purchase', 'expense' => 'Expense', 'withdraw' => 'Withdraw', _ => '${e['entry_type']}' };
 String _time(dynamic iso) {
@@ -17,7 +18,7 @@ Map<String, double> shopTotals(List<Map<String, dynamic>> l) {
   double s(String k) => l.fold<double>(0, (a, e) => a + toNum(e[k]).toDouble());
   final pos = s('pos_sale'), cash = s('cash_sale'), bank = s('bank_sale'), credit = s('credit_sale');
   final pur = s('purchase_amount'), exp = s('expense_amount'), wd = s('withdraw_amount'), diff = s('difference');
-  final sale = pos + cash + bank + credit;
+  final sale = shopSaleOf(l);
   return {'pos': pos, 'cash': cash, 'bank': bank, 'credit': credit, 'purchase': pur, 'expense': exp, 'withdraw': wd, 'difference': diff,
     'totalSale': sale, 'netCash': cash + wd - pur - exp, 'netBank': bank - wd, 'grand': sale - pur - exp};
 }

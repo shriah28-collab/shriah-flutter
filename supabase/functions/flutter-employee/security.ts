@@ -1,5 +1,5 @@
 // Login & Security actions: 1:1 ports of the web's password.functions.ts and settings-admin.functions.ts
-// (getLoginSecurity, forceLogoutUser, changeMyPassword, adminSetPassword, revealUserPassword).
+// (getLoginSecurity, forceLogoutUser, changeMyPassword, adminSetPassword).
 import type { Action } from "./index.ts";
 
 const uuid = (v: unknown) => {
@@ -15,7 +15,8 @@ const newPassword = (v: unknown) => {
 };
 
 async function roles(admin: any, userId: string): Promise<string[]> {
-  const { data } = await admin.from("user_roles").select("role").eq("user_id", userId);
+  const { data, error } = await admin.from("user_roles").select("role").eq("user_id", userId);
+  if (error) throw new Error("Could not check your access. Try again."); // unknown is never a yes
   return (data ?? []).map((r: any) => r.role);
 }
 async function assertAdmin(admin: any, userId: string, superOnly = false) {
@@ -23,11 +24,9 @@ async function assertAdmin(admin: any, userId: string, superOnly = false) {
   const ok = superOnly ? r.includes("super_admin") : r.includes("admin") || r.includes("super_admin");
   if (!ok) throw new Error(superOnly ? "Only a Super Admin can do this" : "Administrator access required");
 }
-async function setPassword(admin: any, userId: string, password: string, by?: string) {
+async function setPassword(admin: any, userId: string, password: string) {
   const { error } = await admin.rpc("set_erp_user_password", { _user_id: userId, _password: password });
   if (error) throw new Error("Could not save the new password");
-  // Encrypted copy so a Super Admin can see the current password later (best effort).
-  try { await admin.rpc("pwcopy_store", { _user: userId, _password: password, _by: by ?? userId }); } catch { /* ignore */ }
 }
 
 export const securityActions: Record<string, Action> = {
@@ -62,17 +61,11 @@ export const securityActions: Record<string, Action> = {
     const target = uuid(d.userId);
     const password = newPassword(d.password);
     if (!(await roles(admin, userId)).includes("super_admin")) throw new Error("Only a Super Admin can do this");
-    await setPassword(admin, target, password, userId);
+    await setPassword(admin, target, password);
     return { ok: true };
   },
-  revealUserPassword: async (d, { admin, userId }) => {
-    const target = uuid(d.userId);
-    if (!(await roles(admin, userId)).includes("super_admin")) throw new Error("Only a Super Admin can do this");
-    const { data: pw, error } = await admin.rpc("pwcopy_reveal", { _user: target });
-    if (error) throw new Error("Could not read the password");
-    try {
-      await admin.from("app_operation_audit").insert({ module: "login-security", action: "reveal_password", status: "success", user_id: userId, details: { target } });
-    } catch { /* best effort */ }
-    return { password: (pw as string | null) ?? null };
+  // No password can be read back by anyone. Kept so an older app gets a clear answer.
+  revealUserPassword: async () => {
+    throw new Error("Passwords can no longer be shown. Set a new one.");
   },
 };

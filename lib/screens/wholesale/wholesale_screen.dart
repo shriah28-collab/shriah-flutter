@@ -28,6 +28,9 @@ import 'wh_data.dart';
 import 'wh_tools.dart';
 import '../../logic/profit.dart';
 import '../../ui/offline_bar.dart';
+import '../../core/num_input.dart';
+import '../../logic/payments.dart';
+import '../../ui/load_state.dart';
 
 part 'wholesale_lists.dart';
 part 'wholesale_customers.dart';
@@ -263,11 +266,10 @@ class _Dashboard extends StatefulWidget {
   State<_Dashboard> createState() => _DashboardState();
 }
 
-typedef _Bucket = ProfitBucket;
-
 class _DashboardState extends State<_Dashboard> {
   WholesaleFinancials? fin;
-  Map<String, _Bucket>? profit;
+  Map<String, ProfitBucket>? profit;
+  List<String> failed = const [];
   String period = 'monthly';
   bool busy = false;
   int recentKey = 0;
@@ -280,37 +282,21 @@ class _DashboardState extends State<_Dashboard> {
 
   Future<void> _load() async {
     setState(() => busy = true);
-    try {
-      final r = await Future.wait<dynamic>([fetchWholesaleFinancials(), _profit()]);
-      safeSet(() {
-        fin = r[0] as WholesaleFinancials;
-        profit = r[1] as Map<String, _Bucket>;
-      });
-    } catch (e) {
-      toastError(e);
-    }
-    safeSet(() => busy = false);
+    final p = LoadParts();
+    final f = p.get('Wholesale value', fetchWholesaleFinancials), g = p.get('Net Profit', _profit);
+    final a = await f, b = await g;
+    safeSet(() {
+      fin = a;
+      profit = b;
+      failed = p.failed;
+      busy = false;
+    });
   }
 
-  Future<Map<String, _Bucket>> _profit() async {
-    final w = WorkingDate.instance.date;
-    final r = await Future.wait<dynamic>([
-      fetchAllRows(() => db.from('shop_products_safe').select('id,purchase_price,price').order('id')),
-      fetchAllRows(() => db.from('shop_sales').select('id,items,created_at').eq('is_deleted', false).neq('status', 'cancelled').order('id')),
-      fetchAllRows(() => db.from('wholesale_expenses').select('amount,expense_date').eq('is_deleted', false).order('id')),
-      fetchAllRows(() => db.from('sales_returns').select('id,sale_id,created_at').order('id')),
-      fetchAllRows(() => db.from('sales_return_items').select('return_id,product_id,qty,line_value,created_at').order('id')),
-    ]);
-    final sales = rows(r[1]);
-    // Only returns of sales that are counted above (not cancelled, not deleted)
-    final counted = {for (final s in sales) '${s['id']}'};
-    final headers = {for (final h in rows(r[3])) if (counted.contains('${h['sale_id']}')) '${h['id']}': h};
-    final returns = [
-      for (final it in rows(r[4]))
-        if (headers.containsKey('${it['return_id']}'))
-          {...it, 'created_at': it['created_at'] ?? headers['${it['return_id']}']!['created_at']},
-    ];
-    return computeProfitBuckets(rows(r[0]), sales, rows(r[2]), w, returns: returns);
+  Future<Map<String, ProfitBucket>> _profit() async {
+    final w = WorkingDate.instance.date, today = riyadhToday();
+    final p = await fetchProfit('2000-01-01', w.compareTo(today) > 0 ? w : today);
+    return profitBuckets(p.days, p.expenses, w);
   }
 
   String _f(num v) => 'SAR ${NumberFormat('#,##0.##').format(v)}';
@@ -340,6 +326,7 @@ class _DashboardState extends State<_Dashboard> {
         setState(() => recentKey++);
       },
       child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
+        MissingParts(failed, _load),
         Panel(
           padding: EdgeInsets.zero,
           child: Column(children: [
@@ -352,13 +339,13 @@ class _DashboardState extends State<_Dashboard> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(
                   child: InkWell(
-                    onTap: d == null ? null : () => _info('Wholesale value', 'Wholesale Value = Current Stock + Receivable', [['Current Stock', _f(d.currentStock)], ['Receivable', _f(d.receivable)], ['Total', _f(d.warehouseValue)]]),
+                    onTap: d == null ? null : () => _info('Wholesale value', 'Wholesale Value = Current Stock + Receivable − Customer advances', [['Current Stock', _f(d.currentStock)], ['Receivable', _f(d.receivable)], ['Customer advances (we owe)', _f(-d.customerAdvance)], ['Total', _f(d.warehouseValue)]]),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr('Wholesale value').toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.primary.withValues(alpha: .85))),
                       const SizedBox(height: 2),
                       Text(d == null ? '—' : _f(d.warehouseValue), key: const Key('wh-value'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.4)),
                       const SizedBox(height: 2),
-                      Text(tr('Stock + Receivable'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                      Text(d != null && d.customerAdvance > 0 ? '${tr('Stock + Receivable')} − ${tr('advances')} ${_f(d.customerAdvance)}' : tr('Stock + Receivable'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
                     ]),
                   ),
                 ),
@@ -385,9 +372,9 @@ class _DashboardState extends State<_Dashboard> {
               padding: const EdgeInsets.all(6),
               child: Row(children: [
                 metric(Lucide.box, 'Stock', d == null ? '—' : _f(d.currentStock), AppColors.foreground, () => openPage(context, 'Products', (_) => const ProductsScreen())),
-                metric(Lucide.arrowDownLeft, 'Receivable', d == null ? '—' : _f(d.receivable), d != null && d.receivable > 0 ? const Color(0xFFE11D48) : AppColors.foreground, () => WholesaleScreen.goTab(context, 'customers')),
+                metric(Lucide.arrowDownLeft, 'Receivable', d == null ? '—' : _f(d.receivable), d != null && d.receivable > 0 ? AppColors.danger : AppColors.foreground, () => WholesaleScreen.goTab(context, 'customers')),
                 metric(Lucide.coins, 'Converted', d == null ? '—' : _f(d.convertedToCash), d != null && d.convertedToCash >= 0 ? const Color(0xFF059669) : const Color(0xFFE11D48),
-                    d == null ? null : () => _info('Converted to cash', 'Converted = Paid In − Opening Balance', [['Payments in', _f(d.paidIn)], ['Opening balance', _f(d.openingBalance)], ['Converted', _f(d.convertedToCash)]])),
+                    d == null ? null : () => _info('Converted to cash', 'Converted = Opening Balance − Wholesale Value', [['Opening balance', _f(d.openingBalance)], ['Wholesale value', _f(-d.warehouseValue)], ['Converted', _f(d.convertedToCash)]])),
               ]),
             ),
             if (d != null && d.wholesaleExpenses > 0) ...[
@@ -407,12 +394,12 @@ class _DashboardState extends State<_Dashboard> {
           onTap: () => _profitDetails(),
           child: Column(children: [
             Row(children: [
-              Container(width: 36, height: 36, decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(12)), child: const Icon(Lucide.trendingUp, size: 17, color: Color(0xFF059669))),
+              Container(width: 36, height: 36, decoration: BoxDecoration(color: tone(b).withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(loss(b) ? Lucide.trendingDown : Lucide.trendingUp, size: 17, color: tone(b))),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${tr('Net Profit')} · ${tr(labels[period]!)}'.toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                  Text(b == null ? '—' : _f(b.profit - b.expense), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF059669))),
+                  Text('${tr(b != null && b.net == null ? 'Gross profit' : 'Net Profit')} · ${tr(labels[period]!)}'.toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                  Text(b == null ? '—' : _f(b.net ?? b.gross), key: const Key('wh-profit'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: tone(b))),
                 ]),
               ),
               Container(
@@ -425,7 +412,7 @@ class _DashboardState extends State<_Dashboard> {
             Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
             const SizedBox(height: 8),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              for (final x in [['Sold', b == null ? '0' : NumberFormat('#,##0.##').format(b.qty)], ['Gross', b == null ? '—' : _f(b.profit)], ['W. Exp', b == null ? '—' : _f(b.expense)]])
+              for (final x in [['Sales', b == null ? '—' : _f(b.revenue)], ['Gross', b == null ? '—' : _f(b.gross)], if (b == null || b.expense != null) ['W. Exp', b == null ? '—' : _f(b.expense!)]])
                 Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [TextSpan(text: '${tr(x[0])}: '), TextSpan(text: x[1], style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
             ]),
           ]),
@@ -435,6 +422,10 @@ class _DashboardState extends State<_Dashboard> {
       ]),
     );
   }
+
+  /// A loss is red and points down.
+  static bool loss(ProfitBucket? b) => b != null && (b.net ?? b.gross) < 0;
+  static Color tone(ProfitBucket? b) => b == null ? AppColors.muted : loss(b) ? AppColors.danger : AppColors.success;
 
   void _info(String title, String formula, List<List<String>> rowsL) => showSheet(
         context,
@@ -467,22 +458,21 @@ class _DashboardState extends State<_Dashboard> {
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: const LinearGradient(colors: [Color(0x2610B981), Color(0x0D10B981)])),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), gradient: LinearGradient(colors: [tone(b).withValues(alpha: .15), tone(b).withValues(alpha: .05)])),
                 child: Column(children: [
-                  Text('${tr('Net profit')} · ${tr(labels[period]!)}'.toUpperCase(), style: const TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: Color(0xFF047857))),
+                  Text('${tr(b != null && b.net == null ? 'Gross profit' : 'Net profit')} · ${tr(labels[period]!)}'.toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: tone(b))),
                   const SizedBox(height: 4),
-                  Text(b == null ? '—' : _f(b.profit - b.expense), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF059669))),
-                  Text(tr('Gross profit − Wholesale expense'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                  Text(b == null ? '—' : _f(b.net ?? b.gross), style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: tone(b))),
+                  Text(tr(b != null && b.net == null ? 'Expenses are not shown to your account' : 'Gross profit − Wholesale expense'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
                 ]),
               ),
               const SizedBox(height: 10),
               if (b != null) ...[
-                KV('Total sold items', NumberFormat('#,##0.##').format(b.qty)),
                 KV('Total sales', _f(b.revenue)),
                 KV('Total purchase cost', _f(b.cost)),
-                KV('Gross profit', _f(b.profit)),
-                KV('Wholesale expense', _f(b.expense)),
-                KV('Net profit', _f(b.profit - b.expense), bold: true, color: const Color(0xFF059669)),
+                KV('Gross profit', _f(b.gross)),
+                if (b.expense != null) KV('Wholesale expense', _f(b.expense!)),
+                if (b.net != null) KV('Net profit', _f(b.net!), bold: true, color: tone(b)),
               ],
             ]);
           },

@@ -18,6 +18,8 @@ import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import 'shop_data.dart';
 import '../../core/log.dart';
+import '../../core/num_input.dart';
+import '../../logic/shop_totals.dart';
 
 const _draftKey = 'shop_entry_draft_v1';
 const lastShopKey = 'shop_last_shop_v1';
@@ -63,9 +65,10 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
       .where((c) => c['shop_id'] == shopId && (editing != null || !a.rbaActive || a.canShop('shop.$kind.create', shopId: shopId, cashierId: '${c['id']}', checkCashier: true)))
       .toList();
 
-  double n(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
-  double get totalSale => n(cash) + n(bank) + n(credit) - n(due);
-  double get difference => totalSale - n(pos);
+  double n(TextEditingController c) => parseNum(c.text.trim()) ?? 0;
+  Map<String, double> get _sale => {'pos_sale': n(pos), 'cash_sale': n(cash), 'bank_sale': n(bank), 'credit_sale': n(credit), 'due_receivable': n(due)};
+  double get totalSale => shopSale(_sale);
+  double get difference => shopPlusMinus(_sale);
 
   // Shop's running customer baki = opening credit + all credit sales − all due received (saved entries). Same RPC as the web.
   final Map<String, Future<double?>> _creditBal = {};

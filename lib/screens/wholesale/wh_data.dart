@@ -8,6 +8,7 @@ import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/widgets.dart';
+import '../../core/num_input.dart';
 
 const productCols = 'id,name,price,purchase_price,stock,image_url,tax_rate,barcode,item_code';
 
@@ -22,26 +23,7 @@ Future<PosBalance> fetchCustomerBalance(String customerId) async {
   return PosBalance(toNum(r['opening']).toDouble(), toNum(r['total_sales']).toDouble(), toNum(r['total_paid']).toDouble(), toNum(r['current_due']).toDouble());
 }
 
-Future<Map<String, double>> posDueMap() async {
-  final r = await Future.wait<dynamic>([
-    fetchAllRows(() => db.from('pos_customers').select('id,opening_due').eq('is_active', true).eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('shop_sales').select('customer_id,due_amount,status').not('customer_id', 'is', null).eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind').order('id')),
-  ]);
-  final m = <String, double>{};
-  for (final c in rows(r[0])) {
-    m['${c['id']}'] = toNum(c['opening_due']).toDouble();
-  }
-  for (final s in rows(r[1])) {
-    if (s['customer_id'] == null || s['status'] == 'cancelled') continue;
-    m['${s['customer_id']}'] = (m['${s['customer_id']}'] ?? 0) + toNum(s['due_amount']);
-  }
-  for (final p in rows(r[2])) {
-    if (p['customer_id'] == null || p['kind'] != 'payment_in') continue;
-    m['${p['customer_id']}'] = (m['${p['customer_id']}'] ?? 0) - unallocatedPaymentAmount(p);
-  }
-  return m;
-}
+Future<Map<String, double>> posDueMap() async => {for (final b in rows(await db.rpc('customer_balances'))) '${b['customer_id']}': toNum(b['current_due']).toDouble()};
 
 /// Scanned code → product (item_code, then barcode, then tolerant numeric match).
 Future<Map<String, dynamic>?> lookupScannedProduct(String code) async {
@@ -139,20 +121,20 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
           Labeled(tr('Address'), child: TextField(controller: address, decoration: InputDecoration(hintText: tr('Optional')))),
           Labeled(tr('Tax / VAT number'), child: TextField(controller: vat, decoration: InputDecoration(hintText: tr('Optional')))),
           _fieldHint('Used on B2B invoices (ZATCA)'),
-          Labeled(tr('Opening balance (SAR)'), child: TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0'))),
+          Labeled(tr('Opening balance (SAR)'), child: TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration(hintText: '0'))),
           _fieldHint('Previous due owed by customer'),
           Labeled(tr('Notes'), child: TextField(controller: notes, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Optional')))),
         ]),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
-        FilledButton(
+        SaveButton(
           key: const Key('nc-save'),
           onPressed: () async {
             if (n.text.trim().isEmpty) return toast('Name is required', error: true);
             String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();
             final payload = {
-              'name': n.text.trim(), 'phone': t(phone), 'opening_due': double.tryParse(opening.text) ?? 0,
+              'name': n.text.trim(), 'phone': t(phone), 'opening_due': needNum(opening.text, tr('Opening balance (SAR)')),
               'address': t(address), 'vat_number': t(vat), 'notes': t(notes),
             };
             try {

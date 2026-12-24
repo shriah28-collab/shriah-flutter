@@ -65,7 +65,7 @@ class _PaymentInState extends State<_PaymentIn> {
   }
 
   Future<void> _save(bool share) async {
-    final a = double.tryParse(amount.text) ?? 0;
+    final a = parseNum(amount.text) ?? 0;
     if (c == null) return toast('Pick a customer', error: true);
     if (a <= 0) return toast('Enter amount', error: true);
     setState(() => saving = true);
@@ -119,7 +119,7 @@ class _PaymentInState extends State<_PaymentIn> {
 
   @override
   Widget build(BuildContext context) {
-    final due = bal?.currentDue ?? 0, a = double.tryParse(amount.text) ?? 0, left = due - a;
+    final due = bal?.currentDue ?? 0, a = parseNum(amount.text) ?? 0, left = due - a;
     return SheetDialog(
       icon: const Icon(Lucide.wallet, size: 18, color: _green),
       title: Text(tr('Payment In')),
@@ -143,7 +143,7 @@ class _PaymentInState extends State<_PaymentIn> {
                 child: TextField(
                   key: const Key('payin-amount'),
                   controller: amount,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   decoration: const InputDecoration(hintText: '0.00', contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 11)),
                   onChanged: (_) => setState(() {}),
@@ -256,7 +256,7 @@ class _AdvancesState extends State<_Advances> {
   }
 
   Future<void> _allocate() => _run(() async {
-        final a = double.tryParse(amount.text) ?? 0;
+        final a = parseNum(amount.text) ?? 0;
         if (a <= 0) throw Exception(tr('Enter amount'));
         if (note.text.trim().isEmpty) throw Exception(tr('Write a reason'));
         request ??= uuidV4();
@@ -305,7 +305,7 @@ class _AdvancesState extends State<_Advances> {
                       onChanged: (v) => setState(() { invoice = v; request = null; }),
                     ),
                   ),
-                  Labeled(tr('Allocation amount'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => request = null)),
+                  Labeled(tr('Allocation amount'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, onChanged: (_) => request = null)),
                   Labeled(tr('Reason'), child: TextField(controller: note, maxLength: 500, decoration: const InputDecoration(counterText: ''))),
                   const SizedBox(height: 14),
                   FilledButton(onPressed: busy || receipt == null || invoice == null ? null : _allocate, child: Text(tr('Allocate advance'))),
@@ -366,7 +366,7 @@ class _AdvancesState extends State<_Advances> {
                                 onPressed: busy
                                     ? null
                                     : () => _run(() async {
-                                          final a = double.tryParse(editAmount.text) ?? 0;
+                                          final a = parseNum(editAmount.text) ?? 0;
                                           if (a <= 0) throw Exception(tr('Enter a positive receipt amount'));
                                           if (a < toNum(p['allocated_amount'])) throw Exception(tr('The amount cannot be less than what is already allocated'));
                                           final ok = rows(await db.from('pos_payments').update({'amount': a, 'txn_date': editDate, 'notes': editNote.text.trim()}).eq('id', p['id']).select('id'));
@@ -638,8 +638,8 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
     final x = c!;
     if (name.text.trim().isEmpty) return toast('Customer name required', error: true);
     final old = toNum(x['opening_due']).toDouble();
-    final next = opening.text.trim().isEmpty ? 0.0 : double.tryParse(opening.text.trim());
-    final lim = limit.text.trim().isEmpty ? 0.0 : double.tryParse(limit.text.trim());
+    final next = opening.text.trim().isEmpty ? 0.0 : parseNum(opening.text.trim());
+    final lim = limit.text.trim().isEmpty ? 0.0 : parseNum(limit.text.trim());
     if (next == null || lim == null) return toast('Enter a valid number', error: true);
     if (next != old && !canOpening) return toast('Only admin or manager can change opening balance', error: true);
     setState(() => saving = true);

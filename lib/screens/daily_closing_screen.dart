@@ -14,6 +14,8 @@ import '../ui/widgets.dart';
 import 'closing_assistant.dart';
 import '../logic/daily_closing.dart';
 import '../logic/money.dart';
+import '../core/num_input.dart';
+import '../ui/load_state.dart';
 
 const _warehouseTarget = 'Wholesale';
 
@@ -56,29 +58,30 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     _load();
   }
 
+  List<String> failed = const [];
+  String? _loadedDay;
+
   Future<void> _load() async {
-    // Each query is answered on its own: while offline, a table with no local copy contributes
-    // "no data" instead of failing the whole screen (rows(null) already returns an empty list).
-    dynamic part(dynamic Function() fn) =>
-        fn().then<dynamic>(
-          (v) => v,
-          onError: (Object e, StackTrace st) {
-            logError('daily-closing:load', e, st);
-            return null;
-          },
-        );
+    final day = date;
+    if (_loadedDay != day) safeSet(() => d = null); // never show (or save) one day's numbers under another date
+    final p = LoadParts();
+    Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
+    Future<Map<String, dynamic>?> one(String name, dynamic Function() read) => p.get(name, () async => (await read() as Map?)?.cast<String, dynamic>());
     final r = await Future.wait<dynamic>([
-      part(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', date)),
-      part(() => db.from('warehouse_ledger').select().eq('is_deleted', false).eq('txn_date', date)),
-      part(() => db.from('employee_entries').select().eq('is_deleted', false).eq('txn_date', date)),
-      part(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', nextDate).eq('entry_type', 'purchase')),
-      part(() => db.from('transactions').select().eq('is_deleted', false).eq('txn_date', date)),
-      part(() => db.from('shops').select('id,name,status').eq('is_deleted', false)),
-      part(() => db.from('daily_closings').select().eq('is_deleted', false).lt('closing_date', date).order('closing_date', ascending: false).limit(1).maybeSingle()),
-      part(() => db.from('daily_closings').select().eq('is_deleted', false).eq('closing_date', date).maybeSingle()),
-      part(() => db.from('daily_closings').select().eq('is_deleted', false).order('closing_date', ascending: false).limit(30)),
+      list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
+      list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
+      list('Employee entries', () => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
+      list("Tomorrow's purchases", () => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', nextDate).eq('entry_type', 'purchase')),
+      list('Transactions', () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
+      list('Shops', () => db.from('shops').select('id,name,status').eq('is_deleted', false)),
+      one('Previous closing', () => db.from('daily_closings').select().eq('is_deleted', false).lt('closing_date', day).order('closing_date', ascending: false).limit(1).maybeSingle()),
+      one("This day's closing", () => db.from('daily_closings').select().eq('is_deleted', false).eq('closing_date', day).maybeSingle()),
+      list('Closing history', () => db.from('daily_closings').select().eq('is_deleted', false).order('closing_date', ascending: false).limit(30)),
     ]);
-    if (!mounted) return;
+    if (!mounted || day != date) return;
+    failed = p.failed.where((f) => f != 'Closing history').toList();
+    if (failed.isNotEmpty) return setState(() {}); // a closing made from part of the day would be wrong for good
+    _loadedDay = day;
     final x = _Day()
       ..shopEntries = rows(r[0])
       ..whEntries = rows(r[1])
@@ -162,10 +165,16 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
   @override
   Widget build(BuildContext context) {
     if (err != null && d == null) return ErrorView(err!, onRetry: _load);
+    if (failed.isNotEmpty) {
+      return ListView(padding: const EdgeInsets.all(14), children: [
+        MissingParts(failed, _load),
+        Text(tr('The closing opens when the whole day is loaded, so a wrong total can never be saved.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
+      ]);
+    }
     if (d == null) return const Loading();
     final x = d!;
     final suggestedOpening = toNum(x.prev?['counted_cash']).toDouble();
-    final openingCash = openingLocked ? suggestedOpening : (openingOverride.isEmpty ? suggestedOpening : (double.tryParse(openingOverride) ?? 0));
+    final openingCash = openingLocked ? suggestedOpening : (parseNum(openingOverride) ?? suggestedOpening);
     final autoDistTotal = autoDistribution.fold<double>(0, (s, r) => s + r.amount);
     final distTotal = distribution.fold<double>(0, (s, r) => s + r.amount);
     final counted = holders.fold<double>(0, (s, h) => s + h.amount);
@@ -307,7 +316,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                   initialValue: openingOverride,
                   autofocus: true,
                   textAlign: TextAlign.end,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(hintText: '$suggestedOpening'),
                   onChanged: (v) => setState(() => openingOverride = v),
@@ -367,7 +376,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                           child: TextFormField(
                             initialValue: distribution[i].amount == 0 ? '' : '${distribution[i].amount}',
                             textAlign: TextAlign.end,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                             onChanged: (v) => setState(() => distribution[i] = (name: distribution[i].name, amount: round2(v))),
                           ),
                         ),
@@ -430,7 +439,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       key: Key('holder-$i'),
                       initialValue: holders[i].amount == 0 ? '' : '${holders[i].amount}',
                       textAlign: TextAlign.end,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       decoration: const InputDecoration(hintText: '0'),
                       onChanged: (v) => setState(() => holders[i].amount = round2(v)),
@@ -675,7 +684,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: FilledButton.icon(
+                child: SaveButton.icon(
                   style: solidButton(AppColors.danger),
                   onPressed: () async {
                     if (!await confirm(s, 'Delete this closing?', message: '${c['closing_date']}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}', danger: true, ok: 'Delete')) return;

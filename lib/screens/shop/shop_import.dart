@@ -14,6 +14,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
+import '../../core/num_input.dart';
 
 const _headerMap = {
   'date': 'date', 'txn date': 'date', 'transaction date': 'date', 'sale date': 'date',
@@ -50,7 +51,8 @@ String _parseDate(dynamic v) {
   return '';
 }
 
-double _parseNum(dynamic v) => v is num ? v.toDouble() : (double.tryParse('${v ?? ''}'.replaceAll(RegExp(r'[^\d.\-]'), '')) ?? 0);
+/// Empty = 0. Something that is not a number is an error on that row, never a silent 0.
+double? _parseNum(dynamic v) => v is num ? v.toDouble() : ('${v ?? ''}'.trim().isEmpty ? 0 : parseNum('$v'.replaceAll(RegExp(r'(sar|sr|ر\.?س\.?|ريال)', caseSensitive: false), '').trim()));
 
 dynamic _cell(Data? c) {
   final v = c?.value;
@@ -97,6 +99,7 @@ List<List<dynamic>> _csv(String text) {
 
 class _Row {
   final int idx;
+  final String id = uuidV4(); // the same row sent again stays one row
   final String date, shopName, cashierName;
   final double pos, cash, bank, credit;
   String? shopId, cashierId;
@@ -124,6 +127,8 @@ class _ShopImportPageState extends State<_ShopImportPage> {
   String stage = 'upload', fileName = '';
   List<_Row> rowsP = [];
   double progress = 0;
+  bool withDuplicates = false;
+  List<_Row> get _chosen => rowsP.where((x) => x.errors.isEmpty && (withDuplicates || !x.duplicate)).toList();
   ({int ok, List<(int, String)> failed})? result;
 
   Future<void> _template() async {
@@ -167,8 +172,10 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       for (var i = 1; i < table.length; i++) {
         final row = table[i];
         if (row.every((c) => c == null || '$c'.trim().isEmpty)) continue;
-        final x = _Row(i + 1, _parseDate(get(row, 'date')), '${get(row, 'shopName') ?? ''}'.trim(), '${get(row, 'cashierName') ?? ''}'.trim(), _parseNum(get(row, 'posSale')), _parseNum(get(row, 'cashSale')),
-            _parseNum(get(row, 'bankSale')), _parseNum(get(row, 'creditSale')));
+        final amounts = [for (final f in const ['posSale', 'cashSale', 'bankSale', 'creditSale']) _parseNum(get(row, f))];
+        final x = _Row(i + 1, _parseDate(get(row, 'date')), '${get(row, 'shopName') ?? ''}'.trim(), '${get(row, 'cashierName') ?? ''}'.trim(), amounts[0] ?? 0, amounts[1] ?? 0, amounts[2] ?? 0, amounts[3] ?? 0);
+        if (amounts.contains(null)) x.errors.add('An amount is not a number');
+        if (x.date.isNotEmpty && x.date.compareTo(riyadhToday()) > 0) x.errors.add('The date is in the future');
         if (x.date.isEmpty) x.errors.add('Invalid/missing date');
         if (x.shopName.isEmpty) x.errors.add('Missing shop');
         x.shopId = x.shopName.isEmpty ? null : shopByName[x.shopName.toLowerCase()];
@@ -185,8 +192,8 @@ class _ShopImportPageState extends State<_ShopImportPage> {
         final ex = rows(await fetchAllRows(() => db.from('shop_entries').select('txn_date,shop_id,cashier_id,cash_sale,bank_sale,credit_sale').eq('entry_type', 'sale').eq('is_deleted', false).gte('txn_date', dates.first).lte('txn_date', dates.last).order('id')));
         String key(String d, String? s, String? c, double t) => '$d|$s|${c ?? ''}|${t.toStringAsFixed(2)}';
         final dup = {for (final e in ex) key('${e['txn_date']}', '${e['shop_id']}', e['cashier_id']?.toString(), toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']).toDouble())};
-        for (final x in parsed) {
-          if (x.shopId != null && dup.contains(key(x.date, x.shopId, x.cashierId, x.total))) {
+        for (final x in parsed.where((x) => x.errors.isEmpty)) {
+          if (!dup.add(key(x.date, x.shopId, x.cashierId, x.total))) {
             x.duplicate = true;
             x.warnings.add('Possible duplicate');
           }
@@ -202,7 +209,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
   }
 
   Future<void> _import() async {
-    final valid = rowsP.where((x) => x.errors.isEmpty).toList();
+    final valid = _chosen;
     if (valid.isEmpty) return toast('No valid rows to import', error: true);
     setState(() {
       stage = 'importing';
@@ -212,19 +219,27 @@ class _ShopImportPageState extends State<_ShopImportPage> {
     var ok = 0;
     for (var i = 0; i < valid.length; i += 25) {
       final batch = valid.skip(i).take(25).toList();
-      try {
-        await db.from('shop_entries').insert([
-          for (final x in batch)
+      Future<void> send(List<_Row> l) => db.from('shop_entries').insert([
+          for (final x in l)
             {
+              'id': x.id,
               'txn_date': x.date, 'shop_id': x.shopId, 'cashier_id': x.cashierId, 'entry_type': 'sale',
               'pos_sale': x.pos, 'cash_sale': x.cash, 'bank_sale': x.bank, 'credit_sale': x.credit, 'difference': x.diff,
               'purchase_amount': 0, 'expense_amount': 0, 'withdraw_amount': 0, 'notes': 'Imported from file', 'created_by': AppSession.instance.user!.id,
             },
         ]);
+      try {
+        await send(batch);
         ok += batch.length;
-      } catch (e) {
+      } catch (_) {
+        // One bad row stops its whole group, so each row of the group is tried alone and gets its own answer.
         for (final x in batch) {
-          failed.add((x.idx, friendlyError(e)));
+          try {
+            await send([x]);
+            ok++;
+          } catch (e) {
+            '$e'.contains('23505') ? ok++ : failed.add((x.idx, friendlyError(e)));
+          }
         }
       }
       setState(() => progress = (i + batch.length) / valid.length);
@@ -316,7 +331,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final valid = rowsP.where((x) => x.errors.isEmpty).toList();
+    final valid = _chosen, dups = rowsP.where((x) => x.duplicate).length;
     final bad = rowsP.where((x) => x.errors.isNotEmpty).toList();
     final grey = TextStyle(fontSize: 12, color: AppColors.muted);
     const bold = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
@@ -381,9 +396,19 @@ class _ShopImportPageState extends State<_ShopImportPage> {
                 const SizedBox(width: 8),
                 _stat('Errors', bad.length, AppColors.danger),
                 const SizedBox(width: 8),
-                _stat('Duplicates', rowsP.where((x) => x.duplicate).length, AppColors.warning),
+                _stat('Duplicates', dups, AppColors.warning),
               ]),
               const SizedBox(height: 12),
+              if (dups > 0)
+                CheckboxListTile(
+                  key: const Key('si-dups'),
+                  value: withDuplicates,
+                  onChanged: (v) => setState(() => withDuplicates = v ?? false),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(tr('Import the duplicates too'), style: bold),
+                  subtitle: Text(tr('The same date, shop, cashier and total is already saved. These rows are skipped unless you tick this.'), style: grey),
+                ),
               _tableView(),
               if (bad.isNotEmpty)
                 _box(tone: AppColors.danger, [

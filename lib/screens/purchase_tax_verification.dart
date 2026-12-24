@@ -203,11 +203,13 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                   : 'split';
   final atts = <PickedFile>[if (prefill?.file != null) prefill!.file!];
   var saving = false;
+  // Set once the entry is in the database: a second Save (a picture did not go up) edits it, never adds another.
+  String? savedId = edit == null ? null : '${edit['id']}';
   // Same company + same invoice number already saved? Warn while typing (the database also blocks it).
   String? dupDate;
   Timer? dupTimer;
   final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
-      final rateBp = treatment == 'standard' ? ((double.tryParse(rate.text) ?? 0) * 100).round() : 0;
+      final rateBp = treatment == 'standard' ? ((parseNum(rate.text) ?? 0) * 100).round() : 0;
       final calc = computeVat(parseSAR(amount.text) ?? 0, mode, rateBp);
       final cashH = payMode == 'cash' ? calc.gross : payMode == 'split' ? parsePayment(cashC.text) : 0;
       final bankH = payMode == 'bank' ? calc.gross : payMode == 'split' ? parsePayment(bankC.text) : 0;
@@ -223,6 +225,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
       Future<void> save() async {
         if (saving) return;
         try {
+          if (rate.text.trim().isNotEmpty) needNum(rate.text, tr('VAT Rate (%)'));
           if (purchase && companyId == null) throw Exception('Choose a company');
           if (purchase && invoice.text.trim().isEmpty) throw Exception('Tax Invoice Number is required.');
           final amt = parseSAR(amount.text);
@@ -242,13 +245,16 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             });
           }
           set(() => saving = true);
-          final saved = edit != null
-              ? await db.from('pt_entries').update(row).eq('id', edit['id']).select('id').single()
-              : await db.from('pt_entries').insert(row).select('id').single();
-          for (final f in atts) {
-            final path = '${saved['id']}/${DateTime.now().microsecondsSinceEpoch}.${f.ext}';
+          if (savedId != null) {
+            await db.from('pt_entries').update(row).eq('id', savedId!).select('id').single();
+          } else {
+            savedId = '${(await db.from('pt_entries').insert(row).select('id').single())['id']}';
+          }
+          for (final f in [...atts]) {
+            final path = '$savedId/${DateTime.now().microsecondsSinceEpoch}.${f.ext}';
             await db.storage.from(ptAttBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: f.contentType));
-            await db.from('pt_entry_attachments').insert({'entry_id': saved['id'], 'path': path, 'file_name': f.name, 'content_type': f.contentType, 'size_bytes': f.bytes.length});
+            await db.from('pt_entry_attachments').insert({'entry_id': savedId, 'path': path, 'file_name': f.name, 'content_type': f.contentType, 'size_bytes': f.bytes.length});
+            atts.remove(f); // sent: not again on a second try
           }
           final moved = entryDay != date;
           toast(edit != null ? 'Entry updated' : (moved ? 'Saved to $entryDay' : 'Saved'));
@@ -256,6 +262,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
           if (ctx.mounted) Navigator.pop(ctx, true);
         } catch (e) {
           set(() => saving = false);
+          if (edit == null && savedId != null) return toast('The entry is saved, but a picture did not go up. Press Save again to send only the picture.', error: true);
           if ('$e'.contains('23505')) return toast('This company already has a purchase with this Tax Invoice Number', error: true);
           if (edit != null && handleEntryRuleError(e)) return;
           ptError(e);
@@ -271,7 +278,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
         final vatQ = (q[2] ?? '').replaceAll(RegExp(r'\D'), '');
         final co = vatQ.isEmpty ? null : companies.where((c) => '${c['vat_number'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == vatQ).firstOrNull;
         final day = RegExp(r'^\d{4}-\d{2}-\d{2}').firstMatch(q[3] ?? '')?.group(0);
-        final tot = double.tryParse(q[4] ?? '');
+        final tot = parseNum(q[4] ?? '');
         set(() {
           if (co != null) {
             companyId = '${co['id']}';
@@ -390,7 +397,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
           ],
           Labeled(
             tr(purchase ? (mode == 'inclusive' ? 'Purchase After Tax (SAR)' : 'Purchase Before Tax (SAR)') : 'Amount (SAR)'),
-            child: TextField(key: const Key('pt-amount'), controller: amount, keyboardType: money, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {})),
+            child: TextField(key: const Key('pt-amount'), controller: amount, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {})),
           ),
           if (purchase) ...[
             fold(Lucide.percent, 'VAT Settings', '${tr(_treat[treatment]!)} · ${tr(_class[klass]!)} · ${treatment == 'standard' ? '${rate.text}%' : '0%'}', [
@@ -398,7 +405,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                 Labeled(tr('VAT Treatment'), child: SelectBox(value: treatment, options: [for (final e in _treat.entries) (e.key, e.value)], onChanged: (v) => set(() => treatment = v))),
                 Labeled(tr('Classification'), child: SelectBox(value: klass, options: [for (final e in _class.entries) (e.key, e.value)], onChanged: (v) => set(() => klass = v))),
               ),
-              Labeled(tr('VAT Rate (%)'), child: TextField(controller: rate, enabled: treatment == 'standard', keyboardType: money, onChanged: (_) => set(() {}))),
+              Labeled(tr('VAT Rate (%)'), child: TextField(controller: rate, enabled: treatment == 'standard', keyboardType: money, inputFormatters: numInput, onChanged: (_) => set(() {}))),
             ]),
             const SizedBox(height: 14),
             Text(tr('Payment Type'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
@@ -418,8 +425,8 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             ),
             if (payMode == 'split')
               pair(
-                Labeled(tr('Cash Amount (SAR)'), child: TextField(controller: cashC, keyboardType: money, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {}))),
-                Labeled(tr('Bank Amount (SAR)'), child: TextField(controller: bankC, keyboardType: money, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {}))),
+                Labeled(tr('Cash Amount (SAR)'), child: TextField(controller: cashC, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {}))),
+                Labeled(tr('Bank Amount (SAR)'), child: TextField(controller: bankC, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00'), onChanged: (_) => set(() {}))),
               ),
             NumberStrip([('Cash Paid', payErr != null ? '—' : fsar(pay.cash)), ('Bank Paid', payErr != null ? '—' : fsar(pay.bank)), ('Remaining Due', payErr != null ? '—' : fsar(pay.due))], color: payErr != null ? AppColors.danger : null),
             if (payErr != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(payErr), style: const TextStyle(color: AppColors.danger, fontSize: 12))),

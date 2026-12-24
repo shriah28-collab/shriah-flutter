@@ -20,7 +20,8 @@ class LocationTracker extends ChangeNotifier with WidgetsBindingObserver {
   LocationTracker._();
   static final instance = LocationTracker._();
 
-  static const _queueKey = 'erp_loc_queue';
+  /// Waiting points belong to one user: the next person on this phone never sends them.
+  String get _queueKey => 'erp_loc_queue_${db.auth.currentUser?.id ?? 'none'}';
   static const _minMeters = 25.0;
   static const _minMs = 12000;
   static const _movingMs = 15000; // while driving: a fix every 15 s, so stops and starts are timed to the minute

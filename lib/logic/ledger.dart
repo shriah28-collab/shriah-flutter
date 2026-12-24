@@ -1,36 +1,29 @@
 // Ledger math shared by Home, WholeSale, Shop and Employees. Moved unchanged from core/calc.dart
-// so it can be unit-tested. Pure: no database, no UI.
+// so it can be unit-tested. Pure: no database, no UI. Sums over whole tables come from the database
+// (supabase/sql/stabilization/04_totals.sql); here they are only combined.
 import '../core/format.dart';
+import 'money.dart';
 
 // ---------- wholesale value ----------
-double unallocatedPaymentAmount(Map p) =>
-    ((toNum(p['amount']) * 100).round() - (toNum(p['allocated_amount']) * 100).round()) / 100;
+double unallocatedPaymentAmount(Map p) => diffSar(p['amount'], p['allocated_amount']);
 
+/// Numbers of the database function wholesale_totals, plus the company opening.
+/// What customers owe ([receivable]) and what we owe customers ([customerAdvance]) are two different numbers:
+/// one customer's advance never hides another customer's debt.
 class WholesaleFinancials {
-  final double currentStock, receivable, warehouseValue, convertedToCash, openingBalance, openingDue, salesDue, paidIn, wholesaleExpenses;
-  WholesaleFinancials(this.currentStock, this.receivable, this.warehouseValue, this.convertedToCash, this.openingBalance,
-      this.openingDue, this.salesDue, this.paidIn, this.wholesaleExpenses);
-  double get netAfterExpenses => convertedToCash - wholesaleExpenses;
-}
+  final double currentStock, receivable, customerAdvance, openingBalance, openingDue, salesDue, paidIn, wholesaleExpenses;
+  const WholesaleFinancials({this.currentStock = 0, this.receivable = 0, this.customerAdvance = 0, this.openingBalance = 0, this.openingDue = 0, this.salesDue = 0, this.paidIn = 0, this.wholesaleExpenses = 0});
 
-/// Stock value (negative stock / cost count as 0) + receivable (opening due + sales due − unallocated
-/// payments in, never below 0). Converted to cash = company opening − (stock + receivable).
-WholesaleFinancials computeWholesaleFinancials(double opening, List<Map<String, dynamic>> products, List<Map<String, dynamic>> customers,
-    List<Map<String, dynamic>> sales, List<Map<String, dynamic>> payments, List<Map<String, dynamic>> expensesRows) {
-  double currentStock = 0;
-  for (final p in products) {
-    final qty = toNum(p['stock']).toDouble();
-    final cost = toNum(p['purchase_price']).toDouble();
-    currentStock += (qty < 0 ? 0 : qty) * (cost < 0 ? 0 : cost);
+  factory WholesaleFinancials.fromServer(double opening, Map j) {
+    double n(String k) => toNum(j[k]).toDouble();
+    return WholesaleFinancials(currentStock: n('stock'), receivable: n('receivable'), customerAdvance: n('customer_advance'), openingBalance: opening,
+        openingDue: n('opening_due'), salesDue: n('sales_due'), paidIn: n('paid_in'), wholesaleExpenses: n('expenses'));
   }
-  final openingDue = customers.fold<double>(0, (s, x) => s + toNum(x['opening_due']));
-  final dueSum = sales.fold<double>(0, (s, x) => s + toNum(x['due_amount']));
-  final paidIn = payments.where((p) => p['kind'] == 'payment_in').fold<double>(0, (s, x) => s + unallocatedPaymentAmount(x));
-  final rec = openingDue + dueSum - paidIn;
-  final receivable = rec < 0 ? 0.0 : rec;
-  final value = currentStock + receivable;
-  final expenses = expensesRows.fold<double>(0, (s, x) => s + toNum(x['amount']));
-  return WholesaleFinancials(currentStock, receivable, value, opening - value, opening, openingDue, dueSum, paidIn, expenses);
+
+  /// Stock + what customers owe − advances that belong to customers.
+  double get warehouseValue => diffSar(sumSar([currentStock, receivable]), customerAdvance);
+  double get convertedToCash => diffSar(openingBalance, warehouseValue);
+  double get netAfterExpenses => diffSar(convertedToCash, wholesaleExpenses);
 }
 
 // ---------- shop cash position ----------
@@ -82,28 +75,47 @@ ShopPositions computeShopPositions(List<Map<String, dynamic>> shops, List<Map<St
   return ShopPositions(byId, totals, total);
 }
 
-// ---------- employee outstanding ----------
-/// Adds total_given / total_received / balance (given − received) / last_activity to each employee.
-List<Map<String, dynamic>> withEmployeeBalances(List<Map<String, dynamic>> emps, List<Map<String, dynamic>> entries) {
-  final m = <String, List<dynamic>>{};
-  for (final e in entries) {
-    final x = m.putIfAbsent('${e['employee_id']}', () => [0.0, 0.0, null]);
-    if (e['entry_type'] == 'given') {
-      x[0] = (x[0] as double) + toNum(e['amount']);
+/// The same positions from the database's sums per shop (shop_entry_sums): no entry is left out, however many there are.
+ShopPositions shopPositionsFromSums(List<Map<String, dynamic>> shops, List<Map<String, dynamic>> sums) {
+  final bySum = {for (final x in sums) '${x['shop_id']}': x};
+  final byId = <String, double>{}, totals = <String, ShopTotals>{};
+  for (final s in shops) {
+    final id = '${s['id']}', x = bySum[id] ?? const {};
+    double n(String k) => toNum(x[k]).toDouble();
+    final t = ShopTotals();
+    if (s['shop_type'] == 'simple_cash') {
+      t.cashIn = n('simple_in');
+      t.simpleExpense = n('simple_out');
+      t.position = diffSar(t.cashIn, t.simpleExpense);
     } else {
-      x[1] = (x[1] as double) + toNum(e['amount']);
+      t.cashSale = n('cash_sale');
+      t.bankWithdraw = n('withdraw_amount');
+      t.purchase = n('purchase_amount');
+      t.expense = n('expense_amount');
+      t.bankSale = n('bank_sale');
+      t.position = diffSar(sumSar([t.cashSale, t.bankWithdraw]), sumSar([t.purchase, t.expense]));
     }
-    final d = e['txn_date']?.toString();
-    if (d != null && (x[2] == null || d.compareTo(x[2] as String) > 0)) x[2] = d;
+    byId[id] = t.position;
+    totals[id] = t;
   }
+  return ShopPositions(byId, totals, sumSar(byId.values));
+}
+
+// ---------- employee outstanding ----------
+/// Adds total_given / total_received / balance (given − received) / last_activity to each employee,
+/// from the database's sums per employee (employee_entry_sums).
+List<Map<String, dynamic>> withEmployeeBalances(List<Map<String, dynamic>> emps, List<Map<String, dynamic>> sums) {
+  final m = {for (final x in sums) '${x['employee_id']}': x};
   return [
     for (final e in emps)
-      () {
-        final x = m['${e['id']}'] ?? [0.0, 0.0, null];
-        return {...e, 'total_given': x[0], 'total_received': x[1], 'balance': (x[0] as double) - (x[1] as double), 'last_activity': x[2]};
-      }(),
+      {
+        ...e,
+        'total_given': toNum(m['${e['id']}']?['given']).toDouble(),
+        'total_received': toNum(m['${e['id']}']?['received']).toDouble(),
+        'balance': diffSar(m['${e['id']}']?['given'], m['${e['id']}']?['received']),
+        'last_activity': m['${e['id']}']?['last_activity']?.toString(),
+      },
   ];
 }
 
-double sumEmployeeOutstanding(List<Map<String, dynamic>> rows) =>
-    rows.fold<double>(0, (s, e) => s + (toNum(e['balance']) > 0 ? toNum(e['balance']).toDouble() : 0));
+double sumEmployeeOutstanding(List<Map<String, dynamic>> rows) => sumSar(rows.map((e) => toNum(e['balance'])).where((b) => b > 0));

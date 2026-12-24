@@ -11,6 +11,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'wholesale/sale_detail.dart';
+import '../logic/shop_totals.dart';
 
 /// Saudi business date — same as reportBusinessDate() on the web (audit BUG-10; was Asia/Dhaka).
 String dhakaToday() => riyadhToday();
@@ -176,7 +177,7 @@ Map<String, num> summarizeShopDay(String shopId, List<Map<String, dynamic>> entr
     s['withdraw'] = s['withdraw']! + toNum(e['withdraw_amount']);
     s['purchase'] = s['purchase']! + toNum(e['purchase_amount']);
   }
-  s['totalSale'] = s['pos']! + s['cash']! + s['bank']! + s['credit']!;
+  s['totalSale'] = shopSale({'cash_sale': s['cash'], 'bank_sale': s['bank'], 'credit_sale': s['credit'], 'due_receivable': s['dueReceivable']});
   return s;
 }
 

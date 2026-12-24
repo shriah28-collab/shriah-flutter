@@ -9,36 +9,31 @@ void main() {
     });
   });
 
-  group('computeWholesaleFinancials', () {
-    final products = [
-      {'stock': 10, 'purchase_price': 5},
-      {'stock': -3, 'purchase_price': 7}, // negative stock counts as 0
-      {'stock': 2, 'purchase_price': -1}, // negative cost counts as 0
-    ];
-    test('stock, receivable, value, converted, expenses', () {
-      final f = computeWholesaleFinancials(
-        10000,
-        products,
-        [{'opening_due': 100}, {'opening_due': 50}],
-        [{'due_amount': 200}, {'due_amount': '30.5'}],
-        [{'kind': 'payment_in', 'amount': 100, 'allocated_amount': 40}, {'kind': 'payment_out', 'amount': 999}],
-        [{'amount': 12}, {'amount': 8}],
-      );
-      expect(f.currentStock, 50);
-      expect(f.openingDue, 150);
-      expect(f.salesDue, 230.5);
-      expect(f.paidIn, 60);
-      expect(f.receivable, 320.5);
-      expect(f.warehouseValue, 370.5);
-      expect(f.convertedToCash, 9629.5);
-      expect(f.wholesaleExpenses, 20);
-      expect(f.netAfterExpenses, 9609.5);
+  group('WholesaleFinancials', () {
+    // The database sends sums (04_totals.sql); the app only combines them.
+    final f = WholesaleFinancials.fromServer(10000, {'stock': 50, 'receivable': '320.5', 'customer_advance': 20.5, 'opening_due': 150, 'sales_due': 230.5, 'paid_in': 60, 'expenses': 20});
+    test('value = stock + receivable − advances', () {
+      expect((f.currentStock, f.receivable, f.customerAdvance), (50.0, 320.5, 20.5));
+      expect(f.warehouseValue, 350);
+      expect(f.convertedToCash, 9650);
+      expect(f.netAfterExpenses, 9630);
     });
-    test('receivable never goes below zero', () {
-      final f = computeWholesaleFinancials(0, [], [{'opening_due': 10}], [], [{'kind': 'payment_in', 'amount': 1000}], []);
-      expect(f.receivable, 0);
-      expect(f.warehouseValue, 0);
+    test("MON-02: one customer's advance does not hide another customer's due", () {
+      // A owes 5,000, B paid 3,000 in advance: we have 5,000 to collect and 3,000 to give back.
+      final x = WholesaleFinancials.fromServer(0, {'receivable': 5000, 'customer_advance': 3000});
+      expect((x.receivable, x.customerAdvance, x.warehouseValue), (5000.0, 3000.0, 2000.0));
     });
+    test('no float dust', () => expect(WholesaleFinancials.fromServer(0, {'stock': .1, 'receivable': .2}).warehouseValue, .3));
+  });
+
+  test("shopPositionsFromSums gives the same answer as adding every entry", () {
+    final shops = [{'id': 'a', 'shop_type': 'full_erp'}, {'id': 'b', 'shop_type': 'simple_cash'}, {'id': 'c', 'shop_type': 'full_erp'}];
+    final p = shopPositionsFromSums(shops, [
+      {'shop_id': 'a', 'cash_sale': 100, 'bank_sale': 50, 'withdraw_amount': 30, 'purchase_amount': 40, 'expense_amount': 10},
+      {'shop_id': 'b', 'simple_in': 70, 'simple_out': '20', 'purchase_amount': 99},
+    ]);
+    expect((p.byId['a'], p.byId['b'], p.byId['c'], p.total), (80.0, 50.0, 0.0, 130.0));
+    expect(p.totalsById['a']!.bankSale, 50);
   });
 
   group('computeShopPositions', () {
@@ -79,9 +74,8 @@ void main() {
         {'id': 'e2', 'name': 'B'},
         {'id': 'e3', 'name': 'C'},
       ], [
-        {'employee_id': 'e1', 'entry_type': 'given', 'amount': 500, 'txn_date': '2026-11-01'},
-        {'employee_id': 'e1', 'entry_type': 'received', 'amount': 200, 'txn_date': '2026-12-01'},
-        {'employee_id': 'e2', 'entry_type': 'received', 'amount': 100, 'txn_date': '2026-10-01'},
+        {'employee_id': 'e1', 'given': 500, 'received': 200, 'last_activity': '2026-12-01'},
+        {'employee_id': 'e2', 'given': 0, 'received': 100, 'last_activity': '2026-10-01'},
       ]);
       expect(l[0]['balance'], 300);
       expect(l[0]['last_activity'], '2026-12-01');

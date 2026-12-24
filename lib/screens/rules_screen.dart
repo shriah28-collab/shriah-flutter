@@ -37,7 +37,7 @@ class RbaData {
 
 Future<RbaData> loadRba() async {
   final r = await Future.wait<dynamic>([
-    db.from('profiles').select('id,full_name,username,email,mobile,is_disabled'),
+    db.from('profiles').select('id,full_name,username,email,mobile,is_disabled').isFilter('deleted_at', null),
     db.from('user_roles').select('user_id,role'),
     db.from('rba_roles').select('id,name,description,icon,status').order('name'),
     db.from('rba_role_permissions').select('role_id,permission_key'),
@@ -239,7 +239,7 @@ class _RulesScreenState extends State<RulesScreen> {
               await reload();
             case 'delete':
               if (!await confirm(context, '${tr('Delete')} ${u['name']}?',
-                  message: tr('This permanently deletes the login account and its role assignments. Business records they created stay. This cannot be undone. To stop someone from logging in without deleting, use Disable User.'),
+                  message: tr('The login account and its roles are removed and they can never log in again. Everything they entered stays, with their name. To stop a login for a while, use Disable User.'),
                   ok: 'Delete User',
                   danger: true)) return;
               await callServer('flutter-rba', 'deleteRbaUser', {'user_id': u['id']});
@@ -618,7 +618,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
           );
       return Scaffold(
         appBar: SheetBar(title: Text(tr(assign == null ? 'Assign role' : 'Edit assignment'))),
-        bottomNavigationBar: FormFooter(FilledButton(
+        bottomNavigationBar: FormFooter(SaveButton(
           key: const Key('rba-assign-save'),
           onPressed: busy || roleId == null ? null : () async {
             set(() => busy = true);

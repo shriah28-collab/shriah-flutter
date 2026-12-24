@@ -43,3 +43,16 @@ double returnLineValue({required num sold, required num already, required num fr
     cashOut: cash ? diffSar(value, dueReduce) : 0,
   );
 }
+
+/// What the customer gets back for returned goods: his share of what the bill really charged
+/// (a discount on the bill lowers every line the same way). The last pieces take the rest of the bill,
+/// so all returns together are exactly the bill. Same rule as process_sales_return in the database.
+double returnNet({required double gross, required num subtotal, required num total, required num returnedBefore, required bool lastPieces}) {
+  final left = _atLeast0(diffSar(total, returnedBefore));
+  if (lastPieces) return left;
+  final net = subtotal > 0 ? round2(gross * total / subtotal) : gross;
+  return net < left ? net : left;
+}
+
+/// A quantity for an input field: 2, 1.5, 0.333 (never rounded to a whole number).
+String qtyText(num q) => q % 1 == 0 ? q.toStringAsFixed(0) : double.parse(q.toStringAsFixed(3)).toString();

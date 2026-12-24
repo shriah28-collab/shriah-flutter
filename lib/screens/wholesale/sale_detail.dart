@@ -15,6 +15,8 @@ import '../../ui/widgets.dart';
 import 'invoice.dart';
 import 'pos_screen.dart';
 import 'wh_data.dart';
+import '../../core/num_input.dart';
+import '../../logic/sale_math.dart';
 
 double chargeableQty(Map it) {
   final q = toNum(it['qty']) - toNum(it['free_qty']);
@@ -146,10 +148,8 @@ class _SaleDetailState extends State<_SaleDetail> {
 
   ({double subtotal, double tax, double total}) get totals {
     final l = editing ? items : (sale!['items'] as List? ?? []).cast<Map>();
-    final sub = l.fold<double>(0, (s, x) => s + chargeableQty(x) * toNum(x['price']).toDouble());
-    final tax = sub - sub / 1.15;
-    final tot = sub - (editing ? double.tryParse(discount.text) ?? 0 : toNum(sale!['discount']).toDouble());
-    return (subtotal: sub, tax: tax < 0 ? 0 : tax, total: tot < 0 ? 0 : tot);
+    final t = saleTotals([for (final x in l) (qty: toNum(x['qty']), free: toNum(x['free_qty']), price: toNum(x['price']))], editing ? parseNum(discount.text) ?? 0 : toNum(sale!['discount']));
+    return (subtotal: t.subtotal, tax: t.vat, total: t.total);
   }
 
   void _add(Map p) {
@@ -168,7 +168,15 @@ class _SaleDetailState extends State<_SaleDetail> {
   Future<void> _save() async {
     if (items.isEmpty) return toast('Add at least one item', error: true);
     final o = sale!, t = totals;
-    final paidV = double.tryParse(paid.text) ?? 0, discV = double.tryParse(discount.text) ?? 0;
+    final double paidV, discV;
+    try {
+      paidV = needNum(paid.text, tr('Paid amount'));
+      discV = needNum(discount.text, tr('Discount'));
+      if (discV > t.subtotal) throw const InputError('The discount is more than the bill');
+      if (items.any((i) => !(toNum(i['qty']) > 0))) throw const InputError('Every line needs a quantity');
+    } on InputError catch (e) {
+      return toastError(e);
+    }
     if (paidTooMuch(paidV, t.total)) {
       return toast('Paid is more than the invoice total. Enter the invoice total and record the extra as a customer advance payment.', error: true);
     }
@@ -348,10 +356,10 @@ class _SaleDetailState extends State<_SaleDetail> {
                   key: ValueKey('q-$i-$fk'),
                   initialValue: _q(it['qty']),
                   textAlign: TextAlign.center,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                   style: const TextStyle(fontSize: 14),
                   decoration: const InputDecoration(filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: pad),
-                  onChanged: (v) => setState(() => it['qty'] = double.tryParse(v) ?? 0),
+                  onChanged: (v) => setState(() => it['qty'] = parseNum(v) ?? 0),
                 ),
               ),
               b(Lucide.plus, () => step(1)),
@@ -363,10 +371,10 @@ class _SaleDetailState extends State<_SaleDetail> {
               key: ValueKey('p-$i-$fk'),
               initialValue: _q(it['price']),
               textAlign: TextAlign.right,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
               style: const TextStyle(fontSize: 14),
               decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
-              onChanged: (v) => setState(() => it['price'] = double.tryParse(v) ?? 0),
+              onChanged: (v) => setState(() => it['price'] = parseNum(v) ?? 0),
             ),
           ),
           IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 15, color: _rose), onPressed: () => setState(() { items.removeAt(i); fk++; })),
@@ -382,7 +390,7 @@ class _SaleDetailState extends State<_SaleDetail> {
       return CardPopup(title: Text(tr('Sale')), children: [error == null ? const SizedBox(height: 140, child: Loading()) : ErrorView(error!)]);
     }
     final t = totals;
-    final paidV = editing ? double.tryParse(paid.text) ?? 0 : toNum(s['paid_amount']).toDouble();
+    final paidV = editing ? parseNum(paid.text) ?? 0 : toNum(s['paid_amount']).toDouble();
     final dueV = editing ? editedDue(t.total, paidV, returned ?? 0) : toNum(s['due_amount']).toDouble();
     final st = '${s['status']}';
     final list = editing ? items : (s['items'] as List? ?? []).cast<Map>();
@@ -444,9 +452,9 @@ class _SaleDetailState extends State<_SaleDetail> {
           ]),
           if (editing) ...[
             Row(children: [
-              Expanded(child: Labeled(tr('Discount'), child: TextField(controller: discount, keyboardType: money, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: '0')))),
+              Expanded(child: Labeled(tr('Discount'), child: TextField(controller: discount, keyboardType: money, inputFormatters: numInput, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: '0')))),
               const SizedBox(width: 8),
-              Expanded(child: Labeled(tr('Paid amount'), child: TextField(controller: paid, keyboardType: money, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: '0')))),
+              Expanded(child: Labeled(tr('Paid amount'), child: TextField(controller: paid, keyboardType: money, inputFormatters: numInput, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: '0')))),
             ]),
             Labeled(
               tr('Method'),

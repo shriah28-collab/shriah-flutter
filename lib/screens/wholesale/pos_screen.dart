@@ -18,6 +18,8 @@ import '../../logic/money.dart';
 import '../../ui/widgets.dart';
 import 'invoice.dart';
 import 'wh_data.dart';
+import '../../core/num_input.dart';
+import '../../logic/sale_math.dart';
 
 class PosLine {
   String productId, name;
@@ -64,12 +66,13 @@ class _PosScreenState extends State<PosScreen> {
   Timer? _deb;
   String stockMode = 'allow_negative';
 
-  double get subtotal => lines.fold(0, (s, l) => s + l.paidQty * l.price);
-  double get discount => double.tryParse(discountC.text) ?? 0;
-  double get total => (subtotal - discount) < 0 ? 0 : subtotal - discount;
-  double get vatPortion => subtotal - subtotal / 1.15;
-  double get paidAmount => sale ? ((double.tryParse(paid.text) ?? 0) < 0 ? 0 : (double.tryParse(paid.text) ?? 0)) : 0;
-  double get dueAmount => sale ? ((total - paidAmount) < 0 ? 0 : total - paidAmount) : 0;
+  SaleTotals get _totals => saleTotals([for (final l in lines) (qty: l.qty, free: l.freeQty, price: l.price)], discount);
+  double get subtotal => _totals.subtotal;
+  double get discount => sale ? parseNum(discountC.text) ?? 0 : 0;
+  double get total => _totals.total;
+  double get vatPortion => _totals.vat;
+  double get paidAmount => sale ? parseNum(paid.text) ?? 0 : 0;
+  double get dueAmount => sale ? editedDue(total, paidAmount, 0) : 0;
 
   @override
   void initState() {
@@ -187,9 +190,9 @@ class _PosScreenState extends State<PosScreen> {
             Text(tr('Create a product and add it to the cart. You can edit full details later.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
             Labeled(tr('Product name *'), child: TextField(controller: name)),
             Row(children: [
-              Expanded(child: Labeled(tr('Sale price'), child: TextField(controller: price, keyboardType: money, decoration: const InputDecoration(hintText: '0.00')))),
+              Expanded(child: Labeled(tr('Sale price'), child: TextField(controller: price, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')))),
               const SizedBox(width: 8),
-              Expanded(child: Labeled(tr('Purchase cost'), child: TextField(controller: cost, keyboardType: money, decoration: const InputDecoration(hintText: '0.00')))),
+              Expanded(child: Labeled(tr('Purchase cost'), child: TextField(controller: cost, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')))),
             ]),
           ]),
         ),
@@ -207,7 +210,7 @@ class _PosScreenState extends State<PosScreen> {
         toast('Product already exists — added to cart');
       } else {
         final r = await db.from('shop_products').insert({
-          'name': n, 'price': double.tryParse(price.text) ?? 0, 'purchase_price': double.tryParse(cost.text) ?? 0, 'stock': 0, 'tax_rate': 15,
+          'name': n, 'price': needNum(price.text, tr('Sale price')), 'purchase_price': needNum(cost.text, tr('Purchase price')), 'stock': 0, 'tax_rate': 15,
           'is_visible': true, 'show_stock': true, 'created_by': AppSession.instance.user!.id,
         }).select('id').single();
         p = await db.from('shop_products_safe').select(productCols).eq('id', r['id']).single();
@@ -230,7 +233,7 @@ class _PosScreenState extends State<PosScreen> {
       return;
     }
     _addOrInc(p);
-    toast('${p['name']} · ${tr('Qty')}: ${lines.firstWhere((l) => l.productId == p['id']).qty.toStringAsFixed(0)}');
+    toast('${p['name']} · ${tr('Qty')}: ${_n(lines.firstWhere((l) => l.productId == p['id']).qty)}');
   }
 
   Future<void> _complete(String action) async {
@@ -256,6 +259,11 @@ class _PosScreenState extends State<PosScreen> {
       if (sale && paidTooMuch(paidAmount, total)) {
         throw Exception(tr('Paid is more than the invoice total. Enter the invoice total and record the extra as a customer advance payment.'));
       }
+      if (sale) {
+        needNum(discountC.text, tr('Discount'));
+        needNum(paid.text, tr('Paid amount'));
+        if (discount > subtotal) throw const InputError('The discount is more than the bill');
+      }
       final s = sd!;
       if (sale && s.restricted) {
         if (widget.editId != null && !s.can('allow_invoice_edit')) throw Exception('Invoice edit is not allowed for your account');
@@ -266,7 +274,7 @@ class _PosScreenState extends State<PosScreen> {
       final payload = <String, dynamic>{
         'items': [for (final l in lines) l.toJson()],
         'subtotal': subtotal,
-        'tax': vatPortion < 0 ? 0 : vatPortion,
+        'tax': vatPortion,
         'total': total,
         'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
       };
@@ -345,7 +353,7 @@ class _PosScreenState extends State<PosScreen> {
   double get totalQty => lines.fold(0, (s, l) => s + l.qty);
   double get freeValue => lines.fold(0, (s, l) => s + l.freeQty * l.price);
   double get estProfit => sale ? lines.fold<double>(0, (s, l) => s + l.paidQty * l.price - l.qty * l.cost) - discount : 0;
-  String _n(num v) => v % 1 == 0 ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  String _n(num v) => qtyText(v);
 
   Future<void> _openPicker() async {
     setState(() => picking = true);
@@ -468,7 +476,7 @@ class _PosScreenState extends State<PosScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: _rose.withValues(alpha: .4))),
-                        child: Text('${tr('Due')} ${dues['${c['id']}']!.toStringAsFixed(0)}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: _rose)),
+                        child: Text('${tr('Due')} ${num2(dues['${c['id']}']!)}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: _rose)),
                       ),
                   ]),
                 ),
@@ -552,7 +560,7 @@ class _PosScreenState extends State<PosScreen> {
               TextField(
                 controller: discountC,
                 enabled: !_discountLocked,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                 decoration: InputDecoration(hintText: tr('Discount (SAR)'), helperText: sd!.restricted ? '${tr('Max')} ${sd!.maxDiscount}%' : null),
               ),
               const SizedBox(height: 8),
@@ -753,7 +761,7 @@ class _PosScreenState extends State<PosScreen> {
           const SizedBox(width: 14),
           Expanded(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${tr('Qty')} ${totalQty.toStringAsFixed(0)}'.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: .4, color: Color(0xE6FFFFFF))),
+              Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${tr('Qty')} ${_n(totalQty)}'.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: .4, color: Color(0xE6FFFFFF))),
               Text(sar(total), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
             ]),
           ),
@@ -784,9 +792,9 @@ class _PosScreenState extends State<PosScreen> {
     final stock = toNum(p['stock']), buy = toNum(p['purchase_price']);
     final id = '${p['id']}';
     void commit() {
-      final n = (double.tryParse(qtyC.text) ?? 0).floorToDouble();
+      final n = parseNum(qtyC.text);
       setState(() => editingQty = null);
-      _setQty(id, n);
+      if (n != null) _setQty(id, n); // an empty or unclear quantity leaves the line as it was
     }
 
     return Padding(
@@ -812,7 +820,7 @@ class _PosScreenState extends State<PosScreen> {
                 Text.rich(
                   TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [
                     TextSpan(text: sar(unit), style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.foreground)),
-                    if (sd!.can('view_purchase_rate') && buy > 1) TextSpan(text: ' · ${tr('Buy')} ${buy.toStringAsFixed(0)}'),
+                    if (sd!.can('view_purchase_rate') && buy > 1) TextSpan(text: ' · ${tr('Buy')} ${num2(buy)}'),
                     TextSpan(text: ' · ${tr('Stock')} ${_n(stock)}', style: stock <= 0 ? const TextStyle(color: _rose) : null),
                   ]),
                   maxLines: 1,
@@ -831,7 +839,8 @@ class _PosScreenState extends State<PosScreen> {
                   controller: qtyC,
                   autofocus: true,
                   textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: numInput,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 9)),
                   onSubmitted: (_) => commit(),
@@ -842,7 +851,7 @@ class _PosScreenState extends State<PosScreen> {
               GestureDetector(
                 onTap: () => setState(() {
                   editingQty = id;
-                  qtyC.text = cart.qty.toStringAsFixed(0);
+                  qtyC.text = qtyText(cart.qty);
                   qtyC.selection = TextSelection(baseOffset: 0, extentOffset: qtyC.text.length);
                 }),
                 child: Container(
@@ -875,7 +884,7 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   void _setPct(String v) {
-    var pct = double.tryParse(v) ?? 0;
+    var pct = parseNum(v) ?? 0;
     if (pct < 0) pct = 0;
     if (sd!.restricted && pct > sd!.maxDiscount) {
       toast('${tr('Maximum allowed discount is')} ${sd!.maxDiscount}%', error: true);
@@ -992,7 +1001,7 @@ class _PosScreenState extends State<PosScreen> {
                       controller: pctC,
                       readOnly: _discountLocked,
                       textAlign: TextAlign.right,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                       style: const TextStyle(fontSize: 14),
                       decoration: const InputDecoration(hintText: '0', contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
                       onChanged: (v) => up(() => _setPct(v)),
@@ -1073,8 +1082,8 @@ class _PosScreenState extends State<PosScreen> {
             DefaultTextStyle.merge(
               style: TextStyle(fontSize: 10, height: 1.35, color: AppColors.muted),
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${totalQty.toStringAsFixed(0)} ${tr('qty')}'),
-                Text('${tr('VAT')} ${num2(vatPortion)}${discount > 0 ? ' · −${discount.toStringAsFixed(0)}' : ''}'),
+                Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${_n(totalQty)} ${tr('qty')}'),
+                Text('${tr('VAT')} ${num2(vatPortion)}${discount > 0 ? ' · −${num2(discount)}' : ''}'),
                 if (sale && sd!.can('view_purchase_rate') && lines.isNotEmpty && estProfit != 0)
                   Text('P/L ${signedMoney(estProfit)}', style: TextStyle(fontWeight: FontWeight.w500, color: estProfit >= 0 ? _green : _rose)),
               ]),
@@ -1191,11 +1200,11 @@ class _CartLineState extends State<_CartLine> {
                   child: TextField(
                     controller: qty,
                     textAlign: TextAlign.center,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     decoration: flat,
                     onChanged: (v) {
-                      final n = double.tryParse(v) ?? 0;
+                      final n = parseNum(v) ?? 0;
                       if (n <= 0) return; // an empty box while typing must not throw the product out of the cart
                       l.qty = n;
                       widget.onChanged();
@@ -1213,11 +1222,11 @@ class _CartLineState extends State<_CartLine> {
                 controller: price,
                 readOnly: widget.priceLocked,
                 onTap: widget.priceLocked ? () => toast('Price change is not allowed for your account', error: true) : null,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                 style: const TextStyle(fontSize: 14),
                 decoration: const InputDecoration(hintText: '0.00', contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
                 onChanged: (v) {
-                  l.price = double.tryParse(v) ?? 0;
+                  l.price = parseNum(v) ?? 0;
                   widget.onChanged();
                 },
               ),

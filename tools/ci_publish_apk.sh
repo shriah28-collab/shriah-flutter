@@ -1,35 +1,24 @@
 #!/usr/bin/env bash
-# Puts an APK in the public "apk" bucket (TEST Supabase project) so the app can update itself
-# with one tap. Usage: ci_publish_apk.sh <test|live> <signed fat apk> <build number>
-# Only the 64-bit ARM libraries are kept: the full APK is ~70 MB, over the 50 MB storage limit,
-# and every phone sold in recent years is 64-bit. The full APK stays on the GitHub release.
-# Uploads as the test admin (E2E_ACCOUNTS secret); a storage policy lets only admins write there.
+# Offers a new build to the phones. Usage: ci_publish_apk.sh <test|live> <signed fat apk> <build number>
+# The channel file and the APK are GitHub release files of this repository, so only the build server
+# can write them. TEST and LIVE have separate channels. tools/release.json holds the oldest allowed
+# build, the percent of phones that get the new one first, and the note the user reads.
+# Going back: put the older commit on main; it is built again with a higher number (Android refuses lower ones).
 set -euo pipefail
 ENV=$1 APK=$2 BUILD=$3
-SB=https://fauqsskztslvkvheubzh.supabase.co
-ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhdXFzc2t6dHNsdmt2aGV1YnpoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTg5MzksImV4cCI6MjExMTg5NDkzOX0.LCpjydo1bUpCYmcIIDx_T9-L6NrlHhWCBDF59zw8Qng'
-
-pw=$(printf '%s' "${E2E_ACCOUNTS:-}" | tr ',' '\n' | sed -n 's/^admin://p' | head -1)
-[ -n "$pw" ] || { echo "no admin account in E2E_ACCOUNTS"; exit 1; }
-th=$(curl -sf -X POST "$SB/functions/v1/flutter-login" -H "apikey: $ANON" -H "Authorization: Bearer $ANON" -H 'Content-Type: application/json' \
-  -d "$(jq -n --arg p "$pw" '{identifier:"admin",password:$p}')" | jq -r '.token_hash // empty')
-[ -n "$th" ] || { echo "login failed"; exit 1; }
-tok=$(curl -sf -X POST "$SB/auth/v1/verify" -H "apikey: $ANON" -H 'Content-Type: application/json' \
-  -d "$(jq -n --arg t "$th" '{type:"magiclink",token_hash:$t}')" | jq -r '.access_token // empty')
-[ -n "$tok" ] || { echo "token failed"; exit 1; }
+REPO=${GITHUB_REPOSITORY:-shriah28-collab/shriah-flutter}
+TAG="update-$ENV" NAME="ShRiAh-ERP-$ENV-$BUILD-arm64.apk"
 
 cp "$APK" /tmp/upd-in.apk
+# Every phone sold in recent years is 64-bit ARM; the full APK stays on the build's own release.
 zip -q -d /tmp/upd-in.apk 'lib/armeabi-v7a/*' 'lib/x86_64/*' 'lib/x86/*' 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.MF' 2>/dev/null || true
-bash tools/ci_sign_apk.sh /tmp/upd-in.apk /tmp/upd-out.apk >/dev/null
-ls -la /tmp/upd-out.apk
+bash tools/ci_sign_apk.sh /tmp/upd-in.apk "/tmp/$NAME" >/dev/null
 
-name="ShRiAh-ERP-$ENV-$BUILD.apk"
-up() { # path content-type file
-  curl -sf -X POST "$SB/storage/v1/object/apk/$1" -H "Authorization: Bearer $tok" -H "apikey: $ANON" \
-    -H "x-upsert: true" -H "cache-control: max-age=30" -H "Content-Type: $2" --data-binary "@$3" >/dev/null
-}
-up "$ENV/$name" application/vnd.android.package-archive /tmp/upd-out.apk
-jq -n --argjson b "$BUILD" --arg u "$SB/storage/v1/object/public/apk/$ENV/$name" --arg s "$(git rev-parse --short HEAD)" \
-  --arg m "$(git log -1 --format=%s | head -c 200)" '{build:$b, url:$u, commit:$s, notes:$m}' > /tmp/latest.json
-up "$ENV/latest.json" application/json /tmp/latest.json
+gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --prerelease --title "In-app update ($ENV)" --notes "Files read by the app itself. Do not delete."
+gh release upload "build-$BUILD" "/tmp/$NAME" -R "$REPO" --clobber
+jq -n --argjson b "$BUILD" --arg u "https://github.com/$REPO/releases/download/build-$BUILD/$NAME" --arg c "$(git rev-parse --short HEAD)" \
+  --arg h "$(sha256sum "/tmp/$NAME" | cut -d' ' -f1)" --argjson m "$(jq ".min_build_$ENV // 0" tools/release.json)" \
+  --argjson r "$(jq ".rollout_$ENV // 100" tools/release.json)" --arg n "$(jq -r '.notes // ""' tools/release.json)" \
+  '{build:$b, min_build:$m, rollout:$r, url:$u, sha256:$h, commit:$c, notes:$n}' > /tmp/latest.json
+gh release upload "$TAG" /tmp/latest.json -R "$REPO" --clobber
 echo "published $ENV build $BUILD"

@@ -19,6 +19,8 @@ import '../shell.dart';
 import 'wallet.dart';
 import '../../core/log.dart';
 import '../../ui/offline_bar.dart';
+import '../../core/num_input.dart';
+import '../../logic/money.dart';
 
 part 'employee_profile.dart';
 part 'employee_wallet_tab.dart';
@@ -299,20 +301,11 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       r: emps.fold<double>(0, (s, e) => s + toNum(e['total_received'])),
                     ))
                   : () async {
-                      var qq = db.from('employee_entries').select('entry_type,amount').eq('is_deleted', false);
-                      if (r.from != null) qq = qq.gte('txn_date', r.from!);
-                      if (r.to != null) qq = qq.lte('txn_date', r.to!);
-                      double g = 0, rr = 0;
-                      for (final e in rows(await qq)) {
-                        if (e['entry_type'] == 'given') {
-                          g += toNum(e['amount']);
-                        } else {
-                          rr += toNum(e['amount']);
-                        }
-                      }
+                      final sums = await fetchEmployeeSums(from: r.from, to: r.to);
+                      final g = sumSar(sums.map((x) => x['given'])), rr = sumSar(sums.map((x) => x['received']));
                       return (g: g, r: rr);
                     }(),
-              builder: (c, s) => MoneyStrip([('Total Given', s.data?.g ?? 0, AppColors.danger), ('Total Received', s.data?.r ?? 0, AppColors.success), ('Outstanding', sumEmployeeOutstanding(emps), null)]),
+              builder: (c, s) => MoneyStrip([('Total Given', s.data?.g, AppColors.danger), ('Total Received', s.data?.r, AppColors.success), ('Outstanding', sumEmployeeOutstanding(emps), null)]),
             ),
             if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ]);

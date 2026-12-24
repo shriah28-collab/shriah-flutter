@@ -11,6 +11,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
+import '../core/num_input.dart';
 
 const incomeCategories = ['Rent Income', 'Commission', 'Rebate', 'Other'];
 const expenseCategories = ['Vehicle Expense', 'Office Expense', 'Internet Bill', 'Government Fee', 'Salary', 'Maintenance', 'Other'];
@@ -272,7 +273,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
   Future<void> _opening(String monthKey, double current) async {
     final v = await askOpeningBalance(context, monthKey, current, note: "Carried forward from the previous month's Final Business Profit. Admins only.");
     if (v == null) return;
-    final amt = double.tryParse(v.isEmpty ? '0' : v);
+    final amt = parseNum(v.isEmpty ? '0' : v);
     if (amt == null) return toast('Enter a valid amount', error: true);
     try {
       await db.from('company_opening_balances').upsert({'month': monthKey, 'amount': amt}, onConflict: 'month');
@@ -341,7 +342,7 @@ class _CtFormState extends State<_CtForm> {
   bool saving = false;
 
   Future<void> _save() async {
-    final amt = double.tryParse(amount.text) ?? 0;
+    final amt = parseNum(amount.text) ?? 0;
     if (amt <= 0) return toast('Enter a valid amount', error: true);
     if (category.trim().isEmpty) return toast('Pick a category', error: true);
     setState(() => saving = true);

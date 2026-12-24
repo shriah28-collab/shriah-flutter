@@ -1,24 +1,20 @@
-// VAT math for the 80mm invoice. Integer halalas; prices are VAT-inclusive (15%).
-// Same formula as the web (src/lib/zatca/engine.ts computeFromSale). Pure: no database, no UI.
+// VAT for the 80mm invoice. Integer halalas; prices include 15% VAT.
+// The invoice total is exactly what the customer was charged; VAT is what is inside it, so
+// net + VAT always gives that total (not one halala more or less). Pure: no database, no UI.
 
 int toHalalas(num sar) => (sar * 100).round();
 
 /// Net (excl. VAT) halalas from a VAT-inclusive halala amount.
 int exclOfIncl(num inclH) => (inclH * 100 / 115).round();
 
-/// 15% VAT halalas on a net halala amount.
-int vatOfNet(int netH) => (netH * 15 / 100).round();
-
-/// Lines net = Σ excl(halalas(price) × charged qty) — price is rounded to halalas first, like the web where free qty is not charged (capped at qty);
-/// taxable = excl(sale total), capped by lines net; vat = 15% of taxable; grand = taxable + vat.
-({int lineNet, int taxable, int vat, int grand}) saleVatTotals(List<({num price, num qty, num freeQty})> items, num saleTotal) {
-  var lineNet = 0;
+/// subtotal = goods at their price, free pieces not charged; discount = subtotal − total;
+/// taxable = net part of the total; vat = total − taxable; grand = total.
+({int subtotal, int discount, int taxable, int vat, int grand}) saleVatTotals(List<({num price, num qty, num freeQty})> items, num saleTotal) {
+  var subtotal = 0;
   for (final it in items) {
     final free = it.freeQty > it.qty ? it.qty : it.freeQty;
-    lineNet += exclOfIncl(toHalalas(it.price) * (it.qty - free));
+    subtotal += (toHalalas(it.price) * (it.qty - free)).round();
   }
-  var taxable = exclOfIncl(toHalalas(saleTotal));
-  if (taxable > lineNet) taxable = lineNet;
-  final vat = vatOfNet(taxable);
-  return (lineNet: lineNet, taxable: taxable, vat: vat, grand: taxable + vat);
+  final grand = toHalalas(saleTotal), taxable = exclOfIncl(grand);
+  return (subtotal: subtotal, discount: subtotal > grand ? subtotal - grand : 0, taxable: taxable, vat: grand - taxable, grand: grand);
 }

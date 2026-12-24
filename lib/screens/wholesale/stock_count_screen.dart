@@ -17,6 +17,7 @@ import '../../core/theme.dart';
 import '../../ui/scanner.dart';
 import '../../core/log.dart';
 import '../../ui/widgets.dart';
+import '../../core/num_input.dart';
 
 const reasonOptions = ['Damage', 'Expired', 'Missing', 'Counting Error', 'Supplier Issue', 'Other'];
 
@@ -497,7 +498,7 @@ class _StockCountSessionState extends State<StockCountSession> {
         safeSet(() => message = '${row['name']}');
         final v = await promptText(context, '${row['name']}', hint: blind ? tr('Physical qty') : '${tr('Previous')}: ${_f(row['frozen_qty'])}', initial: row['physical_qty'] == null ? '' : _plain(row['physical_qty']), required: false);
         if (v == null) return;
-        final q = v.trim().isEmpty ? null : double.tryParse(v.trim());
+        final q = v.trim().isEmpty ? null : parseNum(v.trim());
         if (v.trim().isNotEmpty && q == null) return toast('Enter a valid number', error: true);
         if (mounted) _setQty(row, q);
       }
@@ -656,7 +657,7 @@ class _StockCountSessionState extends State<StockCountSession> {
             ),
           ),
           const SizedBox(width: 6),
-          FilledButton(
+          SaveButton(
             key: const Key('sc-scan'),
             style: FilledButton.styleFrom(minimumSize: const Size(46, 42), padding: EdgeInsets.zero),
             onPressed: () async {
@@ -771,7 +772,7 @@ class _CountRowState extends State<_CountRow> {
   void didUpdateWidget(_CountRow old) {
     super.didUpdateWidget(old);
     // Changed by a scan or a reload, not by typing here.
-    if ((double.tryParse(c.text.trim())) != (widget.item['physical_qty'] == null ? null : toNum(widget.item['physical_qty']).toDouble())) c.text = _text;
+    if ((parseNum(c.text.trim())) != (widget.item['physical_qty'] == null ? null : toNum(widget.item['physical_qty']).toDouble())) c.text = _text;
   }
 
   @override
@@ -814,11 +815,11 @@ class _CountRowState extends State<_CountRow> {
             controller: c,
             enabled: !widget.readonly,
             textAlign: TextAlign.center,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             decoration: InputDecoration(hintText: tr('qty'), contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9)),
             onChanged: (v) {
-              final q = double.tryParse(v.trim());
+              final q = parseNum(v.trim());
               if (v.trim().isEmpty || q != null) widget.onChanged(q);
             },
           ),

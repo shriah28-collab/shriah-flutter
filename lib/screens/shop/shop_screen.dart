@@ -24,6 +24,7 @@ import 'shop_report.dart';
 import 'shop_import.dart';
 import '../../core/offline_query.dart';
 import '../../ui/offline_bar.dart';
+import '../../logic/shop_totals.dart';
 
 const _shopTones = [
   Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
@@ -196,7 +197,7 @@ class _ShopScreenState extends State<ShopScreen> {
     final canEdit = a.canShopEntry('edit', e);
     final canDelete = a.canShopEntry('delete', e);
     final canShare = a.canShop('shop.$t.share', shopId: '${e['shop_id']}');
-    final totalSale = toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) - toNum(e['due_receivable']);
+    final totalSale = shopSale(e);
     final synced = switch (t) {
       'sale' => toNum(e['cash_sale']) + toNum(e['bank_sale']),
       'purchase' => -toNum(e['purchase_amount']),

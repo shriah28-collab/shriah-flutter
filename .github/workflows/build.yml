@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 
+env:
+  SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
+
 concurrency:
   group: build-${{ github.ref_name }}
   cancel-in-progress: false
@@ -64,11 +67,18 @@ jobs:
         id: build
         if: steps.unit.outcome == 'success'
         continue-on-error: true
-        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=test --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
+        run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=test --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tee ci_build.txt; exit ${PIPESTATUS[0]}
 
-      - name: Signing key (kept in the Actions cache)
+      - name: Signing key (encrypted, kept in the Actions cache)
+        id: key2
         if: steps.build.outcome == 'success'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
+        with:
+          path: ci-keystore
+          key: shriah-signing-keystore-v2
+      - name: Signing key saved the old way (until protect-signing-key.yml has run)
+        if: steps.build.outcome == 'success' && steps.key2.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
         with:
           path: ci-keystore
           key: shriah-signing-keystore-v1
@@ -100,6 +110,7 @@ jobs:
             --prerelease --title "Build ${{ github.run_number }} (testing…)" \
             --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database. The LIVE app is added here after the emulator tests pass."
           bash tools/ci_publish_apk.sh test build/app/outputs/flutter-apk/shriah-erp-signed.apk ${{ github.run_number }} 2>&1 | tee ci_publish.txt
+          bash tools/ci_publish_legacy.sh test build/app/outputs/flutter-apk/shriah-erp-signed.apk ${{ github.run_number }} || echo "::warning::old update channel failed"
 
       - name: Build test APK (before the emulator starts, to keep memory free)
         id: testapk
@@ -145,7 +156,7 @@ jobs:
         run: |
           cp build/app/outputs/flutter-apk/shriah-erp-signed.apk /tmp/shriah-erp-test-signed.apk
           bash tools/ci_live_identity.sh
-          flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
           bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
 
       - name: LIVE APK of a branch, to try on one phone
@@ -153,7 +164,7 @@ jobs:
         run: |
           set -euo pipefail
           bash tools/ci_live_identity.sh
-          flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
+          flutter build apk --release --target-platform android-arm64 --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=SB_ENV=live --dart-define=GMAPS=${{ secrets.MAPS_API_KEY != '' }} 2>&1 | tail -20
           zip -q -d build/app/outputs/flutter-apk/app-release.apk 'lib/armeabi-v7a/*' 'lib/x86_64/*' 'lib/x86/*' || true
           bash tools/ci_sign_apk.sh build/app/outputs/flutter-apk/app-release.apk /tmp/shriah-erp-live-signed.apk
       - name: Put the branch's LIVE APK on a release of its own (a direct link; the in-app update is not touched)
@@ -183,6 +194,7 @@ jobs:
               --notes "Commit $(git rev-parse HEAD). ShRiAh-ERP-test: TEST database (for trying things). ShRiAh-ERP-LIVE: LIVE database (real business data, for staff)."
           fi
           bash tools/ci_publish_apk.sh live /tmp/shriah-erp-live-signed.apk ${{ github.run_number }} 2>&1 | tee -a ci_publish.txt || echo "::warning::in-app update upload failed"
+          bash tools/ci_publish_legacy.sh live /tmp/shriah-erp-live-signed.apk ${{ github.run_number }} || echo "::warning::old update channel failed"
 
       - name: Save results for Claude
         if: always()

@@ -147,30 +147,18 @@ Future<bool> showTabsCustomizer(BuildContext context, List<List<String>> allTabs
 Future<({List<(String, double)> dues, List<Map<String, dynamic>> stock})> _reportData() async {
   final r = await Future.wait<dynamic>([
     db.from('pos_customers').select('id,name,opening_due').eq('is_active', true).eq('is_deleted', false),
-    fetchAllRows(() => db.from('shop_sales').select('customer_id,due_amount,status').not('customer_id', 'is', null).eq('is_deleted', false).order('id')),
-    fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind').order('id')),
-    fetchAllRows(() => db.from('shop_products_safe').select('name,purchase_price,price,stock').eq('is_deleted', false).gt('stock', 0).order('name')),
+    db.rpc('customer_balances'),
+    fetchAllRows(() => db.from('shop_products_safe').select('name,purchase_price,price,stock').eq('is_deleted', false).gt('stock', 0).order('name').order('id')),
   ]);
-  final names = <String, String>{}, due = <String, double>{};
-  for (final c in rows(r[0])) {
-    names['${c['id']}'] = '${c['name'] ?? '—'}';
-    due['${c['id']}'] = toNum(c['opening_due']).toDouble();
-  }
-  for (final s in r[1] as List) {
-    if (s['customer_id'] == null || s['status'] == 'cancelled') continue;
-    due['${s['customer_id']}'] = (due['${s['customer_id']}'] ?? 0) + toNum(s['due_amount']);
-  }
-  for (final p in r[2] as List) {
-    if (p['customer_id'] == null || p['kind'] != 'payment_in') continue;
-    due['${p['customer_id']}'] = (due['${p['customer_id']}'] ?? 0) - unallocatedPaymentAmount(p as Map);
-  }
+  final names = {for (final c in rows(r[0])) '${c['id']}': '${c['name'] ?? '—'}'};
+  final due = {for (final b in rows(r[1])) if (names.containsKey('${b['customer_id']}')) '${b['customer_id']}': toNum(b['current_due']).toDouble()};
   final dues = [for (final e in due.entries) (names[e.key] ?? '—', e.value < 0 ? 0.0 : e.value)]
     ..sort((a, b) {
       if ((a.$2 > 0) != (b.$2 > 0)) return a.$2 > 0 ? -1 : 1;
       if (b.$2 != a.$2) return b.$2.compareTo(a.$2);
       return a.$1.compareTo(b.$1);
     });
-  final stock = [for (final p in r[3] as List) Map<String, dynamic>.from(p as Map)]..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
+  final stock = [for (final p in r[2] as List) Map<String, dynamic>.from(p as Map)]..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
   return (dues: dues, stock: stock);
 }
 

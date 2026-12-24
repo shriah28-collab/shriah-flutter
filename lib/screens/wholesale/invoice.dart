@@ -64,7 +64,7 @@ class InvoiceData {
   String sellerName = 'Azzouz WholeSale', sellerNameAr = '', sellerVat = '311339561300003', sellerCr = '', sellerAddress = 'Walyal Ahd, Makkah', sellerPhone = '0553687388';
   String? logoUrl;
   // Totals (halala exact)
-  double taxable = 0, vat = 0, grand = 0;
+  double subtotal = 0, discount = 0, taxable = 0, vat = 0, grand = 0;
 }
 
 Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
@@ -75,7 +75,7 @@ Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
   d.customerName = '${r['customer_name'] ?? ''}';
   d.customerMobile = r['customer_mobile']?.toString();
   d.paymentMethod = '${r['payment_method'] ?? ''}';
-  d.when = parseTs(r['created_at'] ?? r['txn_date']) ?? DateTime.now();
+  d.when = DateTime.tryParse('${r['created_at']}')?.toUtc() ?? DateTime.now().toUtc(); // the real moment; shown in Saudi time below
   d.total = toNum(r['total']).toDouble();
   d.paid = toNum(r['paid_amount']).toDouble();
   final cid = r['customer_id']?.toString();
@@ -129,6 +129,8 @@ Future<InvoiceData?> buildInvoiceFromSale(String saleId) async {
     logError('invoice:121', e, st);
   }
   final t = saleVatTotals([for (final it in d.items) (price: it.price, qty: it.qty, freeQty: it.freeQty)], d.total);
+  d.subtotal = t.subtotal / 100;
+  d.discount = t.discount / 100;
   d.taxable = t.taxable / 100;
   d.vat = t.vat / 100;
   d.grand = t.grand / 100;
@@ -195,6 +197,10 @@ class InvoiceReceipt extends StatelessWidget {
               Text('Returned: ${it.returnedQty.toStringAsFixed(2)} · Net Sold: ${(it.qty - it.returnedQty).clamp(0, double.infinity).toStringAsFixed(2)}',
                   style: ts.copyWith(fontSize: 10, color: const Color(0xFFB45309), fontWeight: FontWeight.w600)),
             const Divider(height: 6, color: Colors.black26),
+          ],
+          if (d.discount > 0) ...[
+            row('Goods / المجموع', money(d.subtotal)),
+            row('Discount / الخصم', '− ${money(d.discount)}'),
           ],
           row('Total excl. VAT / الإجمالي بدون الضريبة', money(d.taxable)),
           row('VAT 15% / ضريبة القيمة المضافة', money(d.vat)),

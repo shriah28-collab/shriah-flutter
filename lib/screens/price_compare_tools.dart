@@ -499,7 +499,7 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
                         },
                   child: Text(tr('Clear all')),
                 ),
-          FilledButton(
+          SaveButton(
                   key: const Key('ms-done'),
                   onPressed: () async {
                     if (!review && s.items.isNotEmpty) {

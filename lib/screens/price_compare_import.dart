@@ -32,6 +32,7 @@ import '../ui/widgets.dart';
 import 'price_compare_screen.dart' show cleanProductPhoto, pcCompanyNames, uploadProductFile;
 import 'price_compare_tools.dart' show pcThumb, pickPcProduct;
 import 'purchase_tax_screen.dart' show ptEntryFromInvoice, supplierForm;
+import '../core/num_input.dart';
 
 const _green = Color(0xFF047857), _amber = Color(0xFFB45309), _blue = Color(0xFF0369A1);
 
@@ -119,7 +120,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
         'v': 1,
         'result': {
           'items': const [], 'columns': const [], 'invoice_date': null, ..._webResult,
-          'invoice_no': no.isEmpty ? null : no, 'company_key': companyId, 'total_after_tax': double.tryParse(total.text.trim()),
+          'invoice_no': no.isEmpty ? null : no, 'company_key': companyId, 'total_after_tax': parseNum(total.text.trim()),
         },
         'companyName': company.trim(), 'masterDate': invoiceDate, 'attachment': attachment, 'pickedCo': companyId ?? 'auto', 'salePct': '15', 'needsCheck': true,
         'rows': [for (final l in lines) l.toDraft(invoiceDate)],
@@ -384,7 +385,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
 
   // ---------------- save ----------------
   Future<Map<String, dynamic>> _saveLine(ImportLine l, String co, Map<String, String> made) async {
-    final sale = double.tryParse(l.sale.trim()), old = l.match, inv = invoiceNo.text.trim();
+    final sale = parseNum(l.sale.trim()), old = l.match, inv = invoiceNo.text.trim();
     final now = <String, dynamic>{
       if (sale != null) ...{'sale_price': sale, 'sale_price_unit': l.unit},
       if (l.pack != null && (old == null || pcsOf(old) == null)) 'pcs_per_ctn': l.pack,
@@ -441,7 +442,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     for (final l in todo) {
       final s = l.sale.trim();
       if (pcMatchKey(l.name).isEmpty || l.amount <= 0) return toast('${tr('Every line needs a product name and a price')}${l.name.trim().isEmpty ? '' : ': ${l.name.trim()}'}', error: true);
-      if (s.isNotEmpty && double.tryParse(s) == null) return toast('${tr('Invalid sale price')}: ${l.name.trim()}', error: true);
+      if (s.isNotEmpty && parseNum(s) == null) return toast('${tr('Invalid sale price')}: ${l.name.trim()}', error: true);
     }
     if (todo.isNotEmpty && duplicateWarning != null && !await confirm(context, 'Save this invoice again?', message: duplicateWarning)) return;
     if (!mounted) return;
@@ -466,10 +467,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       savedSome = true;
       PcSearch.instance.reset();
       aliasesOf = null;
-      final fixed = done.where((l) => (l.aiPrice.isNotEmpty && ((double.tryParse(l.aiPrice) ?? 0) - l.amount).abs() > .004) || (!l.linked && l.aiName.isNotEmpty && pcMatchKey(l.aiName) != pcMatchKey(l.name))).length;
+      final fixed = done.where((l) => (l.aiPrice.isNotEmpty && ((parseNum(l.aiPrice) ?? 0) - l.amount).abs() > .004) || (!l.linked && l.aiName.isNotEmpty && pcMatchKey(l.aiName) != pcMatchKey(l.name))).length;
       try {
         await db.from('price_compare_imports').insert({
-          'company_id': companyId, 'company_name': co, 'invoice_no': inv.isEmpty ? null : inv, 'invoice_date': invoiceDate, 'total': double.tryParse(total.text.trim()),
+          'company_id': companyId, 'company_name': co, 'invoice_no': inv.isEmpty ? null : inv, 'invoice_date': invoiceDate, 'total': parseNum(total.text.trim()),
           'lines_saved': done.length, 'lines_skipped': typed.length - todo.length, 'lines_total': typed.length - (todo.length - done.length), 'lines_corrected': fixed,
           'attachment_url': attachment, 'created_by': AppSession.instance.user!.id,
         });

@@ -13,61 +13,47 @@ import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'shell.dart';
 import '../core/log.dart';
+import '../core/num_input.dart';
+import '../ui/load_state.dart';
+import '../logic/money.dart';
 
+/// Null = this part could not be loaded. Every total that needs it is then unknown too.
 class _HomeData {
-  final double companyOpening, totalShopCash, wholesaleValue, employeeOutstanding, companyBalance, companyOpeningMonth;
-  final WholesaleFinancials wh;
+  final double? companyOpening, totalShopCash, wholesaleValue, employeeOutstanding, companyBalance, companyOpeningMonth;
+  final WholesaleFinancials? wh;
   final List<({String id, String name, double position})> shops;
   final List<Map<String, dynamic>> snapshots;
+  final List<String> failed;
   _HomeData(this.companyOpening, this.totalShopCash, this.wholesaleValue, this.employeeOutstanding, this.companyBalance,
-      this.companyOpeningMonth, this.wh, this.shops, this.snapshots);
-  double get totalInvest => companyOpening + totalShopCash + companyBalance;
-  double get cashInApp => totalInvest - wholesaleValue - employeeOutstanding;
+      this.companyOpeningMonth, this.wh, this.shops, this.snapshots, this.failed);
+  double? get totalInvest => sumKnown([companyOpening, totalShopCash, companyBalance]);
+  double? get cashInApp {
+    final i = totalInvest, w = wholesaleValue, e = employeeOutstanding;
+    return i == null || w == null || e == null ? null : diffSar(diffSar(i, w), e);
+  }
 }
 
 Future<_HomeData> _load() async {
   final range = WorkingDate.instance.monthRange;
   final monthKey = '${range.from.substring(0, 7)}-01';
-  // Each query answers on its own: while offline, a table with no copy on the phone contributes
-  // "no data" instead of failing the whole page.
-  dynamic part(dynamic Function() fn) =>
-      fn().then<dynamic>(
-        (v) => v,
-        onError: (Object e, StackTrace st) {
-          logError('summary:load', e, st);
-          return null;
-        },
-      );
-  final r = await Future.wait<dynamic>([
-    part(() => fetchCompanyOpening()),
-    part(() => db.from('shops').select().eq('is_deleted', false)),
-    part(() => fetchAllShopEntries()),
-    part(() => fetchWholesaleFinancials()),
-    part(() => fetchEmployeeBalances()),
-    part(() => fetchAllRows(() => db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to).order('id'))),
-    part(() => db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle()),
-    part(() => db.from('cash_in_hand_snapshots').select().order('snapshot_date', ascending: false).order('created_at', ascending: false).limit(60)),
-  ]);
-  final shops = sortShops(rows(r[1]));
-  final pos = computeShopPositions(shops, (r[2] as List<Map<String, dynamic>>?) ?? const [], from: range.from, to: range.to);
-  double income = 0, expense = 0;
-  for (final t in rows(r[5])) {
-    if (t['txn_type'] == 'income') income += toNum(t['amount']);
-    if (t['txn_type'] == 'expense') expense += toNum(t['amount']);
+  final p = LoadParts();
+  final opening = p.get('Company opening', fetchCompanyOpening);
+  final shopRows = p.get('Shops', () async => rows(await db.from('shops').select().eq('is_deleted', false)));
+  final sums = p.get('Shop cash', () => fetchShopSums(from: range.from, to: range.to));
+  final wholesale = p.get('Wholesale', fetchWholesaleFinancials);
+  final employees = p.get('Employees', fetchEmployeeBalances);
+  final company = p.get('Company transactions', () => fetchAllRows(() => db.from('company_transactions').select('txn_type, amount').eq('is_deleted', false).gte('txn_date', range.from).lte('txn_date', range.to).order('id')));
+  final month = p.get('Month opening', () async => toNum((await db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle())?['amount']).toDouble());
+  final saved = p.get('Cash In Hand History', () async => rows(await db.from('cash_in_hand_snapshots').select().order('snapshot_date', ascending: false).order('created_at', ascending: false).limit(60)));
+
+  final shops = sortShops(await shopRows ?? const []), sumRows = await sums, wh = await wholesale, emps = await employees, tx = await company, openMonth = await month;
+  final pos = sumRows == null || !p.has('Shops') ? null : shopPositionsFromSums(shops, sumRows);
+  double? balance;
+  if (tx != null && openMonth != null) {
+    balance = sumSar([openMonth, for (final t in tx) t['txn_type'] == 'income' ? toNum(t['amount']) : t['txn_type'] == 'expense' ? -toNum(t['amount']) : 0]);
   }
-  final openMonth = toNum((r[6] as Map?)?['amount']).toDouble();
-  final wh = (r[3] as WholesaleFinancials?) ?? WholesaleFinancials(0, 0, 0, 0, 0, 0, 0, 0, 0);
-  return _HomeData(
-    toNum(r[0]).toDouble(),
-    pos.total,
-    wh.warehouseValue,
-    sumEmployeeOutstanding((r[4] as List<Map<String, dynamic>>?) ?? const []),
-    openMonth + income - expense,
-    openMonth,
-    wh,
-    [for (final s in shops) (id: '${s['id']}', name: '${s['name']}', position: pos.byId['${s['id']}'] ?? 0)],
-    rows(r[7]),
-  );
+  return _HomeData(await opening, pos?.total, wh?.warehouseValue, emps == null ? null : sumEmployeeOutstanding(emps), balance, openMonth, wh,
+      [for (final s in shops) (id: '${s['id']}', name: '${s['name']}', position: pos?.byId['${s['id']}'] ?? 0)], await saved ?? const [], p.failed);
 }
 
 class SummaryScreen extends StatelessWidget {
@@ -119,17 +105,18 @@ class _SummaryViewState extends State<_SummaryView> {
     await p.setString(_lsKey, jsonEncode([for (final h in holders) {'name': h.name, 'amount': h.amount}]));
   }
 
-  double get cashInHand => holders.fold(0, (s, h) => s + h.amount);
+  double get cashInHand => sumSar(holders.map((h) => h.amount));
 
   Future<void> _saveSnapshot() async {
-    final d = widget.d;
-    final diff = cashInHand - d.cashInApp;
+    final d = widget.d, app = d.cashInApp;
+    if (app == null) return toast('Cash In App is not known yet. Reload and try again.', error: true);
+    final diff = diffSar(cashInHand, app);
     setState(() => saving = true);
     try {
       await db.from('cash_in_hand_snapshots').insert({
         'snapshot_date': WorkingDate.instance.date,
         'cash_in_hand': double.parse(cashInHand.toStringAsFixed(2)),
-        'cash_in_app': double.parse(d.cashInApp.toStringAsFixed(2)),
+        'cash_in_app': double.parse(app.toStringAsFixed(2)),
         'difference': double.parse(diff.toStringAsFixed(2)),
         'holders': [for (final h in holders.where((h) => h.name.isNotEmpty || h.amount != 0)) {'name': h.name, 'amount': h.amount}],
         'created_by': AppSession.instance.user!.id,
@@ -156,19 +143,22 @@ class _SummaryViewState extends State<_SummaryView> {
   Widget build(BuildContext context) {
     final d = widget.d;
     final a = AppSession.instance.access!;
-    final diff = cashInHand - d.cashInApp;
-    final tone = diff < -0.01 ? 'short' : (diff > 0.01 ? 'extra' : 'perfect');
-    final toneColor = tone == 'short' ? AppColors.danger : (tone == 'extra' ? AppColors.warning : AppColors.success);
-    final toneLabel = tone == 'short' ? 'Cash Shortage' : (tone == 'extra' ? 'Extra Cash Found' : 'Perfect Match');
+    final app = d.cashInApp, diff = app == null ? null : diffSar(cashInHand, app);
+    final tone = diff == null ? 'unknown' : diff < -0.01 ? 'short' : (diff > 0.01 ? 'extra' : 'perfect');
+    final toneColor = tone == 'short' ? AppColors.danger : (tone == 'extra' ? AppColors.warning : tone == 'unknown' ? AppColors.muted : AppColors.success);
+    final toneLabel = tone == 'unknown' ? 'Not known' : tone == 'short' ? 'Cash Shortage' : (tone == 'extra' ? 'Extra Cash Found' : 'Perfect Match');
+
+    String n(double? v) => v == null ? '—' : num2(v);
 
     return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
+      MissingParts(d.failed, widget.reload),
       Panel(
         key: const Key('cash-in-app-card'),
         padding: const EdgeInsets.all(14),
         borderColor: AppColors.primary.withValues(alpha: .3),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(AppColors.accent.withValues(alpha: .9), AppColors.card), AppColors.card]),
         onTap: () => _info('Total Cash In App',
-            'Total Invest:        ${num2(d.totalInvest)}\n− Wholesale Value:   ${num2(d.wholesaleValue)}\n− Employee Outstand: ${num2(d.employeeOutstanding)}\n──────────\n= Cash In App:       ${num2(d.cashInApp)}'),
+            'Total Invest:        ${n(d.totalInvest)}\n− Wholesale Value:   ${n(d.wholesaleValue)}\n− Employee Outstand: ${n(d.employeeOutstanding)}\n──────────\n= Cash In App:       ${n(d.cashInApp)}'),
         child: Row(children: [
           IconTile(Lucide.wallet, size: 38, bg: AppColors.accent, color: AppColors.primary),
           const SizedBox(width: 12),
@@ -203,19 +193,19 @@ class _SummaryViewState extends State<_SummaryView> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(children: [
           _row('Company Opening Balance', d.companyOpening,
-              trailing: a.isSuperAdmin ? InkWell(onTap: () => _editOpening(d.companyOpening), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Icon(Lucide.pencil, size: 15, color: AppColors.muted))) : null),
+              trailing: a.isSuperAdmin && d.companyOpening != null ? InkWell(onTap: () => _editOpening(d.companyOpening!), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Icon(Lucide.pencil, size: 15, color: AppColors.muted))) : null),
           Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
           _row('Total Shop Cash Position', d.totalShopCash, onTap: _shopsDrill),
           Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
           _row('Total Invest', d.totalInvest, bold: true,
-              onTap: () => _info('Total Invest', '${num2(d.companyOpening)} + ${num2(d.totalShopCash)} + ${num2(d.companyBalance)} = ${num2(d.totalInvest)}')),
+              onTap: () => _info('Total Invest', '${n(d.companyOpening)} + ${n(d.totalShopCash)} + ${n(d.companyBalance)} = ${n(d.totalInvest)}')),
         ]),
       ),
       const Eyebrow('Wholesale & Employee', number: '02'),
       StatTile('Wholesale Current Value', d.wholesaleValue, icon: Lucide.package, onTap: _whDrill),
       StatTile('Employee Outstanding', d.employeeOutstanding, icon: Lucide.link),
       StatTile('Current Company Balance', d.companyBalance, icon: Lucide.building2,
-          onTap: () => _info('Current Company Balance', 'Opening ${num2(d.companyOpeningMonth)} + Income − Expense = ${num2(d.companyBalance)}')),
+          onTap: () => _info('Current Company Balance', 'Opening ${n(d.companyOpeningMonth)} + Income − Expense = ${n(d.companyBalance)}')),
       SectionCard(
         title: '04 · Cash In Hand',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -243,11 +233,11 @@ class _SummaryViewState extends State<_SummaryView> {
                   child: TextFormField(
                     key: ValueKey('h-amt-$i-${holders.length}'),
                     initialValue: holders[i].amount == 0 ? '' : num2(holders[i].amount).replaceAll(',', ''),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                     textAlign: TextAlign.end,
                     decoration: InputDecoration(hintText: '0', filled: true, fillColor: AppColors.soft),
                     onChanged: (v) {
-                      setState(() => holders[i].amount = double.tryParse(v) ?? 0);
+                      setState(() => holders[i].amount = parseNum(v) ?? 0);
                       _persist();
                     },
                   ),
@@ -330,7 +320,7 @@ class _SummaryViewState extends State<_SummaryView> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: toneColor.withValues(alpha: .15), borderRadius: BorderRadius.circular(999)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(tone == 'short' ? Lucide.trendingDown : tone == 'extra' ? Lucide.trendingUp : Lucide.circleCheck, size: 13, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+              Icon(tone == 'short' ? Lucide.trendingDown : tone == 'extra' ? Lucide.trendingUp : tone == 'unknown' ? Lucide.circleAlert : Lucide.circleCheck, size: 13, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
               const SizedBox(width: 4),
               Text(tr(toneLabel).toUpperCase(), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: .4, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor)),
             ]),
@@ -338,13 +328,13 @@ class _SummaryViewState extends State<_SummaryView> {
           const SizedBox(height: 6),
           Text(tr('Cash In Hand − Cash In App'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 8),
-          Money(diff.abs(), size: 28, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+          Money(diff?.abs(), size: 28, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
         ]),
       ),
     ]);
   }
 
-  Widget _row(String label, double v, {bool bold = false, VoidCallback? onTap, Widget? trailing}) => InkWell(
+  Widget _row(String label, double? v, {bool bold = false, VoidCallback? onTap, Widget? trailing}) => InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 11),
@@ -372,7 +362,7 @@ class _SummaryViewState extends State<_SummaryView> {
         ),
       );
 
-  void _drill(String title, List<(String, double)> lines, String totalLabel, double total) => showSheet<void>(
+  void _drill(String title, List<(String, double)> lines, String totalLabel, double? total) => showSheet<void>(
         context,
         (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
           SheetTitle(tr(title)),
@@ -394,7 +384,9 @@ class _SummaryViewState extends State<_SummaryView> {
 
   void _shopsDrill() => _drill('Shop Cash Position Breakdown', [for (final s in widget.d.shops) (s.name, s.position)], 'Total', widget.d.totalShopCash);
 
-  void _whDrill() => _drill('Warehouse Current Value', [('Current Stock', widget.d.wh.currentStock.toDouble()), ('Receivable', widget.d.wh.receivable.toDouble())], 'Current Value', widget.d.wholesaleValue);
+  void _whDrill() => _drill('Warehouse Current Value', [
+        if (widget.d.wh case final w?) ...[('Current Stock', w.currentStock), ('Receivable', w.receivable), if (w.customerAdvance > 0) ('Customer advances (we owe)', -w.customerAdvance)],
+      ], 'Current Value', widget.d.wholesaleValue);
 
   Future<void> _editOpening(double current) async {
     Map? status;
@@ -406,7 +398,7 @@ class _SummaryViewState extends State<_SummaryView> {
     }
     if (!mounted) return;
     final pinSet = status?['pin_set'] == true;
-    final amount = TextEditingController(text: current.toStringAsFixed(0));
+    final amount = TextEditingController(text: current.toStringAsFixed(current % 1 == 0 ? 0 : 2));
     final note = TextEditingController();
     final pin = TextEditingController();
     final newPin = TextEditingController();
@@ -428,7 +420,7 @@ class _SummaryViewState extends State<_SummaryView> {
                   ]
                 : [
                     Text('${tr('Current')}: ${num2(current)} SAR', style: TextStyle(fontSize: 13, color: AppColors.muted)),
-                    Labeled('New amount (SAR)', child: TextField(controller: amount, keyboardType: TextInputType.number)),
+                    Labeled('New amount (SAR)', child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput)),
                     Labeled('Reason / note (optional)', child: TextField(controller: note)),
                     Labeled('Edit password', child: TextField(controller: pin, obscureText: true)),
                     TextButton(onPressed: () => set(() => mode = 'pin'), child: Text(tr('Change edit password'))),
@@ -436,7 +428,7 @@ class _SummaryViewState extends State<_SummaryView> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
-            FilledButton(
+            SaveButton(
               onPressed: () async {
                 try {
                   if (mode == 'pin') {
@@ -448,7 +440,7 @@ class _SummaryViewState extends State<_SummaryView> {
                     toast('Edit password saved');
                     set(() => mode = 'edit');
                   } else {
-                    final n = double.tryParse(amount.text);
+                    final n = parseNum(amount.text);
                     if (n == null || n < 0) {
                       toast('Enter a valid amount', error: true);
                       return;

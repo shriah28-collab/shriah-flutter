@@ -12,6 +12,7 @@ import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/popup.dart';
 import '../ui/widgets.dart';
+import '../core/num_input.dart';
 
 const _statusLabel = {'active': 'Active', 'inactive': 'Inactive', 'archived': 'Archived'};
 String shopDisplayName(Map s) => '${s['display_name'] ?? ''}'.trim().isNotEmpty ? '${s['display_name']}'.trim() : '${s['name']}';
@@ -679,7 +680,7 @@ class _ShopFormState extends State<_ShopForm> {
     final payload = <String, dynamic>{
       for (final k in ctl.keys) k: v(k).isEmpty ? null : v(k),
       'name': v('name'), 'status': status, 'shop_type': type,
-      'opening_cash': double.tryParse(v('opening_cash')) ?? 0, 'opening_credit': double.tryParse(v('opening_credit')) ?? 0,
+      'opening_cash': needNum(v('opening_cash'), tr('Opening cash')), 'opening_credit': needNum(v('opening_credit'), tr('Opening credit')),
     };
     try {
       final String id;

@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../../logic/money.dart';
 import '../../ui/widgets.dart';
 import 'wh_data.dart';
+import '../../core/num_input.dart';
 
 const returnReasons = ['Expired', 'Damaged', 'Wrong Item', 'Customer Changed Mind', 'Other'];
 const _settle = {'due_reduction': 'Due reduced', 'cash': 'Cash refund', 'credit': 'Credit'};
@@ -227,6 +228,8 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
   String refundType = 'due_reduction';
   final notes = TextEditingController();
   bool busy = false;
+  double returnedBefore = 0;
+  String requestId = uuidV4(); // one return, one number: sending it twice is still one return
 
   Future<void> _pickCustomer() async {
     final c = await pickCustomer(context, allowAdd: false);
@@ -238,7 +241,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       sale = null;
       lines = [];
     });
-    final r = rows(await db.from('shop_sales').select('id,invoice_number,created_at,total,paid_amount,due_amount,status,items').eq('customer_id', c['id']).neq('status', 'fully_returned').order('created_at', ascending: false).limit(200));
+    final r = rows(await db.from('shop_sales').select('id,invoice_number,created_at,subtotal,discount,total,paid_amount,due_amount,status,items').eq('customer_id', c['id']).eq('is_deleted', false).not('status', 'in', '(fully_returned,cancelled)').order('created_at', ascending: false).limit(200));
     final b = await fetchCustomerBalance('${c['id']}');
     if (mounted) setState(() {
       sales = r;
@@ -248,11 +251,15 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
 
   Future<void> _pickSale(Map<String, dynamic> s) async {
     final ret = <String, double>{};
+    final before = rows(await db.from('sales_returns').select('return_value').eq('sale_id', s['id']));
     for (final x in rows(await db.from('sale_returned_qty_v').select('item_key,returned_qty').eq('sale_id', s['id']))) {
       ret['${x['item_key']}'] = toNum(x['returned_qty']).toDouble();
     }
+    if (!mounted) return;
     setState(() {
       sale = s;
+      returnedBefore = sumSar(before.map((x) => x['return_value']));
+      requestId = uuidV4();
       lines = [
         for (final it in (s['items'] as List? ?? []))
           _Line('${it['product_id'] ?? it['name']}', it['product_id']?.toString(), '${it['name']}', toNum(it['qty']).toDouble(), ret['${it['product_id'] ?? it['name']}'] ?? 0, toNum(it['free_qty']).toDouble(), toNum(it['price']).toDouble()),
@@ -260,11 +267,15 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
     });
   }
 
-  double get value => sumSar(lines.map((l) => l.value));
+  double get gross => sumSar(lines.map((l) => l.value));
+  double get value => gross <= 0 && totalQty <= 0
+      ? 0
+      : returnNet(gross: gross, subtotal: toNum(sale?['subtotal']), total: toNum(sale?['total']), returnedBefore: returnedBefore, lastPieces: lines.every((l) => l.qty + l.already >= l.sold));
   double get totalQty => lines.fold(0, (s, l) => s + l.qty);
   bool get canSubmit => totalQty > 0 && lines.every((l) => l.qty == 0 || (l.qty > 0 && l.qty <= l.sold - l.already && l.reason.isNotEmpty));
 
   Future<void> _submit() async {
+    if (busy) return;
     setState(() => busy = true);
     try {
       final items = [
@@ -275,7 +286,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         tally['${l['reason']}'] = (tally['${l['reason']}'] ?? 0) + toNum(l['qty']);
       }
       final header = (tally.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
-      await db.rpc('process_sales_return', params: {'_sale_id': sale!['id'], '_items': items, '_refund_type': refundType, '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(), '_reason': header});
+      await db.rpc('process_sales_return', params: {'_sale_id': sale!['id'], '_items': items, '_refund_type': refundType, '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(), '_reason': header, '_request': requestId});
       toast('Sales return recorded');
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -368,9 +379,9 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
               child: TextFormField(
                 key: ValueKey('sr-qty-${l.key}-$i'),
                 enabled: max > 0,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
                 decoration: InputDecoration(hintText: '0', enabledBorder: l.qty > max ? OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _red)) : null),
-                onChanged: (v) => setState(() => l.qty = double.tryParse(v) ?? 0),
+                onChanged: (v) => setState(() => l.qty = parseNum(v) ?? 0),
               ),
             ),
           ),
@@ -429,6 +440,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .04), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
         child: Column(children: [
+          if (gross - value > .004) KV('Discount share', '− ${sar(diffSar(gross, value))}'),
           KV('Return Value', sar(value), bold: true),
           KV('Old Balance', sar(oldBal)),
           KV('New Balance', sar(p.newBalance), bold: true, color: p.newBalance < 0 ? _red : null),

@@ -12,9 +12,10 @@ import '../ui/widgets.dart';
 import 'manual_payslips_screen.dart';
 import 'monthly_screens.dart' show monthLabelIso;
 import 'payslip_pdf.dart';
+import '../core/num_input.dart';
 
 double _num(String v) {
-  final n = double.tryParse(v) ?? 0;
+  final n = parseNum(v) ?? 0;
   return n > 0 ? n : 0;
 }
 
@@ -292,7 +293,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
           Widget f(String k, String label, [String? hint]) => Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   FormLabel(label),
-                  TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0'), onChanged: (_) => set(() {})),
+                  TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration(hintText: '0'), onChanged: (_) => set(() {})),
                   if (hint != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(hint, style: TextStyle(fontSize: 11, color: AppColors.muted))),
                 ]),
               );
@@ -335,7 +336,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                         icon: const Icon(Lucide.undo2, size: 16),
                         label: Text(tr('Undo paid')),
                       )
-                    : FilledButton(
+                    : SaveButton(
                         onPressed: () async {
                           Navigator.pop(ctx);
                           await _rpc('payroll_update', {

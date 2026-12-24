@@ -13,7 +13,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthClientOptions, SupabaseClient;
 import 'package:workmanager/workmanager.dart';
 
@@ -21,6 +20,7 @@ import 'auth_share.dart';
 import 'config.dart';
 import 'image_store.dart';
 import 'log.dart';
+import 'login_store.dart';
 import 'offline.dart';
 
 const _task = 'shriah-offline-sync';
@@ -63,9 +63,7 @@ void backgroundSyncDispatcher() {
 /// One background round. Does nothing while the app is open in front (it does the same itself).
 Future<void> runBackgroundSync() async {
   if (await AppHeartbeat.appInFront()) return;
-  final prefs = await SharedPreferences.getInstance();
-  await prefs.reload();
-  if (prefs.getString(sessionStorageKey) == null) return; // nobody signed in
+  if (await LoginStore.read() == null) return; // nobody signed in
 
   final q = OfflineQueue.instance;
   final inner = http.Client();

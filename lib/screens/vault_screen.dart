@@ -16,6 +16,7 @@ import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
 import '../core/log.dart';
+import '../core/num_input.dart';
 
 part 'vault_list.dart';
 part 'vault_forms.dart';
