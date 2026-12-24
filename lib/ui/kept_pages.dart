@@ -45,7 +45,19 @@ class KeptPages extends StatefulWidget {
   const KeptPages({super.key, required this.route, required this.refresh, required this.build});
 
   /// The daily pages. Forms and live pages (closing, tracking) are always built new.
-  static const keep = {'summary', 'shop', 'store-admin', 'reports', 'price-compare', 'employees', 'daily-report', 'company-transactions', 'products', 'settings', 'company-vault'};
+  static const keep = {
+    'summary',
+    'shop',
+    'store-admin',
+    'reports',
+    'price-compare',
+    'employees',
+    'daily-report',
+    'company-transactions',
+    'products',
+    'settings',
+    'company-vault'
+  };
   static const most = 5;
 
   @override

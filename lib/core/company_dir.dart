@@ -117,7 +117,9 @@ class CompanyName extends StatelessWidget {
           final l = d.lines(d.find(name), name);
           return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              Flexible(child: Text(localName(l.top), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+              Flexible(
+                  child:
+                      Text(localName(l.top), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
               if (trailing != null) ...[const SizedBox(width: 8), Flexible(child: trailing!)],
             ]),
             if (l.sub.isNotEmpty) Text(localName(l.sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
@@ -135,7 +137,15 @@ class CompanyField extends StatefulWidget {
   final VoidCallback? onAddNew;
   final bool allowClear;
   final Key? fieldKey;
-  const CompanyField({super.key, required this.value, required this.onChanged, this.extra = const [], this.placeholder = 'Search or type company', this.onAddNew, this.allowClear = false, this.fieldKey});
+  const CompanyField(
+      {super.key,
+      required this.value,
+      required this.onChanged,
+      this.extra = const [],
+      this.placeholder = 'Search or type company',
+      this.onAddNew,
+      this.allowClear = false,
+      this.fieldKey});
   @override
   State<CompanyField> createState() => _CompanyFieldState();
 }
@@ -179,7 +189,9 @@ class _CompanyFieldState extends State<CompanyField> {
           bool hit(String? s) => q.isEmpty || (s ?? '').toLowerCase().contains(q);
           final active = d.list.where((c) => c.active).toList();
           final companies = active.where((c) => hit(c.code) || hit(c.name) || hit(c.arabicName)).take(40).toList();
-          final known = {for (final c in active) ...[c.name, c.code, c.arabicName].whereType<String>().where((s) => s.isNotEmpty).map((s) => s.toLowerCase())};
+          final known = {
+            for (final c in active) ...[c.name, c.code, c.arabicName].whereType<String>().where((s) => s.isNotEmpty).map((s) => s.toLowerCase())
+          };
           final others = widget.extra.toSet().where((s) => s.isNotEmpty && !known.contains(s.toLowerCase()) && hit(s)).take(10).toList();
           final cur = d.find(ctl.text);
           final curL = cur == null ? null : d.lines(cur);
@@ -192,7 +204,9 @@ class _CompanyFieldState extends State<CompanyField> {
               autocorrect: false,
               decoration: InputDecoration(
                 hintText: tr(widget.placeholder),
-                suffixIcon: widget.allowClear && ctl.text.isNotEmpty ? IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 18), onPressed: () => _pick('')) : null,
+                suffixIcon: widget.allowClear && ctl.text.isNotEmpty
+                    ? IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 18), onPressed: () => _pick(''))
+                    : null,
               ),
               onChanged: (v) {
                 widget.onChanged(v);
@@ -202,13 +216,15 @@ class _CompanyFieldState extends State<CompanyField> {
             if (curL != null && !focus.hasFocus)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                child: Text('${localName(curL.top)}${curL.sub.isNotEmpty ? ' · ${localName(curL.sub)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                child: Text('${localName(curL.top)}${curL.sub.isNotEmpty ? ' · ${localName(curL.sub)}' : ''}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ),
             if (open)
               Container(
                 margin: const EdgeInsets.only(top: 4),
                 constraints: const BoxConstraints(maxHeight: 256),
-                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
+                decoration: BoxDecoration(
+                    color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
                 child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(4), children: [
                   for (final c in companies)
                     InkWell(
@@ -221,8 +237,11 @@ class _CompanyFieldState extends State<CompanyField> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(localName(d.lines(c).top), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                              if (d.lines(c).sub.isNotEmpty) Text(localName(d.lines(c).sub), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                              Text(localName(d.lines(c).top),
+                                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                              if (d.lines(c).sub.isNotEmpty)
+                                Text(localName(d.lines(c).sub),
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
                             ]),
                           ),
                         ]),
@@ -237,7 +256,8 @@ class _CompanyFieldState extends State<CompanyField> {
                         child: Row(children: [
                           Icon(Lucide.building2, size: 16, color: AppColors.muted.withValues(alpha: .5)),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(localName(s), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+                          Expanded(
+                              child: Text(localName(s), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: AppColors.muted))),
                         ]),
                       ),
                     ),

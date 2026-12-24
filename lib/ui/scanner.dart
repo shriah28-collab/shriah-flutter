@@ -19,7 +19,16 @@ class _ScanPage extends StatefulWidget {
 }
 
 class _ScanPageState extends State<_ScanPage> {
-  final ctrl = MobileScannerController(detectionSpeed: DetectionSpeed.noDuplicates, formats: const [BarcodeFormat.ean13, BarcodeFormat.ean8, BarcodeFormat.upcA, BarcodeFormat.upcE, BarcodeFormat.code128, BarcodeFormat.code39, BarcodeFormat.itf, BarcodeFormat.qrCode]);
+  final ctrl = MobileScannerController(detectionSpeed: DetectionSpeed.noDuplicates, formats: const [
+    BarcodeFormat.ean13,
+    BarcodeFormat.ean8,
+    BarcodeFormat.upcA,
+    BarcodeFormat.upcE,
+    BarcodeFormat.code128,
+    BarcodeFormat.code39,
+    BarcodeFormat.itf,
+    BarcodeFormat.qrCode
+  ]);
   bool done = false;
 
   @override
@@ -46,7 +55,11 @@ class _ScanPageState extends State<_ScanPage> {
         body: Stack(children: [
           MobileScanner(
             controller: ctrl,
-            errorBuilder: (c, e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('${tr('Camera not available')}\n${e.errorCode.name}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)))),
+            errorBuilder: (c, e, _) => Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child:
+                        Text('${tr('Camera not available')}\n${e.errorCode.name}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)))),
             onDetect: (cap) {
               if (done) return;
               final v = cap.barcodes.map((b) => b.rawValue).whereType<String>().where((s) => s.trim().isNotEmpty).firstOrNull;

@@ -40,7 +40,11 @@ void main() {
 
   test('select: columns, alias, json, embeds', () {
     final r = q('shop_sales', 'select=id,amount:total,customer:pos_customers!shop_sales_customer_id_fkey(name)&id=eq.s1').run(sales, others).rows.single;
-    expect(r, {'id': 's1', 'amount': 100, 'customer': {'name': 'Karim'}});
+    expect(r, {
+      'id': 's1',
+      'amount': 100,
+      'customer': {'name': 'Karim'}
+    });
     final none = q('shop_sales', 'select=id,customer:pos_customers(name)&id=eq.s3').run(sales, others).rows.single;
     expect(none['customer'], isNull);
     final many = q('pos_customers', 'select=name,shop_sales(id)&id=eq.c1').run(customers, others).rows.single;

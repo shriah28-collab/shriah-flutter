@@ -26,7 +26,17 @@ part 'vault_permissions.dart';
 
 const vaultBucket = 'company-vault';
 const reminderOptions = [90, 60, 30, 15, 7, 1];
-const actionTypes = ['Renew', 'Pay Fee', 'Submit Document', 'Collect Original', 'Contact Lawyer', 'Contact Bank', 'Update Information', 'Replace Document', 'Custom Action'];
+const actionTypes = [
+  'Renew',
+  'Pay Fee',
+  'Submit Document',
+  'Collect Original',
+  'Contact Lawyer',
+  'Contact Bank',
+  'Update Information',
+  'Replace Document',
+  'Custom Action'
+];
 const paymentMethods = ['cash', 'bank', 'card', 'cheque', 'mobile', 'other'];
 
 int? daysUntil(dynamic date) {
@@ -56,7 +66,8 @@ String statusText(Map d) {
   return 'Valid';
 }
 
-Color statusColor(String s) => switch (s) { 'valid' => AppColors.success, 'expiring' => AppColors.warning, 'expired' => AppColors.danger, _ => AppColors.muted };
+Color statusColor(String s) =>
+    switch (s) { 'valid' => AppColors.success, 'expiring' => AppColors.warning, 'expired' => AppColors.danger, _ => AppColors.muted };
 
 List<String> reminderDates(Map d) {
   final out = <String>{};
@@ -103,7 +114,10 @@ List<Map<String, dynamic>> attentionItems(List<Map<String, dynamic>> docs, List<
     final n = daysUntil(a['due_date']);
     if (n == null || n <= 14) {
       out.add({
-        'doc': d, 'actionId': a['id'], 'days': n, 'action': 'action',
+        'doc': d,
+        'actionId': a['id'],
+        'days': n,
+        'action': 'action',
         'problem': '${a['action_type']}${n == null ? ' pending' : n < 0 ? ' — overdue ${-n} days' : n == 0 ? ' — due today' : ' — due in $n days'}',
       });
     }
@@ -114,11 +128,21 @@ List<Map<String, dynamic>> attentionItems(List<Map<String, dynamic>> docs, List<
 
 // ---------- permissions ----------
 const _vaultRba = {
-  'view': 'view', 'view_details': 'documents.view_details', 'add_documents': 'documents.create', 'edit_documents': 'documents.edit',
-  'delete_documents': 'documents.delete', 'download': 'documents.download', 'share': 'documents.share',
-  'upload_attachment': 'attachment.upload', 'replace_attachment': 'attachment.replace',
-  'view_transactions': 'transactions_view', 'add_transactions': 'transactions_create', 'transactions_edit': 'transactions_edit',
-  'edit_transactions': 'transactions_edit', 'manage_categories': 'categories_manage', 'manage_folders': 'folders_manage',
+  'view': 'view',
+  'view_details': 'documents.view_details',
+  'add_documents': 'documents.create',
+  'edit_documents': 'documents.edit',
+  'delete_documents': 'documents.delete',
+  'download': 'documents.download',
+  'share': 'documents.share',
+  'upload_attachment': 'attachment.upload',
+  'replace_attachment': 'attachment.replace',
+  'view_transactions': 'transactions_view',
+  'add_transactions': 'transactions_create',
+  'transactions_edit': 'transactions_edit',
+  'edit_transactions': 'transactions_edit',
+  'manage_categories': 'categories_manage',
+  'manage_folders': 'folders_manage',
 };
 const _legacyFallback = {'view_details': 'view', 'upload_attachment': 'add_documents', 'replace_attachment': 'edit_documents'};
 const _ownable = {'edit_documents', 'delete_documents'};
@@ -158,7 +182,8 @@ class VaultPerms {
     final own = _ownable.contains(cap);
     final fileAlt = cap == 'add_documents' ? vaultRbaKey('upload_attachment') : null;
     return a.rba.assignments.any((x) {
-      final has = x.keys.contains(key) || (fileAlt != null && doc == null && x.keys.contains(fileAlt)) ||
+      final has = x.keys.contains(key) ||
+          (fileAlt != null && doc == null && x.keys.contains(fileAlt)) ||
           (own && x.keys.contains('${key}_own') && (doc == null || doc['created_by'] == a.userId));
       if (!has) return false;
       if (doc == null || doc['shop_id'] == null) return true;
@@ -194,7 +219,9 @@ Map<String, dynamic>? currentVersion(VaultData d, dynamic docId) {
   return v.where((x) => x['is_current'] == true).firstOrNull ?? v.firstOrNull;
 }
 
-bool isPicture(Map? v) => RegExp(r'\.(png|jpe?g|webp|gif)$', caseSensitive: false).hasMatch('${v?['file_name'] ?? v?['file_path'] ?? ''}') || '${v?['mime'] ?? ''}'.startsWith('image/');
+bool isPicture(Map? v) =>
+    RegExp(r'\.(png|jpe?g|webp|gif)$', caseSensitive: false).hasMatch('${v?['file_name'] ?? v?['file_path'] ?? ''}') ||
+    '${v?['mime'] ?? ''}'.startsWith('image/');
 
 /// Sends the current files of [docs] to the phone's share sheet (WhatsApp, mail, save to phone …).
 Future<void> shareVaultDocs(VaultData d, List<Map<String, dynamic>> docs) async {
@@ -207,7 +234,11 @@ Future<void> shareVaultDocs(VaultData d, List<Map<String, dynamic>> docs) async 
       continue;
     }
     try {
-      files.add((bytes: await db.storage.from(vaultBucket).download('${v!['file_path']}'), name: or(v['file_name'], '${x['name']}'), mime: or(v['mime'], 'application/octet-stream')));
+      files.add((
+        bytes: await db.storage.from(vaultBucket).download('${v!['file_path']}'),
+        name: or(v['file_name'], '${x['name']}'),
+        mime: or(v['mime'], 'application/octet-stream')
+      ));
     } catch (e, st) {
       logError('vault share', e, st);
       skipped.add('${x['name']}');
@@ -218,7 +249,11 @@ Future<void> shareVaultDocs(VaultData d, List<Map<String, dynamic>> docs) async 
   try {
     await shareManyBytes(files);
     for (final x in docs) {
-      db.rpc('vault_log_event', params: {'_doc': x['id'], '_action': 'share', '_info': {'batch': docs.length}}).then((_) {}, onError: (Object e, StackTrace st) => logError('vault share log', e, st));
+      db.rpc('vault_log_event', params: {
+        '_doc': x['id'],
+        '_action': 'share',
+        '_info': {'batch': docs.length}
+      }).then((_) {}, onError: (Object e, StackTrace st) => logError('vault share log', e, st));
     }
   } catch (e) {
     toastError(e);
@@ -243,7 +278,8 @@ Future<VaultData> loadVault() async {
   final r = await Future.wait<dynamic>([
     db.from('vault_documents').select().eq('is_deleted', false).order('updated_at', ascending: false),
     db.from('vault_document_versions').select().order('created_at', ascending: false),
-    p.get('Vault money', () => fetchAllRows(() => db.from('vault_transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    p.get('Vault money',
+        () => fetchAllRows(() => db.from('vault_transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
     db.from('vault_actions').select().order('created_at', ascending: false),
     db.from('vault_favorites').select('document_id'),
     db.from('vault_categories').select().order('sort_order').order('name'),
@@ -252,8 +288,8 @@ Future<VaultData> loadVault() async {
     profileNames(),
     VaultPerms.load(),
   ]);
-  return VaultData(rows(r[0]), rows(r[1]), rows(r[2]), rows(r[3]), rows(r[5]), rows(r[6]), rows(r[7]),
-      rows(r[4]).map((x) => '${x['document_id']}').toSet(), r[8] as Map<String, String>, r[9] as VaultPerms)
+  return VaultData(rows(r[0]), rows(r[1]), rows(r[2]), rows(r[3]), rows(r[5]), rows(r[6]), rows(r[7]), rows(r[4]).map((x) => '${x['document_id']}').toSet(),
+      r[8] as Map<String, String>, r[9] as VaultPerms)
     ..failed = p.failed;
 }
 

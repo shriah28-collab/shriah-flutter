@@ -17,24 +17,101 @@ import '../../core/calc.dart';
 
 /// Same defaults as the web hook use-website-settings.ts (website_settings.settings, id = 1).
 const websiteDefaults = <String, dynamic>{
-  'headerTitle': '', 'headerTagline': '', 'heroTitle': '', 'heroSubtitle': '', 'announcementText': '', 'contactText': '', 'footerText': '', 'orderWhatsappMessage': '',
-  'showOutOfStock': true, 'hideOutOfStockCompletely': false, 'showOnlyInStock': false, 'showProductQty': true, 'showProductPrice': true, 'showDiscountPrice': true,
-  'showNewArrivalBadge': true, 'showFeaturedOnly': false,
-  'allowBackorder': false, 'backorderUnlimited': false, 'backorderMaxQty': 5, 'backorderPriceMode': 'sale', 'backorderCustomPrice': 0,
-  'enableOnlineOrders': true, 'enableCOD': true, 'enableOrderNotes': true, 'allowGuestCheckout': false, 'minOrderAmount': 0, 'maxOrderAmount': 0,
-  'customerRegistration': true, 'loginRequired': false, 'otpVerification': false, 'allowWishlist': true, 'allowReviews': true,
-  'showHeroBanner': true, 'showCategories': true, 'showFeaturedProducts': true, 'showBestSelling': true, 'showNewArrivals': true, 'showBrands': false, 'showOffers': true,
-  'showRelatedProducts': true, 'showSimilarProducts': true, 'showProductDescription': true, 'showProductSpecification': true, 'showShareButton': true, 'showWhatsappButton': true,
-  'showOriginalPrice': true, 'showDiscountPercentage': true, 'showSavingsAmount': true, 'showStockStatus': true, 'showOnlyXLeft': true, 'onlyXLeftThreshold': 5,
-  'enableWhatsappChat': true, 'enablePhoneCall': true, 'enableMessenger': false, 'enableContactForm': true, 'showContactSection': true, 'contactTitle': '', 'contactWhatsapp': '',
-  'deliveryCharge': 0, 'freeDeliveryLimit': 0, 'estimatedDeliveryTime': '1-3 days', 'codAvailable': true,
-  'maintenanceMode': false, 'maintenanceMessage': "We'll be right back. The store is temporarily under maintenance.", 'estimatedReopenTime': '',
-  'websiteTitle': '', 'metaDescription': '', 'metaKeywords': '', 'ogImage': '', 'favicon': '',
-  'primaryColor': '#2563eb', 'secondaryColor': '#f59e0b', 'buttonStyle': 'rounded', 'borderRadius': 'md', 'fontFamily': 'Inter', 'darkModeSupport': false,
-  'heroBannerUrl': '', 'heroBannerEnabled': true, 'promoBannerUrl': '', 'promoBannerEnabled': false, 'popupBannerUrl': '', 'popupBannerEnabled': false,
-  'facebookPixelId': '', 'googleAnalyticsId': '', 'googleTagManagerId': '',
-  'companyName': '', 'companyAddress': '', 'companyEmail': '', 'companyPhone': '',
-  'socialFacebook': '', 'socialInstagram': '', 'socialTwitter': '', 'socialYoutube': '', 'socialTiktok': '', 'copyrightText': '',
+  'headerTitle': '',
+  'headerTagline': '',
+  'heroTitle': '',
+  'heroSubtitle': '',
+  'announcementText': '',
+  'contactText': '',
+  'footerText': '',
+  'orderWhatsappMessage': '',
+  'showOutOfStock': true,
+  'hideOutOfStockCompletely': false,
+  'showOnlyInStock': false,
+  'showProductQty': true,
+  'showProductPrice': true,
+  'showDiscountPrice': true,
+  'showNewArrivalBadge': true,
+  'showFeaturedOnly': false,
+  'allowBackorder': false,
+  'backorderUnlimited': false,
+  'backorderMaxQty': 5,
+  'backorderPriceMode': 'sale',
+  'backorderCustomPrice': 0,
+  'enableOnlineOrders': true,
+  'enableCOD': true,
+  'enableOrderNotes': true,
+  'allowGuestCheckout': false,
+  'minOrderAmount': 0,
+  'maxOrderAmount': 0,
+  'customerRegistration': true,
+  'loginRequired': false,
+  'otpVerification': false,
+  'allowWishlist': true,
+  'allowReviews': true,
+  'showHeroBanner': true,
+  'showCategories': true,
+  'showFeaturedProducts': true,
+  'showBestSelling': true,
+  'showNewArrivals': true,
+  'showBrands': false,
+  'showOffers': true,
+  'showRelatedProducts': true,
+  'showSimilarProducts': true,
+  'showProductDescription': true,
+  'showProductSpecification': true,
+  'showShareButton': true,
+  'showWhatsappButton': true,
+  'showOriginalPrice': true,
+  'showDiscountPercentage': true,
+  'showSavingsAmount': true,
+  'showStockStatus': true,
+  'showOnlyXLeft': true,
+  'onlyXLeftThreshold': 5,
+  'enableWhatsappChat': true,
+  'enablePhoneCall': true,
+  'enableMessenger': false,
+  'enableContactForm': true,
+  'showContactSection': true,
+  'contactTitle': '',
+  'contactWhatsapp': '',
+  'deliveryCharge': 0,
+  'freeDeliveryLimit': 0,
+  'estimatedDeliveryTime': '1-3 days',
+  'codAvailable': true,
+  'maintenanceMode': false,
+  'maintenanceMessage': "We'll be right back. The store is temporarily under maintenance.",
+  'estimatedReopenTime': '',
+  'websiteTitle': '',
+  'metaDescription': '',
+  'metaKeywords': '',
+  'ogImage': '',
+  'favicon': '',
+  'primaryColor': '#2563eb',
+  'secondaryColor': '#f59e0b',
+  'buttonStyle': 'rounded',
+  'borderRadius': 'md',
+  'fontFamily': 'Inter',
+  'darkModeSupport': false,
+  'heroBannerUrl': '',
+  'heroBannerEnabled': true,
+  'promoBannerUrl': '',
+  'promoBannerEnabled': false,
+  'popupBannerUrl': '',
+  'popupBannerEnabled': false,
+  'facebookPixelId': '',
+  'googleAnalyticsId': '',
+  'googleTagManagerId': '',
+  'companyName': '',
+  'companyAddress': '',
+  'companyEmail': '',
+  'companyPhone': '',
+  'socialFacebook': '',
+  'socialInstagram': '',
+  'socialTwitter': '',
+  'socialYoutube': '',
+  'socialTiktok': '',
+  'copyrightText': '',
 };
 
 class WebsiteSettingsBody extends StatefulWidget {
@@ -127,7 +204,8 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     await shareBytes(bytes, 'website-settings-${DateTime.now().toIso8601String().substring(0, 10)}.json', 'application/json');
   }
 
-  static bool _sameKind(dynamic a, dynamic b) => a == null || a is num && b is num || a is bool && b is bool || a is String && b is String || a is List && b is List || a is Map && b is Map;
+  static bool _sameKind(dynamic a, dynamic b) =>
+      a == null || a is num && b is num || a is bool && b is bool || a is String && b is String || a is List && b is List || a is Map && b is Map;
 
   Future<void> _import() async {
     try {
@@ -181,7 +259,11 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: Row(children: [
             if (m != null)
-              Container(width: 32, height: 32, decoration: BoxDecoration(color: m.$2.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)), child: Icon(m.$1, size: 16, color: m.$2)),
+              Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(color: m.$2.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)),
+                  child: Icon(m.$1, size: 16, color: m.$2)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -204,7 +286,8 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
 
   Widget _toggle(String k, String label, {String? hint}) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SwitchRow(key: Key('ws-$k'), title: Text(tr(label)), subtitle: hint == null ? null : Text(tr(hint)), value: d[k] == true, onChanged: (v) => _set(k, v)),
+        child: SwitchRow(
+            key: Key('ws-$k'), title: Text(tr(label)), subtitle: hint == null ? null : Text(tr(hint)), value: d[k] == true, onChanged: (v) => _set(k, v)),
       );
 
   Widget _field(String label, Widget child, {String? hint}) => Padding(
@@ -235,7 +318,8 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
         TextFormField(
           key: Key('ws-$k-$formKey'),
           initialValue: '${d[k] ?? 0}',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: numInput,
           onChanged: (v) {
             final n = num.tryParse(v) ?? 0;
             _set(k, n < min ? min : n);
@@ -245,7 +329,8 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
 
   Widget _select(String label, String value, Map<String, String> opts, ValueChanged<String> on, {String? hint}) => _field(
         label,
-        DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+        DropdownButtonFormField<String>(
+          icon: const Icon(Lucide.chevronDown, size: 16),
           key: ValueKey('$label-$formKey'),
           initialValue: value,
           isExpanded: true,
@@ -291,12 +376,19 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
               if (d['allowBackorder'] == true) ...[
                 _toggle('backorderUnlimited', 'Allow Unlimited Backorder Quantity'),
                 if (d['backorderUnlimited'] != true) _num('backorderMaxQty', 'Maximum Backorder Quantity (per item)', min: 1),
-                _select('Backorder Price', '${d['backorderPriceMode'] ?? 'sale'}', {'sale': 'Use Sale Price (default)', 'special': 'Use Special / Compare Price', 'custom': 'Use Custom Price'}, (v) => _set('backorderPriceMode', v)),
+                _select(
+                    'Backorder Price',
+                    '${d['backorderPriceMode'] ?? 'sale'}',
+                    {'sale': 'Use Sale Price (default)', 'special': 'Use Special / Compare Price', 'custom': 'Use Custom Price'},
+                    (v) => _set('backorderPriceMode', v)),
                 if (d['backorderPriceMode'] == 'custom') _num('backorderCustomPrice', 'Custom Backorder Price (SAR)'),
                 Container(
                   margin: const EdgeInsets.all(12),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .3))),
+                  decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: .1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.warning.withValues(alpha: .3))),
                   child: Text(
                     '${tr('A "Pre-Order" badge is shown on out-of-stock products instead of "Out of Stock". Customers can add up to')} ${d['backorderUnlimited'] == true ? tr('unlimited') : d['backorderMaxQty']} ${tr('pcs when stock is 0.')}',
                     style: const TextStyle(fontSize: 12, color: AppColors.warning),
@@ -311,13 +403,22 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
             _field(
               'Order WhatsApp Number (opens when a customer places an order)',
               Row(children: [
-                Expanded(child: TextField(controller: wa, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '05XXXXXXXX'), onChanged: (_) => setState(() {}))),
+                Expanded(
+                    child: TextField(
+                        controller: wa,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(hintText: '05XXXXXXXX'),
+                        onChanged: (_) => setState(() {}))),
                 const SizedBox(width: 8),
-                FilledButton.icon(onPressed: wa.text.trim() == waSaved || waSaving ? null : _saveWa, icon: const Icon(Lucide.messageCircle, size: 16), label: Text(tr(waSaving ? 'Saving…' : 'Save'))),
+                FilledButton.icon(
+                    onPressed: wa.text.trim() == waSaved || waSaving ? null : _saveWa,
+                    icon: const Icon(Lucide.messageCircle, size: 16),
+                    label: Text(tr(waSaving ? 'Saving…' : 'Save'))),
               ]),
               hint: '${tr('Currently active')}: ${waSaved.isEmpty ? tr('default store number') : waSaved}',
             ),
-            _text('orderWhatsappMessage', 'Default Order WhatsApp Message (added above the order details)', lines: 2, placeholder: "Assalamu alaikum, I'd like to place this order:"),
+            _text('orderWhatsappMessage', 'Default Order WhatsApp Message (added above the order details)',
+                lines: 2, placeholder: "Assalamu alaikum, I'd like to place this order:"),
           ]),
           _section('Order Settings', [
             _toggle('enableOnlineOrders', 'Enable Online Orders'),
@@ -357,7 +458,8 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
           _section('Contact Details', [
             _text('companyPhone', 'Phone number', kb: TextInputType.phone, placeholder: '05XXXXXXXX'),
             _toggle('enablePhoneCall', 'Show Call button'),
-            _text('contactWhatsapp', 'Contact WhatsApp number', kb: TextInputType.phone, hint: 'For general questions. Leave empty to use the Order WhatsApp number.'),
+            _text('contactWhatsapp', 'Contact WhatsApp number',
+                kb: TextInputType.phone, hint: 'For general questions. Leave empty to use the Order WhatsApp number.'),
             _toggle('enableWhatsappChat', 'Show WhatsApp button'),
             _text('companyEmail', 'Email address', kb: TextInputType.emailAddress),
             _text('companyAddress', 'Business address', lines: 2),
@@ -377,11 +479,14 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
             Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFCD34D))),
+              decoration:
+                  BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFCD34D))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Lucide.triangleAlert, size: 16, color: AppColors.warning),
                 const SizedBox(width: 8),
-                Expanded(child: Text(tr('Maintenance mode is ON — customers cannot open the website until you turn it off and save.'), style: const TextStyle(fontSize: 12, color: AppColors.warning))),
+                Expanded(
+                    child: Text(tr('Maintenance mode is ON — customers cannot open the website until you turn it off and save.'),
+                        style: const TextStyle(fontSize: 12, color: AppColors.warning))),
               ]),
             ),
           _section('Maintenance', [
@@ -413,15 +518,26 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
                       child: Container(
                         width: 30,
                         height: 30,
-                        decoration: BoxDecoration(color: parse(c), shape: BoxShape.circle, border: Border.all(color: '${d['primaryColor']}'.toLowerCase() == c ? AppColors.foreground : Colors.transparent, width: 2)),
+                        decoration: BoxDecoration(
+                            color: parse(c),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: '${d['primaryColor']}'.toLowerCase() == c ? AppColors.foreground : Colors.transparent, width: 2)),
                       ),
                     ),
                 ]),
                 const SizedBox(height: 8),
                 Row(children: [
-                  Container(width: 40, height: 40, decoration: BoxDecoration(color: parse('${d['primaryColor']}') ?? Colors.grey, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border))),
+                  Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                          color: parse('${d['primaryColor']}') ?? Colors.grey,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.border))),
                   const SizedBox(width: 8),
-                  Expanded(child: TextFormField(key: Key('ws-primaryColor-$formKey'), initialValue: '${d['primaryColor']}', onChanged: (v) => _set('primaryColor', v.trim()))),
+                  Expanded(
+                      child: TextFormField(
+                          key: Key('ws-primaryColor-$formKey'), initialValue: '${d['primaryColor']}', onChanged: (v) => _set('primaryColor', v.trim()))),
                 ]),
               ]),
             ),
@@ -534,7 +650,11 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
           ],
           Expanded(
             child: GradientButton(
-              saving ? tr('Saving…') : dirty ? tr('Save changes') : tr('All changes saved'),
+              saving
+                  ? tr('Saving…')
+                  : dirty
+                      ? tr('Save changes')
+                      : tr('All changes saved'),
               key: const Key('ws-save'),
               icon: dirty ? Lucide.save : Lucide.check,
               height: 48,

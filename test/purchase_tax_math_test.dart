@@ -88,7 +88,8 @@ void main() {
       expect((p.cash, p.bank, p.due), (0, 5000, 0));
     });
     test('new row with split payment and settled outstanding', () {
-      final p = paymentsForEntry({'gross_halalas': 10000, 'payment_type': 'partial', 'cash_paid_halalas': 3000, 'bank_paid_halalas': 2000, 'outstanding_due_halalas': 1000});
+      final p = paymentsForEntry(
+          {'gross_halalas': 10000, 'payment_type': 'partial', 'cash_paid_halalas': 3000, 'bank_paid_halalas': 2000, 'outstanding_due_halalas': 1000});
       expect((p.cash, p.bank, p.due, p.outstanding), (3000, 2000, 5000, 1000));
     });
   });

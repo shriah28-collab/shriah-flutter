@@ -62,14 +62,17 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr('Invoice Rules'))),
-        bottomNavigationBar: FormFooter(FilledButton.icon(key: const Key('ir-add'), onPressed: _edit, icon: const Icon(Lucide.plus), label: Text(tr('Teach a company')))),
+        bottomNavigationBar:
+            FormFooter(FilledButton.icon(key: const Key('ir-add'), onPressed: _edit, icon: const Icon(Lucide.plus), label: Text(tr('Teach a company')))),
         body: AsyncBody<(List<Map<String, dynamic>>, Map<String, (int, int)>)>(
           key: ValueKey(reload),
           load: _load,
           builder: (context, d, _) {
             final shown = d.$1.where((r) => _coName('${r['company_id']}').toLowerCase().contains(q.toLowerCase())).toList();
             return ListView(padding: const EdgeInsets.all(14), children: [
-              TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 20), hintText: tr('Search company')), onChanged: (v) => setState(() => q = v.trim())),
+              TextField(
+                  decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 20), hintText: tr('Search company')),
+                  onChanged: (v) => setState(() => q = v.trim())),
               const SizedBox(height: 8),
               if (d.$1.isEmpty) EmptyState(tr('No rules yet'), icon: Lucide.bookOpen),
               for (final r in shown)
@@ -85,7 +88,8 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
                           width: 44,
                           height: 44,
                           child: Stack(alignment: Alignment.center, children: [
-                            CircularProgressIndicator(value: (pct ?? 0) / 100, color: weak ? AppColors.danger : AppColors.primary, backgroundColor: AppColors.soft),
+                            CircularProgressIndicator(
+                                value: (pct ?? 0) / 100, color: weak ? AppColors.danger : AppColors.primary, backgroundColor: AppColors.soft),
                             Text(pct == null ? '—' : '$pct%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                           ]),
                         ),
@@ -93,7 +97,8 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_coName('${r['company_id']}'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text(a == null || a.$1 == 0 ? tr('No imports yet') : '${a.$1} ${tr('lines')} · ${a.$2} ${tr('fixed')} (30 d)', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                            Text(a == null || a.$1 == 0 ? tr('No imports yet') : '${a.$1} ${tr('lines')} · ${a.$2} ${tr('fixed')} (30 d)',
+                                style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         TextButton(onPressed: () => _edit(r), child: Text(tr('Edit'))),
@@ -123,7 +128,12 @@ class _NameLinksState extends State<_NameLinks> {
 
   Future<void> _load() async {
     try {
-      final r = rows(await db.from('price_compare_name_aliases').select('id,invoice_name,price_compare_products(name)').eq('company_id', widget.companyId).order('invoice_name').limit(1000));
+      final r = rows(await db
+          .from('price_compare_name_aliases')
+          .select('id,invoice_name,price_compare_products(name)')
+          .eq('company_id', widget.companyId)
+          .order('invoice_name')
+          .limit(1000));
       safeSet(() => list = r);
     } catch (e) {
       toastError(e);
@@ -132,11 +142,16 @@ class _NameLinksState extends State<_NameLinks> {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TextButton(onPressed: list == null ? _load : () => setState(() => list = null), child: Text(tr(list == null ? 'Name links (invoice name → product)' : 'Hide name links'), style: const TextStyle(fontSize: 12))),
-        if (list != null && list!.isEmpty) Text(tr('No links yet. They are made when you link a line during an import.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        TextButton(
+            onPressed: list == null ? _load : () => setState(() => list = null),
+            child: Text(tr(list == null ? 'Name links (invoice name → product)' : 'Hide name links'), style: const TextStyle(fontSize: 12))),
+        if (list != null && list!.isEmpty)
+          Text(tr('No links yet. They are made when you link a line during an import.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         for (final x in list ?? const <Map<String, dynamic>>[])
           Row(children: [
-            Expanded(child: Text('${'${x['invoice_name']}'.toUpperCase()} → ${(x['price_compare_products'] as Map?)?['name'] ?? '?'}', style: const TextStyle(fontSize: 12))),
+            Expanded(
+                child: Text('${'${x['invoice_name']}'.toUpperCase()} → ${(x['price_compare_products'] as Map?)?['name'] ?? '?'}',
+                    style: const TextStyle(fontSize: 12))),
             IconButton(
               tooltip: tr('Remove'),
               visualDensity: VisualDensity.compact,
@@ -200,7 +215,9 @@ class _RuleFormState extends State<_RuleForm> {
           return safeSet(() => busy = false);
         }
       }
-      await db.from('price_compare_invoice_rules').upsert({'company_id': id, 'instructions': text.text.trim(), 'sample_url': sample, 'updated_by': AppSession.instance.user!.id}, onConflict: 'company_id');
+      await db.from('price_compare_invoice_rules').upsert(
+          {'company_id': id, 'instructions': text.text.trim(), 'sample_url': sample, 'updated_by': AppSession.instance.user!.id},
+          onConflict: 'company_id');
       toast('Saved');
       if (mounted) Navigator.pop(context, true);
       return;
@@ -217,14 +234,24 @@ class _RuleFormState extends State<_RuleForm> {
         bottomNavigationBar: FormFooter(FilledButton(key: const Key('ir-save'), onPressed: busy ? null : _save, child: Text(tr('Save rules')))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company'),
-          widget.rule == null ? CompanyField(fieldKey: const Key('ir-company'), value: company, extra: const [], onChanged: (v) => company = v) : Text(company, style: const TextStyle(fontWeight: FontWeight.w700)),
+          widget.rule == null
+              ? CompanyField(fieldKey: const Key('ir-company'), value: company, extra: const [], onChanged: (v) => company = v)
+              : Text(company, style: const TextStyle(fontWeight: FontWeight.w700)),
           FieldLabel('Sample invoice'),
           Row(children: [
-            if (sample != null) TextButton(onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(sample!))), child: Text(tr('View'))),
-            OutlinedButton.icon(onPressed: busy ? null : _pick, icon: const Icon(Lucide.camera, size: 18), label: Text(tr(sample == null ? 'Add photo' : 'Change'))),
+            if (sample != null)
+              TextButton(
+                  onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(sample!))), child: Text(tr('View'))),
+            OutlinedButton.icon(
+                onPressed: busy ? null : _pick, icon: const Icon(Lucide.camera, size: 18), label: Text(tr(sample == null ? 'Add photo' : 'Change'))),
           ]),
           FieldLabel('Rules'),
-          TextField(key: const Key('ir-text'), controller: text, minLines: 8, maxLines: 16, decoration: InputDecoration(hintText: tr('Write how to read this invoice (Bangla is fine).'))),
+          TextField(
+              key: const Key('ir-text'),
+              controller: text,
+              minLines: 8,
+              maxLines: 16,
+              decoration: InputDecoration(hintText: tr('Write how to read this invoice (Bangla is fine).'))),
           const SizedBox(height: 8),
           Text(tr('Not tested with AI here. Test it in the web app before you rely on it.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),

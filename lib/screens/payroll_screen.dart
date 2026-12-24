@@ -61,7 +61,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
       } else {
         final emps = rows(await db.from('employees').select('name,monthly_salary,status').eq('is_deleted', false));
         final none = emps.where((e) => (e['status'] ?? 'active') == 'active' && !(toNum(e['monthly_salary']) > 0)).map((e) => e['name']).toList();
-        toast(none.isNotEmpty ? 'Monthly salary is 0 for: ${none.join(', ')}. Set it in Employees → Edit Employee, then try again.' : 'Nothing new to create', error: none.isNotEmpty);
+        toast(none.isNotEmpty ? 'Monthly salary is 0 for: ${none.join(', ')}. Set it in Employees → Edit Employee, then try again.' : 'Nothing new to create',
+            error: none.isNotEmpty);
       }
       _reload();
     } catch (e) {
@@ -87,8 +88,21 @@ class _PayrollScreenState extends State<PayrollScreen> {
         'Payroll': [
           ['Shop', 'Employee', 'Iqama', 'Basic', 'Absent days', 'Absence deduction', 'OT hours', 'OT amount', 'Bonus', 'Advance', 'Penalty', 'Net', 'Status'],
           for (final s in slips)
-            [s['shop_name'], s['employee_name'], s['iqama'], toNum(s['basic']), toNum(s['absent_days']), toNum(s['absence_deduction']), toNum(s['overtime_hours']), toNum(s['overtime_amount']),
-              toNum(s['bonus']), toNum(s['advance_deduction']), toNum(s['penalty']), toNum(s['net']), s['status']],
+            [
+              s['shop_name'],
+              s['employee_name'],
+              s['iqama'],
+              toNum(s['basic']),
+              toNum(s['absent_days']),
+              toNum(s['absence_deduction']),
+              toNum(s['overtime_hours']),
+              toNum(s['overtime_amount']),
+              toNum(s['bonus']),
+              toNum(s['advance_deduction']),
+              toNum(s['penalty']),
+              toNum(s['net']),
+              s['status']
+            ],
         ],
       });
     } catch (e) {
@@ -119,19 +133,40 @@ class _PayrollScreenState extends State<PayrollScreen> {
         return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
           Row(children: [
             Expanded(
-              child: UiPrefs.instance.aurora ? const SizedBox.shrink() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('Payroll'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-                Text('${tr('Pay date')} ${payDateLabel(month)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-              ]),
+              child: UiPrefs.instance.aurora
+                  ? const SizedBox.shrink()
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('Payroll'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                      Text('${tr('Pay date')} ${payDateLabel(month)}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    ]),
             ),
             Container(
               height: 42,
               padding: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                InkWell(customBorder: const CircleBorder(), onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month - 1, 1))); }, child: const Padding(padding: EdgeInsets.all(9), child: Icon(Lucide.chevronLeft, size: 16))),
-                SizedBox(width: 104, child: Text(monthLabelIso(month), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
-                InkWell(customBorder: const CircleBorder(), onTap: () { final d = DateTime.parse(month); setState(() => month = ymd(DateTime(d.year, d.month + 1, 1))); }, child: const Padding(padding: EdgeInsets.all(9), child: Icon(Lucide.chevronRight, size: 16))),
+                InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
+                      final d = DateTime.parse(month);
+                      setState(() => month = ymd(DateTime(d.year, d.month - 1, 1)));
+                    },
+                    child: const Padding(padding: EdgeInsets.all(9), child: Icon(Lucide.chevronLeft, size: 16))),
+                SizedBox(
+                    width: 104,
+                    child: Text(monthLabelIso(month),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+                InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
+                      final d = DateTime.parse(month);
+                      setState(() => month = ymd(DateTime(d.year, d.month + 1, 1)));
+                    },
+                    child: const Padding(padding: EdgeInsets.all(9), child: Icon(Lucide.chevronRight, size: 16))),
               ]),
             ),
           ]),
@@ -169,7 +204,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
                 const SizedBox(height: 8),
                 Text('${tr('No payslips for')} ${monthLabelIso(month)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
-                Text(tr("Created from each active employee's monthly salary."), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(tr("Created from each active employee's monthly salary."),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 14),
                 FilledButton(key: const Key('pay-gen'), onPressed: busy ? null : _generate, child: Text(tr('Create payslips'))),
               ]),
@@ -192,7 +228,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Money(g.value.fold<num>(0, (a, s) => a + toNum(s['net'])), size: 14, decimals: false),
                         g.value.any((s) => s['status'] == 'pending')
-                            ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))
+                            ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))
                             : Text(tr('All paid'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
                       ]),
                     ]),
@@ -207,7 +244,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
                         child: Row(children: [
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('${s['employee_name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                              Text('${s['employee_name']}',
+                                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                               Text(
                                 'Basic ${num2(s['basic'])}${toNum(s['overtime_amount']) > 0 ? ' · OT ${num2(s['overtime_amount'])}' : ''}${toNum(s['bonus']) > 0 ? ' · Bonus ${num2(s['bonus'])}' : ''}${toNum(s['absent_days']) > 0 ? ' · Absent ${num2(s['absent_days'])}d' : ''}${toNum(s['advance_deduction']) > 0 ? ' · Adv −${num2(s['advance_deduction'])}' : ''}',
                                 maxLines: 1,
@@ -219,7 +257,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
                           const SizedBox(width: 10),
                           Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                             Text(num2(s['net']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                            Text(tr(s['status'] == 'paid' ? 'Paid' : 'Pending'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
+                            Text(tr(s['status'] == 'paid' ? 'Paid' : 'Pending'),
+                                style:
+                                    TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
                           ]),
                         ]),
                       ),
@@ -227,7 +267,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Row(children: [
-                      Expanded(child: OutlinedButton.icon(onPressed: () => _pdf(g.value), icon: const Icon(Lucide.printer, size: 16), label: Text(tr('Slips PDF')))),
+                      Expanded(
+                          child: OutlinedButton.icon(onPressed: () => _pdf(g.value), icon: const Icon(Lucide.printer, size: 16), label: Text(tr('Slips PDF')))),
                       const SizedBox(width: 8),
                       Expanded(
                         child: GradientButton(
@@ -237,7 +278,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
                               ? null
                               : () async {
                                   final pend = g.value.where((s) => s['status'] == 'pending').toList();
-                                  if (!await confirm(context, 'Mark ${pend.length} paid?', message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}')) return;
+                                  if (!await confirm(context, 'Mark ${pend.length} paid?',
+                                      message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}'))
+                                    return;
                                   await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');
                                 },
                         ),
@@ -259,7 +302,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   onPressed: pending.isEmpty
                       ? null
                       : () async {
-                          if (!await confirm(context, 'Remove all unpaid payslips?', message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) return;
+                          if (!await confirm(context, 'Remove all unpaid payslips?',
+                              message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) return;
                           await _rpc('payroll_delete_month_unpaid', {'_month': month}, (n) => '$n unpaid payslips removed');
                         },
                   child: Text(tr('Remove unpaid')),
@@ -276,14 +320,22 @@ class _PayrollScreenState extends State<PayrollScreen> {
     final paid = s['status'] == 'paid';
     String v(String k) => toNum(s[k]) == 0 ? '' : '${s[k]}';
     final c = {
-      'absent': TextEditingController(text: v('absent_days')), 'pen': TextEditingController(text: v('penalty')), 'oth': TextEditingController(text: v('overtime_hours')),
-      'ota': TextEditingController(text: v('overtime_amount')), 'bonus': TextEditingController(text: v('bonus')), 'adv': TextEditingController(text: v('advance_deduction')),
+      'absent': TextEditingController(text: v('absent_days')),
+      'pen': TextEditingController(text: v('penalty')),
+      'oth': TextEditingController(text: v('overtime_hours')),
+      'ota': TextEditingController(text: v('overtime_amount')),
+      'bonus': TextEditingController(text: v('bonus')),
+      'adv': TextEditingController(text: v('advance_deduction')),
     };
     final basic = toNum(s['basic']).toDouble();
     showSheet(
       context,
       (ctx) => FutureBuilder<dynamic>(
-        future: s['employee_id'] == null ? Future.value(null) : db.rpc('employee_advance_balance', params: {'_ids': [s['employee_id']]}),
+        future: s['employee_id'] == null
+            ? Future.value(null)
+            : db.rpc('employee_advance_balance', params: {
+                '_ids': [s['employee_id']]
+              }),
         builder: (ctx, bal) => StatefulBuilder(builder: (ctx, set) {
           final absence = _r2(basic / 30 * _num(c['absent']!.text));
           final net = _r2(basic + _num(c['ota']!.text) + _num(c['bonus']!.text) - absence - _num(c['adv']!.text) - _num(c['pen']!.text));
@@ -293,11 +345,18 @@ class _PayrollScreenState extends State<PayrollScreen> {
           Widget f(String k, String label, [String? hint]) => Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   FormLabel(label),
-                  TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration(hintText: '0'), onChanged: (_) => set(() {})),
+                  TextField(
+                      controller: c[k],
+                      enabled: !paid,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: numInput,
+                      decoration: const InputDecoration(hintText: '0'),
+                      onChanged: (_) => set(() {})),
                   if (hint != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(hint, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 ]),
               );
-          Widget pair(Widget x, Widget y) => Padding(padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [x, const SizedBox(width: 12), y]));
+          Widget pair(Widget x, Widget y) => Padding(
+              padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [x, const SizedBox(width: 12), y]));
           return ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
             SheetTitle('${s['employee_name']}'),
             Text('${s['shop_name'] ?? ''} · ${monthLabelIso('${s['month']}')} · Basic ${num2(basic)}', style: TextStyle(color: AppColors.muted, fontSize: 12)),
@@ -320,7 +379,10 @@ class _PayrollScreenState extends State<PayrollScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [Expanded(child: Text(tr('Net pay'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))), Money(net, size: 18, decimals: true)]),
+              child: Row(children: [
+                Expanded(child: Text(tr('Net pay'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+                Money(net, size: 18, decimals: true)
+              ]),
             ),
             const SizedBox(height: 14),
             Row(children: [
@@ -339,10 +401,19 @@ class _PayrollScreenState extends State<PayrollScreen> {
                     : SaveButton(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          await _rpc('payroll_update', {
-                            '_id': s['id'], '_absent': _num(c['absent']!.text), '_ot_hours': _num(c['oth']!.text), '_ot_amount': _num(c['ota']!.text),
-                            '_bonus': _num(c['bonus']!.text), '_advance': _num(c['adv']!.text), '_penalty': _num(c['pen']!.text), '_notes': null,
-                          }, (_) => 'Saved');
+                          await _rpc(
+                              'payroll_update',
+                              {
+                                '_id': s['id'],
+                                '_absent': _num(c['absent']!.text),
+                                '_ot_hours': _num(c['oth']!.text),
+                                '_ot_amount': _num(c['ota']!.text),
+                                '_bonus': _num(c['bonus']!.text),
+                                '_advance': _num(c['adv']!.text),
+                                '_penalty': _num(c['pen']!.text),
+                                '_notes': null,
+                              },
+                              (_) => 'Saved');
                         },
                         child: Text(tr('Save')),
                       ),
@@ -353,7 +424,13 @@ class _PayrollScreenState extends State<PayrollScreen> {
               OutlinedButton.icon(
                 onPressed: () async {
                   Navigator.pop(ctx);
-                  await _rpc('payroll_mark_paid', {'_ids': [s['id']], '_method': 'cash'}, (n) => '$n marked paid');
+                  await _rpc(
+                      'payroll_mark_paid',
+                      {
+                        '_ids': [s['id']],
+                        '_method': 'cash'
+                      },
+                      (n) => '$n marked paid');
                 },
                 icon: const Icon(Lucide.check, size: 16),
                 label: Text(tr('Mark paid (saved values)')),

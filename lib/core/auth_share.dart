@@ -89,8 +89,7 @@ Future<Session?> renewSessionShared(GoTrueClient auth, {bool force = false, bool
       } catch (e, st) {
         logError('auth-share:stored', e, st);
       }
-      if (s != null &&
-          (cur == null || (s.user.id == cur.user.id && s.refreshToken != cur.refreshToken && (s.expiresAt ?? 0) >= (cur.expiresAt ?? 0)))) {
+      if (s != null && (cur == null || (s.user.id == cur.user.id && s.refreshToken != cur.refreshToken && (s.expiresAt ?? 0) >= (cur.expiresAt ?? 0)))) {
         if (!s.isExpired) {
           await auth.recoverSession(stored);
           return auth.currentSession;

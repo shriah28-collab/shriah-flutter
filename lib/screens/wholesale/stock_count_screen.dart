@@ -36,15 +36,27 @@ String _f(dynamic v) {
   return n % 1 == 0 ? NumberFormat('#,##0').format(n) : NumberFormat('#,##0.##').format(n);
 }
 
-Color? _tone(num v) => v == 0 ? null : v > 0 ? _g : _r;
-String _signed(num v) => v == 0 ? '⚪ 0' : v > 0 ? '🟢 +${_f(v)}' : '🔴 ${_f(v)}';
+Color? _tone(num v) => v == 0
+    ? null
+    : v > 0
+        ? _g
+        : _r;
+String _signed(num v) => v == 0
+    ? '⚪ 0'
+    : v > 0
+        ? '🟢 +${_f(v)}'
+        : '🔴 ${_f(v)}';
 
 /// How long a count took.
 String _took(Map s) {
   final a = parseTs(s['created_at']), b = parseTs(s['approved_at']);
   if (a == null || b == null) return '—';
   final m = b.difference(a).inMinutes;
-  return m < 1 ? '< 1 min' : m < 60 ? '${m}m' : '${m ~/ 60}h ${m % 60}m';
+  return m < 1
+      ? '< 1 min'
+      : m < 60
+          ? '${m}m'
+          : '${m ~/ 60}h ${m % 60}m';
 }
 
 String _at(dynamic v, String f) {
@@ -64,7 +76,11 @@ Widget _mini(String label, String value, {Color? color, bool center = true}) => 
       ),
     );
 
-Widget _minis(List<Widget> l) => Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [for (final (i, w) in l.indexed) ...[if (i > 0) const SizedBox(width: 6), w]]));
+Widget _minis(List<Widget> l) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(children: [
+      for (final (i, w) in l.indexed) ...[if (i > 0) const SizedBox(width: 6), w]
+    ]));
 
 Widget _chip(String label, bool on, VoidCallback f) => GestureDetector(
       onTap: f,
@@ -101,9 +117,19 @@ class _StockCountScreenState extends State<StockCountScreen> {
 
   Future<void> _start() => _run(() async {
         final all = rows(await db.from('stock_count_sessions').select('id'));
-        final s = await db.from('stock_count_sessions').insert({
-          'name': 'Stock Count #${all.length + 1}', 'count_date': riyadhToday(), 'shop_id': null, 'blind_count': false, 'scan_mode': 'manual', 'status': 'draft', 'created_by': AppSession.instance.user!.id,
-        }).select().single();
+        final s = await db
+            .from('stock_count_sessions')
+            .insert({
+              'name': 'Stock Count #${all.length + 1}',
+              'count_date': riyadhToday(),
+              'shop_id': null,
+              'blind_count': false,
+              'scan_mode': 'manual',
+              'status': 'draft',
+              'created_by': AppSession.instance.user!.id,
+            })
+            .select()
+            .single();
         await db.rpc('start_stock_count_session', params: {'_session_id': s['id']});
         toast('${s['name']} started');
         if (mounted) await _open(s);
@@ -115,7 +141,11 @@ class _StockCountScreenState extends State<StockCountScreen> {
   }
 
   Future<void> _end(Map s) async {
-    if (!await confirm(context, 'End this Stock Count?', message: 'Are you sure you want to finish this Stock Count? System stock will be replaced by the counted quantities and the comparison report will be generated. This cannot be undone.', ok: 'End Stock Count', danger: true)) return;
+    if (!await confirm(context, 'End this Stock Count?',
+        message:
+            'Are you sure you want to finish this Stock Count? System stock will be replaced by the counted quantities and the comparison report will be generated. This cannot be undone.',
+        ok: 'End Stock Count',
+        danger: true)) return;
     await _run(() async {
       final r = await db.rpc('end_stock_count_session', params: {'_session_id': s['id']});
       toast('Stock count ended. ${(r as Map?)?['adjustments'] ?? 0} adjustments applied.');
@@ -124,7 +154,10 @@ class _StockCountScreenState extends State<StockCountScreen> {
   }
 
   Future<void> _discard(Map s) async {
-    if (!await confirm(context, 'Discard Stock Count Session?', message: 'This removes the current Stock Count session and all counted progress. No stock adjustments will be applied.', ok: 'Discard Session', danger: true)) return;
+    if (!await confirm(context, 'Discard Stock Count Session?',
+        message: 'This removes the current Stock Count session and all counted progress. No stock adjustments will be applied.',
+        ok: 'Discard Session',
+        danger: true)) return;
     await _run(() async {
       await mustChange(db.from('stock_count_sessions').update({'is_deleted': true}).eq('id', s['id']));
       toast('Stock count session discarded');
@@ -140,7 +173,8 @@ class _StockCountScreenState extends State<StockCountScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Active session').toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.success)),
+              Text(tr('Active session').toUpperCase(),
+                  style: const TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.success)),
               Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               Text('${tr('Started')} ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
@@ -149,16 +183,26 @@ class _StockCountScreenState extends State<StockCountScreen> {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: FilledButton.icon(key: const Key('sc-continue'), onPressed: busy ? null : () => _open(s), icon: const Icon(Lucide.circlePlay, size: 16), label: FitText(tr('Continue counting')))),
+          Expanded(
+              child: FilledButton.icon(
+                  key: const Key('sc-continue'),
+                  onPressed: busy ? null : () => _open(s),
+                  icon: const Icon(Lucide.circlePlay, size: 16),
+                  label: FitText(tr('Continue counting')))),
           const SizedBox(width: 8),
           Expanded(child: FilledButton(style: solidButton(AppColors.danger), onPressed: busy ? null : () => _end(s), child: FitText(tr('End Stock Count')))),
         ]),
         const SizedBox(height: 8),
-        OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.muted), onPressed: busy ? null : () => _discard(s), icon: const Icon(Lucide.trash2, size: 16), label: Text(tr('Discard Session'))),
+        OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.muted),
+            onPressed: busy ? null : () => _discard(s),
+            icon: const Icon(Lucide.trash2, size: 16),
+            label: Text(tr('Discard Session'))),
       ]);
 
   Widget _none() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('No active stock count. Start a new session to snapshot current wholesale stock.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+        Text(tr('No active stock count. Start a new session to snapshot current wholesale stock.'),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('sc-start'),
@@ -181,12 +225,16 @@ class _StockCountScreenState extends State<StockCountScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             Text(_at(s['created_at'], 'dd MMM yyyy'), style: muted),
-            Text('${tr('Start')} ${_at(s['created_at'], 'hh:mm a')}${s['approved_at'] == null ? '' : '  ${tr('End')} ${_at(s['approved_at'], 'hh:mm a')} · ${_took(s)}'}', style: muted),
+            Text(
+                '${tr('Start')} ${_at(s['created_at'], 'hh:mm a')}${s['approved_at'] == null ? '' : '  ${tr('End')} ${_at(s['approved_at'], 'hh:mm a')} · ${_took(s)}'}',
+                style: muted),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(tr('Diff').toUpperCase(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          Text('${v > 0 ? '🟢 +' : v < 0 ? '🔴 ' : '⚪ '}${sar(v.abs())}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _tone(v) ?? AppColors.muted)),
+          Text(
+              '${v > 0 ? '🟢 +' : v < 0 ? '🔴 ' : '⚪ '}${sar(v.abs())}',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _tone(v) ?? AppColors.muted)),
         ]),
         Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
       ]),
@@ -201,7 +249,13 @@ class _StockCountScreenState extends State<StockCountScreen> {
           final active = list.where((s) => s['status'] == 'draft' || s['status'] == 'in_progress').firstOrNull;
           final history = list.where((s) => s['status'] == 'approved' || s['status'] == 'completed').toList();
           return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
-            Row(children: [const Icon(Lucide.package, size: 19, color: AppColors.success), const SizedBox(width: 8), Expanded(child: Text(tr('Wholesale Stock Count'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700)))]),
+            Row(children: [
+              const Icon(Lucide.package, size: 19, color: AppColors.success),
+              const SizedBox(width: 8),
+              Expanded(
+                  child:
+                      Text(tr('Wholesale Stock Count'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700)))
+            ]),
             Text('${tr('Snapshot')} → ${tr('count')} → ${tr('compare')} → ${tr('save history')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 8),
             Panel(padding: const EdgeInsets.all(16), child: active == null ? _none() : _active(active)),
@@ -214,7 +268,10 @@ class _StockCountScreenState extends State<StockCountScreen> {
                 Text('${history.length} ${tr('sessions')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
-            if (history.isEmpty) Panel(padding: const EdgeInsets.all(24), child: Text(tr('No completed stock counts yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+            if (history.isEmpty)
+              Panel(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(tr('No completed stock counts yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
             for (final s in history) _history(s),
           ]);
         },
@@ -242,7 +299,11 @@ class _SessionDetailsState extends State<_SessionDetails> {
   }
 
   Future<void> _apply() async {
-    if (!await confirm(context, 'Apply Stock Count?', message: 'This will update the current Wholesale stock using the counted quantities from this completed Stock Count session. History will remain unchanged. This can only be done once.', ok: 'Apply Stock', tone: ConfirmTone.warning)) return;
+    if (!await confirm(context, 'Apply Stock Count?',
+        message:
+            'This will update the current Wholesale stock using the counted quantities from this completed Stock Count session. History will remain unchanged. This can only be done once.',
+        ok: 'Apply Stock',
+        tone: ConfirmTone.warning)) return;
     safeSet(() => busy = true);
     try {
       final r = await db.rpc('reapply_stock_count', params: {'_session_id': widget.id});
@@ -255,29 +316,52 @@ class _SessionDetailsState extends State<_SessionDetails> {
   }
 
   String _text(Map s, Map sum, List<Map> adj) => [
-        '${s['name']}', 'Start: ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')}', if (s['approved_at'] != null) 'End:   ${_at(s['approved_at'], 'dd MMM yyyy, hh:mm a')}',
+        '${s['name']}',
+        'Start: ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')}',
+        if (s['approved_at'] != null) 'End:   ${_at(s['approved_at'], 'dd MMM yyyy, hh:mm a')}',
         'Products: ${sum['counted']}/${sum['total']}',
         'Prev Qty: ${_f(sum['prev_total_qty'])}   Curr Qty: ${_f(sum['curr_total_qty'])}   Diff: ${_f(toNum(sum['curr_total_qty']) - toNum(sum['prev_total_qty']))}',
         'Prev Value: ${sar(sum['prev_total_value'])}   Curr Value: ${sar(sum['curr_total_value'])}   Diff: ${sar(toNum(sum['curr_total_value']) - toNum(sum['prev_total_value']))}',
         'Changed products: ${adj.length}',
-        for (final a in adj.take(40)) '- ${a['product_name']}: ${_f(a['system_qty'])} → ${_f(a['physical_qty'])} (${toNum(a['diff_qty']) > 0 ? '+' : ''}${_f(a['diff_qty'])}, ${sar(a['diff_value'])})',
+        for (final a in adj.take(40))
+          '- ${a['product_name']}: ${_f(a['system_qty'])} → ${_f(a['physical_qty'])} (${toNum(a['diff_qty']) > 0 ? '+' : ''}${_f(a['diff_qty'])}, ${sar(a['diff_value'])})',
         if (adj.length > 40) '…and ${adj.length - 40} more',
       ].join('\n');
 
-  Future<void> _pdf(Map s, Map sum, List<Map> adj) => sharePdf('stock-count-${s['count_date']}.pdf', [
-        pdfHeader('Stock Count Report', subtitle: '${s['name']} · ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')} – ${_at(s['approved_at'], 'hh:mm a')}'),
-        pdfSummary([
-          ['Products', '${sum['counted']}/${sum['total']}'], ['Duration', _took(s)], ['Previous qty', num2(sum['prev_total_qty'])], ['Counted qty', num2(sum['curr_total_qty'])],
-          ['Previous value', xMoney(sum['prev_total_value'])], ['Counted value', xMoney(sum['curr_total_value'])],
-          ['Extra', '${sum['extra_products']} · ${xMoney(sum['extra_value'])}'], ['Missing', '${sum['missing_products']} · ${xMoney(sum['missing_value'])}'],
-          ['Difference value', xMoney(sum['diff_value'])],
-        ]),
-        pw.SizedBox(height: 10),
-        if (adj.isNotEmpty)
-          pdfTable(['Product', 'System qty', 'Counted qty', 'Difference', 'Value'], [
-            for (final a in adj) ['${a['product_name']}', num2(a['system_qty']), num2(a['physical_qty']), num2(a['diff_qty']), xMoney(a['diff_value'])],
-          ], right: {1, 2, 3, 4}),
-      ], text: 'Stock Count').catchError((Object e) => toastError(e));
+  Future<void> _pdf(Map s, Map sum, List<Map> adj) => sharePdf(
+          'stock-count-${s['count_date']}.pdf',
+          [
+            pdfHeader('Stock Count Report', subtitle: '${s['name']} · ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')} – ${_at(s['approved_at'], 'hh:mm a')}'),
+            pdfSummary([
+              ['Products', '${sum['counted']}/${sum['total']}'],
+              ['Duration', _took(s)],
+              ['Previous qty', num2(sum['prev_total_qty'])],
+              ['Counted qty', num2(sum['curr_total_qty'])],
+              ['Previous value', xMoney(sum['prev_total_value'])],
+              ['Counted value', xMoney(sum['curr_total_value'])],
+              ['Extra', '${sum['extra_products']} · ${xMoney(sum['extra_value'])}'],
+              ['Missing', '${sum['missing_products']} · ${xMoney(sum['missing_value'])}'],
+              ['Difference value', xMoney(sum['diff_value'])],
+            ]),
+            pw.SizedBox(height: 10),
+            if (adj.isNotEmpty)
+              pdfTable([
+                'Product',
+                'System qty',
+                'Counted qty',
+                'Difference',
+                'Value'
+              ], [
+                for (final a in adj) ['${a['product_name']}', num2(a['system_qty']), num2(a['physical_qty']), num2(a['diff_qty']), xMoney(a['diff_value'])],
+              ], right: {
+                1,
+                2,
+                3,
+                4
+              }),
+          ],
+          text: 'Stock Count')
+      .catchError((Object e) => toastError(e));
 
   Widget _diff(Map a) {
     final q = toNum(a['diff_qty']), c = q > 0 ? _g : _r;
@@ -289,7 +373,8 @@ class _SessionDetailsState extends State<_SessionDetails> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${a['product_name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            Text('${_f(a['system_qty'])} → ${_f(a['physical_qty'])}${a['reason'] == null ? '' : ' · ${tr('${a['reason']}')}'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('${_f(a['system_qty'])} → ${_f(a['physical_qty'])}${a['reason'] == null ? '' : ' · ${tr('${a['reason']}')}'}',
+                style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -302,30 +387,64 @@ class _SessionDetailsState extends State<_SessionDetails> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SheetBar(title: Row(children: [const Icon(Lucide.fileText, size: 16), const SizedBox(width: 8), Flexible(child: Text(name.isEmpty ? tr('Session') : name, maxLines: 1, overflow: TextOverflow.ellipsis))])),
+        appBar: SheetBar(
+            title: Row(children: [
+          const Icon(Lucide.fileText, size: 16),
+          const SizedBox(width: 8),
+          Flexible(child: Text(name.isEmpty ? tr('Session') : name, maxLines: 1, overflow: TextOverflow.ellipsis))
+        ])),
         body: AsyncBody<(Map<String, dynamic>, Map<String, dynamic>, List<Map<String, dynamic>>)>(
           key: _k,
           load: _load,
           builder: (context, d, reload) {
             final (s, sum, adj) = d;
             final less = adj.where((a) => toNum(a['diff_qty']) < 0).length, more = adj.where((a) => toNum(a['diff_qty']) > 0).length;
-            final list = adj.where((a) => filter == 'missing' ? toNum(a['diff_qty']) < 0 : filter == 'extra' ? toNum(a['diff_qty']) > 0 : true).toList();
+            final list = adj
+                .where((a) => filter == 'missing'
+                    ? toNum(a['diff_qty']) < 0
+                    : filter == 'extra'
+                        ? toNum(a['diff_qty']) > 0
+                        : true)
+                .toList();
             final dq = toNum(sum['curr_total_qty']) - toNum(sum['prev_total_qty']), dv = toNum(sum['curr_total_value']) - toNum(sum['prev_total_value']);
-            Widget act(IconData i, String l, VoidCallback f) => OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 14), shape: const StadiumBorder()), onPressed: f, icon: Icon(i, size: 14), label: Text(tr(l), style: const TextStyle(fontSize: 13)));
+            Widget act(IconData i, String l, VoidCallback f) => OutlinedButton.icon(
+                style:
+                    OutlinedButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 14), shape: const StadiumBorder()),
+                onPressed: f,
+                icon: Icon(i, size: 14),
+                label: Text(tr(l), style: const TextStyle(fontSize: 13)));
             return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-              _minis([_mini('Start', _at(s['created_at'], 'dd MMM, hh:mm a'), center: false), _mini('End', _at(s['approved_at'], 'dd MMM, hh:mm a'), center: false)]),
+              _minis([
+                _mini('Start', _at(s['created_at'], 'dd MMM, hh:mm a'), center: false),
+                _mini('End', _at(s['approved_at'], 'dd MMM, hh:mm a'), center: false)
+              ]),
               _minis([_mini('Duration', _took(s), center: false), _mini('Products', '${sum['counted']} / ${sum['total']}', center: false)]),
               const SizedBox(height: 16),
               const Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps('Stock Summary')),
-              _minis([_mini('Prev Qty', _f(sum['prev_total_qty'])), _mini('Curr Qty', _f(sum['curr_total_qty'])), _mini('Net Diff', _signed(dq), color: _tone(dq) ?? AppColors.muted)]),
-              _minis([_mini('Prev Value', sar(sum['prev_total_value'])), _mini('Curr Value', sar(sum['curr_total_value'])), _mini('Diff Value', '${dv > 0 ? '+' : dv < 0 ? '−' : ''}${sar(dv.abs())}', color: _tone(dv) ?? AppColors.muted)]),
+              _minis([
+                _mini('Prev Qty', _f(sum['prev_total_qty'])),
+                _mini('Curr Qty', _f(sum['curr_total_qty'])),
+                _mini('Net Diff', _signed(dq), color: _tone(dq) ?? AppColors.muted)
+              ]),
+              _minis([
+                _mini('Prev Value', sar(sum['prev_total_value'])),
+                _mini('Curr Value', sar(sum['curr_total_value'])),
+                _mini(
+                    'Diff Value',
+                    '${dv > 0 ? '+' : dv < 0 ? '−' : ''}${sar(dv.abs())}',
+                    color: _tone(dv) ?? AppColors.muted)
+              ]),
               const SizedBox(height: 14),
-              Wrap(spacing: 8, runSpacing: 8, children: [act(Lucide.fileText, 'Export PDF', () => _pdf(s, sum, adj)), act(Lucide.share2, 'Share', () => Share.share(_text(s, sum, adj)))]),
+              Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [act(Lucide.fileText, 'Export PDF', () => _pdf(s, sum, adj)), act(Lucide.share2, 'Share', () => Share.share(_text(s, sum, adj)))]),
               if (s['status'] == 'approved')
                 Container(
                   margin: const EdgeInsets.only(top: 14),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color(0x0DF59E0B), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x4DF59E0B))),
+                  decoration: BoxDecoration(
+                      color: const Color(0x0DF59E0B), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x4DF59E0B))),
                   child: s['stock_applied'] == true
                       ? Row(children: [
                           const Icon(Lucide.circleCheck, size: 16, color: _g),
@@ -333,21 +452,35 @@ class _SessionDetailsState extends State<_SessionDetails> {
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(tr('Stock Already Applied'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _g)),
-                              if (s['stock_applied_at'] != null) Text(_at(s['stock_applied_at'], 'dd MMM yyyy, hh:mm a'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                              if (s['stock_applied_at'] != null)
+                                Text(_at(s['stock_applied_at'], 'dd MMM yyyy, hh:mm a'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                             ]),
                           ),
                         ])
                       : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Text(tr('Recovery: update the current Wholesale stock using the counted quantities from this session. History is not changed.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                          Text(tr('Recovery: update the current Wholesale stock using the counted quantities from this session. History is not changed.'),
+                              style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           const SizedBox(height: 8),
-                          FilledButton.icon(style: solidButton(AppColors.warning), onPressed: busy ? null : _apply, icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Apply This Stock Count'))),
+                          FilledButton.icon(
+                              style: solidButton(AppColors.warning),
+                              onPressed: busy ? null : _apply,
+                              icon: const Icon(Lucide.circleCheck, size: 16),
+                              label: Text(tr('Apply This Stock Count'))),
                         ]),
                 ),
               const SizedBox(height: 18),
-              Row(children: [const Expanded(child: SmallCaps('Product Differences')), Text('${list.length}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+              Row(children: [
+                const Expanded(child: SmallCaps('Product Differences')),
+                Text('${list.length}', style: TextStyle(fontSize: 12, color: AppColors.muted))
+              ]),
               const SizedBox(height: 8),
               Wrap(runSpacing: 5, children: [
-                for (final (k, l) in [('changed', '${tr('Changed')} (${adj.length})'), ('missing', '🔴 ${tr('Missing')} ($less)'), ('extra', '🟢 ${tr('Extra')} ($more)')]) _chip(l, filter == k, () => setState(() => filter = k)),
+                for (final (k, l) in [
+                  ('changed', '${tr('Changed')} (${adj.length})'),
+                  ('missing', '🔴 ${tr('Missing')} ($less)'),
+                  ('extra', '🟢 ${tr('Extra')} ($more)')
+                ])
+                  _chip(l, filter == k, () => setState(() => filter = k)),
               ]),
               const SizedBox(height: 4),
               if (list.isEmpty)
@@ -355,7 +488,8 @@ class _SessionDetailsState extends State<_SessionDetails> {
                   margin: const EdgeInsets.only(top: 6),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                  child: Text(tr(adj.isEmpty ? 'No differences — stock matched the snapshot exactly.' : 'Nothing to show for this filter.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                  child: Text(tr(adj.isEmpty ? 'No differences — stock matched the snapshot exactly.' : 'Nothing to show for this filter.'),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
                 ),
               for (final a in list) _diff(a),
             ]);
@@ -428,7 +562,13 @@ class _StockCountSessionState extends State<StockCountSession> {
     if (reset) offset = 0;
     setState(() => loading = true);
     try {
-      final r = rows(await db.rpc('stock_count_items_page', params: {'_session_id': widget.sessionId, '_limit': 100, '_offset': offset, '_filter': filter, '_search': search.trim().isEmpty ? null : search.trim()}));
+      final r = rows(await db.rpc('stock_count_items_page', params: {
+        '_session_id': widget.sessionId,
+        '_limit': 100,
+        '_offset': offset,
+        '_filter': filter,
+        '_search': search.trim().isEmpty ? null : search.trim()
+      }));
       if (run != _run) return; // a newer filter or search is running
       total = r.isEmpty ? (reset ? 0 : total) : toNum(r.first['total_count']).toInt();
       if (reset) items = [];
@@ -441,7 +581,9 @@ class _StockCountSessionState extends State<StockCountSession> {
   }
 
   Future<void> _write(String id, double? q) async => await mustChange(db.from('stock_count_items').update({
-        'physical_qty': q, 'counted_at': q == null ? null : DateTime.now().toUtc().toIso8601String(), 'counted_by': q == null ? null : AppSession.instance.user!.id,
+        'physical_qty': q,
+        'counted_at': q == null ? null : DateTime.now().toUtc().toIso8601String(),
+        'counted_by': q == null ? null : AppSession.instance.user!.id,
       }).eq('id', id));
 
   Future<void> _save(String id, double? q) async {
@@ -485,7 +627,13 @@ class _StockCountSessionState extends State<StockCountSession> {
     if (c.isEmpty) return;
     code.clear();
     try {
-      final it = await db.from('stock_count_items').select('id,session_id,product_id,barcode,name,category,purchase_price,frozen_qty,physical_qty,counted_at,counted_by').eq('session_id', widget.sessionId).eq('barcode', c).limit(1).maybeSingle();
+      final it = await db
+          .from('stock_count_items')
+          .select('id,session_id,product_id,barcode,name,category,purchase_price,frozen_qty,physical_qty,counted_at,counted_by')
+          .eq('session_id', widget.sessionId)
+          .eq('barcode', c)
+          .limit(1)
+          .maybeSingle();
       if (it == null) return safeSet(() => message = '${tr('No product matches')} $c');
       final shown = items.where((x) => x['id'] == it['id']).firstOrNull;
       final row = shown ?? it;
@@ -496,7 +644,10 @@ class _StockCountSessionState extends State<StockCountSession> {
         codeFocus.requestFocus();
       } else if (mounted) {
         safeSet(() => message = '${row['name']}');
-        final v = await promptText(context, '${row['name']}', hint: blind ? tr('Physical qty') : '${tr('Previous')}: ${_f(row['frozen_qty'])}', initial: row['physical_qty'] == null ? '' : _plain(row['physical_qty']), required: false);
+        final v = await promptText(context, '${row['name']}',
+            hint: blind ? tr('Physical qty') : '${tr('Previous')}: ${_f(row['frozen_qty'])}',
+            initial: row['physical_qty'] == null ? '' : _plain(row['physical_qty']),
+            required: false);
         if (v == null) return;
         final q = v.trim().isEmpty ? null : parseNum(v.trim());
         if (v.trim().isNotEmpty && q == null) return toast('Enter a valid number', error: true);
@@ -522,7 +673,11 @@ class _StockCountSessionState extends State<StockCountSession> {
   }
 
   Future<void> _reset() async {
-    if (!await confirm(context, 'Reset stock count?', message: 'This clears all counted values and re-snapshots the Previous Stock baseline from your current warehouse stock. Actual warehouse stock is NOT changed.', ok: 'Reset counts', danger: true)) return;
+    if (!await confirm(context, 'Reset stock count?',
+        message:
+            'This clears all counted values and re-snapshots the Previous Stock baseline from your current warehouse stock. Actual warehouse stock is NOT changed.',
+        ok: 'Reset counts',
+        danger: true)) return;
     try {
       for (final w in _waiting.values) {
         w.$1.cancel();
@@ -556,7 +711,10 @@ class _StockCountSessionState extends State<StockCountSession> {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           _minis([_mini('Products', '${s['total'] ?? 0}', center: false), _mini('Counted', '${s['counted'] ?? 0}', center: false)]),
           _minis([_mini('With difference', '${_n('diff_count')}', center: false), _mini('Missing qty', _f(s['missing_qty']), color: _r, center: false)]),
-          _minis([_mini('Extra qty', _f(s['extra_qty']), color: _g, center: false), _mini('Inventory diff (value)', sar(dv), color: dv >= 0 ? _g : _r, center: false)]),
+          _minis([
+            _mini('Extra qty', _f(s['extra_qty']), color: _g, center: false),
+            _mini('Inventory diff (value)', sar(dv), color: dv >= 0 ? _g : _r, center: false)
+          ]),
         ]),
         actions: [
           OutlinedButton(onPressed: () => Navigator.pop(d), child: Text(tr('Cancel'))),
@@ -583,8 +741,12 @@ class _StockCountSessionState extends State<StockCountSession> {
                 Container(
                   key: const Key('sc-left'),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
-                  child: Text('$left / $total ${tr('products are not counted yet. Their stock stays as it is.')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
+                  child: Text('$left / $total ${tr('products are not counted yet. Their stock stays as it is.')}',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 ),
                 CheckboxListTile(
                   key: const Key('sc-left-ok'),
@@ -595,18 +757,27 @@ class _StockCountSessionState extends State<StockCountSession> {
                   title: Text(tr('Approve without them'), style: const TextStyle(fontSize: 14)),
                 ),
               ],
-              Text(tr('Stock will be adjusted to match counted quantities. This action cannot be undone.'), style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              Text(tr('Stock will be adjusted to match counted quantities. This action cannot be undone.'),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted)),
               Labeled(tr('Reason'), child: SelectBox(value: reason, options: [for (final r in reasonOptions) (r, r)], onChanged: (v) => set(() => reason = v))),
               Labeled(tr('Note (optional)'), child: TextField(controller: note, minLines: 2, maxLines: 4)),
             ]),
           ),
-          actions: [OutlinedButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))), FilledButton.icon(onPressed: sure ? () => Navigator.pop(d, true) : null, icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Approve')))],
+          actions: [
+            OutlinedButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
+            FilledButton.icon(onPressed: sure ? () => Navigator.pop(d, true) : null, icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Approve')))
+          ],
         ),
       ),
     );
     if (ok != true) return;
     try {
-      final r = await db.rpc('approve_stock_count', params: {'_session_id': widget.sessionId, '_reason_map': {'_default': {'reason': reason, 'note': note.text.trim()}}});
+      final r = await db.rpc('approve_stock_count', params: {
+        '_session_id': widget.sessionId,
+        '_reason_map': {
+          '_default': {'reason': reason, 'note': note.text.trim()}
+        }
+      });
       toast('Approved. ${(r as Map?)?['adjustments'] ?? 0} adjustments applied.');
       _refreshSession();
       _load(reset: true);
@@ -615,7 +786,12 @@ class _StockCountSessionState extends State<StockCountSession> {
     }
   }
 
-  Widget _small(IconData i, String l, VoidCallback? f, {Key? key}) => OutlinedButton.icon(key: key, style: OutlinedButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 10), shape: const StadiumBorder()), onPressed: f, icon: Icon(i, size: 13), label: Text(tr(l), style: const TextStyle(fontSize: 12)));
+  Widget _small(IconData i, String l, VoidCallback? f, {Key? key}) => OutlinedButton.icon(
+      key: key,
+      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 10), shape: const StadiumBorder()),
+      onPressed: f,
+      icon: Icon(i, size: 13),
+      label: Text(tr(l), style: const TextStyle(fontSize: 12)));
 
   Widget _summary() {
     final s = summary ?? {};
@@ -626,14 +802,21 @@ class _StockCountSessionState extends State<StockCountSession> {
           constraints: const BoxConstraints(minWidth: 62),
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
-          child: Column(children: [Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 12, color: AppColors.muted)), Text(v, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color))]),
+          child: Column(children: [
+            Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(v, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color))
+          ]),
         );
     return Panel(
       margin: const EdgeInsets.only(top: 4),
       padding: EdgeInsets.zero,
       child: Column(children: [
         Row(children: [
-          IconButton(visualDensity: VisualDensity.compact, tooltip: tr(open ? 'Hide details' : 'View details'), icon: Icon(open ? Lucide.chevronUp : Lucide.chevronDown, size: 15, color: AppColors.muted), onPressed: () => setState(() => open = !open)),
+          IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: tr(open ? 'Hide details' : 'View details'),
+              icon: Icon(open ? Lucide.chevronUp : Lucide.chevronDown, size: 15, color: AppColors.muted),
+              onPressed: () => setState(() => open = !open)),
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -653,9 +836,21 @@ class _StockCountSessionState extends State<StockCountSession> {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
             decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .25), border: Border(top: BorderSide(color: AppColors.border))),
             child: Column(children: [
-              _minis([_mini('Prev Qty', _f(s['prev_total_qty'])), _mini('Curr Qty', _f(s['curr_total_qty'])), _mini('Net Diff', '${dq >= 0 ? '+' : ''}${_f(dq)}', color: _tone(dq))]),
-              _minis([_mini('Prev Value', sar(s['prev_total_value'])), _mini('Curr Value', sar(s['curr_total_value'])), _mini('Diff Value', '${dv >= 0 ? '+' : '−'}${sar(dv.abs())}', color: dv >= 0 ? _g : _r)]),
-              _minis([_mini('Extra', '${_n('extra_products')}', color: _g), _mini('Missing', '${_n('missing_products')}', color: _r), _mini('No Diff', '${count - _n('extra_products') - _n('missing_products')}')]),
+              _minis([
+                _mini('Prev Qty', _f(s['prev_total_qty'])),
+                _mini('Curr Qty', _f(s['curr_total_qty'])),
+                _mini('Net Diff', '${dq >= 0 ? '+' : ''}${_f(dq)}', color: _tone(dq))
+              ]),
+              _minis([
+                _mini('Prev Value', sar(s['prev_total_value'])),
+                _mini('Curr Value', sar(s['curr_total_value'])),
+                _mini('Diff Value', '${dv >= 0 ? '+' : '−'}${sar(dv.abs())}', color: dv >= 0 ? _g : _r)
+              ]),
+              _minis([
+                _mini('Extra', '${_n('extra_products')}', color: _g),
+                _mini('Missing', '${_n('missing_products')}', color: _r),
+                _mini('No Diff', '${count - _n('extra_products') - _n('missing_products')}')
+              ]),
             ]),
           ),
       ]),
@@ -671,7 +866,10 @@ class _StockCountSessionState extends State<StockCountSession> {
               focusNode: codeFocus,
               onSubmitted: _found,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(prefixIcon: const Icon(Lucide.scanLine, size: 16, color: AppColors.success), hintText: tr('Scan or type barcode'), contentPadding: const EdgeInsets.symmetric(vertical: 10)),
+              decoration: InputDecoration(
+                  prefixIcon: const Icon(Lucide.scanLine, size: 16, color: AppColors.success),
+                  hintText: tr('Scan or type barcode'),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10)),
             ),
           ),
           const SizedBox(width: 6),
@@ -688,18 +886,29 @@ class _StockCountSessionState extends State<StockCountSession> {
         ]),
         const SizedBox(height: 5),
         Row(children: [
-          for (final (v, l) in const [('manual', 'Manual qty'), ('increment', '+1 per scan')]) _chip(tr(l), increment == (v == 'increment'), () => _setting({'scan_mode': v})),
+          for (final (v, l) in const [('manual', 'Manual qty'), ('increment', '+1 per scan')])
+            _chip(tr(l), increment == (v == 'increment'), () => _setting({'scan_mode': v})),
           const Spacer(),
           GestureDetector(
             onTap: () => _setting({'blind_count': !blind}),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(99)),
-              child: Row(children: [Icon(blind ? Lucide.eyeOff : Lucide.eye, size: 12, color: AppColors.muted), const SizedBox(width: 4), Text('${tr('Blind')}: ${blind ? 'ON' : 'OFF'}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+              child: Row(children: [
+                Icon(blind ? Lucide.eyeOff : Lucide.eye, size: 12, color: AppColors.muted),
+                const SizedBox(width: 4),
+                Text('${tr('Blind')}: ${blind ? 'ON' : 'OFF'}', style: TextStyle(fontSize: 12, color: AppColors.muted))
+              ]),
             ),
           ),
         ]),
-        if (message != null) Container(width: double.infinity, margin: const EdgeInsets.only(top: 5), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(8)), child: Text(message!, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+        if (message != null)
+          Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(8)),
+              child: Text(message!, style: TextStyle(fontSize: 12, color: AppColors.muted))),
       ]);
 
   @override
@@ -711,8 +920,10 @@ class _StockCountSessionState extends State<StockCountSession> {
         titleSpacing: 0,
         leading: IconButton(tooltip: tr('Back'), icon: const Icon(Lucide.arrowLeft, size: 18), onPressed: () => Navigator.maybePop(context)),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${session?['name'] ?? tr('Loading…')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          Text('${tr('${session?['status'] ?? ''}'.replaceAll('_', ' '))}${blind ? ' · ${tr('Blind')}' : ''}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('${session?['name'] ?? tr('Loading…')}',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text('${tr('${session?['status'] ?? ''}'.replaceAll('_', ' '))}${blind ? ' · ${tr('Blind')}' : ''}',
+              style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
         actions: [
           if (!readonly && AppSession.instance.access!.isAdmin) _small(Lucide.rotateCcw, 'Reset', _reset),
@@ -729,7 +940,10 @@ class _StockCountSessionState extends State<StockCountSession> {
             if (!readonly) _scanBar(),
             const SizedBox(height: 6),
             TextField(
-              decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 15), hintText: tr('Search name or barcode'), contentPadding: const EdgeInsets.symmetric(vertical: 10)),
+              decoration: InputDecoration(
+                  prefixIcon: const Icon(Lucide.search, size: 15),
+                  hintText: tr('Search name or barcode'),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10)),
               onChanged: (v) {
                 search = v;
                 _deb?.cancel();
@@ -743,8 +957,15 @@ class _StockCountSessionState extends State<StockCountSession> {
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
           child: Row(children: [
             for (final (k, l) in [
-              ('all', '${tr('All')} ($all)'), ('counted', '✅ ${tr('Checked')} ($count)'), ('not_counted', '${tr('Not Checked')} (${all - count < 0 ? 0 : all - count})'),
-              if (!blind) ...[('pos', '🟢 ${tr('Extra')} ($more)'), ('neg', '🔴 ${tr('Missing')} ($less)'), ('nodiff', '⚪ ${tr('No Diff')} (${count - more - less})'), ('diff', '${tr('Any Diff')} (${more + less})')],
+              ('all', '${tr('All')} ($all)'),
+              ('counted', '✅ ${tr('Checked')} ($count)'),
+              ('not_counted', '${tr('Not Checked')} (${all - count < 0 ? 0 : all - count})'),
+              if (!blind) ...[
+                ('pos', '🟢 ${tr('Extra')} ($more)'),
+                ('neg', '🔴 ${tr('Missing')} ($less)'),
+                ('nodiff', '⚪ ${tr('No Diff')} (${count - more - less})'),
+                ('diff', '${tr('Any Diff')} (${more + less})')
+              ],
             ])
               _chip(l, filter == k, () {
                 setState(() => filter = k);
@@ -763,7 +984,10 @@ class _StockCountSessionState extends State<StockCountSession> {
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(10, 2, 10, 24),
                     itemCount: items.length + (loading ? 1 : 0),
-                    itemBuilder: (c, i) => i >= items.length ? const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())) : _CountRow(key: ValueKey(items[i]['id']), item: items[i], index: i, blind: blind, readonly: readonly, onChanged: (q) => _setQty(items[i], q)),
+                    itemBuilder: (c, i) => i >= items.length
+                        ? const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
+                        : _CountRow(
+                            key: ValueKey(items[i]['id']), item: items[i], index: i, blind: blind, readonly: readonly, onChanged: (q) => _setQty(items[i], q)),
                   ),
           ),
         ),
@@ -804,7 +1028,10 @@ class _CountRowState extends State<_CountRow> {
     final it = widget.item, done = it['physical_qty'] != null;
     final diff = done ? toNum(it['physical_qty']) - toNum(it['frozen_qty']) : 0;
     final muted = TextStyle(fontSize: 12, color: AppColors.muted), strong = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.foreground);
-    Widget tag(String t, Color c) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: c.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)), child: Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)));
+    Widget tag(String t, Color c) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+        decoration: BoxDecoration(color: c.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)),
+        child: Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)));
     return Panel(
       margin: const EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.fromLTRB(10, 7, 7, 7),
@@ -833,7 +1060,8 @@ class _CountRowState extends State<_CountRow> {
             controller: c,
             enabled: !widget.readonly,
             textAlign: TextAlign.center,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: numInput,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             decoration: InputDecoration(hintText: tr('qty'), contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9)),
             onChanged: (v) {

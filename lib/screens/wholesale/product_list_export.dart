@@ -25,12 +25,36 @@ Future<void> exportProductsExcel(List<_Row> products, Map<String, String> catego
   try {
     await shareExcel('Products_${riyadhToday()}.xlsx', {
       'Products': [
-        ['Item Name', 'Item Code', 'Barcode', 'Category', 'Sale Price', if (cost) 'Purchase Price', 'Other Company Price', 'Tax %', 'Current Stock Quantity', 'Minimum Stock', 'Item Location', 'Description', 'Keywords'],
+        [
+          'Item Name',
+          'Item Code',
+          'Barcode',
+          'Category',
+          'Sale Price',
+          if (cost) 'Purchase Price',
+          'Other Company Price',
+          'Tax %',
+          'Current Stock Quantity',
+          'Minimum Stock',
+          'Item Location',
+          'Description',
+          'Keywords'
+        ],
         for (final p in list)
           [
-            p['name'], p['item_code'], p['barcode'], categories['${p['category_id']}'], toNum(p['price']), if (cost) toNum(p['purchase_price']),
-            p['compare_price'] == null ? null : toNum(p['compare_price']), p['tax_rate'] == null ? 15 : toNum(p['tax_rate']), toNum(p['stock']), toNum(p['min_stock']),
-            p['location'], p['description'], (p['search_keywords'] as List?)?.join(', '),
+            p['name'],
+            p['item_code'],
+            p['barcode'],
+            categories['${p['category_id']}'],
+            toNum(p['price']),
+            if (cost) toNum(p['purchase_price']),
+            p['compare_price'] == null ? null : toNum(p['compare_price']),
+            p['tax_rate'] == null ? 15 : toNum(p['tax_rate']),
+            toNum(p['stock']),
+            toNum(p['min_stock']),
+            p['location'],
+            p['description'],
+            (p['search_keywords'] as List?)?.join(', '),
           ],
       ],
     });
@@ -94,7 +118,14 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
 
   void _set(VoidCallback f) {
     setState(f);
-    SharedPreferences.getInstance().then((p) => p.setString(_key, jsonEncode({'fields': [...fields], 'paper': paper, 'landscape': landscape, 'outOfStock': outOfStock})));
+    SharedPreferences.getInstance().then((p) => p.setString(
+        _key,
+        jsonEncode({
+          'fields': [...fields],
+          'paper': paper,
+          'landscape': landscape,
+          'outOfStock': outOfStock
+        })));
   }
 
   List<_Row> get list => outOfStock ? widget.products : widget.products.where((p) => toNum(p['stock']) > 0).toList();
@@ -119,8 +150,13 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
           for (var i = 0; i < rows.length; i += 200)
             pdfTable(
               [for (final f in cols) f.$2],
-              [for (final p in rows.skip(i).take(200)) [for (final f in cols) f.$5(p, widget.categories)]],
-              right: {for (final (n, f) in cols.indexed) if (f.$4) n},
+              [
+                for (final p in rows.skip(i).take(200)) [for (final f in cols) f.$5(p, widget.categories)]
+              ],
+              right: {
+                for (final (n, f) in cols.indexed)
+                  if (f.$4) n
+              },
               widths: {for (final (n, f) in cols.indexed) n: f.$3},
               size: cols.length <= 5 ? 9.5 : (cols.length <= 8 ? 8.5 : 7),
             ),
@@ -135,7 +171,8 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
     safeSet(() => busy = false);
   }
 
-  Widget _title(String s) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 8), child: Text(tr(s), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)));
+  Widget _title(String s) =>
+      Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 8), child: Text(tr(s), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)));
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -154,7 +191,9 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
           ]),
           _title('Paper Size'),
           SegmentedButton<String>(
-            segments: [for (final p in const ['A4', 'A5', 'Letter']) ButtonSegment(value: p, label: Text(p))],
+            segments: [
+              for (final p in const ['A4', 'A5', 'Letter']) ButtonSegment(value: p, label: Text(p))
+            ],
             selected: {paper},
             onSelectionChanged: (v) => _set(() => paper = v.first),
           ),
@@ -164,13 +203,16 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
             selected: {landscape},
             onSelectionChanged: (v) => _set(() => landscape = v.first),
           ),
-          if (fields.length >= 7 && !landscape) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Tip: Landscape is better for this many columns.'), style: const TextStyle(fontSize: 12, color: AppColors.warning))),
+          if (fields.length >= 7 && !landscape)
+            Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(tr('Tip: Landscape is better for this many columns.'), style: const TextStyle(fontSize: 12, color: AppColors.warning))),
         ]),
         bottomNavigationBar: FormFooter(FilledButton.icon(
-              key: const Key('ppl-print'),
-              onPressed: busy || fields.isEmpty || list.isEmpty ? null : _print,
-              icon: const Icon(Lucide.printer),
-              label: Text('${tr(busy ? 'Preparing…' : 'Print / Share PDF')} (${list.length})'),
-            )),
+          key: const Key('ppl-print'),
+          onPressed: busy || fields.isEmpty || list.isEmpty ? null : _print,
+          icon: const Icon(Lucide.printer),
+          label: Text('${tr(busy ? 'Preparing…' : 'Print / Share PDF')} (${list.length})'),
+        )),
       );
 }

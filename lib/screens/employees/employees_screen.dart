@@ -69,8 +69,16 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             if (shop != 'all' && e['shop_id'] != shop) return false;
             if (role != 'all' && !roleRows.any((r) => r['user_id'] == e['user_id'] && '${r['role_id']}' == role)) return false;
             if (q.isEmpty) return true;
-            return [e['name'], e['id'], employeeReference('${e['id']}'), e['mobile'], e['iqama'], e['shop_name'], usernames['${e['user_id']}'], ...rolesOf(e['user_id']?.toString())]
-                .any((v) => v != null && '$v'.toLowerCase().contains(q));
+            return [
+              e['name'],
+              e['id'],
+              employeeReference('${e['id']}'),
+              e['mobile'],
+              e['iqama'],
+              e['shop_name'],
+              usernames['${e['user_id']}'],
+              ...rolesOf(e['user_id']?.toString())
+            ].any((v) => v != null && '$v'.toLowerCase().contains(q));
           }).toList();
           Widget sq(Widget child, {VoidCallback? onTap, Key? key, bool grad = false}) => InkWell(
                 key: key,
@@ -102,7 +110,12 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.slidersHorizontal, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))]),
+                sq(
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Lucide.slidersHorizontal, size: 16, color: AppColors.foreground),
+                      const SizedBox(width: 4),
+                      Text(tr('Filter'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))
+                    ]),
                     onTap: () => _filters(shops, roleRows)),
                 const SizedBox(width: 6),
                 if (a.isAdmin) ...[
@@ -131,7 +144,11 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     if (a.isAdmin) menuItem('payroll', Lucide.wallet, 'Payroll'),
                     if (a.isAdmin) menuItem('tracking', Lucide.mapPin, 'Live Tracking'),
                   ],
-                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
+                  child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                      child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
                 ),
               ),
               const SizedBox(height: 6),
@@ -181,7 +198,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                         if (a.isAdmin && e['user_id'] != null) menuItem('roles', Lucide.shieldCheck, 'Manage Roles & Access'),
                         menuItem('wallet', Lucide.wallet, 'View Wallet'),
                         if (a.isAdmin)
-                          menuItem('status', Lucide.archive, e['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive', danger: e['status'] == 'inactive' ? false : true),
+                          menuItem('status', Lucide.archive, e['status'] == 'inactive' ? 'Activate Employee' : 'Make Inactive',
+                              danger: e['status'] == 'inactive' ? false : true),
                       ],
                     ),
                   ]),
@@ -209,7 +227,10 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             const FormLabel('Role'),
             SelectBox(
               value: ro,
-              options: [('all', 'Any role'), for (final r in {for (final x in roleRows) '${x['role_id']}': '${(x['rba_roles'] as Map?)?['name'] ?? ''}'}.entries) (r.key, r.value)],
+              options: [
+                ('all', 'Any role'),
+                for (final r in {for (final x in roleRows) '${x['role_id']}': '${(x['rba_roles'] as Map?)?['name'] ?? ''}'}.entries) (r.key, r.value)
+              ],
               onChanged: (v) => set(() => ro = v),
             ),
           ],
@@ -218,13 +239,24 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           SelectBox(value: sh, options: [('all', 'All shops'), for (final x in shops) ('${x['id']}', '${x['name']}')], onChanged: (v) => set(() => sh = v)),
           const SizedBox(height: 18),
           Row(children: [
-            Expanded(child: OutlinedButton(onPressed: () => set(() { st = 'active'; sh = 'all'; ro = 'all'; }), child: Text(tr('Reset')))),
+            Expanded(
+                child: OutlinedButton(
+                    onPressed: () => set(() {
+                          st = 'active';
+                          sh = 'all';
+                          ro = 'all';
+                        }),
+                    child: Text(tr('Reset')))),
             const SizedBox(width: 10),
             Expanded(
               child: FilledButton(
                 onPressed: () {
                   Navigator.pop(c);
-                  setState(() { status = st; shop = sh; role = ro; });
+                  setState(() {
+                    status = st;
+                    shop = sh;
+                    role = ro;
+                  });
                 },
                 child: Text(tr('Show results')),
               ),
@@ -245,14 +277,32 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             final e = l[i];
             g += toNum(e['total_given']).toDouble();
             r += toNum(e['total_received']).toDouble();
-            return ['${i + 1}', '${e['name']}', xMoney(e['total_received']), xMoney(e['total_given']), xMoney(toNum(e['total_given']) - toNum(e['total_received']))];
+            return [
+              '${i + 1}',
+              '${e['name']}',
+              xMoney(e['total_received']),
+              xMoney(e['total_given']),
+              xMoney(toNum(e['total_given']) - toNum(e['total_received']))
+            ];
           }(),
       ];
-      await sharePdf('Employee_Balance_${riyadhToday()}.pdf', [
-        pdfHeader('Employee Balance Report'),
-        if (l.isEmpty) ptext('No data available.', size: 12) else pdfTable(['#', 'Employee Name', 'Received', 'Money Given', 'Outstanding'], body, right: {2, 3, 4}, widths: {0: .5, 1: 3, 2: 1.4, 3: 1.4, 4: 1.4}),
-        if (l.isNotEmpty) pdfSummary([['Total Employees', '${l.length}'], ['Total Received', xMoney(r)], ['Total Money Given', xMoney(g)], ['Total Outstanding', xMoney(g - r)]]),
-      ], text: 'Employee Balance Report');
+      await sharePdf(
+          'Employee_Balance_${riyadhToday()}.pdf',
+          [
+            pdfHeader('Employee Balance Report'),
+            if (l.isEmpty)
+              ptext('No data available.', size: 12)
+            else
+              pdfTable(['#', 'Employee Name', 'Received', 'Money Given', 'Outstanding'], body, right: {2, 3, 4}, widths: {0: .5, 1: 3, 2: 1.4, 3: 1.4, 4: 1.4}),
+            if (l.isNotEmpty)
+              pdfSummary([
+                ['Total Employees', '${l.length}'],
+                ['Total Received', xMoney(r)],
+                ['Total Money Given', xMoney(g)],
+                ['Total Outstanding', xMoney(g - r)]
+              ]),
+          ],
+          text: 'Employee Balance Report');
     } catch (e) {
       toastError(e);
     }
@@ -286,7 +336,10 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             ]),
             const SizedBox(height: 12),
             const FormLabel('Period'),
-            SelectBox(value: preset, options: const [('all', 'All time'), ('this_month', 'This Month'), ('last_month', 'Last Month'), ('custom', 'Custom Date Range')], onChanged: (v) => set(() => preset = v)),
+            SelectBox(
+                value: preset,
+                options: const [('all', 'All time'), ('this_month', 'This Month'), ('last_month', 'Last Month'), ('custom', 'Custom Date Range')],
+                onChanged: (v) => set(() => preset = v)),
             if (preset == 'custom')
               Row(children: [
                 Expanded(child: DateField(label: '', value: from, onChanged: (v) => set(() => from = v))),
@@ -305,9 +358,15 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       final g = sumSar(sums.map((x) => x['given'])), rr = sumSar(sums.map((x) => x['received']));
                       return (g: g, r: rr);
                     }(),
-              builder: (c, s) => MoneyStrip([('Total Given', s.data?.g, AppColors.danger), ('Total Received', s.data?.r, AppColors.success), ('Outstanding', sumEmployeeOutstanding(emps), null)]),
+              builder: (c, s) => MoneyStrip([
+                ('Total Given', s.data?.g, AppColors.danger),
+                ('Total Received', s.data?.r, AppColors.success),
+                ('Outstanding', sumEmployeeOutstanding(emps), null)
+              ]),
             ),
-            if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            if (r != null)
+              Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]);
         },
       ),
@@ -315,10 +374,13 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   }
 
   Widget _count(String l, int v) => Expanded(
-        child: Container(
+          child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))
+        ]),
       ));
 }
 

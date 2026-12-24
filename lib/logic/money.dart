@@ -21,12 +21,10 @@ double stockValue(dynamic stock, dynamic price) => _atLeast0(toNum(stock)) * _at
 bool paidTooMuch(dynamic paid, dynamic total) => toNum(paid) - toNum(total) > 0.009;
 
 /// Due that earlier sales returns already removed from an invoice (return value minus credit / cash given).
-double returnedDue(Iterable<Map> returns) =>
-    sumSar(returns.map((r) => _atLeast0(diffSar(r['return_value'], r['refund_amount']))));
+double returnedDue(Iterable<Map> returns) => sumSar(returns.map((r) => _atLeast0(diffSar(r['return_value'], r['refund_amount']))));
 
 /// Due of an edited invoice, keeping what earlier returns already removed.
-double editedDue(dynamic total, dynamic paid, dynamic alreadyReturned) =>
-    _atLeast0(diffSar(diffSar(total, paid), alreadyReturned));
+double editedDue(dynamic total, dynamic paid, dynamic alreadyReturned) => _atLeast0(diffSar(diffSar(total, paid), alreadyReturned));
 
 /// Money value of returning [qty] units: paid units come back first, free units are worth nothing (server rule).
 double returnLineValue({required num sold, required num already, required num free, required num price, required num qty}) {

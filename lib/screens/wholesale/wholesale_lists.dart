@@ -30,12 +30,36 @@ class _RecentEntriesState extends State<RecentEntries> {
       ]);
       final merged = [
         if (filter == 'all' || filter == 'sale')
-          for (final s in rows(r[0])) {'kind': 'sale', 'id': s['id'], 'title': s['customer_name'] ?? tr('Walk-in'), 'sub': '${tr('Invoice')} #${s['invoice_number']}', 'amount': s['total'], 'at': s['created_at']},
+          for (final s in rows(r[0]))
+            {
+              'kind': 'sale',
+              'id': s['id'],
+              'title': s['customer_name'] ?? tr('Walk-in'),
+              'sub': '${tr('Invoice')} #${s['invoice_number']}',
+              'amount': s['total'],
+              'at': s['created_at']
+            },
         if (filter == 'all' || filter == 'purchase')
-          for (final s in rows(r[1])) {'kind': 'purchase', 'id': s['id'], 'title': s['supplier_name'] ?? tr('Supplier'), 'sub': '${tr('Invoice')} #${s['invoice_number']}', 'amount': s['total'], 'at': s['created_at']},
+          for (final s in rows(r[1]))
+            {
+              'kind': 'purchase',
+              'id': s['id'],
+              'title': s['supplier_name'] ?? tr('Supplier'),
+              'sub': '${tr('Invoice')} #${s['invoice_number']}',
+              'amount': s['total'],
+              'at': s['created_at']
+            },
         if (filter == 'all' || filter == 'payment')
           for (final s in rows(r[2]))
-{'kind': 'payment', 'meaning': paymentMeaning(s['kind'], s['method']), 'id': s['id'], 'title': (s['customer'] as Map?)?['name'] ?? tr('Customer'), 'sub': s['notes'] ?? '', 'amount': s['amount'], 'at': s['created_at']},
+            {
+              'kind': 'payment',
+              'meaning': paymentMeaning(s['kind'], s['method']),
+              'id': s['id'],
+              'title': (s['customer'] as Map?)?['name'] ?? tr('Customer'),
+              'sub': s['notes'] ?? '',
+              'amount': s['amount'],
+              'at': s['created_at']
+            },
       ]..sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
       final shown = {for (final e in items) '${e['kind']}|${e['id']}'};
       final page = merged.where((e) => !shown.contains('${e['kind']}|${e['id']}')).take(10).toList();
@@ -70,7 +94,9 @@ class _RecentEntriesState extends State<RecentEntries> {
       Padding(
         padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
         child: Row(children: [
-          Expanded(child: Text(tr('Recent entry').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          Expanded(
+              child: Text(tr('Recent entry').toUpperCase(),
+                  style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
@@ -81,14 +107,22 @@ class _RecentEntriesState extends State<RecentEntries> {
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(children: [
-          for (final f in const [['all', 'All'], ['sale', 'Sale'], ['purchase', 'Purchase'], ['payment', 'Payment']])
+          for (final f in const [
+            ['all', 'All'],
+            ['sale', 'Sale'],
+            ['purchase', 'Purchase'],
+            ['payment', 'Payment']
+          ])
             Padding(
               padding: const EdgeInsets.only(right: 4),
               child: GestureDetector(
                 onTap: () => _setFilter(f[0]),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(gradient: filter == f[0] ? primaryGradient() : null, color: filter == f[0] ? null : AppColors.soft, borderRadius: BorderRadius.circular(99)),
+                  decoration: BoxDecoration(
+                      gradient: filter == f[0] ? primaryGradient() : null,
+                      color: filter == f[0] ? null : AppColors.soft,
+                      borderRadius: BorderRadius.circular(99)),
                   child: Text(tr(f[1]), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: filter == f[0] ? Colors.white : AppColors.muted)),
                 ),
               ),
@@ -99,7 +133,9 @@ class _RecentEntriesState extends State<RecentEntries> {
       Panel(
         padding: const EdgeInsets.all(8),
         child: Column(children: [
-          if (shown.isEmpty && !loading) Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Text(tr('No entries yet.'), style: TextStyle(color: AppColors.muted, fontSize: 13))),
+          if (shown.isEmpty && !loading)
+            Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28), child: Text(tr('No entries yet.'), style: TextStyle(color: AppColors.muted, fontSize: 13))),
           for (var i = 0; i < shown.length; i++) ...[
             if (i > 0) Divider(height: 1, color: AppColors.border.withValues(alpha: .4)),
             _row(shown[i]),
@@ -115,7 +151,10 @@ class _RecentEntriesState extends State<RecentEntries> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                  decoration: BoxDecoration(
+                      color: AppColors.soft.withValues(alpha: .3),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border.withValues(alpha: .6))),
                   child: Text(tr('Load more'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted)),
                 ),
               ),
@@ -147,7 +186,11 @@ class _RecentEntriesState extends State<RecentEntries> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
         child: Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: fg.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(icon, size: 16, color: fg)),
+          Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: fg.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+              child: Icon(icon, size: 16, color: fg)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -156,10 +199,12 @@ class _RecentEntriesState extends State<RecentEntries> {
                 TextSpan(text: '  · $when', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ])),
               Text('${e['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-              if ('${e['sub'] ?? ''}'.isNotEmpty) Text('${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              if ('${e['sub'] ?? ''}'.isNotEmpty)
+                Text('${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
-          Text('$sign ${sar(e['amount'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sign == '+' ? AppColors.success : AppColors.danger)),
+          Text('$sign ${sar(e['amount'])}',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sign == '+' ? AppColors.success : AppColors.danger)),
           if (k == 'sale') ...[
             const SizedBox(width: 6),
             PopupMenuButton<String>(
@@ -171,7 +216,11 @@ class _RecentEntriesState extends State<RecentEntries> {
                 menuItem('image', Lucide.image, 'Invoice as picture'),
                 menuItem('pdf', Lucide.fileText, 'Invoice as PDF'),
               ],
-              child: Container(width: 28, height: 28, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)), child: const Icon(Lucide.messageCircle, size: 14, color: Color(0xFF25D366))),
+              child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1A25D366)),
+                  child: const Icon(Lucide.messageCircle, size: 14, color: Color(0xFF25D366))),
             ),
           ],
         ]),
@@ -201,14 +250,20 @@ class _TxnListState extends State<TxnList> {
   }
 
   Widget _buttons() {
-    final style = FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600));
+    final style = FilledButton.styleFrom(
+        minimumSize: const Size(0, 42),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600));
     Widget one(Key key, IconData i, String t, VoidCallback f) => FilledButton(
           key: key,
           style: style,
           onPressed: f,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 16), const SizedBox(width: 6), Flexible(child: Text(tr(t), maxLines: 1, overflow: TextOverflow.ellipsis))]),
+          child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [Icon(i, size: 16), const SizedBox(width: 6), Flexible(child: Text(tr(t), maxLines: 1, overflow: TextOverflow.ellipsis))]),
         );
-    if (!sale) return Align(alignment: AlignmentDirectional.centerEnd, child: one(const Key('new-purchase'), Lucide.plus, 'New purchase', () => widget.onNew()));
+    if (!sale)
+      return Align(alignment: AlignmentDirectional.centerEnd, child: one(const Key('new-purchase'), Lucide.plus, 'New purchase', () => widget.onNew()));
     return Row(children: [
       Expanded(child: one(const Key('new-sale'), Lucide.plus, 'New Sale', () => widget.onNew())),
       const SizedBox(width: 8),
@@ -229,14 +284,18 @@ class _TxnListState extends State<TxnList> {
           const SizedBox(height: 10),
           _ReturnsCard(key: ValueKey('returns-$cards')),
           const SizedBox(height: 10),
-          SegmentTabs(items: const [['completed', 'Completed Sales'], ['bin', 'Recycle Bin']], value: sub, onChanged: (v) => setState(() => sub = v), keyPrefix: 'sale-sub-'),
+          SegmentTabs(items: const [
+            ['completed', 'Completed Sales'],
+            ['bin', 'Recycle Bin']
+          ], value: sub, onChanged: (v) => setState(() => sub = v), keyPrefix: 'sale-sub-'),
           const SizedBox(height: 10),
         ],
         if (sub == 'completed') ...[
           _buttons(),
           const SizedBox(height: 10),
           TextField(
-            decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr(sale ? 'Search invoice or customer' : 'Search invoice or supplier')),
+            decoration: InputDecoration(
+                prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr(sale ? 'Search invoice or customer' : 'Search invoice or supplier')),
             onChanged: (v) => setState(() => q = v.trim().toLowerCase()),
           ),
           const SizedBox(height: 10),
@@ -249,7 +308,10 @@ class _TxnListState extends State<TxnList> {
     if (sub == 'bin') {
       return ListView(padding: pad, children: [
         _header(),
-        Panel(margin: EdgeInsets.zero, padding: const EdgeInsets.all(4), child: SizedBox(height: MediaQuery.sizeOf(context).height * .6, child: const RecycleBinScreen())),
+        Panel(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(4),
+            child: SizedBox(height: MediaQuery.sizeOf(context).height * .6, child: const RecycleBinScreen())),
       ]);
     }
     final table = sale ? 'shop_sales' : 'shop_purchases';
@@ -257,14 +319,18 @@ class _TxnListState extends State<TxnList> {
       key: _k,
       load: () async => rows(await db.from(table).select().eq('is_deleted', false).order('created_at', ascending: false).limit(200)),
       builder: (context, data, reload) {
-        final list = data.where((r) => q.isEmpty || '${r['invoice_number']} ${r['customer_name'] ?? r['supplier_name'] ?? ''}'.toLowerCase().contains(q)).toList();
+        final list =
+            data.where((r) => q.isEmpty || '${r['invoice_number']} ${r['customer_name'] ?? r['supplier_name'] ?? ''}'.toLowerCase().contains(q)).toList();
         return ListView.builder(
           padding: pad,
           itemCount: list.isEmpty ? 2 : list.length + 1,
           itemBuilder: (c, i) => i == 0
               ? _header()
               : list.isEmpty
-                  ? Panel(padding: const EdgeInsets.all(36), child: Text(tr(sale ? 'No sales yet.' : 'No purchases yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)))
+                  ? Panel(
+                      padding: const EdgeInsets.all(36),
+                      child: Text(tr(sale ? 'No sales yet.' : 'No purchases yet.'),
+                          textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)))
                   : _row(i - 1, list[i - 1], table),
         );
       },
@@ -276,7 +342,8 @@ class _TxnListState extends State<TxnList> {
           tooltip: tr(tip),
           onPressed: f,
           icon: Icon(icon, size: 16, color: c),
-          style: IconButton.styleFrom(minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          style: IconButton.styleFrom(
+              minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         );
     return Panel(
       key: Key('${widget.kind}-row-$i'),
@@ -287,9 +354,12 @@ class _TxnListState extends State<TxnList> {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('#${r['invoice_number'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            Text('${r[sale ? 'customer_name' : 'supplier_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('#${r['invoice_number'] ?? ''}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text('${r[sale ? 'customer_name' : 'supplier_name'] ?? ''}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             offlineTagFor(r),
           ]),
         ),
@@ -307,7 +377,8 @@ class _TxnListState extends State<TxnList> {
   }
 
   Future<void> _delete(Map<String, dynamic> r, String table) async {
-    if (!await confirm(context, 'Delete this ${widget.kind}?', message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this ${widget.kind}?',
+        message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) return;
     try {
       await softDelete(table, '${r['id']}');
       toast('Moved to Recycle Bin — stock restored');
@@ -350,7 +421,8 @@ class _TotalSaleCardState extends State<_TotalSaleCard> {
     // Days start at midnight in Saudi Arabia.
     String at(DateTime d) => d.subtract(const Duration(hours: 3)).toIso8601String();
     try {
-      final r = await fetchAllRows(() => db.from('shop_sales').select('id,total').eq('is_deleted', false).gte('created_at', at(s)).lt('created_at', at(e)).order('id'));
+      final r = await fetchAllRows(
+          () => db.from('shop_sales').select('id,total').eq('is_deleted', false).gte('created_at', at(s)).lt('created_at', at(e)).order('id'));
       if (run == _run) safeSet(() => total = r.fold<double>(0, (x, y) => x + toNum(y['total'])));
     } catch (e) {
       toastError(e);
@@ -367,14 +439,21 @@ class _TotalSaleCardState extends State<_TotalSaleCard> {
         margin: EdgeInsets.zero,
         padding: const EdgeInsets.all(12),
         borderColor: const Color(0x3310B981),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x1A10B981), AppColors.card), AppColors.card]),
+        gradient: LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x1A10B981), AppColors.card), AppColors.card]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('Total Sale').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted)),
           const SizedBox(height: 2),
-          Text(total == null ? '…' : sar(total), key: const Key('total-sale'), style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.success)),
+          Text(total == null ? '…' : sar(total),
+              key: const Key('total-sale'), style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.success)),
           const SizedBox(height: 10),
           Wrap(runSpacing: 4, children: [
-            for (final m in const [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom']])
+            for (final m in const [
+              ['daily', 'Daily'],
+              ['weekly', 'Weekly'],
+              ['monthly', 'Monthly'],
+              ['custom', 'Custom']
+            ])
               Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: _SmallPill(m[1], mode == m[0], () => _set(() => mode = m[0]))),
           ]),
           const SizedBox(height: 8),
@@ -449,11 +528,15 @@ class _ReturnsCardState extends State<_ReturnsCard> {
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(12),
       borderColor: const Color(0x55F59E0B),
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x14F59E0B), AppColors.card), AppColors.card]),
+      gradient: LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x14F59E0B), AppColors.card), AppColors.card]),
       onTap: () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen()),
       child: Column(children: [
         Row(children: [
-          Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(8)), child: const Icon(Lucide.undo2, size: 16, color: tone)),
+          Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(8)),
+              child: const Icon(Lucide.undo2, size: 16, color: tone)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -62,7 +62,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   bool canKind(String k, String sid) => a.canShop('shop.$k.create', shopId: sid);
 
   List<Map<String, dynamic>> get filteredCashiers => widget.data.cashiers
-      .where((c) => c['shop_id'] == shopId && (editing != null || !a.rbaActive || a.canShop('shop.$kind.create', shopId: shopId, cashierId: '${c['id']}', checkCashier: true)))
+      .where((c) =>
+          c['shop_id'] == shopId &&
+          (editing != null || !a.rbaActive || a.canShop('shop.$kind.create', shopId: shopId, cashierId: '${c['id']}', checkCashier: true)))
       .toList();
 
   double n(TextEditingController c) => parseNum(c.text.trim()) ?? 0;
@@ -157,10 +159,21 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   void _changed() {
     setState(() {});
     if (editing != null || editingDlv != null) return;
-    SharedPreferences.getInstance().then((p) => p.setString(_draftKey, jsonEncode({
-          'kind': kind, 'date': date, 'shopId': shopId, 'cashierId': cashierId, 'pos': pos.text, 'cashSale': cash.text,
-          'bankSale': bank.text, 'creditSale': credit.text, 'purchaseAmt': purchase.text, 'expenseAmt': expense.text,
-          'withdrawAmt': withdraw.text, 'notes': notes.text,
+    SharedPreferences.getInstance().then((p) => p.setString(
+        _draftKey,
+        jsonEncode({
+          'kind': kind,
+          'date': date,
+          'shopId': shopId,
+          'cashierId': cashierId,
+          'pos': pos.text,
+          'cashSale': cash.text,
+          'bankSale': bank.text,
+          'creditSale': credit.text,
+          'purchaseAmt': purchase.text,
+          'expenseAmt': expense.text,
+          'withdrawAmt': withdraw.text,
+          'notes': notes.text,
         })));
   }
 
@@ -228,25 +241,47 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
     final shopName = widget.data.shopName(shopId);
     final entries = _sameDay ?? widget.data.entries;
     if (kind == 'sale' && cashierId.isNotEmpty) {
-      final hit = entries.where((e) => e['id'] != ex && e['shop_id'] == shopId && e['txn_date'] == date && e['cashier_id'] == cashierId && e['entry_type'] == 'sale').firstOrNull;
+      final hit = entries
+          .where((e) => e['id'] != ex && e['shop_id'] == shopId && e['txn_date'] == date && e['cashier_id'] == cashierId && e['entry_type'] == 'sale')
+          .firstOrNull;
       if (hit != null) {
         final c = widget.data.cashierName(cashierId) ?? '—';
-        return (kind: 'hard', id: '${hit['id']}', label: 'Sale · $c · $date',
-            details: {'Entry': 'Sale', 'Date': date, 'Shop': shopName, 'Cashier': c, 'Amount': sar(shopEntryAmount(hit))});
+        return (
+          kind: 'hard',
+          id: '${hit['id']}',
+          label: 'Sale · $c · $date',
+          details: {'Entry': 'Sale', 'Date': date, 'Shop': shopName, 'Cashier': c, 'Amount': sar(shopEntryAmount(hit))}
+        );
       }
     }
     if (kind == 'purchase') {
       final hit = entries.where((e) => e['id'] != ex && e['shop_id'] == shopId && e['txn_date'] == date && e['entry_type'] == 'purchase').firstOrNull;
       if (hit != null) {
-        return (kind: 'hard', id: '${hit['id']}', label: 'Purchase · $shopName · $date',
-            details: {'Entry': 'Purchase', 'Date': date, 'Shop': shopName, 'Cashier': widget.data.cashierName(hit['cashier_id']?.toString()), 'Amount': sar(hit['purchase_amount'])});
+        return (
+          kind: 'hard',
+          id: '${hit['id']}',
+          label: 'Purchase · $shopName · $date',
+          details: {
+            'Entry': 'Purchase',
+            'Date': date,
+            'Shop': shopName,
+            'Cashier': widget.data.cashierName(hit['cashier_id']?.toString()),
+            'Amount': sar(hit['purchase_amount'])
+          }
+        );
       }
     }
     if (kind == 'withdraw' && n(withdraw) > 0) {
-      final hit = entries.where((e) => e['id'] != ex && e['entry_type'] == 'withdraw' && e['txn_date'] == date && toNum(e['withdraw_amount']) == n(withdraw)).firstOrNull;
+      final hit = entries
+          .where((e) => e['id'] != ex && e['entry_type'] == 'withdraw' && e['txn_date'] == date && toNum(e['withdraw_amount']) == n(withdraw))
+          .firstOrNull;
       if (hit != null) {
-        return (kind: 'soft', id: '${hit['id']}', label: 'Withdraw · ${sar(n(withdraw))} · $date',
-            details: {'Entry': 'Withdraw', 'Date': date, 'Shop': shopName, 'Amount': sar(n(withdraw))});
+        return (
+          kind: 'soft',
+          id: '${hit['id']}',
+          label: 'Withdraw · ${sar(n(withdraw))} · $date',
+          details: {'Entry': 'Withdraw', 'Date': date, 'Shop': shopName, 'Amount': sar(n(withdraw))}
+        );
       }
     }
     return null;
@@ -256,9 +291,17 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
     try {
       final u = AppSession.instance.user!;
       await db.from('entry_warning_log').insert({
-        'user_id': u.id, 'user_name': u.userMetadata?['full_name'] ?? u.email, 'shop_id': shopId.isEmpty ? null : shopId,
-        'shop_name': currentShop?['name'], 'transaction_type': kind, 'warning_type': type, 'action_taken': action,
-        'existing_entry_id': existingId, 'txn_date': date, 'cashier_id': cashierId.isEmpty ? null : cashierId, 'amount': amount,
+        'user_id': u.id,
+        'user_name': u.userMetadata?['full_name'] ?? u.email,
+        'shop_id': shopId.isEmpty ? null : shopId,
+        'shop_name': currentShop?['name'],
+        'transaction_type': kind,
+        'warning_type': type,
+        'action_taken': action,
+        'existing_entry_id': existingId,
+        'txn_date': date,
+        'cashier_id': cashierId.isEmpty ? null : cashierId,
+        'amount': amount,
         'meta': {'editing_id': editing?['id']},
       });
     } catch (e, st) {
@@ -318,17 +361,26 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           color: color,
           padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 40, height: 40, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)), child: Icon(hard ? Lucide.shieldAlert : Lucide.triangleAlert, size: 20, color: Colors.white)),
+            Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+                child: Icon(hard ? Lucide.shieldAlert : Lucide.triangleAlert, size: 20, color: Colors.white)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('⚠ ${(hard ? '${tr('Duplicate')} $type ${tr('Detected')}' : tr('Possible Duplicate Withdraw')).toUpperCase()}',
                     style: const TextStyle(fontSize: 18, height: 1.2, fontWeight: FontWeight.w700, color: Colors.white)),
                 const SizedBox(height: 3),
-                Text(tr(hard ? 'Verify before creating another entry' : 'Please verify before continuing'), style: const TextStyle(fontSize: 12, color: Color(0xE6FFFFFF))),
+                Text(tr(hard ? 'Verify before creating another entry' : 'Please verify before continuing'),
+                    style: const TextStyle(fontSize: 12, color: Color(0xE6FFFFFF))),
               ]),
             ),
-            IconButton(tooltip: tr('Close'), visualDensity: VisualDensity.compact, onPressed: () => Navigator.pop(c, 'cancel'), icon: const Icon(Lucide.x, size: 17, color: Colors.white)),
+            IconButton(
+                tooltip: tr('Close'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () => Navigator.pop(c, 'cancel'),
+                icon: const Icon(Lucide.x, size: 17, color: Colors.white)),
           ]),
         ),
         Flexible(
@@ -337,13 +389,16 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(tr('A {x} entry already exists for this shop and date.').replaceFirst('{x}', type), style: const TextStyle(fontSize: 14, height: 1.45)),
               const SizedBox(height: 10),
-              Text(tr('Creating multiple {x} entries may cause incorrect financial calculations.').replaceFirst('{x}', type), style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted)),
+              Text(tr('Creating multiple {x} entries may cause incorrect financial calculations.').replaceFirst('{x}', type),
+                  style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted)),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                decoration: BoxDecoration(
+                    color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(tr('Existing entry').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
+                  Text(tr('Existing entry').toUpperCase(),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
                   for (final e in details)
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
@@ -359,7 +414,10 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
                 Container(
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .05), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.danger.withValues(alpha: .4))),
+                  decoration: BoxDecoration(
+                      color: AppColors.danger.withValues(alpha: .05),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.danger.withValues(alpha: .4))),
                   child: Text(tr('Admin override will be recorded in the audit log.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ),
             ]),
@@ -369,9 +427,14 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(c).bottom),
           decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), border: Border(top: BorderSide(color: AppColors.border))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            FilledButton(key: const Key('dup-continue'), style: solidButton(color), onPressed: () => Navigator.pop(c, 'continue'), child: Text(tr('Create Anyway'))),
+            FilledButton(
+                key: const Key('dup-continue'), style: solidButton(color), onPressed: () => Navigator.pop(c, 'continue'), child: Text(tr('Create Anyway'))),
             const SizedBox(height: 8),
-            OutlinedButton.icon(key: const Key('dup-view'), onPressed: () => Navigator.pop(c, 'view'), icon: const Icon(Lucide.eye, size: 16), label: Text(tr('View Existing'))),
+            OutlinedButton.icon(
+                key: const Key('dup-view'),
+                onPressed: () => Navigator.pop(c, 'view'),
+                icon: const Icon(Lucide.eye, size: 16),
+                label: Text(tr('View Existing'))),
             const SizedBox(height: 8),
             OutlinedButton(key: const Key('dup-cancel'), onPressed: () => Navigator.pop(c, 'cancel'), child: Text(tr('Cancel'))),
           ]),
@@ -419,7 +482,10 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
 
   List<({String id, String name})> get _dlvRows {
     final known = men.map((m) => '${m['id']}').toSet();
-    final legacy = [for (final l in (editingDlv?['lines'] as List? ?? [])) if (!known.contains('${l['man_id']}')) (id: '${l['man_id']}', name: '${l['name']}')];
+    final legacy = [
+      for (final l in (editingDlv?['lines'] as List? ?? []))
+        if (!known.contains('${l['man_id']}')) (id: '${l['man_id']}', name: '${l['name']}')
+    ];
     return [for (final m in men) (id: '${m['id']}', name: '${m['name']}'), ...legacy];
   }
 
@@ -437,8 +503,14 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
       var url = editingDlv?['attachment_url']?.toString();
       if (file != null) url = await uploadAttachment(file!, 'delivery');
       final payload = {
-        'shop_id': shopId, 'entry_date': date, 'lines': lines, 'total_count': total, 'total_amount': n(dlvAmount),
-        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': url, 'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'shop_id': shopId,
+        'entry_date': date,
+        'lines': lines,
+        'total_count': total,
+        'total_amount': n(dlvAmount),
+        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        'attachment_url': url,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
       if (editingDlv != null) {
         await mustChange(db.from('shop_deliveries').update(payload).eq('id', editingDlv!['id']));
@@ -454,7 +526,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   }
 
   Future<void> _deleteDelivery() async {
-    if (!await confirm(context, 'Delete this delivery entry?', message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+    if (!await confirm(context, 'Delete this delivery entry?',
+        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
     try {
       await mustChange(db.from('shop_deliveries').delete().eq('id', editingDlv!['id']));
       toast('Delivery deleted');
@@ -488,12 +561,18 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             color: active ? null : AppColors.soft,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: active ? Colors.transparent : AppColors.border),
-            boxShadow: active ? [BoxShadow(color: AppColors.primary.withValues(alpha: .4), blurRadius: 18, spreadRadius: -6, offset: const Offset(0, 8))] : null,
+            boxShadow:
+                active ? [BoxShadow(color: AppColors.primary.withValues(alpha: .4), blurRadius: 18, spreadRadius: -6, offset: const Offset(0, 8))] : null,
           ),
           child: Column(children: [
             Icon(icon, size: 20, color: fg),
             const SizedBox(height: 5),
-            Text(tr(label), maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontSize: switch (MediaQuery.sizeOf(context).width) { < 350 => 9, < 380 => 10.5, _ => 12 }, fontWeight: FontWeight.w600, color: fg)),
+            Text(tr(label),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+                style: TextStyle(
+                    fontSize: switch (MediaQuery.sizeOf(context).width) { < 350 => 9, < 380 => 10.5, _ => 12 }, fontWeight: FontWeight.w600, color: fg)),
           ]),
         ),
       ),
@@ -507,7 +586,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: box ?? tintBox(),
         child: Row(children: [
-          Expanded(child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .5, color: color ?? AppColors.primary))),
+          Expanded(
+              child: Text(tr(label).toUpperCase(),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .5, color: color ?? AppColors.primary))),
           value,
         ]),
       );
@@ -531,7 +612,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             return Container(
               key: const Key('f-credit-balance'),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(
+                  color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
               child: Row(children: [
                 Expanded(child: Text(tr('Total customer baki (opening + credit − received)'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 const SizedBox(width: 8),
@@ -564,7 +646,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           DottedBox(
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Text(tr(menLoading ? 'Loading…' : 'No delivery men for this shop. Admin can add them in Shop Management.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted)),
+              child: Text(tr(menLoading ? 'Loading…' : 'No delivery men for this shop. Admin can add them in Shop Management.'),
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted)),
             ),
           ),
         for (final r in _dlvRows)
@@ -615,13 +698,17 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               key: const Key('form-date'),
               borderRadius: BorderRadius.circular(16),
               onTap: () async {
-                final d = await pickDate(context, DateTime.parse(date), last: kind == 'purchase' ? DateTime.parse(riyadhToday()).add(const Duration(days: 1)) : null);
+                final d =
+                    await pickDate(context, DateTime.parse(date), last: kind == 'purchase' ? DateTime.parse(riyadhToday()).add(const Duration(days: 1)) : null);
                 if (d != null) safeSet(() => date = ymd(d));
               },
               child: Container(
                 height: 46,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(16), border: Border.all(color: offDate ? AppColors.warning : AppColors.border, width: offDate ? 1.6 : 1)),
+                decoration: BoxDecoration(
+                    color: AppColors.soft.withValues(alpha: .7),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: offDate ? AppColors.warning : AppColors.border, width: offDate ? 1.6 : 1)),
                 child: Row(children: [
                   Expanded(child: Text(date.split('-').reversed.join('/'), maxLines: 1, style: const TextStyle(fontSize: 16))),
                   const Icon(Lucide.calendar, size: 16),
@@ -640,7 +727,10 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               isExpanded: true,
               decoration: _select,
               icon: Icon(Lucide.chevronDown, size: 16, color: AppColors.muted),
-              items: [for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)))],
+              items: [
+                for (final s in shops)
+                  DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)))
+              ],
               onChanged: (v) {
                 shopId = v ?? '';
                 _afterShopChange();
@@ -676,7 +766,10 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
         if (kind == 'withdraw' && !simpleMode) _amount('Withdraw Amount', withdraw, big: true, key: const Key('f-withdraw')),
       ] else ...[
         _deliveryBy(),
-        _strip('Total Delivery', Text('${_dlvRows.fold<int>(0, (s, r) => s + (int.tryParse(_cnt(r.id).text) ?? 0))}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
+        _strip(
+            'Total Delivery',
+            Text('${_dlvRows.fold<int>(0, (s, r) => s + (int.tryParse(_cnt(r.id).text) ?? 0))}',
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
         _amount('Total Amount', dlvAmount),
       ],
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -703,7 +796,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           if (attachmentUrl != null && file == null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('${tr('Current')}: ${attachmentUrl!.split('/').last}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              child: Text('${tr('Current')}: ${attachmentUrl!.split('/').last}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
         ]),
       if (delivery && editingDlv != null && a.isAdmin)
@@ -722,12 +816,14 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr(fixed ? 'Edit Entry' : 'New Entry'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-                Text(currentShop?['name']?.toString() ?? tr('Select a shop'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(currentShop?['name']?.toString() ?? tr('Select a shop'),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: dateColor.withValues(alpha: .1), borderRadius: BorderRadius.circular(99), border: Border.all(color: dateColor.withValues(alpha: .35))),
+              decoration: BoxDecoration(
+                  color: dateColor.withValues(alpha: .1), borderRadius: BorderRadius.circular(99), border: Border.all(color: dateColor.withValues(alpha: .35))),
               child: Text(DateFormat('d MMM yyyy').format(DateTime.parse(date)), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: dateColor)),
             ),
           ]),
@@ -735,9 +831,14 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             Container(
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-              decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
+              decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
               child: Row(children: [
-                Expanded(child: Text('${tr('Entry date is')} ${fmtDate(date)} — ${tr('Working date is')} ${fmtDate(wd)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning))),
+                Expanded(
+                    child: Text('${tr('Entry date is')} ${fmtDate(date)} — ${tr('Working date is')} ${fmtDate(wd)}',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning))),
                 TextButton(onPressed: () => setState(() => date = wd), child: Text('${tr('Use')} ${fmtDate(wd)}', style: const TextStyle(fontSize: 12))),
               ]),
             ),
@@ -760,7 +861,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
           Expanded(
             child: FilledButton.icon(
               key: const Key('f-save'),
-              style: FilledButton.styleFrom(minimumSize: const Size(44, 48), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 15, fontWeight: FontWeight.w700)),
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size(44, 48), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 15, fontWeight: FontWeight.w700)),
               onPressed: busy ? null : _submit,
               icon: const Icon(Lucide.save, size: 17),
               label: Text(busy

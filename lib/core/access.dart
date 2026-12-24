@@ -1,9 +1,22 @@
 // Port of src/hooks/use-user-access.tsx, src/hooks/use-rba.tsx and src/lib/page-access.ts.
 
 const allPages = <String>[
-  'summary', 'shop', 'reports', 'daily-closing', 'ai-insights', 'employees',
-  'company-transactions', 'settings', 'store-admin', 'sales-return', 'my-expenses',
-  'employee-expenses', 'price-compare', 'company-vault', 'purchase-tax', 'daily-report',
+  'summary',
+  'shop',
+  'reports',
+  'daily-closing',
+  'ai-insights',
+  'employees',
+  'company-transactions',
+  'settings',
+  'store-admin',
+  'sales-return',
+  'my-expenses',
+  'employee-expenses',
+  'price-compare',
+  'company-vault',
+  'purchase-tax',
+  'daily-report',
   'invoice-settings',
 ];
 
@@ -30,9 +43,22 @@ const _roleDefaults = <String, List<String>>{
   'super_admin': allPages,
   'admin': allPages,
   'manager': [
-    'summary', 'shop', 'reports', 'daily-closing', 'ai-insights', 'employees', 'company-transactions',
-    'settings', 'store-admin', 'sales-return', 'my-expenses', 'employee-expenses', 'price-compare',
-    'company-vault', 'purchase-tax', 'daily-report',
+    'summary',
+    'shop',
+    'reports',
+    'daily-closing',
+    'ai-insights',
+    'employees',
+    'company-transactions',
+    'settings',
+    'store-admin',
+    'sales-return',
+    'my-expenses',
+    'employee-expenses',
+    'price-compare',
+    'company-vault',
+    'purchase-tax',
+    'daily-report',
   ],
   'accountant': ['reports', 'daily-closing', 'summary', 'price-compare', 'daily-report'],
   'cashier': ['shop', 'price-compare', 'my-expenses', 'daily-report'],
@@ -61,18 +87,34 @@ class RbaAssignment {
   final Set<String> keys;
   final List<String> shopIds, cashierIds;
   RbaAssignment({
-    required this.id, required this.roleId, required this.roleName, required this.scope,
-    required this.allShops, required this.keys, required this.shopIds, required this.cashierIds,
+    required this.id,
+    required this.roleId,
+    required this.roleName,
+    required this.scope,
+    required this.allShops,
+    required this.keys,
+    required this.shopIds,
+    required this.cashierIds,
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id, 'roleId': roleId, 'roleName': roleName, 'scope': scope, 'allShops': allShops,
-        'keys': keys.toList(), 'shopIds': shopIds, 'cashierIds': cashierIds,
+        'id': id,
+        'roleId': roleId,
+        'roleName': roleName,
+        'scope': scope,
+        'allShops': allShops,
+        'keys': keys.toList(),
+        'shopIds': shopIds,
+        'cashierIds': cashierIds,
       };
 
   static RbaAssignment fromJson(Map<String, dynamic> j) => RbaAssignment(
-        id: '${j['id']}', roleId: '${j['roleId']}', roleName: '${j['roleName'] ?? ''}', scope: '${j['scope'] ?? ''}',
-        allShops: j['allShops'] == true, keys: {for (final k in (j['keys'] as List? ?? [])) k.toString()},
+        id: '${j['id']}',
+        roleId: '${j['roleId']}',
+        roleName: '${j['roleName'] ?? ''}',
+        scope: '${j['scope'] ?? ''}',
+        allShops: j['allShops'] == true,
+        keys: {for (final k in (j['keys'] as List? ?? [])) k.toString()},
         shopIds: [for (final s in (j['shopIds'] as List? ?? [])) s.toString()],
         cashierIds: [for (final s in (j['cashierIds'] as List? ?? [])) s.toString()],
       );
@@ -87,7 +129,10 @@ class RbaSelf {
   const RbaSelf({this.enabled = false, this.keys = const {}, this.shopIds = const [], this.allShops = false, this.assignments = const []});
 
   Map<String, dynamic> toJson() => {
-        'enabled': enabled, 'keys': keys.toList(), 'shopIds': shopIds, 'allShops': allShops,
+        'enabled': enabled,
+        'keys': keys.toList(),
+        'shopIds': shopIds,
+        'allShops': allShops,
         'assignments': [for (final a in assignments) a.toJson()],
       };
 
@@ -109,8 +154,12 @@ class RbaSelf {
           if (scope != 'hide' || !k.startsWith('shop.')) k,
       };
       return RbaAssignment(
-        id: '${a['id']}', roleId: '${a['role_id']}', roleName: '${a['role_name'] ?? ''}', scope: scope,
-        allShops: a['all_shops'] == true, keys: keys,
+        id: '${a['id']}',
+        roleId: '${a['role_id']}',
+        roleName: '${a['role_name'] ?? ''}',
+        scope: scope,
+        allShops: a['all_shops'] == true,
+        keys: keys,
         shopIds: (a['shop_ids'] as List? ?? []).map((e) => e.toString()).toList(),
         cashierIds: (a['cashier_ids'] as List? ?? []).map((e) => e.toString()).toList(),
       );
@@ -118,7 +167,9 @@ class RbaSelf {
     final keys = <String>{for (final a in list) ...a.keys};
     final shopAssign = list.where((a) => a.keys.any((k) => k.startsWith('shop.'))).toList();
     return RbaSelf(
-      enabled: true, keys: keys, assignments: list,
+      enabled: true,
+      keys: keys,
+      assignments: list,
       allShops: shopAssign.any((a) => a.allShops),
       shopIds: {for (final a in shopAssign) ...a.shopIds}.toList(),
     );
@@ -134,7 +185,14 @@ class UserAccess {
   final String? globalLanding;
   final RbaSelf rba;
 
-  UserAccess({required this.userId, required this.roles, required this.grants, required this.legacyShopIds, required this.landingPage, required this.rba, this.globalLanding});
+  UserAccess(
+      {required this.userId,
+      required this.roles,
+      required this.grants,
+      required this.legacyShopIds,
+      required this.landingPage,
+      required this.rba,
+      this.globalLanding});
 
   bool get isSuperAdmin => roles.contains('super_admin');
   bool get isAdmin => isSuperAdmin || roles.contains('admin');
@@ -149,9 +207,8 @@ class UserAccess {
   bool get rbaActive => rba.enabled && !isAdmin;
   bool get canVerify => isAdmin || isManager || isAccountant || isVerifier;
 
-  List<String> get allowed => rbaActive
-      ? allPages.where((k) => pageViewKey[k] != null && rba.keys.contains(pageViewKey[k])).toList()
-      : computeAllowedPages(roles, grants);
+  List<String> get allowed =>
+      rbaActive ? allPages.where((k) => pageViewKey[k] != null && rba.keys.contains(pageViewKey[k])).toList() : computeAllowedPages(roles, grants);
 
   bool get hasAllShops => rbaActive ? rba.allShops : (isAdmin || isManager);
   List<String> get shopIds => rbaActive ? rba.shopIds : legacyShopIds;
@@ -189,8 +246,7 @@ class UserAccess {
         (x.allShops || x.shopIds.contains(shopId)) &&
         (x.keys.contains('shop.$section.${verb}_all') ||
             (x.keys.contains('shop.$section.${verb}_own') && e['created_by']?.toString() == userId) ||
-            (x.keys.contains('shop.$section.${verb}_assigned') && cashierId != null &&
-                (x.cashierIds.isEmpty || x.cashierIds.contains(cashierId)))));
+            (x.keys.contains('shop.$section.${verb}_assigned') && cashierId != null && (x.cashierIds.isEmpty || x.cashierIds.contains(cashierId)))));
   }
 
   String get primaryRoute {
@@ -209,8 +265,13 @@ class UserAccess {
 
   /// Keeps this access on the phone so the app can open with no internet at all.
   Map<String, dynamic> toJson() => {
-        'userId': userId, 'roles': roles, 'grants': grants, 'legacyShopIds': legacyShopIds,
-        'landingPage': landingPage, 'globalLanding': globalLanding, 'rba': rba.toJson(),
+        'userId': userId,
+        'roles': roles,
+        'grants': grants,
+        'legacyShopIds': legacyShopIds,
+        'landingPage': landingPage,
+        'globalLanding': globalLanding,
+        'rba': rba.toJson(),
       };
 
   factory UserAccess.fromJson(Map<String, dynamic> j) => UserAccess(

@@ -23,7 +23,8 @@ Future<PosBalance> fetchCustomerBalance(String customerId) async {
   return PosBalance(toNum(r['opening']).toDouble(), toNum(r['total_sales']).toDouble(), toNum(r['total_paid']).toDouble(), toNum(r['current_due']).toDouble());
 }
 
-Future<Map<String, double>> posDueMap() async => {for (final b in rows(await db.rpc('customer_balances'))) '${b['customer_id']}': toNum(b['current_due']).toDouble()};
+Future<Map<String, double>> posDueMap() async =>
+    {for (final b in rows(await db.rpc('customer_balances'))) '${b['customer_id']}': toNum(b['current_due']).toDouble()};
 
 /// Scanned code → product (item_code, then barcode, then tolerant numeric match).
 Future<Map<String, dynamic>?> lookupScannedProduct(String code) async {
@@ -32,8 +33,11 @@ Future<Map<String, dynamic>?> lookupScannedProduct(String code) async {
   var d = await db.from('shop_products_safe').select(productCols).eq('item_code', clean).eq('is_deleted', false).limit(1).maybeSingle();
   d ??= await db.from('shop_products_safe').select(productCols).eq('barcode', clean).eq('is_deleted', false).limit(1).maybeSingle();
   if (d == null && RegExp(r'^\d+$').hasMatch(clean)) {
-    final l = rows(await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).or('item_code.ilike.%$clean%,barcode.ilike.%$clean%').limit(5));
-    d = l.where((r) => '${r['item_code'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == clean || '${r['barcode'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == clean).firstOrNull;
+    final l =
+        rows(await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).or('item_code.ilike.%$clean%,barcode.ilike.%$clean%').limit(5));
+    d = l
+        .where((r) => '${r['item_code'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == clean || '${r['barcode'] ?? ''}'.replaceAll(RegExp(r'\D'), '') == clean)
+        .firstOrNull;
   }
   return d;
 }
@@ -63,7 +67,10 @@ class _CustomerPickerState extends State<_CustomerPicker> {
   @override
   Widget build(BuildContext context) {
     final t = q.trim().toLowerCase();
-    final list = widget.all.where((c) => t.isEmpty || '${c['name']} ${c['phone'] ?? ''} ${c['alias'] ?? ''} ${c['name_ar'] ?? ''}'.toLowerCase().contains(t)).take(200).toList();
+    final list = widget.all
+        .where((c) => t.isEmpty || '${c['name']} ${c['phone'] ?? ''} ${c['alias'] ?? ''} ${c['name_ar'] ?? ''}'.toLowerCase().contains(t))
+        .take(200)
+        .toList();
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Padding(
         padding: const EdgeInsets.all(12),
@@ -117,11 +124,17 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Labeled(tr('Customer name *'), child: TextField(key: const Key('nc-name'), controller: n, decoration: InputDecoration(hintText: tr('Full name')))),
-          Labeled(tr('Mobile'), child: TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '05xxxxxxxx'))),
+          Labeled(tr('Mobile'),
+              child: TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(hintText: '05xxxxxxxx'))),
           Labeled(tr('Address'), child: TextField(controller: address, decoration: InputDecoration(hintText: tr('Optional')))),
           Labeled(tr('Tax / VAT number'), child: TextField(controller: vat, decoration: InputDecoration(hintText: tr('Optional')))),
           _fieldHint('Used on B2B invoices (ZATCA)'),
-          Labeled(tr('Opening balance (SAR)'), child: TextField(controller: opening, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration(hintText: '0'))),
+          Labeled(tr('Opening balance (SAR)'),
+              child: TextField(
+                  controller: opening,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: numInput,
+                  decoration: const InputDecoration(hintText: '0'))),
           _fieldHint('Previous due owed by customer'),
           Labeled(tr('Notes'), child: TextField(controller: notes, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Optional')))),
         ]),
@@ -134,8 +147,12 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
             if (n.text.trim().isEmpty) return toast('Name is required', error: true);
             String? t(TextEditingController x) => x.text.trim().isEmpty ? null : x.text.trim();
             final payload = {
-              'name': n.text.trim(), 'phone': t(phone), 'opening_due': needNum(opening.text, tr('Opening balance (SAR)')),
-              'address': t(address), 'vat_number': t(vat), 'notes': t(notes),
+              'name': n.text.trim(),
+              'phone': t(phone),
+              'opening_due': needNum(opening.text, tr('Opening balance (SAR)')),
+              'address': t(address),
+              'vat_number': t(vat),
+              'notes': t(notes),
             };
             try {
               final r = editing == null

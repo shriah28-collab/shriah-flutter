@@ -36,7 +36,12 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
 
   List<(String, String)> get allowed => _parts.where((p) => AppSession.instance.access!.can('wholesale.website.${p.$1}_manage')).toList();
 
-  Widget get _body => switch (part) { 'notifications' => const _Alerts(), 'ads' => const _Items('shop_ads'), 'popups' => const _Items('shop_popup_ads'), _ => const _Items('shop_banners') };
+  Widget get _body => switch (part) {
+        'notifications' => const _Alerts(),
+        'ads' => const _Items('shop_ads'),
+        'popups' => const _Items('shop_popup_ads'),
+        _ => const _Items('shop_banners')
+      };
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 90), children: [
@@ -55,8 +60,10 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                     onTap: () => setState(() => part = p.$1),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(color: part == p.$1 ? AppColors.card : null, borderRadius: BorderRadius.circular(12), boxShadow: part == p.$1 ? softShadow() : null),
-                      child: Text('${tr(p.$2)}${p.$1 == 'ads' && ads > 0 ? ' ($ads)' : ''}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: part == p.$1 ? null : AppColors.muted)),
+                      decoration: BoxDecoration(
+                          color: part == p.$1 ? AppColors.card : null, borderRadius: BorderRadius.circular(12), boxShadow: part == p.$1 ? softShadow() : null),
+                      child: Text('${tr(p.$2)}${p.$1 == 'ads' && ads > 0 ? ' ($ads)' : ''}',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: part == p.$1 ? null : AppColors.muted)),
                     ),
                   ),
               ]),
@@ -125,14 +132,22 @@ class _OverviewState extends State<_Overview> {
           child: Material(
             color: AppColors.soft.withValues(alpha: .5),
             borderRadius: BorderRadius.circular(16),
-            child: InkWell(borderRadius: BorderRadius.circular(16), onTap: () => _settings(tab), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9), child: Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)))),
+            child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => _settings(tab),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    child: Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)))),
           ),
         );
     Widget stat(int i, String l, String v) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
             decoration: i == 0 ? null : BoxDecoration(border: Border(left: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
-            child: Column(children: [Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+            child: Column(children: [
+              Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))
+            ]),
           ),
         );
     return Panel(
@@ -143,32 +158,60 @@ class _OverviewState extends State<_Overview> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(width: 42, height: 42, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)), child: Icon(Lucide.globe, size: 20, color: AppColors.primary)),
+              Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)),
+                  child: Icon(Lucide.globe, size: 20, color: AppColors.primary)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Flexible(child: Text(or(ws['websiteTitle'], or(ws['companyName'], tr('Wholesale Store'))), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                    Flexible(
+                        child: Text(or(ws['websiteTitle'], or(ws['companyName'], tr('Wholesale Store'))),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
                     const SizedBox(width: 8),
                     TonePill('• ${tr(off ? 'Offline' : 'Live')}', tone, filled: true),
                   ]),
                   Text('shriah.shop/store', style: small),
                   if (updated != null) Text('${tr('Settings updated')} ${fmtDateTime(updated)}', style: small),
-                  if (!off && ws['enableOnlineOrders'] == false) Text(tr('Online orders are turned off'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
+                  if (!off && ws['enableOnlineOrders'] == false)
+                    Text(tr('Online orders are turned off'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
                 ]),
               ),
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: FilledButton.icon(onPressed: () => launchUrl(Uri.parse('https://shriah.shop/store'), mode: LaunchMode.externalApplication), icon: const Icon(Lucide.externalLink, size: 16), label: FitText(tr('Visit Website')))),
-              if (settings) ...[const SizedBox(width: 8), Expanded(child: OutlinedButton.icon(key: const Key('web-settings'), onPressed: () => _settings('branding'), icon: const Icon(Lucide.settings2, size: 16), label: FitText(tr('Website Settings'))))],
+              Expanded(
+                  child: FilledButton.icon(
+                      onPressed: () => launchUrl(Uri.parse('https://shriah.shop/store'), mode: LaunchMode.externalApplication),
+                      icon: const Icon(Lucide.externalLink, size: 16),
+                      label: FitText(tr('Visit Website')))),
+              if (settings) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                    child: OutlinedButton.icon(
+                        key: const Key('web-settings'),
+                        onPressed: () => _settings('branding'),
+                        icon: const Icon(Lucide.settings2, size: 16),
+                        label: FitText(tr('Website Settings'))))
+              ],
             ]),
-            if (settings) ...[const SizedBox(height: 8), Row(children: [link('Branding & Text', 'branding'), const SizedBox(width: 8), link('WhatsApp Order Number', 'orders')])],
+            if (settings) ...[
+              const SizedBox(height: 8),
+              Row(children: [link('Branding & Text', 'branding'), const SizedBox(width: 8), link('WhatsApp Order Number', 'orders')])
+            ],
           ]),
         ),
         Container(
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
-          child: Row(children: [stat(0, 'Status', tr(off ? 'Offline' : 'Live')), stat(1, 'Active banners', '${banners ?? '—'}'), stat(2, 'Active ads', '${ads ?? '—'}'), stat(3, 'Products', '${products ?? '—'}')]),
+          decoration:
+              BoxDecoration(color: AppColors.soft.withValues(alpha: .3), border: Border(top: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
+          child: Row(children: [
+            stat(0, 'Status', tr(off ? 'Offline' : 'Live')),
+            stat(1, 'Active banners', '${banners ?? '—'}'),
+            stat(2, 'Active ads', '${ads ?? '—'}'),
+            stat(3, 'Products', '${products ?? '—'}')
+          ]),
         ),
       ]),
     );
@@ -186,17 +229,29 @@ Widget _head(String title, String help, String button, VoidCallback onAdd) => Pa
           ]),
         ),
         const SizedBox(width: 10),
-        FilledButton.icon(key: const Key('web-add'), style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: onAdd, icon: const Icon(Lucide.plus, size: 16), label: Text(tr(button))),
+        FilledButton.icon(
+            key: const Key('web-add'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12)),
+            onPressed: onAdd,
+            icon: const Icon(Lucide.plus, size: 16),
+            label: Text(tr(button))),
       ]),
     );
 
-Widget _emptyBox(IconData i, String t) => Panel(padding: const EdgeInsets.all(30), child: Column(children: [Icon(i, size: 30, color: AppColors.muted), const SizedBox(height: 8), Text(tr(t), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))]));
+Widget _emptyBox(IconData i, String t) => Panel(
+    padding: const EdgeInsets.all(30),
+    child: Column(children: [
+      Icon(i, size: 30, color: AppColors.muted),
+      const SizedBox(height: 8),
+      Text(tr(t), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))
+    ]));
 
 Widget _act(IconData i, String tip, VoidCallback? f, {Color? color}) => IconButton(
       tooltip: tr(tip),
       onPressed: f,
       icon: Icon(i, size: 16, color: f == null ? null : color),
-      style: IconButton.styleFrom(minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      style: IconButton.styleFrom(
+          minimumSize: const Size(36, 40), fixedSize: const Size(36, 40), padding: EdgeInsets.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     );
 
 class _Items extends StatefulWidget {
@@ -220,10 +275,12 @@ class _ItemsState extends State<_Items> {
     Future.wait<dynamic>([
       fetchAllRows(() => db.from('shop_products_safe').select('id,name').eq('is_deleted', false).order('name').order('id')),
       db.from('shop_categories').select('id,name').order('sort_order'),
-    ]).then((r) => safeSet(() {
-          products = rows(r[0]);
-          categories = rows(r[1]);
-        }), onError: (Object e, StackTrace st) => logError('website link names', e, st));
+    ]).then(
+        (r) => safeSet(() {
+              products = rows(r[0]);
+              categories = rows(r[1]);
+            }),
+        onError: (Object e, StackTrace st) => logError('website link names', e, st));
   }
 
   Future<void> _load() async {
@@ -265,7 +322,12 @@ class _ItemsState extends State<_Items> {
   String _link(Map x) {
     final t = '${x['link_type'] ?? (x['button_link'] != null ? 'url' : 'none')}', v = x['link_value'] ?? x['button_link'];
     String name(List<_Row> l) => '${l.where((p) => p['id'] == v).firstOrNull?['name'] ?? '—'}';
-    return switch (t) { 'product' => '${tr('Product')} · ${name(products)}', 'category' => '${tr('Category')} · ${name(categories)}', 'url' => '${tr('Link')} · ${v ?? '—'}', _ => tr('No link') };
+    return switch (t) {
+      'product' => '${tr('Product')} · ${name(products)}',
+      'category' => '${tr('Category')} · ${name(categories)}',
+      'url' => '${tr('Link')} · ${v ?? '—'}',
+      _ => tr('No link')
+    };
   }
 
   Widget _card(int i, _Row x) {
@@ -289,26 +351,35 @@ class _ItemsState extends State<_Items> {
             width: popup ? 60 : 84,
             height: 60,
             color: AppColors.soft,
-            child: (image ?? '').isEmpty ? Icon(popup ? Lucide.megaphone : Lucide.image, size: 18, color: AppColors.muted) : Image.network(image!, cacheWidth: 200, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.imageOff, size: 18, color: AppColors.muted)),
+            child: (image ?? '').isEmpty
+                ? Icon(popup ? Lucide.megaphone : Lucide.image, size: 18, color: AppColors.muted)
+                : Image.network(image!,
+                    cacheWidth: 200, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.imageOff, size: 18, color: AppColors.muted)),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(or(x['title'], tr('Untitled')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            Text(or(x['title'], tr('Untitled')),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
             Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 3),
             Wrap(spacing: 4, children: [
-              if (!popup && !banner) TonePill(tr(switch ('${x['placement']}') { 'home' => 'Home', 'success' => 'Order Success', _ => 'Both' }), AppColors.muted),
+              if (!popup && !banner)
+                TonePill(tr(switch ('${x['placement']}') { 'home' => 'Home', 'success' => 'Order Success', _ => 'Both' }), AppColors.muted),
               if (!on) TonePill(tr(popup ? 'Off' : 'Inactive'), AppColors.muted, filled: true),
               if (scheduled && on) TonePill(tr('Scheduled'), AppColors.muted),
               if (showing) TonePill(tr('Showing'), AppColors.success, filled: true),
             ]),
           ]),
         ),
-        Column(children: [_act(Lucide.chevronUp, 'Move up', i == 0 ? null : () => _move(i, -1)), _act(Lucide.chevronDown, 'Move down', i == list!.length - 1 ? null : () => _move(i, 1))]),
         Column(children: [
-          _act(on ? Lucide.eye : Lucide.eyeOff, on ? 'Turn off' : 'Turn on', () => _run(() async => await mustChange(db.from(widget.table).update({'is_active': !on}).eq('id', x['id'])))),
+          _act(Lucide.chevronUp, 'Move up', i == 0 ? null : () => _move(i, -1)),
+          _act(Lucide.chevronDown, 'Move down', i == list!.length - 1 ? null : () => _move(i, 1))
+        ]),
+        Column(children: [
+          _act(on ? Lucide.eye : Lucide.eyeOff, on ? 'Turn off' : 'Turn on',
+              () => _run(() async => await mustChange(db.from(widget.table).update({'is_active': !on}).eq('id', x['id'])))),
           _act(Lucide.trash2, 'Delete', () async {
             if (!await confirm(context, popup ? 'Delete popup ad?' : 'Delete banner?', message: 'This cannot be undone.', ok: 'Delete', danger: true)) return;
             await _run(() async => await mustChange(db.from(widget.table).delete().eq('id', x['id'])), 'Deleted');
@@ -351,9 +422,12 @@ class _ItemFormState extends State<_ItemForm> {
   bool get popup => widget.table == 'shop_popup_ads';
   bool get banner => widget.table == 'shop_banners';
   late final e = widget.old;
-  late final title = TextEditingController(text: '${e?['title'] ?? ''}'), sub = TextEditingController(text: '${(banner ? (e?['description']) : (e?['subtitle'])) ?? ''}');
-  late final button = TextEditingController(text: '${e?['button_text'] ?? ''}'), url = TextEditingController(text: linkType == 'url' ? '${e?['link_value'] ?? e?['button_link'] ?? ''}' : '');
-  late final secs = TextEditingController(text: '${e?['auto_minimize_seconds'] ?? 5}'), order = TextEditingController(text: '${e?['sort_order'] ?? widget.next}');
+  late final title = TextEditingController(text: '${e?['title'] ?? ''}'),
+      sub = TextEditingController(text: '${(banner ? (e?['description']) : (e?['subtitle'])) ?? ''}');
+  late final button = TextEditingController(text: '${e?['button_text'] ?? ''}'),
+      url = TextEditingController(text: linkType == 'url' ? '${e?['link_value'] ?? e?['button_link'] ?? ''}' : '');
+  late final secs = TextEditingController(text: '${e?['auto_minimize_seconds'] ?? 5}'),
+      order = TextEditingController(text: '${e?['sort_order'] ?? widget.next}');
   late String linkType = '${e?['link_type'] ?? (e?['button_link'] != null ? 'url' : 'none')}', placement = '${e?['placement'] ?? 'home'}';
   late String? target = linkType == 'product' || linkType == 'category' ? (e?['link_value'])?.toString() : null, image = e?['image_url']?.toString();
   late String? start = _day(e?['start_date']), end = _day(e?['end_date']);
@@ -363,7 +437,11 @@ class _ItemFormState extends State<_ItemForm> {
   static String? _day(dynamic v) => parseTs(v) == null ? null : ymd(parseTs(v)!);
 
   /// Unchanged days keep the exact time that was set on the web.
-  String? _time(String? day, dynamic before, String clock) => day == null ? null : day == _day(before) ? '$before' : '${day}T$clock+03:00';
+  String? _time(String? day, dynamic before, String clock) => day == null
+      ? null
+      : day == _day(before)
+          ? '$before'
+          : '${day}T$clock+03:00';
 
   @override
   void dispose() {
@@ -388,17 +466,33 @@ class _ItemFormState extends State<_ItemForm> {
 
   Future<void> _save() async {
     String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
-    final link = linkType == 'none' ? null : linkType == 'url' ? t(url) : target;
+    final link = linkType == 'none'
+        ? null
+        : linkType == 'url'
+            ? t(url)
+            : target;
     if (popup ? image == null && t(title) == null : image == null) return toast(popup ? 'Add an image or a title' : 'Banner image is required', error: true);
     if (linkType == 'product' && link == null) return toast('Choose a product', error: true);
     if (linkType == 'category' && link == null) return toast('Choose a category', error: true);
-    if (linkType == 'url' && (link == null || !(RegExp(r'^https?://', caseSensitive: false).hasMatch(link) || link.startsWith('/')))) return toast('Enter a valid link starting with https:// or /', error: true);
+    if (linkType == 'url' && (link == null || !(RegExp(r'^https?://', caseSensitive: false).hasMatch(link) || link.startsWith('/'))))
+      return toast('Enter a valid link starting with https:// or /', error: true);
     setState(() => busy = true);
     final payload = <String, dynamic>{
-      'title': t(title), 'image_url': image, 'link_type': linkType, 'link_value': link, 'is_active': active, 'sort_order': int.tryParse(order.text.trim()) ?? 0,
+      'title': t(title),
+      'image_url': image,
+      'link_type': linkType,
+      'link_value': link,
+      'is_active': active,
+      'sort_order': int.tryParse(order.text.trim()) ?? 0,
       if (banner) ...{'description': t(sub), 'start_date': _time(start, e?['start_date'], '00:00:00'), 'end_date': _time(end, e?['end_date'], '23:59:59')},
       if (!banner && !popup) ...{'subtitle': t(sub), 'button_text': t(button), 'placement': placement},
-      if (popup) ...{'subtitle': t(sub), 'button_text': t(button), 'button_link': linkType == 'url' ? link : null, 'auto_minimize_seconds': int.tryParse(secs.text.trim()) ?? 5, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+      if (popup) ...{
+        'subtitle': t(sub),
+        'button_text': t(button),
+        'button_link': linkType == 'url' ? link : null,
+        'auto_minimize_seconds': int.tryParse(secs.text.trim()) ?? 5,
+        'updated_at': DateTime.now().toUtc().toIso8601String()
+      },
     };
     try {
       if (e == null) {
@@ -418,7 +512,12 @@ class _ItemFormState extends State<_ItemForm> {
   Widget build(BuildContext context) {
     final names = linkType == 'product' ? widget.products : widget.categories;
     return Scaffold(
-      appBar: SheetBar(title: Text(tr(popup ? (e == null ? 'Add Popup' : 'Edit Popup') : e == null ? 'Add Banner' : 'Edit Banner'))),
+      appBar: SheetBar(
+          title: Text(tr(popup
+              ? (e == null ? 'Add Popup' : 'Edit Popup')
+              : e == null
+                  ? 'Add Banner'
+                  : 'Edit Banner'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
         Labeled(
           tr(popup ? 'Image' : 'Banner image *'),
@@ -428,10 +527,15 @@ class _ItemFormState extends State<_ItemForm> {
             child: Container(
               height: 150,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(
+                  color: AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
               child: Stack(fit: StackFit.expand, children: [
                 if (image == null)
-                  Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Lucide.imagePlus, size: 27, color: AppColors.muted), const SizedBox(height: 4), Text(tr('Tap to add an image'), style: TextStyle(fontSize: 12, color: AppColors.muted))])
+                  Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(Lucide.imagePlus, size: 27, color: AppColors.muted),
+                    const SizedBox(height: 4),
+                    Text(tr('Tap to add an image'), style: TextStyle(fontSize: 12, color: AppColors.muted))
+                  ])
                 else ...[
                   Image.network(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.imageOff, color: AppColors.muted)),
                   Positioned(right: 8, top: 8, child: RoundClose(onTap: () => setState(() => image = null))),
@@ -441,10 +545,17 @@ class _ItemFormState extends State<_ItemForm> {
             ),
           ),
         ),
-        Labeled(tr('Title (optional)'), child: TextField(key: const Key('web-title'), controller: title, decoration: InputDecoration(hintText: tr('e.g. Mega Sale')))),
-        Labeled(tr(banner ? 'Description (optional)' : 'Subtitle (optional)'), child: TextField(controller: sub, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Short message')))),
+        Labeled(tr('Title (optional)'),
+            child: TextField(key: const Key('web-title'), controller: title, decoration: InputDecoration(hintText: tr('e.g. Mega Sale')))),
+        Labeled(tr(banner ? 'Description (optional)' : 'Subtitle (optional)'),
+            child: TextField(controller: sub, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Short message')))),
         if (!banner) Labeled(tr('Button text (optional)'), child: TextField(controller: button)),
-        if (!banner && !popup) Labeled(tr('Show on'), child: SelectBox(value: placement, options: const [('home', 'Home page'), ('success', 'Order success page'), ('both', 'Both')], onChanged: (v) => setState(() => placement = v))),
+        if (!banner && !popup)
+          Labeled(tr('Show on'),
+              child: SelectBox(
+                  value: placement,
+                  options: const [('home', 'Home page'), ('success', 'Order success page'), ('both', 'Both')],
+                  onChanged: (v) => setState(() => placement = v))),
         Labeled(
           tr('Link type'),
           child: SelectBox(
@@ -457,11 +568,20 @@ class _ItemFormState extends State<_ItemForm> {
           ),
         ),
         if (linkType == 'product' || linkType == 'category')
-          Labeled(tr(linkType == 'product' ? 'Choose product' : 'Choose category'), child: SelectBox(value: target, hint: linkType == 'product' ? 'Select product' : 'Select category', options: [for (final x in names) ('${x['id']}', '${x['name']}')], onChanged: (v) => setState(() => target = v))),
-        if (linkType == 'url') Labeled('URL', child: TextField(controller: url, keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'https://…'))),
+          Labeled(tr(linkType == 'product' ? 'Choose product' : 'Choose category'),
+              child: SelectBox(
+                  value: target,
+                  hint: linkType == 'product' ? 'Select product' : 'Select category',
+                  options: [for (final x in names) ('${x['id']}', '${x['name']}')],
+                  onChanged: (v) => setState(() => target = v))),
+        if (linkType == 'url')
+          Labeled('URL', child: TextField(controller: url, keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'https://…'))),
         if (banner)
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            for (final (i, l, v, set) in [(0, 'Start date (optional)', start, (String? x) => start = x), (1, 'End date (optional)', end, (String? x) => end = x)]) ...[
+            for (final (i, l, v, set) in [
+              (0, 'Start date (optional)', start, (String? x) => start = x),
+              (1, 'End date (optional)', end, (String? x) => end = x)
+            ]) ...[
               if (i == 1) const SizedBox(width: 8),
               Expanded(
                 child: Labeled(
@@ -535,11 +655,16 @@ class _AlertsState extends State<_Alerts> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Labeled(tr('Title *'), child: TextField(controller: title)),
               Labeled(tr('Message'), child: TextField(controller: msg, minLines: 3, maxLines: 5)),
-              Labeled(tr('Type'), child: SelectBox(value: type, options: [for (final e in _alertTypes.entries) (e.key, e.value)], onChanged: (v) => set(() => type = v))),
+              Labeled(tr('Type'),
+                  child: SelectBox(value: type, options: [for (final e in _alertTypes.entries) (e.key, e.value)], onChanged: (v) => set(() => type = v))),
               Row(children: [
                 Expanded(child: SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v))),
                 const SizedBox(width: 8),
-                Expanded(child: SwitchRow(title: Text(tr('Pinned (banner)'), maxLines: 1, overflow: TextOverflow.ellipsis), value: pinned, onChanged: (v) => set(() => pinned = v))),
+                Expanded(
+                    child: SwitchRow(
+                        title: Text(tr('Pinned (banner)'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        value: pinned,
+                        onChanged: (v) => set(() => pinned = v))),
               ]),
             ]),
           ),
@@ -548,7 +673,13 @@ class _AlertsState extends State<_Alerts> {
             SaveButton(
               onPressed: () async {
                 if (title.text.trim().isEmpty) return toast('Title required', error: true);
-                final payload = {'title': title.text.trim(), 'message': msg.text.trim().isEmpty ? null : msg.text.trim(), 'type': type, 'is_active': active, 'is_pinned': pinned};
+                final payload = {
+                  'title': title.text.trim(),
+                  'message': msg.text.trim().isEmpty ? null : msg.text.trim(),
+                  'type': type,
+                  'is_active': active,
+                  'is_pinned': pinned
+                };
                 try {
                   if (n == null) {
                     await db.from('shop_notifications').insert(payload);
@@ -574,9 +705,16 @@ class _AlertsState extends State<_Alerts> {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Align(alignment: AlignmentDirectional.centerEnd, child: FilledButton.icon(onPressed: _form, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('New notification')))),
+          child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.icon(onPressed: _form, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('New notification')))),
         ),
-        if (error != null) ErrorView(error!, onRetry: _load) else if (list == null) const Loading() else if (list!.isEmpty) _emptyBox(Lucide.bell, 'No alerts yet'),
+        if (error != null)
+          ErrorView(error!, onRetry: _load)
+        else if (list == null)
+          const Loading()
+        else if (list!.isEmpty)
+          _emptyBox(Lucide.bell, 'No alerts yet'),
         for (final n in list ?? const <_Row>[])
           Panel(
             margin: const EdgeInsets.symmetric(vertical: 4),
@@ -591,7 +729,10 @@ class _AlertsState extends State<_Alerts> {
                     if (n['is_pinned'] == true) TonePill(tr('Pinned'), AppColors.primary, filled: true),
                     if (n['is_active'] == false) TonePill(tr('Inactive'), AppColors.muted),
                   ]),
-                  if ('${n['message'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${n['message']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                  if ('${n['message'] ?? ''}'.isNotEmpty)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text('${n['message']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 ]),
               ),
               _act(Lucide.pencil, 'Edit', () => _form(n)),

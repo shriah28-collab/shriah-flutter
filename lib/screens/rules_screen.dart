@@ -24,12 +24,14 @@ class RbaData {
   bool isBase(Map r) => r['name'] == baseRoleName;
   Set<String> keysOf(dynamic roleId) => keysBy['$roleId'] ?? {};
   int usersOf(dynamic roleId) => assigns.where((a) => a['role_id'] == roleId).length;
-  int employeesOf(dynamic roleId) => employees.where((e) => e['user_id'] != null && assigns.any((a) => a['role_id'] == roleId && a['user_id'] == e['user_id'])).length;
+  int employeesOf(dynamic roleId) =>
+      employees.where((e) => e['user_id'] != null && assigns.any((a) => a['role_id'] == roleId && a['user_id'] == e['user_id'])).length;
 
   /// Keys a user really has: active roles, plus the Basic role everyone gets when [base].
   Set<String> effective(dynamic userId, {bool base = false}) => {
         for (final a in assigns.where((a) => a['user_id'] == userId && a['status'] == 'active'))
-          if (roles.any((r) => r['id'] == a['role_id'] && r['status'] == 'active')) ...keysOf(a['role_id']).where((k) => !(a['scope'] == 'hide' && k.startsWith('shop.'))),
+          if (roles.any((r) => r['id'] == a['role_id'] && r['status'] == 'active'))
+            ...keysOf(a['role_id']).where((k) => !(a['scope'] == 'hide' && k.startsWith('shop.'))),
         if (base)
           for (final r in allRoles.where((r) => isBase(r) && r['status'] == 'active')) ...keysOf(r['id']),
       };
@@ -70,7 +72,9 @@ Future<RbaData> loadRba() async {
     for (final p in rows(r[0]))
       {
         ...p,
-        'name': '${p['full_name'] ?? ''}'.isNotEmpty ? p['full_name'] : ('${p['username'] ?? ''}'.isNotEmpty ? p['username'] : '${p['email'] ?? 'User'}'.split('@').first),
+        'name': '${p['full_name'] ?? ''}'.isNotEmpty
+            ? p['full_name']
+            : ('${p['username'] ?? ''}'.isNotEmpty ? p['username'] : '${p['email'] ?? 'User'}'.split('@').first),
         'isAdmin': admins.contains('${p['id']}'),
         'isSuper': supers.contains('${p['id']}'),
       },
@@ -97,7 +101,10 @@ class _RulesScreenState extends State<RulesScreen> {
     super.initState();
     // Any permission this app knows and the database does not is added, as the web does.
     if (AppSession.instance.access!.isAdmin) {
-      db.from('rba_permissions').upsert(registryRows(), onConflict: 'permission_key', ignoreDuplicates: true).then((_) {}, onError: (Object e, StackTrace st) => logError('rules:registry', e, st));
+      db
+          .from('rba_permissions')
+          .upsert(registryRows(), onConflict: 'permission_key', ignoreDuplicates: true)
+          .then((_) {}, onError: (Object e, StackTrace st) => logError('rules:registry', e, st));
     }
   }
 
@@ -133,7 +140,10 @@ class _RulesScreenState extends State<RulesScreen> {
     final list = d.users.where((u) => t.isEmpty || '${u['name']} ${u['username'] ?? ''} ${u['mobile'] ?? ''}'.toLowerCase().contains(t)).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
       Row(children: [
-        Expanded(child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search users')), onChanged: (v) => setState(() => q = v.trim()))),
+        Expanded(
+            child: TextField(
+                decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search users')),
+                onChanged: (v) => setState(() => q = v.trim()))),
         const SizedBox(width: 8),
         SizedBox(
           width: 132,
@@ -174,7 +184,8 @@ class _RulesScreenState extends State<RulesScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
-                  child: Text(tr(u['is_disabled'] == true ? 'Disabled' : 'Active'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: u['is_disabled'] == true ? AppColors.danger : AppColors.foreground)),
+                  child: Text(tr(u['is_disabled'] == true ? 'Disabled' : 'Active'),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: u['is_disabled'] == true ? AppColors.danger : AppColors.foreground)),
                 ),
                 if (!admin || _meSuper) _userMenu(u, d, reload, open),
               ]),
@@ -184,14 +195,16 @@ class _RulesScreenState extends State<RulesScreen> {
                   Pill(tr(u['isSuper'] == true ? 'Super Admin · everything' : 'Manager · everything except Super Admin'))
                 else ...[
                   if (as.isEmpty) TonePill(tr('Basic only'), AppColors.muted),
-                  for (final x in as.take(3)) TonePill(_roleName(d, x['role_id']), x['status'] == 'active' ? AppColors.primary : AppColors.muted, filled: x['status'] == 'active'),
+                  for (final x in as.take(3))
+                    TonePill(_roleName(d, x['role_id']), x['status'] == 'active' ? AppColors.primary : AppColors.muted, filled: x['status'] == 'active'),
                   if (as.length > 3) TonePill('+${as.length - 3} ${tr('more')}', AppColors.muted),
                   if (as.any((x) => x['scope'] == 'all_view'))
                     TonePill(tr('ALL SHOP VIEW'), AppColors.primary)
                   else if (as.isNotEmpty && as.every((x) => x['scope'] == 'hide'))
                     TonePill(tr('ALL SHOP HIDE'), AppColors.muted)
                   else
-                    for (final id in {for (final x in as) ...(x['shopIds'] as List)}) TonePill('${d.shops.where((s) => '${s['id']}' == '$id').firstOrNull?['name'] ?? 'Shop'}', AppColors.primary),
+                    for (final id in {for (final x in as) ...(x['shopIds'] as List)})
+                      TonePill('${d.shops.where((s) => '${s['id']}' == '$id').firstOrNull?['name'] ?? 'Shop'}', AppColors.primary),
                 ],
               ]),
               if (!admin) ...[
@@ -223,23 +236,30 @@ class _RulesScreenState extends State<RulesScreen> {
             case 'eff':
               _effective(u, d);
             case 'toggle':
-              await callServer('flutter-rba', 'updateRbaUser', {'user_id': u['id'], 'full_name': u['name'], 'mobile': u['mobile'] ?? '', 'active': disabled, 'new_password': ''});
+              await callServer('flutter-rba', 'updateRbaUser',
+                  {'user_id': u['id'], 'full_name': u['name'], 'mobile': u['mobile'] ?? '', 'active': disabled, 'new_password': ''});
               toast(disabled ? 'User enabled' : 'User disabled');
               await reload();
             case 'manager' || 'staff' || 'super_admin':
-              final label = v == 'super_admin' ? 'Super Admin' : v == 'manager' ? 'Manager' : 'Staff';
+              final label = v == 'super_admin'
+                  ? 'Super Admin'
+                  : v == 'manager'
+                      ? 'Manager'
+                      : 'Staff';
               final msg = v == 'staff'
                   ? 'They lose Manager/Super Admin power and keep only the roles you assign.'
                   : v == 'manager'
                       ? 'A Manager can do everything except change a Super Admin. Only a Super Admin can remove a Manager.'
                       : 'A Super Admin has full control, including over Managers.';
-              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?', message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff')) return;
+              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?', message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff'))
+                return;
               await callServer('flutter-rba', 'setAccountLevel', {'user_id': u['id'], 'level': v});
               toast('${u['name']} ${tr('is now')} ${tr(label)}');
               await reload();
             case 'delete':
               if (!await confirm(context, '${tr('Delete')} ${u['name']}?',
-                  message: tr('The login account and its roles are removed and they can never log in again. Everything they entered stays, with their name. To stop a login for a while, use Disable User.'),
+                  message: tr(
+                      'The login account and its roles are removed and they can never log in again. Everything they entered stays, with their name. To stop a login for a while, use Disable User.'),
                   ok: 'Delete User',
                   danger: true)) {
                 return;
@@ -267,65 +287,69 @@ class _RulesScreenState extends State<RulesScreen> {
   }
 
   Future<String?> _createUser() async {
-    final c = {for (final k in ['name', 'mobile', 'email', 'username', 'password']) k: TextEditingController()};
+    final c = {
+      for (final k in ['name', 'mobile', 'email', 'username', 'password']) k: TextEditingController()
+    };
     var active = true, busy = false;
     String? createdId;
-    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
-          Widget f(String k, String hint, {TextInputType? kb, bool pw = false}) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Labeled(tr(hint), child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw)),
+    await showSheet(
+        context,
+        (ctx) => StatefulBuilder(builder: (ctx, set) {
+              Widget f(String k, String hint, {TextInputType? kb, bool pw = false}) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Labeled(tr(hint), child: TextField(key: Key('cu-$k'), controller: c[k], keyboardType: kb, obscureText: pw)),
+                  );
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SheetTitle(tr('Create User')),
+                  const SizedBox(height: 12),
+                  f('name', 'Full name *'),
+                  f('mobile', 'Phone number', kb: TextInputType.phone),
+                  f('email', 'Email (optional)', kb: TextInputType.emailAddress),
+                  f('username', 'Username (optional)'),
+                  f('password', 'Password / temporary password *', pw: true),
+                  SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('cu-save'),
+                        onPressed: busy
+                            ? null
+                            : () async {
+                                if (c['name']!.text.trim().isEmpty) return toast('Full name is required', error: true);
+                                if (c['mobile']!.text.trim().isEmpty && c['email']!.text.trim().isEmpty && c['username']!.text.trim().isEmpty) {
+                                  return toast('Enter a mobile number, email or username', error: true);
+                                }
+                                if (c['password']!.text.length < 6) return toast('Password must be at least 6 characters', error: true);
+                                set(() => busy = true);
+                                try {
+                                  final r = await callServer('flutter-rba', 'createRbaUser', {
+                                    'full_name': c['name']!.text.trim(),
+                                    'mobile': c['mobile']!.text.trim(),
+                                    'email': c['email']!.text.trim(),
+                                    'username': c['username']!.text.trim(),
+                                    'password': c['password']!.text,
+                                    'active': active,
+                                  });
+                                  createdId = '${(r as Map)['id']}';
+                                  toast('User created — now assign roles');
+                                  if (ctx.mounted) Navigator.pop(ctx);
+                                } catch (e) {
+                                  showActionError(e);
+                                  set(() => busy = false);
+                                }
+                              },
+                        child: Text(tr(busy ? 'Creating…' : 'Create & assign roles')),
+                      ),
+                    ),
+                  ]),
+                ]),
               );
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SheetTitle(tr('Create User')),
-              const SizedBox(height: 12),
-              f('name', 'Full name *'),
-              f('mobile', 'Phone number', kb: TextInputType.phone),
-              f('email', 'Email (optional)', kb: TextInputType.emailAddress),
-              f('username', 'Username (optional)'),
-              f('password', 'Password / temporary password *', pw: true),
-              SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    key: const Key('cu-save'),
-                    onPressed: busy
-                        ? null
-                        : () async {
-                            if (c['name']!.text.trim().isEmpty) return toast('Full name is required', error: true);
-                            if (c['mobile']!.text.trim().isEmpty && c['email']!.text.trim().isEmpty && c['username']!.text.trim().isEmpty) {
-                              return toast('Enter a mobile number, email or username', error: true);
-                            }
-                            if (c['password']!.text.length < 6) return toast('Password must be at least 6 characters', error: true);
-                            set(() => busy = true);
-                            try {
-                              final r = await callServer('flutter-rba', 'createRbaUser', {
-                                'full_name': c['name']!.text.trim(),
-                                'mobile': c['mobile']!.text.trim(),
-                                'email': c['email']!.text.trim(),
-                                'username': c['username']!.text.trim(),
-                                'password': c['password']!.text,
-                                'active': active,
-                              });
-                              createdId = '${(r as Map)['id']}';
-                              toast('User created — now assign roles');
-                              if (ctx.mounted) Navigator.pop(ctx);
-                            } catch (e) {
-                              showActionError(e);
-                              set(() => busy = false);
-                            }
-                          },
-                    child: Text(tr(busy ? 'Creating…' : 'Create & assign roles')),
-                  ),
-                ),
-              ]),
-            ]),
-          );
-        }));
+            }));
     return createdId;
   }
 
@@ -334,44 +358,53 @@ class _RulesScreenState extends State<RulesScreen> {
     final mobile = TextEditingController(text: '${u['mobile'] ?? ''}');
     final pass = TextEditingController();
     var active = u['is_disabled'] != true, busy = false, saved = false;
-    await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SheetTitle(tr('Edit User')),
-            const SizedBox(height: 12),
-            Labeled(tr('Full name'), child: TextField(controller: name)),
-            const SizedBox(height: 8),
-            Labeled(tr('Phone number'), child: TextField(controller: mobile, keyboardType: TextInputType.phone)),
-            const SizedBox(height: 8),
-            Labeled(tr('New password (leave empty to keep)'), child: TextField(controller: pass, obscureText: true)),
-            SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
-            Row(children: [
-              Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: busy
-                      ? null
-                      : () async {
-                          if (name.text.trim().isEmpty) return toast('Full name is required', error: true);
-                          if (pass.text.isNotEmpty && pass.text.length < 6) return toast('Password must be at least 6 characters', error: true);
-                          set(() => busy = true);
-                          try {
-                            await callServer('flutter-rba', 'updateRbaUser', {'user_id': u['id'], 'full_name': name.text.trim(), 'mobile': mobile.text.trim(), 'active': active, 'new_password': pass.text});
-                            toast('User saved');
-                            saved = true;
-                            if (ctx.mounted) Navigator.pop(ctx);
-                          } catch (e) {
-                            showActionError(e);
-                            set(() => busy = false);
-                          }
-                        },
-                  child: Text(tr(busy ? 'Saving…' : 'Save')),
-                ),
-              ),
-            ]),
-          ]),
-        )));
+    await showSheet(
+        context,
+        (ctx) => StatefulBuilder(
+            builder: (ctx, set) => SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 16),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    SheetTitle(tr('Edit User')),
+                    const SizedBox(height: 12),
+                    Labeled(tr('Full name'), child: TextField(controller: name)),
+                    const SizedBox(height: 8),
+                    Labeled(tr('Phone number'), child: TextField(controller: mobile, keyboardType: TextInputType.phone)),
+                    const SizedBox(height: 8),
+                    Labeled(tr('New password (leave empty to keep)'), child: TextField(controller: pass, obscureText: true)),
+                    SwitchRow(title: Text(tr('Account active')), value: active, onChanged: (v) => set(() => active = v)),
+                    Row(children: [
+                      Expanded(child: OutlinedButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: Text(tr('Cancel')))),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  if (name.text.trim().isEmpty) return toast('Full name is required', error: true);
+                                  if (pass.text.isNotEmpty && pass.text.length < 6) return toast('Password must be at least 6 characters', error: true);
+                                  set(() => busy = true);
+                                  try {
+                                    await callServer('flutter-rba', 'updateRbaUser', {
+                                      'user_id': u['id'],
+                                      'full_name': name.text.trim(),
+                                      'mobile': mobile.text.trim(),
+                                      'active': active,
+                                      'new_password': pass.text
+                                    });
+                                    toast('User saved');
+                                    saved = true;
+                                    if (ctx.mounted) Navigator.pop(ctx);
+                                  } catch (e) {
+                                    showActionError(e);
+                                    set(() => busy = false);
+                                  }
+                                },
+                          child: Text(tr(busy ? 'Saving…' : 'Save')),
+                        ),
+                      ),
+                    ]),
+                  ]),
+                )));
     return saved;
   }
 
@@ -405,15 +438,28 @@ void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
         else ...[
           SmallCaps('Roles'),
           const SizedBox(height: 6),
-          Wrap(spacing: 5, runSpacing: 5, children: active.isEmpty ? [TonePill(tr('No active role — no access'), AppColors.muted)] : [for (final x in active) TonePill('${x.r['name']}', AppColors.primary, filled: true)]),
+          Wrap(
+              spacing: 5,
+              runSpacing: 5,
+              children: active.isEmpty
+                  ? [TonePill(tr('No active role — no access'), AppColors.muted)]
+                  : [for (final x in active) TonePill('${x.r['name']}', AppColors.primary, filled: true)]),
           const SizedBox(height: 12),
           for (final x in active.where((x) => d.keysOf(x.r['id']).any(isShopKey)))
             box([
               Text('${x.r['name']} ${tr('works in')}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
               Wrap(spacing: 5, runSpacing: 5, children: [
-                if (x.a['scope'] == 'all_view') TonePill(tr('ALL SHOP VIEW'), AppColors.primary) else if (x.a['scope'] == 'hide') TonePill(tr('ALL SHOP HIDE'), AppColors.muted) else for (final id in (x.a['shopIds'] as List)) TonePill(shopName('$id'), AppColors.primary),
-                if ((x.a['cashierIds'] as List).isEmpty) TonePill(tr('All cashiers'), AppColors.muted) else for (final id in (x.a['cashierIds'] as List)) TonePill(cashierName('$id'), AppColors.muted),
+                if (x.a['scope'] == 'all_view')
+                  TonePill(tr('ALL SHOP VIEW'), AppColors.primary)
+                else if (x.a['scope'] == 'hide')
+                  TonePill(tr('ALL SHOP HIDE'), AppColors.muted)
+                else
+                  for (final id in (x.a['shopIds'] as List)) TonePill(shopName('$id'), AppColors.primary),
+                if ((x.a['cashierIds'] as List).isEmpty)
+                  TonePill(tr('All cashiers'), AppColors.muted)
+                else
+                  for (final id in (x.a['cashierIds'] as List)) TonePill(cashierName('$id'), AppColors.muted),
               ]),
             ]),
           for (final p in rbaPages)
@@ -422,13 +468,23 @@ void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
               return box([
                 Row(children: [
                   Expanded(child: Text(tr(p.label), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                  TonePill(tr(view ? 'Page ✅' : any ? 'Page ❌' : 'No Access'), view ? AppColors.success : AppColors.muted),
+                  TonePill(
+                      tr(view
+                          ? 'Page ✅'
+                          : any
+                              ? 'Page ❌'
+                              : 'No Access'),
+                      view ? AppColors.success : AppColors.muted),
                 ]),
                 if (any)
                   for (final f in p.features) ...[
                     const SizedBox(height: 6),
                     Text(tr(f.label), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                    Text(!featureKeys(p, f).any(keys.contains) ? tr('No Access') : f.actions.map((a) => '${tr(actionLabel[a] ?? a)} ${keys.contains(featureKey(p, f, a)) ? '✅' : '❌'}').join(' · '), style: const TextStyle(fontSize: 12)),
+                    Text(
+                        !featureKeys(p, f).any(keys.contains)
+                            ? tr('No Access')
+                            : f.actions.map((a) => '${tr(actionLabel[a] ?? a)} ${keys.contains(featureKey(p, f, a)) ? '✅' : '❌'}').join(' · '),
+                        style: const TextStyle(fontSize: 12)),
                   ],
               ]);
             }(),
@@ -476,13 +532,16 @@ class _UserAccessState extends State<_UserAccess> {
           icon: const Icon(Lucide.eye, size: 16),
           label: FitText(tr('Preview access')),
         ),
-        FilledButton.icon(key: const Key('rba-add-role'), onPressed: d.roles.isEmpty ? null : _edit, icon: const Icon(Lucide.plus, size: 16), label: FitText(tr('Add role'))),
+        FilledButton.icon(
+            key: const Key('rba-add-role'), onPressed: d.roles.isEmpty ? null : _edit, icon: const Icon(Lucide.plus, size: 16), label: FitText(tr('Add role'))),
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
         Text('${contact ?? tr('Access & roles')}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
         const SizedBox(height: 8),
         Wrap(spacing: 5, runSpacing: 5, children: [
-          if (emp != null) TonePill(tr(emp['status'] == 'inactive' ? 'Inactive employee' : 'Active employee'), emp['status'] == 'inactive' ? AppColors.muted : AppColors.primary),
+          if (emp != null)
+            TonePill(
+                tr(emp['status'] == 'inactive' ? 'Inactive employee' : 'Active employee'), emp['status'] == 'inactive' ? AppColors.muted : AppColors.primary),
           TonePill('${as.length} ${tr(as.length == 1 ? 'role' : 'roles')}', AppColors.muted, icon: Lucide.shieldCheck),
           TonePill(tr('+ Price Compare & My Wallet'), AppColors.muted),
         ]),
@@ -503,7 +562,8 @@ class _UserAccessState extends State<_UserAccess> {
                 const SizedBox(height: 8),
                 Text(tr('No role yet'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 2),
-                Text(tr('This user only has Price Compare and My Wallet. Tap “Add role” to give more.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(tr('This user only has Price Compare and My Wallet. Tap “Add role” to give more.'),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
           ),
@@ -532,7 +592,8 @@ class _UserAccessState extends State<_UserAccess> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${r?['name'] ?? 'Role'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 if (r?['status'] == 'disabled') Text(tr('Role disabled'), style: const TextStyle(fontSize: 12, color: AppColors.danger)),
-                if ('${r?['description'] ?? ''}'.isNotEmpty) Text('${r!['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                if ('${r?['description'] ?? ''}'.isNotEmpty)
+                  Text('${r!['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             Switch(
@@ -563,7 +624,10 @@ class _UserAccessState extends State<_UserAccess> {
                 else
                   for (final s in (a['shopIds'] as List)) TonePill(shop('$s'), AppColors.primary),
                 if (cashierRole && scope != 'hide')
-                  if ((a['cashierIds'] as List).isEmpty) TonePill(tr('All cashiers'), AppColors.muted) else for (final c in (a['cashierIds'] as List)) TonePill(cashier('$c'), AppColors.muted),
+                  if ((a['cashierIds'] as List).isEmpty)
+                    TonePill(tr('All cashiers'), AppColors.muted)
+                  else
+                    for (final c in (a['cashierIds'] as List)) TonePill(cashier('$c'), AppColors.muted),
               ]),
             ),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -571,7 +635,8 @@ class _UserAccessState extends State<_UserAccess> {
             TextButton.icon(
               style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.danger)),
               onPressed: () async {
-                if (!await confirm(context, '${tr('Remove')} ${r?['name'] ?? tr('role')}?', message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) return;
+                if (!await confirm(context, '${tr('Remove')} ${r?['name'] ?? tr('role')}?',
+                    message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) return;
                 try {
                   await mustChange(db.from('rba_user_roles').delete().eq('id', a['id']));
                   toast('Role removed');
@@ -597,107 +662,140 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
   final cashierIds = <String>{...((assign?['cashierIds'] as List?) ?? []).map((e) => '$e')};
   final taken = {for (final a in d.assigns.where((a) => a['user_id'] == user['id'])) '${a['role_id']}'};
   var shopQ = '', cashQ = '', busy = false;
-  final r = await pushSheet<bool>(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
-      final cashierRole = roleId != null && d.keysOf(roleId).any(isShopKey);
-      final cashierOpts = scope == 'hide' || !cashierRole ? <Map<String, dynamic>>[] : d.cashiers.where((c) => scope == 'all_view' || shopIds.contains('${c['shop_id']}')).toList();
-      Widget row(bool on, VoidCallback? tap, Widget child) => Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: tap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .05) : null, borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
-                child: child,
-              ),
-            ),
-          );
-      Widget tick(String text, bool on, ValueChanged<bool> f, {String? sub}) => Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-            child: CheckLine(text, on, f, sub: sub),
-          );
-      return Scaffold(
-        appBar: SheetBar(title: Text(tr(assign == null ? 'Assign role' : 'Edit assignment'))),
-        bottomNavigationBar: FormFooter(SaveButton(
-          key: const Key('rba-assign-save'),
-          onPressed: busy || roleId == null ? null : () async {
-            set(() => busy = true);
-              try {
-                var id = assign?['id']?.toString();
-                final all = scope == 'all_view';
-                if (id != null) {
-                  await mustChange(db.from('rba_user_roles').update({'all_shops': all, 'shop_scope': scope}).eq('id', id));
-                } else {
-                  id = '${(await db.from('rba_user_roles').insert({'user_id': user['id'], 'role_id': roleId, 'status': 'active', 'all_shops': all, 'shop_scope': scope, 'assigned_by': AppSession.instance.user!.id}).select('id').single())['id']}';
-                }
-                final s = scope == 'specific' ? shopIds.toList() : <String>[];
-                final c = scope != 'hide' ? cashierIds.where((x) => cashierOpts.any((o) => '${o['id']}' == x)).toList() : <String>[];
-                await db.rpc('set_role_scope', params: {'_user_role': id, '_shops': s, '_cashiers': c});
-                toast('Assignment saved');
-                if (ctx.mounted) Navigator.pop(ctx, true);
-              } catch (e) {
-                showActionError(e);
-                set(() => busy = false);
-              }
-            },
-          child: Text(tr(busy ? 'Saving…' : assign == null ? 'Save Assignment' : 'Save Scope')),
-        )),
-        body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
-          SmallCaps('1 · Choose role'),
-          const SizedBox(height: 6),
-          for (final r in d.roles.where((r) => '${r['id']}' == roleId || !taken.contains('${r['id']}')))
-            row(
-              roleId == '${r['id']}',
-              assign != null ? null : () => set(() => roleId = '${r['id']}'),
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${r['name']}${r['status'] == 'disabled' ? ' (${tr('disabled')})' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                    if ('${r['description'] ?? ''}'.isNotEmpty) Text('${r['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                  ]),
-                ),
-                if (roleId == '${r['id']}') Icon(Lucide.check, size: 16, color: AppColors.primary),
+  final r = await pushSheet<bool>(
+      context,
+      (ctx) => StatefulBuilder(builder: (ctx, set) {
+            final cashierRole = roleId != null && d.keysOf(roleId).any(isShopKey);
+            final cashierOpts = scope == 'hide' || !cashierRole
+                ? <Map<String, dynamic>>[]
+                : d.cashiers.where((c) => scope == 'all_view' || shopIds.contains('${c['shop_id']}')).toList();
+            Widget row(bool on, VoidCallback? tap, Widget child) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: tap,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: on ? AppColors.primary.withValues(alpha: .05) : null,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+                      child: child,
+                    ),
+                  ),
+                );
+            Widget tick(String text, bool on, ValueChanged<bool> f, {String? sub}) => Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                  child: CheckLine(text, on, f, sub: sub),
+                );
+            return Scaffold(
+              appBar: SheetBar(title: Text(tr(assign == null ? 'Assign role' : 'Edit assignment'))),
+              bottomNavigationBar: FormFooter(SaveButton(
+                key: const Key('rba-assign-save'),
+                onPressed: busy || roleId == null
+                    ? null
+                    : () async {
+                        set(() => busy = true);
+                        try {
+                          var id = assign?['id']?.toString();
+                          final all = scope == 'all_view';
+                          if (id != null) {
+                            await mustChange(db.from('rba_user_roles').update({'all_shops': all, 'shop_scope': scope}).eq('id', id));
+                          } else {
+                            id = '${(await db.from('rba_user_roles').insert({
+                                      'user_id': user['id'],
+                                      'role_id': roleId,
+                                      'status': 'active',
+                                      'all_shops': all,
+                                      'shop_scope': scope,
+                                      'assigned_by': AppSession.instance.user!.id
+                                    }).select('id').single())['id']}';
+                          }
+                          final s = scope == 'specific' ? shopIds.toList() : <String>[];
+                          final c = scope != 'hide' ? cashierIds.where((x) => cashierOpts.any((o) => '${o['id']}' == x)).toList() : <String>[];
+                          await db.rpc('set_role_scope', params: {'_user_role': id, '_shops': s, '_cashiers': c});
+                          toast('Assignment saved');
+                          if (ctx.mounted) Navigator.pop(ctx, true);
+                        } catch (e) {
+                          showActionError(e);
+                          set(() => busy = false);
+                        }
+                      },
+                child: Text(tr(busy
+                    ? 'Saving…'
+                    : assign == null
+                        ? 'Save Assignment'
+                        : 'Save Scope')),
+              )),
+              body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
+                SmallCaps('1 · Choose role'),
+                const SizedBox(height: 6),
+                for (final r in d.roles.where((r) => '${r['id']}' == roleId || !taken.contains('${r['id']}')))
+                  row(
+                    roleId == '${r['id']}',
+                    assign != null ? null : () => set(() => roleId = '${r['id']}'),
+                    Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${r['name']}${r['status'] == 'disabled' ? ' (${tr('disabled')})' : ''}',
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                          if ('${r['description'] ?? ''}'.isNotEmpty)
+                            Text('${r['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        ]),
+                      ),
+                      if (roleId == '${r['id']}') Icon(Lucide.check, size: 16, color: AppColors.primary),
+                    ]),
+                  ),
+                const SizedBox(height: 12),
+                SmallCaps('2 · Which shops?'),
+                const SizedBox(height: 4),
+                Text(tr('This user can use the role only in the shops you choose.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                const SizedBox(height: 6),
+                for (final s in const [('specific', 'Selected shops'), ('all_view', 'All shops'), ('hide', 'No shops')])
+                  row(
+                    scope == s.$1,
+                    () => set(() => scope = s.$1),
+                    Row(children: [
+                      Container(
+                          width: 15,
+                          height: 15,
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: scope == s.$1 ? AppColors.primary : AppColors.muted, width: scope == s.$1 ? 5 : 1))),
+                      const SizedBox(width: 10),
+                      Text(tr(s.$2), style: const TextStyle(fontSize: 14)),
+                    ]),
+                  ),
+                if (scope == 'specific') ...[
+                  TextField(
+                      decoration: InputDecoration(isDense: true, hintText: tr('Search Shops...')), onChanged: (v) => set(() => shopQ = v.trim().toLowerCase())),
+                  const SizedBox(height: 6),
+                  for (final s in d.shops.where((s) => '${s['name']}'.toLowerCase().contains(shopQ)))
+                    tick('${s['name']}', shopIds.contains('${s['id']}'), (v) => set(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
+                ],
+                if (scope != 'hide' && cashierRole) ...[
+                  const SizedBox(height: 12),
+                  SmallCaps('Allowed cashiers'),
+                  const SizedBox(height: 4),
+                  Text(tr('None ticked = any cashier of the chosen shops.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  const SizedBox(height: 6),
+                  if (cashierOpts.isEmpty)
+                    Text(tr('Choose a shop to see its cashiers.'), style: TextStyle(fontSize: 12, color: AppColors.muted))
+                  else ...[
+                    TextField(
+                        decoration: InputDecoration(isDense: true, hintText: tr('Search Cashiers...')),
+                        onChanged: (v) => set(() => cashQ = v.trim().toLowerCase())),
+                    const SizedBox(height: 6),
+                    for (final c in cashierOpts.where((c) => '${c['name']}'.toLowerCase().contains(cashQ)))
+                      tick('${c['name']}', cashierIds.contains('${c['id']}'),
+                          (v) => set(() => v ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}')),
+                          sub: '${d.shops.where((s) => s['id'] == c['shop_id']).firstOrNull?['name'] ?? ''}'),
+                  ],
+                ],
               ]),
-            ),
-          const SizedBox(height: 12),
-          SmallCaps('2 · Which shops?'),
-          const SizedBox(height: 4),
-          Text(tr('This user can use the role only in the shops you choose.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          const SizedBox(height: 6),
-          for (final s in const [('specific', 'Selected shops'), ('all_view', 'All shops'), ('hide', 'No shops')])
-            row(
-              scope == s.$1,
-              () => set(() => scope = s.$1),
-              Row(children: [
-                Container(width: 15, height: 15, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scope == s.$1 ? AppColors.primary : AppColors.muted, width: scope == s.$1 ? 5 : 1))),
-                const SizedBox(width: 10),
-                Text(tr(s.$2), style: const TextStyle(fontSize: 14)),
-              ]),
-            ),
-          if (scope == 'specific') ...[
-            TextField(decoration: InputDecoration(isDense: true, hintText: tr('Search Shops...')), onChanged: (v) => set(() => shopQ = v.trim().toLowerCase())),
-            const SizedBox(height: 6),
-            for (final s in d.shops.where((s) => '${s['name']}'.toLowerCase().contains(shopQ))) tick('${s['name']}', shopIds.contains('${s['id']}'), (v) => set(() => v ? shopIds.add('${s['id']}') : shopIds.remove('${s['id']}'))),
-          ],
-          if (scope != 'hide' && cashierRole) ...[
-            const SizedBox(height: 12),
-            SmallCaps('Allowed cashiers'),
-            const SizedBox(height: 4),
-            Text(tr('None ticked = any cashier of the chosen shops.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            const SizedBox(height: 6),
-            if (cashierOpts.isEmpty)
-              Text(tr('Choose a shop to see its cashiers.'), style: TextStyle(fontSize: 12, color: AppColors.muted))
-            else ...[
-              TextField(decoration: InputDecoration(isDense: true, hintText: tr('Search Cashiers...')), onChanged: (v) => set(() => cashQ = v.trim().toLowerCase())),
-              const SizedBox(height: 6),
-              for (final c in cashierOpts.where((c) => '${c['name']}'.toLowerCase().contains(cashQ)))
-                tick('${c['name']}', cashierIds.contains('${c['id']}'), (v) => set(() => v ? cashierIds.add('${c['id']}') : cashierIds.remove('${c['id']}')), sub: '${d.shops.where((s) => s['id'] == c['shop_id']).firstOrNull?['name'] ?? ''}'),
-            ],
-          ],
-        ]),
-      );
-    }));
+            );
+          }));
   return r == true;
 }

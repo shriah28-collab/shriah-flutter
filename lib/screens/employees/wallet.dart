@@ -72,7 +72,10 @@ class _WalletScreenState extends State<WalletScreen> {
         return Column(children: [
           Padding(
             padding: const EdgeInsets.all(8),
-            child: SegmentTabs(items: [['all', 'All employees'], ['mine', 'My Wallet']], value: tab, onChanged: (v) => setState(() => tab = v)),
+            child: SegmentTabs(items: [
+              ['all', 'All employees'],
+              ['mine', 'My Wallet']
+            ], value: tab, onChanged: (v) => setState(() => tab = v)),
           ),
           Expanded(child: tab == 'all' ? const AllWallets() : const MyWallet()),
         ]);
@@ -95,7 +98,13 @@ class _MyWalletState extends State<MyWallet> {
   Future<(Map<String, dynamic>?, List<Map<String, dynamic>>)> _load() async {
     final emp = await db.from('employees').select('id, name, shop_name').eq('user_id', AppSession.instance.user!.id).maybeSingle();
     if (emp == null) return (null, <Map<String, dynamic>>[]);
-    final r = rows(await db.from('employee_expenses').select(walletCols).eq('employee_id', emp['id']).eq('is_deleted', false).order('txn_date', ascending: false).order('created_at', ascending: false));
+    final r = rows(await db
+        .from('employee_expenses')
+        .select(walletCols)
+        .eq('employee_id', emp['id'])
+        .eq('is_deleted', false)
+        .order('txn_date', ascending: false)
+        .order('created_at', ascending: false));
     return (emp, r);
   }
 
@@ -107,7 +116,8 @@ class _MyWalletState extends State<MyWallet> {
           final (emp, all) = d;
           if (emp == null) {
             return ListView(children: [
-              EmptyState('Employee profile connection needs repair.\nThis sign-in is not connected to an employee record. Please contact your administrator.', icon: Lucide.receipt),
+              EmptyState('Employee profile connection needs repair.\nThis sign-in is not connected to an employee record. Please contact your administrator.',
+                  icon: Lucide.receipt),
             ]);
           }
           final t = computeWalletTotals(all);
@@ -132,7 +142,9 @@ class _MyWalletState extends State<MyWallet> {
           Widget tile(String label, num v, Color c) => Expanded(
                 child: Panel(
                   margin: EdgeInsets.zero,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label), const SizedBox(height: 3), Money(v, decimals: true, size: 16, color: c)]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [SmallCaps(label), const SizedBox(height: 3), Money(v, decimals: true, size: 16, color: c)]),
                 ),
               );
           final good = t.balance >= 0, tone = good ? AppColors.primary : AppColors.danger;
@@ -142,28 +154,50 @@ class _MyWalletState extends State<MyWallet> {
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: .4))),
+              decoration: BoxDecoration(
+                  color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: .4))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const SmallCaps('Wallet Balance', icon: Lucide.wallet),
                 const SizedBox(height: 3),
                 Money(t.balance, decimals: true, size: 22, color: tone),
                 const SizedBox(height: 4),
-                Text(tr(good ? 'You are still holding this much company money.' : 'The company owes you this amount.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(tr(good ? 'You are still holding this much company money.' : 'The company owes you this amount.'),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(height: 8),
             Row(children: [tile('Total Deposit', t.deposit, AppColors.success), const SizedBox(width: 8), tile('Total Expense', t.expense, AppColors.danger)]),
             const SizedBox(height: 8),
-            Row(children: [tile('Deposit (This Month)', t.depositMonth, AppColors.success), const SizedBox(width: 8), tile('Expense (This Month)', t.expenseMonth, AppColors.danger)]),
+            Row(children: [
+              tile('Deposit (This Month)', t.depositMonth, AppColors.success),
+              const SizedBox(width: 8),
+              tile('Expense (This Month)', t.expenseMonth, AppColors.danger)
+            ]),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(key: const Key('wallet-add-expense'), onPressed: () => add('expense'), icon: const Icon(Lucide.circleArrowUp, size: 17, color: AppColors.danger), label: Text(tr('New Expense')))),
+              Expanded(
+                  child: OutlinedButton.icon(
+                      key: const Key('wallet-add-expense'),
+                      onPressed: () => add('expense'),
+                      icon: const Icon(Lucide.circleArrowUp, size: 17, color: AppColors.danger),
+                      label: Text(tr('New Expense')))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(key: const Key('wallet-add-deposit'), onPressed: () => add('deposit'), icon: const Icon(Lucide.circleArrowDown, size: 17, color: AppColors.success), label: Text(tr('New Deposit')))),
+              Expanded(
+                  child: OutlinedButton.icon(
+                      key: const Key('wallet-add-deposit'),
+                      onPressed: () => add('deposit'),
+                      icon: const Icon(Lucide.circleArrowDown, size: 17, color: AppColors.success),
+                      label: Text(tr('New Deposit')))),
             ]),
             const SizedBox(height: 10),
             Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final o in const [['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom'], ['all', 'All']])
+              for (final o in const [
+                ['today', 'Today'],
+                ['week', 'This Week'],
+                ['month', 'This Month'],
+                ['custom', 'Custom'],
+                ['all', 'All']
+              ])
                 ChoicePill(label: Text(tr(o[1])), selected: filter == o[0], onSelected: (_) => setState(() => filter = o[0])),
             ]),
             if (filter == 'custom')
@@ -190,7 +224,8 @@ class _MyWalletState extends State<MyWallet> {
                           if (await openWalletEntry(context, '${emp['id']}', entry: r)) reload();
                         }),
                         SquareAct(Lucide.trash2, () async {
-                          if (!await confirm(context, 'Delete this wallet entry?', message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) return;
+                          if (!await confirm(context, 'Delete this wallet entry?',
+                              message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) return;
                           try {
                             await Books.wallet.remove(r['id']);
                             toast('Entry deleted');
@@ -213,7 +248,10 @@ class SquareAct extends StatelessWidget {
   final Color? color;
   const SquareAct(this.icon, this.onTap, {super.key, this.color});
   @override
-  Widget build(BuildContext context) => InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap, child: SizedBox(width: 34, height: 36, child: Icon(icon, size: 15, color: color ?? AppColors.muted)));
+  Widget build(BuildContext context) => InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: SizedBox(width: 34, height: 36, child: Icon(icon, size: 15, color: color ?? AppColors.muted)));
 }
 
 void openWalletDetail(BuildContext context, Map<String, dynamic> r, String who) => showSheet(
@@ -245,14 +283,18 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Flexible(child: Text(who ?? tr(dep ? 'Deposit' : or(r['category'], 'Expense')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+          Flexible(
+              child: Text(who ?? tr(dep ? 'Deposit' : or(r['category'], 'Expense')),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
           if (r['attachment_url'] != null) Padding(padding: const EdgeInsets.only(left: 5), child: Icon(Lucide.paperclip, size: 12, color: AppColors.muted)),
-          if (r['status'] == 'pending') Padding(padding: const EdgeInsets.only(left: 6), child: TonePill(tr('Pending'), AppColors.warning, filled: true, icon: Lucide.clock)),
+          if (r['status'] == 'pending')
+            Padding(padding: const EdgeInsets.only(left: 6), child: TonePill(tr('Pending'), AppColors.warning, filled: true, icon: Lucide.clock)),
           offlineTagFor(r),
         ]),
         const SizedBox(height: 2),
         Text(
-          [if (who != null) tr(dep ? 'Deposit' : or(r['category'], 'Expense')), fmtDate(r['txn_date']), if ('${r['note'] ?? ''}'.isNotEmpty) '${r['note']}'].join(' · '),
+          [if (who != null) tr(dep ? 'Deposit' : or(r['category'], 'Expense')), fmtDate(r['txn_date']), if ('${r['note'] ?? ''}'.isNotEmpty) '${r['note']}']
+              .join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -325,8 +367,14 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
       final isAdmin = AppSession.instance.access!.isAdmin;
       final status = kind == 'deposit' && !isAdmin ? 'pending' : 'verified';
       final payload = {
-        'employee_id': widget.employeeId, 'kind': kind, 'status': status, 'amount': amt,
-        'category': kind == 'expense' ? category : null, 'note': note.text.trim(), 'txn_date': date, 'attachment_url': url,
+        'employee_id': widget.employeeId,
+        'kind': kind,
+        'status': status,
+        'amount': amt,
+        'category': kind == 'expense' ? category : null,
+        'note': note.text.trim(),
+        'txn_date': date,
+        'attachment_url': url,
       };
       final uid = AppSession.instance.user!.id;
       if (widget.entry != null) {
@@ -364,19 +412,35 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
           if (kind == 'expense') ...[
             const SizedBox(height: 14),
             const FormLabel('Category *'),
-            SelectBox(value: category, hint: 'Select category', options: [for (final c in cats) ('${c['name']}', '${c['name']}')], onChanged: (v) => setState(() => category = v)),
-            if (cats.isEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('No active categories. Ask admin to add some in Wallet → ⋮ → Expense Categories.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+            SelectBox(
+                value: category,
+                hint: 'Select category',
+                options: [for (final c in cats) ('${c['name']}', '${c['name']}')],
+                onChanged: (v) => setState(() => category = v)),
+            if (cats.isEmpty)
+              Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(tr('No active categories. Ask admin to add some in Wallet → ⋮ → Expense Categories.'),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted))),
           ],
           const SizedBox(height: 14),
           const FormLabel('Date'),
           DateField(label: '', value: date, onChanged: (v) => setState(() => date = v)),
           const SizedBox(height: 14),
           const FormLabel('Note (optional)'),
-          TextField(controller: note, minLines: 2, maxLines: 4, maxLength: 500, decoration: InputDecoration(counterText: '', hintText: tr(kind == 'deposit' ? 'Who gave you this money and why?' : 'What was this expense for?'))),
+          TextField(
+              controller: note,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: 500,
+              decoration:
+                  InputDecoration(counterText: '', hintText: tr(kind == 'deposit' ? 'Who gave you this money and why?' : 'What was this expense for?'))),
           const SizedBox(height: 14),
           const FormLabel('Receipt photo * (camera or gallery only)'),
           if (file != null)
-            Align(alignment: Alignment.centerLeft, child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(file!.bytes, height: 150, fit: BoxFit.contain)))
+            Align(
+                alignment: Alignment.centerLeft,
+                child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(file!.bytes, height: 150, fit: BoxFit.contain)))
           else if (keepUrl != null)
             AttachmentView(keepUrl),
           const SizedBox(height: 8),
@@ -396,7 +460,14 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
             ],
           ]),
         ]),
-        bottomNavigationBar: FormFooter(FilledButton(key: const Key('w-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : widget.entry != null ? 'Save changes' : 'Save entry')))),
+        bottomNavigationBar: FormFooter(FilledButton(
+            key: const Key('w-save'),
+            onPressed: busy ? null : _save,
+            child: Text(tr(busy
+                ? 'Saving…'
+                : widget.entry != null
+                    ? 'Save changes'
+                    : 'Save entry')))),
       );
 }
 
@@ -449,13 +520,23 @@ class _AllWalletsState extends State<AllWallets> {
           final r = await Future.wait<dynamic>([
             db.from('employees').select('id, name, shop_id, shop_name, user_id').eq('is_deleted', false).not('user_id', 'is', null).order('name'),
             db.from('employee_expense_categories').select('id, name').order('sort_order'),
-            db.from('employee_expenses').select(walletCols).eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('txn_date', ascending: false).order('created_at', ascending: false),
+            db
+                .from('employee_expenses')
+                .select(walletCols)
+                .eq('is_deleted', false)
+                .gte('txn_date', from)
+                .lte('txn_date', to)
+                .order('txn_date', ascending: false)
+                .order('created_at', ascending: false),
           ]);
           return [rows(r[0]), rows(r[1]), rows(r[2])];
         },
         builder: (context, d, reloadFn) {
           final emps = {for (final e in d[0]) '${e['id']}': e};
-          final shops = <String, String>{for (final e in d[0]) if (e['shop_id'] != null && e['shop_name'] != null) '${e['shop_id']}': '${e['shop_name']}'};
+          final shops = <String, String>{
+            for (final e in d[0])
+              if (e['shop_id'] != null && e['shop_name'] != null) '${e['shop_id']}': '${e['shop_name']}'
+          };
           final q = search.trim().toLowerCase();
           final list = d[2].where((x) {
             final e = emps['${x['employee_id']}'];
@@ -472,18 +553,29 @@ class _AllWalletsState extends State<AllWallets> {
           return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
             Row(children: [
               Expanded(
-                child: UiPrefs.instance.aurora ? const SizedBox.shrink() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('Employee Wallet'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                ]),
+                child: UiPrefs.instance.aurora
+                    ? const SizedBox.shrink()
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(tr('Employee Wallet'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      ]),
               ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Balance'), Money(t.balance, decimals: true, size: 16, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)]),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                const SmallCaps('Balance'),
+                Money(t.balance, decimals: true, size: 16, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)
+              ]),
             ]),
             const SizedBox(height: 6),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This Week'], ['month', 'This Month'], ['custom', 'Custom']])
+                  for (final o in const [
+                    ['today', 'Today'],
+                    ['yesterday', 'Yesterday'],
+                    ['week', 'This Week'],
+                    ['month', 'This Month'],
+                    ['custom', 'Custom']
+                  ])
                     ChoicePill(label: Text(tr(o[1])), selected: preset == o[0], onSelected: (_) => setState(() => _apply(o[0]))),
                 ]),
               ),
@@ -502,7 +594,11 @@ class _AllWalletsState extends State<AllWallets> {
                   menuItem('xlsx', Lucide.fileSpreadsheet, 'Export Excel'),
                   menuItem('share', Lucide.share2, 'Share Report'),
                 ],
-                child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
+                child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                    child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
               ),
             ]),
             if (preset == 'custom') ...[
@@ -523,7 +619,9 @@ class _AllWalletsState extends State<AllWallets> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SmallCaps(x.$1),
                       const SizedBox(height: 3),
-                      x.$2 == null ? Text('${list.length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)) : Money(x.$2, decimals: true, size: 14, color: x.$3),
+                      x.$2 == null
+                          ? Text('${list.length}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))
+                          : Money(x.$2, decimals: true, size: 14, color: x.$3),
                     ]),
                   ),
                 ),
@@ -531,18 +629,36 @@ class _AllWalletsState extends State<AllWallets> {
             ]),
             if (showFilters)
               BoxCard(children: [
-                TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr('Search employee, note, or amount')), onChanged: (v) => setState(() => search = v)),
+                TextField(
+                    decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 16), hintText: tr('Search employee, note, or amount')),
+                    onChanged: (v) => setState(() => search = v)),
                 const SizedBox(height: 8),
                 Row(children: [
-                  Expanded(child: SelectBox(value: emp, options: [('all', 'All employees'), for (final e in d[0]) ('${e['id']}', '${e['name']}')], onChanged: (v) => setState(() => emp = v))),
+                  Expanded(
+                      child: SelectBox(
+                          value: emp,
+                          options: [('all', 'All employees'), for (final e in d[0]) ('${e['id']}', '${e['name']}')],
+                          onChanged: (v) => setState(() => emp = v))),
                   const SizedBox(width: 8),
-                  Expanded(child: SelectBox(value: shop, options: [('all', 'All shops'), for (final e in shops.entries) (e.key, e.value)], onChanged: (v) => setState(() => shop = v))),
+                  Expanded(
+                      child: SelectBox(
+                          value: shop,
+                          options: [('all', 'All shops'), for (final e in shops.entries) (e.key, e.value)],
+                          onChanged: (v) => setState(() => shop = v))),
                 ]),
                 const SizedBox(height: 8),
                 Row(children: [
-                  Expanded(child: SelectBox(value: cat, options: [('all', 'All categories'), for (final c in d[1]) ('${c['name']}', '${c['name']}')], onChanged: (v) => setState(() => cat = v))),
+                  Expanded(
+                      child: SelectBox(
+                          value: cat,
+                          options: [('all', 'All categories'), for (final c in d[1]) ('${c['name']}', '${c['name']}')],
+                          onChanged: (v) => setState(() => cat = v))),
                   const SizedBox(width: 8),
-                  Expanded(child: SelectBox(value: kind, options: const [('all', 'All types'), ('expense', 'Expense'), ('deposit', 'Deposit')], onChanged: (v) => setState(() => kind = v))),
+                  Expanded(
+                      child: SelectBox(
+                          value: kind,
+                          options: const [('all', 'All types'), ('expense', 'Expense'), ('deposit', 'Deposit')],
+                          onChanged: (v) => setState(() => kind = v))),
                 ]),
               ]),
             const SizedBox(height: 8),
@@ -552,7 +668,11 @@ class _AllWalletsState extends State<AllWallets> {
                 final k = '${r['employee_id']}';
                 final c = wal[k] ?? (dep: 0.0, exp: 0.0, pending: 0);
                 wal[k] = r['kind'] == 'deposit'
-                    ? (dep: c.dep + (r['status'] == 'verified' ? toNum(r['amount']).toDouble() : 0), exp: c.exp, pending: c.pending + (r['status'] == 'pending' ? 1 : 0))
+                    ? (
+                        dep: c.dep + (r['status'] == 'verified' ? toNum(r['amount']).toDouble() : 0),
+                        exp: c.exp,
+                        pending: c.pending + (r['status'] == 'pending' ? 1 : 0)
+                      )
                     : (dep: c.dep, exp: c.exp + (r['status'] == 'rejected' ? 0 : toNum(r['amount']).toDouble()), pending: c.pending);
               }
               final per = <String, ({double total, int count})>{};
@@ -578,14 +698,23 @@ class _AllWalletsState extends State<AllWallets> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
-                              Flexible(child: Text('${em?['name'] ?? 'Unknown'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                              if (w.pending > 0) Padding(padding: const EdgeInsets.only(left: 6), child: TonePill('${w.pending} ${tr('pending')}', AppColors.warning, filled: true, icon: Lucide.clock)),
+                              Flexible(
+                                  child: Text('${em?['name'] ?? 'Unknown'}',
+                                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                              if (w.pending > 0)
+                                Padding(
+                                    padding: const EdgeInsets.only(left: 6),
+                                    child: TonePill('${w.pending} ${tr('pending')}', AppColors.warning, filled: true, icon: Lucide.clock)),
                             ]),
-                            Text('${em?['shop_name'] ?? '—'} · ${e.value.count} ${tr('in range')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                            Text('${em?['shop_name'] ?? '—'} · ${e.value.count} ${tr('in range')}',
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
-                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Wallet', icon: Lucide.wallet), Money(bal, decimals: true, size: 14, color: bal >= 0 ? AppColors.primary : AppColors.danger)]),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          const SmallCaps('Wallet', icon: Lucide.wallet),
+                          Money(bal, decimals: true, size: 14, color: bal >= 0 ? AppColors.primary : AppColors.danger)
+                        ]),
                         const SizedBox(width: 4),
                         Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
                       ]),
@@ -610,7 +739,9 @@ class _AllWalletsState extends State<AllWallets> {
                         onPressed: () async {
                           try {
                             await Books.wallet.change(x['id'], {
-                              'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String(),
+                              'status': 'verified',
+                              'verified_by': AppSession.instance.user!.id,
+                              'verified_at': DateTime.now().toUtc().toIso8601String(),
                             });
                             toast('Deposit verified');
                             safeSet(() => reload++);
@@ -631,22 +762,60 @@ class _AllWalletsState extends State<AllWallets> {
       if (how == 'pdf') {
         await sharePdf('employee-wallet-$from-$to.pdf', [
           pdfHeader('Employee Wallet Report', subtitle: '$from → $to'),
-          pdfTable(['Date', 'Employee', 'Type', 'Category', 'Amount', 'Note'], [
-            for (final r in list) ['${r['txn_date']}', nameOf(r['employee_id']), r['kind'] == 'deposit' ? 'Deposit' : 'Expense', '${r['category'] ?? '-'}', xMoney(r['amount']), '${r['note'] ?? ''}'],
-          ], right: {4}, widths: {0: 1.2, 1: 1.6, 2: 1, 3: 1.2, 4: 1, 5: 2.5}),
-          pdfSummary([['Total Deposit', 'SAR ${xMoney(t.deposit)}'], ['Total Expense', 'SAR ${xMoney(t.expense)}'], ['Wallet Balance', 'SAR ${xMoney(t.balance)}']]),
+          pdfTable([
+            'Date',
+            'Employee',
+            'Type',
+            'Category',
+            'Amount',
+            'Note'
+          ], [
+            for (final r in list)
+              [
+                '${r['txn_date']}',
+                nameOf(r['employee_id']),
+                r['kind'] == 'deposit' ? 'Deposit' : 'Expense',
+                '${r['category'] ?? '-'}',
+                xMoney(r['amount']),
+                '${r['note'] ?? ''}'
+              ],
+          ], right: {
+            4
+          }, widths: {
+            0: 1.2,
+            1: 1.6,
+            2: 1,
+            3: 1.2,
+            4: 1,
+            5: 2.5
+          }),
+          pdfSummary([
+            ['Total Deposit', 'SAR ${xMoney(t.deposit)}'],
+            ['Total Expense', 'SAR ${xMoney(t.expense)}'],
+            ['Wallet Balance', 'SAR ${xMoney(t.balance)}']
+          ]),
         ]);
       } else if (how == 'xlsx') {
         await shareExcel('employee-wallet-$from-$to.xlsx', {
           'Wallet': [
             ['Date', 'Employee', 'Type', 'Category', 'Amount', 'Status', 'Note'],
-            for (final r in list) [r['txn_date'], nameOf(r['employee_id']), r['kind'] == 'deposit' ? 'Deposit' : 'Expense', r['category'], toNum(r['amount']), r['status'], r['note']],
+            for (final r in list)
+              [
+                r['txn_date'],
+                nameOf(r['employee_id']),
+                r['kind'] == 'deposit' ? 'Deposit' : 'Expense',
+                r['category'],
+                toNum(r['amount']),
+                r['status'],
+                r['note']
+              ],
           ],
         });
       } else {
         final b = StringBuffer('*Employee Wallet Report*\n$from → $to\n\n');
         for (final r in list) {
-          b.writeln('${r['txn_date']} · ${nameOf(r['employee_id'])} · ${r['kind'] == 'deposit' ? 'Deposit' : (r['category'] ?? 'Expense')} · SAR ${xMoney(r['amount'])}');
+          b.writeln(
+              '${r['txn_date']} · ${nameOf(r['employee_id'])} · ${r['kind'] == 'deposit' ? 'Deposit' : (r['category'] ?? 'Expense')} · SAR ${xMoney(r['amount'])}');
         }
         b.writeln('\nDeposit: SAR ${xMoney(t.deposit)}\nExpense: SAR ${xMoney(t.expense)}\nBalance: SAR ${xMoney(t.balance)}');
         await Share.share(b.toString());
@@ -709,10 +878,13 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr('Expense Categories'))),
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
-          Text(tr('Manage categories employees can pick when submitting expenses. Disable to hide from the picker.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(tr('Manage categories employees can pick when submitting expenses. Disable to hide from the picker.'),
+              style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextField(key: const Key('ec-name'), controller: add, onSubmitted: (_) => _add(), decoration: InputDecoration(hintText: tr('New category name')))),
+            Expanded(
+                child: TextField(
+                    key: const Key('ec-name'), controller: add, onSubmitted: (_) => _add(), decoration: InputDecoration(hintText: tr('New category name')))),
             const SizedBox(width: 8),
             FilledButton.icon(key: const Key('ec-add'), onPressed: _add, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('Add'))),
           ]),
@@ -725,18 +897,31 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
               padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
               child: Row(children: [
-                Expanded(child: Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: r['is_active'] == true ? null : AppColors.muted, decoration: r['is_active'] == true ? null : TextDecoration.lineThrough))),
+                Expanded(
+                    child: Text('${r['name']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: r['is_active'] == true ? null : AppColors.muted,
+                            decoration: r['is_active'] == true ? null : TextDecoration.lineThrough))),
                 Text(tr(r['is_active'] == true ? 'Active' : 'Off'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 SizedBox(
                   height: 36,
-                  child: Transform.scale(scale: .75, child: Switch(value: r['is_active'] == true, onChanged: (v) => _do(() => mustChange(db.from('employee_expense_categories').update({'is_active': v}).eq('id', r['id']))))),
+                  child: Transform.scale(
+                      scale: .75,
+                      child: Switch(
+                          value: r['is_active'] == true,
+                          onChanged: (v) => _do(() => mustChange(db.from('employee_expense_categories').update({'is_active': v}).eq('id', r['id']))))),
                 ),
                 SquareAct(Lucide.pencil, () async {
                   final n = await promptText(context, 'Rename', initial: '${r['name']}');
                   if (n != null) await _do(() => mustChange(db.from('employee_expense_categories').update({'name': n}).eq('id', r['id'])), ok: 'Renamed');
                 }),
                 SquareAct(Lucide.trash2, () async {
-                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete')) await _do(() => mustChange(db.from('employee_expense_categories').delete().eq('id', r['id'])), ok: 'Deleted');
+                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete'))
+                    await _do(() => mustChange(db.from('employee_expense_categories').delete().eq('id', r['id'])), ok: 'Deleted');
                 }, color: AppColors.danger),
               ]),
             ),

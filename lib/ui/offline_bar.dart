@@ -47,7 +47,8 @@ class OfflinePill extends StatelessWidget {
                         else
                           Icon(Lucide.refreshCw, size: 16, color: AppColors.primary),
                         const SizedBox(width: 6),
-                        if (q.offline || (q.pending == 0 && q.failed == 0)) Text(tr(q.offline ? 'Offline' : 'Saved copy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        if (q.offline || (q.pending == 0 && q.failed == 0))
+                          Text(tr(q.offline ? 'Offline' : 'Saved copy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         if ((q.offline || q.usedSavedCopy) && q.lastSync != null)
                           Text(' · ${tr('Updated')} ${_ago(q.lastSync!)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         if (q.pending > 0) _chip('${q.pending} ${tr('waiting to send')}', AppColors.warning),
@@ -122,7 +123,8 @@ Future<void> downloadForOffline() async {
       toast('${tr('Ready for offline')}: ${r.tables} ${tr('lists')}, ${r.rows} ${tr('rows')}');
     } else {
       debugPrint('offline:download ${r.errors.join(' | ')}');
-      toast('${tr('Ready for offline')}: ${r.tables} ${tr('lists')}, ${r.rows} ${tr('rows')}. ${r.errors.length} ${tr('lists could not be downloaded (no permission).')}');
+      toast(
+          '${tr('Ready for offline')}: ${r.tables} ${tr('lists')}, ${r.rows} ${tr('rows')}. ${r.errors.length} ${tr('lists could not be downloaded (no permission).')}');
     }
   } catch (e) {
     toast(isNetworkError(e) ? 'No internet. Connect and try again.' : friendlyError(e), error: true);
@@ -176,7 +178,8 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
           return Container(
             margin: const EdgeInsets.symmetric(vertical: 8),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .05), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: .05), border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('Download for offline'), style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
@@ -202,9 +205,7 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
                         await downloadForOffline();
                         await _load();
                       },
-                icon: q.downloading
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Lucide.download),
+                icon: q.downloading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.download),
                 label: Text(q.downloading ? '${tr('Downloading')}… ${q.downloadStep ?? ''}' : tr(last == null ? 'Download for offline' : 'Download again')),
               ),
             ]),
@@ -234,7 +235,8 @@ class _OfflineList extends StatelessWidget {
             ),
             if (q.usedSavedCopy) ...[
               const SizedBox(height: 6),
-              Text(tr('Lists on screen are the copy saved on this phone and may be out of date.'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
+              Text(tr('Lists on screen are the copy saved on this phone and may be out of date.'),
+                  style: const TextStyle(fontSize: 12, color: AppColors.warning)),
             ],
             const OfflineDownloadCard(),
             if (q.pending > 0)
@@ -293,13 +295,20 @@ class _ItemCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Row(children: [
-              OutlinedButton.icon(onPressed: () => OfflineQueue.instance.retry(i), icon: const Icon(Lucide.rotateCcw, size: 16), label: Text(tr(i.meta['clash'] == true ? 'Keep mine' : 'Try again'))),
+              OutlinedButton.icon(
+                  onPressed: () => OfflineQueue.instance.retry(i),
+                  icon: const Icon(Lucide.rotateCcw, size: 16),
+                  label: Text(tr(i.meta['clash'] == true ? 'Keep mine' : 'Try again'))),
               const SizedBox(width: 8),
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                 onPressed: () async {
                   if (await confirm(context, 'Discard this entry?',
-                      message: i.meta['clash'] == true ? 'Your change is dropped and the other person\'s stays.' : 'It was rejected by the server and will be removed from this phone. This cannot be undone.', ok: 'Discard', danger: true)) {
+                      message: i.meta['clash'] == true
+                          ? 'Your change is dropped and the other person\'s stays.'
+                          : 'It was rejected by the server and will be removed from this phone. This cannot be undone.',
+                      ok: 'Discard',
+                      danger: true)) {
                     await OfflineQueue.instance.discard(i);
                   }
                 },

@@ -10,7 +10,8 @@ List<Pt> _fixture() {
   return [
     for (final r in raw)
       // Parsed from the same text format Supabase returns (e.g. 2026-12-13T10:43:42.775+00:00), like the screen does.
-      Pt((r[0] as num).toDouble(), (r[1] as num).toDouble(), DateTime.parse(_pg(DateTime.fromMillisecondsSinceEpoch(((r[2] as num) * 1000).round(), isUtc: true))), (r[3] as num?)?.toDouble()),
+      Pt((r[0] as num).toDouble(), (r[1] as num).toDouble(),
+          DateTime.parse(_pg(DateTime.fromMillisecondsSinceEpoch(((r[2] as num) * 1000).round(), isUtc: true))), (r[3] as num?)?.toDouble()),
   ];
 }
 

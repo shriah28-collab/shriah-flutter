@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestFilterBuilder;
 
-
 import 'format.dart';
 import 'num_input.dart';
 import 'offline.dart';
@@ -106,8 +105,7 @@ Future<WholesaleFinancials> fetchWholesaleFinancials() async {
 }
 
 /// Sums of the shop entries per shop; no dates = everything.
-Future<List<Map<String, dynamic>>> fetchShopSums({String? from, String? to}) async =>
-    rows(await db.rpc('shop_entry_sums', params: {'_from': from, '_to': to}));
+Future<List<Map<String, dynamic>>> fetchShopSums({String? from, String? to}) async => rows(await db.rpc('shop_entry_sums', params: {'_from': from, '_to': to}));
 
 /// Given and received per employee; no dates = everything.
 Future<List<Map<String, dynamic>>> fetchEmployeeSums({String? from, String? to}) async =>
@@ -115,7 +113,8 @@ Future<List<Map<String, dynamic>>> fetchEmployeeSums({String? from, String? to})
 
 Future<List<Map<String, dynamic>>> fetchEmployeeBalances() async {
   final r = await Future.wait<dynamic>([
-    fetchAllRows(() => db.from('employees').select('id, name, shop_id, shop_name, mobile, iqama, status, user_id').eq('is_deleted', false).order('name').order('id')),
+    fetchAllRows(
+        () => db.from('employees').select('id, name, shop_id, shop_name, mobile, iqama, status, user_id').eq('is_deleted', false).order('name').order('id')),
     fetchEmployeeSums(),
   ]);
   return withEmployeeBalances(rows(r[0]), rows(r[1]));
@@ -128,7 +127,9 @@ Future<({List<Map<String, dynamic>> days, List<Map<String, dynamic>>? expenses})
   final all = a != null && (a.isAdmin || a.isManager);
   final r = await Future.wait<dynamic>([
     db.rpc('wholesale_profit_days', params: {'_from': from, '_to': to}),
-    if (all) fetchAllRows(() => db.from('wholesale_expenses').select('id,amount,expense_date').eq('is_deleted', false).gte('expense_date', from).lte('expense_date', to).order('id')),
+    if (all)
+      fetchAllRows(() =>
+          db.from('wholesale_expenses').select('id,amount,expense_date').eq('is_deleted', false).gte('expense_date', from).lte('expense_date', to).order('id')),
   ]);
   return (days: rows(r[0]), expenses: all ? rows(r[1]) : null);
 }

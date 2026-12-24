@@ -35,9 +35,17 @@ Widget _hero(String label, dynamic total, Color tone, List<Widget> under) => Con
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(tone.withValues(alpha: .15), AppColors.card), Color.alphaBlend(tone.withValues(alpha: .05), AppColors.card)]),
+        gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.alphaBlend(tone.withValues(alpha: .15), AppColors.card), Color.alphaBlend(tone.withValues(alpha: .05), AppColors.card)]),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label, color: tone), Text(sar(total), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.6)), const SizedBox(height: 4), ...under]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SmallCaps(label, color: tone),
+        Text(sar(total), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.6)),
+        const SizedBox(height: 4),
+        ...under
+      ]),
     );
 
 Widget _cell(String label, String value, {Color? color}) => Expanded(
@@ -74,7 +82,12 @@ class _SaleDetailState extends State<_SaleDetail> {
   // ---- draft
   List<Map<String, dynamic>> items = [];
   Map<String, dynamic> who = {};
-  final discount = TextEditingController(), paid = TextEditingController(), notes = TextEditingController(), name = TextEditingController(), mobile = TextEditingController(), find = TextEditingController();
+  final discount = TextEditingController(),
+      paid = TextEditingController(),
+      notes = TextEditingController(),
+      name = TextEditingController(),
+      mobile = TextEditingController(),
+      find = TextEditingController();
   String method = 'cash';
   List<Map<String, dynamic>>? products;
   int fk = 0;
@@ -116,7 +129,12 @@ class _SaleDetailState extends State<_SaleDetail> {
       safeSet(() => error = e);
       return;
     }
-    db.from('pos_sale_edits').select('id,changed_at,diff').eq('sale_id', widget.id).order('changed_at', ascending: false).then((r) => safeSet(() => audit = rows(r)), onError: (Object e, StackTrace st) => logError('sale audit', e, st));
+    db
+        .from('pos_sale_edits')
+        .select('id,changed_at,diff')
+        .eq('sale_id', widget.id)
+        .order('changed_at', ascending: false)
+        .then((r) => safeSet(() => audit = rows(r)), onError: (Object e, StackTrace st) => logError('sale audit', e, st));
     _loadReturned().then((v) => safeSet(() => returned = v), onError: (Object e, StackTrace st) => logError('sale returned due', e, st));
   }
 
@@ -140,7 +158,8 @@ class _SaleDetailState extends State<_SaleDetail> {
     });
     if (products != null) return;
     try {
-      final r = await fetchAllRows(() => db.from('shop_products_safe').select('id,name,barcode,price,purchase_price,stock,image_url').eq('is_deleted', false).order('name').order('id'));
+      final r = await fetchAllRows(
+          () => db.from('shop_products_safe').select('id,name,barcode,price,purchase_price,stock,image_url').eq('is_deleted', false).order('name').order('id'));
       safeSet(() => products = rows(r));
     } catch (e) {
       toastError(e);
@@ -149,7 +168,8 @@ class _SaleDetailState extends State<_SaleDetail> {
 
   ({double subtotal, double tax, double total}) get totals {
     final l = editing ? items : (sale!['items'] as List? ?? []).cast<Map>();
-    final t = saleTotals([for (final x in l) (qty: toNum(x['qty']), free: toNum(x['free_qty']), price: toNum(x['price']))], editing ? parseNum(discount.text) ?? 0 : toNum(sale!['discount']));
+    final t = saleTotals([for (final x in l) (qty: toNum(x['qty']), free: toNum(x['free_qty']), price: toNum(x['price']))],
+        editing ? parseNum(discount.text) ?? 0 : toNum(sale!['discount']));
     return (subtotal: t.subtotal, tax: t.vat, total: t.total);
   }
 
@@ -159,7 +179,8 @@ class _SaleDetailState extends State<_SaleDetail> {
       if (i >= 0) {
         items[i]['qty'] = toNum(items[i]['qty']) + 1;
       } else {
-        items.add({'product_id': p['id'], 'name': p['name'], 'qty': 1, 'price': toNum(p['price']), 'cost': toNum(p['purchase_price']), 'image_url': p['image_url']});
+        items.add(
+            {'product_id': p['id'], 'name': p['name'], 'qty': 1, 'price': toNum(p['price']), 'cost': toNum(p['purchase_price']), 'image_url': p['image_url']});
       }
       find.clear();
       fk++;
@@ -199,10 +220,18 @@ class _SaleDetailState extends State<_SaleDetail> {
     String key(Map i) => '${i['product_id'] ?? i['name']}';
     final oIds = oItems.map(key).toSet(), nIds = items.map(key).toSet();
     if (oItems.length != items.length ||
-        oItems.asMap().entries.any((e) => toNum(e.value['qty']) != toNum(items[e.key]['qty']) || toNum(e.value['price']) != toNum(items[e.key]['price']) || key(e.value) != key(items[e.key]))) {
+        oItems.asMap().entries.any((e) =>
+            toNum(e.value['qty']) != toNum(items[e.key]['qty']) ||
+            toNum(e.value['price']) != toNum(items[e.key]['price']) ||
+            key(e.value) != key(items[e.key]))) {
       diff['items'] = {
         'from': {'count': oItems.length, 'total': toNum(o['total'])},
-        'to': {'count': items.length, 'total': t.total, 'added': items.where((i) => !oIds.contains(key(i))).map((i) => i['name']).toList(), 'removed': oItems.where((i) => !nIds.contains(key(i))).map((i) => i['name']).toList()},
+        'to': {
+          'count': items.length,
+          'total': t.total,
+          'added': items.where((i) => !oIds.contains(key(i))).map((i) => i['name']).toList(),
+          'removed': oItems.where((i) => !nIds.contains(key(i))).map((i) => i['name']).toList()
+        },
       };
     }
     if (toNum(o['total']) != t.total) diff['total'] = {'from': toNum(o['total']), 'to': t.total};
@@ -210,9 +239,19 @@ class _SaleDetailState extends State<_SaleDetail> {
       // Saving without this number would bring back due that a return already removed.
       final due = editedDue(t.total, paidV, returned ??= await _loadReturned());
       await Books.sales.change(o['id'], {
-        'customer_id': who['id'], 'customer_name': txt(name) ?? 'Walk-in', 'customer_mobile': txt(mobile),
-        'items': items, 'subtotal': t.subtotal, 'tax': t.tax, 'total': t.total, 'discount': discV, 'paid_amount': paidV, 'due_amount': due,
-        'payment_method': method, 'payment_breakdown': {method: paidV}, 'notes': txt(notes),
+        'customer_id': who['id'],
+        'customer_name': txt(name) ?? 'Walk-in',
+        'customer_mobile': txt(mobile),
+        'items': items,
+        'subtotal': t.subtotal,
+        'tax': t.tax,
+        'total': t.total,
+        'discount': discV,
+        'paid_amount': paidV,
+        'due_amount': due,
+        'payment_method': method,
+        'payment_breakdown': {method: paidV},
+        'notes': txt(notes),
         'edit_count': toNum(o['edit_count']).toInt() + 1,
       });
       if (diff.isNotEmpty) await db.from('pos_sale_edits').insert({'sale_id': o['id'], 'diff': diff, 'note': 'Edited'});
@@ -270,18 +309,30 @@ class _SaleDetailState extends State<_SaleDetail> {
   Widget _finder() {
     final q = find.text.trim().toLowerCase();
     final words = q.split(RegExp(r'\s+'));
-    final hits = q.isEmpty || products == null ? const <Map<String, dynamic>>[] : products!.where((p) => words.every((w) => '${p['name']} ${p['barcode'] ?? ''}'.toLowerCase().contains(w))).take(40).toList();
+    final hits = q.isEmpty || products == null
+        ? const <Map<String, dynamic>>[]
+        : products!.where((p) => words.every((w) => '${p['name']} ${p['barcode'] ?? ''}'.toLowerCase().contains(w))).take(40).toList();
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .03), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
+      decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: .03),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextField(controller: find, onChanged: (_) => setState(() {}), decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 15), hintText: tr('Add product — search by name or barcode…'))),
+        TextField(
+            controller: find,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 15), hintText: tr('Add product — search by name or barcode…'))),
         if (q.isNotEmpty)
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 200),
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(top: 8), children: [
-              if (products == null || hits.isEmpty) Padding(padding: const EdgeInsets.all(10), child: Text(tr(products == null ? 'Loading…' : 'No products found'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              if (products == null || hits.isEmpty)
+                Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Text(tr(products == null ? 'Loading…' : 'No products found'),
+                        textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted))),
               for (final p in hits)
                 InkWell(
                   onTap: () => _add(p),
@@ -308,7 +359,8 @@ class _SaleDetailState extends State<_SaleDetail> {
 
   Widget _item(int i, Map it) {
     final free = toNum(it['free_qty']);
-    final title = Text('${it['name']}', maxLines: editing ? 1 : 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500));
+    final title =
+        Text('${it['name']}', maxLines: editing ? 1 : 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500));
     final box = BoxDecoration(border: Border(top: BorderSide(color: AppColors.border)));
     if (!editing) {
       return Container(
@@ -357,9 +409,11 @@ class _SaleDetailState extends State<_SaleDetail> {
                   key: ValueKey('q-$i-$fk'),
                   initialValue: _q(it['qty']),
                   textAlign: TextAlign.center,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: numInput,
                   style: const TextStyle(fontSize: 14),
-                  decoration: const InputDecoration(filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: pad),
+                  decoration: const InputDecoration(
+                      filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: pad),
                   onChanged: (v) => setState(() => it['qty'] = parseNum(v) ?? 0),
                 ),
               ),
@@ -372,13 +426,21 @@ class _SaleDetailState extends State<_SaleDetail> {
               key: ValueKey('p-$i-$fk'),
               initialValue: _q(it['price']),
               textAlign: TextAlign.right,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: numInput,
               style: const TextStyle(fontSize: 14),
               decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
               onChanged: (v) => setState(() => it['price'] = parseNum(v) ?? 0),
             ),
           ),
-          IconButton(tooltip: tr('Delete'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 15, color: _rose), onPressed: () => setState(() { items.removeAt(i); fk++; })),
+          IconButton(
+              tooltip: tr('Delete'),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Lucide.trash2, size: 15, color: _rose),
+              onPressed: () => setState(() {
+                    items.removeAt(i);
+                    fk++;
+                  })),
         ]),
       ]),
     );
@@ -408,25 +470,44 @@ class _SaleDetailState extends State<_SaleDetail> {
           const SizedBox(width: 8),
           if (st == 'partially_returned') const TonePill('Partial Return', _amber, filled: true, icon: Lucide.undo2),
           if (st == 'fully_returned') const TonePill('Fully Returned', _rose, filled: true, icon: Lucide.undo2),
-          if (toNum(s['edit_count']) > 0 && !st.endsWith('returned')) TonePill('${tr('Edited')} ${_q(s['edit_count'])}x', AppColors.muted, filled: true, icon: Lucide.history),
+          if (toNum(s['edit_count']) > 0 && !st.endsWith('returned'))
+            TonePill('${tr('Edited')} ${_q(s['edit_count'])}x', AppColors.muted, filled: true, icon: Lucide.history),
         ]),
         footer: editing
             ? Row(children: [
-                Expanded(child: OutlinedButton.icon(onPressed: () => setState(() => editing = false), icon: const Icon(Lucide.x, size: 16), label: Text(tr('Cancel')))),
+                Expanded(
+                    child:
+                        OutlinedButton.icon(onPressed: () => setState(() => editing = false), icon: const Icon(Lucide.x, size: 16), label: Text(tr('Cancel')))),
                 const SizedBox(width: 8),
-                Expanded(child: FilledButton.icon(key: const Key('sale-edit-save'), onPressed: saving ? null : _save, icon: const Icon(Lucide.save, size: 16), label: Text(tr(saving ? 'Saving…' : 'Save changes')))),
+                Expanded(
+                    child: FilledButton.icon(
+                        key: const Key('sale-edit-save'),
+                        onPressed: saving ? null : _save,
+                        icon: const Icon(Lucide.save, size: 16),
+                        label: Text(tr(saving ? 'Saving…' : 'Save changes')))),
               ])
             : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   if (AppSession.instance.access!.can('wholesale.sale.edit') && st != 'cancelled') ...[
-                    Expanded(child: OutlinedButton.icon(key: const Key('sale-edit'), onPressed: _startEdit, icon: const Icon(Lucide.pencil, size: 16), label: Text(tr('Edit')))),
+                    Expanded(
+                        child: OutlinedButton.icon(
+                            key: const Key('sale-edit'), onPressed: _startEdit, icon: const Icon(Lucide.pencil, size: 16), label: Text(tr('Edit')))),
                     const SizedBox(width: 8),
                   ],
-                  Expanded(child: FilledButton.icon(key: const Key('sale-invoice'), onPressed: busy ? null : () => _send(() => shareSaleInvoice(context, widget.id)), icon: const Icon(Lucide.printer, size: 16), label: Text(tr('Invoice')))),
+                  Expanded(
+                      child: FilledButton.icon(
+                          key: const Key('sale-invoice'),
+                          onPressed: busy ? null : () => _send(() => shareSaleInvoice(context, widget.id)),
+                          icon: const Icon(Lucide.printer, size: 16),
+                          label: Text(tr('Invoice')))),
                 ]),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: AppColors.success.withValues(alpha: .1), foregroundColor: AppColors.success, side: BorderSide(color: AppColors.success.withValues(alpha: .4))),
+                  style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      backgroundColor: AppColors.success.withValues(alpha: .1),
+                      foregroundColor: AppColors.success,
+                      side: BorderSide(color: AppColors.success.withValues(alpha: .4))),
                   onPressed: busy ? null : () => _send(() => sendSaleInvoiceToWhatsApp(context, widget.id, 'image')),
                   icon: const Icon(Lucide.messageCircle, size: 18),
                   label: Text(tr('Share WhatsApp'), style: const TextStyle(fontSize: 16)),
@@ -435,7 +516,10 @@ class _SaleDetailState extends State<_SaleDetail> {
         children: [
           _hero('Total', t.total, AppColors.primary, [
             Text(fmtDateTime(s['created_at']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-            Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [TextSpan(text: '${tr('Entered by')}: '), TextSpan(text: entered, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
+            Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
+              TextSpan(text: '${tr('Entered by')}: '),
+              TextSpan(text: entered, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))
+            ])),
           ]),
           _customer(),
           if (editing) _finder(),
@@ -453,9 +537,23 @@ class _SaleDetailState extends State<_SaleDetail> {
           ]),
           if (editing) ...[
             Row(children: [
-              Expanded(child: Labeled(tr('Discount'), child: TextField(controller: discount, keyboardType: money, inputFormatters: numInput, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: '0')))),
+              Expanded(
+                  child: Labeled(tr('Discount'),
+                      child: TextField(
+                          controller: discount,
+                          keyboardType: money,
+                          inputFormatters: numInput,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(hintText: '0')))),
               const SizedBox(width: 8),
-              Expanded(child: Labeled(tr('Paid amount'), child: TextField(controller: paid, keyboardType: money, inputFormatters: numInput, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: '0')))),
+              Expanded(
+                  child: Labeled(tr('Paid amount'),
+                      child: TextField(
+                          controller: paid,
+                          keyboardType: money,
+                          inputFormatters: numInput,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(hintText: '0')))),
             ]),
             Labeled(
               tr('Method'),
@@ -463,7 +561,9 @@ class _SaleDetailState extends State<_SaleDetail> {
                 isExpanded: true,
                 icon: const Icon(Lucide.chevronDown, size: 16),
                 initialValue: method,
-                items: [for (final m in {...methods.keys, method}) DropdownMenuItem(value: m, child: Text(tr(methods[m] ?? m)))],
+                items: [
+                  for (final m in {...methods.keys, method}) DropdownMenuItem(value: m, child: Text(tr(methods[m] ?? m)))
+                ],
                 onChanged: (v) => setState(() => method = v ?? 'cash'),
               ),
             ),
@@ -472,10 +572,14 @@ class _SaleDetailState extends State<_SaleDetail> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(color: (dueV > 0 ? _rose : _green).withValues(alpha: .07), borderRadius: BorderRadius.circular(12), border: Border.all(color: (dueV > 0 ? _rose : _green).withValues(alpha: .35))),
+              decoration: BoxDecoration(
+                  color: (dueV > 0 ? _rose : _green).withValues(alpha: .07),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: (dueV > 0 ? _rose : _green).withValues(alpha: .35))),
               child: DefaultTextStyle.merge(
                 style: TextStyle(fontSize: 12, color: dueV > 0 ? _rose : _green),
-                child: Row(children: [Expanded(child: Text(tr('New due for this sale'))), Text(sar(dueV), style: const TextStyle(fontWeight: FontWeight.w700))]),
+                child:
+                    Row(children: [Expanded(child: Text(tr('New due for this sale'))), Text(sar(dueV), style: const TextStyle(fontWeight: FontWeight.w700))]),
               ),
             ),
           ] else if ('${s['notes'] ?? ''}'.isNotEmpty)
@@ -509,11 +613,16 @@ class _SaleDetailState extends State<_SaleDetail> {
   }
 
   /// The items change is stored as {count, total, …}; show it as words.
-  static String _short(dynamic v) => v == null ? '—' : v is Map ? '${v['count']} ${tr('items')} · ${sar(v['total'])}' : '$v';
+  static String _short(dynamic v) => v == null
+      ? '—'
+      : v is Map
+          ? '${v['count']} ${tr('items')} · ${sar(v['total'])}'
+          : '$v';
 }
 
 /// Returns true when the purchase was edited or deleted.
-Future<bool> showPurchaseDetail(BuildContext context, String purchaseId) async => await showCardPopup<bool>(context, (_) => _PurchaseDetail(purchaseId)) == true;
+Future<bool> showPurchaseDetail(BuildContext context, String purchaseId) async =>
+    await showCardPopup<bool>(context, (_) => _PurchaseDetail(purchaseId)) == true;
 
 class _PurchaseDetail extends StatefulWidget {
   final String id;
@@ -526,12 +635,19 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
   bool changed = false, busy = false;
   late Future<(Map<String, dynamic>?, Map<String, String>)> f = _load();
 
-  Future<(Map<String, dynamic>?, Map<String, String>)> _load() async => (await db.from('shop_purchases').select().eq('id', widget.id).maybeSingle(), await profileNames());
+  Future<(Map<String, dynamic>?, Map<String, String>)> _load() async =>
+      (await db.from('shop_purchases').select().eq('id', widget.id).maybeSingle(), await profileNames());
 
   Future<void> _delete(Map<String, dynamic> p) async {
-    if (!await confirm(context, 'Delete purchase?', message: 'This will move the purchase to Recycle Bin and reverse the stock movement. You can restore it later.', ok: 'Move to Bin', details: [
-      ('Invoice', '#${p['invoice_number'] ?? ''}'), ('Supplier', '${p['supplier_name'] ?? '—'}'), ('Amount', sar(p['total'])), ('Date', fmtDate(p['created_at'])),
-    ])) {
+    if (!await confirm(context, 'Delete purchase?',
+        message: 'This will move the purchase to Recycle Bin and reverse the stock movement. You can restore it later.',
+        ok: 'Move to Bin',
+        details: [
+          ('Invoice', '#${p['invoice_number'] ?? ''}'),
+          ('Supplier', '${p['supplier_name'] ?? '—'}'),
+          ('Amount', sar(p['total'])),
+          ('Date', fmtDate(p['created_at'])),
+        ])) {
       return;
     }
     safeSet(() => busy = true);
@@ -555,19 +671,36 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
           future: f,
           builder: (c, s) {
             final p = s.data?.$1;
-            final title = Row(children: [const Icon(Lucide.truck, size: 16, color: AppColors.warning), const SizedBox(width: 8), Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))]);
-            if (p == null) return CardPopup(title: title, children: [s.hasError ? ErrorView(s.error!) : s.hasData ? EmptyState('Not found') : const SizedBox(height: 140, child: Loading())]);
+            final title = Row(children: [
+              const Icon(Lucide.truck, size: 16, color: AppColors.warning),
+              const SizedBox(width: 8),
+              Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))
+            ]);
+            if (p == null)
+              return CardPopup(title: title, children: [
+                s.hasError
+                    ? ErrorView(s.error!)
+                    : s.hasData
+                        ? EmptyState('Not found')
+                        : const SizedBox(height: 140, child: Loading())
+              ]);
             final items = (p['items'] as List? ?? []).cast<Map>();
             final line = BoxDecoration(border: Border(top: BorderSide(color: AppColors.border)));
             Widget meta(String k, String v, {String? sub, bool first = false, IconData? icon}) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: first ? null : line,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(padding: const EdgeInsets.only(top: 2), child: Text(tr(k).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w500, color: AppColors.muted))),
+                    Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child:
+                            Text(tr(k).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w500, color: AppColors.muted))),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Row(mainAxisAlignment: MainAxisAlignment.end, children: [if (icon != null) ...[Icon(icon, size: 14), const SizedBox(width: 4)], Flexible(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)))]),
+                        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                          if (icon != null) ...[Icon(icon, size: 14), const SizedBox(width: 4)],
+                          Flexible(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)))
+                        ]),
                         if (sub != null) Text(sub, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
@@ -575,8 +708,14 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                 );
             Widget foot(String k, String v, {bool bold = false}) => Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: bold ? const Color(0x1AF59E0B) : AppColors.soft.withValues(alpha: .3), border: Border(top: BorderSide(color: AppColors.border))),
-                  child: Row(children: [Expanded(child: Text(tr(k), style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: bold ? null : AppColors.muted))), Text(v, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w400))]),
+                  decoration: BoxDecoration(
+                      color: bold ? const Color(0x1AF59E0B) : AppColors.soft.withValues(alpha: .3), border: Border(top: BorderSide(color: AppColors.border))),
+                  child: Row(children: [
+                    Expanded(
+                        child: Text(tr(k),
+                            style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: bold ? null : AppColors.muted))),
+                    Text(v, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w600 : FontWeight.w400))
+                  ]),
                 );
             final mobile = '${p['supplier_mobile'] ?? ''}';
             return CardPopup(
@@ -599,13 +738,25 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: FilledButton.icon(style: solidButton(AppColors.danger), onPressed: busy ? null : () => _delete(p), icon: const Icon(Lucide.trash2, size: 14), label: Text(tr('Delete')))),
+                Expanded(
+                    child: FilledButton.icon(
+                        style: solidButton(AppColors.danger),
+                        onPressed: busy ? null : () => _delete(p),
+                        icon: const Icon(Lucide.trash2, size: 14),
+                        label: Text(tr('Delete')))),
               ]),
               children: [
                 _hero('Total Purchase', p['total'], _amber, [
                   Wrap(spacing: 12, runSpacing: 4, children: [
-                    for (final (ic, t) in [(Lucide.calendarDays, fmtDateTime(p['created_at'])), (Lucide.hash, '${tr('Invoice')} #${p['invoice_number'] ?? ''}')])
-                      Row(mainAxisSize: MainAxisSize.min, children: [Icon(ic, size: 12, color: AppColors.muted), const SizedBox(width: 4), Text(t, style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+                    for (final (ic, t) in [
+                      (Lucide.calendarDays, fmtDateTime(p['created_at'])),
+                      (Lucide.hash, '${tr('Invoice')} #${p['invoice_number'] ?? ''}')
+                    ])
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(ic, size: 12, color: AppColors.muted),
+                        const SizedBox(width: 4),
+                        Text(t, style: TextStyle(fontSize: 12, color: AppColors.muted))
+                      ]),
                   ]),
                 ]),
                 BoxCard(padding: EdgeInsets.zero, children: [
@@ -618,7 +769,10 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                 BoxCard(padding: EdgeInsets.zero, children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 9, 12, 8),
-                    child: Row(children: [const Expanded(child: SmallCaps('Purchased Products')), Text('${items.length} ${tr(items.length == 1 ? 'item' : 'items')}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+                    child: Row(children: [
+                      const Expanded(child: SmallCaps('Purchased Products')),
+                      Text('${items.length} ${tr(items.length == 1 ? 'item' : 'items')}', style: TextStyle(fontSize: 12, color: AppColors.muted))
+                    ]),
                   ),
                   for (final it in items)
                     Container(
@@ -626,7 +780,9 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                       decoration: line,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         Row(children: [
-                          Expanded(child: Text('${it['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+                          Expanded(
+                              child: Text('${it['name']}',
+                                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
                           const SizedBox(width: 8),
                           Text(sar(toNum(it['qty']) * toNum(it['price'])), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                         ]),
@@ -638,7 +794,8 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                   if (toNum(p['tax']) > 0) foot('Tax', sar(p['tax'])),
                   foot('Grand Total', sar(p['total']), bold: true),
                 ]),
-                if ('${p['notes'] ?? ''}'.isNotEmpty) BoxCard(title: 'Notes', icon: Lucide.fileText, soft: true, children: [Text('${p['notes']}', style: const TextStyle(fontSize: 14))]),
+                if ('${p['notes'] ?? ''}'.isNotEmpty)
+                  BoxCard(title: 'Notes', icon: Lucide.fileText, soft: true, children: [Text('${p['notes']}', style: const TextStyle(fontSize: 14))]),
                 AttachmentView(p['attachment_url']?.toString()),
               ],
             );

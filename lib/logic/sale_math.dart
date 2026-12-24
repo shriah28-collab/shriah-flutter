@@ -10,7 +10,11 @@ typedef SaleTotals = ({double subtotal, double discount, double total, double va
 /// Free pieces are not charged; the discount comes off before VAT, so VAT is of what is really charged.
 SaleTotals saleTotals(Iterable<({num qty, num free, num price})> lines, num discount) {
   final subtotal = sumSar(lines.map((l) => (l.qty - l.free > 0 ? l.qty - l.free : 0) * l.price));
-  final d = discount <= 0 ? 0.0 : discount > subtotal ? subtotal : round2(discount);
+  final d = discount <= 0
+      ? 0.0
+      : discount > subtotal
+          ? subtotal
+          : round2(discount);
   final total = diffSar(subtotal, d);
   return (subtotal: subtotal, discount: d, total: total, vat: vatInside(total));
 }

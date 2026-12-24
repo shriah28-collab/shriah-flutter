@@ -375,5 +375,8 @@ Object? _embed(String parent, Map<String, dynamic> row, _Sel s, TableRows others
   if (target == null) return <Map<String, dynamic>>[];
   final back = _idNames(parent).firstWhere((c) => target.any((t) => t.containsKey(c)), orElse: () => '');
   if (back.isEmpty) return <Map<String, dynamic>>[];
-  return [for (final t in target) if ('${t[back]}' == '${row['id']}') _project(s.table!, t, s.children, others)];
+  return [
+    for (final t in target)
+      if ('${t[back]}' == '${row['id']}') _project(s.table!, t, s.children, others)
+  ];
 }

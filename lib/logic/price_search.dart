@@ -54,7 +54,8 @@ class MatchRules {
   /// Rows of price_compare_match_rules: kind (same / ignore / must) + words.
   MatchRules([Iterable<Map> list = const []]) {
     for (final r in list) {
-      final ws = [for (final w in (r['words'] as List? ?? const [])) '$w'.toUpperCase().replaceAll(RegExp('[^A-Z0-9\u0600-\u06FF]'), '')]..removeWhere((w) => w.isEmpty);
+      final ws = [for (final w in (r['words'] as List? ?? const [])) '$w'.toUpperCase().replaceAll(RegExp('[^A-Z0-9\u0600-\u06FF]'), '')]
+        ..removeWhere((w) => w.isEmpty);
       if (ws.isEmpty) continue;
       switch (r['kind']) {
         case 'same':
@@ -200,9 +201,14 @@ class SearchIndex {
             p,
             _toks(p['name'], r),
             _toks(reading.isNotEmpty ? reading : localName?.call('${p['name']}'), r),
-            [for (final x in [...?names[id], ...?said[id], p['brand'], p['category'], p['notes'], ...?tagged[id]]) ..._toks(x, r)],
+            [
+              for (final x in [...?names[id], ...?said[id], p['brand'], p['category'], p['notes'], ...?tagged[id]]) ..._toks(x, r)
+            ],
             [for (final x in cos[id] ?? const <String>{}) ..._toks(x, r)],
-            [for (final c in [p['barcode'], ...?codes[id]]) if ('${c ?? ''}'.isNotEmpty) '$c'.toUpperCase()],
+            [
+              for (final c in [p['barcode'], ...?codes[id]])
+                if ('${c ?? ''}'.isNotEmpty) '$c'.toUpperCase()
+            ],
             [for (final x in said[id] ?? const <String>{}) voiceKey(x)],
             tagged[id] ?? const {},
           );

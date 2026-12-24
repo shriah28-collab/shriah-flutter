@@ -71,10 +71,15 @@ Future<void> learnVoice(String heard, String productId) async {
 }
 
 Future<void> teachVoice(String productId, Iterable<String> phrases) async {
-  final byKey = {for (final p in phrases) if (voiceKey(p).isNotEmpty) voiceKey(p): p.trim()};
+  final byKey = {
+    for (final p in phrases)
+      if (voiceKey(p).isNotEmpty) voiceKey(p): p.trim()
+  };
   if (byKey.isEmpty) return;
   await db.from('price_compare_voice_aliases').upsert(
-    [for (final e in byKey.entries) {'heard_key': e.key, 'heard': e.value, 'product_id': productId, 'hits': 100, 'manual': true}],
+    [
+      for (final e in byKey.entries) {'heard_key': e.key, 'heard': e.value, 'product_id': productId, 'hits': 100, 'manual': true}
+    ],
     onConflict: 'heard_key,product_id',
   );
   PcSearch.instance.reset();
@@ -82,7 +87,10 @@ Future<void> teachVoice(String productId, Iterable<String> phrases) async {
 
 // ---------------- matching rules ----------------
 Future<void> addMatchRule(String kind, Iterable<String> words) async {
-  final clean = {for (final w in words) if (w.trim().isNotEmpty) w.trim().toUpperCase()}.toList();
+  final clean = {
+    for (final w in words)
+      if (w.trim().isNotEmpty) w.trim().toUpperCase()
+  }.toList();
   if (clean.isEmpty) throw Exception('Write at least one word.');
   if (kind == 'same' && clean.length < 2) throw Exception('Write two or more words that mean the same.');
   await db.from('price_compare_match_rules').insert({'kind': kind, 'words': clean});
@@ -93,6 +101,8 @@ Future<void> addMatchRule(String kind, Iterable<String> words) async {
 Future<void> addManualTag(String productId, String text) async {
   final tag = text.replaceAll(RegExp(r'\s+'), ' ').trim(), key = tagKey(tag);
   if (key.isEmpty) return;
-  await db.from('price_compare_ai_tags').upsert({'product_id': productId, 'tag': tag, 'tag_key': key, 'lang': tagLang(tag), 'source': 'manual', 'enabled': true}, onConflict: 'product_id,tag_key');
+  await db.from('price_compare_ai_tags').upsert(
+      {'product_id': productId, 'tag': tag, 'tag_key': key, 'lang': tagLang(tag), 'source': 'manual', 'enabled': true},
+      onConflict: 'product_id,tag_key');
   PcSearch.instance.reset();
 }

@@ -27,8 +27,13 @@ part 'reports_txn_report.dart';
 part 'reports_widgets.dart';
 
 const txnLabels = {
-  'cash_in': 'Cash In', 'cash_out': 'Cash Out', 'bank_withdraw': 'Bank Withdraw', 'purchase': 'Warehouse Purchase',
-  'expense': 'Expense', 'supervisor_payment': 'Supervisor Payment', 'adjustment': 'Adjustment',
+  'cash_in': 'Cash In',
+  'cash_out': 'Cash Out',
+  'bank_withdraw': 'Bank Withdraw',
+  'purchase': 'Warehouse Purchase',
+  'expense': 'Expense',
+  'supervisor_payment': 'Supervisor Payment',
+  'adjustment': 'Adjustment',
 };
 
 double entryAmount(Map e) {
@@ -48,13 +53,15 @@ double entryAmount(Map e) {
 class ReportData {
   final List<Map<String, dynamic>> txns, shops, cashiers, parties, wh, shopEntries, categories, employees, employeeEntries;
   final Map<String, dynamic>? settings;
+
   /// Current wholesale balances (web audit phase 2: Master Summary shows current, not historical, warehouse value and due).
   final WholesaleFinancials? wholesale;
   final List<Map<String, dynamic>>? shopSums;
 
   /// Parts that could not be read. A report that needs one of them is not shown with a wrong total.
   final List<String> failed;
-  ReportData(this.txns, this.shops, this.cashiers, this.parties, this.wh, this.shopEntries, this.categories, this.settings, this.employees, this.employeeEntries, this.wholesale, this.shopSums, this.failed);
+  ReportData(this.txns, this.shops, this.cashiers, this.parties, this.wh, this.shopEntries, this.categories, this.settings, this.employees,
+      this.employeeEntries, this.wholesale, this.shopSums, this.failed);
   String shopName(dynamic id) => id == null ? '—' : '${shops.where((s) => s['id'] == id).firstOrNull?['name'] ?? '—'}';
   String cashierName(dynamic id) => id == null ? '—' : '${cashiers.where((s) => s['id'] == id).firstOrNull?['name'] ?? '—'}';
 }
@@ -64,21 +71,25 @@ Future<ReportData> loadReportData() async {
   final p = LoadParts();
   Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
   final r = await Future.wait<dynamic>([
-    list('Transactions', () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
+    list('Transactions',
+        () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
     list('Shops', () => db.from('shops').select().eq('is_deleted', false)),
     list('Cashiers', () => db.from('cashiers').select().eq('is_deleted', false)),
     list('Suppliers', () => db.from('parties').select().eq('is_deleted', false).order('name')),
-    list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
-    list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
+    list('Warehouse',
+        () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
+    list('Shop entries',
+        () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
     list('Categories', () => db.from('categories').select().eq('is_deleted', false)),
     p.get('Settings', () => db.from('app_settings').select().eq('id', 1).maybeSingle()),
     list('Employees', () => db.from('employees').select().eq('is_deleted', false).order('name')),
-    list('Employee entries', () => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
+    list('Employee entries',
+        () => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
     p.get('Wholesale', fetchWholesaleFinancials),
     p.get('Shop cash', fetchShopSums),
   ]);
-  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]), rows(r[9]),
-      r[10] as WholesaleFinancials?, r[11] as List<Map<String, dynamic>>?, p.failed);
+  return ReportData(rows(r[0]), sortShops(rows(r[1])), rows(r[2]), rows(r[3]), rows(r[4]), rows(r[5]), rows(r[6]), r[7] as Map<String, dynamic>?, rows(r[8]),
+      rows(r[9]), r[10] as WholesaleFinancials?, r[11] as List<Map<String, dynamic>>?, p.failed);
 }
 
 class ReportsScreen extends StatefulWidget {
@@ -127,7 +138,12 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
     final changed = gTab != null && '$gTab|$gFrom|$gTo' != '$tab|$from|$to';
     return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
       IconTabCard(
-        items: const [('all', 'All', Lucide.layoutGrid), ('shop', 'Shop', Lucide.store), ('transaction', 'Transaction', Lucide.arrowLeftRight), ('employee', 'Employee', Lucide.users)],
+        items: const [
+          ('all', 'All', Lucide.layoutGrid),
+          ('shop', 'Shop', Lucide.store),
+          ('transaction', 'Transaction', Lucide.arrowLeftRight),
+          ('employee', 'Employee', Lucide.users)
+        ],
         value: tab == 'wholesale' ? '' : tab,
         onChanged: (v) => setState(() => tab = v),
       ),
@@ -147,7 +163,8 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Lucide.store, size: 13, color: tab == 'wholesale' ? AppColors.primary : AppColors.muted),
               const SizedBox(width: 5),
-              Text(tr('WholeSale Report'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tab == 'wholesale' ? AppColors.primary : AppColors.foreground)),
+              Text(tr('WholeSale Report'),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tab == 'wholesale' ? AppColors.primary : AppColors.foreground)),
             ]),
           ),
         ),
@@ -167,7 +184,8 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
                 child: SizedBox(
                   height: 34,
                   child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 34), padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                     onPressed: () {
                       final wd = DateTime.parse(WorkingDate.instance.date);
                       setState(() {
@@ -198,7 +216,10 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            child: FilledButton(key: const Key('rep-generate'), onPressed: () => _generate(force: gTab != null && !changed), child: FitText(tr(gTab == null || changed ? 'Generate Report' : 'Refresh Report'))),
+            child: FilledButton(
+                key: const Key('rep-generate'),
+                onPressed: () => _generate(force: gTab != null && !changed),
+                child: FitText(tr(gTab == null || changed ? 'Generate Report' : 'Refresh Report'))),
           ),
         ]),
       ),
@@ -210,7 +231,8 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
             const SizedBox(height: 8),
             Text(tr('No report generated yet'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 4),
-            Text(tr('Reports stay paused for speed. Choose your tab and date range, then tap Generate Report.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            Text(tr('Reports stay paused for speed. Choose your tab and date range, then tap Generate Report.'),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ]),
         )
       else if (gTab == 'wholesale')
@@ -223,7 +245,10 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
             if (!s.hasData) return const Padding(padding: EdgeInsets.all(30), child: Loading());
             final d = s.data!;
             const needs = {
-              'all': ['Transactions', 'Shops', 'Shop entries', 'Warehouse', 'Wholesale'], 'shop': ['Shops', 'Shop entries', 'Shop cash'], 'transaction': ['Transactions'], 'employee': ['Employees', 'Employee entries'],
+              'all': ['Transactions', 'Shops', 'Shop entries', 'Warehouse', 'Wholesale'],
+              'shop': ['Shops', 'Shop entries', 'Shop cash'],
+              'transaction': ['Transactions'],
+              'employee': ['Employees', 'Employee entries'],
             };
             final missing = d.failed.where((f) => (needs[gTab] ?? needs['all']!).contains(f)).toList();
             if (missing.isNotEmpty) return MissingParts(missing, () async => _generate(force: true));
@@ -232,7 +257,11 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
               'shop' => ShopReport(key: ValueKey('s$gen'), d: d, from: gFrom!, to: gTo!, inRange: inRange),
               'transaction' => TxnReport(key: ValueKey('t$gen'), d: d, from: gFrom!, to: gTo!, inRange: inRange),
               'employee' => EmployeeReport(
-                  key: ValueKey('e$gen'), d: d, from: gFrom!, to: gTo!, inRange: inRange,
+                  key: ValueKey('e$gen'),
+                  d: d,
+                  from: gFrom!,
+                  to: gTo!,
+                  inRange: inRange,
                   onRange: (f, t) {
                     from = f;
                     to = t;
@@ -266,20 +295,50 @@ class AllReport extends StatelessWidget {
     final dueRecv = d.wholesale!.receivable;
     final whValue = d.wholesale!.warehouseValue;
     final net = cashInHand + bankBalance + whValue - totalExpense;
-    final summary = <(String, num)>[('Cash In Hand', cashInHand), ('Bank Balance', bankBalance), ('Current Warehouse Value', whValue), ('Total Expense', totalExpense), ('Current Due Receivable', dueRecv), ('Net Position', net)];
+    final summary = <(String, num)>[
+      ('Cash In Hand', cashInHand),
+      ('Bank Balance', bankBalance),
+      ('Current Warehouse Value', whValue),
+      ('Total Expense', totalExpense),
+      ('Current Due Receivable', dueRecv),
+      ('Net Position', net)
+    ];
     final recent = <Map<String, dynamic>>[
       for (final t in d.txns.where((t) => inRange(t['txn_date'])))
-        {'date': t['txn_date'], 'kind': 'Transaction', 'label': '${txnLabels[t['type']] ?? t['type']} · ${d.shopName(t['shop_id'])}', 'amount': toNum(t['amount']), 'sign': t['type'] == 'cash_in' ? 1 : -1},
+        {
+          'date': t['txn_date'],
+          'kind': 'Transaction',
+          'label': '${txnLabels[t['type']] ?? t['type']} · ${d.shopName(t['shop_id'])}',
+          'amount': toNum(t['amount']),
+          'sign': t['type'] == 'cash_in' ? 1 : -1
+        },
       for (final e in d.shopEntries.where((e) => inRange(e['txn_date'])))
         {
-          'date': e['txn_date'], 'kind': 'Shop', 'label': '${e['entry_type']} · ${d.shopName(e['shop_id'])}',
-          'amount': entryAmount(e), 'sign': e['entry_type'] == 'purchase' || e['entry_type'] == 'expense' ? -1 : 1,
+          'date': e['txn_date'],
+          'kind': 'Shop',
+          'label': '${e['entry_type']} · ${d.shopName(e['shop_id'])}',
+          'amount': entryAmount(e),
+          'sign': e['entry_type'] == 'purchase' || e['entry_type'] == 'expense' ? -1 : 1,
         },
       for (final e in d.wh.where((e) => inRange(e['txn_date'])))
-        {'date': e['txn_date'], 'kind': 'Warehouse', 'label': '${e['entry_type']} · ${e['party_name'] ?? ''}', 'amount': toNum(e['amount']), 'sign': e['entry_type'] == 'warehouse_purchase' || e['entry_type'] == 'supplier_payment' ? -1 : 1},
+        {
+          'date': e['txn_date'],
+          'kind': 'Warehouse',
+          'label': '${e['entry_type']} · ${e['party_name'] ?? ''}',
+          'amount': toNum(e['amount']),
+          'sign': e['entry_type'] == 'warehouse_purchase' || e['entry_type'] == 'supplier_payment' ? -1 : 1
+        },
     ]..sort((a, b) => '${b['date']}'.compareTo('${a['date']}'));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ExportBar(RepExport('Master Summary', '$from → $to', summary, const ['Date', 'Kind', 'Detail', 'Amount'], [for (final r in recent) ['${r['date']}', '${r['kind']}', '${r['label']}', (r['sign'] as int) * toNum(r['amount'])]], rightFrom: 3)),
+      ExportBar(RepExport(
+          'Master Summary',
+          '$from → $to',
+          summary,
+          const ['Date', 'Kind', 'Detail', 'Amount'],
+          [
+            for (final r in recent) ['${r['date']}', '${r['kind']}', '${r['label']}', (r['sign'] as int) * toNum(r['amount'])]
+          ],
+          rightFrom: 3)),
       RepStats([
         stat('Cash In Hand', cashInHand, AppColors.success),
         stat('Bank Balance', bankBalance, AppColors.primary),
@@ -291,7 +350,8 @@ class AllReport extends StatelessWidget {
       RepCard(
         title: 'Recent activity',
         child: Column(children: [
-          if (recent.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('No activity in range.'), style: TextStyle(fontSize: 13, color: AppColors.muted))),
+          if (recent.isEmpty)
+            Padding(padding: const EdgeInsets.all(24), child: Text(tr('No activity in range.'), style: TextStyle(fontSize: 13, color: AppColors.muted))),
           for (final r in recent.take(25))
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -304,7 +364,8 @@ class AllReport extends StatelessWidget {
                   ]),
                 ),
                 const SizedBox(width: 10),
-                Text('${r['sign'] > 0 ? '+' : '−'}${sar(r['amount'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r['sign'] > 0 ? AppColors.success : AppColors.danger)),
+                Text('${r['sign'] > 0 ? '+' : '−'}${sar(r['amount'])}',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r['sign'] > 0 ? AppColors.success : AppColors.danger)),
               ]),
             ),
         ]),
@@ -338,7 +399,9 @@ class _ShopReportState extends State<ShopReport> {
     final simpleOne = one?['shop_type'] == 'simple_cash';
     bool cOk(dynamic c) => cashierIds.isEmpty || cashierIds.contains('$c');
     bool sOk(dynamic id) => shopIds.isNotEmpty ? shopIds.contains('$id') : erp.contains('$id');
-    final list = d.shopEntries.where((e) => widget.inRange(e['txn_date']) && (type == 'all' || e['entry_type'] == type) && sOk(e['shop_id']) && cOk(e['cashier_id'])).toList();
+    final list = d.shopEntries
+        .where((e) => widget.inRange(e['txn_date']) && (type == 'all' || e['entry_type'] == type) && sOk(e['shop_id']) && cOk(e['cashier_id']))
+        .toList();
     String ck(dynamic c) => c == null ? '~~unassigned' : d.cashierName(c).toLowerCase();
     list.sort((a, b) {
       final da = '${a['txn_date'] ?? ''}', db2 = '${b['txn_date'] ?? ''}';
@@ -356,7 +419,10 @@ class _ShopReportState extends State<ShopReport> {
     final wd = x('withdraw', 'withdraw_amount'), pur = x('purchase', 'purchase_amount'), exp = x('expense', 'expense_amount');
     final posn = shopPositionsFromSums(d.shops, d.shopSums ?? const []);
     final cashPos = (shopIds.isNotEmpty ? shopIds : erp).fold<double>(0, (a, id) => a + (posn.byId[id] ?? 0));
-    final names = [for (final sh in d.shops) if (shopIds.isNotEmpty ? shopIds.contains('${sh['id']}') : erp.contains('${sh['id']}')) '${sh['name']}'];
+    final names = [
+      for (final sh in d.shops)
+        if (shopIds.isNotEmpty ? shopIds.contains('${sh['id']}') : erp.contains('${sh['id']}')) '${sh['name']}'
+    ];
     final title = names.isEmpty ? tr('All Shops') : names.join(' + ');
     final simple = [
       for (final sh in d.shops.where((s) => s['shop_type'] == 'simple_cash'))
@@ -367,15 +433,27 @@ class _ShopReportState extends State<ShopReport> {
           return (id: '${sh['id']}', name: '${sh['name']}', cin: cin, exp: ex);
         }(),
     ];
-    final buckets = {for (final t in ['sale', 'purchase', 'expense', 'withdraw']) t: list.where((e) => e['entry_type'] == t).fold<double>(0, (a, e) => a + entryAmount(e))};
+    final buckets = {
+      for (final t in ['sale', 'purchase', 'expense', 'withdraw']) t: list.where((e) => e['entry_type'] == t).fold<double>(0, (a, e) => a + entryAmount(e))
+    };
     final full = one != null || type == 'sale';
     final lines = <(String, num, String?)>[
       if (simpleOne) ...[
-        ('Cash In', cash, null), ('Expense', exp, null), ('Balance', cash - exp, null),
+        ('Cash In', cash, null),
+        ('Expense', exp, null),
+        ('Balance', cash - exp, null),
       ] else if (full) ...[
-        ('Cash Sale', cash, null), ('Bank Sale', bank, null), ('Credit Sale', credit, null),
-        ('Current Due Receivable', due, 'Received from previous due / baki'), ('Total Credit Due', credit - due, '(Credit Sale − Due Receivable)'),
-        ('POS Sale', pos, null), ('Total Sale', total, null), ('Plus / Minus', diff, null), ('Purchase', pur, null), ('Expense', exp, null), ('Withdraw', wd, null),
+        ('Cash Sale', cash, null),
+        ('Bank Sale', bank, null),
+        ('Credit Sale', credit, null),
+        ('Current Due Receivable', due, 'Received from previous due / baki'),
+        ('Total Credit Due', credit - due, '(Credit Sale − Due Receivable)'),
+        ('POS Sale', pos, null),
+        ('Total Sale', total, null),
+        ('Plus / Minus', diff, null),
+        ('Purchase', pur, null),
+        ('Expense', exp, null),
+        ('Withdraw', wd, null),
         ('Expected Balance', bank - wd, '(Bank Sale - Withdraw)'),
       ] else ...[
         if (type == 'all') ('Total Sales', buckets['sale']!, null),
@@ -394,7 +472,13 @@ class _ShopReportState extends State<ShopReport> {
         (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 20), children: [
           SheetTitle('${tr(label)} · $title'),
           Text('$range · ${sar(es.fold<double>(0, (a, e) => a + amount(e)))}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          RepTable(headers: const ['Date', 'Shop', 'Cashier', 'Amount'], rightFrom: 3, rows: [for (final e in es) (cells: ['${e['txn_date']}', d.shopName(e['shop_id']), d.cashierName(e['cashier_id']), sar(amount(e))], colors: null, onTap: () => _open(e))]),
+          RepTable(
+              headers: const ['Date', 'Shop', 'Cashier', 'Amount'],
+              rightFrom: 3,
+              rows: [
+                for (final e in es)
+                  (cells: ['${e['txn_date']}', d.shopName(e['shop_id']), d.cashierName(e['cashier_id']), sar(amount(e))], colors: null, onTap: () => _open(e))
+              ]),
         ]),
       );
     }
@@ -404,9 +488,14 @@ class _ShopReportState extends State<ShopReport> {
     if (type == 'sale') {
       for (final e in list) {
         final k = by == 'shop' ? '${e['shop_id']}' : '${e['cashier_id'] ?? 'unassigned'}';
-        groupName[k] = by == 'shop' ? d.shopName(e['shop_id']) : e['cashier_id'] == null ? tr('Unassigned') : d.cashierName(e['cashier_id']);
+        groupName[k] = by == 'shop'
+            ? d.shopName(e['shop_id'])
+            : e['cashier_id'] == null
+                ? tr('Unassigned')
+                : d.cashierName(e['cashier_id']);
         final g = groups.putIfAbsent(k, () => List.filled(6, 0));
-        for (final (i, v) in [toNum(e['pos_sale']), entryAmount(e), toNum(e['cash_sale']), toNum(e['bank_sale']), toNum(e['credit_sale']), toNum(e['difference'])].indexed) {
+        for (final (i, v)
+            in [toNum(e['pos_sale']), entryAmount(e), toNum(e['cash_sale']), toNum(e['bank_sale']), toNum(e['credit_sale']), toNum(e['difference'])].indexed) {
           g[i] += v;
         }
       }
@@ -416,7 +505,11 @@ class _ShopReportState extends State<ShopReport> {
         final r = by == 'shop' ? shopRank(groupName[a]).compareTo(shopRank(groupName[b])) : 0;
         return r != 0 ? r : groups[b]![1].compareTo(groups[a]![1]);
       });
-    Color? sign(num v) => v < 0 ? AppColors.danger : v > 0 ? AppColors.success : null;
+    Color? sign(num v) => v < 0
+        ? AppColors.danger
+        : v > 0
+            ? AppColors.success
+            : null;
     const saleHeads = ['Date', 'Shop', 'Cashier', 'POS', 'Cash', 'Bank', 'Credit', 'Total', '+/−'];
     const otherHeads = ['Date', 'Type', 'Shop', 'Cashier', 'Notes', 'Amount'];
     final summary = <(String, num)>[for (final l in lines) (l.$1, l.$2), if (showPos) ('Cash Position', cashPos)];
@@ -428,24 +521,58 @@ class _ShopReportState extends State<ShopReport> {
         const SizedBox(height: 4),
         SelectBox(value: type, options: _types, onChanged: (v) => setState(() => type = v)),
         const SizedBox(height: 10),
-        MultiPick('Shop', [for (final sh in d.shops) ('${sh['id']}', '${sh['name']}${sh['shop_type'] == 'simple_cash' ? ' · Simple' : ''}')], shopIds, () => setState(() {}), hint: 'All shops'),
-        if (!simpleOne) MultiPick('Cashier', [for (final c in d.cashiers.where((c) => shopIds.isEmpty || shopIds.contains('${c['shop_id']}'))) ('${c['id']}', '${c['name']}')], cashierIds, () => setState(() {}), hint: 'All cashiers'),
+        MultiPick('Shop', [for (final sh in d.shops) ('${sh['id']}', '${sh['name']}${sh['shop_type'] == 'simple_cash' ? ' · Simple' : ''}')], shopIds,
+            () => setState(() {}),
+            hint: 'All shops'),
+        if (!simpleOne)
+          MultiPick(
+              'Cashier',
+              [for (final c in d.cashiers.where((c) => shopIds.isEmpty || shopIds.contains('${c['shop_id']}'))) ('${c['id']}', '${c['name']}')],
+              cashierIds,
+              () => setState(() {}),
+              hint: 'All cashiers'),
         const Align(alignment: Alignment.centerLeft, child: SmallCaps('Sort Order')),
         const SizedBox(height: 4),
-        SelectBox(value: asc ? 'asc' : 'desc', options: const [('asc', 'Oldest First (Ascending Date)'), ('desc', 'Newest First (Descending Date)')], onChanged: (v) => setState(() => asc = v == 'asc')),
+        SelectBox(
+            value: asc ? 'asc' : 'desc',
+            options: const [('asc', 'Oldest First (Ascending Date)'), ('desc', 'Newest First (Descending Date)')],
+            onChanged: (v) => setState(() => asc = v == 'asc')),
       ]),
       const SizedBox(height: 6),
       repTabs(const [('summary', 'Summary Report'), ('detailed', 'Detailed Report')], layout, (v) => setState(() => layout = v)),
       ExportBar(RepExport(
-        'Shop Report', '$title · $range', summary,
-        layout == 'summary' ? const [] : type == 'sale' ? saleHeads : otherHeads,
+        'Shop Report',
+        '$title · $range',
+        summary,
+        layout == 'summary'
+            ? const []
+            : type == 'sale'
+                ? saleHeads
+                : otherHeads,
         layout == 'summary'
             ? const []
             : [
                 for (final e in list)
                   type == 'sale'
-                      ? ['${e['txn_date']}', d.shopName(e['shop_id']), d.cashierName(e['cashier_id']), toNum(e['pos_sale']), toNum(e['cash_sale']), toNum(e['bank_sale']), toNum(e['credit_sale']), entryAmount(e), toNum(e['difference'])]
-                      : ['${e['txn_date']}', '${e['entry_type']}', d.shopName(e['shop_id']), d.cashierName(e['cashier_id']), or(e['notes'], ''), entryAmount(e)],
+                      ? [
+                          '${e['txn_date']}',
+                          d.shopName(e['shop_id']),
+                          d.cashierName(e['cashier_id']),
+                          toNum(e['pos_sale']),
+                          toNum(e['cash_sale']),
+                          toNum(e['bank_sale']),
+                          toNum(e['credit_sale']),
+                          entryAmount(e),
+                          toNum(e['difference'])
+                        ]
+                      : [
+                          '${e['txn_date']}',
+                          '${e['entry_type']}',
+                          d.shopName(e['shop_id']),
+                          d.cashierName(e['cashier_id']),
+                          or(e['notes'], ''),
+                          entryAmount(e)
+                        ],
               ],
         rightFrom: type == 'sale' ? 3 : 5,
       )),
@@ -477,7 +604,13 @@ class _ShopReportState extends State<ShopReport> {
           headers: const ['Shop', 'Cash In', 'Expense', 'Balance'],
           rows: [
             for (final x in simple)
-              (cells: [x.name, sar(x.cin), sar(x.exp), sar(x.cin - x.exp)], colors: [null, AppColors.success, AppColors.danger, x.cin - x.exp < 0 ? AppColors.danger : AppColors.success], onTap: () => setState(() => shopIds..clear()..add(x.id))),
+              (
+                cells: [x.name, sar(x.cin), sar(x.exp), sar(x.cin - x.exp)],
+                colors: [null, AppColors.success, AppColors.danger, x.cin - x.exp < 0 ? AppColors.danger : AppColors.success],
+                onTap: () => setState(() => shopIds
+                  ..clear()
+                  ..add(x.id))
+              ),
           ],
         ),
       if (!simpleOne && type == 'sale')
@@ -485,7 +618,14 @@ class _ShopReportState extends State<ShopReport> {
           title: by == 'shop' ? 'By Shop' : 'By Cashier',
           headers: [by == 'shop' ? 'Shop' : 'Cashier', 'POS', 'Total', 'Cash', 'Bank', 'Credit', '+/−'],
           rightFrom: 1,
-          rows: [for (final k in gk) (cells: [groupName[k]!, for (final v in groups[k]!) sar(v)], colors: [null, null, null, AppColors.success, AppColors.primary, null, sign(groups[k]![5])], onTap: null)],
+          rows: [
+            for (final k in gk)
+              (
+                cells: [groupName[k]!, for (final v in groups[k]!) sar(v)],
+                colors: [null, null, null, AppColors.success, AppColors.primary, null, sign(groups[k]![5])],
+                onTap: null
+              )
+          ],
         ),
       if (layout == 'detailed' && type == 'sale')
         RepTable(
@@ -496,7 +636,17 @@ class _ShopReportState extends State<ShopReport> {
           rows: [
             for (final e in list)
               (
-                cells: ['${e['txn_date']}', d.shopName(e['shop_id']), d.cashierName(e['cashier_id']), sar(e['pos_sale']), sar(e['cash_sale']), sar(e['bank_sale']), sar(e['credit_sale']), sar(entryAmount(e)), sar(e['difference'])],
+                cells: [
+                  '${e['txn_date']}',
+                  d.shopName(e['shop_id']),
+                  d.cashierName(e['cashier_id']),
+                  sar(e['pos_sale']),
+                  sar(e['cash_sale']),
+                  sar(e['bank_sale']),
+                  sar(e['credit_sale']),
+                  sar(entryAmount(e)),
+                  sar(e['difference'])
+                ],
                 colors: [null, null, null, null, AppColors.success, AppColors.primary, null, null, sign(toNum(e['difference']))],
                 onTap: () => _open(e),
               ),
@@ -511,8 +661,24 @@ class _ShopReportState extends State<ShopReport> {
           rows: [
             for (final e in list)
               (
-                cells: ['${e['txn_date']}', tr(_types.where((t) => t.$1 == e['entry_type']).firstOrNull?.$2 ?? '${e['entry_type']}'), d.shopName(e['shop_id']), d.cashierName(e['cashier_id']), or(e['notes'], '—'), sar(entryAmount(e))],
-                colors: [null, e['entry_type'] == 'sale' ? AppColors.success : e['entry_type'] == 'expense' ? AppColors.danger : e['entry_type'] == 'purchase' ? AppColors.warning : AppColors.primary],
+                cells: [
+                  '${e['txn_date']}',
+                  tr(_types.where((t) => t.$1 == e['entry_type']).firstOrNull?.$2 ?? '${e['entry_type']}'),
+                  d.shopName(e['shop_id']),
+                  d.cashierName(e['cashier_id']),
+                  or(e['notes'], '—'),
+                  sar(entryAmount(e))
+                ],
+                colors: [
+                  null,
+                  e['entry_type'] == 'sale'
+                      ? AppColors.success
+                      : e['entry_type'] == 'expense'
+                          ? AppColors.danger
+                          : e['entry_type'] == 'purchase'
+                              ? AppColors.warning
+                              : AppColors.primary
+                ],
                 onTap: () => _open(e),
               ),
           ],
@@ -522,16 +688,25 @@ class _ShopReportState extends State<ShopReport> {
 
   void _open(Map e) {
     final d = widget.d, sale = e['entry_type'] == 'sale';
-    showRecordSheet(context, _types.where((t) => t.$1 == e['entry_type']).firstOrNull?.$2 ?? 'Entry', [
-      ('Date', fmtDate(e['txn_date'])),
-      ('Shop', d.shopName(e['shop_id'])),
-      ('Cashier', d.cashierName(e['cashier_id'])),
-      if (sale) ...[
-        ('POS Sale', sar(e['pos_sale'])), ('Cash Sale', sar(e['cash_sale'])), ('Bank Sale', sar(e['bank_sale'])), ('Credit Sale', sar(e['credit_sale'])),
-        ('Current Due Receivable', sar(e['due_receivable'])), ('Total Sale', sar(entryAmount(e))), ('Plus / Minus', sar(e['difference'])),
-      ] else
-        ('Amount', sar(entryAmount(e))),
-      ('Notes', or(e['notes'], '')),
-    ], attachment: e['attachment_url']?.toString());
+    showRecordSheet(
+        context,
+        _types.where((t) => t.$1 == e['entry_type']).firstOrNull?.$2 ?? 'Entry',
+        [
+          ('Date', fmtDate(e['txn_date'])),
+          ('Shop', d.shopName(e['shop_id'])),
+          ('Cashier', d.cashierName(e['cashier_id'])),
+          if (sale) ...[
+            ('POS Sale', sar(e['pos_sale'])),
+            ('Cash Sale', sar(e['cash_sale'])),
+            ('Bank Sale', sar(e['bank_sale'])),
+            ('Credit Sale', sar(e['credit_sale'])),
+            ('Current Due Receivable', sar(e['due_receivable'])),
+            ('Total Sale', sar(entryAmount(e))),
+            ('Plus / Minus', sar(e['difference'])),
+          ] else
+            ('Amount', sar(entryAmount(e))),
+          ('Notes', or(e['notes'], '')),
+        ],
+        attachment: e['attachment_url']?.toString());
   }
 }

@@ -171,8 +171,7 @@ Classified? classifyRequest(Uri u, String method, Uri base) {
   return null;
 }
 
-bool isNetworkError(Object e) =>
-    e is SocketException || e is http.ClientException || e is HandshakeException || e is TimeoutException || e is HttpException;
+bool isNetworkError(Object e) => e is SocketException || e is http.ClientException || e is HandshakeException || e is TimeoutException || e is HttpException;
 
 /// The `sub` (user id) of a Supabase access token. The token is not verified here; the server does that.
 String? tokenOwner(String? token) {
@@ -212,7 +211,9 @@ String? addInsertIds(String body, {List<String>? reuse, List<String>? used}) {
       return id;
     }
 
-    final withIds = [for (final r in list) (r as Map)['id'] == null ? {...r, 'id': next()} : r];
+    final withIds = [
+      for (final r in list) (r as Map)['id'] == null ? {...r, 'id': next()} : r
+    ];
     return jsonEncode(parsed is List ? withIds : withIds.first);
   } catch (_) {
     return null;
@@ -319,8 +320,19 @@ class QueuedItem {
       : const [];
 
   Map<String, dynamic> toJson() => {
-        'seq': seq, 'ownerId': ownerId, 'createdAt': createdAt, 'kind': kind.name, 'method': method, 'url': url,
-        'headers': headers, 'body': body, 'label': label, 'summary': summary, 'status': status, 'error': error, 'attempts': attempts,
+        'seq': seq,
+        'ownerId': ownerId,
+        'createdAt': createdAt,
+        'kind': kind.name,
+        'method': method,
+        'url': url,
+        'headers': headers,
+        'body': body,
+        'label': label,
+        'summary': summary,
+        'status': status,
+        'error': error,
+        'attempts': attempts,
         if (meta.isNotEmpty) 'meta': meta,
       };
 
@@ -1064,7 +1076,12 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
       }
     }
     final body = jsonDecode(item.body ?? '{}');
-    return body is Map ? {for (final k in body.keys) if (base.containsKey(k)) '$k': base[k]} : null;
+    return body is Map
+        ? {
+            for (final k in body.keys)
+              if (base.containsKey(k)) '$k': base[k]
+          }
+        : null;
   }
 
   /// Text for the user when somebody else changed the same fields (or removed the row) after this edit was made.
@@ -1081,12 +1098,20 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     if (l is! List) return null;
     if (l.isEmpty) return 'This entry was removed by somebody else, so your change was not saved.';
     final now = Map<String, dynamic>.from(l.first as Map), mine = Map<String, dynamic>.from(jsonDecode(item.body!) as Map);
-    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted')) return 'This entry is in the Recycle Bin now, so your change was not saved.';
-    final theirs = changedOnly(Map<String, dynamic>.from(base), {for (final k in base.keys) if (now.containsKey(k)) '$k': now[k]});
+    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted'))
+      return 'This entry is in the Recycle Bin now, so your change was not saved.';
+    final theirs = changedOnly(Map<String, dynamic>.from(base), {
+      for (final k in base.keys)
+        if (now.containsKey(k)) '$k': now[k]
+    });
     final both = changedOnly(theirs, {for (final k in theirs.keys) k: mine[k]});
-    both.removeWhere((k, _) => const {'updated_at', 'updated_by', 'edited_at', 'edited_by', 'edit_count', 'deleted_at', 'deleted_by', 'delete_reason'}.contains(k));
+    both.removeWhere(
+        (k, _) => const {'updated_at', 'updated_by', 'edited_at', 'edited_by', 'edit_count', 'deleted_at', 'deleted_by', 'delete_reason'}.contains(k));
     if (both.isEmpty) return null;
-    return ['Somebody else changed this after you did. Nothing was overwritten.', for (final k in both.keys) '${k.replaceAll('_', ' ')}: ${or(theirs[k], '—')} ← ${or(mine[k], '—')}'].join('\n');
+    return [
+      'Somebody else changed this after you did. Nothing was overwritten.',
+      for (final k in both.keys) '${k.replaceAll('_', ' ')}: ${or(theirs[k], '—')} ← ${or(mine[k], '—')}'
+    ].join('\n');
   }
 
   Future<void> retry(QueuedItem i) async {
@@ -1398,8 +1423,7 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
   http.StreamedResponse out(int status, [Object? json]) {
     final bytes = json == null ? Uint8List(0) : utf8.encode(jsonEncode(json));
     return http.StreamedResponse(Stream.value(bytes), status,
-        contentLength: bytes.length,
-        headers: {'x-offline-queued': '1', if (json != null) 'content-type': 'application/json; charset=utf-8'});
+        contentLength: bytes.length, headers: {'x-offline-queued': '1', if (json != null) 'content-type': 'application/json; charset=utf-8'});
   }
 
   if (item.kind == ReqKind.storage) {
@@ -1426,7 +1450,14 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
   if (!wantsRows) return out(204);
   final idParam = Uri.parse(item.url).queryParameters['id'];
   final id = idParam != null && idParam.startsWith('eq.') ? idParam.substring(3) : null;
-  if (item.method == 'DELETE') return out(200, single ? {'id': id} : [if (id != null) {'id': id}]);
+  if (item.method == 'DELETE')
+    return out(
+        200,
+        single
+            ? {'id': id}
+            : [
+                if (id != null) {'id': id}
+              ]);
   final row = {if (id != null) 'id': id, if (parsed is Map) ...parsed, 'updated_at': now};
   return out(200, single ? row : [row]);
 }
@@ -1486,9 +1517,18 @@ class OfflineClient extends http.BaseClient {
     final r = await _pass(send);
     if (!w.retry || r.statusCode != 409) return r;
     final res = await http.Response.fromStream(r);
-    if (!alreadySaved(res.statusCode, res.body)) return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers, reasonPhrase: res.reasonPhrase);
+    if (!alreadySaved(res.statusCode, res.body))
+      return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers, reasonPhrase: res.reasonPhrase);
     return syntheticResponse(QueuedItem(
-        ownerId: '', createdAt: 0, kind: ReqKind.rest, method: 'POST', url: request.url.toString(), headers: request.headers, body: w.body, label: '', summary: ''));
+        ownerId: '',
+        createdAt: 0,
+        kind: ReqKind.rest,
+        method: 'POST',
+        url: request.url.toString(),
+        headers: request.headers,
+        body: w.body,
+        label: '',
+        summary: ''));
   }
 
   Future<http.StreamedResponse> _pass(http.BaseRequest request) async {
@@ -1606,7 +1646,8 @@ class OfflineClient extends http.BaseClient {
     QueuedItem item() {
       final keep = {
         for (final e in headers.entries)
-          if (const {'content-type', 'prefer', 'accept', 'accept-profile', 'content-profile', 'x-upsert', 'cache-control'}.contains(e.key.toLowerCase())) e.key: e.value
+          if (const {'content-type', 'prefer', 'accept', 'accept-profile', 'content-profile', 'x-upsert', 'cache-control'}.contains(e.key.toLowerCase()))
+            e.key: e.value
       };
       final method = request.method.toUpperCase();
       String? localId;

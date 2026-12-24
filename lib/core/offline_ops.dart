@@ -100,7 +100,11 @@ List<PendingOp> opsFor({
           for (final r in (parsed is List ? parsed : [parsed]))
             if (r is Map)
               PendingOp(table, up ? OpKind.upsert : OpKind.insert,
-                  row: {if (!up) ...{'created_at': at, 'updated_at': at, 'is_deleted': false}, ...Map<String, dynamic>.from(r)}, conflict: conflict)
+                  row: {
+                    if (!up) ...{'created_at': at, 'updated_at': at, 'is_deleted': false},
+                    ...Map<String, dynamic>.from(r)
+                  },
+                  conflict: conflict)
         ];
       case 'PATCH':
         if (parsed is! Map) return [];
@@ -202,7 +206,10 @@ List<Map<String, dynamic>>? mergeIntoAnswer(
   Map<String, dynamic>? Function(String id)? full,
   TableRows? others,
 }) {
-  final mine = [for (final o in ops) if (o.table == table) o];
+  final mine = [
+    for (final o in ops)
+      if (o.table == table) o
+  ];
   if (mine.isEmpty) return null;
   final news = <String, Map<String, dynamic>>{}; // rows only on the phone
   final patches = <String, Map<String, dynamic>>{};
@@ -273,7 +280,12 @@ List<Map<String, dynamic>>? mergeIntoAnswer(
     }
     changed = true;
     if (q.failsOn(edit, edit.keys)) continue; // e.g. marked deleted while offline
-    out.add({...r, for (final e in edit.entries) if (r.containsKey(e.key)) e.key: e.value, offlineRowKey: true});
+    out.add({
+      ...r,
+      for (final e in edit.entries)
+        if (r.containsKey(e.key)) e.key: e.value,
+      offlineRowKey: true
+    });
   }
   final added = <Map<String, dynamic>>[];
   if ((q.offset ?? 0) == 0) {

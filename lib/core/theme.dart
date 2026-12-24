@@ -4,27 +4,113 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// One colour set = the CSS variables of the web app (src/styles.css + src/lib/themes.ts).
 class Palette {
   final Color bg, card, fg, primary, glow, accent, accentFg, soft, mutedFg, border;
-  const Palette({required this.bg, required this.card, required this.fg, required this.primary, required this.glow, required this.accent, required this.accentFg, required this.soft, required this.mutedFg, required this.border});
+  const Palette(
+      {required this.bg,
+      required this.card,
+      required this.fg,
+      required this.primary,
+      required this.glow,
+      required this.accent,
+      required this.accentFg,
+      required this.soft,
+      required this.mutedFg,
+      required this.border});
 }
 
 // Classic light theme (styles.css :root, oklch converted to hex).
 const _classic = Palette(
-  bg: Color(0xFFFBFAF6), card: Color(0xFFFFFFFF), fg: Color(0xFF0B121A), primary: Color(0xFF00AB92), glow: Color(0xFF37C695),
-  accent: Color(0xFFD0F5EB), accentFg: Color(0xFF002A22), soft: Color(0xFFEDF3F7), mutedFg: Color(0xFF5B646F), border: Color(0xFFDCE2E8),
+  bg: Color(0xFFFBFAF6),
+  card: Color(0xFFFFFFFF),
+  fg: Color(0xFF0B121A),
+  primary: Color(0xFF00AB92),
+  glow: Color(0xFF37C695),
+  accent: Color(0xFFD0F5EB),
+  accentFg: Color(0xFF002A22),
+  soft: Color(0xFFEDF3F7),
+  mutedFg: Color(0xFF5B646F),
+  border: Color(0xFFDCE2E8),
 );
 // "New UI" (Aurora) light vars — V2_VARS.light.
 const _aurora = Palette(
-  bg: Color(0xFFF3F2F9), card: Color(0xFFFFFFFF), fg: Color(0xFF15122E), primary: Color(0xFF6B4CFF), glow: Color(0xFF18C8E8),
-  accent: Color(0xFFECE8FF), accentFg: Color(0xFF4A2FD0), soft: Color(0xFFEBE9F5), mutedFg: Color(0xFF6A6785), border: Color(0xFFE3E0F0),
+  bg: Color(0xFFF3F2F9),
+  card: Color(0xFFFFFFFF),
+  fg: Color(0xFF15122E),
+  primary: Color(0xFF6B4CFF),
+  glow: Color(0xFF18C8E8),
+  accent: Color(0xFFECE8FF),
+  accentFg: Color(0xFF4A2FD0),
+  soft: Color(0xFFEBE9F5),
+  mutedFg: Color(0xFF6A6785),
+  border: Color(0xFFE3E0F0),
 );
 // PALETTES in themes.ts.
 const palettes = <String, Palette>{
-  'plum': Palette(bg: Color(0xFFF5F0EA), card: Color(0xFFFFFDFA), fg: Color(0xFF2B2433), primary: Color(0xFF4A3F5C), glow: Color(0xFFE8913A), accent: Color(0xFFF6E7D3), accentFg: Color(0xFF7A4A12), soft: Color(0xFFEEE6DD), mutedFg: Color(0xFF675E72), border: Color(0xFFE3DACF)),
-  'sage': Palette(bg: Color(0xFFF1F4EE), card: Color(0xFFFCFDFB), fg: Color(0xFF1F2A22), primary: Color(0xFF3F6B4F), glow: Color(0xFF8FB49A), accent: Color(0xFFDFEADB), accentFg: Color(0xFF254634), soft: Color(0xFFE8EEE4), mutedFg: Color(0xFF566559), border: Color(0xFFDDE4D8)),
-  'ocean': Palette(bg: Color(0xFFEEF4F4), card: Color(0xFFFBFEFE), fg: Color(0xFF14292C), primary: Color(0xFF1F6F78), glow: Color(0xFF4FB3BF), accent: Color(0xFFD9ECEC), accentFg: Color(0xFF12474D), soft: Color(0xFFE4EEEE), mutedFg: Color(0xFF50656A), border: Color(0xFFD6E4E5)),
-  'terracotta': Palette(bg: Color(0xFFF6EFE9), card: Color(0xFFFFFCF9), fg: Color(0xFF2E211B), primary: Color(0xFFB0522E), glow: Color(0xFFE08A5F), accent: Color(0xFFF5DDD0), accentFg: Color(0xFF7A3519), soft: Color(0xFFEFE5DC), mutedFg: Color(0xFF6F5F56), border: Color(0xFFE8DACD)),
-  'slate': Palette(bg: Color(0xFFF1F3F7), card: Color(0xFFFBFCFE), fg: Color(0xFF1C2333), primary: Color(0xFF3D5A99), glow: Color(0xFF7F9BD6), accent: Color(0xFFDDE5F4), accentFg: Color(0xFF243A6B), soft: Color(0xFFE8ECF3), mutedFg: Color(0xFF566075), border: Color(0xFFDCE1EA)),
-  'rose': Palette(bg: Color(0xFFF7F0F1), card: Color(0xFFFFFCFC), fg: Color(0xFF2C1D22), primary: Color(0xFF8A2F4D), glow: Color(0xFFD9758F), accent: Color(0xFFF3DDE3), accentFg: Color(0xFF6B1F38), soft: Color(0xFFF0E5E8), mutedFg: Color(0xFF6E5A63), border: Color(0xFFEADADD)),
+  'plum': Palette(
+      bg: Color(0xFFF5F0EA),
+      card: Color(0xFFFFFDFA),
+      fg: Color(0xFF2B2433),
+      primary: Color(0xFF4A3F5C),
+      glow: Color(0xFFE8913A),
+      accent: Color(0xFFF6E7D3),
+      accentFg: Color(0xFF7A4A12),
+      soft: Color(0xFFEEE6DD),
+      mutedFg: Color(0xFF675E72),
+      border: Color(0xFFE3DACF)),
+  'sage': Palette(
+      bg: Color(0xFFF1F4EE),
+      card: Color(0xFFFCFDFB),
+      fg: Color(0xFF1F2A22),
+      primary: Color(0xFF3F6B4F),
+      glow: Color(0xFF8FB49A),
+      accent: Color(0xFFDFEADB),
+      accentFg: Color(0xFF254634),
+      soft: Color(0xFFE8EEE4),
+      mutedFg: Color(0xFF566559),
+      border: Color(0xFFDDE4D8)),
+  'ocean': Palette(
+      bg: Color(0xFFEEF4F4),
+      card: Color(0xFFFBFEFE),
+      fg: Color(0xFF14292C),
+      primary: Color(0xFF1F6F78),
+      glow: Color(0xFF4FB3BF),
+      accent: Color(0xFFD9ECEC),
+      accentFg: Color(0xFF12474D),
+      soft: Color(0xFFE4EEEE),
+      mutedFg: Color(0xFF50656A),
+      border: Color(0xFFD6E4E5)),
+  'terracotta': Palette(
+      bg: Color(0xFFF6EFE9),
+      card: Color(0xFFFFFCF9),
+      fg: Color(0xFF2E211B),
+      primary: Color(0xFFB0522E),
+      glow: Color(0xFFE08A5F),
+      accent: Color(0xFFF5DDD0),
+      accentFg: Color(0xFF7A3519),
+      soft: Color(0xFFEFE5DC),
+      mutedFg: Color(0xFF6F5F56),
+      border: Color(0xFFE8DACD)),
+  'slate': Palette(
+      bg: Color(0xFFF1F3F7),
+      card: Color(0xFFFBFCFE),
+      fg: Color(0xFF1C2333),
+      primary: Color(0xFF3D5A99),
+      glow: Color(0xFF7F9BD6),
+      accent: Color(0xFFDDE5F4),
+      accentFg: Color(0xFF243A6B),
+      soft: Color(0xFFE8ECF3),
+      mutedFg: Color(0xFF566075),
+      border: Color(0xFFDCE1EA)),
+  'rose': Palette(
+      bg: Color(0xFFF7F0F1),
+      card: Color(0xFFFFFCFC),
+      fg: Color(0xFF2C1D22),
+      primary: Color(0xFF8A2F4D),
+      glow: Color(0xFFD9758F),
+      accent: Color(0xFFF3DDE3),
+      accentFg: Color(0xFF6B1F38),
+      soft: Color(0xFFF0E5E8),
+      mutedFg: Color(0xFF6E5A63),
+      border: Color(0xFFEADADD)),
 };
 
 /// Interface style + palette + text size for this login (appearance in app_user_preferences), cached on the phone.
@@ -33,7 +119,11 @@ class UiPrefs extends ChangeNotifier {
   static final UiPrefs instance = UiPrefs._();
   String fontSize = 'standard', ui = 'classic', palette = 'default';
 
-  double get scale => fontSize == 'small' ? .92 : fontSize == 'large' ? 1.12 : 1;
+  double get scale => fontSize == 'small'
+      ? .92
+      : fontSize == 'large'
+          ? 1.12
+          : 1;
   bool get aurora => ui == 'new';
   Palette get colors => palettes[palette] ?? (aurora ? _aurora : _classic);
   double get radius => aurora ? 20 : 24;
@@ -81,8 +171,14 @@ class AppColors {
 
 /// --shadow-soft
 List<BoxShadow> softShadow() => UiPrefs.instance.aurora
-    ? const [BoxShadow(color: Color(0x0F140A3C), blurRadius: 2, offset: Offset(0, 1)), BoxShadow(color: Color(0x2E3C1EA0), blurRadius: 24, spreadRadius: -10, offset: Offset(0, 8))]
-    : const [BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)), BoxShadow(color: Color(0x14000000), blurRadius: 18, spreadRadius: -8, offset: Offset(0, 6))];
+    ? const [
+        BoxShadow(color: Color(0x0F140A3C), blurRadius: 2, offset: Offset(0, 1)),
+        BoxShadow(color: Color(0x2E3C1EA0), blurRadius: 24, spreadRadius: -10, offset: Offset(0, 8))
+      ]
+    : const [
+        BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
+        BoxShadow(color: Color(0x14000000), blurRadius: 18, spreadRadius: -8, offset: Offset(0, 6))
+      ];
 
 /// --v2-grad / bg-gradient primary → glow
 LinearGradient primaryGradient() => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.primary, AppColors.primaryGlow]);
@@ -93,8 +189,8 @@ ButtonLayerBuilder gradientLayer(Gradient Function() g, {double radius = 14}) =>
     : Ink(decoration: BoxDecoration(gradient: g(), borderRadius: BorderRadius.circular(radius)), child: child);
 
 /// One-colour FilledButton (Delete, warnings): without the primary gradient of the theme.
-ButtonStyle solidButton(Color color) =>
-    FilledButton.styleFrom(backgroundColor: color, shadowColor: color).copyWith(backgroundBuilder: (context, states, child) => child ?? const SizedBox.shrink());
+ButtonStyle solidButton(Color color) => FilledButton.styleFrom(backgroundColor: color, shadowColor: color)
+    .copyWith(backgroundBuilder: (context, states, child) => child ?? const SizedBox.shrink());
 
 ThemeData buildTheme() {
   final u = UiPrefs.instance;
@@ -201,7 +297,8 @@ ThemeData buildTheme() {
         shape: RoundedRectangleBorder(borderRadius: r),
       ),
     ),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: c.primary, textStyle: TextStyle(fontFamily: u.font, fontWeight: FontWeight.w600))),
+    textButtonTheme:
+        TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: c.primary, textStyle: TextStyle(fontFamily: u.font, fontWeight: FontWeight.w600))),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: c.primary,
       foregroundColor: Colors.white,
@@ -215,7 +312,11 @@ ThemeData buildTheme() {
       checkmarkColor: Colors.white,
       side: BorderSide(color: c.border),
       shape: const StadiumBorder(),
-      labelStyle: TextStyle(fontFamily: u.font, fontSize: 12.5, fontWeight: FontWeight.w600, color: WidgetStateColor.resolveWith((st) => st.contains(WidgetState.selected) ? Colors.white : c.fg)),
+      labelStyle: TextStyle(
+          fontFamily: u.font,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith((st) => st.contains(WidgetState.selected) ? Colors.white : c.fg)),
       secondaryLabelStyle: TextStyle(fontFamily: u.font, fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       showCheckmark: false,
@@ -244,9 +345,14 @@ ThemeData buildTheme() {
       thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : null),
       trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.primary : null),
     ),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.card, surfaceTintColor: Colors.transparent, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24)))),
-    dialogTheme: DialogThemeData(backgroundColor: c.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-    popupMenuTheme: PopupMenuThemeData(color: c.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+    bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24)))),
+    dialogTheme:
+        DialogThemeData(backgroundColor: c.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+    popupMenuTheme:
+        PopupMenuThemeData(color: c.card, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
     drawerTheme: DrawerThemeData(backgroundColor: c.card, surfaceTintColor: Colors.transparent),
     dividerTheme: DividerThemeData(color: c.border.withValues(alpha: .6), space: 1),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),

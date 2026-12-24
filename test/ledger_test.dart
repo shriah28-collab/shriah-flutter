@@ -11,7 +11,8 @@ void main() {
 
   group('WholesaleFinancials', () {
     // The database sends sums (04_totals.sql); the app only combines them.
-    final f = WholesaleFinancials.fromServer(10000, {'stock': 50, 'receivable': '320.5', 'customer_advance': 20.5, 'opening_due': 150, 'sales_due': 230.5, 'paid_in': 60, 'expenses': 20});
+    final f = WholesaleFinancials.fromServer(
+        10000, {'stock': 50, 'receivable': '320.5', 'customer_advance': 20.5, 'opening_due': 150, 'sales_due': 230.5, 'paid_in': 60, 'expenses': 20});
     test('value = stock + receivable − advances', () {
       expect((f.currentStock, f.receivable, f.customerAdvance), (50.0, 320.5, 20.5));
       expect(f.warehouseValue, 350);
@@ -27,7 +28,11 @@ void main() {
   });
 
   test("shopPositionsFromSums gives the same answer as adding every entry", () {
-    final shops = [{'id': 'a', 'shop_type': 'full_erp'}, {'id': 'b', 'shop_type': 'simple_cash'}, {'id': 'c', 'shop_type': 'full_erp'}];
+    final shops = [
+      {'id': 'a', 'shop_type': 'full_erp'},
+      {'id': 'b', 'shop_type': 'simple_cash'},
+      {'id': 'c', 'shop_type': 'full_erp'}
+    ];
     final p = shopPositionsFromSums(shops, [
       {'shop_id': 'a', 'cash_sale': 100, 'bank_sale': 50, 'withdraw_amount': 30, 'purchase_amount': 40, 'expense_amount': 10},
       {'shop_id': 'b', 'simple_in': 70, 'simple_out': '20', 'purchase_amount': 99},

@@ -41,17 +41,28 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
     final a = AppSession.instance.access!;
     if (!(a.isAdmin || a.isManager || a.hasPage('sales-return'))) return EmptyState("You don't have permission to view sales returns.");
     return Scaffold(
-      floatingActionButton: AddFab(key: const Key('sr-new'), icon: Lucide.undo2, label: 'New Sales Return', onPressed: () async {
-          final sd = await salesDeliveryPerms();
-          if (!sd.can('allow_sales_return')) return toast('Sales return is not allowed for your account', error: true);
-          if (!context.mounted) return;
-          if (await pushSheet<bool>(context, (_) => const SalesReturnWizard()) == true) _k.currentState?.reload();
-        }),
+      floatingActionButton: AddFab(
+          key: const Key('sr-new'),
+          icon: Lucide.undo2,
+          label: 'New Sales Return',
+          onPressed: () async {
+            final sd = await salesDeliveryPerms();
+            if (!sd.can('allow_sales_return')) return toast('Sales return is not allowed for your account', error: true);
+            if (!context.mounted) return;
+            if (await pushSheet<bool>(context, (_) => const SalesReturnWizard()) == true) _k.currentState?.reload();
+          }),
       body: AsyncBody<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)>(
         key: _k,
         load: () async {
           final r = await Future.wait<dynamic>([
-            fetchAllRows(() => db.from('sales_returns').select('id,sale_id,return_number,invoice_number,customer_name,customer_mobile,total_qty,return_value,refund_type,refund_amount,reason,processed_by_name,notes,created_at').order('created_at', ascending: false).order('id'), complete: true),
+            fetchAllRows(
+                () => db
+                    .from('sales_returns')
+                    .select(
+                        'id,sale_id,return_number,invoice_number,customer_name,customer_mobile,total_qty,return_value,refund_type,refund_amount,reason,processed_by_name,notes,created_at')
+                    .order('created_at', ascending: false)
+                    .order('id'),
+                complete: true),
             fetchAllRows(() => db.from('sales_return_items').select('return_id,name,qty,line_value').order('id'), complete: true),
           ]);
           return (rows(r[0]), rows(r[1]));
@@ -63,7 +74,8 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
           final list = all.where((r) {
             if (from != null && '${r['created_at']}'.compareTo(from) < 0) return false;
             if (settlement != 'all' && r['refund_type'] != settlement) return false;
-            return n.isEmpty || '${r['invoice_number'] ?? ''} ${r['return_number'] ?? ''} ${r['customer_name'] ?? ''} ${r['customer_mobile'] ?? ''}'.toLowerCase().contains(n);
+            return n.isEmpty ||
+                '${r['invoice_number'] ?? ''} ${r['return_number'] ?? ''} ${r['customer_name'] ?? ''} ${r['customer_mobile'] ?? ''}'.toLowerCase().contains(n);
           }).toList();
           final value = list.fold<double>(0, (s, r) => s + toNum(r['return_value']));
           final qty = list.fold<double>(0, (s, r) => s + toNum(r['total_qty']));
@@ -77,8 +89,14 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
             add(byCust, or(r['customer_name'], 'Walk-in'), r['return_value'], r['total_qty']);
             add(byDate, ymd(parseTs(r['created_at']) ?? DateTime(2000)), r['return_value'], 1);
           }
-          List<(String, double, String)> top(Map<String, (double, num)> m) => [for (final e in (m.entries.toList()..sort((a, b) => b.value.$1.compareTo(a.value.$1))).take(8)) (e.key, e.value.$1, '${num2(e.value.$2)} ${tr('qty')}')];
-          final dates = [for (final e in (byDate.entries.toList()..sort((a, b) => b.key.compareTo(a.key))).take(14)) (DateFormat('EEE, MMM d').format(DateTime.parse(e.key)), e.value.$1, '${e.value.$2} ${tr('returns')}')];
+          List<(String, double, String)> top(Map<String, (double, num)> m) => [
+                for (final e in (m.entries.toList()..sort((a, b) => b.value.$1.compareTo(a.value.$1))).take(8))
+                  (e.key, e.value.$1, '${num2(e.value.$2)} ${tr('qty')}')
+              ];
+          final dates = [
+            for (final e in (byDate.entries.toList()..sort((a, b) => b.key.compareTo(a.key))).take(14))
+              (DateFormat('EEE, MMM d').format(DateTime.parse(e.key)), e.value.$1, '${e.value.$2} ${tr('returns')}')
+          ];
           Widget stat(IconData i, String l, Widget v, String sub) => Expanded(
                 child: Panel(
                   margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
@@ -98,7 +116,11 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
           Widget box(IconData i, String title, List<(String, double, String)> l) => Panel(
                 padding: const EdgeInsets.all(12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [Icon(i, size: 14, color: AppColors.muted), const SizedBox(width: 6), Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))]),
+                  Row(children: [
+                    Icon(i, size: 14, color: AppColors.muted),
+                    const SizedBox(width: 6),
+                    Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))
+                  ]),
                   const SizedBox(height: 6),
                   if (l.isEmpty) Text(tr('No data'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   for (final (i, x) in l.indexed)
@@ -108,33 +130,61 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                       child: Row(children: [
                         Expanded(child: Text(x.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))),
                         const SizedBox(width: 8),
-                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(sar(x.$2), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)), Text(x.$3, style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          Text(sar(x.$2), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                          Text(x.$3, style: TextStyle(fontSize: 12, color: AppColors.muted))
+                        ]),
                       ]),
                     ),
                 ]),
               );
           return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 90), children: [
-            if (!UiPrefs.instance.aurora) Row(children: [const Icon(Lucide.undo2, size: 19, color: _red), const SizedBox(width: 8), Text(tr('Sales Return'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w700))]),
-            if (!UiPrefs.instance.aurora) Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(tr('Standalone module for processing and tracking returns.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+            if (!UiPrefs.instance.aurora)
+              Row(children: [
+                const Icon(Lucide.undo2, size: 19, color: _red),
+                const SizedBox(width: 8),
+                Text(tr('Sales Return'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w700))
+              ]),
+            if (!UiPrefs.instance.aurora)
+              Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 10),
+                  child: Text(tr('Standalone module for processing and tracking returns.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             Row(children: [
-              stat(Lucide.fileText, 'Total return', Text(sar(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), '${list.length} ${tr('returns')}'),
+              stat(Lucide.fileText, 'Total return', Text(sar(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  '${list.length} ${tr('returns')}'),
               stat(Lucide.package, 'Total qty', Text(num2(qty), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'units returned'),
-              stat(Lucide.chartColumn, 'Avg / return', Text(sar(list.isEmpty ? 0 : value / list.length), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'per invoice'),
+              stat(Lucide.chartColumn, 'Avg / return',
+                  Text(sar(list.isEmpty ? 0 : value / list.length), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), 'per invoice'),
             ]),
             const SizedBox(height: 6),
-            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+            DropdownButtonFormField<String>(
+              icon: const Icon(Lucide.chevronDown, size: 16),
               initialValue: range,
-              items: [for (final r in const [['today', 'Today'], ['week', 'Last 7 days'], ['month', 'This month'], ['all', 'All time']]) DropdownMenuItem(value: r[0], child: Text(tr(r[1])))],
+              items: [
+                for (final r in const [
+                  ['today', 'Today'],
+                  ['week', 'Last 7 days'],
+                  ['month', 'This month'],
+                  ['all', 'All time']
+                ])
+                  DropdownMenuItem(value: r[0], child: Text(tr(r[1])))
+              ],
               onChanged: (v) => setState(() => range = v ?? 'month'),
             ),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+            DropdownButtonFormField<String>(
+              icon: const Icon(Lucide.chevronDown, size: 16),
               initialValue: settlement,
-              items: [DropdownMenuItem(value: 'all', child: Text(tr('All settlements'))), for (final e in _settle.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))],
+              items: [
+                DropdownMenuItem(value: 'all', child: Text(tr('All settlements'))),
+                for (final e in _settle.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))
+              ],
               onChanged: (v) => setState(() => settlement = v ?? 'all'),
             ),
             const SizedBox(height: 8),
-            TextField(decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search return #, invoice, customer…')), onChanged: (v) => setState(() => q = v.trim())),
+            TextField(
+                decoration: InputDecoration(prefixIcon: const Icon(Lucide.search, size: 19), hintText: tr('Search return #, invoice, customer…')),
+                onChanged: (v) => setState(() => q = v.trim())),
             const SizedBox(height: 4),
             box(Lucide.users, 'Top Customers', top(byCust)),
             box(Lucide.package, 'Top Products', top(byProd)),
@@ -142,7 +192,11 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
             Panel(
               padding: EdgeInsets.zero,
               child: Column(children: [
-                if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('No returns match the current filters.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+                if (list.isEmpty)
+                  Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(tr('No returns match the current filters.'),
+                          textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
                 for (final (i, r) in list.indexed) ...[
                   if (i > 0) Divider(height: 1, color: AppColors.border),
                   InkWell(
@@ -152,12 +206,22 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Row(children: [const Icon(Lucide.fileText, size: 14, color: _red), const SizedBox(width: 6), Flexible(child: Text(or(r['return_number'], '#${'${r['id']}'.substring(0, 6)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _red)))]),
+                            Row(children: [
+                              const Icon(Lucide.fileText, size: 14, color: _red),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                  child: Text(or(r['return_number'], '#${'${r['id']}'.substring(0, 6)}'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _red)))
+                            ]),
                             Text('${tr('Original')}: INV-${r['invoice_number'] ?? '—'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                             const SizedBox(height: 2),
-                            Text('${or(r['customer_name'], 'Walk-in')}${'${r['customer_mobile'] ?? ''}'.isEmpty ? '' : ' · ${r['customer_mobile']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                            Text('${or(r['customer_name'], 'Walk-in')}${'${r['customer_mobile'] ?? ''}'.isEmpty ? '' : ' · ${r['customer_mobile']}'}',
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                             const SizedBox(height: 2),
-                            Text('${fmtDateTime(r['created_at'])}${r['processed_by_name'] == null ? '' : ' · ${tr('by')} ${r['processed_by_name']}'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                            Text('${fmtDateTime(r['created_at'])}${r['processed_by_name'] == null ? '' : ' · ${tr('by')} ${r['processed_by_name']}'}',
+                                style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
@@ -244,47 +308,60 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
   }
 
   Future<void> _pickCustomer() => _run(() async {
-    final c = await pickCustomer(context, allowAdd: false);
-    if (c == null || !mounted) return;
-    setState(() {
-      customer = c;
-      balance = null;
-      sales = [];
-      sale = null;
-      lines = [];
-    });
-    final r = rows(await db.from('shop_sales').select('id,invoice_number,created_at,subtotal,discount,total,paid_amount,due_amount,status,items').eq('customer_id', c['id']).eq('is_deleted', false).not('status', 'in', '(fully_returned,cancelled)').order('created_at', ascending: false).limit(200));
-    final b = await fetchCustomerBalance('${c['id']}');
-    if (mounted) {
-      setState(() {
-      sales = r;
-      balance = b;
-    });
-    }
-  });
+        final c = await pickCustomer(context, allowAdd: false);
+        if (c == null || !mounted) return;
+        setState(() {
+          customer = c;
+          balance = null;
+          sales = [];
+          sale = null;
+          lines = [];
+        });
+        final r = rows(await db
+            .from('shop_sales')
+            .select('id,invoice_number,created_at,subtotal,discount,total,paid_amount,due_amount,status,items')
+            .eq('customer_id', c['id'])
+            .eq('is_deleted', false)
+            .not('status', 'in', '(fully_returned,cancelled)')
+            .order('created_at', ascending: false)
+            .limit(200));
+        final b = await fetchCustomerBalance('${c['id']}');
+        if (mounted) {
+          setState(() {
+            sales = r;
+            balance = b;
+          });
+        }
+      });
 
   Future<void> _pickSale(Map<String, dynamic> s) => _run(() async {
-    final ret = <String, double>{};
-    final before = rows(await db.from('sales_returns').select('return_value').eq('sale_id', s['id']));
-    for (final x in rows(await db.from('sale_returned_qty_v').select('item_key,returned_qty').eq('sale_id', s['id']))) {
-      ret['${x['item_key']}'] = toNum(x['returned_qty']).toDouble();
-    }
-    if (!mounted) return;
-    setState(() {
-      sale = s;
-      returnedBefore = sumSar(before.map((x) => x['return_value']));
-      requestId = uuidV4();
-      lines = [
-        for (final it in (s['items'] as List? ?? []))
-          _Line('${it['product_id'] ?? it['name']}', it['product_id']?.toString(), '${it['name']}', toNum(it['qty']).toDouble(), ret['${it['product_id'] ?? it['name']}'] ?? 0, toNum(it['free_qty']).toDouble(), toNum(it['price']).toDouble()),
-      ];
-    });
-  });
+        final ret = <String, double>{};
+        final before = rows(await db.from('sales_returns').select('return_value').eq('sale_id', s['id']));
+        for (final x in rows(await db.from('sale_returned_qty_v').select('item_key,returned_qty').eq('sale_id', s['id']))) {
+          ret['${x['item_key']}'] = toNum(x['returned_qty']).toDouble();
+        }
+        if (!mounted) return;
+        setState(() {
+          sale = s;
+          returnedBefore = sumSar(before.map((x) => x['return_value']));
+          requestId = uuidV4();
+          lines = [
+            for (final it in (s['items'] as List? ?? []))
+              _Line('${it['product_id'] ?? it['name']}', it['product_id']?.toString(), '${it['name']}', toNum(it['qty']).toDouble(),
+                  ret['${it['product_id'] ?? it['name']}'] ?? 0, toNum(it['free_qty']).toDouble(), toNum(it['price']).toDouble()),
+          ];
+        });
+      });
 
   double get gross => sumSar(lines.map((l) => l.value));
   double get value => gross <= 0 && totalQty <= 0
       ? 0
-      : returnNet(gross: gross, subtotal: toNum(sale?['subtotal']), total: toNum(sale?['total']), returnedBefore: returnedBefore, lastPieces: lines.every((l) => l.qty + l.already >= l.sold));
+      : returnNet(
+          gross: gross,
+          subtotal: toNum(sale?['subtotal']),
+          total: toNum(sale?['total']),
+          returnedBefore: returnedBefore,
+          lastPieces: lines.every((l) => l.qty + l.already >= l.sold));
   double get totalQty => lines.fold(0, (s, l) => s + l.qty);
   bool get canSubmit => totalQty > 0 && lines.every((l) => l.qty == 0 || (l.qty > 0 && l.qty <= l.sold - l.already && l.reason.isNotEmpty));
 
@@ -300,7 +377,14 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         tally['${l['reason']}'] = (tally['${l['reason']}'] ?? 0) + toNum(l['qty']);
       }
       final header = (tally.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
-      await db.rpc('process_sales_return', params: {'_sale_id': sale!['id'], '_items': items, '_refund_type': refundType, '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(), '_reason': header, '_request': requestId});
+      await db.rpc('process_sales_return', params: {
+        '_sale_id': sale!['id'],
+        '_items': items,
+        '_refund_type': refundType,
+        '_notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        '_reason': header,
+        '_request': requestId
+      });
       toast('Sales return recorded');
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -318,14 +402,21 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         child: InkWell(
           key: const Key('sr-customer'),
           onTap: _pickCustomer,
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13), child: Row(children: [Icon(Lucide.search, size: 16, color: AppColors.muted), const SizedBox(width: 8), Expanded(child: Text(tr('Pick a customer…'), style: TextStyle(fontSize: 14, color: AppColors.muted)))])),
+          child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              child: Row(children: [
+                Icon(Lucide.search, size: 16, color: AppColors.muted),
+                const SizedBox(width: 8),
+                Expanded(child: Text(tr('Pick a customer…'), style: TextStyle(fontSize: 14, color: AppColors.muted)))
+              ])),
         ),
       );
     }
     final due = balance?.currentDue ?? 0;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: _green.withValues(alpha: .08), borderRadius: BorderRadius.circular(16), border: Border.all(color: _green.withValues(alpha: .45))),
+      decoration: BoxDecoration(
+          color: _green.withValues(alpha: .08), borderRadius: BorderRadius.circular(16), border: Border.all(color: _green.withValues(alpha: .45))),
       child: Row(children: [
         const Icon(Lucide.circleCheck, size: 18, color: _green),
         const SizedBox(width: 10),
@@ -341,12 +432,17 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
     );
   }
 
-  List<Widget> _stepOne() => [Text(tr('Select the customer who is returning items.'), style: TextStyle(fontSize: 12, color: AppColors.muted)), const SizedBox(height: 12), _who()];
+  List<Widget> _stepOne() =>
+      [Text(tr('Select the customer who is returning items.'), style: TextStyle(fontSize: 12, color: AppColors.muted)), const SizedBox(height: 12), _who()];
 
   List<Widget> _stepTwo() => [
         Text('${tr('Pick the invoice being returned for')} ${customer!['name']}.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         const SizedBox(height: 6),
-        if (sales.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(tr('No returnable invoices for this customer.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+        if (sales.isEmpty)
+          Padding(
+              padding: const EdgeInsets.all(24),
+              child:
+                  Text(tr('No returnable invoices for this customer.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
         for (final s in sales)
           Panel(
             margin: const EdgeInsets.symmetric(vertical: 3),
@@ -364,8 +460,10 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('INV-${s['invoice_number']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text('${fmtDateTime(s['created_at'])} · ${(s['items'] as List? ?? []).length} ${tr('items')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                  if (s['status'] == 'partially_returned') Padding(padding: const EdgeInsets.only(top: 4), child: TonePill(tr('Partial Return'), _amber, filled: true)),
+                  Text('${fmtDateTime(s['created_at'])} · ${(s['items'] as List? ?? []).length} ${tr('items')}',
+                      style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  if (s['status'] == 'partially_returned')
+                    Padding(padding: const EdgeInsets.only(top: 4), child: TonePill(tr('Partial Return'), _amber, filled: true)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -384,7 +482,8 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(l.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
         const SizedBox(height: 2),
-        Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Returned')} ${num2(l.already)} · ${tr('Available')} ${num2(max)} · ${sar(l.price)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Returned')} ${num2(l.already)} · ${tr('Available')} ${num2(max)} · ${sar(l.price)}',
+            style: TextStyle(fontSize: 12, color: AppColors.muted)),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             flex: 10,
@@ -393,8 +492,11 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
               child: TextFormField(
                 key: ValueKey('sr-qty-${l.key}-$i'),
                 enabled: max > 0,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
-                decoration: InputDecoration(hintText: '0', enabledBorder: l.qty > max ? OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _red)) : null),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: numInput,
+                decoration: InputDecoration(
+                    hintText: '0',
+                    enabledBorder: l.qty > max ? OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _red)) : null),
                 onChanged: (v) => setState(() => l.qty = parseNum(v) ?? 0),
               ),
             ),
@@ -402,11 +504,26 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
           const SizedBox(width: 8),
           Expanded(
             flex: 14,
-            child: Labeled(tr('Reason'), child: IgnorePointer(ignoring: l.qty == 0, child: Opacity(opacity: l.qty == 0 ? .5 : 1, child: SelectBox(value: l.reason, hint: 'Reason', options: [for (final r in returnReasons) (r, r)], onChanged: (v) => setState(() => l.reason = v))))),
+            child: Labeled(tr('Reason'),
+                child: IgnorePointer(
+                    ignoring: l.qty == 0,
+                    child: Opacity(
+                        opacity: l.qty == 0 ? .5 : 1,
+                        child: SelectBox(
+                            value: l.reason,
+                            hint: 'Reason',
+                            options: [for (final r in returnReasons) (r, r)],
+                            onChanged: (v) => setState(() => l.reason = v))))),
           ),
         ]),
-        if (l.qty > max) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('You can return at most')} ${num2(max)}', style: const TextStyle(fontSize: 12, color: _red)))
-        else if (l.qty > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Line')}: ${sar(l.value)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+        if (l.qty > max)
+          Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${tr('You can return at most')} ${num2(max)}', style: const TextStyle(fontSize: 12, color: _red)))
+        else if (l.qty > 0)
+          Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${tr('Line')}: ${sar(l.value)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
       ]),
     );
   }
@@ -418,8 +535,16 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         onTap: () => setState(() => refundType = k),
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .1) : AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(i, size: 16, color: c), const SizedBox(height: 4), Text(tr(title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)), Text(tr(sub), style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+          decoration: BoxDecoration(
+              color: on ? AppColors.primary.withValues(alpha: .1) : AppColors.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(i, size: 16, color: c),
+            const SizedBox(height: 4),
+            Text(tr(title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(tr(sub), style: TextStyle(fontSize: 12, color: AppColors.muted))
+          ]),
         ),
       ),
     );
@@ -452,7 +577,10 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       Container(
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .04), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
+        decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: .04),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
         child: Column(children: [
           if (gross - value > .004) KV('Discount share', '− ${sar(diffSar(gross, value))}'),
           KV('Return Value', sar(value), bold: true),
@@ -462,7 +590,8 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
             Container(
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(color: _green.withValues(alpha: .08), borderRadius: BorderRadius.circular(12), border: Border.all(color: _green.withValues(alpha: .4))),
+              decoration: BoxDecoration(
+                  color: _green.withValues(alpha: .08), borderRadius: BorderRadius.circular(12), border: Border.all(color: _green.withValues(alpha: .4))),
               child: KV('Cash out to customer', sar(p.cashOut), bold: true, color: _green),
             ),
         ]),
@@ -480,8 +609,22 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SheetBar(title: Row(children: [const Icon(Lucide.undo2, size: 16, color: _red), const SizedBox(width: 8), Flexible(child: Text(tr('New Sales Return'), maxLines: 1, overflow: TextOverflow.ellipsis)), const Spacer(), TonePill('${tr('Step')} $step ${tr('of')} 3', AppColors.muted)])),
-        body: ListView(key: ValueKey(step), padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: step == 1 ? _stepOne() : step == 2 ? _stepTwo() : _stepThree()),
+        appBar: SheetBar(
+            title: Row(children: [
+          const Icon(Lucide.undo2, size: 16, color: _red),
+          const SizedBox(width: 8),
+          Flexible(child: Text(tr('New Sales Return'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          const Spacer(),
+          TonePill('${tr('Step')} $step ${tr('of')} 3', AppColors.muted)
+        ])),
+        body: ListView(
+            key: ValueKey(step),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            children: step == 1
+                ? _stepOne()
+                : step == 2
+                    ? _stepTwo()
+                    : _stepThree()),
         bottomNavigationBar: Container(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
           decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .25), border: Border(top: BorderSide(color: AppColors.border))),
@@ -493,8 +636,15 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
             const SizedBox(width: 8),
             Expanded(
               child: step == 3
-                  ? FilledButton.icon(key: const Key('sr-submit'), onPressed: canSubmit && !busy ? _submit : null, icon: const Icon(Lucide.check, size: 16), label: Text(tr('Confirm Return')))
-                  : FilledButton(key: const Key('sr-next'), onPressed: (step == 1 ? customer == null || balance == null : sale == null) ? null : () => setState(() => step++), child: Text(tr(step == 1 ? 'Next' : 'Continue'))),
+                  ? FilledButton.icon(
+                      key: const Key('sr-submit'),
+                      onPressed: canSubmit && !busy ? _submit : null,
+                      icon: const Icon(Lucide.check, size: 16),
+                      label: Text(tr('Confirm Return')))
+                  : FilledButton(
+                      key: const Key('sr-next'),
+                      onPressed: (step == 1 ? customer == null || balance == null : sale == null) ? null : () => setState(() => step++),
+                      child: Text(tr(step == 1 ? 'Next' : 'Continue'))),
             ),
           ]),
         ),

@@ -68,7 +68,15 @@ class TrackMap extends StatefulWidget {
   final void Function(double lat, double lng)? onLongPress;
   final void Function(double lat, double lng)? onCameraMove; // map centre while the user pans
   final List<TCircle> circles;
-  const TrackMap({super.key, required this.marks, required this.lines, required this.controller, this.onReady, this.onLongPress, this.onCameraMove, this.circles = const []});
+  const TrackMap(
+      {super.key,
+      required this.marks,
+      required this.lines,
+      required this.controller,
+      this.onReady,
+      this.onLongPress,
+      this.onCameraMove,
+      this.circles = const []});
   @override
   State<TrackMap> createState() => _TrackMapState();
 }
@@ -351,15 +359,21 @@ class _InfoCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 2), child: SizedBox(width: 20, height: 20, child: MarkWidget(kind: mark.kind, small: true, color: mark.color))),
+            Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: SizedBox(width: 20, height: 20, child: MarkWidget(kind: mark.kind, small: true, color: mark.color))),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(mark.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF1E293B))),
-                if (mark.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(mark.body, style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.35))),
+                if (mark.body.isNotEmpty)
+                  Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(mark.body, style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.35))),
               ]),
             ),
-            IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Close'), onPressed: onClose, icon: const Icon(Lucide.x, size: 18, color: Color(0xFF64748B))),
+            IconButton(
+                visualDensity: VisualDensity.compact, tooltip: tr('Close'), onPressed: onClose, icon: const Icon(Lucide.x, size: 18, color: Color(0xFF64748B))),
           ]),
         ),
       );
@@ -400,7 +414,11 @@ class MarkWidget extends StatelessWidget {
   Widget _dot(Color c, double s) => Container(
         width: s,
         height: s,
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: small ? 2 : 3), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)]),
+        decoration: BoxDecoration(
+            color: c,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: small ? 2 : 3),
+            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)]),
       );
 
   @override
@@ -416,7 +434,12 @@ class MarkWidget extends StatelessWidget {
               padding: const EdgeInsets.all(1.5),
               child: ClipPath(
                 clipper: const OctagonClipper(),
-                child: Container(color: stopRed, alignment: Alignment.center, child: small ? null : const Text('STOP', style: TextStyle(color: Colors.white, fontSize: 6.5, fontWeight: FontWeight.w900, letterSpacing: .2))),
+                child: Container(
+                    color: stopRed,
+                    alignment: Alignment.center,
+                    child: small
+                        ? null
+                        : const Text('STOP', style: TextStyle(color: Colors.white, fontSize: 6.5, fontWeight: FontWeight.w900, letterSpacing: .2))),
               ),
             ),
           ),
@@ -424,7 +447,11 @@ class MarkWidget extends StatelessWidget {
       MarkKind.start => Container(
           width: small ? 20 : 26,
           height: small ? 20 : 26,
-          decoration: BoxDecoration(color: startGreen, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: small ? 2 : 3), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)]),
+          decoration: BoxDecoration(
+              color: startGreen,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: small ? 2 : 3),
+              boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 4)]),
           child: Icon(Lucide.play, color: Colors.white, size: small ? 12 : 15),
         ),
       MarkKind.end => _dot(color ?? _personBlue, small ? 16 : 18),
@@ -436,13 +463,18 @@ class MarkWidget extends StatelessWidget {
             border: Border.all(color: color ?? const Color(0xFF4A3F5C), width: 1.2),
             boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)],
           ),
-          child: Text(label ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF2B2433))),
+          child: Text(label ?? '',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF2B2433))),
         ),
       MarkKind.num => Container(
           width: small ? 16 : 20,
           height: small ? 16 : 20,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: color ?? _personBlue, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.6), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)]),
+          decoration: BoxDecoration(
+              color: color ?? _personBlue,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.6),
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3)]),
           child: Text(n ?? '', style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800, height: 1)),
         ),
       MarkKind.playhead => _dot(_playOrange, small ? 16 : 24),
@@ -465,7 +497,8 @@ class MarkWidget extends StatelessWidget {
                 height: 15,
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 1.5)),
+                decoration:
+                    BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 1.5)),
                 child: Text('$n', style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800, height: 1)),
               ),
             ),
@@ -477,8 +510,12 @@ class MarkWidget extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: kind == MarkKind.personOff ? const Color(0xFF475569) : const Color(0xFF0F172A), borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 3)]),
-        child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+        decoration: BoxDecoration(
+            color: kind == MarkKind.personOff ? const Color(0xFF475569) : const Color(0xFF0F172A),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 3)]),
+        child: Text(label!,
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
       ),
       const SizedBox(height: 3),
       icon,
@@ -521,10 +558,14 @@ Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? 
       c.drawPath(_octagon(r).shift(const Offset(0, 1)), shadow);
       c.drawPath(_octagon(r), Paint()..color = Colors.white);
       c.drawPath(_octagon(r.deflate(2)), Paint()..color = stopRed);
-      final t = TextPainter(text: const TextSpan(text: 'STOP', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w900)), textDirection: TextDirection.ltr)..layout();
+      final t = TextPainter(
+          text: const TextSpan(text: 'STOP', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w900)), textDirection: TextDirection.ltr)
+        ..layout();
       t.paint(c, r.center - Offset(t.width / 2, t.height / 2));
       if (n != null) {
-        final nt = TextPainter(text: TextSpan(text: n, style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800)), textDirection: TextDirection.ltr)..layout();
+        final nt = TextPainter(
+            text: TextSpan(text: n, style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800)), textDirection: TextDirection.ltr)
+          ..layout();
         final bw = math.max(14.0, nt.width + 6);
         final badge = RRect.fromRectAndRadius(Rect.fromLTWH(r.right - bw + 3, r.top - 1.5, bw, 14), const Radius.circular(7));
         c.drawRRect(badge.inflate(1.5), Paint()..color = Colors.white);
@@ -537,11 +578,13 @@ Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color? 
       c.drawCircle(rr.center, rr.width / 2, Paint()..color = Colors.white);
       c.drawCircle(rr.center, rr.width / 2 - 3, Paint()..color = startGreen);
       final o = rr.center;
-      c.drawPath(Path()
-        ..moveTo(o.dx - 3.5, o.dy - 5.5)
-        ..lineTo(o.dx + 6, o.dy)
-        ..lineTo(o.dx - 3.5, o.dy + 5.5)
-        ..close(), Paint()..color = Colors.white);
+      c.drawPath(
+          Path()
+            ..moveTo(o.dx - 3.5, o.dy - 5.5)
+            ..lineTo(o.dx + 6, o.dy)
+            ..lineTo(o.dx - 3.5, o.dy + 5.5)
+            ..close(),
+          Paint()..color = Colors.white);
     default:
       final col = switch (kind) { MarkKind.playhead => _playOrange, MarkKind.personOff => _offGrey, _ => color ?? _personBlue };
       final rad = kind == MarkKind.playhead ? 12.0 : 9.5;
@@ -559,7 +602,10 @@ Future<Uint8List> _paintSimple(MarkKind kind, double dpr, String text, Color? co
   final rec = ui.PictureRecorder();
   final c = Canvas(rec);
   final tp = TextPainter(
-    text: TextSpan(text: text, style: TextStyle(color: kind == MarkKind.num ? Colors.white : const Color(0xFF2B2433), fontSize: kind == MarkKind.num ? 9.5 : 10.5, fontWeight: FontWeight.w800)),
+    text: TextSpan(
+        text: text,
+        style: TextStyle(
+            color: kind == MarkKind.num ? Colors.white : const Color(0xFF2B2433), fontSize: kind == MarkKind.num ? 9.5 : 10.5, fontWeight: FontWeight.w800)),
     textDirection: TextDirection.ltr,
     maxLines: 1,
     ellipsis: '…',
@@ -573,10 +619,12 @@ Future<Uint8List> _paintSimple(MarkKind kind, double dpr, String text, Color? co
   } else {
     final rr = RRect.fromRectAndRadius(r, const Radius.circular(9));
     c.drawRRect(rr, Paint()..color = Colors.white);
-    c.drawRRect(rr, Paint()
-      ..color = color ?? const Color(0xFF4A3F5C)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2);
+    c.drawRRect(
+        rr,
+        Paint()
+          ..color = color ?? const Color(0xFF4A3F5C)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2);
   }
   tp.paint(c, r.center - Offset(tp.width / 2, tp.height / 2));
   final img = await rec.endRecording().toImage((w * dpr).ceil(), (h * dpr).ceil());

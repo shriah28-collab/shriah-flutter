@@ -65,7 +65,17 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     return AsyncBody<List<dynamic>>(
       key: ValueKey('${p.from}${p.to}$reload'),
       load: () => Future.wait<dynamic>([
-        fetchAllRows(() => db.from('company_transactions').select().eq('is_deleted', false).gte('txn_date', p.from).lte('txn_date', p.to).order('txn_date', ascending: false).order('created_at', ascending: false).order('id'), complete: true),
+        fetchAllRows(
+            () => db
+                .from('company_transactions')
+                .select()
+                .eq('is_deleted', false)
+                .gte('txn_date', p.from)
+                .lte('txn_date', p.to)
+                .order('txn_date', ascending: false)
+                .order('created_at', ascending: false)
+                .order('id'),
+            complete: true),
         db.from('company_opening_balances').select('amount').eq('month', monthKey).maybeSingle(),
       ]),
       builder: (context, d, _) {
@@ -75,13 +85,16 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
         final expense = list.where((r) => r['txn_type'] == 'expense').fold<double>(0, (s, r) => s + toNum(r['amount']));
         final current = opening + income - expense;
         Widget tinted({required Color c, required IconData icon, required String title, Widget? trailing, required List<Widget> body}) => Panel(
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.withValues(alpha: .10), AppColors.card), AppColors.card]),
+              gradient: LinearGradient(
+                  begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.withValues(alpha: .10), AppColors.card), AppColors.card]),
               borderColor: c.withValues(alpha: .25),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Icon(icon, size: 14, color: c),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.foreground))),
+                  Expanded(
+                      child: Text(tr(title).toUpperCase(),
+                          style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.foreground))),
                   if (trailing != null) trailing,
                 ]),
                 const SizedBox(height: 6),
@@ -91,9 +104,12 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
-            if (!UiPrefs.instance.aurora) Text(tr('Head office income & expenses — not linked to any shop.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            if (!UiPrefs.instance.aurora)
+              Text(tr('Head office income & expenses — not linked to any shop.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Lucide.fileText, size: 17), label: Text(tr('Export PDF')))),
+              Expanded(
+                  child: OutlinedButton.icon(
+                      key: const Key('ct-pdf'), onPressed: _exportPdf, icon: const Icon(Lucide.fileText, size: 17), label: Text(tr('Export PDF')))),
               const SizedBox(width: 8),
               Expanded(
                 child: GradientButton('Add', key: const Key('ct-add'), icon: Lucide.plus, height: 46, onPressed: () async {
@@ -105,10 +121,19 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(tr('Period').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, color: AppColors.muted)),
                 const SizedBox(height: 4),
-                DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+                DropdownButtonFormField<String>(
+                  icon: const Icon(Lucide.chevronDown, size: 16),
                   isExpanded: true,
                   initialValue: mode,
-                  items: [for (final o in [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom Range']]) DropdownMenuItem(value: o[0], child: Text(tr(o[1])))],
+                  items: [
+                    for (final o in [
+                      ['daily', 'Daily'],
+                      ['weekly', 'Weekly'],
+                      ['monthly', 'Monthly'],
+                      ['custom', 'Custom Range']
+                    ])
+                      DropdownMenuItem(value: o[0], child: Text(tr(o[1])))
+                  ],
                   onChanged: (v) => setState(() => mode = v ?? 'monthly'),
                 ),
                 const SizedBox(height: 10),
@@ -148,7 +173,10 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                         decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(8)),
-                        child: Row(children: [Expanded(child: Text(tr(l), style: TextStyle(fontSize: 12, color: AppColors.muted))), Text('—', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+                        child: Row(children: [
+                          Expanded(child: Text(tr(l), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                          Text('—', style: TextStyle(fontSize: 12, color: AppColors.muted))
+                        ]),
                       ),
                     ),
                   ],
@@ -162,12 +190,18 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               icon: Lucide.landmark,
               title: 'Current Company Balance',
               body: [
-                Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? AppColors.success : AppColors.danger)),
+                Text(sar(current),
+                    key: const Key('ct-current'),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? AppColors.success : AppColors.danger)),
                 Text(tr('Opening + Company Income − Company Expense'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
             Row(children: [
-              for (final (i, x) in [('Income', income, AppColors.success, Lucide.trendingUp), ('Expense', expense, AppColors.danger, Lucide.trendingDown), ('Net', income - expense, income - expense >= 0 ? AppColors.success : AppColors.danger, Lucide.wallet)].indexed) ...[
+              for (final (i, x) in [
+                ('Income', income, AppColors.success, Lucide.trendingUp),
+                ('Expense', expense, AppColors.danger, Lucide.trendingDown),
+                ('Net', income - expense, income - expense >= 0 ? AppColors.success : AppColors.danger, Lucide.wallet)
+              ].indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: Panel(
@@ -189,15 +223,18 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                 child: Column(children: [
                   Icon(Lucide.building2, size: 24, color: AppColors.muted.withValues(alpha: .6)),
                   const SizedBox(height: 8),
-                  Text(tr('No company transactions in this period'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  Text(tr('No company transactions in this period'),
+                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                   const SizedBox(height: 3),
                   Text(tr('Click Add to record income or expense.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
-            MoreRows(count: list.length, row: (i) {
- final r = list[i];
- return _row(r);
- }),
+            MoreRows(
+                count: list.length,
+                row: (i) {
+                  final r = list[i];
+                  return _row(r);
+                }),
           ]),
         );
       },
@@ -209,7 +246,8 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
   }
 
   Future<bool> _delete(BuildContext c, Map<String, dynamic> r) async {
-    if (!await confirm(c, 'Delete this transaction?', message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) return false;
+    if (!await confirm(c, 'Delete this transaction?',
+        message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) return false;
     try {
       await softDelete('company_transactions', '${r['id']}');
       toast('Deleted');
@@ -223,7 +261,10 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
 
   Widget _row(Map<String, dynamic> r) {
     final inc = r['txn_type'] == 'income', c = inc ? AppColors.success : AppColors.danger;
-    Widget act(IconData icon, VoidCallback onTap, [Color? col]) => InkWell(borderRadius: BorderRadius.circular(8), onTap: onTap, child: SizedBox(width: 34, height: 32, child: Icon(icon, size: 15, color: col ?? AppColors.foreground)));
+    Widget act(IconData icon, VoidCallback onTap, [Color? col]) => InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: SizedBox(width: 34, height: 32, child: Icon(icon, size: 15, color: col ?? AppColors.foreground)));
     return Panel(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -238,11 +279,16 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             ]),
             const SizedBox(height: 6),
             Text(tr('${r['category']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-            if ('${r['notes'] ?? ''}'.isNotEmpty) Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            if ('${r['notes'] ?? ''}'.isNotEmpty)
+              Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             if ('${r['attachment_url'] ?? ''}'.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.paperclip, size: 12, color: AppColors.primary), const SizedBox(width: 4), Text(tr('Attachment'), style: TextStyle(fontSize: 12, color: AppColors.primary))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Lucide.paperclip, size: 12, color: AppColors.primary),
+                  const SizedBox(width: 4),
+                  Text(tr('Attachment'), style: TextStyle(fontSize: 12, color: AppColors.primary))
+                ]),
               ),
           ]),
         ),
@@ -268,7 +314,10 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
           const SizedBox(height: 10),
           AttachmentView(r['attachment_url']?.toString()),
           Wrap(spacing: 2, children: [
-            TextButton.icon(onPressed: () => showEditHistory(context, 'company_transactions', '${r['id']}'), icon: const Icon(Lucide.history, size: 15), label: Text(tr('History'))),
+            TextButton.icon(
+                onPressed: () => showEditHistory(context, 'company_transactions', '${r['id']}'),
+                icon: const Icon(Lucide.history, size: 15),
+                label: Text(tr('History'))),
             TextButton.icon(
               onPressed: () {
                 Navigator.pop(c);
@@ -308,7 +357,9 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     if (_exporting) return;
     _exporting = true;
     try {
-      final r = rows(await fetchAllRows(() => db.from('company_transactions').select().eq('is_deleted', false).order('txn_date').order('created_at').order('id'), complete: true));
+      final r = rows(await fetchAllRows(
+          () => db.from('company_transactions').select().eq('is_deleted', false).order('txn_date').order('created_at').order('id'),
+          complete: true));
       final names = await profileNames();
       double inc = 0, exp = 0;
       final body = <List<String>>[];
@@ -322,16 +373,37 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
           exp += amt;
         }
         final t = DateTime.tryParse('${x['created_at']}')?.toUtc().add(const Duration(hours: 3));
-        body.add(['${i + 1}', '${x['txn_date']}', t == null ? '' : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}', isInc ? 'Income' : 'Expense',
-          '${x['category'] ?? ''}', '${x['notes'] ?? ''}', names['${x['created_by']}'] ?? '—', isInc ? xMoney(amt) : '', isInc ? '' : xMoney(amt)]);
+        body.add([
+          '${i + 1}',
+          '${x['txn_date']}',
+          t == null ? '' : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+          isInc ? 'Income' : 'Expense',
+          '${x['category'] ?? ''}',
+          '${x['notes'] ?? ''}',
+          names['${x['created_by']}'] ?? '—',
+          isInc ? xMoney(amt) : '',
+          isInc ? '' : xMoney(amt)
+        ]);
       }
       if (r.isEmpty) toast('No data available.');
-      await sharePdf('Company_Transactions_${riyadhToday()}.pdf', [
-        pdfHeader('Company Transaction Details Report'),
-        if (r.isEmpty) ptext('No data available.', size: 11)
-        else pdfTable(['#', 'Date', 'Time', 'Type', 'Category', 'Notes', 'User', 'Income', 'Expense'], body, right: {7, 8}, widths: {0: .5, 1: 1.3, 2: .8, 3: 1, 4: 1.4, 5: 2.4, 6: 1.2, 7: 1.2, 8: 1.2}),
-        if (r.isNotEmpty) pdfSummary([['Total Number of Transactions', '${r.length}'], ['Total Income', xMoney(inc)], ['Total Expense', xMoney(exp)], ['Net (Income − Expense)', xMoney(inc - exp)]]),
-      ], text: 'Company Transactions');
+      await sharePdf(
+          'Company_Transactions_${riyadhToday()}.pdf',
+          [
+            pdfHeader('Company Transaction Details Report'),
+            if (r.isEmpty)
+              ptext('No data available.', size: 11)
+            else
+              pdfTable(['#', 'Date', 'Time', 'Type', 'Category', 'Notes', 'User', 'Income', 'Expense'], body,
+                  right: {7, 8}, widths: {0: .5, 1: 1.3, 2: .8, 3: 1, 4: 1.4, 5: 2.4, 6: 1.2, 7: 1.2, 8: 1.2}),
+            if (r.isNotEmpty)
+              pdfSummary([
+                ['Total Number of Transactions', '${r.length}'],
+                ['Total Income', xMoney(inc)],
+                ['Total Expense', xMoney(exp)],
+                ['Net (Income − Expense)', xMoney(inc - exp)]
+              ]),
+          ],
+          text: 'Company Transactions');
     } catch (e) {
       toastError(e);
     } finally {
@@ -339,8 +411,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     }
   }
 
-  Future<bool> _form(BuildContext context, {Map<String, dynamic>? editing}) async =>
-      await pushSheet<bool>(context, (_) => _CtForm(editing)) == true;
+  Future<bool> _form(BuildContext context, {Map<String, dynamic>? editing}) async => await pushSheet<bool>(context, (_) => _CtForm(editing)) == true;
 }
 
 class _CtForm extends StatefulWidget {
@@ -367,7 +438,14 @@ class _CtFormState extends State<_CtForm> {
     setState(() => saving = true);
     try {
       if (file != null) url = await uploadAttachment(file!, 'company');
-      final payload = {'txn_date': date, 'txn_type': type, 'category': category, 'amount': amt, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': (url ?? '').isEmpty ? null : url};
+      final payload = {
+        'txn_date': date,
+        'txn_type': type,
+        'category': category,
+        'amount': amt,
+        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        'attachment_url': (url ?? '').isEmpty ? null : url
+      };
       if (widget.editing != null) {
         await Books.companyTransactions.change(widget.editing!['id'], payload);
         toast('Updated');
@@ -401,17 +479,23 @@ class _CtFormState extends State<_CtForm> {
           Expanded(child: Labeled('Date', child: DateField(label: '', value: date, onChanged: (v) => setState(() => date = v)))),
           const SizedBox(width: 10),
           Expanded(
-            child: Labeled('Type', child: SelectBox(value: type, options: const [('income', 'Income'), ('expense', 'Expense')], onChanged: (v) => setState(() {
-                  type = v;
-                  category = 'Other';
-                }))),
+            child: Labeled('Type',
+                child: SelectBox(
+                    value: type,
+                    options: const [('income', 'Income'), ('expense', 'Expense')],
+                    onChanged: (v) => setState(() {
+                          type = v;
+                          category = 'Other';
+                        }))),
           ),
         ]),
         Labeled('Category', child: SelectBox(value: category, options: [for (final c in cats) (c, c)], onChanged: (v) => setState(() => category = v))),
         const SizedBox(height: 14),
         SarField('Amount (SAR)', amount, fieldKey: const Key('ct-amount')),
         Labeled('Notes', child: TextField(controller: notes, minLines: 2, maxLines: 4)),
-        Labeled('Attachment', child: PickFileRow(file: file, hasOld: (url ?? '').isNotEmpty, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => url = null))),
+        Labeled('Attachment',
+            child: PickFileRow(
+                file: file, hasOld: (url ?? '').isNotEmpty, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => url = null))),
       ]),
       bottomNavigationBar: FormFooter(FilledButton(key: const Key('ct-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save')))),
     );

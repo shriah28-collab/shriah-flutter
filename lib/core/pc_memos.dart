@@ -21,7 +21,10 @@ Future<String?> resolveMemo(String? v) async {
 
 Future<String> uploadMemo(PickedFile f) async {
   final pdf = f.ext == 'pdf';
-  final path = '${AppSession.instance.user!.id}/${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 32).toRadixString(16)}.${pdf ? 'pdf' : 'jpg'}';
-  await db.storage.from(pcMemoBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: pdf ? 'application/pdf' : 'image/jpeg', cacheControl: '0'));
+  final path =
+      '${AppSession.instance.user!.id}/${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 32).toRadixString(16)}.${pdf ? 'pdf' : 'jpg'}';
+  await db.storage
+      .from(pcMemoBucket)
+      .uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: pdf ? 'application/pdf' : 'image/jpeg', cacheControl: '0'));
   return '$_prefix$path';
 }

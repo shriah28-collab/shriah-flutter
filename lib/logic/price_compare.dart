@@ -5,7 +5,8 @@ import '../core/format.dart';
 typedef PriceRow = Map<String, dynamic>;
 
 String unitOf(dynamic v) => v == 'pc' ? 'pc' : 'ctn';
-String companyOf(Map r) => '${r['supplier_name'] ?? ''}'.isNotEmpty ? '${r['supplier_name']}' : ('${r['market_name'] ?? ''}'.isNotEmpty ? '${r['market_name']}' : '—');
+String companyOf(Map r) =>
+    '${r['supplier_name'] ?? ''}'.isNotEmpty ? '${r['supplier_name']}' : ('${r['market_name'] ?? ''}'.isNotEmpty ? '${r['market_name']}' : '—');
 int? pcsOf(Map p) => toNum(p['pcs_per_ctn']) > 0 ? toNum(p['pcs_per_ctn']).toInt() : null;
 
 /// Price of the [from] unit expressed in the [to] unit; null when pieces per carton are unknown.
@@ -23,7 +24,11 @@ List<PriceRow> perCarton(Iterable<Map> rows, int? pcs) => [
           final v = convPrice(entered, unit, pcs, 'ctn');
           double? c(dynamic x) => x == null ? null : convPrice(toNum(x), unit, pcs, 'ctn');
           return <String, dynamic>{
-            ...r, 'price_unit': unit, 'entered_price': entered, 'unit_off': v == null, 'purchase_price': v ?? entered,
+            ...r,
+            'price_unit': unit,
+            'entered_price': entered,
+            'unit_off': v == null,
+            'purchase_price': v ?? entered,
             if (v != null) 'selling_price': c(r['selling_price']),
             if (v != null) 'offer_price': c(r['offer_price']),
           };
@@ -59,7 +64,12 @@ List<PriceRow> companyView(Iterable<PriceRow> rows, {required bool historical}) 
   final list = (ok.isEmpty ? all : ok).where((r) => toNum(r['purchase_price']) > 0).toList()..sort(cheapestFirst);
   if (list.isEmpty) return null;
   final b = list.first;
-  return (lowest: toNum(b['purchase_price']).toDouble(), unit: ok.isEmpty ? '${b['price_unit']}' : 'ctn', company: companyOf(b), date: '${b['record_date'] ?? ''}');
+  return (
+    lowest: toNum(b['purchase_price']).toDouble(),
+    unit: ok.isEmpty ? '${b['price_unit']}' : 'ctn',
+    company: companyOf(b),
+    date: '${b['record_date'] ?? ''}'
+  );
 }
 
 final _packAfter = RegExp(r'[*x×]\s*(\d{1,3})(?![\d.])(?!\s*(?:ml|l|ltr|lr|g|gm|gr|kg|oz|lb|cm|mm)\b)', caseSensitive: false);

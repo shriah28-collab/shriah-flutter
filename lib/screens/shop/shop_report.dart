@@ -54,15 +54,31 @@ class _Report {
         scope = shopFilter == 'all' ? 'All Shops' : d.shopName(shopFilter);
   double sum(double Function(_Row) f) => rows.fold(0, (s, r) => s + f(r));
   late final pos = sum((r) => r.pos), cash = sum((r) => r.cash), bank = sum((r) => r.bank), credit = sum((r) => r.credit), due = sum((r) => r.due);
-  late final totalSale = sum((r) => r.totalSale), purchase = sum((r) => r.purchase), expense = sum((r) => r.expense), withdraw = sum((r) => r.withdraw), diff = sum((r) => r.diff);
+  late final totalSale = sum((r) => r.totalSale),
+      purchase = sum((r) => r.purchase),
+      expense = sum((r) => r.expense),
+      withdraw = sum((r) => r.withdraw),
+      diff = sum((r) => r.diff);
   String get title => '$scope · $range';
   String get fileName => title.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-').toLowerCase();
 
   /// Text sent together with the picture (same lines as the web).
   String get text => [
-        'ShRiAh Group', title, 'Scope: $scope', 'Range: $range', '',
-        'POS Sale: ${sar(pos)}', 'Cash Sale: ${sar(cash)}', 'Bank Sale: ${sar(bank)}', 'Credit Sale: ${sar(credit)}', 'Old Due Received: ${sar(due)}', 'Total Sale: ${sar(totalSale)}',
-        'Purchase: ${sar(purchase)}', 'Expense: ${sar(expense)}', 'Withdraw: ${sar(withdraw)}', 'Plus/Minus: ${sar(diff)}',
+        'ShRiAh Group',
+        title,
+        'Scope: $scope',
+        'Range: $range',
+        '',
+        'POS Sale: ${sar(pos)}',
+        'Cash Sale: ${sar(cash)}',
+        'Bank Sale: ${sar(bank)}',
+        'Credit Sale: ${sar(credit)}',
+        'Old Due Received: ${sar(due)}',
+        'Total Sale: ${sar(totalSale)}',
+        'Purchase: ${sar(purchase)}',
+        'Expense: ${sar(expense)}',
+        'Withdraw: ${sar(withdraw)}',
+        'Plus/Minus: ${sar(diff)}',
       ].join('\n');
 
   List<List<Object?>> get table => [
@@ -76,7 +92,8 @@ class _Report {
 Future<void> shareShopReport(BuildContext context, ShopData d, List<Map<String, dynamic>> entries, String shopFilter, String rangeLabel) =>
     showShopReport(context, d, entries, shopFilter, rangeLabel, shareNow: true);
 
-Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, dynamic>> entries, String shopFilter, String rangeLabel, {bool shareNow = false}) =>
+Future<void> showShopReport(BuildContext context, ShopData d, List<Map<String, dynamic>> entries, String shopFilter, String rangeLabel,
+        {bool shareNow = false}) =>
     showSheet<void>(context, (_) => _ReportSheet(_Report(d, entries, shopFilter, rangeLabel), shareNow));
 
 class _ReportSheet extends StatefulWidget {
@@ -129,12 +146,21 @@ class _ReportSheetState extends State<_ReportSheet> {
   Widget build(BuildContext context) {
     final r = widget.r;
     final cards = [
-      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), if (r.due != 0) ('Old Due Received', -r.due), ('Total Sale', r.totalSale),
-      ('Purchase', r.purchase), ('Expense', r.expense), ('Withdraw', r.withdraw), ('Plus / Minus', r.diff),
+      ('POS Sale', r.pos),
+      ('Cash Sale', r.cash),
+      ('Bank Sale', r.bank),
+      ('Credit Sale', r.credit),
+      if (r.due != 0) ('Old Due Received', -r.due),
+      ('Total Sale', r.totalSale),
+      ('Purchase', r.purchase),
+      ('Expense', r.expense),
+      ('Withdraw', r.withdraw),
+      ('Plus / Minus', r.diff),
     ];
     Widget card((String, double) x) => Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
+          decoration:
+              BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr(x.$1).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .6, color: AppColors.muted)),
             const SizedBox(height: 4),
@@ -164,7 +190,10 @@ class _ReportSheetState extends State<_ReportSheet> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
+              decoration: BoxDecoration(
+                  color: AppColors.soft.withValues(alpha: .3),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border.withValues(alpha: .7))),
               child: RepaintBoundary(key: _key, child: _ReportPicture(r)),
             ),
             const SizedBox(height: 16),
@@ -194,12 +223,20 @@ class _ReportPicture extends StatelessWidget {
     TextStyle st(double size, FontWeight w, Color c) => TextStyle(fontFamily: 'Inter', fontSize: size, fontWeight: w, color: c, height: 1.3);
     final now = riyadhNow();
     final stats = [
-      ('POS Sale', r.pos), ('Cash Sale', r.cash), ('Bank Sale', r.bank), ('Credit Sale', r.credit), if (r.due != 0) ('Old Due Received', -r.due), ('Total Sale', r.totalSale),
-      ('Purchase', r.purchase), ('Expense', r.expense), ('Withdraw', r.withdraw),
+      ('POS Sale', r.pos),
+      ('Cash Sale', r.cash),
+      ('Bank Sale', r.bank),
+      ('Credit Sale', r.credit),
+      if (r.due != 0) ('Old Due Received', -r.due),
+      ('Total Sale', r.totalSale),
+      ('Purchase', r.purchase),
+      ('Expense', r.expense),
+      ('Withdraw', r.withdraw),
     ];
     String signed(double v) => '${v >= 0 ? '+' : '−'}${num2(v.abs())}';
     Widget cell(String t, TextStyle s) => SizedBox(width: 66, child: Text(t, textAlign: TextAlign.right, maxLines: 1, style: s));
-    Widget rule(Widget child) => Container(padding: const EdgeInsets.symmetric(vertical: 7), decoration: const BoxDecoration(border: Border(top: BorderSide(color: _line))), child: child);
+    Widget rule(Widget child) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 7), decoration: const BoxDecoration(border: Border(top: BorderSide(color: _line))), child: child);
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.all(18),
@@ -224,7 +261,9 @@ class _ReportPicture extends StatelessWidget {
         const SizedBox(height: 5),
         for (final s in stats)
           rule(Row(children: [
-            Expanded(child: Text(s.$1, style: st(s.$1 == 'Total Sale' ? 10 : 9, s.$1 == 'Total Sale' ? FontWeight.w700 : FontWeight.w600, s.$1 == 'Total Sale' ? _ink : _mid))),
+            Expanded(
+                child: Text(s.$1,
+                    style: st(s.$1 == 'Total Sale' ? 10 : 9, s.$1 == 'Total Sale' ? FontWeight.w700 : FontWeight.w600, s.$1 == 'Total Sale' ? _ink : _mid))),
             Text(sar(s.$2), style: st(s.$1 == 'Total Sale' ? 10.5 : 9.5, s.$1 == 'Total Sale' ? FontWeight.w800 : FontWeight.w700, _ink)),
           ])),
         Container(

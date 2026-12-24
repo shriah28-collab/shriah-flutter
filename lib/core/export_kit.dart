@@ -60,12 +60,20 @@ pw.Widget pdfTable(List<String> head, List<List<String>> body, {Set<int> right =
     children: [
       pw.TableRow(
         decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFF0F766E)),
-        children: [for (var i = 0; i < head.length; i++) pw.Padding(padding: const pw.EdgeInsets.all(4), child: ptext(head[i], size: size, bold: true, color: PdfColors.white, align: right.contains(i) ? pw.TextAlign.right : null))],
+        children: [
+          for (var i = 0; i < head.length; i++)
+            pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: ptext(head[i], size: size, bold: true, color: PdfColors.white, align: right.contains(i) ? pw.TextAlign.right : null))
+        ],
       ),
       for (var r = 0; r < body.length; r++)
         pw.TableRow(
           decoration: pw.BoxDecoration(color: r.isOdd ? const PdfColor.fromInt(0xFFF3F4F6) : null),
-          children: [for (var i = 0; i < body[r].length; i++) pw.Padding(padding: const pw.EdgeInsets.all(4), child: ptext(body[r][i], size: size, align: right.contains(i) ? pw.TextAlign.right : null))],
+          children: [
+            for (var i = 0; i < body[r].length; i++)
+              pw.Padding(padding: const pw.EdgeInsets.all(4), child: ptext(body[r][i], size: size, align: right.contains(i) ? pw.TextAlign.right : null))
+          ],
         ),
     ],
   );
@@ -132,7 +140,11 @@ Future<void> shareManyBytes(List<({List<int> bytes, String name, String mime})> 
 }
 
 Future<void> shareFile(File f, {String? text}) async {
-  final mime = f.path.endsWith('.pdf') ? 'application/pdf' : f.path.endsWith('.xlsx') ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : null;
+  final mime = f.path.endsWith('.pdf')
+      ? 'application/pdf'
+      : f.path.endsWith('.xlsx')
+          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          : null;
   await Share.shareXFiles([XFile(f.path, mimeType: mime)], text: text);
 }
 
@@ -151,7 +163,11 @@ Future<void> shareExcel(String fileName, Map<String, List<List<Object?>>> sheets
     for (final r in e.value) {
       sh.appendRow([
         for (final c in r)
-          c == null ? xl.TextCellValue('') : c is num ? (c is int ? xl.IntCellValue(c) : xl.DoubleCellValue(c.toDouble())) : xl.TextCellValue('$c'),
+          c == null
+              ? xl.TextCellValue('')
+              : c is num
+                  ? (c is int ? xl.IntCellValue(c) : xl.DoubleCellValue(c.toDouble()))
+                  : xl.TextCellValue('$c'),
       ]);
     }
     i++;

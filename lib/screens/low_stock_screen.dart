@@ -24,9 +24,10 @@ class _LowStockScreenState extends State<LowStockScreen> {
   @override
   Widget build(BuildContext context) {
     return AsyncBody<List<Map<String, dynamic>>>(
-      load: () async => rows(await db.from('shop_products_safe').select('id,name,image_url,stock,min_stock,price,purchase_price').eq('is_deleted', false).order('stock'))
-          .where((p) => toNum(p['stock']) <= 0 || (toNum(p['min_stock']) > 0 && toNum(p['stock']) <= toNum(p['min_stock'])))
-          .toList(),
+      load: () async =>
+          rows(await db.from('shop_products_safe').select('id,name,image_url,stock,min_stock,price,purchase_price').eq('is_deleted', false).order('stock'))
+              .where((p) => toNum(p['stock']) <= 0 || (toNum(p['min_stock']) > 0 && toNum(p['stock']) <= toNum(p['min_stock'])))
+              .toList(),
       builder: (context, all, reload) {
         var neg = 0, zero = 0, low = 0;
         for (final p in all) {
@@ -51,93 +52,123 @@ class _LowStockScreenState extends State<LowStockScreen> {
           Panel(
             padding: const EdgeInsets.all(8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 18), hintText: tr('Search by product')), onChanged: (v) => setState(() => q = v.trim())),
+              TextField(
+                  decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 18), hintText: tr('Search by product')),
+                  onChanged: (v) => setState(() => q = v.trim())),
               const SizedBox(height: 8),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
-                  for (final b in [['all', 'All', all.length], ['negative', 'Negative', neg], ['zero', 'Zero', zero], ['low', 'Low', low]])
-                    Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
+                  for (final b in [
+                    ['all', 'All', all.length],
+                    ['negative', 'Negative', neg],
+                    ['zero', 'Zero', zero],
+                    ['low', 'Low', low]
+                  ])
+                    Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoicePill(
+                            label: Text('${tr('${b[1]}')} (${b[2]})'), selected: bucket == b[0], onSelected: (_) => setState(() => bucket = '${b[0]}'))),
                 ]),
               ),
             ]),
           ),
           const SizedBox(height: 4),
           if (list.isEmpty) EmptyState('All stock levels look good.'),
-          MoreRows(count: list.length, row: (i) {
- final p = list[i];
- return () {
-              final st = toNum(p['stock']);
-              final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
-              const orange = Color(0xFFEA580C);
-              final badge = st < 0 ? 'Negative stock' : (st == 0 ? 'Out of stock' : 'Low stock');
-              Widget kv(String k, String v) => Text.rich(TextSpan(children: [
-                    TextSpan(text: '${tr(k)}: ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                    TextSpan(text: v, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  ]));
-              return Panel(
-                color: const Color(0xFFFFF7ED),
-                borderColor: orange.withValues(alpha: .35),
-                padding: const EdgeInsets.all(10),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: 50,
-                        height: 50,
-                        color: AppColors.soft,
-                        child: '${p['image_url'] ?? ''}'.startsWith('http')
-                            ? Image.network('${p['image_url']}', cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted))
-                            : Icon(Lucide.package, color: AppColors.muted),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(children: [
-                          Expanded(child: Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(color: st < 0 ? AppColors.danger : orange, borderRadius: BorderRadius.circular(99)),
-                            child: Text(tr(badge), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+          MoreRows(
+              count: list.length,
+              row: (i) {
+                final p = list[i];
+                return () {
+                  final st = toNum(p['stock']);
+                  final cost = toNum(p['purchase_price']) != 0 ? toNum(p['purchase_price']) : toNum(p['price']);
+                  const orange = Color(0xFFEA580C);
+                  final badge = st < 0 ? 'Negative stock' : (st == 0 ? 'Out of stock' : 'Low stock');
+                  Widget kv(String k, String v) => Text.rich(TextSpan(children: [
+                        TextSpan(text: '${tr(k)}: ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        TextSpan(text: v, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      ]));
+                  return Panel(
+                    color: const Color(0xFFFFF7ED),
+                    borderColor: orange.withValues(alpha: .35),
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            width: 50,
+                            height: 50,
+                            color: AppColors.soft,
+                            child: '${p['image_url'] ?? ''}'.startsWith('http')
+                                ? Image.network('${p['image_url']}',
+                                    cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, color: AppColors.muted))
+                                : Icon(Lucide.package, color: AppColors.muted),
                           ),
-                        ]),
-                        const SizedBox(height: 4),
-                        Row(children: [
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [kv('Stock', num2(st)), kv('Cost', sar(cost))])),
-                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [kv('Sale', sar(p['price'])), kv('Value', sar((st < 0 ? 0 : st) * cost))])),
-                        ]),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Expanded(
+                                  child:
+                                      Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(color: st < 0 ? AppColors.danger : orange, borderRadius: BorderRadius.circular(99)),
+                                child: Text(tr(badge), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                              ),
+                            ]),
+                            const SizedBox(height: 4),
+                            Row(children: [
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [kv('Stock', num2(st)), kv('Cost', sar(cost))])),
+                              Expanded(
+                                  child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [kv('Sale', sar(p['price'])), kv('Value', sar((st < 0 ? 0 : st) * cost))])),
+                            ]),
+                          ]),
+                        ),
                       ]),
-                    ),
-                  ]),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 6, runSpacing: 4, children: [
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600), backgroundColor: AppColors.card),
-                      onPressed: () => _edit(p, reload),
-                      icon: const Icon(Lucide.pencil, size: 15),
-                      label: Text(tr('Edit stock')),
-                    ),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
-                      onPressed: () => _openProduct(p, reload),
-                      icon: const Icon(Lucide.package, size: 15),
-                      label: Text(tr('Open product')),
-                    ),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
-                      onPressed: () async {
-                        if (await openPos(context, 'purchase')) reload();
-                      },
-                      icon: const Icon(Lucide.plus, size: 15),
-                      label: Text(tr('Create purchase')),
-                    ),
-                  ]),
-                ]),
-              );
-            }();
- }),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: [
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(40, 34),
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600),
+                              backgroundColor: AppColors.card),
+                          onPressed: () => _edit(p, reload),
+                          icon: const Icon(Lucide.pencil, size: 15),
+                          label: Text(tr('Edit stock')),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                              minimumSize: const Size(40, 34),
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600),
+                              foregroundColor: AppColors.foreground),
+                          onPressed: () => _openProduct(p, reload),
+                          icon: const Icon(Lucide.package, size: 15),
+                          label: Text(tr('Open product')),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                              minimumSize: const Size(40, 34),
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600),
+                              foregroundColor: AppColors.foreground),
+                          onPressed: () async {
+                            if (await openPos(context, 'purchase')) reload();
+                          },
+                          icon: const Icon(Lucide.plus, size: 15),
+                          label: Text(tr('Create purchase')),
+                        ),
+                      ]),
+                    ]),
+                  );
+                }();
+              }),
         ]);
       },
     );

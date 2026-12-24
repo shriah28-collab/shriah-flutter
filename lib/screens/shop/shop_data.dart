@@ -40,8 +40,8 @@ class ShopData {
     final by = e['created_by']?.toString();
     if (by != null) {
       final p = profiles[by];
-      final nm = [p?['full_name'], p?['username'], (p?['email'] as String?)?.split('@').first]
-          .firstWhere((x) => x != null && '$x'.isNotEmpty, orElse: () => null);
+      final nm =
+          [p?['full_name'], p?['username'], (p?['email'] as String?)?.split('@').first].firstWhere((x) => x != null && '$x'.isNotEmpty, orElse: () => null);
       if (nm != null) return '$nm';
       final r = roles[by] ?? [];
       return (r.contains('admin') || r.contains('super_admin')) ? 'Admin' : 'Unknown Cashier';
@@ -68,8 +68,22 @@ class ShopData {
     final r = await Future.wait<dynamic>([
       list('Shops', () => db.from('shops').select().eq('is_deleted', false)),
       list('Cashiers', () => db.from('cashiers').select().eq('is_deleted', false).order('name')),
-      list('Shop entries', () => fetchAllRows(() => since(db.from('shop_entries').select().eq('is_deleted', false), 'txn_date').order('txn_date', ascending: false).order('created_at', ascending: false).order('id'), complete: true)),
-      list('Deliveries', () => fetchAllRows(() => since(db.from('shop_deliveries').select(), 'entry_date').order('entry_date', ascending: false).order('created_at', ascending: false).order('id'), complete: true)),
+      list(
+          'Shop entries',
+          () => fetchAllRows(
+              () => since(db.from('shop_entries').select().eq('is_deleted', false), 'txn_date')
+                  .order('txn_date', ascending: false)
+                  .order('created_at', ascending: false)
+                  .order('id'),
+              complete: true)),
+      list(
+          'Deliveries',
+          () => fetchAllRows(
+              () => since(db.from('shop_deliveries').select(), 'entry_date')
+                  .order('entry_date', ascending: false)
+                  .order('created_at', ascending: false)
+                  .order('id'),
+              complete: true)),
       list('Names', () => db.from('profiles').select('id, full_name, username, email')),
       list('Roles', () => db.from('user_roles').select('user_id, role')),
     ]);

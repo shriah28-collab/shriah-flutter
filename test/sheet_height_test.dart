@@ -8,13 +8,18 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
-      home: Builder(builder: (c) => TextButton(
-            onPressed: () => pushSheet<void>(
-              c,
-              (c) => Scaffold(key: const Key('form'), appBar: const SheetBar(title: Text('Form')), bottomNavigationBar: const SizedBox(height: 60), body: searchOnTop ? Column(children: [const SizedBox(height: 50), Expanded(child: body(c))]) : body(c)),
-            ),
-            child: const Text('open'),
-          )),
+      home: Builder(
+          builder: (c) => TextButton(
+                onPressed: () => pushSheet<void>(
+                  c,
+                  (c) => Scaffold(
+                      key: const Key('form'),
+                      appBar: const SheetBar(title: Text('Form')),
+                      bottomNavigationBar: const SizedBox(height: 60),
+                      body: searchOnTop ? Column(children: [const SizedBox(height: 50), Expanded(child: body(c))]) : body(c)),
+                ),
+                child: const Text('open'),
+              )),
     ));
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
@@ -25,10 +30,12 @@ void main() {
   testWidgets('short form opens as high as its content and grows with it', (t) async {
     var size = 200.0;
     late StateSetter set;
-    await open(t, (_) => StatefulBuilder(builder: (_, s) {
-          set = s;
-          return ListView(padding: EdgeInsets.zero, children: [SizedBox(height: size)]);
-        }));
+    await open(
+        t,
+        (_) => StatefulBuilder(builder: (_, s) {
+              set = s;
+              return ListView(padding: EdgeInsets.zero, children: [SizedBox(height: size)]);
+            }));
     expect(h(t), closeTo(56 + 200 + 60, 2));
     set(() => size = 350);
     await t.pumpAndSettle(const Duration(milliseconds: 120));

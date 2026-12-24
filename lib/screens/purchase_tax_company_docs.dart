@@ -33,7 +33,8 @@ class _CompanyDocsState extends State<_CompanyDocs> {
     if (f.bytes.length > 10 * 1024 * 1024) return toast('File is larger than 10 MB.', error: true);
     safeSet(() => busy = true);
     try {
-      final path = '${widget.companyId}/${replace?['doc_type'] ?? docType}/${DateTime.now().microsecondsSinceEpoch}-${f.name.replaceAll(RegExp(r'[^\w.()-]'), '_')}';
+      final path =
+          '${widget.companyId}/${replace?['doc_type'] ?? docType}/${DateTime.now().microsecondsSinceEpoch}-${f.name.replaceAll(RegExp(r'[^\w.()-]'), '_')}';
       await db.storage.from(bucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: f.contentType));
       final meta = {'file_path': path, 'file_name': f.name, 'file_size': f.bytes.length, 'mime_type': f.contentType};
       if (replace != null) {
@@ -65,7 +66,8 @@ class _CompanyDocsState extends State<_CompanyDocs> {
   }
 
   Future<void> _remove(Map d) async {
-    if (!await confirm(context, 'Remove document?', message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true)) return;
+    if (!await confirm(context, 'Remove document?', message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true))
+      return;
     try {
       await mustChange(db.from('pt_company_documents').delete().eq('id', d['id']));
       try {
@@ -88,7 +90,8 @@ class _CompanyDocsState extends State<_CompanyDocs> {
       if (widget.canEdit)
         Row(children: [
           Expanded(
-            child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+            child: DropdownButtonFormField<String>(
+              icon: const Icon(Lucide.chevronDown, size: 16),
               isExpanded: true,
               initialValue: docType,
               items: [for (final e in _ptDocTypes.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value), overflow: TextOverflow.ellipsis))],
@@ -98,7 +101,10 @@ class _CompanyDocsState extends State<_CompanyDocs> {
           const SizedBox(width: 6),
           OutlinedButton.icon(onPressed: busy ? null : _upload, icon: const Icon(Lucide.upload, size: 16), label: Text(tr('Upload'))),
         ]),
-      if (docs!.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(tr('No documents attached yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+      if (docs!.isEmpty)
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(tr('No documents attached yet.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
       for (final d in docs!)
         ListTile(
           dense: true,
@@ -109,8 +115,16 @@ class _CompanyDocsState extends State<_CompanyDocs> {
           onTap: () => _open(d),
           trailing: widget.canEdit
               ? Wrap(children: [
-                  IconButton(tooltip: tr('Replace'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.upload, size: 18), onPressed: busy ? null : () => _upload(replace: d)),
-                  IconButton(tooltip: tr('Delete'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.trash2, size: 18, color: AppColors.danger), onPressed: () => _remove(d)),
+                  IconButton(
+                      tooltip: tr('Replace'),
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Lucide.upload, size: 18),
+                      onPressed: busy ? null : () => _upload(replace: d)),
+                  IconButton(
+                      tooltip: tr('Delete'),
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Lucide.trash2, size: 18, color: AppColors.danger),
+                      onPressed: () => _remove(d)),
                 ])
               : null,
         ),

@@ -17,13 +17,32 @@ import '../../core/num_input.dart';
 import '../../data/books.dart';
 
 const _headerMap = {
-  'date': 'date', 'txn date': 'date', 'transaction date': 'date', 'sale date': 'date',
-  'shop': 'shopName', 'shop name': 'shopName', 'store': 'shopName', 'store name': 'shopName',
-  'cashier': 'cashierName', 'cashier name': 'cashierName', 'employee': 'cashierName',
-  'pos': 'posSale', 'pos sale': 'posSale', 'pos sales': 'posSale',
-  'cash': 'cashSale', 'cash sale': 'cashSale', 'cash sales': 'cashSale',
-  'bank': 'bankSale', 'bank sale': 'bankSale', 'bank sales': 'bankSale', 'card': 'bankSale', 'card sale': 'bankSale',
-  'credit': 'creditSale', 'credit sale': 'creditSale', 'credit sales': 'creditSale', 'due': 'creditSale',
+  'date': 'date',
+  'txn date': 'date',
+  'transaction date': 'date',
+  'sale date': 'date',
+  'shop': 'shopName',
+  'shop name': 'shopName',
+  'store': 'shopName',
+  'store name': 'shopName',
+  'cashier': 'cashierName',
+  'cashier name': 'cashierName',
+  'employee': 'cashierName',
+  'pos': 'posSale',
+  'pos sale': 'posSale',
+  'pos sales': 'posSale',
+  'cash': 'cashSale',
+  'cash sale': 'cashSale',
+  'cash sales': 'cashSale',
+  'bank': 'bankSale',
+  'bank sale': 'bankSale',
+  'bank sales': 'bankSale',
+  'card': 'bankSale',
+  'card sale': 'bankSale',
+  'credit': 'creditSale',
+  'credit sale': 'creditSale',
+  'credit sales': 'creditSale',
+  'due': 'creditSale',
 };
 
 String _norm(String h) => h.toLowerCase().trim().replaceAll(RegExp(r'[_\-]+'), ' ').replaceAll(RegExp(r'\s+'), ' ');
@@ -52,7 +71,8 @@ String _parseDate(dynamic v) {
 }
 
 /// Empty = 0. Something that is not a number is an error on that row, never a silent 0.
-double? _parseNum(dynamic v) => v is num ? v.toDouble() : ('${v ?? ''}'.trim().isEmpty ? 0 : parseNum('$v'.replaceAll(RegExp(r'(sar|sr|ر\.?س\.?|ريال)', caseSensitive: false), '').trim()));
+double? _parseNum(dynamic v) =>
+    v is num ? v.toDouble() : ('${v ?? ''}'.trim().isEmpty ? 0 : parseNum('$v'.replaceAll(RegExp(r'(sar|sr|ر\.?س\.?|ريال)', caseSensitive: false), '').trim()));
 
 dynamic _cell(Data? c) {
   final v = c?.value;
@@ -153,7 +173,9 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       } else {
         final ex = Excel.decodeBytes(file.bytes!);
         final sheet = ex.tables.values.first;
-        table = [for (final r in sheet.rows) [for (final c in r) _cell(c)]];
+        table = [
+          for (final r in sheet.rows) [for (final c in r) _cell(c)]
+        ];
       }
       if (table.length < 2) return toast('File has no rows', error: true);
       final header = [for (final h in table.first) _headerMap[_norm('${h ?? ''}')]];
@@ -172,8 +194,11 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       for (var i = 1; i < table.length; i++) {
         final row = table[i];
         if (row.every((c) => c == null || '$c'.trim().isEmpty)) continue;
-        final amounts = [for (final f in const ['posSale', 'cashSale', 'bankSale', 'creditSale']) _parseNum(get(row, f))];
-        final x = _Row(i + 1, _parseDate(get(row, 'date')), '${get(row, 'shopName') ?? ''}'.trim(), '${get(row, 'cashierName') ?? ''}'.trim(), amounts[0] ?? 0, amounts[1] ?? 0, amounts[2] ?? 0, amounts[3] ?? 0);
+        final amounts = [
+          for (final f in const ['posSale', 'cashSale', 'bankSale', 'creditSale']) _parseNum(get(row, f))
+        ];
+        final x = _Row(i + 1, _parseDate(get(row, 'date')), '${get(row, 'shopName') ?? ''}'.trim(), '${get(row, 'cashierName') ?? ''}'.trim(), amounts[0] ?? 0,
+            amounts[1] ?? 0, amounts[2] ?? 0, amounts[3] ?? 0);
         if (amounts.contains(null)) x.errors.add('An amount is not a number');
         if (x.date.isNotEmpty && x.date.compareTo(riyadhToday()) > 0) x.errors.add('The date is in the future');
         if (x.date.isEmpty) x.errors.add('Invalid/missing date');
@@ -189,9 +214,20 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       }
       final dates = parsed.where((x) => x.date.isNotEmpty).map((x) => x.date).toList()..sort();
       if (dates.isNotEmpty) {
-        final ex = rows(await fetchAllRows(() => db.from('shop_entries').select('txn_date,shop_id,cashier_id,cash_sale,bank_sale,credit_sale').eq('entry_type', 'sale').eq('is_deleted', false).gte('txn_date', dates.first).lte('txn_date', dates.last).order('id')));
+        final ex = rows(await fetchAllRows(() => db
+            .from('shop_entries')
+            .select('txn_date,shop_id,cashier_id,cash_sale,bank_sale,credit_sale')
+            .eq('entry_type', 'sale')
+            .eq('is_deleted', false)
+            .gte('txn_date', dates.first)
+            .lte('txn_date', dates.last)
+            .order('id')));
         String key(String d, String? s, String? c, double t) => '$d|$s|${c ?? ''}|${t.toStringAsFixed(2)}';
-        final dup = {for (final e in ex) key('${e['txn_date']}', '${e['shop_id']}', e['cashier_id']?.toString(), toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']).toDouble())};
+        final dup = {
+          for (final e in ex)
+            key('${e['txn_date']}', '${e['shop_id']}', e['cashier_id']?.toString(),
+                toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']).toDouble())
+        };
         for (final x in parsed.where((x) => x.errors.isEmpty)) {
           if (!dup.add(key(x.date, x.shopId, x.cashierId, x.total))) {
             x.duplicate = true;
@@ -220,14 +256,25 @@ class _ShopImportPageState extends State<_ShopImportPage> {
     for (var i = 0; i < valid.length; i += 25) {
       final batch = valid.skip(i).take(25).toList();
       Future<void> send(List<_Row> l) => Books.shopEntries.addAll([
-          for (final x in l)
-            {
-              'id': x.id,
-              'txn_date': x.date, 'shop_id': x.shopId, 'cashier_id': x.cashierId, 'entry_type': 'sale',
-              'pos_sale': x.pos, 'cash_sale': x.cash, 'bank_sale': x.bank, 'credit_sale': x.credit, 'difference': x.diff,
-              'purchase_amount': 0, 'expense_amount': 0, 'withdraw_amount': 0, 'notes': 'Imported from file', 'created_by': AppSession.instance.user!.id,
-            },
-        ]);
+            for (final x in l)
+              {
+                'id': x.id,
+                'txn_date': x.date,
+                'shop_id': x.shopId,
+                'cashier_id': x.cashierId,
+                'entry_type': 'sale',
+                'pos_sale': x.pos,
+                'cash_sale': x.cash,
+                'bank_sale': x.bank,
+                'credit_sale': x.credit,
+                'difference': x.diff,
+                'purchase_amount': 0,
+                'expense_amount': 0,
+                'withdraw_amount': 0,
+                'notes': 'Imported from file',
+                'created_by': AppSession.instance.user!.id,
+              },
+          ]);
       try {
         await send(batch);
         ok += batch.length;
@@ -260,16 +307,21 @@ class _ShopImportPageState extends State<_ShopImportPage> {
   Widget _box(List<Widget> children, {Color? tone, EdgeInsets padding = const EdgeInsets.all(12)}) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: padding,
-        decoration: BoxDecoration(color: (tone ?? AppColors.soft).withValues(alpha: tone == null ? .3 : .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone?.withValues(alpha: .3) ?? AppColors.border)),
+        decoration: BoxDecoration(
+            color: (tone ?? AppColors.soft).withValues(alpha: tone == null ? .3 : .05),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: tone?.withValues(alpha: .3) ?? AppColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       );
 
   Widget _stat(String label, int v, Color tone) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: .3))),
+          decoration:
+              BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: .3))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: .5, color: AppColors.muted)),
+            Text(tr(label).toUpperCase(),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: .5, color: AppColors.muted)),
             Text('$v', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           ]),
         ),
@@ -289,7 +341,8 @@ class _ShopImportPageState extends State<_ShopImportPage> {
   }
 
   Widget _tableView() {
-    Text c(String t, {Color? color, bool bold = false}) => Text(t.isEmpty ? '—' : t, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: color));
+    Text c(String t, {Color? color, bool bold = false}) =>
+        Text(t.isEmpty ? '—' : t, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: color));
     DataColumn h(String t, {bool n = false}) => DataColumn(numeric: n, label: Text(tr(t), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)));
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .4),
@@ -306,11 +359,24 @@ class _ShopImportPageState extends State<_ShopImportPage> {
             columnSpacing: 16,
             horizontalMargin: 10,
             headingRowColor: WidgetStatePropertyAll(AppColors.soft),
-            columns: [h('#'), h('Date'), h('Shop'), h('Cashier'), h('POS', n: true), h('Cash', n: true), h('Bank', n: true), h('Credit', n: true), h('Total', n: true), h('+/-', n: true), h('Status')],
+            columns: [
+              h('#'),
+              h('Date'),
+              h('Shop'),
+              h('Cashier'),
+              h('POS', n: true),
+              h('Cash', n: true),
+              h('Bank', n: true),
+              h('Credit', n: true),
+              h('Total', n: true),
+              h('+/-', n: true),
+              h('Status')
+            ],
             rows: [
               for (final x in rowsP)
                 DataRow(
-                  color: WidgetStatePropertyAll(x.errors.isNotEmpty ? AppColors.danger.withValues(alpha: .05) : (x.duplicate ? AppColors.warning.withValues(alpha: .05) : null)),
+                  color: WidgetStatePropertyAll(
+                      x.errors.isNotEmpty ? AppColors.danger.withValues(alpha: .05) : (x.duplicate ? AppColors.warning.withValues(alpha: .05) : null)),
                   cells: [
                     DataCell(c('${x.idx}', color: AppColors.muted)),
                     DataCell(c(x.date, color: x.date.isEmpty ? AppColors.danger : null)),
@@ -369,7 +435,8 @@ class _ShopImportPageState extends State<_ShopImportPage> {
                     ]),
                   ),
                   const SizedBox(width: 8),
-                  OutlinedButton.icon(onPressed: () => _template().catchError((e) => toastError(e)), icon: const Icon(Lucide.download, size: 14), label: Text(tr('Template'))),
+                  OutlinedButton.icon(
+                      onPressed: () => _template().catchError((e) => toastError(e)), icon: const Icon(Lucide.download, size: 14), label: Text(tr('Template'))),
                 ]),
               ]),
               _box([
@@ -382,13 +449,19 @@ class _ShopImportPageState extends State<_ShopImportPage> {
               Row(children: [
                 Expanded(
                   child: Text.rich(
-                    TextSpan(children: [TextSpan(text: fileName, style: const TextStyle(fontWeight: FontWeight.w600)), TextSpan(text: ' · ${rowsP.length} ${tr('rows')}', style: TextStyle(color: AppColors.muted))]),
+                    TextSpan(children: [
+                      TextSpan(text: fileName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TextSpan(text: ' · ${rowsP.length} ${tr('rows')}', style: TextStyle(color: AppColors.muted))
+                    ]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
-                TextButton.icon(onPressed: () => setState(() => stage = 'upload'), icon: const Icon(Lucide.x, size: 13), label: Text(tr('Change file'), style: const TextStyle(fontSize: 13))),
+                TextButton.icon(
+                    onPressed: () => setState(() => stage = 'upload'),
+                    icon: const Icon(Lucide.x, size: 13),
+                    label: Text(tr('Change file'), style: const TextStyle(fontSize: 13))),
               ]),
               const SizedBox(height: 6),
               Row(children: [
@@ -412,7 +485,8 @@ class _ShopImportPageState extends State<_ShopImportPage> {
               _tableView(),
               if (bad.isNotEmpty)
                 _box(tone: AppColors.danger, [
-                  Text('${bad.length} ${tr('row(s) will be skipped:')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
+                  Text('${bad.length} ${tr('row(s) will be skipped:')}',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
                   for (final x in bad.take(5)) Text('${tr('Row')} ${x.idx}: ${x.errors.map(tr).join('; ')}', style: grey),
                   if (bad.length > 5) Text('… +${bad.length - 5}', style: grey),
                 ]),
@@ -431,11 +505,16 @@ class _ShopImportPageState extends State<_ShopImportPage> {
             if (stage == 'done' && result != null) ...[
               const SizedBox(height: 16),
               Center(
-                child: Container(width: 56, height: 56, decoration: BoxDecoration(shape: BoxShape.circle, color: _green.withValues(alpha: .15)), child: const Icon(Lucide.circleCheck, size: 28, color: _green)),
+                child: Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: _green.withValues(alpha: .15)),
+                    child: const Icon(Lucide.circleCheck, size: 28, color: _green)),
               ),
               const SizedBox(height: 12),
               Text(tr('Import complete'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-              Text('${result!.ok} ${tr('imported')} · ${result!.failed.length} ${tr('failed')}', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              Text('${result!.ok} ${tr('imported')} · ${result!.failed.length} ${tr('failed')}',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
               const SizedBox(height: 16),
               if (result!.failed.isNotEmpty)
                 _box(tone: AppColors.danger, [
@@ -453,7 +532,9 @@ class _ShopImportPageState extends State<_ShopImportPage> {
             if (stage != 'done') Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel')))),
             if (stage == 'preview') ...[
               const SizedBox(width: 12),
-              Expanded(child: FilledButton(key: const Key('si-import'), onPressed: valid.isEmpty ? null : _import, child: Text('${tr('Import')} ${valid.length} ${tr('valid')}'))),
+              Expanded(
+                  child: FilledButton(
+                      key: const Key('si-import'), onPressed: valid.isEmpty ? null : _import, child: Text('${tr('Import')} ${valid.length} ${tr('valid')}'))),
             ],
             if (stage == 'done') Expanded(child: FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Done')))),
           ]),

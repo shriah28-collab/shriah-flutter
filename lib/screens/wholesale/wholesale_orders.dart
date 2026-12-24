@@ -1,10 +1,21 @@
 part of 'wholesale_screen.dart';
 
 // ---------------- Orders (store-admin/orders-tab.tsx) ----------------
-const _orderStatuses = [('pending', 'Pending'), ('backorder', 'Backorder / Pre-Order'), ('confirmed', 'Confirmed'), ('preparing', 'Preparing'), ('delivered', 'Delivered'), ('cancelled', 'Cancelled')];
+const _orderStatuses = [
+  ('pending', 'Pending'),
+  ('backorder', 'Backorder / Pre-Order'),
+  ('confirmed', 'Confirmed'),
+  ('preparing', 'Preparing'),
+  ('delivered', 'Delivered'),
+  ('cancelled', 'Cancelled')
+];
 const _statusColors = {
-  'pending': AppColors.warning, 'backorder': Color(0xFFC2410C), 'confirmed': Color(0xFF1D4ED8),
-  'preparing': Color(0xFF7E22CE), 'delivered': AppColors.success, 'cancelled': AppColors.danger,
+  'pending': AppColors.warning,
+  'backorder': Color(0xFFC2410C),
+  'confirmed': Color(0xFF1D4ED8),
+  'preparing': Color(0xFF7E22CE),
+  'delivered': AppColors.success,
+  'cancelled': AppColors.danger,
 };
 
 class OrdersTab extends StatefulWidget {
@@ -22,18 +33,35 @@ class _OrdersTabState extends State<OrdersTab> {
 
   void _whatsApp(Map<String, dynamic> o) {
     final msg = [
-      '🛒 *New Order*', 'Order #: ${o['order_number']}', 'Customer: ${o['customer_name'] ?? ''}', 'Mobile: ${o['customer_mobile'] ?? ''}', '', '*Items:*',
+      '🛒 *New Order*',
+      'Order #: ${o['order_number']}',
+      'Customer: ${o['customer_name'] ?? ''}',
+      'Mobile: ${o['customer_mobile'] ?? ''}',
+      '',
+      '*Items:*',
       for (final it in _items(o)) '• ${it['name']} × ${it['qty']} = SAR ${(toNum(it['qty']) * toNum(it['price'])).toStringAsFixed(2)}',
-      '', '*Total:* SAR ${toNum(o['total']).toStringAsFixed(2)}', 'Status: ${o['status']}',
+      '',
+      '*Total:* SAR ${toNum(o['total']).toStringAsFixed(2)}',
+      'Status: ${o['status']}',
     ].join('\n');
-    launchUrl(Uri.parse('https://wa.me/${normalizeMobile('${o['customer_mobile'] ?? ''}')}?text=${Uri.encodeComponent(msg)}'), mode: LaunchMode.externalApplication);
+    launchUrl(Uri.parse('https://wa.me/${normalizeMobile('${o['customer_mobile'] ?? ''}')}?text=${Uri.encodeComponent(msg)}'),
+        mode: LaunchMode.externalApplication);
   }
 
   Future<void> _delete(Map<String, dynamic> o) async {
-    if (!await confirm(context, 'Delete Order?', message: 'This order will move to Recycle Bin. You can restore it later.', ok: 'Delete Order', tone: ConfirmTone.warning, details: [
-      ('Order No', '#${o['order_number']}'), ('Customer', '${o['customer_name'] ?? ''}'), ('Mobile', '${o['customer_mobile'] ?? '—'}'),
-      ('Total', sar(o['total'])), ('Items', '${_items(o).length}'), ('Date', fmtDateTime(o['created_at'])), ('Status', tr('${o['status']}')),
-    ])) {
+    if (!await confirm(context, 'Delete Order?',
+        message: 'This order will move to Recycle Bin. You can restore it later.',
+        ok: 'Delete Order',
+        tone: ConfirmTone.warning,
+        details: [
+          ('Order No', '#${o['order_number']}'),
+          ('Customer', '${o['customer_name'] ?? ''}'),
+          ('Mobile', '${o['customer_mobile'] ?? '—'}'),
+          ('Total', sar(o['total'])),
+          ('Items', '${_items(o).length}'),
+          ('Date', fmtDateTime(o['created_at'])),
+          ('Status', tr('${o['status']}')),
+        ])) {
       return;
     }
     try {
@@ -53,10 +81,16 @@ class _OrdersTabState extends State<OrdersTab> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Text('#${o['order_number']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)), const SizedBox(width: 8), Flexible(child: _badge(o))]),
+              Row(children: [
+                Text('#${o['order_number']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(width: 8),
+                Flexible(child: _badge(o))
+              ]),
               const SizedBox(height: 2),
-              Text('${o['customer_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-              Text('${o['customer_mobile'] ?? ''} · ${_items(o).length} ${tr('items')} · ${fmtDateTime(o['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('${o['customer_name'] ?? ''}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+              Text('${o['customer_mobile'] ?? ''} · ${_items(o).length} ${tr('items')} · ${fmtDateTime(o['created_at'])}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
@@ -74,7 +108,14 @@ class _OrdersTabState extends State<OrdersTab> {
                 menuItem('status', Lucide.refreshCw, 'Change Status'),
                 menuItem('share', Lucide.messageCircle, 'Share WhatsApp'),
                 if (AppSession.instance.access!.isAdmin)
-                  PopupMenuItem(value: 'delete', height: 42, child: Row(children: [const Icon(Lucide.trash2, size: 17, color: _rose), const SizedBox(width: 9), Text(tr('Delete Order'), style: const TextStyle(fontSize: 14, color: _rose))])),
+                  PopupMenuItem(
+                      value: 'delete',
+                      height: 42,
+                      child: Row(children: [
+                        const Icon(Lucide.trash2, size: 17, color: _rose),
+                        const SizedBox(width: 9),
+                        Text(tr('Delete Order'), style: const TextStyle(fontSize: 14, color: _rose))
+                      ])),
               ],
             ),
           ),
@@ -86,9 +127,14 @@ class _OrdersTabState extends State<OrdersTab> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
           child: Row(children: [
-            SizedBox(width: 196, child: SelectBox(value: status, options: const [('all', 'All statuses'), ..._orderStatuses], onChanged: (v) => setState(() => status = v))),
+            SizedBox(
+                width: 196,
+                child: SelectBox(value: status, options: const [('all', 'All statuses'), ..._orderStatuses], onChanged: (v) => setState(() => status = v))),
             const SizedBox(width: 8),
-            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero), onPressed: () => _k.currentState?.reload(), child: const Icon(Lucide.refreshCw, size: 16)),
+            OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero),
+                onPressed: () => _k.currentState?.reload(),
+                child: const Icon(Lucide.refreshCw, size: 16)),
           ]),
         ),
         Expanded(
@@ -102,7 +148,10 @@ class _OrdersTabState extends State<OrdersTab> {
                 return rows(await q.order('created_at', ascending: false).limit(200));
               },
               builder: (context, data, reload) => ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 90), children: [
-                if (data.isEmpty) Panel(padding: const EdgeInsets.all(36), child: Text(tr('No orders yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+                if (data.isEmpty)
+                  Panel(
+                      padding: const EdgeInsets.all(36),
+                      child: Text(tr('No orders yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
                 for (final o in data) _card(o),
               ]),
             ),
@@ -114,7 +163,9 @@ class _OrdersTabState extends State<OrdersTab> {
     final small = TextStyle(fontSize: 12, color: AppColors.muted);
     Widget kv(String l, dynamic v) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), style: small), Text('${v ?? '—'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(tr(l), style: small), Text('${v ?? '—'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))]),
         );
     showDialog<void>(
       context: context,
@@ -122,7 +173,9 @@ class _OrdersTabState extends State<OrdersTab> {
         title: Text('${tr('Order')} #${o['order_number']}'),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: kv('Customer', o['customer_name'])), const SizedBox(width: 8), Expanded(child: kv('Mobile', o['customer_mobile']))]),
+            Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: kv('Customer', o['customer_name'])), const SizedBox(width: 8), Expanded(child: kv('Mobile', o['customer_mobile']))]),
             if ('${o['customer_address'] ?? ''}'.isNotEmpty) kv('Address', o['customer_address']),
             if ('${o['notes'] ?? ''}'.isNotEmpty) kv('Customer notes', o['notes']),
             Text(tr('Status'), style: small),
@@ -152,9 +205,13 @@ class _OrdersTabState extends State<OrdersTab> {
                   Padding(
                     padding: const EdgeInsets.all(9),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(child: Text.rich(TextSpan(style: const TextStyle(fontSize: 13), children: [TextSpan(text: '${it['name']} '), TextSpan(text: '× ${it['qty']}', style: TextStyle(color: AppColors.muted))]))),
+                      Expanded(
+                          child: Text.rich(TextSpan(
+                              style: const TextStyle(fontSize: 13),
+                              children: [TextSpan(text: '${it['name']} '), TextSpan(text: '× ${it['qty']}', style: TextStyle(color: AppColors.muted))]))),
                       const SizedBox(width: 12),
-                      Text('SAR ${(toNum(it['qty']) * toNum(it['price'])).toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                      Text('SAR ${(toNum(it['qty']) * toNum(it['price'])).toStringAsFixed(2)}',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                     ]),
                   ),
                 ],
@@ -162,7 +219,10 @@ class _OrdersTabState extends State<OrdersTab> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(children: [Expanded(child: Text(tr('Total'), style: const TextStyle(fontWeight: FontWeight.w600))), Text(sar(o['total']), style: const TextStyle(fontWeight: FontWeight.w700))]),
+              child: Row(children: [
+                Expanded(child: Text(tr('Total'), style: const TextStyle(fontWeight: FontWeight.w600))),
+                Text(sar(o['total']), style: const TextStyle(fontWeight: FontWeight.w700))
+              ]),
             ),
           ]),
         ),

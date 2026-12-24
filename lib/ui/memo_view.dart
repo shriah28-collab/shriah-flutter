@@ -48,8 +48,6 @@ class MemoView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Resolved(
         value,
-        (url, loading) => loading
-            ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
-            : AttachmentView(url),
+        (url, loading) => loading ? const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())) : AttachmentView(url),
       );
 }

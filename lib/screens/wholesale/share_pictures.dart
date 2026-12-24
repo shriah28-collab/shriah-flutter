@@ -114,7 +114,9 @@ Future<void> sharePaymentReceipt(BuildContext context, Map<String, dynamic> paym
       ]),
       if (note.isNotEmpty) ...[
         const SizedBox(height: 12),
-        _box(color: const Color(0xFFF8FAFC), children: [const Text('NOTE', style: TextStyle(fontSize: 8.5, color: _grey, fontWeight: FontWeight.w700)), Text(note)]),
+        _box(
+            color: const Color(0xFFF8FAFC),
+            children: [const Text('NOTE', style: TextStyle(fontSize: 8.5, color: _grey, fontWeight: FontWeight.w700)), Text(note)]),
       ],
       const SizedBox(height: 14),
       const Text('Thank you for your payment', textAlign: TextAlign.center, style: TextStyle(color: _grey, fontSize: 9)),
@@ -129,12 +131,22 @@ Future<void> shareStatementPicture(BuildContext context, Map<String, dynamic> cu
   const accent = Color(0xFF1D4ED8), soft = Color(0xFFEFF6FF);
   final skip = ledger.length > 40 ? ledger.length - 40 : 0;
   Widget line(List<String> c, {Color? debit, Color? credit, String? sub, bool head = false}) {
-    Widget cell(int flex, String t, {bool right = true, Color? color}) => Expanded(flex: flex, child: Text(t, textAlign: right ? TextAlign.right : TextAlign.left, style: TextStyle(fontSize: head ? 8 : 9.5, fontWeight: FontWeight.w600, color: head ? _grey : color)));
+    Widget cell(int flex, String t, {bool right = true, Color? color}) => Expanded(
+        flex: flex,
+        child: Text(t,
+            textAlign: right ? TextAlign.right : TextAlign.left,
+            style: TextStyle(fontSize: head ? 8 : 9.5, fontWeight: FontWeight.w600, color: head ? _grey : color)));
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 5),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF1F5F9)))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [cell(19, c[0], right: false), cell(27, c[1], right: false), cell(18, c[2], color: debit), cell(18, c[3], color: credit), cell(18, c[4])]),
+        Row(children: [
+          cell(19, c[0], right: false),
+          cell(27, c[1], right: false),
+          cell(18, c[2], color: debit),
+          cell(18, c[3], color: credit),
+          cell(18, c[4])
+        ]),
         if ((sub ?? '').isNotEmpty) Text(sub!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 8, color: _grey)),
       ]),
     );
@@ -150,7 +162,11 @@ Future<void> shareStatementPicture(BuildContext context, Map<String, dynamic> cu
         line([skip == 0 ? 'Opening' : 'Earlier', 'Previous balance', '', '', num2(skip == 0 ? b.opening : ledger[skip - 1]['balance'])]),
         for (final e in ledger.skip(skip))
           line([
-            fmtDate(e['ts']), '${e['label']}', toNum(e['debit']) > 0 ? num2(e['debit']) : '', toNum(e['credit']) > 0 ? num2(e['credit']) : '', num2(e['balance']),
+            fmtDate(e['ts']),
+            '${e['label']}',
+            toNum(e['debit']) > 0 ? num2(e['debit']) : '',
+            toNum(e['credit']) > 0 ? num2(e['credit']) : '',
+            num2(e['balance']),
           ], debit: const Color(0xFFB91C1C), credit: accent, sub: '${e['sub'] ?? ''}'),
       ]),
       const SizedBox(height: 12),

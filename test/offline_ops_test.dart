@@ -10,16 +10,23 @@ void main() {
     final del = opsFor(method: 'DELETE', url: 'https://x.co/rest/v1/shop_deliveries?id=eq.d1', owner: 'u', createdAt: 0);
     expect(del.single.kind, OpKind.delete);
     expect(del.single.id, 'd1');
-    final byFilter = opsFor(method: 'DELETE', url: 'https://x.co/rest/v1/price_compare_import_drafts?created_by=eq.u&updated_at=lt.2026-12-01', owner: 'u', createdAt: 0);
+    final byFilter =
+        opsFor(method: 'DELETE', url: 'https://x.co/rest/v1/price_compare_import_drafts?created_by=eq.u&updated_at=lt.2026-12-01', owner: 'u', createdAt: 0);
     expect(byFilter.single.id, isNull);
     expect(byFilter.single.filter, isNotNull);
-    final up = opsFor(method: 'POST', url: 'https://x.co/rest/v1/price_compare_name_aliases?on_conflict=company_id,invoice_name', body: '{"company_id":"C","invoice_name":"A"}', owner: 'u', createdAt: 0);
+    final up = opsFor(
+        method: 'POST',
+        url: 'https://x.co/rest/v1/price_compare_name_aliases?on_conflict=company_id,invoice_name',
+        body: '{"company_id":"C","invoice_name":"A"}',
+        owner: 'u',
+        createdAt: 0);
     expect(up.single.kind, OpKind.upsert);
     expect(up.single.conflict, ['company_id', 'invoice_name']);
     final pc = opsFor(
       method: 'POST',
       url: 'https://x.co/rest/v1/rpc/pc_save_product',
-      body: '{"_request":"r","_id":"P","_product":{},"_changes":[{"id":"R1","action":"delete"},{"id":"R2","purchase_price":9},{"supplier_name":"S","purchase_price":3}]}',
+      body:
+          '{"_request":"r","_id":"P","_product":{},"_changes":[{"id":"R1","action":"delete"},{"id":"R2","purchase_price":9},{"supplier_name":"S","purchase_price":3}]}',
       owner: 'u',
       createdAt: 0,
       seed: 's',
@@ -27,10 +34,26 @@ void main() {
     expect(pc.map((o) => '${o.table}:${o.kind.name}'), ['price_compare_records:delete', 'price_compare_records:patch', 'price_compare_records:insert']);
     expect(pc.last.row['product_id'], 'P');
     // the same queued save always gives its new price the same id
-    expect(opsFor(method: 'POST', url: 'https://x.co/rest/v1/rpc/pc_save_product', body: '{"_id":"P","_product":{},"_changes":[{"supplier_name":"S"}]}', owner: 'u', createdAt: 0, seed: 's')
-        .single.row['id'], virtualId('s|0|P'));
+    expect(
+        opsFor(
+                method: 'POST',
+                url: 'https://x.co/rest/v1/rpc/pc_save_product',
+                body: '{"_id":"P","_product":{},"_changes":[{"supplier_name":"S"}]}',
+                owner: 'u',
+                createdAt: 0,
+                seed: 's')
+            .single
+            .row['id'],
+        virtualId('s|0|P'));
     // a new product without the phone's id has nothing to show
-    expect(opsFor(method: 'POST', url: 'https://x.co/rest/v1/rpc/pc_save_product', body: '{"_id":null,"_product":{"name":"A"},"_changes":[]}', owner: 'u', createdAt: 0), isEmpty);
+    expect(
+        opsFor(
+            method: 'POST',
+            url: 'https://x.co/rest/v1/rpc/pc_save_product',
+            body: '{"_id":null,"_product":{"name":"A"},"_changes":[]}',
+            owner: 'u',
+            createdAt: 0),
+        isEmpty);
   });
 
   test('applyOps: insert, upsert by key, patch by filter, delete', () {

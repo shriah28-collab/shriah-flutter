@@ -62,8 +62,12 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         fetchAllRows(() => db
             .from('ahsan_account_entries')
             .select('id, txn_date, txn_type, category, amount, notes, attachment_url, created_at, shop_id, employee_id')
-            .eq('is_deleted', false).gte('txn_date', p.from).lte('txn_date', p.to)
-            .order('txn_date', ascending: false).order('created_at', ascending: false).order('id')),
+            .eq('is_deleted', false)
+            .gte('txn_date', p.from)
+            .lte('txn_date', p.to)
+            .order('txn_date', ascending: false)
+            .order('created_at', ascending: false)
+            .order('id')),
         db.from('ahsan_account_openings').select('amount').eq('month', monthKey).maybeSingle(),
         _lists(),
       ]),
@@ -83,7 +87,12 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
     final total = ahsanTotals(all), t = ahsanTotals(list);
     final shown = type == 'all' ? list : list.where((r) => r['txn_type'] == type).toList();
     final current = sumSar([opening, total.income, -total.expense]);
-    final catNames = {for (final c in lists.categories) '${c['name']}', for (final r in all) if (r['category'] != null) '${r['category']}'}.toList()..sort();
+    final catNames = {
+      for (final c in lists.categories) '${c['name']}',
+      for (final r in all)
+        if (r['category'] != null) '${r['category']}'
+    }.toList()
+      ..sort();
 
     Future<void> openForm([Map<String, dynamic>? row]) async {
       final ok = await pushSheet<bool>(context, (_) => _EntryForm(row: row, date: anchor, lists: lists));
@@ -118,7 +127,8 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         );
 
     Widget filter(String k, String value, List<(String, String)> items, ValueChanged<String> on) => Expanded(
-          child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+          child: DropdownButtonFormField<String>(
+            icon: const Icon(Lucide.chevronDown, size: 16),
             key: ValueKey('aa-f-$k-$value'),
             isExpanded: true,
             isDense: true,
@@ -134,7 +144,10 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
       backgroundColor: Colors.transparent,
       floatingActionButton: AddFab(key: const Key('aa-add'), tooltip: tr('Add entry'), onPressed: () => openForm()),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 96), children: [
-        if (!UiPrefs.instance.aurora) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
+        if (!UiPrefs.instance.aurora)
+          Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text('${tr('Admin only')} · ${tr('Income & expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -152,8 +165,13 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 7),
                             alignment: Alignment.center,
-                            decoration: mode == m.$1 ? BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(8), boxShadow: softShadow()) : null,
-                            child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(m.$2), maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: mode == m.$1 ? AppColors.foreground : AppColors.muted))),
+                            decoration:
+                                mode == m.$1 ? BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(8), boxShadow: softShadow()) : null,
+                            child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(tr(m.$2),
+                                    maxLines: 1,
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: mode == m.$1 ? AppColors.foreground : AppColors.muted))),
                           ),
                         ),
                       ),
@@ -212,12 +230,18 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
           ]),
         ),
         Panel(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(AppColors.primary.withValues(alpha: .15), AppColors.card), AppColors.card]),
+          gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color.alphaBlend(AppColors.primary.withValues(alpha: .15), AppColors.card), AppColors.card]),
           borderColor: AppColors.primary.withValues(alpha: .2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _eyebrow('Current balance'),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(sar(current), key: const Key('aa-current'), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: current >= 0 ? AppColors.primary : _red))),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(sar(current),
+                    key: const Key('aa-current'), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: current >= 0 ? AppColors.primary : _red))),
             Text(tr('Opening + Income − Expense'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
@@ -225,7 +249,8 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         Panel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              filter('cat', cat, [('all', tr('All categories')), (noCategory, tr('No category')), for (final c in catNames) (c, tr(c))], (v) => setState(() => cat = v)),
+              filter('cat', cat, [('all', tr('All categories')), (noCategory, tr('No category')), for (final c in catNames) (c, tr(c))],
+                  (v) => setState(() => cat = v)),
               const SizedBox(width: 8),
               filter('shop', shop, [('all', tr('All shops')), for (final s in shopNames.entries) (s.key, s.value)], (v) => setState(() => shop = v)),
               const SizedBox(width: 8),
@@ -254,14 +279,18 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _eyebrow(strip.$1, color: AppColors.primary),
-                    Text('${p.from} → ${p.to} · ${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text('${p.from} → ${p.to} · ${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}',
+                        style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 Text(sar(strip.$2), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: strip.$3)),
               ]),
             ),
             if (shown.isEmpty)
-              Padding(padding: const EdgeInsets.all(28), child: Text(tr('No entries for this filter. Tap + to add one.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
+              Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Text(tr('No entries for this filter. Tap + to add one.'),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
             else
               for (final (i, r) in shown.indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.border),
@@ -280,7 +309,8 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
           margin: const EdgeInsets.only(right: 4),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
           decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8), border: bg == null ? Border.all(color: AppColors.border) : null),
-          child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg ?? AppColors.muted)),
+          child:
+              Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg ?? AppColors.muted)),
         );
     return InkWell(
       key: Key('aa-row-${r['id']}'),
@@ -304,11 +334,14 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               ]),
               const SizedBox(height: 3),
               Row(children: [
-                Flexible(child: Text('${ahsanDayLabel(fmtDate(r['txn_date']))}${note.isEmpty ? '' : ' · $note'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                Flexible(
+                    child: Text('${ahsanDayLabel(fmtDate(r['txn_date']))}${note.isEmpty ? '' : ' · $note'}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 if (file.isNotEmpty)
                   InkWell(
                     onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(16), child: AttachmentView(file, bucket: ahsanFilesBucket))),
-                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Icon(Lucide.paperclip, size: 14, color: AppColors.primary)),
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Icon(Lucide.paperclip, size: 14, color: AppColors.primary)),
                   ),
               ]),
             ]),
@@ -330,7 +363,10 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
     if (amt == null) return toast('Enter a valid amount', error: true);
     try {
       await db.from('ahsan_account_openings').upsert({
-        'month': monthKey, 'amount': amt, 'updated_by': AppSession.instance.user!.id, 'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'month': monthKey,
+        'amount': amt,
+        'updated_by': AppSession.instance.user!.id,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
       }, onConflict: 'month');
       toast('Opening balance saved');
       _refresh();
@@ -347,30 +383,77 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
         byParty.putIfAbsent(party(r) ?? 'Head office', () => []).add(r);
       }
       final ordered = list.reversed.toList(); // the list is newest first; the report is oldest first
-      await sharePdf('ahsan-account-${p.from}-to-${p.to}.pdf', [
-        pdfHeader('Ahsan Account', subtitle: 'Period: ${p.from} to ${p.to}'),
-        pdfTable(['Opening', 'Income', 'Expense', 'Net', 'Current balance'], [
-          [xMoney(opening), xMoney(t.income), xMoney(t.expense), xMoney(net), xMoney(sumSar([opening, net]))],
-        ], size: 10),
-        pw.SizedBox(height: 14),
-        if (ordered.isEmpty)
-          ptext('No entries in this period', size: 10)
-        else
-          pdfTable(['Date', 'Type', 'Category', 'Shop / Employee', 'Note', 'Amount (SAR)'], [
-            for (final r in ordered)
-              ['${r['txn_date']}', r['txn_type'] == 'income' ? 'Money in' : 'Spend', '${r['category'] ?? '-'}', party(r) ?? '-', '${r['notes'] ?? ''}', '${r['txn_type'] == 'income' ? '' : '-'}${xMoney(r['amount'])}'],
-          ], right: {5}, widths: {0: 1.1, 1: 1, 2: 1.4, 3: 1.5, 4: 2.2, 5: 1.2}),
-        if (byParty.isNotEmpty) ...[
-          pw.SizedBox(height: 14),
-          pdfTable(['By shop / employee', 'Income (SAR)', 'Expense (SAR)', 'Total (SAR)'], [
-            for (final e in byParty.entries)
-              () {
-                final x = ahsanTotals(e.value);
-                return [e.key, xMoney(x.income), xMoney(x.expense), xMoney(diffSar(x.income, x.expense))];
-              }(),
-          ], right: {1, 2, 3}),
-        ],
-      ], text: 'Ahsan Account');
+      await sharePdf(
+          'ahsan-account-${p.from}-to-${p.to}.pdf',
+          [
+            pdfHeader('Ahsan Account', subtitle: 'Period: ${p.from} to ${p.to}'),
+            pdfTable([
+              'Opening',
+              'Income',
+              'Expense',
+              'Net',
+              'Current balance'
+            ], [
+              [
+                xMoney(opening),
+                xMoney(t.income),
+                xMoney(t.expense),
+                xMoney(net),
+                xMoney(sumSar([opening, net]))
+              ],
+            ], size: 10),
+            pw.SizedBox(height: 14),
+            if (ordered.isEmpty)
+              ptext('No entries in this period', size: 10)
+            else
+              pdfTable([
+                'Date',
+                'Type',
+                'Category',
+                'Shop / Employee',
+                'Note',
+                'Amount (SAR)'
+              ], [
+                for (final r in ordered)
+                  [
+                    '${r['txn_date']}',
+                    r['txn_type'] == 'income' ? 'Money in' : 'Spend',
+                    '${r['category'] ?? '-'}',
+                    party(r) ?? '-',
+                    '${r['notes'] ?? ''}',
+                    '${r['txn_type'] == 'income' ? '' : '-'}${xMoney(r['amount'])}'
+                  ],
+              ], right: {
+                5
+              }, widths: {
+                0: 1.1,
+                1: 1,
+                2: 1.4,
+                3: 1.5,
+                4: 2.2,
+                5: 1.2
+              }),
+            if (byParty.isNotEmpty) ...[
+              pw.SizedBox(height: 14),
+              pdfTable([
+                'By shop / employee',
+                'Income (SAR)',
+                'Expense (SAR)',
+                'Total (SAR)'
+              ], [
+                for (final e in byParty.entries)
+                  () {
+                    final x = ahsanTotals(e.value);
+                    return [e.key, xMoney(x.income), xMoney(x.expense), xMoney(diffSar(x.income, x.expense))];
+                  }(),
+              ], right: {
+                1,
+                2,
+                3
+              }),
+            ],
+          ],
+          text: 'Ahsan Account');
     } catch (e) {
       toastError(e);
     }
@@ -390,7 +473,10 @@ class _EntryForm extends StatefulWidget {
 class _EntryFormState extends State<_EntryForm> {
   Map<String, dynamic>? get r => widget.row;
   late String type = '${r?['txn_type'] ?? 'expense'}', date = '${r?['txn_date'] ?? widget.date}';
-  late String category = '${r?['category'] ?? ''}', shop = '${r?['shop_id'] ?? ''}', emp = '${r?['employee_id'] ?? ''}', stored = '${r?['attachment_url'] ?? ''}';
+  late String category = '${r?['category'] ?? ''}',
+      shop = '${r?['shop_id'] ?? ''}',
+      emp = '${r?['employee_id'] ?? ''}',
+      stored = '${r?['attachment_url'] ?? ''}';
   late final amount = TextEditingController(text: r == null ? '' : '${r!['amount']}');
   late final notes = TextEditingController(text: '${r?['notes'] ?? ''}');
   PickedFile? file;
@@ -428,8 +514,15 @@ class _EntryFormState extends State<_EntryForm> {
         file = null; // a second try after a failed save must not upload again
       }
       final payload = {
-        'txn_date': date, 'txn_type': type, 'category': category.isEmpty ? null : category, 'shop_id': shop.isEmpty ? null : shop, 'employee_id': emp.isEmpty ? null : emp,
-        'amount': amt, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': stored.isEmpty ? null : stored, 'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'txn_date': date,
+        'txn_type': type,
+        'category': category.isEmpty ? null : category,
+        'shop_id': shop.isEmpty ? null : shop,
+        'employee_id': emp.isEmpty ? null : emp,
+        'amount': amt,
+        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        'attachment_url': stored.isEmpty ? null : stored,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
       if (r != null) {
         await Books.ownerAccount.change(r!['id'], payload);
@@ -445,7 +538,8 @@ class _EntryFormState extends State<_EntryForm> {
   }
 
   Future<void> _delete() async {
-    if (!await confirm(context, 'Delete this entry?', message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) return;
+    if (!await confirm(context, 'Delete this entry?',
+        message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) return;
     try {
       await Books.ownerAccount.remove(r!['id']);
       toast('Moved to Recycle Bin');
@@ -455,7 +549,8 @@ class _EntryFormState extends State<_EntryForm> {
     }
   }
 
-  Widget _select(String k, String value, Iterable<(String, String)> items, ValueChanged<String> on) => DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
+  Widget _select(String k, String value, Iterable<(String, String)> items, ValueChanged<String> on) => DropdownButtonFormField<String>(
+        icon: const Icon(Lucide.chevronDown, size: 16),
         key: ValueKey('aa-$k-$type-$value'),
         isExpanded: true,
         initialValue: value,
@@ -471,38 +566,53 @@ class _EntryFormState extends State<_EntryForm> {
   @override
   Widget build(BuildContext context) {
     (String, String) opt(Map m) => ('${m['id']}', '${m['name']}');
-    final cats = {for (final c in widget.lists.categories) if (c['kind'] == type) '${c['name']}'};
+    final cats = {
+      for (final c in widget.lists.categories)
+        if (c['kind'] == type) '${c['name']}'
+    };
     Widget col(String label, Widget child) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel(label), child]));
     return Scaffold(
       appBar: SheetBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), children: [
-        SegmentTabs(items: [['income', 'Money in'], ['expense', 'Spend']], value: type, onChanged: (v) => setState(() {
-            type = v;
-            category = '';
-          })),
+        SegmentTabs(
+            items: [
+              ['income', 'Money in'],
+              ['expense', 'Spend']
+            ],
+            value: type,
+            onChanged: (v) => setState(() {
+                  type = v;
+                  category = '';
+                })),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           col('Date', DateField(label: '', value: date, onChanged: (v) => setState(() => date = v))),
           const SizedBox(width: 8),
-          col('Amount (SAR)', TextField(
-            key: const Key('aa-amount'),
-            controller: amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: numInput,
-          )),
+          col(
+              'Amount (SAR)',
+              TextField(
+                key: const Key('aa-amount'),
+                controller: amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: numInput,
+              )),
         ]),
         FieldLabel('Category'),
         _select('cat', category, [for (final c in cats) (c, tr(c))], (v) => category = v),
         if (cats.isEmpty) Text(tr('No categories yet. Add them from the ⋮ menu → Manage categories.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          col('Shop (optional)', _select('shop', shop, widget.lists.shops.map(opt), (v) {
-            shop = v;
-            if (v.isNotEmpty) emp = '';
-          })),
+          col(
+              'Shop (optional)',
+              _select('shop', shop, widget.lists.shops.map(opt), (v) {
+                shop = v;
+                if (v.isNotEmpty) emp = '';
+              })),
           const SizedBox(width: 8),
-          col('Employee (optional)', _select('emp', emp, widget.lists.employees.map(opt), (v) {
-            emp = v;
-            if (v.isNotEmpty) shop = '';
-          })),
+          col(
+              'Employee (optional)',
+              _select('emp', emp, widget.lists.employees.map(opt), (v) {
+                emp = v;
+                if (v.isNotEmpty) shop = '';
+              })),
         ]),
         FieldLabel('Note'),
         TextField(key: const Key('aa-note'), controller: notes, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Optional description'))),
@@ -515,12 +625,19 @@ class _EntryFormState extends State<_EntryForm> {
               Icon(Lucide.paperclip, size: 16, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(child: Text(file?.name ?? tr('Attached file'), maxLines: 1, overflow: TextOverflow.ellipsis)),
-              IconButton(tooltip: tr('Remove'), icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() { file = null; stored = ''; })),
+              IconButton(
+                  tooltip: tr('Remove'),
+                  icon: const Icon(Lucide.x, size: 18),
+                  onPressed: () => setState(() {
+                        file = null;
+                        stored = '';
+                      })),
             ]),
           )
         else
           Row(children: [
-            for (final (i, b) in const [('camera', 'Camera', Lucide.camera), ('gallery', 'Gallery', Lucide.image), ('pdf', 'PDF', Lucide.fileText)].indexed) ...[
+            for (final (i, b)
+                in const [('camera', 'Camera', Lucide.camera), ('gallery', 'Gallery', Lucide.image), ('pdf', 'PDF', Lucide.fileText)].indexed) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
@@ -534,10 +651,15 @@ class _EntryFormState extends State<_EntryForm> {
           ]),
       ]),
       bottomNavigationBar: FooterBar([
-          if (r != null) OutlinedButton(key: const Key('aa-delete'), style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger), onPressed: saving ? null : _delete, child: Text(tr('Delete'))),
-          OutlinedButton(onPressed: saving ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
-          FilledButton(key: const Key('aa-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))),
-        ]),
+        if (r != null)
+          OutlinedButton(
+              key: const Key('aa-delete'),
+              style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+              onPressed: saving ? null : _delete,
+              child: Text(tr('Delete'))),
+        OutlinedButton(onPressed: saving ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+        FilledButton(key: const Key('aa-save'), onPressed: saving ? null : _save, child: Text(tr(saving ? 'Saving…' : 'Save'))),
+      ]),
     );
   }
 }
@@ -578,7 +700,9 @@ class _CategoriesState extends State<_Categories> {
             final name = text[k]!.text.trim();
             if (name.isEmpty) return toast('Type a category name', error: true);
             _run(() async {
-              await db.from('ahsan_account_categories').upsert({'kind': k, 'name': name, 'is_active': true, 'created_by': AppSession.instance.user!.id}, onConflict: 'kind,name');
+              await db
+                  .from('ahsan_account_categories')
+                  .upsert({'kind': k, 'name': name, 'is_active': true, 'created_by': AppSession.instance.user!.id}, onConflict: 'kind,name');
               text[k]!.clear();
             }, 'Category added', reload);
           }
@@ -598,12 +722,14 @@ class _CategoriesState extends State<_Categories> {
                     IconButton(
                       tooltip: tr('Remove'),
                       icon: const Icon(Lucide.x, size: 18),
-                      onPressed: () => _run(() => mustChange(db.from('ahsan_account_categories').update({'is_active': false}).eq('id', c['id'])), 'Category removed', reload),
+                      onPressed: () => _run(
+                          () => mustChange(db.from('ahsan_account_categories').update({'is_active': false}).eq('id', c['id'])), 'Category removed', reload),
                     ),
                   ]),
                 ),
               Row(children: [
-                Expanded(child: TextField(controller: text[k.$1], decoration: InputDecoration(hintText: tr('New category name')), onSubmitted: (_) => add(k.$1))),
+                Expanded(
+                    child: TextField(controller: text[k.$1], decoration: InputDecoration(hintText: tr('New category name')), onSubmitted: (_) => add(k.$1))),
                 const SizedBox(width: 8),
                 FilledButton(onPressed: () => add(k.$1), child: Text(tr('Add'))),
               ]),

@@ -97,14 +97,26 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   String? get companyId => CompanyDirectory.instance.find(company)?.id;
   String _coKey(String name) => CompanyDirectory.instance.find(name)?.id ?? name.trim().toLowerCase();
   bool _mine(String name) => company.trim().isNotEmpty && _coKey(name) == _coKey(company);
-  List<ImportLine> get lines => [for (final c in cards) if (!c.l.isEmpty) c.l];
+  List<ImportLine> get lines => [
+        for (final c in cards)
+          if (!c.l.isEmpty) c.l
+      ];
 
   // ---------------- drafts ----------------
   Future<void> _loadDrafts() async {
     try {
       final me = AppSession.instance.user!.id;
-      await db.from('price_compare_import_drafts').delete().eq('created_by', me).lt('updated_at', DateTime.now().toUtc().subtract(const Duration(days: 7)).toIso8601String());
-      final r = rows(await db.from('price_compare_import_drafts').select('id,company_id,company_name,invoice_no,line_count,state,updated_at').eq('created_by', me).order('updated_at', ascending: false).limit(10));
+      await db
+          .from('price_compare_import_drafts')
+          .delete()
+          .eq('created_by', me)
+          .lt('updated_at', DateTime.now().toUtc().subtract(const Duration(days: 7)).toIso8601String());
+      final r = rows(await db
+          .from('price_compare_import_drafts')
+          .select('id,company_id,company_name,invoice_no,line_count,state,updated_at')
+          .eq('created_by', me)
+          .order('updated_at', ascending: false)
+          .limit(10));
       safeSet(() => drafts = r);
     } catch (e, st) {
       logError('pc drafts', e, st);
@@ -114,15 +126,28 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   Map<String, dynamic> _draftRow() {
     final no = invoiceNo.text.trim();
     return {
-      'company_id': companyId, 'company_name': company.trim().isEmpty ? null : company.trim(), 'invoice_no': no.isEmpty ? null : no, 'line_count': lines.length,
+      'company_id': companyId,
+      'company_name': company.trim().isEmpty ? null : company.trim(),
+      'invoice_no': no.isEmpty ? null : no,
+      'line_count': lines.length,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
       'state': {
         'v': 1,
         'result': {
-          'items': const [], 'columns': const [], 'invoice_date': null, ..._webResult,
-          'invoice_no': no.isEmpty ? null : no, 'company_key': companyId, 'total_after_tax': parseNum(total.text.trim()),
+          'items': const [],
+          'columns': const [],
+          'invoice_date': null,
+          ..._webResult,
+          'invoice_no': no.isEmpty ? null : no,
+          'company_key': companyId,
+          'total_after_tax': parseNum(total.text.trim()),
         },
-        'companyName': company.trim(), 'masterDate': invoiceDate, 'attachment': attachment, 'pickedCo': companyId ?? 'auto', 'salePct': '15', 'needsCheck': true,
+        'companyName': company.trim(),
+        'masterDate': invoiceDate,
+        'attachment': attachment,
+        'pickedCo': companyId ?? 'auto',
+        'salePct': '15',
+        'needsCheck': true,
         'rows': [for (final l in lines) l.toDraft(invoiceDate)],
       },
     };
@@ -213,7 +238,16 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
         final url = await uploadMemo(PickedFile('invoice.jpg', await x.readAsBytes()));
         await db.from('price_compare_import_drafts').insert({
           'line_count': 0,
-          'state': {'v': 1, 'result': {'items': const [], 'columns': const []}, 'companyName': '', 'masterDate': riyadhToday(), 'attachment': url, 'pickedCo': 'auto', 'salePct': '15', 'rows': const []},
+          'state': {
+            'v': 1,
+            'result': {'items': const [], 'columns': const []},
+            'companyName': '',
+            'masterDate': riyadhToday(),
+            'attachment': url,
+            'pickedCo': 'auto',
+            'salePct': '15',
+            'rows': const []
+          },
         });
         ok++;
       } catch (e, st) {
@@ -234,7 +268,12 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     if (ask != _dupAsk) return;
     try {
       final hit = findEarlierImport(
-        rows(await db.from('price_compare_imports').select('company_id,company_name,created_at').eq('invoice_no', inv).order('created_at', ascending: false).limit(50)),
+        rows(await db
+            .from('price_compare_imports')
+            .select('company_id,company_name,created_at')
+            .eq('invoice_no', inv)
+            .order('created_at', ascending: false)
+            .limit(50)),
         companyId: companyId,
         companyName: co,
       );
@@ -273,9 +312,9 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     final l = c.l, name = l.name;
     if (name.trim().isEmpty) {
       return safeSet(() {
-      l.match = l.suggest = null;
-      l.recs = const [];
-    });
+        l.match = l.suggest = null;
+        l.recs = const [];
+      });
     }
     try {
       final index = await PcSearch.instance.index();
@@ -303,7 +342,13 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   Future<void> _link(_Card c, Map<String, dynamic> p, {bool byHand = true}) async {
     final l = c.l, name = l.name;
     try {
-      final r = rows(await db.from('price_compare_records').select('id,supplier_name,purchase_price,price_unit,record_date,created_at').eq('product_id', p['id']).order('record_date', ascending: false).limit(500))..sort(newestFirst);
+      final r = rows(await db
+          .from('price_compare_records')
+          .select('id,supplier_name,purchase_price,price_unit,record_date,created_at')
+          .eq('product_id', p['id'])
+          .order('record_date', ascending: false)
+          .limit(500))
+        ..sort(newestFirst);
       if (l.name != name) return;
       safeSet(() {
         l.match = p;
@@ -396,9 +441,18 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     };
     final id = old?['id']?.toString() ?? made[pcMatchKey(l.name)];
     final r = await db.rpc('pc_save_product', params: {
-      '_request': l.requestId, '_id': id, '_product': id == null ? {'sale_price_unit': l.unit, ...now, 'name': l.name.trim()} : now,
+      '_request': l.requestId,
+      '_id': id,
+      '_product': id == null ? {'sale_price_unit': l.unit, ...now, 'name': l.name.trim()} : now,
       '_changes': [
-        {'record_date': invoiceDate, 'supplier_name': co, 'purchase_price': l.amount, 'price_unit': l.unit, 'image_url': attachment, 'invoice_no': inv.isEmpty ? null : inv},
+        {
+          'record_date': invoiceDate,
+          'supplier_name': co,
+          'purchase_price': l.amount,
+          'price_unit': l.unit,
+          'image_url': attachment,
+          'invoice_no': inv.isEmpty ? null : inv
+        },
       ],
     });
     final p = Map<String, dynamic>.from((r is List ? r.first : r) as Map);
@@ -412,8 +466,11 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     if (co == null || printed.isEmpty || (l.code == null && pcMatchKey(printed) == pcMatchKey('${product['name']}'))) return;
     final code = l.code == null ? null : codeKey(l.code!).substring(6);
     try {
-      if (code != null && code.isNotEmpty) await db.from('price_compare_name_aliases').delete().eq('company_id', co).eq('item_code', code).neq('invoice_name', printed);
-      await db.from('price_compare_name_aliases').upsert({'company_id': co, 'invoice_name': printed, 'product_id': product['id'], 'item_code': (code ?? '').isEmpty ? null : code}, onConflict: 'company_id,invoice_name');
+      if (code != null && code.isNotEmpty)
+        await db.from('price_compare_name_aliases').delete().eq('company_id', co).eq('item_code', code).neq('invoice_name', printed);
+      await db.from('price_compare_name_aliases').upsert(
+          {'company_id': co, 'invoice_name': printed, 'product_id': product['id'], 'item_code': (code ?? '').isEmpty ? null : code},
+          onConflict: 'company_id,invoice_name');
     } catch (e, st) {
       logError('pc name memory', e, st);
     }
@@ -443,7 +500,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     if (todo.isEmpty && !tax) return toast('Nothing to save — tick the lines you want to import.', error: true);
     for (final l in todo) {
       final s = l.sale.trim();
-      if (pcMatchKey(l.name).isEmpty || l.amount <= 0) return toast('${tr('Every line needs a product name and a price')}${l.name.trim().isEmpty ? '' : ': ${l.name.trim()}'}', error: true);
+      if (pcMatchKey(l.name).isEmpty || l.amount <= 0)
+        return toast('${tr('Every line needs a product name and a price')}${l.name.trim().isEmpty ? '' : ': ${l.name.trim()}'}', error: true);
       if (s.isNotEmpty && parseNum(s) == null) return toast('${tr('Invalid sale price')}: ${l.name.trim()}', error: true);
     }
     if (todo.isNotEmpty && duplicateWarning != null && !await confirm(context, 'Save this invoice again?', message: duplicateWarning)) return;
@@ -459,7 +517,13 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       try {
         final ref = l.reference(_mine), p = await _saveLine(l, co, made);
         done.add(l);
-        if (ref > 0 && l.amount > ref + .004) rose.add((name: '${p['name']}', old: ref, now: l.amount, sale: p['sale_price'] == null ? null : convPrice(toNum(p['sale_price']), unitOf(p['sale_price_unit']), l.pcs, l.unit)));
+        if (ref > 0 && l.amount > ref + .004)
+          rose.add((
+            name: '${p['name']}',
+            old: ref,
+            now: l.amount,
+            sale: p['sale_price'] == null ? null : convPrice(toNum(p['sale_price']), unitOf(p['sale_price_unit']), l.pcs, l.unit)
+          ));
         await _remember(l, p);
       } catch (e, st) {
         if (!handleEntryRuleError(e)) logError('pc import line', e, st);
@@ -469,12 +533,24 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       savedSome = true;
       PcSearch.instance.reset();
       aliasesOf = null;
-      final fixed = done.where((l) => (l.aiPrice.isNotEmpty && ((parseNum(l.aiPrice) ?? 0) - l.amount).abs() > .004) || (!l.linked && l.aiName.isNotEmpty && pcMatchKey(l.aiName) != pcMatchKey(l.name))).length;
+      final fixed = done
+          .where((l) =>
+              (l.aiPrice.isNotEmpty && ((parseNum(l.aiPrice) ?? 0) - l.amount).abs() > .004) ||
+              (!l.linked && l.aiName.isNotEmpty && pcMatchKey(l.aiName) != pcMatchKey(l.name)))
+          .length;
       try {
         await db.from('price_compare_imports').insert({
-          'company_id': companyId, 'company_name': co, 'invoice_no': inv.isEmpty ? null : inv, 'invoice_date': invoiceDate, 'total': parseNum(total.text.trim()),
-          'lines_saved': done.length, 'lines_skipped': typed.length - todo.length, 'lines_total': typed.length - (todo.length - done.length), 'lines_corrected': fixed,
-          'attachment_url': attachment, 'created_by': AppSession.instance.user!.id,
+          'company_id': companyId,
+          'company_name': co,
+          'invoice_no': inv.isEmpty ? null : inv,
+          'invoice_date': invoiceDate,
+          'total': parseNum(total.text.trim()),
+          'lines_saved': done.length,
+          'lines_skipped': typed.length - todo.length,
+          'lines_total': typed.length - (todo.length - done.length),
+          'lines_corrected': fixed,
+          'attachment_url': attachment,
+          'created_by': AppSession.instance.user!.id,
         });
       } catch (e, st) {
         logError('pc import log', e, st); // the prices are saved; only the history line is missing
@@ -511,8 +587,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text(x.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${tr('Sale')} ${x.sale?.toStringAsFixed(2) ?? '—'}', style: TextStyle(color: x.sale != null && x.sale! <= x.now ? AppColors.danger : AppColors.muted, fontWeight: FontWeight.w600)),
-              trailing: Text('${x.old.toStringAsFixed(2)} → ${x.now.toStringAsFixed(2)}', style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
+              subtitle: Text('${tr('Sale')} ${x.sale?.toStringAsFixed(2) ?? '—'}',
+                  style: TextStyle(color: x.sale != null && x.sale! <= x.now ? AppColors.danger : AppColors.muted, fontWeight: FontWeight.w600)),
+              trailing: Text('${x.old.toStringAsFixed(2)} → ${x.now.toStringAsFixed(2)}',
+                  style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700)),
             ),
           const SizedBox(height: 8),
           FilledButton(key: const Key('pci-rose-ok'), onPressed: () => Navigator.pop(c), child: Text(tr('Done'))),
@@ -545,7 +623,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   }
 
   static const _number = numInput;
-  Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => Labeled(tr(label), child: TextField(
+  Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => Labeled(tr(label),
+      child: TextField(
         key: Key(key),
         controller: c,
         enabled: !saving,
@@ -582,29 +661,30 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                     },
             ),
             Expanded(
-              child: Labeled('${tr('Product')} ${i + 1}', child: TextField(
-                key: Key('pci-name-$i'),
-                controller: c.name,
-                enabled: !saving,
-                minLines: 1,
-                maxLines: 3,
-                decoration: InputDecoration(isDense: true),
-                onChanged: (t) {
-                  l.name = t;
-                  if (l.aiName.isEmpty) l.invoiceName = t;
-                  l.match = l.suggest = null;
-                  l.linked = false;
-                  c.wait?.cancel();
-                  c.wait = Timer(const Duration(milliseconds: 500), () {
-                    if (l.pack == null) {
-                      final n = packFromName(t);
-                      if (n != null) c.pack.text = '${l.pack = n}';
-                    }
-                    _match(c);
-                  });
-                  _touch();
-                },
-              )),
+              child: Labeled('${tr('Product')} ${i + 1}',
+                  child: TextField(
+                    key: Key('pci-name-$i'),
+                    controller: c.name,
+                    enabled: !saving,
+                    minLines: 1,
+                    maxLines: 3,
+                    decoration: InputDecoration(isDense: true),
+                    onChanged: (t) {
+                      l.name = t;
+                      if (l.aiName.isEmpty) l.invoiceName = t;
+                      l.match = l.suggest = null;
+                      l.linked = false;
+                      c.wait?.cancel();
+                      c.wait = Timer(const Duration(milliseconds: 500), () {
+                        if (l.pack == null) {
+                          final n = packFromName(t);
+                          if (n != null) c.pack.text = '${l.pack = n}';
+                        }
+                        _match(c);
+                      });
+                      _touch();
+                    },
+                  )),
             ),
             IconButton(
               tooltip: tr('Remove'),
@@ -622,7 +702,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Column(children: [
-              c.photo ? const SizedBox(width: 56, height: 56, child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))) : pcThumb(l.img, 56),
+              c.photo
+                  ? const SizedBox(
+                      width: 56, height: 56, child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))))
+                  : pcThumb(l.img, 56),
               TextButton(onPressed: saving || c.photo ? null : () => _productPhoto(c), child: Text(tr('Photo'), style: const TextStyle(fontSize: 12))),
             ]),
             const SizedBox(width: 8),
@@ -661,8 +744,11 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               ]),
             ),
           ]),
-          if (v != null) Text('= ${v.toStringAsFixed(2)} ${tr(l.unit == 'ctn' ? 'per piece' : 'per carton')}', style: TextStyle(fontSize: 12, color: AppColors.primary)),
-          if (own != null && l.pack != null && l.pack != own) Text('⚠ ${tr('Product says')} $own ${tr('pcs/ctn')}, ${tr('invoice says')} ${l.pack}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _amber)),
+          if (v != null)
+            Text('= ${v.toStringAsFixed(2)} ${tr(l.unit == 'ctn' ? 'per piece' : 'per carton')}', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+          if (own != null && l.pack != null && l.pack != own)
+            Text('⚠ ${tr('Product says')} $own ${tr('pcs/ctn')}, ${tr('invoice says')} ${l.pack}',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _amber)),
           _field('pci-barcode-$i', 'Barcode', c.barcode, (t) {
             l.barcode = t.trim();
             _checkBarcode(c);
@@ -713,7 +799,11 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             Row(children: [
               Expanded(child: _note('💡 ${tr('Looks like')}: ${l.suggest!['name']} (${(l.suggestScore * 100).round()}%)', _blue)),
               TextButton(key: Key('pci-suggest-$i'), onPressed: () => _link(c, l.suggest!), child: Text(tr('Link'))),
-              IconButton(tooltip: tr('Not this product'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(() => l.suggest = null)),
+              IconButton(
+                  tooltip: tr('Not this product'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Lucide.x, size: 16),
+                  onPressed: () => setState(() => l.suggest = null)),
             ]),
           if (l.note != null) _note('⚠ ${tr('Price')} ${l.note}', _amber),
           if (other != null) _note('💡 ${tr('Cheaper at')} ${CompanyDirectory.instance.label(other.s)}: ${other.p.toStringAsFixed(2)}', _green),
@@ -727,7 +817,10 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 2),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(color: AppColors.card, border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(16)),
-          child: Column(children: [Text('$n', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), Text(tr(label), style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+          child: Column(children: [
+            Text('$n', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text(tr(label), style: TextStyle(fontSize: 12, color: AppColors.muted))
+          ]),
         ),
       );
 
@@ -740,7 +833,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${or(d['company_name'], '—')}${'${d['invoice_no'] ?? ''}'.isEmpty ? '' : ' · ${d['invoice_no']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text('${or(d['company_name'], '—')}${'${d['invoice_no'] ?? ''}'.isEmpty ? '' : ' · ${d['invoice_no']}'}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                   Text('${d['line_count']} ${tr('lines')} · ${fmtDateTime(d['updated_at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
@@ -783,8 +877,12 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           ],
         ),
         bottomNavigationBar: FooterBar([
-          if (AppSession.instance.access!.has('purchase_tax.entry.create')) OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax'))),
-          FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
+          if (AppSession.instance.access!.has('purchase_tax.entry.create'))
+            OutlinedButton(key: const Key('pci-save-tax'), onPressed: saving || uploading ? null : () => _save(tax: true), child: Text(tr('Save + Tax'))),
+          FilledButton(
+              key: const Key('pci-save'),
+              onPressed: saving || uploading ? null : _save,
+              child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
         ]),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company Name *'),
@@ -806,16 +904,17 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
-              child: Labeled(tr('Invoice No'), child: TextField(
-                key: const Key('pci-invoice-no'),
-                controller: invoiceNo,
-                maxLength: 60,
-                decoration: InputDecoration(counterText: ''),
-                onChanged: (_) {
-                  _checkDuplicate();
-                  _touch();
-                },
-              )),
+              child: Labeled(tr('Invoice No'),
+                  child: TextField(
+                    key: const Key('pci-invoice-no'),
+                    controller: invoiceNo,
+                    maxLength: 60,
+                    decoration: InputDecoration(counterText: ''),
+                    onChanged: (_) {
+                      _checkDuplicate();
+                      _touch();
+                    },
+                  )),
             ),
             const SizedBox(width: 10),
             Expanded(child: _field('pci-total', 'Total after tax', total, (_) {})),
@@ -859,7 +958,9 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               Icon(Lucide.receipt, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(child: Text(tr('Invoice attached'), style: const TextStyle(fontWeight: FontWeight.w600))),
-              TextButton(onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(attachment!))), child: Text(tr('View'))),
+              TextButton(
+                  onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(attachment!))),
+                  child: Text(tr('View'))),
               IconButton(
                 tooltip: tr('Remove'),
                 icon: const Icon(Lucide.x),
@@ -873,7 +974,11 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
             ]),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (fresh) ...[
-              TextButton.icon(key: const Key('pci-several'), onPressed: uploading ? null : _severalInvoices, icon: const Icon(Lucide.images, size: 18), label: Text(tr('Photos of several invoices'))),
+              TextButton.icon(
+                  key: const Key('pci-several'),
+                  onPressed: uploading ? null : _severalInvoices,
+                  icon: const Icon(Lucide.images, size: 18),
+                  label: Text(tr('Photos of several invoices'))),
               if (drafts.isNotEmpty) _unfinished(),
             ],
             const SizedBox(height: 10),
@@ -886,7 +991,12 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               ]),
               const SizedBox(height: 6),
               Wrap(spacing: 6, children: [
-                for (final (k, t) in [('all', tr('All')), ('save', '${tr('To save')} $ready'), ('skip', tr('Skipped')), ('warn', '⚠ ${tones.where((t) => t == LineTone.odd).length}')])
+                for (final (k, t) in [
+                  ('all', tr('All')),
+                  ('save', '${tr('To save')} $ready'),
+                  ('skip', tr('Skipped')),
+                  ('warn', '⚠ ${tones.where((t) => t == LineTone.odd).length}')
+                ])
                   ChoicePill(key: Key('pci-view-$k'), label: Text(t), selected: view == k, onSelected: (_) => setState(() => view = k)),
               ]),
             ],
@@ -930,7 +1040,8 @@ class PriceCompareImportHistory extends StatelessWidget {
               final r = list[i] as Map, memo = '${r['attachment_url'] ?? ''}';
               return ListTile(
                 title: Text('${r['company_name'] ?? '—'} · ${tr('Invoice No')} ${r['invoice_no'] ?? '—'}'),
-                subtitle: Text('${fmtDate(r['invoice_date'])} · ${tr('Saved')}: ${r['lines_saved'] ?? 0} / ${r['lines_total'] ?? 0}${memo.isEmpty ? '' : ' · ${tr('View')}'}'),
+                subtitle: Text(
+                    '${fmtDate(r['invoice_date'])} · ${tr('Saved')}: ${r['lines_saved'] ?? 0} / ${r['lines_total'] ?? 0}${memo.isEmpty ? '' : ' · ${tr('View')}'}'),
                 trailing: Text(r['total'] == null ? '—' : toNum(r['total']).toStringAsFixed(2)),
                 onTap: memo.isEmpty ? null : () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(memo))),
               );

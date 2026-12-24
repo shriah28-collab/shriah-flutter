@@ -15,6 +15,7 @@ enum PayFlow { moneyIn, moneyOut, noCash }
       final k => (label: k.isEmpty || k == 'null' ? 'Payment' : k, flow: PayFlow.noCash),
     };
 
-double _sumOf(Iterable<Map> payments, PayFlow f) => sumSar(payments.where((p) => paymentMeaning(p['kind'], p['method']).flow == f).map((p) => toNum(p['amount'])));
+double _sumOf(Iterable<Map> payments, PayFlow f) =>
+    sumSar(payments.where((p) => paymentMeaning(p['kind'], p['method']).flow == f).map((p) => toNum(p['amount'])));
 double moneyIn(Iterable<Map> payments) => _sumOf(payments, PayFlow.moneyIn);
 double moneyOut(Iterable<Map> payments) => _sumOf(payments, PayFlow.moneyOut);

@@ -18,7 +18,10 @@ Future<List<String>> listenOnce({void Function(double level)? onLevel, void Func
     if (c.method == 'partial') onPartial?.call('${c.arguments}');
   });
   final r = await _speech.invokeListMethod<String>('listen') ?? const <String>[];
-  return [for (final s in r) if (s.trim().isNotEmpty) s.trim()];
+  return [
+    for (final s in r)
+      if (s.trim().isNotEmpty) s.trim()
+  ];
 }
 
 /// Microphone button: tap to speak, tap again to finish. Red and growing with the voice while it listens.
@@ -46,9 +49,11 @@ class _MicButtonState extends State<MicButton> {
     setState(() => on = true);
     widget.onListening?.call(true);
     try {
-      final heard = await listenOnce(onLevel: (v) => safeSet(() => level = v), onPartial: (t) {
-        if (mounted) widget.onPartial?.call(t);
-      });
+      final heard = await listenOnce(
+          onLevel: (v) => safeSet(() => level = v),
+          onPartial: (t) {
+            if (mounted) widget.onPartial?.call(t);
+          });
       if (!mounted) return;
       heard.isEmpty ? toast("Didn't hear anything — try again") : widget.onHeard(heard);
     } on MissingPluginException {

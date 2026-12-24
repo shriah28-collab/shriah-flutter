@@ -100,7 +100,11 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
         child: Row(children: [
-          Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Icon(Lucide.receipt, size: 16, color: AppColors.primary)),
+          Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+              child: Icon(Lucide.receipt, size: 16, color: AppColors.primary)),
           const Spacer(),
           const TutorialButton('purchase_tax'),
           const SizedBox(width: 6),
@@ -156,10 +160,24 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
       else
         Expanded(
           child: switch (tab) {
-            'verification' => _DayView(key: ValueKey('v$shopId$date'), verify: true, shopId: shopId!, shopName: shopName, date: date, rules: rules!, onDate: (d) => setState(() => date = d)),
+            'verification' => _DayView(
+                key: ValueKey('v$shopId$date'),
+                verify: true,
+                shopId: shopId!,
+                shopName: shopName,
+                date: date,
+                rules: rules!,
+                onDate: (d) => setState(() => date = d)),
             'companies' => CompaniesTab(rules: rules!),
             'ledger' => TaxLedgerTab(shops: shops!),
-            _ => _DayView(key: ValueKey('d$shopId$date'), verify: false, shopId: shopId!, shopName: shopName, date: date, rules: rules!, onDate: (d) => setState(() => date = d)),
+            _ => _DayView(
+                key: ValueKey('d$shopId$date'),
+                verify: false,
+                shopId: shopId!,
+                shopName: shopName,
+                date: date,
+                rules: rules!,
+                onDate: (d) => setState(() => date = d)),
           },
         ),
     ]);
@@ -182,7 +200,8 @@ class _DayView extends StatefulWidget {
   final String shopId, shopName, date;
   final Map<String, dynamic> rules;
   final void Function(String) onDate;
-  const _DayView({super.key, required this.verify, required this.shopId, required this.shopName, required this.date, required this.rules, required this.onDate});
+  const _DayView(
+      {super.key, required this.verify, required this.shopId, required this.shopName, required this.date, required this.rules, required this.onDate});
   @override
   State<_DayView> createState() => _DayViewState();
 }

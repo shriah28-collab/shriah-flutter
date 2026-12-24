@@ -67,7 +67,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     if (_loadedDay != day) safeSet(() => d = null); // never show (or save) one day's numbers under another date
     final p = LoadParts();
     Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
-    Future<Map<String, dynamic>?> one(String name, dynamic Function() read) => p.get<Map<String, dynamic>?>(name, () async => (await read() as Map?)?.cast<String, dynamic>());
+    Future<Map<String, dynamic>?> one(String name, dynamic Function() read) =>
+        p.get<Map<String, dynamic>?>(name, () async => (await read() as Map?)?.cast<String, dynamic>());
     final r = await Future.wait<dynamic>([
       list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
       list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
@@ -75,7 +76,16 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
       list("Tomorrow's purchases", () => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', nextDate).eq('entry_type', 'purchase')),
       list('Transactions', () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
       list('Shops', () => db.from('shops').select('id,name,status').eq('is_deleted', false)),
-      one('Previous closing', () => db.from('daily_closings').select().eq('is_deleted', false).lt('closing_date', day).order('closing_date', ascending: false).limit(1).maybeSingle()),
+      one(
+          'Previous closing',
+          () => db
+              .from('daily_closings')
+              .select()
+              .eq('is_deleted', false)
+              .lt('closing_date', day)
+              .order('closing_date', ascending: false)
+              .limit(1)
+              .maybeSingle()),
       one("This day's closing", () => db.from('daily_closings').select().eq('is_deleted', false).eq('closing_date', day).maybeSingle()),
       list('Closing history', () => db.from('daily_closings').select().eq('is_deleted', false).order('closing_date', ascending: false).limit(30)),
     ]);
@@ -123,7 +133,9 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     distLocked = true;
     if (ex != null) {
       final saved = (ex['holders'] as List? ?? []).where((h) => h != null && (h['name'] != null || h['amount'] != null)).toList();
-      holders = saved.isNotEmpty ? [for (final h in saved) _Holder('${h['name'] ?? 'Cash'}', toNum(h['amount']).toDouble())] : [_Holder('Main Drawer', toNum(ex['counted_cash']).toDouble())];
+      holders = saved.isNotEmpty
+          ? [for (final h in saved) _Holder('${h['name'] ?? 'Cash'}', toNum(h['amount']).toDouble())]
+          : [_Holder('Main Drawer', toNum(ex['counted_cash']).toDouble())];
       openingOverride = '${ex['opening_cash'] ?? ''}';
       notes.text = '${ex['notes'] ?? ''}';
       final sd = (ex['distribution'] as List? ?? []);
@@ -134,7 +146,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
             amount: toNum(sd.where((r) {
               final rn = '${r?['name'] ?? ''}'.toLowerCase();
               return rn == n.toLowerCase() || (n.toLowerCase() == 'wholesale' && rn == 'warehouse');
-            }).firstOrNull?['amount']).toDouble()
+            }).firstOrNull?['amount'])
+                .toDouble()
           ),
       ];
       for (final r in sd) {
@@ -154,7 +167,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
 
   Widget _bigTotal(String label, double v, Color c, VoidCallback onTap) => Panel(
         onTap: onTap,
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.withValues(alpha: .08), AppColors.card), AppColors.card]),
+        gradient: LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(c.withValues(alpha: .08), AppColors.card), AppColors.card]),
         borderColor: c.withValues(alpha: .2),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: c)),
@@ -175,7 +189,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     if (failed.isNotEmpty) {
       return ListView(padding: const EdgeInsets.all(14), children: [
         MissingParts(failed, _load),
-        Text(tr('The closing opens when the whole day is loaded, so a wrong total can never be saved.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(tr('The closing opens when the whole day is loaded, so a wrong total can never be saved.'),
+            style: TextStyle(fontSize: 13, color: AppColors.muted)),
       ]);
     }
     if (d == null) return const Loading();
@@ -186,8 +201,16 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     final distTotal = distribution.fold<double>(0, (s, r) => s + r.amount);
     final counted = holders.fold<double>(0, (s, h) => s + h.amount);
     final anyHolder = holders.any((h) => h.amount > 0);
-    final c = computeDailyClosing(shopEntries: x.shopEntries, whEntries: x.whEntries, empEntries: x.empEntries, txns: x.txns, openingCash: openingCash, distTotal: distTotal, counted: counted);
-    final (cashSale, withdraw, otherCashIn, employeeReceived, purchase, employeePaid, expense) = (c.cashSale, c.withdraw, c.otherCashIn, c.employeeReceived, c.purchase, c.employeePaid, c.expense);
+    final c = computeDailyClosing(
+        shopEntries: x.shopEntries,
+        whEntries: x.whEntries,
+        empEntries: x.empEntries,
+        txns: x.txns,
+        openingCash: openingCash,
+        distTotal: distTotal,
+        counted: counted);
+    final (cashSale, withdraw, otherCashIn, employeeReceived, purchase, employeePaid, expense) =
+        (c.cashSale, c.withdraw, c.otherCashIn, c.employeeReceived, c.purchase, c.employeePaid, c.expense);
     final (totalReceived, totalGiven, totalAvailable, expected, diff, tone) = (c.totalReceived, c.totalGiven, c.totalAvailable, c.expected, c.diff, c.tone);
     final toneColor = tone == 'shortage' ? AppColors.danger : (tone == 'extra' ? AppColors.success : AppColors.muted);
     final toneLabel = tone == 'shortage' ? 'Cash Shortage' : (tone == 'extra' ? 'Extra Cash' : 'Closing Matched');
@@ -215,8 +238,12 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           'difference': diff,
           'status': tone,
           'notes': notes.text.isEmpty ? null : notes.text,
-          'holders': [for (final h in holders.where((h) => h.amount > 0 || h.name.trim().isNotEmpty)) {'name': h.name.isEmpty ? 'Cash' : h.name, 'amount': h.amount}],
-          'distribution': [for (final r in distribution.where((r) => r.amount > 0)) {'name': r.name, 'amount': r.amount}],
+          'holders': [
+            for (final h in holders.where((h) => h.amount > 0 || h.name.trim().isNotEmpty)) {'name': h.name.isEmpty ? 'Cash' : h.name, 'amount': h.amount}
+          ],
+          'distribution': [
+            for (final r in distribution.where((r) => r.amount > 0)) {'name': r.name, 'amount': r.amount}
+          ],
           'distribution_total': distTotal,
           'created_by': AppSession.instance.user!.id,
         };
@@ -236,29 +263,46 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     }
 
     final entrySources = <String, List<({String label, Map<String, dynamic> e, double amount})>>{
-      'cash_sale': [for (final e in x.shopEntries) if (e['entry_type'] == 'sale') (label: shopName(e['shop_id']), e: e, amount: toNum(e['cash_sale']).toDouble())],
-      'withdraw': [for (final e in x.shopEntries) if (e['entry_type'] == 'withdraw') (label: shopName(e['shop_id']), e: e, amount: toNum(e['withdraw_amount']).toDouble())],
+      'cash_sale': [
+        for (final e in x.shopEntries)
+          if (e['entry_type'] == 'sale') (label: shopName(e['shop_id']), e: e, amount: toNum(e['cash_sale']).toDouble())
+      ],
+      'withdraw': [
+        for (final e in x.shopEntries)
+          if (e['entry_type'] == 'withdraw') (label: shopName(e['shop_id']), e: e, amount: toNum(e['withdraw_amount']).toDouble())
+      ],
       'purchase': [
-        for (final e in x.shopEntries) if (e['entry_type'] == 'purchase') (label: shopName(e['shop_id']), e: e, amount: toNum(e['purchase_amount']).toDouble()),
+        for (final e in x.shopEntries)
+          if (e['entry_type'] == 'purchase') (label: shopName(e['shop_id']), e: e, amount: toNum(e['purchase_amount']).toDouble()),
         for (final e in x.whEntries)
           if (e['entry_type'] == 'warehouse_purchase' && (e['payment_status'] == 'cash' || e['payment_status'] == 'partial'))
             (label: 'Wholesale · ${or(e['party_name'], '—')}', e: e, amount: toNum(e['payment_status'] == 'cash' ? e['amount'] : e['paid_amount']).toDouble()),
       ],
       'expense': [
-        for (final e in x.shopEntries) if (e['entry_type'] == 'expense') (label: shopName(e['shop_id']), e: e, amount: toNum(e['expense_amount']).toDouble()),
-        for (final t in x.txns) if (t['type'] == 'cash_out' && or(t['source'], '').isEmpty) (label: or(t['category'], tr('Cash Out')), e: t, amount: toNum(t['amount']).toDouble()),
+        for (final e in x.shopEntries)
+          if (e['entry_type'] == 'expense') (label: shopName(e['shop_id']), e: e, amount: toNum(e['expense_amount']).toDouble()),
+        for (final t in x.txns)
+          if (t['type'] == 'cash_out' && or(t['source'], '').isEmpty) (label: or(t['category'], tr('Cash Out')), e: t, amount: toNum(t['amount']).toDouble()),
       ],
-      'employee': [for (final e in x.empEntries) if (e['entry_type'] == 'given') (label: tr('Employee'), e: e, amount: toNum(e['amount']).toDouble())],
+      'employee': [
+        for (final e in x.empEntries)
+          if (e['entry_type'] == 'given') (label: tr('Employee'), e: e, amount: toNum(e['amount']).toDouble())
+      ],
       'distribution': [for (final e in x.tomorrowPurchases) (label: shopName(e['shop_id']), e: e, amount: toNum(e['purchase_amount']).toDouble())],
     };
-    void open(String title, String sub, double total, {String? note, List<(String, double)> parts = const [], String? entries}) => _breakdown(title, sub, total, note: note, parts: parts, entries: entries == null ? null : entrySources[entries]!, tomorrow: entries == 'distribution');
+    void open(String title, String sub, double total, {String? note, List<(String, double)> parts = const [], String? entries}) =>
+        _breakdown(title, sub, total, note: note, parts: parts, entries: entries == null ? null : entrySources[entries]!, tomorrow: entries == 'distribution');
 
-    Widget stat(String l, double v, [VoidCallback? onTap]) => Expanded(child: Panel(
+    Widget stat(String l, double v, [VoidCallback? onTap]) => Expanded(
+            child: Panel(
           onTap: onTap,
           margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(l).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            Text(tr(l).toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
             const SizedBox(height: 4),
             FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Money(v, size: 14, decimals: true)),
           ]),
@@ -271,23 +315,28 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           alignment: Alignment.centerRight,
           child: SizedBox(
             width: 160,
-            child: DateField(label: '', value: date, onChanged: (v) async {
-              date = v;
-              await _load();
-            }),
+            child: DateField(
+                label: '',
+                value: date,
+                onChanged: (v) async {
+                  date = v;
+                  await _load();
+                }),
           ),
         ),
         if (x.existing != null) _note(Lucide.lock, 'Closing already saved for this date. Editing will update it.', AppColors.muted),
         if (lockWarning) _note(Lucide.triangleAlert, 'Entries changed after closing — re-save to reconcile.', AppColors.warning),
         const Eyebrow('Opening Cash', number: '01'),
         Panel(
-          onTap: () => open('Opening Cash', 'Cash on hand before today', openingCash, note: x.prev == null ? tr('Manually entered') : '${tr('Carried from')} ${x.prev!['closing_date']} = ${sar(openingCash)}'),
+          onTap: () => open('Opening Cash', 'Cash on hand before today', openingCash,
+              note: x.prev == null ? tr('Manually entered') : '${tr('Carried from')} ${x.prev!['closing_date']} = ${sar(openingCash)}'),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const SmallCaps('Cash on hand before today'),
                 const SizedBox(height: 2),
-                Text(x.prev == null ? tr('No prior closing — enter manually') : '${tr('Auto from')} ${x.prev!['closing_date']}: ${sar(suggestedOpening)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(x.prev == null ? tr('No prior closing — enter manually') : '${tr('Auto from')} ${x.prev!['closing_date']}: ${sar(suggestedOpening)}',
+                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 if (!openingLocked && (openingCash - suggestedOpening).abs() > .01)
                   Padding(
                     padding: const EdgeInsets.only(top: 5),
@@ -296,7 +345,10 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       const SizedBox(width: 6),
                       InkWell(
                         onTap: () {
-                          setState(() { openingOverride = ''; openingLocked = true; });
+                          setState(() {
+                            openingOverride = '';
+                            openingLocked = true;
+                          });
                           toast('Opening Cash reset to auto value');
                         },
                         child: Text(tr('Reset to Auto'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -310,7 +362,10 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
               Money(openingCash, size: 16),
               const SizedBox(width: 8),
               _smallButton(Lucide.pencil, 'Edit', () async {
-                if (await confirm(context, 'Override auto-calculated value?', message: tr("You are overriding automatically calculated finance values. Opening Cash is normally carried forward from the previous day's closing."), ok: 'Continue Editing')) {
+                if (await confirm(context, 'Override auto-calculated value?',
+                    message: tr(
+                        "You are overriding automatically calculated finance values. Opening Cash is normally carried forward from the previous day's closing."),
+                    ok: 'Continue Editing')) {
                   safeSet(() {
                     openingLocked = false;
                     if (openingOverride.isEmpty) openingOverride = '$suggestedOpening';
@@ -324,7 +379,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                   initialValue: openingOverride,
                   autofocus: true,
                   textAlign: TextAlign.end,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: numInput,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(hintText: '$suggestedOpening'),
                   onChanged: (v) => setState(() => openingOverride = v),
@@ -333,14 +389,24 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           ]),
         ),
         const Eyebrow('Today Cash Received', number: '02'),
-        _bigTotal('Total Received', totalReceived, AppColors.success, () => open('Total Cash Received', 'All cash that came in today', totalReceived, parts: [('Cash Sale', cashSale), ('Withdraw', withdraw), ('Employee Received', employeeReceived), ('Other Cash In', otherCashIn)])),
+        _bigTotal(
+            'Total Received',
+            totalReceived,
+            AppColors.success,
+            () => open('Total Cash Received', 'All cash that came in today', totalReceived,
+                parts: [('Cash Sale', cashSale), ('Withdraw', withdraw), ('Employee Received', employeeReceived), ('Other Cash In', otherCashIn)])),
         Row(children: [
           stat('Cash Sale', cashSale, () => open('Cash Sale', "Today's cash sales by shop", cashSale, entries: 'cash_sale')),
           stat('Withdraw', withdraw, () => open('Bank Withdraw', "Today's bank withdrawals", withdraw, entries: 'withdraw')),
           stat('Other In', otherCashIn + employeeReceived),
         ]),
         const Eyebrow('Today Cash Given', number: '03'),
-        _bigTotal('Total Given', totalGiven, AppColors.danger, () => open('Total Cash Given', 'All cash that went out today', totalGiven, parts: [('Purchase', -purchase), ('Expense', -expense), ('Employee Payments', -employeePaid)])),
+        _bigTotal(
+            'Total Given',
+            totalGiven,
+            AppColors.danger,
+            () => open('Total Cash Given', 'All cash that went out today', totalGiven,
+                parts: [('Purchase', -purchase), ('Expense', -expense), ('Employee Payments', -employeePaid)])),
         Row(children: [
           stat('Purchase', purchase, () => open('Purchase', "Today's purchase cash out", purchase, entries: 'purchase')),
           stat('Expense', expense, () => open('Expense', "Today's expenses (non-employee)", expense, entries: 'expense')),
@@ -348,34 +414,51 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         ]),
         const Eyebrow('Tomorrow Purchase Distribution', number: '04'),
         Panel(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(_amber.withValues(alpha: .09), AppColors.card), AppColors.card]),
+          gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(_amber.withValues(alpha: .09), AppColors.card), AppColors.card]),
           borderColor: _amber.withValues(alpha: .25),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               const Icon(Lucide.packageOpen, size: 16, color: _amber),
               const SizedBox(width: 7),
-              Expanded(child: Text(tr("Cash given out tonight for tomorrow's purchases").toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: _amber))),
+              Expanded(
+                  child: Text(tr("Cash given out tonight for tomorrow's purchases").toUpperCase(),
+                      style: const TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: _amber))),
               const SizedBox(width: 6),
               distLocked
                   ? _smallButton(Lucide.pencil, 'Edit', () async {
-                      if (await confirm(context, 'Override auto-calculated values?', message: "${tr("You are overriding automatically calculated finance values. Tomorrow Purchase Distribution is normally filled from the next day's purchase entries.")} (${sar(autoDistTotal)})", ok: 'Continue Editing')) {
+                      if (await confirm(context, 'Override auto-calculated values?',
+                          message:
+                              "${tr("You are overriding automatically calculated finance values. Tomorrow Purchase Distribution is normally filled from the next day's purchase entries.")} (${sar(autoDistTotal)})",
+                          ok: 'Continue Editing')) {
                         safeSet(() => distLocked = false);
                       }
                     }, _amber)
                   : _smallButton(Lucide.rotateCcw, 'Reset', () {
-                      setState(() { distLocked = true; distribution = autoDistribution; formKey++; });
+                      setState(() {
+                        distLocked = true;
+                        distribution = autoDistribution;
+                        formKey++;
+                      });
                       toast('Distribution reset to auto values');
                     }, _amber),
             ]),
             if (x.tomorrowPurchases.isEmpty && distTotal == 0) _note(Lucide.triangleAlert, '${tr('No tomorrow purchase entries found for')} $nextDate', _amber),
-            if (x.tomorrowPurchases.isNotEmpty && distLocked) _note(Lucide.check, '${tr('Auto-filled from')} ${x.tomorrowPurchases.length} ${tr('purchase entries on')} $nextDate', AppColors.success),
-            if (!distLocked && (distTotal - autoDistTotal).abs() > 0.01) _note(Lucide.triangleAlert, '${tr('Manual Override')}: ${distTotal - autoDistTotal >= 0 ? '+' : ''}${num2(distTotal - autoDistTotal)} SAR (${tr('auto')} = ${num2(autoDistTotal)})', _amber),
+            if (x.tomorrowPurchases.isNotEmpty && distLocked)
+              _note(Lucide.check, '${tr('Auto-filled from')} ${x.tomorrowPurchases.length} ${tr('purchase entries on')} $nextDate', AppColors.success),
+            if (!distLocked && (distTotal - autoDistTotal).abs() > 0.01)
+              _note(
+                  Lucide.triangleAlert,
+                  '${tr('Manual Override')}: ${distTotal - autoDistTotal >= 0 ? '+' : ''}${num2(distTotal - autoDistTotal)} SAR (${tr('auto')} = ${num2(autoDistTotal)})',
+                  _amber),
             const SizedBox(height: 6),
             for (var i = 0; i < distribution.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  Expanded(child: Text(distribution[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
+                  Expanded(
+                      child: Text(distribution[i].name,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
                   const SizedBox(width: 8),
                   distLocked
                       ? Text(num2(distribution[i].amount), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))
@@ -384,7 +467,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                           child: TextFormField(
                             initialValue: distribution[i].amount == 0 ? '' : '${distribution[i].amount}',
                             textAlign: TextAlign.end,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: numInput,
                             onChanged: (v) => setState(() => distribution[i] = (name: distribution[i].name, amount: round2(v))),
                           ),
                         ),
@@ -393,7 +477,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
             const SizedBox(height: 8),
             InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => open('Tomorrow Distribution', 'Cash distributed for next-day purchases', distTotal, parts: [for (final r in distribution) (r.name, -r.amount)], entries: 'distribution'),
+              onTap: () => open('Tomorrow Distribution', 'Cash distributed for next-day purchases', distTotal,
+                  parts: [for (final r in distribution) (r.name, -r.amount)], entries: 'distribution'),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(color: _amber.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
@@ -414,16 +499,23 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           final ec = expected < 0 ? AppColors.danger : AppColors.primary;
           return Panel(
             onTap: () => open('Expected Cash', 'Live formula breakdown', expected, parts: [
-              ('Opening Cash', openingCash), ('Withdraw', withdraw), ('Other Income', otherCashIn), ('Employee Received', employeeReceived),
-              ('Tomorrow Distribution', -distTotal), ('Expense', -expense), ('Employee Given', -employeePaid),
+              ('Opening Cash', openingCash),
+              ('Withdraw', withdraw),
+              ('Other Income', otherCashIn),
+              ('Employee Received', employeeReceived),
+              ('Tomorrow Distribution', -distTotal),
+              ('Expense', -expense),
+              ('Employee Given', -employeePaid),
             ]),
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(ec.withValues(alpha: .1), AppColors.card), AppColors.card]),
+            gradient: LinearGradient(
+                begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(ec.withValues(alpha: .1), AppColors.card), AppColors.card]),
             borderColor: ec.withValues(alpha: .3),
             padding: const EdgeInsets.all(18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SmallCaps('Expected Cash', color: ec),
               const SizedBox(height: 3),
-              Text(tr('Opening + Withdraw + Other In + Emp Received − Distribution − Expense − Emp Given'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(tr('Opening + Withdraw + Other In + Emp Received − Distribution − Expense − Emp Given'),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 8),
               Money(expected, size: 30, color: expected < 0 ? ec : AppColors.foreground),
               if (expected < 0) _note(Lucide.triangleAlert, 'Expected Cash Negative', ec),
@@ -439,7 +531,12 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(children: [
-                  Expanded(child: TextFormField(initialValue: holders[i].name, style: const TextStyle(fontSize: 14), decoration: InputDecoration(hintText: tr('Label (e.g. Main Drawer)')), onChanged: (v) => holders[i].name = v)),
+                  Expanded(
+                      child: TextFormField(
+                          initialValue: holders[i].name,
+                          style: const TextStyle(fontSize: 14),
+                          decoration: InputDecoration(hintText: tr('Label (e.g. Main Drawer)')),
+                          onChanged: (v) => holders[i].name = v)),
                   const SizedBox(width: 8),
                   SizedBox(
                     width: 108,
@@ -447,7 +544,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                       key: Key('holder-$i'),
                       initialValue: holders[i].amount == 0 ? '' : '${holders[i].amount}',
                       textAlign: TextAlign.end,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: numInput,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       decoration: const InputDecoration(hintText: '0'),
                       onChanged: (v) => setState(() => holders[i].amount = round2(v)),
@@ -458,8 +556,17 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                     opacity: holders.length > 1 ? 1 : .4,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: holders.length > 1 ? () => setState(() { holders.removeAt(i); formKey++; }) : null,
-                      child: Container(width: 36, height: 42, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Icon(Lucide.x, size: 15, color: AppColors.muted)),
+                      onTap: holders.length > 1
+                          ? () => setState(() {
+                                holders.removeAt(i);
+                                formKey++;
+                              })
+                          : null,
+                      child: Container(
+                          width: 36,
+                          height: 42,
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                          child: Icon(Lucide.x, size: 15, color: AppColors.muted)),
                     ),
                   ),
                 ]),
@@ -469,8 +576,13 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
               onTap: () => setState(() => holders.add(_Holder('', 0))),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Lucide.plus, size: 15, color: AppColors.muted), const SizedBox(width: 6), Text(tr('Add Cash Field'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))]),
+                decoration: BoxDecoration(
+                    color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Lucide.plus, size: 15, color: AppColors.muted),
+                  const SizedBox(width: 6),
+                  Text(tr('Add Cash Field'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))
+                ]),
               ),
             ),
             const SizedBox(height: 10),
@@ -497,8 +609,16 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         ClosingAssistant(
           key: ValueKey(date),
           analyze: () => analyzeClosing(
-            expected: expected, counted: counted, diff: diff, withdraw: withdraw, expense: expense, distributionTotal: distTotal,
-            shopEntries: x.shopEntries, whEntries: x.whEntries, empEntries: x.empEntries, tomorrowPurchases: x.tomorrowPurchases,
+            expected: expected,
+            counted: counted,
+            diff: diff,
+            withdraw: withdraw,
+            expense: expense,
+            distributionTotal: distTotal,
+            shopEntries: x.shopEntries,
+            whEntries: x.whEntries,
+            empEntries: x.empEntries,
+            tomorrowPurchases: x.tomorrowPurchases,
           ),
         ),
         Panel(
@@ -566,7 +686,11 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                   Text('Exp ${num2(c['expected_cash'])} · Cnt ${num2(c['counted_cash'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
-              Text('${toNum(c['difference']) > 0.01 ? '+' : ''}${num2(c['difference'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: toNum(c['difference']) < -0.01 ? AppColors.danger : (toNum(c['difference']) > 0.01 ? AppColors.success : AppColors.muted))),
+              Text('${toNum(c['difference']) > 0.01 ? '+' : ''}${num2(c['difference'])}',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: toNum(c['difference']) < -0.01 ? AppColors.danger : (toNum(c['difference']) > 0.01 ? AppColors.success : AppColors.muted))),
               const SizedBox(width: 6),
               Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
             ]),
@@ -582,16 +706,25 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         child: Container(
           height: 32,
           padding: const EdgeInsets.symmetric(horizontal: 9),
-          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(8), border: Border.all(color: (c ?? AppColors.border).withValues(alpha: c == null ? 1 : .4))),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 12, color: c ?? AppColors.muted), const SizedBox(width: 5), Text(tr(text), style: TextStyle(fontSize: 12, color: c ?? AppColors.muted))]),
+          decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: (c ?? AppColors.border).withValues(alpha: c == null ? 1 : .4))),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 12, color: c ?? AppColors.muted),
+            const SizedBox(width: 5),
+            Text(tr(text), style: TextStyle(fontSize: 12, color: c ?? AppColors.muted))
+          ]),
         ),
       );
 
   Widget _note(IconData icon, String text, Color c) => Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-        decoration: BoxDecoration(color: c.withValues(alpha: .09), borderRadius: BorderRadius.circular(12), border: Border.all(color: c.withValues(alpha: .25))),
-        child: Row(children: [Icon(icon, size: 13, color: c), const SizedBox(width: 7), Expanded(child: Text(tr(text), style: TextStyle(fontSize: 12, color: c)))]),
+        decoration:
+            BoxDecoration(color: c.withValues(alpha: .09), borderRadius: BorderRadius.circular(12), border: Border.all(color: c.withValues(alpha: .25))),
+        child: Row(
+            children: [Icon(icon, size: 13, color: c), const SizedBox(width: 7), Expanded(child: Text(tr(text), style: TextStyle(fontSize: 12, color: c)))]),
       );
 
   Widget _line(String label, double v) => Container(
@@ -608,11 +741,20 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12), border: signed ? Border.all(color: AppColors.border) : null),
-        child: Row(children: [Expanded(child: SmallCaps(label, color: fg)), Text('${signed && toNum(v) > 0 ? '+' : ''}${sar(v)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: signed && toNum(v) < 0 ? AppColors.danger : null))]),
+        child: Row(children: [
+          Expanded(child: SmallCaps(label, color: fg)),
+          Text('${signed && toNum(v) > 0 ? '+' : ''}${sar(v)}',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: signed && toNum(v) < 0 ? AppColors.danger : null))
+        ]),
       );
 
   /// Popup behind every number: total, how it is made, and the entries it comes from.
-  void _breakdown(String title, String sub, double total, {String? note, List<(String, double)> parts = const [], List<({String label, Map<String, dynamic> e, double amount})>? entries, bool tomorrow = false}) => showSheet<void>(
+  void _breakdown(String title, String sub, double total,
+          {String? note,
+          List<(String, double)> parts = const [],
+          List<({String label, Map<String, dynamic> e, double amount})>? entries,
+          bool tomorrow = false}) =>
+      showSheet<void>(
         context,
         (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
           SheetTitle('${tr(title)} — $date'),
@@ -631,9 +773,14 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           if (entries != null) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Align(alignment: Alignment.centerLeft, child: SmallCaps('${tomorrow ? '${tr('Tomorrow purchases')} ($nextDate)' : tr('Entries')} (${entries.length})')),
+              child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SmallCaps('${tomorrow ? '${tr('Tomorrow purchases')} ($nextDate)' : tr('Entries')} (${entries.length})')),
             ),
-            if (entries.isEmpty) Padding(padding: const EdgeInsets.all(18), child: Text(tr('No entries on this date.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted))),
+            if (entries.isEmpty)
+              Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Text(tr('No entries on this date.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted))),
             for (final x in entries)
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
@@ -644,7 +791,8 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(x.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                       Text(fmtDateTime(x.e['created_at']).split(', ').last, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                      if (or(x.e['notes'], '').isNotEmpty) Text('${x.e['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                      if (or(x.e['notes'], '').isNotEmpty)
+                        Text('${x.e['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                     ]),
                   ),
                   const SizedBox(width: 10),
@@ -666,16 +814,23 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           _line('Expense + Employee', -toNum(c['expense']).toDouble()),
           if (toNum(c['distribution_total']) > 0) _line('Tomorrow Distribution', -toNum(c['distribution_total']).toDouble()),
           if (c['distribution'] is List && (c['distribution'] as List).isNotEmpty)
-            BoxCard(title: 'Distribution breakdown', children: [FactList([for (final r in c['distribution'] as List) ('${r?['name'] ?? ''}', num2(r?['amount']))])]),
+            BoxCard(title: 'Distribution breakdown', children: [
+              FactList([for (final r in c['distribution'] as List) ('${r?['name'] ?? ''}', num2(r?['amount']))])
+            ]),
           const SizedBox(height: 8),
           _sumLine('Expected', c['expected_cash'], AppColors.primary.withValues(alpha: .07), AppColors.primary),
           _sumLine('Actual', c['counted_cash'], AppColors.soft.withValues(alpha: .6), AppColors.muted),
           _sumLine('Difference', c['difference'], AppColors.card, AppColors.muted, signed: true),
           if ('${c['notes'] ?? ''}'.isNotEmpty) BoxCard(title: 'Notes', soft: true, children: [Text('${c['notes']}', style: const TextStyle(fontSize: 14))]),
           if (c['holders'] is List && (c['holders'] as List).isNotEmpty)
-            BoxCard(title: 'Cash Holders', children: [FactList([for (final h in c['holders'] as List) ('${h?['name'] ?? 'Cash'}', num2(h?['amount']))])]),
+            BoxCard(title: 'Cash Holders', children: [
+              FactList([for (final h in c['holders'] as List) ('${h?['name'] ?? 'Cash'}', num2(h?['amount']))])
+            ]),
           const SizedBox(height: 8),
-          OutlinedButton.icon(onPressed: () => showEditHistory(context, 'daily_closings', '${c['id']}'), icon: const Icon(Lucide.history), label: Text(tr('View Edit History'))),
+          OutlinedButton.icon(
+              onPressed: () => showEditHistory(context, 'daily_closings', '${c['id']}'),
+              icon: const Icon(Lucide.history),
+              label: Text(tr('View Edit History'))),
           if (a.isAdmin)
             Row(children: [
               Expanded(
@@ -695,7 +850,10 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                 child: SaveButton.icon(
                   style: solidButton(AppColors.danger),
                   onPressed: () async {
-                    if (!await confirm(s, 'Delete this closing?', message: '${fmtDate(c['closing_date'])}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}', danger: true, ok: 'Delete')) return;
+                    if (!await confirm(s, 'Delete this closing?',
+                        message: '${fmtDate(c['closing_date'])}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}',
+                        danger: true,
+                        ok: 'Delete')) return;
                     try {
                       await Books.dailyClosings.remove(c['id']);
                       toast('Closing deleted');

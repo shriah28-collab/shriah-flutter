@@ -91,7 +91,12 @@ class WorkingDateChip extends StatelessWidget {
         Row(children: [
           Expanded(child: Text('${tr('Today')}: ${DateFormat('d MMM yyyy').format(now)}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
           TextButton.icon(
-            onPressed: w.isToday ? null : () { w.resetToToday(); Navigator.pop(c); },
+            onPressed: w.isToday
+                ? null
+                : () {
+                    w.resetToToday();
+                    Navigator.pop(c);
+                  },
             icon: const Icon(Lucide.rotateCcw, size: 16),
             label: Text(tr('Reset')),
           ),
@@ -107,12 +112,41 @@ class OrderNotice {
   final int orderNumber, itemCount;
   final double total;
   bool read;
-  OrderNotice({required this.id, required this.orderId, required this.orderNumber, required this.customer, required this.mobile, required this.total, required this.itemCount, required this.status, required this.createdAt, this.read = false});
+  OrderNotice(
+      {required this.id,
+      required this.orderId,
+      required this.orderNumber,
+      required this.customer,
+      required this.mobile,
+      required this.total,
+      required this.itemCount,
+      required this.status,
+      required this.createdAt,
+      this.read = false});
 
-  Map<String, dynamic> toJson() => {'id': id, 'orderId': orderId, 'orderNumber': orderNumber, 'customer': customer, 'mobile': mobile, 'total': total, 'itemCount': itemCount, 'status': status, 'createdAt': createdAt, 'read': read};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'orderId': orderId,
+        'orderNumber': orderNumber,
+        'customer': customer,
+        'mobile': mobile,
+        'total': total,
+        'itemCount': itemCount,
+        'status': status,
+        'createdAt': createdAt,
+        'read': read
+      };
   static OrderNotice fromJson(Map m) => OrderNotice(
-        id: '${m['id']}', orderId: '${m['orderId']}', orderNumber: toNum(m['orderNumber']).toInt(), customer: '${m['customer']}', mobile: '${m['mobile'] ?? ''}',
-        total: toNum(m['total']).toDouble(), itemCount: toNum(m['itemCount']).toInt(), status: '${m['status'] ?? 'pending'}', createdAt: '${m['createdAt']}', read: m['read'] == true,
+        id: '${m['id']}',
+        orderId: '${m['orderId']}',
+        orderNumber: toNum(m['orderNumber']).toInt(),
+        customer: '${m['customer']}',
+        mobile: '${m['mobile'] ?? ''}',
+        total: toNum(m['total']).toDouble(),
+        itemCount: toNum(m['itemCount']).toInt(),
+        status: '${m['status'] ?? 'pending'}',
+        createdAt: '${m['createdAt']}',
+        read: m['read'] == true,
       );
 }
 
@@ -157,15 +191,19 @@ class OrderNotifications extends ChangeNotifier {
     }
     _ch = db
         .channel('shop_orders_alerts')
-        .onPostgresChanges(event: PostgresChangeEvent.insert, schema: 'public', table: 'shop_orders', callback: (payload) {
-          final row = payload.newRecord;
-          if (row.isEmpty || row['is_deleted'] == true) return;
-          try {
-            _push(row);
-          } catch (e, st) {
-            logError('topbar:154', e, st);
-          }
-        })
+        .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'shop_orders',
+            callback: (payload) {
+              final row = payload.newRecord;
+              if (row.isEmpty || row['is_deleted'] == true) return;
+              try {
+                _push(row);
+              } catch (e, st) {
+                logError('topbar:154', e, st);
+              }
+            })
         .subscribe();
   }
 
@@ -184,9 +222,15 @@ class OrderNotifications extends ChangeNotifier {
     var count = its.fold<num>(0, (s, it) => s + (toNum((it as Map?)?['qty']) == 0 ? 1 : toNum(it?['qty']))).toInt();
     if (count == 0) count = its.length;
     final n = OrderNotice(
-      id: '$orderId-${DateTime.now().millisecondsSinceEpoch}', orderId: orderId, orderNumber: toNum(row['order_number']).toInt(),
-      customer: '${row['customer_name'] ?? 'Customer'}', mobile: '${row['customer_mobile'] ?? ''}', total: toNum(row['total']).toDouble(),
-      itemCount: count, status: '${row['status'] ?? 'pending'}', createdAt: '${row['created_at'] ?? DateTime.now().toUtc().toIso8601String()}',
+      id: '$orderId-${DateTime.now().millisecondsSinceEpoch}',
+      orderId: orderId,
+      orderNumber: toNum(row['order_number']).toInt(),
+      customer: '${row['customer_name'] ?? 'Customer'}',
+      mobile: '${row['customer_mobile'] ?? ''}',
+      total: toNum(row['total']).toDouble(),
+      itemCount: count,
+      status: '${row['status'] ?? 'pending'}',
+      createdAt: '${row['created_at'] ?? DateTime.now().toUtc().toIso8601String()}',
     );
     items = [n, ...items].take(_max).toList();
     _save();
@@ -238,7 +282,8 @@ class OrderNotifications extends ChangeNotifier {
   }
 
   Future<void> openWhatsApp(OrderNotice n) async {
-    final msg = '🛒 New Order Received\n\nCustomer: ${n.customer}\nOrder ID: #${n.orderNumber}\nItems: ${n.itemCount}\nTotal: SAR ${n.total.toStringAsFixed(2)}\n\nOpen ERP to review order.';
+    final msg =
+        '🛒 New Order Received\n\nCustomer: ${n.customer}\nOrder ID: #${n.orderNumber}\nItems: ${n.itemCount}\nTotal: SAR ${n.total.toStringAsFixed(2)}\n\nOpen ERP to review order.';
     await launchUrl(Uri.parse('https://wa.me/${normalizeWA(whatsapp)}?text=${Uri.encodeComponent(msg)}'), mode: LaunchMode.externalApplication);
   }
 }
@@ -279,7 +324,8 @@ class NotificationBell extends StatelessWidget {
         const SizedBox(width: 6),
         if (o.unread > 0) Pill('${o.unread} ${tr('new')}', color: AppColors.primary),
         const Spacer(),
-        IconButton(tooltip: tr(o.muted ? 'Unmute' : 'Mute'), icon: Icon(o.muted ? Lucide.volumeX : Lucide.volume2, size: 20), onPressed: () => o.setMuted(!o.muted)),
+        IconButton(
+            tooltip: tr(o.muted ? 'Unmute' : 'Mute'), icon: Icon(o.muted ? Lucide.volumeX : Lucide.volume2, size: 20), onPressed: () => o.setMuted(!o.muted)),
         if (o.items.isNotEmpty) ...[
           IconButton(tooltip: tr('Mark all read'), icon: const Icon(Lucide.checkCheck, size: 20), onPressed: o.markAllRead),
           IconButton(tooltip: tr('Clear'), icon: const Icon(Lucide.trash2, size: 20), onPressed: o.clear),
@@ -310,11 +356,17 @@ class NotificationBell extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    if (!n.read) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+                    if (!n.read)
+                      Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(right: 6),
+                          decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
                     Expanded(child: Text('🛒 ${tr('Order')} #${n.orderNumber}', style: const TextStyle(fontWeight: FontWeight.w600))),
                     Text(timeAgo(n.createdAt), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
-                  Text('${n.customer} — ${n.itemCount} ${tr('items')} · SAR ${n.total.toStringAsFixed(2)}', style: TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text('${n.customer} — ${n.itemCount} ${tr('items')} · SAR ${n.total.toStringAsFixed(2)}',
+                      style: TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   Wrap(spacing: 6, children: [
                     FilledButton.tonalIcon(
@@ -333,7 +385,12 @@ class NotificationBell extends StatelessWidget {
                       icon: const Icon(Lucide.messageCircle, size: 16),
                       label: const Text('WhatsApp'),
                     ),
-                    if (!n.read) IconButton(tooltip: tr('Mark as read'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.check, size: 18), onPressed: () => o.markRead(n.id)),
+                    if (!n.read)
+                      IconButton(
+                          tooltip: tr('Mark as read'),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Lucide.check, size: 18),
+                          onPressed: () => o.markRead(n.id)),
                   ]),
                 ]),
               );
@@ -399,7 +456,10 @@ class _GlobalSearchState extends State<GlobalSearch> {
   Future<void> _run(String q) async {
     final seq = ++_seq;
     if (q.length < 2) {
-      setState(() { hits = []; loading = false; });
+      setState(() {
+        hits = [];
+        loading = false;
+      });
       return;
     }
     setState(() => loading = true);
@@ -408,37 +468,61 @@ class _GlobalSearchState extends State<GlobalSearch> {
     final n = num.tryParse(q.replaceAll(',', ''));
     final pages = [
       for (final p in widget.pages)
-        if (tr(p.label).toLowerCase().contains(q.toLowerCase()) || p.label.toLowerCase().contains(q.toLowerCase())) SearchHit(tr(p.label), tr('Page'), p.route, p.icon),
+        if (tr(p.label).toLowerCase().contains(q.toLowerCase()) || p.label.toLowerCase().contains(q.toLowerCase()))
+          SearchHit(tr(p.label), tr('Page'), p.route, p.icon),
     ];
     final tasks = <Future<List<SearchHit>>>[
       if (a.hasPage('store-admin'))
         _safe(() async => [
-              for (final r in rows(await db.from('pos_customers').select('id,name,phone').eq('is_deleted', false).or('name.ilike.$like,name_ar.ilike.$like,phone.ilike.$like,alias.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user, open: (c) async {
+              for (final r in rows(await db
+                  .from('pos_customers')
+                  .select('id,name,phone')
+                  .eq('is_deleted', false)
+                  .or('name.ilike.$like,name_ar.ilike.$like,phone.ilike.$like,alias.ilike.$like')
+                  .order('name')
+                  .limit(8)))
+                SearchHit(
+                    '${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user,
+                    open: (c) async {
                   final sd = await salesDeliveryPerms();
                   if (c.mounted) await openCustomer(c, r, sd);
                 }),
             ]),
       if (a.hasPage('store-admin'))
         _safe(() async => [
-              for (final r in rows(await db.from('shop_products').select('id,name,item_code,price,stock').eq('is_deleted', false).neq('is_active', false)
-                  .or('name.ilike.$like,name_bn.ilike.$like,name_ar.ilike.$like,item_code.ilike.$like,barcode.ilike.$like,search_keywords.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Product'), r['item_code'], '${tr('Stock')} ${num2(r['stock'])}'].where((x) => x != null).join(' · '), 'products', Lucide.package, amount: toNum(r['price']), before: () => ProductsScreen.openSearch = '${r['item_code'] ?? r['name']}'),
+              for (final r in rows(await db
+                  .from('shop_products')
+                  .select('id,name,item_code,price,stock')
+                  .eq('is_deleted', false)
+                  .neq('is_active', false)
+                  .or('name.ilike.$like,name_bn.ilike.$like,name_ar.ilike.$like,item_code.ilike.$like,barcode.ilike.$like,search_keywords.ilike.$like')
+                  .order('name')
+                  .limit(8)))
+                SearchHit('${r['name']}', [tr('Product'), r['item_code'], '${tr('Stock')} ${num2(r['stock'])}'].where((x) => x != null).join(' · '), 'products',
+                    Lucide.package,
+                    amount: toNum(r['price']), before: () => ProductsScreen.openSearch = '${r['item_code'] ?? r['name']}'),
             ]),
       if (a.hasPage('employees'))
         _safe(() async => [
               for (final r in rows(await db.from('employees').select('id,name,shop_name').eq('is_deleted', false).ilike('name', like).order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Employee'), r['shop_name']].where((x) => x != null).join(' · '), 'employees', Lucide.idCard, open: (c) => openPage(c, '${r['name']}', (_) => EmployeeProfile(employeeId: '${r['id']}'))),
+                SearchHit('${r['name']}', [tr('Employee'), r['shop_name']].where((x) => x != null).join(' · '), 'employees', Lucide.idCard,
+                    open: (c) => openPage(c, '${r['name']}', (_) => EmployeeProfile(employeeId: '${r['id']}'))),
             ]),
       if (a.hasPage('shop'))
         _safe(() async {
-          var qb = db.from('shop_entries').select('id,entry_type,notes,txn_date,cash_sale,pos_sale,bank_sale,credit_sale,purchase_amount,withdraw_amount,expense_amount,shops(name)').eq('is_deleted', false);
+          var qb = db
+              .from('shop_entries')
+              .select('id,entry_type,notes,txn_date,cash_sale,pos_sale,bank_sale,credit_sale,purchase_amount,withdraw_amount,expense_amount,shops(name)')
+              .eq('is_deleted', false);
           final cols = ['cash_sale', 'pos_sale', 'bank_sale', 'credit_sale', 'purchase_amount', 'withdraw_amount', 'expense_amount'];
           final r = await (n != null ? qb.or(cols.map((c) => '$c.eq.$n').join(',')) : qb.ilike('notes', like)).order('txn_date', ascending: false).limit(10);
           return [
             for (final e in rows(r))
-              SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}', '${fmtDate(e['txn_date'])}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Lucide.store,
-                  amount: cols.map((c) => toNum(e[c])).fold<num>(0, (s, v) => s + v), date: '${e['txn_date']}', before: () => ShopScreen.openEntry = '${e['id']}'),
+              SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}',
+                  '${fmtDate(e['txn_date'])}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Lucide.store,
+                  amount: cols.map((c) => toNum(e[c])).fold<num>(0, (s, v) => s + v),
+                  date: '${e['txn_date']}',
+                  before: () => ShopScreen.openEntry = '${e['id']}'),
           ];
         }),
       if (a.hasPage('company-transactions'))
@@ -447,7 +531,9 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.eq('amount', n) : qb.or('notes.ilike.$like,category.ilike.$like')).order('txn_date', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${fmtDate(e['txn_date'])}', 'company-transactions', Lucide.building2, amount: toNum(e['amount']), before: () => CompanyTransactionsScreen.openDay = '${e['txn_date']}'),
+              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${fmtDate(e['txn_date'])}',
+                  'company-transactions', Lucide.building2,
+                  amount: toNum(e['amount']), before: () => CompanyTransactionsScreen.openDay = '${e['txn_date']}'),
           ];
         }),
       if (a.hasPage('employees'))
@@ -456,7 +542,11 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.eq('amount', n) : qb.ilike('notes', like)).order('created_at', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit('${(e['employees'] as Map?)?['name'] ?? tr('Employee')} · ${tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received')}', '${'${e['created_at']}'.substring(0, 10)}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'employees', Lucide.users, amount: toNum(e['amount']), open: (c) => openPage(c, '${(e['employees'] as Map?)?['name'] ?? tr('Employee')}', (_) => EmployeeProfile(employeeId: '${e['employee_id']}'))),
+              SearchHit('${(e['employees'] as Map?)?['name'] ?? tr('Employee')} · ${tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received')}',
+                  '${'${e['created_at']}'.substring(0, 10)}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'employees', Lucide.users,
+                  amount: toNum(e['amount']),
+                  open: (c) =>
+                      openPage(c, '${(e['employees'] as Map?)?['name'] ?? tr('Employee')}', (_) => EmployeeProfile(employeeId: '${e['employee_id']}'))),
           ];
         }),
     ];
@@ -481,7 +571,16 @@ class _GlobalSearchState extends State<GlobalSearch> {
           onChanged: _changed,
           onSubmitted: (v) => _run(v.trim()),
         ),
-        actions: [if (_q.text.isNotEmpty) IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x), onPressed: () { _q.clear(); _run(''); })],
+        actions: [
+          if (_q.text.isNotEmpty)
+            IconButton(
+                tooltip: tr('Close'),
+                icon: const Icon(Lucide.x),
+                onPressed: () {
+                  _q.clear();
+                  _run('');
+                })
+        ],
       ),
       body: loading
           ? const Loading()
@@ -511,7 +610,6 @@ class _GlobalSearchState extends State<GlobalSearch> {
   }
 }
 
-
 class _BellButton extends StatelessWidget {
   final int unread;
   final VoidCallback onTap;
@@ -536,7 +634,8 @@ class _BellButton extends StatelessWidget {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.card, width: 1.5)),
+                    decoration:
+                        BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.card, width: 1.5)),
                     child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                   ),
                 ),

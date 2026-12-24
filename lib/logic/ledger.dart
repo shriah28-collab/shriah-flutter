@@ -12,12 +12,27 @@ double unallocatedPaymentAmount(Map p) => diffSar(p['amount'], p['allocated_amou
 /// one customer's advance never hides another customer's debt.
 class WholesaleFinancials {
   final double currentStock, receivable, customerAdvance, openingBalance, openingDue, salesDue, paidIn, wholesaleExpenses;
-  const WholesaleFinancials({this.currentStock = 0, this.receivable = 0, this.customerAdvance = 0, this.openingBalance = 0, this.openingDue = 0, this.salesDue = 0, this.paidIn = 0, this.wholesaleExpenses = 0});
+  const WholesaleFinancials(
+      {this.currentStock = 0,
+      this.receivable = 0,
+      this.customerAdvance = 0,
+      this.openingBalance = 0,
+      this.openingDue = 0,
+      this.salesDue = 0,
+      this.paidIn = 0,
+      this.wholesaleExpenses = 0});
 
   factory WholesaleFinancials.fromServer(double opening, Map j) {
     double n(String k) => toNum(j[k]).toDouble();
-    return WholesaleFinancials(currentStock: n('stock'), receivable: n('receivable'), customerAdvance: n('customer_advance'), openingBalance: opening,
-        openingDue: n('opening_due'), salesDue: n('sales_due'), paidIn: n('paid_in'), wholesaleExpenses: n('expenses'));
+    return WholesaleFinancials(
+        currentStock: n('stock'),
+        receivable: n('receivable'),
+        customerAdvance: n('customer_advance'),
+        openingBalance: opening,
+        openingDue: n('opening_due'),
+        salesDue: n('sales_due'),
+        paidIn: n('paid_in'),
+        wholesaleExpenses: n('expenses'));
   }
 
   /// Stock + what customers owe − advances that belong to customers.

@@ -56,19 +56,35 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.calendar, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Lucide.calendar, size: 15, color: AppColors.foreground),
+                  const SizedBox(width: 8),
+                  Text(fmtDate(date), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))
+                ]),
               ),
             ),
             if (tab == 0 && shops.isNotEmpty) ...[
               const SizedBox(width: 10),
-              Expanded(child: SelectBox(value: shopSel, options: [('all', tr('All Authorized Shops')), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: (v) => setState(() => shopSel = v))),
+              Expanded(
+                  child: SelectBox(
+                      value: shopSel,
+                      options: [('all', tr('All Authorized Shops')), for (final s in shops) ('${s['id']}', '${s['name']}')],
+                      onChanged: (v) => setState(() => shopSel = v))),
             ],
           ]),
         ),
         const SizedBox(height: 8),
-        TabBar(onTap: (i) => setState(() => tab = i), isScrollable: true, tabAlignment: TabAlignment.start, padding: const EdgeInsets.symmetric(horizontal: 10), tabs: const [
-          Tab(text: 'Shop'), Tab(text: 'Wholesale'), Tab(text: 'Employee Management'), Tab(text: 'Company Transaction'),
-        ]),
+        TabBar(
+            onTap: (i) => setState(() => tab = i),
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            tabs: const [
+              Tab(text: 'Shop'),
+              Tab(text: 'Wholesale'),
+              Tab(text: 'Employee Management'),
+              Tab(text: 'Company Transaction'),
+            ]),
         Expanded(
           child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [
             _ShopTab(key: ValueKey('s$date$reload'), date: date, shopSel: shopSel, onShops: (l) => setState(() => shops = l)),
@@ -127,7 +143,8 @@ class _ShopTab extends StatelessWidget {
   Widget _row(String label, num? v) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
-        child: Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 14, color: AppColors.muted))), Money(v ?? 0, decimals: true, size: 14)]),
+        child:
+            Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 14, color: AppColors.muted))), Money(v ?? 0, decimals: true, size: 14)]),
       );
 
   Widget _card(String name, Map<String, num> s) => Panel(
@@ -135,7 +152,11 @@ class _ShopTab extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
+            Expanded(
+                child: Text(name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
             const SizedBox(width: 8),
             Text(fmtDate(date), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
@@ -150,7 +171,10 @@ class _ShopTab extends StatelessWidget {
             margin: const EdgeInsets.symmetric(vertical: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-            child: Row(children: [Expanded(child: Text(tr('Total Sale'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), Money(s['totalSale'], decimals: true, size: 17, color: AppColors.primary)]),
+            child: Row(children: [
+              Expanded(child: Text(tr('Total Sale'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+              Money(s['totalSale'], decimals: true, size: 17, color: AppColors.primary)
+            ]),
           ),
           _row('Purchase', s['purchase']),
           _row('Withdraw', s['withdraw']),
@@ -160,7 +184,20 @@ class _ShopTab extends StatelessWidget {
 }
 
 Map<String, num> summarizeShopDay(String shopId, List<Map<String, dynamic>> entries) {
-  final s = <String, num>{'cash': 0, 'bank': 0, 'credit': 0, 'pos': 0, 'dueReceivable': 0, 'plus': 0, 'minus': 0, 'totalSale': 0, 'expense': 0, 'withdraw': 0, 'purchase': 0, 'entryCount': 0};
+  final s = <String, num>{
+    'cash': 0,
+    'bank': 0,
+    'credit': 0,
+    'pos': 0,
+    'dueReceivable': 0,
+    'plus': 0,
+    'minus': 0,
+    'totalSale': 0,
+    'expense': 0,
+    'withdraw': 0,
+    'purchase': 0,
+    'entryCount': 0
+  };
   final seen = <String>{};
   for (final e in entries) {
     if (e['shop_id'] != shopId || !seen.add('${e['id']}')) continue;
@@ -200,7 +237,10 @@ class _Section extends StatelessWidget {
           const SizedBox(width: 9),
           Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
           const SizedBox(width: 7),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)), child: Text('$count', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))),
+          Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)),
+              child: Text('$count', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))),
         ],
         end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
         children: count == 0
@@ -265,7 +305,8 @@ Widget _txn(String title, num amount, String time, String? ref, String? by, Stri
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
               const SizedBox(height: 1),
-              Text('$time${ref != null ? ' · $ref' : ''}${by != null ? ' · ${tr('by')} $by' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('$time${ref != null ? ' · $ref' : ''}${by != null ? ' · ${tr('by')} $by' : ''}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 10),
@@ -299,9 +340,26 @@ class _WholesaleTab extends StatelessWidget {
     if (!a.allowed.contains('store-admin')) return const _StateMsg('You do not have access to WholeSale data.');
     return AsyncBody<List<dynamic>>(
       load: () => Future.wait<dynamic>([
-        fetchAllRows(() => db.from('shop_sales').select('id,invoice_number,customer_name,total,status,txn_date,created_at,created_by').eq('is_deleted', false).eq('txn_date', date).neq('status', 'cancelled').order('created_at')),
-        fetchAllRows(() => db.from('shop_purchases').select('id,invoice_number,supplier_name,total,status,txn_date,created_at,created_by').eq('is_deleted', false).eq('txn_date', date).neq('status', 'cancelled').order('created_at')),
-        fetchAllRows(() => db.from('wholesale_expenses').select('id,category,amount,notes,reference_no,expense_date,created_at,created_by').eq('is_deleted', false).eq('expense_date', date).order('created_at')),
+        fetchAllRows(() => db
+            .from('shop_sales')
+            .select('id,invoice_number,customer_name,total,status,txn_date,created_at,created_by')
+            .eq('is_deleted', false)
+            .eq('txn_date', date)
+            .neq('status', 'cancelled')
+            .order('created_at')),
+        fetchAllRows(() => db
+            .from('shop_purchases')
+            .select('id,invoice_number,supplier_name,total,status,txn_date,created_at,created_by')
+            .eq('is_deleted', false)
+            .eq('txn_date', date)
+            .neq('status', 'cancelled')
+            .order('created_at')),
+        fetchAllRows(() => db
+            .from('wholesale_expenses')
+            .select('id,category,amount,notes,reference_no,expense_date,created_at,created_by')
+            .eq('is_deleted', false)
+            .eq('expense_date', date)
+            .order('created_at')),
         profileNames(),
       ]),
       builder: (context, r, _) {
@@ -311,21 +369,30 @@ class _WholesaleTab extends StatelessWidget {
           Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 6),
           _Section(label: 'Sale', icon: Lucide.trendingUp, total: _sum(sales, 'total'), count: sales.length, tone: 'success', children: [
-            MoreRows(count: sales.length, row: (i) {
- final s = sales[i];
- return _txn(or(s['customer_name'], 'Walk-in Customer'), toNum(s['total']), timeOf(s['created_at']), s['invoice_number'] != null ? 'Invoice #${s['invoice_number']}' : null,
-                  names['${s['created_by']}'], 'success', onTap: () => showSaleDetail(context, '${s['id']}'));
- }),
+            MoreRows(
+                count: sales.length,
+                row: (i) {
+                  final s = sales[i];
+                  return _txn(or(s['customer_name'], 'Walk-in Customer'), toNum(s['total']), timeOf(s['created_at']),
+                      s['invoice_number'] != null ? 'Invoice #${s['invoice_number']}' : null, names['${s['created_by']}'], 'success',
+                      onTap: () => showSaleDetail(context, '${s['id']}'));
+                }),
           ]),
           _Section(label: 'Purchase', icon: Lucide.truck, total: _sum(purchases, 'total'), count: purchases.length, tone: 'warning', children: [
             for (final p in purchases)
-              _txn(or(p['supplier_name'], 'Supplier'), toNum(p['total']), timeOf(p['created_at']), p['invoice_number'] != null ? 'Invoice #${p['invoice_number']}' : null,
-                  names['${p['created_by']}'], 'warning', onTap: () => showPurchaseDetail(context, '${p['id']}')),
+              _txn(or(p['supplier_name'], 'Supplier'), toNum(p['total']), timeOf(p['created_at']),
+                  p['invoice_number'] != null ? 'Invoice #${p['invoice_number']}' : null, names['${p['created_by']}'], 'warning',
+                  onTap: () => showPurchaseDetail(context, '${p['id']}')),
           ]),
           _Section(label: 'Expense', icon: Lucide.wallet, total: _sum(expenses, 'amount'), count: expenses.length, tone: 'danger', children: [
             for (final e in expenses)
-              _txn(or(e['category'], 'Expense'), toNum(e['amount']), timeOf(e['created_at']), or(e['reference_no'], '').isNotEmpty ? 'Ref ${e['reference_no']}' : (or(e['notes'], '').isEmpty ? null : '${e['notes']}'),
-                  names['${e['created_by']}'], 'danger'),
+              _txn(
+                  or(e['category'], 'Expense'),
+                  toNum(e['amount']),
+                  timeOf(e['created_at']),
+                  or(e['reference_no'], '').isNotEmpty ? 'Ref ${e['reference_no']}' : (or(e['notes'], '').isEmpty ? null : '${e['notes']}'),
+                  names['${e['created_by']}'],
+                  'danger'),
           ]),
         ]);
       },
@@ -342,7 +409,12 @@ class _EmployeeTab extends StatelessWidget {
     if (!a.allowed.contains('employees')) return const _StateMsg('You do not have access to Employee Management data.');
     return AsyncBody<List<dynamic>>(
       load: () => Future.wait<dynamic>([
-        fetchAllRows(() => db.from('employee_entries').select('id,employee_id,entry_type,amount,txn_date,notes,created_at,created_by, employees(name)').eq('is_deleted', false).eq('txn_date', date).order('created_at')),
+        fetchAllRows(() => db
+            .from('employee_entries')
+            .select('id,employee_id,entry_type,amount,txn_date,notes,created_at,created_by, employees(name)')
+            .eq('is_deleted', false)
+            .eq('txn_date', date)
+            .order('created_at')),
         profileNames(),
       ]),
       builder: (context, r, _) {
@@ -354,12 +426,25 @@ class _EmployeeTab extends StatelessWidget {
               for (final g in _groupBy(l, (e) => '${e['employee_id']}').entries)
                 _group(or((g.value.first['employees'] as Map?)?['name'], 'Unknown Employee'), _sum(g.value, 'amount'), tone, [
                   for (final e in g.value)
-                    _txn(or(e['notes'], tone == 'danger' ? 'Money Given' : 'Money Received'), toNum(e['amount']), timeOf(e['created_at']), null, names['${e['created_by']}'], tone),
+                    _txn(or(e['notes'], tone == 'danger' ? 'Money Given' : 'Money Received'), toNum(e['amount']), timeOf(e['created_at']), null,
+                        names['${e['created_by']}'], tone),
                 ]),
             ];
         return ListView(padding: const EdgeInsets.all(12), children: [
-          _Section(label: 'Today Given', icon: Lucide.handHeart, total: _sum(given, 'amount'), count: given.length, tone: 'danger', children: groups(given, 'danger')),
-          _Section(label: 'Today Receivable', icon: Lucide.banknote, total: _sum(received, 'amount'), count: received.length, tone: 'success', children: groups(received, 'success')),
+          _Section(
+              label: 'Today Given',
+              icon: Lucide.handHeart,
+              total: _sum(given, 'amount'),
+              count: given.length,
+              tone: 'danger',
+              children: groups(given, 'danger')),
+          _Section(
+              label: 'Today Receivable',
+              icon: Lucide.banknote,
+              total: _sum(received, 'amount'),
+              count: received.length,
+              tone: 'success',
+              children: groups(received, 'success')),
         ]);
       },
     );
@@ -375,7 +460,12 @@ class _CompanyTab extends StatelessWidget {
     if (!a.allowed.contains('company-transactions')) return const _StateMsg('You do not have access to Company Transaction data.');
     return AsyncBody<List<dynamic>>(
       load: () => Future.wait<dynamic>([
-        fetchAllRows(() => db.from('company_transactions').select('id,txn_type,category,amount,notes,txn_date,created_at,created_by').eq('is_deleted', false).eq('txn_date', date).order('created_at')),
+        fetchAllRows(() => db
+            .from('company_transactions')
+            .select('id,txn_type,category,amount,notes,txn_date,created_at,created_by')
+            .eq('is_deleted', false)
+            .eq('txn_date', date)
+            .order('created_at')),
         profileNames(),
       ]),
       builder: (context, r, _) {
@@ -390,8 +480,20 @@ class _CompanyTab extends StatelessWidget {
                 ]),
             ];
         return ListView(padding: const EdgeInsets.all(12), children: [
-          _Section(label: 'Income', icon: Lucide.trendingUp, total: _sum(income, 'amount'), count: income.length, tone: 'success', children: groups(income, 'success')),
-          _Section(label: 'Expense', icon: Lucide.trendingDown, total: _sum(expense, 'amount'), count: expense.length, tone: 'danger', children: groups(expense, 'danger')),
+          _Section(
+              label: 'Income',
+              icon: Lucide.trendingUp,
+              total: _sum(income, 'amount'),
+              count: income.length,
+              tone: 'success',
+              children: groups(income, 'success')),
+          _Section(
+              label: 'Expense',
+              icon: Lucide.trendingDown,
+              total: _sum(expense, 'amount'),
+              count: expense.length,
+              tone: 'danger',
+              children: groups(expense, 'danger')),
         ]);
       },
     );

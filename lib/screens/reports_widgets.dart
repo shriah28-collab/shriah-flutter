@@ -9,27 +9,40 @@ class RepExport {
   final List<String> headers;
   final List<List<dynamic>> rows;
   final int rightFrom;
-  RepExport(this.title, this.meta, this.summary, this.headers, this.rows, {int? rightFrom}) : rightFrom = rightFrom ?? (headers.length - 4 < 1 ? 1 : headers.length - 4);
+  RepExport(this.title, this.meta, this.summary, this.headers, this.rows, {int? rightFrom})
+      : rightFrom = rightFrom ?? (headers.length - 4 < 1 ? 1 : headers.length - 4);
 
   String get _file => '${title.replaceAll(RegExp(r'[ /]+'), '-').toLowerCase()}-${riyadhToday()}';
 
   Future<void> excel() async {
     if (rows.isEmpty && summary.isEmpty) return toast('No data to export', error: true);
     await shareExcel('$_file.xlsx', {
-      'Summary': [['Item', 'Amount (SAR)'], for (final s in summary) [s.$1, s.$2]],
+      'Summary': [
+        ['Item', 'Amount (SAR)'],
+        for (final s in summary) [s.$1, s.$2]
+      ],
       if (rows.isNotEmpty) 'Details': [headers, ...rows],
     });
   }
 
-  Future<void> pdf() => sharePdf('$_file.pdf', [
+  Future<void> pdf() => sharePdf(
+      '$_file.pdf',
+      [
         pdfHeader(title, subtitle: meta),
-        pdfSummary([for (final s in summary) [s.$1, xMoney(s.$2)]], title: 'Summary'),
+        pdfSummary([
+          for (final s in summary) [s.$1, xMoney(s.$2)]
+        ], title: 'Summary'),
         if (rows.isNotEmpty) ...[
           pw.SizedBox(height: 12),
           ptext('Details', size: 12, bold: true),
-          pdfTable(headers, [for (final r in rows) [for (final c in r) c is num ? num2(c) : '$c']], right: {for (var i = rightFrom; i < headers.length; i++) i}),
+          pdfTable(headers, [
+            for (final r in rows) [for (final c in r) c is num ? num2(c) : '$c']
+          ], right: {
+            for (var i = rightFrom; i < headers.length; i++) i
+          }),
         ],
-      ], text: title);
+      ],
+      text: title);
 
   Future<void> share() => Share.share([
         '*$title*',
@@ -45,14 +58,18 @@ class ExportBar extends StatelessWidget {
   const ExportBar(this.e, {super.key});
   @override
   Widget build(BuildContext context) {
-    final st = OutlinedButton.styleFrom(minimumSize: const Size(40, 38), padding: const EdgeInsets.symmetric(horizontal: 13), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w500));
+    final st = OutlinedButton.styleFrom(
+        minimumSize: const Size(40, 38),
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w500));
     void go(Future<void> Function() f) => f().catchError((Object x) => toastError(x));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Wrap(spacing: 8, runSpacing: 8, children: [
         OutlinedButton.icon(style: st, onPressed: () => go(e.excel), icon: const Icon(Lucide.download, size: 15), label: Text(tr('Excel'))),
         OutlinedButton.icon(style: st, onPressed: () => go(e.pdf), icon: const Icon(Lucide.fileText, size: 15), label: const Text('PDF')),
-        FilledButton.icon(style: solidButton(AppColors.success).merge(st), onPressed: () => go(e.share), icon: const Icon(Lucide.share2, size: 15), label: Text(tr('Share'))),
+        FilledButton.icon(
+            style: solidButton(AppColors.success).merge(st), onPressed: () => go(e.share), icon: const Icon(Lucide.share2, size: 15), label: Text(tr('Share'))),
       ]),
     );
   }
@@ -61,7 +78,10 @@ class ExportBar extends StatelessWidget {
 /// Round choices above a report.
 Widget repTabs(List<(String, String)> items, String value, ValueChanged<String> on) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Wrap(spacing: 7, runSpacing: 7, children: [for (final i in items) ChoicePill(label: Text(tr(i.$2)), selected: value == i.$1, onSelected: (_) => on(i.$1))]),
+      child: Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: [for (final i in items) ChoicePill(label: Text(tr(i.$2)), selected: value == i.$1, onSelected: (_) => on(i.$1))]),
     );
 
 /// Number cards, [per] in a row; a card with a tap shows what is behind the number.
@@ -99,8 +119,10 @@ class RepStats extends StatelessWidget {
       ]);
 }
 
-({String label, num value, Color? color, VoidCallback? onTap, bool money}) stat(String label, num value, [Color? color, VoidCallback? onTap]) => (label: label, value: value, color: color, onTap: onTap, money: true);
-({String label, num value, Color? color, VoidCallback? onTap, bool money}) countStat(String label, num value, [Color? color]) => (label: label, value: value, color: color, onTap: null, money: false);
+({String label, num value, Color? color, VoidCallback? onTap, bool money}) stat(String label, num value, [Color? color, VoidCallback? onTap]) =>
+    (label: label, value: value, color: color, onTap: onTap, money: true);
+({String label, num value, Color? color, VoidCallback? onTap, bool money}) countStat(String label, num value, [Color? color]) =>
+    (label: label, value: value, color: color, onTap: null, money: false);
 
 /// Card with a grey head line.
 class RepCard extends StatelessWidget {
@@ -115,7 +137,12 @@ class RepCard extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (title != null) Container(color: AppColors.soft.withValues(alpha: .5), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), alignment: Alignment.centerLeft, child: SmallCaps(title!)),
+            if (title != null)
+              Container(
+                  color: AppColors.soft.withValues(alpha: .5),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  alignment: Alignment.centerLeft,
+                  child: SmallCaps(title!)),
             child,
           ]),
         ),
@@ -150,7 +177,8 @@ class _RepTableState extends State<RepTable> {
       title: w.title,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (w.rows.isEmpty)
-          Padding(padding: const EdgeInsets.all(24), child: Text(tr(w.empty), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
+          Padding(
+              padding: const EdgeInsets.all(24), child: Text(tr(w.empty), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
         else
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -161,12 +189,21 @@ class _RepTableState extends State<RepTable> {
                 defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                 children: [
                   TableRow(decoration: line.copyWith(color: AppColors.soft.withValues(alpha: .35)), children: [
-                    for (final (i, h) in w.headers.indexed) cell(tr(h).toUpperCase(), i, TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                    for (final (i, h) in w.headers.indexed)
+                      cell(tr(h).toUpperCase(), i, TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
                   ]),
                   for (final r in w.rows.take(n))
                     TableRow(decoration: line, children: [
                       for (final (i, c) in r.cells.indexed)
-                        TableRowInkWell(onTap: r.onTap, child: cell(c, i, TextStyle(fontSize: 13, fontWeight: i == 0 ? FontWeight.w500 : FontWeight.w400, color: r.colors != null && i < r.colors!.length ? r.colors![i] ?? AppColors.foreground : AppColors.foreground))),
+                        TableRowInkWell(
+                            onTap: r.onTap,
+                            child: cell(
+                                c,
+                                i,
+                                TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: i == 0 ? FontWeight.w500 : FontWeight.w400,
+                                    color: r.colors != null && i < r.colors!.length ? r.colors![i] ?? AppColors.foreground : AppColors.foreground))),
                     ]),
                 ],
               ),
@@ -176,7 +213,9 @@ class _RepTableState extends State<RepTable> {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
             child: Row(children: [
-              Expanded(child: Text('${tr('Showing')} ${n < w.rows.length ? n : w.rows.length} / ${w.rows.length}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              Expanded(
+                  child: Text('${tr('Showing')} ${n < w.rows.length ? n : w.rows.length} / ${w.rows.length}',
+                      style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (n < w.rows.length) TextButton(onPressed: () => setState(() => n += 40), child: Text(tr('Load more'))),
             ]),
           ),
@@ -203,10 +242,13 @@ class MultiPick extends StatelessWidget {
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.symmetric(horizontal: 20), children: [
               if (options.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('No options'), textAlign: TextAlign.center)),
               for (final o in options)
-                CheckLine(o.$2, selected.contains(o.$1), (v) => set(() {
-                      v ? selected.add(o.$1) : selected.remove(o.$1);
-                      onChanged();
-                    })),
+                CheckLine(
+                    o.$2,
+                    selected.contains(o.$1),
+                    (v) => set(() {
+                          v ? selected.add(o.$1) : selected.remove(o.$1);
+                          onChanged();
+                        })),
             ]),
           ),
           Padding(
@@ -244,11 +286,16 @@ class MultiPick extends StatelessWidget {
           child: Container(
             height: 42,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(
+                color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: Row(children: [
               Expanded(
                 child: Text(
-                  selected.isEmpty ? tr(hint) : selected.length == 1 ? name(selected.first) : '${selected.length} ${tr('selected')}',
+                  selected.isEmpty
+                      ? tr(hint)
+                      : selected.length == 1
+                          ? name(selected.first)
+                          : '${selected.length} ${tr('selected')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 14, color: selected.isEmpty ? AppColors.muted : null),
@@ -295,7 +342,10 @@ class CashPositionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: BoxDecoration(color: Color.alphaBlend(c.withValues(alpha: .08), AppColors.card), borderRadius: BorderRadius.circular(16), border: Border.all(width: 2, color: c.withValues(alpha: .4))),
+      decoration: BoxDecoration(
+          color: Color.alphaBlend(c.withValues(alpha: .08), AppColors.card),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(width: 2, color: c.withValues(alpha: .4))),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -323,7 +373,9 @@ class SummaryStatement extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(scope, textAlign: TextAlign.center, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 22, fontWeight: FontWeight.w700, height: 1.2)),
+            Text(scope,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 22, fontWeight: FontWeight.w700, height: 1.2)),
             const SizedBox(height: 3),
             Text(tr('Financial Summary Report'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
@@ -356,7 +408,12 @@ void showRecordSheet(BuildContext context, String title, List<(String, String)> 
       context,
       (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
         SheetTitle(tr(title)),
-        BoxCard(children: [FactList([for (final f in facts) if (f.$2.isNotEmpty && f.$2 != 'null') f])]),
+        BoxCard(children: [
+          FactList([
+            for (final f in facts)
+              if (f.$2.isNotEmpty && f.$2 != 'null') f
+          ])
+        ]),
         if (attachment != null) ...[const SizedBox(height: 12), AttachmentView(attachment)],
       ]),
     );

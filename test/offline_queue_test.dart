@@ -201,9 +201,11 @@ void main() {
     await client.send(insert('shop_entries', {'shop_id': 'A', 'txn_date': '2026-12-15', 'entry_type': 'sale', 'cash_sale': 70}));
     await client.send(insert('shop_entries', {'shop_id': 'B', 'txn_date': '2026-12-15', 'entry_type': 'sale', 'cash_sale': 5}));
     server.online = true;
-    server.answer = (r) => http.Response(jsonEncode([
+    server.answer = (r) => http.Response(
+        jsonEncode([
           {'id': 'old', 'shop_id': 'A', 'txn_date': '2026-12-14', 'cash_sale': 10}
-        ]), 200);
+        ]),
+        200);
     final l = await listOf(client, 'shop_entries?select=id,shop_id,txn_date,cash_sale&shop_id=eq.A&is_deleted=eq.false&order=txn_date.desc');
     expect(l, hasLength(2));
     expect(l.first['cash_sale'], 70);
@@ -226,11 +228,13 @@ void main() {
       ..body = jsonEncode({'is_deleted': true});
     await client.send(del);
     server.online = true;
-    server.answer = (r) => http.Response(jsonEncode([
+    server.answer = (r) => http.Response(
+        jsonEncode([
           {'id': 'c1', 'name': 'Old'},
           {'id': 'c2', 'name': 'Gone'},
           {'id': 'c3', 'name': 'Other'}
-        ]), 200);
+        ]),
+        200);
     final l = await listOf(client, 'pos_customers?select=id,name&is_deleted=eq.false&order=name.asc');
     expect(l.map((r) => r['id']), ['c1', 'c3']);
     expect(l.first['name'], 'New name');
@@ -242,13 +246,21 @@ void main() {
     String daysAgo(int n) => DateTime.now().subtract(Duration(days: n)).toIso8601String().substring(0, 10);
     server.answer = (r) {
       final t = r.url.pathSegments.last;
-      if (t == 'shops') return http.Response(jsonEncode([{'id': 'A', 'name': 'Shop A'}, {'id': 'B', 'name': 'Shop B'}]), 200);
+      if (t == 'shops')
+        return http.Response(
+            jsonEncode([
+              {'id': 'A', 'name': 'Shop A'},
+              {'id': 'B', 'name': 'Shop B'}
+            ]),
+            200);
       if (t == 'shop_entries') {
         expect(r.url.queryParameters.keys, contains('txn_date'));
-        return http.Response(jsonEncode([
-          {'id': 'e1', 'shop_id': 'A', 'txn_date': daysAgo(5), 'cash_sale': 5, 'is_deleted': false},
-          {'id': 'e2', 'shop_id': 'B', 'txn_date': daysAgo(4), 'cash_sale': 6, 'is_deleted': false},
-        ]), 200);
+        return http.Response(
+            jsonEncode([
+              {'id': 'e1', 'shop_id': 'A', 'txn_date': daysAgo(5), 'cash_sale': 5, 'is_deleted': false},
+              {'id': 'e2', 'shop_id': 'B', 'txn_date': daysAgo(4), 'cash_sale': 6, 'is_deleted': false},
+            ]),
+            200);
       }
       if (t == 'profiles') return http.Response('{"message":"permission denied"}', 403);
       return http.Response('[]', 200);
@@ -288,7 +300,13 @@ void main() {
   /// A phone that downloaded customer c1, went offline and changed the phone number.
   Future<(OfflineQueue, OfflineClient, FakeServer)> editedOffline() async {
     final (q, client, server) = await setup();
-    server.answer = (r) => http.Response(r.url.pathSegments.last == 'pos_customers' ? jsonEncode([{'id': 'c1', 'name': 'Ali', 'phone': '1', 'credit_limit': 5}]) : '[]', 200);
+    server.answer = (r) => http.Response(
+        r.url.pathSegments.last == 'pos_customers'
+            ? jsonEncode([
+                {'id': 'c1', 'name': 'Ali', 'phone': '1', 'credit_limit': 5}
+              ])
+            : '[]',
+        200);
     await q.download();
     server.online = false;
     await client.send(http.Request('PATCH', Uri.parse('$base/rest/v1/pos_customers?id=eq.c1'))
@@ -300,11 +318,14 @@ void main() {
     return (q, client, server);
   }
 
-  http.Response Function(http.Request) nowOnServer(List<Map<String, dynamic>> l) => (r) => http.Response(r.method == 'GET' ? jsonEncode(l) : '[{"id":"c1"}]', 200);
+  http.Response Function(http.Request) nowOnServer(List<Map<String, dynamic>> l) =>
+      (r) => http.Response(r.method == 'GET' ? jsonEncode(l) : '[{"id":"c1"}]', 200);
 
   test('DAT-05: an offline edit never overwrites what somebody else changed meanwhile', () async {
     final (q, _, server) = await editedOffline();
-    server.answer = nowOnServer([{'id': 'c1', 'name': 'Ali', 'phone': '3', 'credit_limit': 5}]);
+    server.answer = nowOnServer([
+      {'id': 'c1', 'name': 'Ali', 'phone': '3', 'credit_limit': 5}
+    ]);
     expect((await q.flush()).failed, 1);
     expect(server.seen.map((r) => r.method), ['GET']);
     expect(q.items.single.error, contains('phone: 3 ← 2'));
@@ -316,7 +337,9 @@ void main() {
 
   test('DAT-05: another field changed by somebody else is no conflict', () async {
     final (q, _, server) = await editedOffline();
-    server.answer = nowOnServer([{'id': 'c1', 'name': 'Ali', 'phone': '1', 'credit_limit': 99}]);
+    server.answer = nowOnServer([
+      {'id': 'c1', 'name': 'Ali', 'phone': '1', 'credit_limit': 99}
+    ]);
     expect((await q.flush()).sent, 1);
   });
 
@@ -330,7 +353,13 @@ void main() {
   test('MON-11: a total is never made from the last 90 days', () async {
     final (q, client, server) = await setup();
     final day = DateTime.now().toIso8601String().substring(0, 10);
-    server.answer = (r) => http.Response(r.url.pathSegments.last == 'shop_entries' ? jsonEncode([{'id': 'e1', 'txn_date': day, 'cash_sale': 5}]) : '[]', 200);
+    server.answer = (r) => http.Response(
+        r.url.pathSegments.last == 'shop_entries'
+            ? jsonEncode([
+                {'id': 'e1', 'txn_date': day, 'cash_sale': 5}
+              ])
+            : '[]',
+        200);
     await q.download();
     Future<List<dynamic>> sum() => runZoned(() => listOf(client, 'shop_entries?select=cash_sale'), zoneValues: {needAllRows: true});
     server.online = false;
@@ -339,10 +368,21 @@ void main() {
     // once the whole list was read online, that answer is used, although the 90-day copy is newer
     server
       ..online = true
-      ..answer = (r) => http.Response(jsonEncode([{'cash_sale': 5}, {'cash_sale': 7}]), 200);
+      ..answer = (r) => http.Response(
+          jsonEncode([
+            {'cash_sale': 5},
+            {'cash_sale': 7}
+          ]),
+          200);
     await sum();
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    server.answer = (r) => http.Response(r.url.pathSegments.last == 'shop_entries' ? jsonEncode([{'id': 'e1', 'txn_date': day, 'cash_sale': 5}]) : '[]', 200);
+    server.answer = (r) => http.Response(
+        r.url.pathSegments.last == 'shop_entries'
+            ? jsonEncode([
+                {'id': 'e1', 'txn_date': day, 'cash_sale': 5}
+              ])
+            : '[]',
+        200);
     await q.download();
     server.online = false;
     expect(await sum(), hasLength(2));
@@ -350,7 +390,13 @@ void main() {
 
   test('FUN-05: a server that does not answer gives an error, not an endless wait', () async {
     final q = OfflineQueue.forTest();
-    await q.init(inner: MockClient((_) => Completer<http.Response>().future), supabaseUrl: base, apiKey: 'pk', store: MemoryQueueStore(), cache: MemoryReadCache(), snapshots: MemorySnapshotStore());
+    await q.init(
+        inner: MockClient((_) => Completer<http.Response>().future),
+        supabaseUrl: base,
+        apiKey: 'pk',
+        store: MemoryQueueStore(),
+        cache: MemoryReadCache(),
+        snapshots: MemorySnapshotStore());
     await q.setOwner('u1', flushNow: false);
     final before = OfflineClient.readTimeout;
     OfflineClient.readTimeout = const Duration(milliseconds: 20);
@@ -370,10 +416,21 @@ void main() {
     server.online = true;
     server.answer = (r) {
       final t = r.url.pathSegments.last;
-      if (t == 'shops') return http.Response(jsonEncode([{'id': 'A', 'name': 'Shop A'}, {'id': 'B', 'name': 'Shop B'}]), 200);
+      if (t == 'shops')
+        return http.Response(
+            jsonEncode([
+              {'id': 'A', 'name': 'Shop A'},
+              {'id': 'B', 'name': 'Shop B'}
+            ]),
+            200);
       if (t == 'shop_entries') return http.Response(jsonEncode([]), 200);
       if (t == 'profiles') return http.Response('[]', 200);
-      if (t == 'daily_closings') return http.Response(jsonEncode([{'id': 'c1', 'closing_date': '2026-12-10', 'counted_cash': 100}]), 200);
+      if (t == 'daily_closings')
+        return http.Response(
+            jsonEncode([
+              {'id': 'c1', 'closing_date': '2026-12-10', 'counted_cash': 100}
+            ]),
+            200);
       return http.Response('[]', 200);
     };
     await q.download();
@@ -400,7 +457,12 @@ void main() {
   test('offline delete: hidden from the lists at once, sent later, gone from the phone copy', () async {
     final (q, client, server) = await setup();
     server.answer = (r) => r.url.pathSegments.last == 'employee_expenses'
-        ? http.Response(jsonEncode([{'id': 'x1', 'employee_id': 'E', 'amount': 5, 'is_deleted': false}, {'id': 'x2', 'employee_id': 'E', 'amount': 7, 'is_deleted': false}]), 200)
+        ? http.Response(
+            jsonEncode([
+              {'id': 'x1', 'employee_id': 'E', 'amount': 5, 'is_deleted': false},
+              {'id': 'x2', 'employee_id': 'E', 'amount': 7, 'is_deleted': false}
+            ]),
+            200)
         : http.Response('[]', 200);
     await q.download();
     server.online = false;
@@ -419,8 +481,8 @@ void main() {
   test('an upsert keeps its own key: no phone-made id is added', () async {
     final (q, client, server) = await setup();
     server.online = false;
-    await client.send(req('POST', 'price_compare_name_aliases?on_conflict=company_id,invoice_name', {'company_id': 'C', 'invoice_name': 'RICE 5KG', 'product_id': 'P'},
-        {'Prefer': 'resolution=merge-duplicates'}));
+    await client.send(req('POST', 'price_compare_name_aliases?on_conflict=company_id,invoice_name',
+        {'company_id': 'C', 'invoice_name': 'RICE 5KG', 'product_id': 'P'}, {'Prefer': 'resolution=merge-duplicates'}));
     server.online = true;
     server.answer = (r) => http.Response('', 201);
     await q.flush();
@@ -457,7 +519,12 @@ void main() {
     expect(isOfflinePending(records.single as Map), isTrue);
 
     // a second offline edit of the same new product (it still has the phone's id)
-    await client.send(req('POST', 'rpc/pc_save_product', {'_request': 'r2', '_id': localId, '_product': {'sale_price': 22}, '_changes': []}));
+    await client.send(req('POST', 'rpc/pc_save_product', {
+      '_request': 'r2',
+      '_id': localId,
+      '_product': {'sale_price': 22},
+      '_changes': []
+    }));
     final p2 = await listOf(client, 'price_compare_products?select=id,sale_price');
     expect(p2.single['sale_price'], 22);
 
@@ -481,7 +548,8 @@ void main() {
   test('approval request and delete reason wait on the phone too', () async {
     final (q, client, server) = await setup();
     server.online = false;
-    final a = await http.Response.fromStream(await client.send(req('POST', 'rpc/er_request_approval', {'_action': 'edit', '_entry': 'e1', '_type': 'sale', '_amount': 5, '_reason': 'old day'})));
+    final a = await http.Response.fromStream(
+        await client.send(req('POST', 'rpc/er_request_approval', {'_action': 'edit', '_entry': 'e1', '_type': 'sale', '_amount': 5, '_reason': 'old day'})));
     expect(a.statusCode, 200);
     expect(jsonDecode(a.body), isA<String>());
     expect((await client.send(req('POST', 'rpc/er_log_delete_reason', {'_table': 'shop_entries', '_row': 'e1', '_reason': 'typo'}))).statusCode, 204);
@@ -515,7 +583,11 @@ void main() {
     // Day 1, online: the app downloads the offline copy, then an entry is made without internet.
     final s1 = FakeServer();
     s1.answer = (r) => r.url.pathSegments.last == 'shop_entries'
-        ? http.Response(jsonEncode([{'id': 'e1', 'shop_id': 'A', 'txn_date': daysAgo(4), 'cash_sale': 50, 'is_deleted': false}]), 200)
+        ? http.Response(
+            jsonEncode([
+              {'id': 'e1', 'shop_id': 'A', 'txn_date': daysAgo(4), 'cash_sale': 50, 'is_deleted': false}
+            ]),
+            200)
         : http.Response('[]', 200);
     final (q1, c1) = await open(s1, jwt('u1'));
     await q1.download();

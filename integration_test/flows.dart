@@ -12,10 +12,32 @@ import 'package:shriah_erp/ui/widgets.dart';
 typedef Shot = Future<void> Function(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, String name);
 
 const adminRoutes = [
-  'summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'price-compare', 'company-vault', 'company-transactions', 'approvals',
+  'summary',
+  'shop',
+  'store-admin',
+  'reports',
+  'purchase-tax',
+  'price-compare',
+  'company-vault',
+  'company-transactions',
+  'approvals',
   'ahsan-account',
-  'employees', 'daily-closing', 'daily-report', 'my-expenses', 'monthly-snapshot', 'profit-summary', 'monthly-closing', 'settings',
-  'payroll', 'stock-count', 'low-stock', 'sales-return', 'shop-management', 'activity', 'rules-by-ahsan', 'live-tracking',
+  'employees',
+  'daily-closing',
+  'daily-report',
+  'my-expenses',
+  'monthly-snapshot',
+  'profit-summary',
+  'monthly-closing',
+  'settings',
+  'payroll',
+  'stock-count',
+  'low-stock',
+  'sales-return',
+  'shop-management',
+  'activity',
+  'rules-by-ahsan',
+  'live-tracking',
 ];
 const staffRoutes = ['summary', 'shop', 'store-admin', 'reports', 'purchase-tax', 'my-expenses', 'daily-report', 'settings'];
 
@@ -44,7 +66,8 @@ Future<void> _tap(WidgetTester t, Finder f) async {
   await _pump(t, 1);
   if (f.evaluate().isEmpty) {
     try {
-      await t.scrollUntilVisible(f, 250, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
+      await t.scrollUntilVisible(f, 250,
+          scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
     } catch (_) {}
   }
   try {
@@ -86,7 +109,18 @@ Future<bool> _leaveForm(WidgetTester t) async {
 }
 
 // ---- what this run makes is taken away again at the end ----
-const _soft = ['shops', 'vault_documents', 'company_transactions', 'ahsan_account_entries', 'employee_entries', 'shop_entries', 'wholesale_expenses', 'pt_entries', 'shop_sales', 'daily_closings'];
+const _soft = [
+  'shops',
+  'vault_documents',
+  'company_transactions',
+  'ahsan_account_entries',
+  'employee_entries',
+  'shop_entries',
+  'wholesale_expenses',
+  'pt_entries',
+  'shop_sales',
+  'daily_closings'
+];
 const _hard = {'pos_payments': 'created_by', 'price_compare_imports': 'created_by', 'price_compare_products': 'user_id'};
 final _newest = <String, String>{};
 
@@ -193,7 +227,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _step('$user cannot open owner pages', () async {
       for (final r in ['rules-by-ahsan', 'ahsan-account']) {
         await _go(t, r);
-        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty) throw '$r is open';
+        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty)
+          throw '$r is open';
       }
     });
   }
@@ -519,7 +554,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
           if (key == steps.last.$1) await shot(b, t, 'admin_f_${name.substring(6).replaceAll(' ', '_')}');
           if (!await _waitFor(t, find.byKey(Key(key)), seconds: 8)) {
             try {
-              await t.scrollUntilVisible(find.byKey(Key(key)), 250, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
+              await t.scrollUntilVisible(find.byKey(Key(key)), 250,
+                  scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 30);
             } catch (_) {}
           }
           if (find.byKey(Key(key)).evaluate().isEmpty) throw 'missing $key';
@@ -696,7 +732,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (t.widget<Checkbox>(find.byKey(const Key('pci-tick-0'))).value != false) throw 'jumped price is ticked';
     await t.pageBack();
     await _pump(t, 4);
-    final kept = (await db.from('price_compare_import_drafts').select('id,line_count').eq('company_name', 'E2E Company')).where((d) => !older.contains(d['id'])).toList();
+    final kept = (await db.from('price_compare_import_drafts').select('id,line_count').eq('company_name', 'E2E Company'))
+        .where((d) => !older.contains(d['id']))
+        .toList();
     if (kept.length != 1 || kept.first['line_count'] != 1) throw 'draft not kept: $kept';
     await db.from('price_compare_import_drafts').delete().eq('id', kept.first['id']); // only the draft made here
   });
@@ -723,7 +761,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (v.length != 1) throw 'voice name not saved';
     await db.from('price_compare_voice_aliases').delete().eq('heard_key', 'e2e bolo');
   });
-  await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)], openFirst: 'emp-');
+  await simpleAdd('admin employee entry', 'employee_entries', 'employees', [('emp-entry-add', null), ('ee-amount', '100'), ('ee-save', null)],
+      openFirst: 'emp-');
   await simpleAdd('admin vault document', 'vault_documents', 'company-vault', [('vault-add', null), ('vd-name', 'E2E Document'), ('vd-save', null)]);
   await _step('admin price compare product', () async {
     final n = DateTime.now().millisecondsSinceEpoch % 1000000, title = 'E2E Juice $n';
@@ -762,7 +801,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _go(t, 'daily-closing');
     await _pump(t, 3);
     try {
-      await t.scrollUntilVisible(find.byKey(const Key('holder-0')), 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 40);
+      await t.scrollUntilVisible(find.byKey(const Key('holder-0')), 300,
+          scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last, maxScrolls: 40);
     } catch (_) {}
     if (!await _waitFor(t, find.byKey(const Key('holder-0')), seconds: 5)) throw 'closing form missing';
     await t.enterText(find.byKey(const Key('holder-0')), '1000');
@@ -781,7 +821,8 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     if (await _leaveForm(t)) throw 'asks "Leave without saving?" after the closing was saved';
   });
 
-  await simpleAdd('admin shop management add', 'shops', 'shop-management', [('shop-add', null), ('shop-name', 'E2E Shop ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('shop-save', null)]);
+  await simpleAdd('admin shop management add', 'shops', 'shop-management',
+      [('shop-add', null), ('shop-name', 'E2E Shop ${DateTime.now().millisecondsSinceEpoch % 100000}'), ('shop-save', null)]);
 
   // ---- live-parity UI checks (no sharing / no writes) ----
   await _step('admin global search', () async {

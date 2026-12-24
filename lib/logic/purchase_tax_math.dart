@@ -49,7 +49,10 @@ int? parsePayment(String input) {
   final valid = gross >= 0 && cash >= 0 && bank >= 0 && cash + bank <= gross;
   final due = gross - cash - bank;
   return (
-    cash: cash, bank: bank, due: due, valid: valid,
+    cash: cash,
+    bank: bank,
+    due: due,
+    valid: valid,
     status: due == 0 ? 'Fully Paid' : (cash + bank > 0 ? 'Partially Paid' : 'Fully Due'),
     type: cash == gross && bank == 0 ? 'cash' : (bank == gross && cash == 0 ? 'bank' : (cash + bank == 0 ? 'due' : 'partial')),
   );
@@ -58,8 +61,15 @@ int? parsePayment(String input) {
 ({int cash, int bank, int due, int outstanding, String status}) paymentsForEntry(Map e) {
   final g = toNum(e['gross_halalas']).toInt();
   final pt = e['payment_type'];
-  final cash = e['cash_paid_halalas'] != null ? toNum(e['cash_paid_halalas']).toInt() : (pt == 'cash' ? g : (pt == 'partial' ? toNum(e['paid_halalas']).toInt() : 0));
+  final cash =
+      e['cash_paid_halalas'] != null ? toNum(e['cash_paid_halalas']).toInt() : (pt == 'cash' ? g : (pt == 'partial' ? toNum(e['paid_halalas']).toInt() : 0));
   final bank = e['bank_paid_halalas'] != null ? toNum(e['bank_paid_halalas']).toInt() : (pt == 'bank' ? g : 0);
   final p = paymentBreakdown(g, cash, bank);
-  return (cash: p.cash, bank: p.bank, due: p.due, outstanding: e['outstanding_due_halalas'] != null ? toNum(e['outstanding_due_halalas']).toInt() : p.due, status: p.status);
+  return (
+    cash: p.cash,
+    bank: p.bank,
+    due: p.due,
+    outstanding: e['outstanding_due_halalas'] != null ? toNum(e['outstanding_due_halalas']).toInt() : p.due,
+    status: p.status
+  );
 }

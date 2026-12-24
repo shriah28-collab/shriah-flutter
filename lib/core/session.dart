@@ -125,7 +125,12 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
       final results = await Future.wait<dynamic>([
         db.rpc('my_access_basics'),
         db.rpc('rba_access_of', params: {'_uid': u.id}),
-        db.from('profiles').select('id, full_name, email, username, mobile, avatar_url, landing_page').eq('id', u.id).maybeSingle().then((v) => v, onError: (_) => profile),
+        db
+            .from('profiles')
+            .select('id, full_name, email, username, mobile, avatar_url, landing_page')
+            .eq('id', u.id)
+            .maybeSingle()
+            .then((v) => v, onError: (_) => profile),
         db.from('app_settings').select('presentation_preferences').eq('id', 1).maybeSingle().then<dynamic>((v) => v, onError: (_) => null),
       ]);
       general = ((results[3] as Map?)?['presentation_preferences'] as Map?)?.cast<String, dynamic>() ?? general;

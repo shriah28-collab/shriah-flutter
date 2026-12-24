@@ -26,7 +26,10 @@ void main() {
   group('ARC-02 money rows have one door', () {
     test('no screen writes a money table itself', () {
       final own = RegExp("from\\('(${Books.all.map((b) => b.table).join('|')})'\\)\\s*\\.(insert|update|delete|upsert)\\(");
-      for (final f in [Directory('lib/screens'), Directory('lib/ui')].expand((d) => d.listSync(recursive: true)).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      for (final f in [Directory('lib/screens'), Directory('lib/ui')]
+          .expand((d) => d.listSync(recursive: true))
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))) {
         expect(own.hasMatch(f.readAsStringSync()), isFalse, reason: '${f.path}: use Books');
       }
     });
@@ -100,10 +103,14 @@ void main() {
     testWidgets('SaveButton runs once however fast it is tapped', (tester) async {
       var saves = 0;
       final done = Completer<void>();
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: SaveButton(onPressed: () {
-        saves++;
-        return done.future;
-      }, child: const Text('Save')))));
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: SaveButton(
+                  onPressed: () {
+                    saves++;
+                    return done.future;
+                  },
+                  child: const Text('Save')))));
       await tester.tap(find.text('Save'));
       await tester.pump();
       await tester.tap(find.byType(SaveButton), warnIfMissed: false);
@@ -121,7 +128,12 @@ void main() {
       final e = {'pos_sale': 1000, 'cash_sale': 700, 'bank_sale': 250, 'credit_sale': 100, 'due_receivable': 50};
       expect((shopSale(e), shopPlusMinus(e)), (1000.0, 0.0));
       expect(shopSale({'cash_sale': .1, 'bank_sale': .2}), .3);
-      expect(shopSaleOf([e, {'cash_sale': '5.5'}]), 1005.5);
+      expect(
+          shopSaleOf([
+            e,
+            {'cash_sale': '5.5'}
+          ]),
+          1005.5);
     });
   });
 
@@ -129,7 +141,12 @@ void main() {
     expect(paymentMeaning('sale_partial', 'cash'), (label: 'Sale payment', flow: PayFlow.moneyIn));
     expect(paymentMeaning('payment_in', 'return_credit').flow, PayFlow.noCash);
     expect(paymentMeaning('refund', null), (label: 'Refund', flow: PayFlow.moneyOut));
-    final l = [{'kind': 'payment_in', 'amount': 100}, {'kind': 'sale_partial', 'amount': 40}, {'kind': 'payment_in', 'method': 'return_credit', 'amount': 7}, {'kind': 'refund', 'amount': 5}];
+    final l = [
+      {'kind': 'payment_in', 'amount': 100},
+      {'kind': 'sale_partial', 'amount': 40},
+      {'kind': 'payment_in', 'method': 'return_credit', 'amount': 7},
+      {'kind': 'refund', 'amount': 5}
+    ];
     expect((moneyIn(l), moneyOut(l)), (140.0, 5.0));
   });
 
@@ -140,7 +157,8 @@ void main() {
       expect(first, 83.33);
       expect(returnNet(gross: 200, subtotal: 300, total: 250, returnedBefore: first, lastPieces: true), 166.67);
     });
-    test('never more than what is left of the bill', () => expect(returnNet(gross: 500, subtotal: 300, total: 250, returnedBefore: 200, lastPieces: false), 50));
+    test(
+        'never more than what is left of the bill', () => expect(returnNet(gross: 500, subtotal: 300, total: 250, returnedBefore: 200, lastPieces: false), 50));
   });
 
   test('MON-24 a quantity keeps its decimals', () => expect([1.5, 2.0, .333, 12.25].map(qtyText), ['1.5', '2', '0.333', '12.25']));
@@ -193,8 +211,10 @@ void main() {
     test('database codes', () {
       expect(plainError(pg('42501', 'new row violates row-level security policy for table "x"')).text, noPermission);
       expect(plainError(pg('42501', 'Only a Super Admin can do this')).text, 'Only a Super Admin can do this');
-      expect(plainError(pg('23505', 'duplicate key value violates unique constraint "a"', 'Key (item_code)=(123) already exists.')), (text: 'This is already saved, it cannot be added twice.', detail: '123'));
-      expect(plainError(pg('23514', 'new row for relation "shop_entries" violates check constraint "shop_entries_not_negative"')).text, 'An amount cannot be negative.');
+      expect(plainError(pg('23505', 'duplicate key value violates unique constraint "a"', 'Key (item_code)=(123) already exists.')),
+          (text: 'This is already saved, it cannot be added twice.', detail: '123'));
+      expect(plainError(pg('23514', 'new row for relation "shop_entries" violates check constraint "shop_entries_not_negative"')).text,
+          'An amount cannot be negative.');
       expect(plainError(pg('P0001', 'Return qty for Rice, 5kg exceeds remaining (max 2)')).text, 'Return qty for Rice, 5kg exceeds remaining (max 2)');
       expect(plainError(pg('23514', 'CREDIT_LIMIT: this customer already owes 900.50, the limit is 1000.00.')).detail, '900.50 / 1000.00');
       expect(plainError(pg('PGRST202', 'Could not find the function')).text, contains('newer server'));
@@ -243,12 +263,14 @@ void main() {
 
   group('UX-02 nothing typed is thrown away by a wrong tap', () {
     Future<void> open(WidgetTester t, Widget form) async {
-      await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => showSheet<void>(c, (_) => form), child: const Text('open'))))));
+      await t.pumpWidget(
+          MaterialApp(home: Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => showSheet<void>(c, (_) => form), child: const Text('open'))))));
       await t.tap(find.text('open'));
       await t.pumpAndSettle();
     }
 
-    Widget form({InputDecoration? look}) => Column(mainAxisSize: MainAxisSize.min, children: [const PopupTitle('Form'), Material(child: TextField(key: const Key('f'), decoration: look))]);
+    Widget form({InputDecoration? look}) =>
+        Column(mainAxisSize: MainAxisSize.min, children: [const PopupTitle('Form'), Material(child: TextField(key: const Key('f'), decoration: look))]);
 
     testWidgets('asks when something was typed, and stays when the answer is no', (t) async {
       await open(t, form());
@@ -269,10 +291,15 @@ void main() {
     testWidgets('a page form that was saved does not ask, and the next page starts clean', (t) async {
       final guard = GlobalKey<UnsavedGuardState>();
       late BuildContext inner;
-      await t.pumpWidget(MaterialApp(home: Scaffold(body: UnsavedGuard(key: guard, route: false, child: Builder(builder: (c) {
-        inner = c;
-        return const TextField();
-      })))));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: UnsavedGuard(
+                  key: guard,
+                  route: false,
+                  child: Builder(builder: (c) {
+                    inner = c;
+                    return const TextField();
+                  })))));
       await t.tap(find.byType(TextField));
       await t.pump();
       await t.enterText(find.byType(TextField), '1000');
@@ -302,7 +329,9 @@ void main() {
   });
 
   testWidgets('UI-01 the floating button goes away while the list moves down', (t) async {
-    await t.pumpWidget(MaterialApp(home: Scaffold(floatingActionButton: AddFab(onPressed: () {}), body: ListView(children: [for (var i = 0; i < 60; i++) SizedBox(height: 60, child: Text('$i'))]))));
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            floatingActionButton: AddFab(onPressed: () {}), body: ListView(children: [for (var i = 0; i < 60; i++) SizedBox(height: 60, child: Text('$i'))]))));
     double shown() => t.widget<AnimatedOpacity>(find.descendant(of: find.byType(HideOnScroll), matching: find.byType(AnimatedOpacity))).opacity;
     expect(shown(), 1);
     await t.drag(find.byType(ListView), const Offset(0, -300));
@@ -315,10 +344,14 @@ void main() {
 
   testWidgets('PERF-03 a long list builds the first rows only', (t) async {
     var built = 0;
-    await t.pumpWidget(MaterialApp(home: SingleChildScrollView(child: MoreRows(count: 500, row: (i) {
-      built++;
-      return Text('$i');
-    }))));
+    await t.pumpWidget(MaterialApp(
+        home: SingleChildScrollView(
+            child: MoreRows(
+                count: 500,
+                row: (i) {
+                  built++;
+                  return Text('$i');
+                }))));
     expect(built, 60);
     expect(find.textContaining('(440)'), findsOneWidget);
   });
@@ -331,7 +364,11 @@ void main() {
     for (final f in [...Directory('lib/screens').listSync(recursive: true), ...Directory('lib/ui').listSync()].whereType<File>()) {
       if (!f.path.endsWith('.dart') || own.contains(f.uri.pathSegments.last)) continue;
       final s = f.readAsStringSync();
-      odd.addAll(RegExp(r'fontSize: ([\d.]+)').allMatches(s).map((m) => m[1]!).where((v) => double.parse(v) < 29 && !fonts.contains(v)).map((v) => '${f.path}: font $v'));
+      odd.addAll(RegExp(r'fontSize: ([\d.]+)')
+          .allMatches(s)
+          .map((m) => m[1]!)
+          .where((v) => double.parse(v) < 29 && !fonts.contains(v))
+          .map((v) => '${f.path}: font $v'));
       odd.addAll(RegExp(r'Radius\.circular\(([\d.]+)\)').allMatches(s).map((m) => m[1]!).where((v) => !corners.contains(v)).map((v) => '${f.path}: corner $v'));
     }
     expect(odd, isEmpty);
@@ -342,8 +379,12 @@ void main() {
       for (final l in File('assets/i18n.tsv').readAsLinesSync().map((l) => l.split('\t')))
         if (l.length >= 3) l[0].trim(): [l[1].trim(), l[2].trim()],
     };
-    final missing = <String>{for (final e in table.entries) if (e.value.any((v) => v.isEmpty)) e.key};
-    final direct = RegExp(r'''\b(?:tr|toast|EmptyState|FieldLabel|SmallCaps|PopupTitle|SheetTitle|FormLabel|InputError|MissingParts)\(\s*(?:const \[)?'((?:[^'\\$]|\\.)*)'\s*[,)\]]''');
+    final missing = <String>{
+      for (final e in table.entries)
+        if (e.value.any((v) => v.isEmpty)) e.key
+    };
+    final direct = RegExp(
+        r'''\b(?:tr|toast|EmptyState|FieldLabel|SmallCaps|PopupTitle|SheetTitle|FormLabel|InputError|MissingParts)\(\s*(?:const \[)?'((?:[^'\\$]|\\.)*)'\s*[,)\]]''');
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       for (final m in direct.allMatches(f.readAsStringSync())) {
         final t = m[1]!.replaceAll(r"\'", "'").trim();
@@ -360,7 +401,11 @@ void main() {
       for (final m in RegExp(r'\bIconButton(\.(?!styleFrom)\w+)?\(').allMatches(s)) {
         var d = 1, k = m.end;
         while (d > 0) {
-          d += s[k] == '(' ? 1 : s[k] == ')' ? -1 : 0;
+          d += s[k] == '('
+              ? 1
+              : s[k] == ')'
+                  ? -1
+                  : 0;
           k++;
         }
         if (!s.substring(m.start, k).contains('tooltip:')) odd.add('${f.path}:${'\n'.allMatches(s.substring(0, m.start)).length + 1}');

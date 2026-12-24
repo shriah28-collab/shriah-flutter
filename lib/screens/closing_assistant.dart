@@ -18,14 +18,28 @@ class Finding {
 String _fmt(num n) => NumberFormat('#,##0.##', 'en').format(n);
 
 List<Finding> analyzeClosing({
-  required double expected, required double counted, required double diff, required double withdraw, required double expense,
-  required double distributionTotal, required List<Map<String, dynamic>> shopEntries, required List<Map<String, dynamic>> whEntries,
-  required List<Map<String, dynamic>> empEntries, required List<Map<String, dynamic>> tomorrowPurchases,
+  required double expected,
+  required double counted,
+  required double diff,
+  required double withdraw,
+  required double expense,
+  required double distributionTotal,
+  required List<Map<String, dynamic>> shopEntries,
+  required List<Map<String, dynamic>> whEntries,
+  required List<Map<String, dynamic>> empEntries,
+  required List<Map<String, dynamic>> tomorrowPurchases,
 }) {
   final out = <Finding>[];
   final abs = diff.abs();
   if (abs > 0.01) {
-    out.add(Finding('diff', abs > 500 ? 'critical' : abs > 50 ? 'warning' : 'info', diff > 0 ? 'Extra cash detected' : 'Cash shortage detected',
+    out.add(Finding(
+        'diff',
+        abs > 500
+            ? 'critical'
+            : abs > 50
+                ? 'warning'
+                : 'info',
+        diff > 0 ? 'Extra cash detected' : 'Cash shortage detected',
         detail: 'Actual ${_fmt(counted)} vs Expected ${_fmt(expected)} — diff ${diff > 0 ? '+' : ''}${_fmt(diff)}',
         hint: diff < 0 ? 'Likely missing an expense or unrecorded withdrawal.' : 'Check for missed cash sale or duplicate expense entry.'));
   }
@@ -34,8 +48,15 @@ List<Finding> analyzeClosing({
   final rs = <({String id, String type, num amount, String at})>[];
   for (final e in shopEntries) {
     final t = '${e['entry_type']}';
-    final a = t == 'purchase' ? toNum(e['purchase_amount']) : t == 'withdraw' ? toNum(e['withdraw_amount']) : t == 'expense' ? toNum(e['expense_amount'])
-        : t == 'sale' ? shopSale(e) : 0;
+    final a = t == 'purchase'
+        ? toNum(e['purchase_amount'])
+        : t == 'withdraw'
+            ? toNum(e['withdraw_amount'])
+            : t == 'expense'
+                ? toNum(e['expense_amount'])
+                : t == 'sale'
+                    ? shopSale(e)
+                    : 0;
     if (a > 0) rs.add((id: '${e['id']}', type: 'shop_$t', amount: a, at: '${e['created_at']}'));
   }
   for (final e in empEntries) {
@@ -56,28 +77,35 @@ List<Finding> analyzeClosing({
       final gap = b.difference(a).inSeconds.abs() / 60;
       final label = g[i].type.replaceFirst('_', ' ');
       if (gap <= 10) {
-        out.add(Finding('dup-${g[i].id}', 'critical', 'Possible duplicate $label', detail: 'Two $label entries of ${_fmt(g[i].amount)} saved ${gap.round()} min apart', hint: 'Review and remove the accidental copy.'));
+        out.add(Finding('dup-${g[i].id}', 'critical', 'Possible duplicate $label',
+            detail: 'Two $label entries of ${_fmt(g[i].amount)} saved ${gap.round()} min apart', hint: 'Review and remove the accidental copy.'));
       } else if (gap <= 120) {
-        out.add(Finding('dup-${g[i].id}', 'warning', 'Repeated $label amount', detail: 'Two $label entries of ${_fmt(g[i].amount)} within ${gap.round()} min', hint: 'Verify these are intentional separate transactions.'));
+        out.add(Finding('dup-${g[i].id}', 'warning', 'Repeated $label amount',
+            detail: 'Two $label entries of ${_fmt(g[i].amount)} within ${gap.round()} min', hint: 'Verify these are intentional separate transactions.'));
       }
     }
   }
 
   if (withdraw > 0 && distributionTotal == 0) {
-    out.add(Finding('withdraw-no-dist', 'warning', 'Withdraw not distributed', detail: 'Withdrew ${_fmt(withdraw)} but no tomorrow distribution recorded', hint: 'Assign cash to shops or confirm withdraw stays in drawer.'));
+    out.add(Finding('withdraw-no-dist', 'warning', 'Withdraw not distributed',
+        detail: 'Withdrew ${_fmt(withdraw)} but no tomorrow distribution recorded', hint: 'Assign cash to shops or confirm withdraw stays in drawer.'));
   }
   if (tomorrowPurchases.isNotEmpty && distributionTotal == 0) {
-    out.add(Finding('purchase-no-dist', 'warning', 'Tomorrow purchases pending distribution', detail: '${tomorrowPurchases.length} purchase entries on next day with no cash assigned', hint: 'Open distribution panel and split cash by shop.'));
+    out.add(Finding('purchase-no-dist', 'warning', 'Tomorrow purchases pending distribution',
+        detail: '${tomorrowPurchases.length} purchase entries on next day with no cash assigned', hint: 'Open distribution panel and split cash by shop.'));
   }
   for (final e in shopEntries.where((e) => e['entry_type'] == 'expense')) {
     final a = toNum(e['expense_amount']);
     if (a > 500 && expense > 0 && a / expense > .3) {
-      out.add(Finding('big-exp-${e['id']}', 'info', 'Large expense entry', detail: '${_fmt(a)} — ${(a / expense * 100).round()}% of today\'s expenses', hint: '${e['notes'] ?? ''}'.isEmpty ? 'Add a note for audit trail.' : null));
+      out.add(Finding('big-exp-${e['id']}', 'info', 'Large expense entry',
+          detail: '${_fmt(a)} — ${(a / expense * 100).round()}% of today\'s expenses',
+          hint: '${e['notes'] ?? ''}'.isEmpty ? 'Add a note for audit trail.' : null));
     }
   }
   for (final e in shopEntries.where((e) => e['entry_type'] == 'withdraw')) {
     if (e['cashier_id'] == null && '${e['notes'] ?? ''}'.isEmpty) {
-      out.add(Finding('unassigned-w-${e['id']}', 'warning', 'Unassigned withdraw', detail: 'Withdraw ${_fmt(toNum(e['withdraw_amount']))} has no cashier or notes', hint: 'Assign a cashier so the cash trail is clear.'));
+      out.add(Finding('unassigned-w-${e['id']}', 'warning', 'Unassigned withdraw',
+          detail: 'Withdraw ${_fmt(toNum(e['withdraw_amount']))} has no cashier or notes', hint: 'Assign a cashier so the cash trail is clear.'));
     }
   }
   if (shopEntries.isEmpty && whEntries.isEmpty && empEntries.isEmpty) {
@@ -97,11 +125,17 @@ class ClosingAssistant extends StatefulWidget {
 class _ClosingAssistantState extends State<ClosingAssistant> {
   List<Finding>? findings;
 
-  Color _c(String s) => s == 'critical' ? AppColors.danger : s == 'warning' ? AppColors.warning : AppColors.primary;
+  Color _c(String s) => s == 'critical'
+      ? AppColors.danger
+      : s == 'warning'
+          ? AppColors.warning
+          : AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
-    final counts = {for (final s in ['critical', 'warning', 'info']) s: findings?.where((f) => f.severity == s).length ?? 0};
+    final counts = {
+      for (final s in ['critical', 'warning', 'info']) s: findings?.where((f) => f.severity == s).length ?? 0
+    };
     return Panel(
       child: Padding(
         padding: EdgeInsets.zero,
@@ -115,7 +149,10 @@ class _ClosingAssistantState extends State<ClosingAssistant> {
                 Text(tr('Rule-based anomaly check — runs on demand'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
-            OutlinedButton(key: const Key('closing-analyze'), onPressed: () => setState(() => findings = widget.analyze()), child: Text(tr(findings == null ? 'Analyze Closing' : 'Re-analyze'))),
+            OutlinedButton(
+                key: const Key('closing-analyze'),
+                onPressed: () => setState(() => findings = widget.analyze()),
+                child: Text(tr(findings == null ? 'Analyze Closing' : 'Re-analyze'))),
           ]),
           if (findings != null) ...[
             const SizedBox(height: 8),
@@ -127,7 +164,10 @@ class _ClosingAssistantState extends State<ClosingAssistant> {
               Container(
                 margin: const EdgeInsets.only(top: 6),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: _c(f.severity).withValues(alpha: .06), borderRadius: BorderRadius.circular(12), border: Border.all(color: _c(f.severity).withValues(alpha: .25))),
+                decoration: BoxDecoration(
+                    color: _c(f.severity).withValues(alpha: .06),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: _c(f.severity).withValues(alpha: .25))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr(f.title), style: TextStyle(fontWeight: FontWeight.w600, color: _c(f.severity))),
                   if (f.detail != null) Text(f.detail!, style: const TextStyle(fontSize: 12)),

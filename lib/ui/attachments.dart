@@ -108,7 +108,9 @@ class _AttachmentViewState extends State<AttachmentView> {
           if (isImageUrl(url))
             GestureDetector(
               onTap: () => _full(context, url),
-              child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: StoredImage(url), height: 240, fit: BoxFit.contain, errorBuilder: (_, __, ___) => PictureFailed(_again))),
+              child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image(image: StoredImage(url), height: 240, fit: BoxFit.contain, errorBuilder: (_, __, ___) => PictureFailed(_again))),
             ),
         ]);
       },
@@ -125,7 +127,11 @@ class _AttachmentViewState extends State<AttachmentView> {
               right: 4,
               child: SafeArea(
                 child: Row(children: [
-                  IconButton(color: Colors.white, tooltip: tr('Open'), icon: const Icon(Lucide.externalLink, size: 20), onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
+                  IconButton(
+                      color: Colors.white,
+                      tooltip: tr('Open'),
+                      icon: const Icon(Lucide.externalLink, size: 20),
+                      onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
                   IconButton(color: Colors.white, tooltip: tr('Close'), icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d)),
                 ]),
               ),
@@ -159,13 +165,16 @@ class PickFileRow extends StatelessWidget {
       if (hasOld && file == null)
         box(Row(children: [
           Expanded(child: Text(tr('Existing attachment'), style: const TextStyle(fontSize: 13))),
-          if (onRemoveOld != null) InkWell(onTap: onRemoveOld, child: Padding(padding: const EdgeInsets.all(6), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
+          if (onRemoveOld != null)
+            InkWell(onTap: onRemoveOld, child: Padding(padding: const EdgeInsets.all(6), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
         ])),
       box(
         Row(children: [
           Icon(Lucide.paperclip, size: 15, color: AppColors.muted),
           const SizedBox(width: 8),
-          Expanded(child: Text(file?.name ?? tr('Choose file'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: file == null ? AppColors.muted : null))),
+          Expanded(
+              child: Text(file?.name ?? tr('Choose file'),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: file == null ? AppColors.muted : null))),
         ]),
         onTap: () async {
           final f = await pickAttachment(context, allowPdf: allowPdf);

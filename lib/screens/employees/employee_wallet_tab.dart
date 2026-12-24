@@ -5,7 +5,8 @@ class _EmployeeWalletTab extends StatelessWidget {
   const _EmployeeWalletTab({required this.employeeId});
   @override
   Widget build(BuildContext context) => AsyncBody<List<Map<String, dynamic>>>(
-        load: () async => rows(await db.from('employee_expenses').select(walletCols).eq('employee_id', employeeId).eq('is_deleted', false).order('txn_date', ascending: false)),
+        load: () async => rows(
+            await db.from('employee_expenses').select(walletCols).eq('employee_id', employeeId).eq('is_deleted', false).order('txn_date', ascending: false)),
         builder: (context, list, reload) {
           final t = computeWalletTotals(list);
           final admin = AppSession.instance.access!.isAdmin;
@@ -16,7 +17,8 @@ class _EmployeeWalletTab extends StatelessWidget {
           Future<void> act(String v, Map<String, dynamic> r) async {
             try {
               if (v == 'verify') {
-                await Books.wallet.change(r['id'], {'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()});
+                await Books.wallet.change(
+                    r['id'], {'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()});
                 toast('Deposit verified');
               } else if (v == 'edit') {
                 if (!await openWalletEntry(context, employeeId, entry: r)) return;
@@ -31,7 +33,10 @@ class _EmployeeWalletTab extends StatelessWidget {
             }
           }
 
-          final small = OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w500));
+          final small = OutlinedButton.styleFrom(
+              minimumSize: const Size(40, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w500));
           return ListView(padding: const EdgeInsets.all(12), children: [
             Row(children: [
               Expanded(
@@ -48,9 +53,15 @@ class _EmployeeWalletTab extends StatelessWidget {
               ],
             ]),
             const SizedBox(height: 6),
-            MoneyStrip([('Balance', t.balance, t.balance >= 0 ? AppColors.primary : AppColors.danger), ('Deposit', t.deposit, AppColors.success), ('Expense', t.expense, AppColors.danger)], flat: true),
+            MoneyStrip([
+              ('Balance', t.balance, t.balance >= 0 ? AppColors.primary : AppColors.danger),
+              ('Deposit', t.deposit, AppColors.success),
+              ('Expense', t.expense, AppColors.danger)
+            ], flat: true),
             if (list.isEmpty)
-              Padding(padding: const EdgeInsets.all(20), child: Text(tr('No wallet entries yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
+              Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(tr('No wallet entries yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
             else
               const Padding(padding: EdgeInsets.only(top: 6), child: Align(alignment: Alignment.centerLeft, child: SmallCaps('Wallet activity'))),
             for (final r in list)
@@ -103,7 +114,14 @@ class _EntryFormState extends State<_EntryForm> {
     try {
       var url = keepUrl;
       if (file != null) url = await uploadAttachment(file!, 'employees/entries');
-      final payload = {'employee_id': widget.employeeId, 'entry_type': type, 'amount': amt, 'txn_date': date, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': url};
+      final payload = {
+        'employee_id': widget.employeeId,
+        'entry_type': type,
+        'amount': amt,
+        'txn_date': date,
+        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        'attachment_url': url
+      };
       if (widget.entry != null) {
         await Books.employeeEntries.change(widget.entry!['id'], payload);
       } else {
@@ -129,7 +147,8 @@ class _EntryFormState extends State<_EntryForm> {
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr(widget.entry != null ? 'Edit entry' : 'New entry'))),
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), children: [
-          InOutTiles(outItem: const ('given', 'Money Given'), inItem: const ('received', 'Money Received'), value: type, onChanged: (v) => setState(() => type = v)),
+          InOutTiles(
+              outItem: const ('given', 'Money Given'), inItem: const ('received', 'Money Received'), value: type, onChanged: (v) => setState(() => type = v)),
           const SizedBox(height: 14),
           SarField('Amount (SAR) *', amount, fieldKey: const Key('ee-amount')),
           const SizedBox(height: 14),
@@ -142,7 +161,14 @@ class _EntryFormState extends State<_EntryForm> {
           const FormLabel('Attachment'),
           PickFileRow(file: file, hasOld: keepUrl != null, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => keepUrl = null)),
         ]),
-        bottomNavigationBar: FormFooter(FilledButton(key: const Key('ee-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : widget.entry != null ? 'Save changes' : 'Save entry')))),
+        bottomNavigationBar: FormFooter(FilledButton(
+            key: const Key('ee-save'),
+            onPressed: busy ? null : _save,
+            child: Text(tr(busy
+                ? 'Saving…'
+                : widget.entry != null
+                    ? 'Save changes'
+                    : 'Save entry')))),
       );
 }
 
@@ -217,9 +243,14 @@ class _EmployeeFormState extends State<_EmployeeForm> {
       if (file != null) url = await uploadAttachment(file!, 'employees');
       final shop = shops.where((s) => s['id'] == shopId).firstOrNull;
       final payload = {
-        'name': name.text.trim(), 'shop_id': shopId.isEmpty ? null : shopId, 'shop_name': shop?['name'],
-        'mobile': mobile.text.trim().isEmpty ? null : mobile.text.trim(), 'iqama': iqama.text.trim().isEmpty ? null : iqama.text.trim(),
-        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'monthly_salary': needNum(salary.text, tr('Monthly salary')), 'attachment_url': url,
+        'name': name.text.trim(),
+        'shop_id': shopId.isEmpty ? null : shopId,
+        'shop_name': shop?['name'],
+        'mobile': mobile.text.trim().isEmpty ? null : mobile.text.trim(),
+        'iqama': iqama.text.trim().isEmpty ? null : iqama.text.trim(),
+        'notes': notes.text.trim().isEmpty ? null : notes.text.trim(),
+        'monthly_salary': needNum(salary.text, tr('Monthly salary')),
+        'attachment_url': url,
       };
       var empId = '${emp?['id'] ?? ''}';
       if (emp != null) {
@@ -231,8 +262,12 @@ class _EmployeeFormState extends State<_EmployeeForm> {
       if (wantsCreate) {
         try {
           await callServer(_fnEmp, 'createEmployeeLogin', {
-            'employee_id': empId, 'username': u, 'password': pw.text,
-            'roles': [for (final e in pendingRoles.entries) {'role_id': e.key, 'scope': e.value.scope, 'shop_ids': e.value.shops.toList()}],
+            'employee_id': empId,
+            'username': u,
+            'password': pw.text,
+            'roles': [
+              for (final e in pendingRoles.entries) {'role_id': e.key, 'scope': e.value.scope, 'shop_ids': e.value.shops.toList()}
+            ],
           });
         } catch (e) {
           if (emp == null) {
@@ -272,16 +307,22 @@ class _EmployeeFormState extends State<_EmployeeForm> {
           TextField(key: const Key('emp-name'), controller: name, maxLength: 120, decoration: InputDecoration(hintText: tr('e.g. Morshed'), counterText: '')),
           const SizedBox(height: 14),
           const FormLabel('Shop'),
-          SelectBox(value: shopId, options: [('', '— None —'), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: (v) => setState(() => shopId = v)),
+          SelectBox(
+              value: shopId, options: [('', '— None —'), for (final s in shops) ('${s['id']}', '${s['name']}')], onChanged: (v) => setState(() => shopId = v)),
           const SizedBox(height: 14),
           const FormLabel('Mobile'),
-          TextField(controller: mobile, keyboardType: TextInputType.phone, maxLength: 20, decoration: const InputDecoration(hintText: '05XXXXXXXX', counterText: '')),
+          TextField(
+              controller: mobile, keyboardType: TextInputType.phone, maxLength: 20, decoration: const InputDecoration(hintText: '05XXXXXXXX', counterText: '')),
           const SizedBox(height: 14),
           const FormLabel('Iqama'),
           TextField(controller: iqama, maxLength: 30, decoration: InputDecoration(hintText: tr('ID number'), counterText: '')),
           const SizedBox(height: 14),
           const FormLabel('Monthly Salary (SAR)'),
-          TextField(controller: salary, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: InputDecoration(hintText: tr('e.g. 1500'))),
+          TextField(
+              controller: salary,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: numInput,
+              decoration: InputDecoration(hintText: tr('e.g. 1500'))),
           _hint('Used in Profit Summary salary calculation. Does not affect the employee ledger.'),
           if (admin) ...[
             const SizedBox(height: 6),
@@ -296,7 +337,8 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(tr('Employee Login Account'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    Text(tr(emp?['user_id'] != null ? 'This employee can sign in to the app.' : "Allow App Login to create the employee's sign-in."), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(tr(emp?['user_id'] != null ? 'This employee can sign in to the app.' : "Allow App Login to create the employee's sign-in."),
+                        style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 if (emp?['user_id'] == null) ...[
@@ -304,11 +346,17 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                   SizedBox(height: 36, child: Transform.scale(scale: .8, child: Switch(value: allowLogin, onChanged: (v) => setState(() => allowLogin = v)))),
                 ],
               ]),
-              if (emp?['user_id'] == null && !allowLogin) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Status: No Login Account'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              if (emp?['user_id'] == null && !allowLogin)
+                Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(tr('Status: No Login Account'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (emp?['user_id'] == null && allowLogin) ...[
                 const SizedBox(height: 10),
                 SegmentTabs(
-                  items: const [['create', 'Create New Login'], ['link', 'Link Existing Login User']],
+                  items: const [
+                    ['create', 'Create New Login'],
+                    ['link', 'Link Existing Login User']
+                  ],
                   value: loginMode,
                   onChanged: (v) {
                     setState(() => loginMode = v);
@@ -318,7 +366,12 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                 const SizedBox(height: 10),
                 if (loginMode == 'create') ...[
                   const FormLabel('Login Username'),
-                  TextField(key: const Key('emp-username'), controller: username, autocorrect: false, maxLength: 60, decoration: InputDecoration(hintText: tr('e.g. wsuperv'), counterText: '')),
+                  TextField(
+                      key: const Key('emp-username'),
+                      controller: username,
+                      autocorrect: false,
+                      maxLength: 60,
+                      decoration: InputDecoration(hintText: tr('e.g. wsuperv'), counterText: '')),
                   _hint('This username will be used by the employee to sign in.'),
                   const SizedBox(height: 10),
                   const FormLabel('Password'),
@@ -327,7 +380,10 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                   SelectBox(
                     value: linkUserId.isEmpty ? null : linkUserId,
                     hint: '— Select login user —',
-                    options: [for (final u in unlinked) ('${u['id']}', '${u['full_name'] ?? u['username'] ?? u['email']}${u['username'] != null ? ' · ${u['username']}' : ''}')],
+                    options: [
+                      for (final u in unlinked)
+                        ('${u['id']}', '${u['full_name'] ?? u['username'] ?? u['email']}${u['username'] != null ? ' · ${u['username']}' : ''}')
+                    ],
                     onChanged: (v) => setState(() => linkUserId = v),
                   ),
               ],
@@ -335,13 +391,16 @@ class _EmployeeFormState extends State<_EmployeeForm> {
             if (emp?['user_id'] == null && allowLogin && loginMode == 'create')
               BoxCard(title: 'Role & Access', children: [
                 for (final r in roles) ...[
-                  CheckLine('${r['name']}', pendingRoles.containsKey('${r['id']}'), (v) => setState(() {
-                        if (v) {
-                          pendingRoles['${r['id']}'] = (scope: shopId.isEmpty ? 'all_view' : 'specific', shops: {if (shopId.isNotEmpty) shopId});
-                        } else {
-                          pendingRoles.remove('${r['id']}');
-                        }
-                      })),
+                  CheckLine(
+                      '${r['name']}',
+                      pendingRoles.containsKey('${r['id']}'),
+                      (v) => setState(() {
+                            if (v) {
+                              pendingRoles['${r['id']}'] = (scope: shopId.isEmpty ? 'all_view' : 'specific', shops: {if (shopId.isNotEmpty) shopId});
+                            } else {
+                              pendingRoles.remove('${r['id']}');
+                            }
+                          })),
                   if (pendingRoles.containsKey('${r['id']}'))
                     Padding(
                       padding: const EdgeInsets.only(left: 30, bottom: 6),
@@ -361,6 +420,13 @@ class _EmployeeFormState extends State<_EmployeeForm> {
           const FormLabel('Attachment (image or PDF)'),
           PickFileRow(file: file, hasOld: keepUrl != null, onPick: (f) => setState(() => file = f), onRemoveOld: () => setState(() => keepUrl = null)),
         ]),
-        bottomNavigationBar: FormFooter(FilledButton(key: const Key('emp-save'), onPressed: busy ? null : _save, child: Text(tr(busy ? 'Saving…' : emp != null ? 'Save changes' : 'Add employee')))),
+        bottomNavigationBar: FormFooter(FilledButton(
+            key: const Key('emp-save'),
+            onPressed: busy ? null : _save,
+            child: Text(tr(busy
+                ? 'Saving…'
+                : emp != null
+                    ? 'Save changes'
+                    : 'Add employee')))),
       );
 }

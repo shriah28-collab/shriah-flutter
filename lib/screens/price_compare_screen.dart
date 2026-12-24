@@ -46,7 +46,9 @@ const productImagesBucket = 'shop-product-images';
 Future<String> uploadProductFile(PickedFile f, {String prefix = ''}) async {
   final ext = f.ext == 'pdf' ? 'pdf' : 'jpg';
   final path = '$prefix${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1 << 30).toRadixString(36)}.$ext';
-  await db.storage.from(productImagesBucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: ext == 'pdf' ? 'application/pdf' : 'image/jpeg', cacheControl: '31536000'));
+  await db.storage
+      .from(productImagesBucket)
+      .uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: ext == 'pdf' ? 'application/pdf' : 'image/jpeg', cacheControl: '31536000'));
   final url = db.storage.from(productImagesBucket).getPublicUrl(path);
   if (ext != 'pdf') await ImageStore.remember(url, f.bytes); // the photo shows at once, also offline
   return url;
@@ -118,6 +120,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Map<String, dynamic>? product;
   String query = '';
   int reload = 0;
+
   /// Last loaded product list, kept on screen while the list reloads (no "No price records" flash).
   List<dynamic>? _lastLanding;
   bool historical = false;
@@ -151,10 +154,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
 
   void _search(String v) {
     _typing?.cancel();
-    _typing = Timer(const Duration(milliseconds: 350), () => safeSet(() {
-          query = v.trim();
-          limit = 200;
-        }));
+    _typing = Timer(
+        const Duration(milliseconds: 350),
+        () => safeSet(() {
+              query = v.trim();
+              limit = 200;
+            }));
   }
 
   bool _rule(String k) => rules != null && (rules!.admin || rules!.module('price_compare')[k] != false);
@@ -198,7 +203,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Lucide.user, size: 12, color: AppColors.muted),
       const SizedBox(width: 3),
-      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
+      Flexible(
+          child:
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
     ]);
   }
 
@@ -206,7 +213,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     if (await supplierForm(context, needsReason: false)) CompanyDirectory.instance.load(force: true);
   }
 
-  Widget _menu(Map<String, dynamic>? p, {List<Map<String, dynamic>> recs = const [], Future<void> Function()? pdf, Future<void> Function()? xlsx, VoidCallback? wa}) {
+  Widget _menu(Map<String, dynamic>? p,
+      {List<Map<String, dynamic>> recs = const [], Future<void> Function()? pdf, Future<void> Function()? xlsx, VoidCallback? wa}) {
     final has = p != null && recs.isNotEmpty && (rules?.canExport ?? true);
     return PopupMenuButton<String>(
       key: const Key('pc-menu'),
@@ -267,7 +275,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         return u.contains('/$productImagesBucket/') && !RegExp(r'/(clean|web|rot)-[^/]*$').hasMatch(u) && !u.toLowerCase().contains('.pdf');
       }).toList();
       if (todo.isEmpty) return toast('All product photos are already clean');
-      if (!mounted || !await confirm(context, 'Remove the background of the product photos?', message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) return;
+      if (!mounted ||
+          !await confirm(context, 'Remove the background of the product photos?',
+              message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) return;
       var ok = 0;
       for (final (i, p) in todo.indexed) {
         if (!mounted) return;
@@ -303,7 +313,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     final out = <Map<String, dynamic>>[];
     while (out.length <= limit) {
       final size = min(1000, limit + 1 - out.length);
-      final page = rows(await db.from('price_compare_products').select(pcProductCols).order('name', ascending: true).order('id').range(out.length, out.length + size - 1));
+      final page = rows(
+          await db.from('price_compare_products').select(pcProductCols).order('name', ascending: true).order('id').range(out.length, out.length + size - 1));
       out.addAll(page);
       if (page.length < size) break;
     }
@@ -337,7 +348,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               Row(children: [
                 _titleIcon(),
                 const SizedBox(width: 10),
-                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w800)))),
+                Expanded(
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child:
+                            Text(tr('Product Prices'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 20, fontWeight: FontWeight.w800)))),
                 const SizedBox(width: 6),
                 const TutorialButton('price_compare'),
                 _menu(null),
@@ -485,7 +501,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       child: Row(children: [
         Icon(heard.isNotEmpty ? Lucide.mic : Lucide.search, size: 15, color: AppColors.muted),
         const SizedBox(width: 6),
-        Expanded(child: Text('${tr(heard.isNotEmpty ? 'Heard' : 'Top result right?')} “$term”', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.muted))),
+        Expanded(
+            child: Text('${tr(heard.isNotEmpty ? 'Heard' : 'Top result right?')} “$term”',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.muted))),
         IconButton(
           key: const Key('pc-right'),
           tooltip: tr('Right — remember this'),
@@ -513,7 +531,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   }
 
   Future<void> _multiScan() async {
-    final c = await Navigator.of(context).push<ScanChoice>(MaterialPageRoute(builder: (_) => MultiScanScreen(session: scans, canAdd: canCreate, prices: _prices)));
+    final c =
+        await Navigator.of(context).push<ScanChoice>(MaterialPageRoute(builder: (_) => MultiScanScreen(session: scans, canAdd: canCreate, prices: _prices)));
     if (c == null || !mounted) return;
     if (c.open != null) return _open(c.open);
     await _addProduct(initial: c.add!);
@@ -555,11 +574,16 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border, width: 2)),
           child: Column(children: [
-            Container(width: 72, height: 72, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .1)), child: Icon(Lucide.package, size: 32, color: AppColors.primary)),
+            Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .1)),
+                child: Icon(Lucide.package, size: 32, color: AppColors.primary)),
             const SizedBox(height: 12),
             Text(tr(query.isNotEmpty ? 'No products found.' : 'No products available.'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: 4),
-            Text(tr(query.isNotEmpty ? 'Try a different search or add this product using the + button.' : 'Tap the + button to add your first product.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            Text(tr(query.isNotEmpty ? 'Try a different search or add this product using the + button.' : 'Tap the + button to add your first product.'),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ]),
         ),
       ];
@@ -581,7 +605,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Widget _pcsChip(int? pcs, {double size = 10}) =>
       pcs == null ? _chip(tr('set pcs/ctn'), bg: const Color(0x26F59E0B), fg: AppColors.warning, size: size) : _chip('📦 $pcs ${tr('pcs/ctn')}', size: size);
 
-  Widget _otherChip(String unit, double v, {double size = 10}) => _chip('${unit.toUpperCase()} ${v.toStringAsFixed(2)}', bg: const Color(0x26F97316), fg: _orange, size: size);
+  Widget _otherChip(String unit, double v, {double size = 10}) =>
+      _chip('${unit.toUpperCase()} ${v.toStringAsFixed(2)}', bg: const Color(0x26F97316), fg: _orange, size: size);
 
   Widget _productCard(Map<String, dynamic> p, List<Map<String, dynamic>> raw) {
     final pcs = pcsOf(p), low = lowestOf(raw, pcs), t = _title(p);
@@ -604,17 +629,22 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text.rich(TextSpan(children: [
-                    TextSpan(text: packName(t.main, pcs)),
-                    if (packMismatch('${p['name']}', pcs)) const TextSpan(text: ' ⚠', style: TextStyle(color: AppColors.warning)),
-                  ]), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.2)),
+                  Text.rich(
+                      TextSpan(children: [
+                        TextSpan(text: packName(t.main, pcs)),
+                        if (packMismatch('${p['name']}', pcs)) const TextSpan(text: ' ⚠', style: TextStyle(color: AppColors.warning)),
+                      ]),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.2)),
                   if (t.sub.isNotEmpty) Text(t.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 2),
                   Row(children: [
                     if (low != null) ...[
                       Icon(Lucide.store, size: 12, color: AppColors.muted),
                       const SizedBox(width: 3),
-                      Flexible(flex: 3, child: Text(CompanyDirectory.instance.label(low.company), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(fontWeight: FontWeight.w600, color: AppColors.foreground))),
+                      Flexible(
+                          flex: 3,
+                          child: Text(CompanyDirectory.instance.label(low.company),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(fontWeight: FontWeight.w600, color: AppColors.foreground))),
                       Text(' · ${_shortDate(low.date)} · ', style: small),
                     ],
                     Flexible(flex: 2, child: _userTag(p['user_id'], name: p['created_by_name'])),
@@ -653,7 +683,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           backgroundColor: Colors.black,
           child: Stack(children: [
             Center(child: InteractiveViewer(child: Image.network(url))),
-            Positioned(top: 8, right: 8, child: IconButton(tooltip: tr('Close'), color: Colors.white, icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d))),
+            Positioned(
+                top: 8, right: 8, child: IconButton(tooltip: tr('Close'), color: Colors.white, icon: const Icon(Lucide.x), onPressed: () => Navigator.pop(d))),
           ]),
         ),
       );
@@ -669,13 +700,22 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GestureDetector(onTap: () => _photo('${p['image_url']}'), child: Container(color: Colors.white, height: 208, child: Image.network('${p['image_url']}', cacheWidth: 900, fit: BoxFit.contain, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 40, color: AppColors.muted)))),
+            GestureDetector(
+                onTap: () => _photo('${p['image_url']}'),
+                child: Container(
+                    color: Colors.white,
+                    height: 208,
+                    child: Image.network('${p['image_url']}',
+                        cacheWidth: 900, fit: BoxFit.contain, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 40, color: AppColors.muted)))),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(packName(_title(p).main, pcs), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.2)),
                 const SizedBox(height: 8),
-                Wrap(spacing: 6, runSpacing: 6, children: [_pcsChip(pcs, size: 12), if ('${p['barcode'] ?? ''}'.isNotEmpty) _chip('▥ ${p['barcode']}', size: 12)]),
+                Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [_pcsChip(pcs, size: 12), if ('${p['barcode'] ?? ''}'.isNotEmpty) _chip('▥ ${p['barcode']}', size: 12)]),
                 const SizedBox(height: 10),
                 Text(tr('Lowest recorded price per company'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 6),
@@ -688,13 +728,16 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(CompanyDirectory.instance.label(companyOf(r)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                          Text(CompanyDirectory.instance.label(companyOf(r)),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                           Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         _money(toNum(r['purchase_price']), r['unit_off'] == true ? 'pc' : 'ctn', 15),
-                        if (r['unit_off'] != true && pcs != null) Text('PC ${(toNum(r['purchase_price']) / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
+                        if (r['unit_off'] != true && pcs != null)
+                          Text('PC ${(toNum(r['purchase_price']) / pcs).toStringAsFixed(2)}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
                       ]),
                     ]),
                   ),
@@ -782,7 +825,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                   'lastDate': '${s.first['record_date']}',
                 };
               }(),
-          ]..sort((x, y) => ((x['lowest'] as num) == 0 ? double.infinity : x['lowest'] as num).compareTo((y['lowest'] as num) == 0 ? double.infinity : y['lowest'] as num));
+          ]..sort((x, y) =>
+              ((x['lowest'] as num) == 0 ? double.infinity : x['lowest'] as num).compareTo((y['lowest'] as num) == 0 ? double.infinity : y['lowest'] as num));
           final asc = [...sorted.reversed];
           final hist = [
             for (var i = 0; i < asc.length; i++)
@@ -799,29 +843,91 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           Future<void> pdf() => sharePdf('$fileBase.pdf', [
                 pdfHeader('Price Compare Report', subtitle: '${packName('${p['name']}', pcs)} · SAR per carton'),
                 pdfSummary([
-                  ['Current', 'SAR ${xMoney(latest?['purchase_price'])}'], ['Last', 'SAR ${xMoney(lastPurchase)}'], ['Lowest', 'SAR ${xMoney(lowest)}'],
-                  ['Highest', 'SAR ${xMoney(highest)}'], ['Avg', 'SAR ${xMoney(avg)}'], ['Records', '${recs.length}'], ['Current Sell', 'SAR ${xMoney(currentSell)}'],
+                  ['Current', 'SAR ${xMoney(latest?['purchase_price'])}'],
+                  ['Last', 'SAR ${xMoney(lastPurchase)}'],
+                  ['Lowest', 'SAR ${xMoney(lowest)}'],
+                  ['Highest', 'SAR ${xMoney(highest)}'],
+                  ['Avg', 'SAR ${xMoney(avg)}'],
+                  ['Records', '${recs.length}'],
+                  ['Current Sell', 'SAR ${xMoney(currentSell)}'],
                 ]),
                 pw.SizedBox(height: 10),
                 ptext('Price Records', size: 12, bold: true),
-                pdfTable(['Date', 'Market', 'Company', 'Purchase', 'Sell', 'Offer', 'Δ'], [
-                  for (final r in hist) ['${r['record_date']}', '${r['market_name'] ?? '—'}', '${r['supplier_name'] ?? '—'}', xMoney(r['purchase_price']), r['selling_price'] == null ? '—' : xMoney(r['selling_price']), r['offer_price'] == null ? '—' : xMoney(r['offer_price']), xMoney(r['delta'])],
-                ], right: {3, 4, 5, 6}),
+                pdfTable([
+                  'Date',
+                  'Market',
+                  'Company',
+                  'Purchase',
+                  'Sell',
+                  'Offer',
+                  'Δ'
+                ], [
+                  for (final r in hist)
+                    [
+                      '${r['record_date']}',
+                      '${r['market_name'] ?? '—'}',
+                      '${r['supplier_name'] ?? '—'}',
+                      xMoney(r['purchase_price']),
+                      r['selling_price'] == null ? '—' : xMoney(r['selling_price']),
+                      r['offer_price'] == null ? '—' : xMoney(r['offer_price']),
+                      xMoney(r['delta'])
+                    ],
+                ], right: {
+                  3,
+                  4,
+                  5,
+                  6
+                }),
                 pw.SizedBox(height: 10),
                 ptext('Companies (sorted by lowest price)', size: 12, bold: true),
-                pdfTable(['Company', 'Last', 'Low', 'High', 'Avg', 'Records', 'Last Date'], [
-                  for (final x in supRows) ['${x['supplier']}', xMoney(x['last']), xMoney(x['lowest']), xMoney(x['highest']), xMoney(x['average']), '${x['count']}', '${x['lastDate']}'],
-                ], right: {1, 2, 3, 4, 5}),
+                pdfTable([
+                  'Company',
+                  'Last',
+                  'Low',
+                  'High',
+                  'Avg',
+                  'Records',
+                  'Last Date'
+                ], [
+                  for (final x in supRows)
+                    [
+                      '${x['supplier']}',
+                      xMoney(x['last']),
+                      xMoney(x['lowest']),
+                      xMoney(x['highest']),
+                      xMoney(x['average']),
+                      '${x['count']}',
+                      '${x['lastDate']}'
+                    ],
+                ], right: {
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                }),
               ]);
           Future<void> xlsx() => shareExcel('$fileBase.xlsx', {
                 'History': [
                   ['Date', 'Market', 'Company', 'Purchase', 'Selling', 'Offer', 'Previous Purchase', 'Δ SAR', 'Δ %', 'Notes'],
                   for (final r in hist)
-                    [r['record_date'], r['market_name'] ?? '—', r['supplier_name'] ?? '—', toNum(r['purchase_price']), r['selling_price'] == null ? '' : toNum(r['selling_price']), r['offer_price'] == null ? '' : toNum(r['offer_price']), r['prev'], r['delta'], double.parse((r['deltaPct'] as num).toStringAsFixed(2)), r['notes'] ?? ''],
+                    [
+                      r['record_date'],
+                      r['market_name'] ?? '—',
+                      r['supplier_name'] ?? '—',
+                      toNum(r['purchase_price']),
+                      r['selling_price'] == null ? '' : toNum(r['selling_price']),
+                      r['offer_price'] == null ? '' : toNum(r['offer_price']),
+                      r['prev'],
+                      r['delta'],
+                      double.parse((r['deltaPct'] as num).toStringAsFixed(2)),
+                      r['notes'] ?? ''
+                    ],
                 ],
                 'Companies': [
                   ['Company', 'Last Price', 'Lowest Price', 'Highest Price', 'Average Price', 'Records', 'Last Date'],
-                  for (final x in supRows) [x['supplier'], x['last'], x['lowest'], x['highest'], double.parse((x['average'] as num).toStringAsFixed(2)), x['count'], x['lastDate']],
+                  for (final x in supRows)
+                    [x['supplier'], x['last'], x['lowest'], x['highest'], double.parse((x['average'] as num).toStringAsFixed(2)), x['count'], x['lastDate']],
                 ],
               });
           void wa() {
@@ -859,7 +965,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 16), children: [
             Row(children: [
               IconButton(key: const Key('pc-back'), tooltip: tr('Back to products'), icon: const Icon(Lucide.arrowLeft), onPressed: () => _open(null)),
-              Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(tr('Product Prices'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)))),
+              Expanded(
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(tr('Product Prices'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)))),
               const TutorialButton('price_compare'),
               _menu(p, recs: recs, pdf: pdf, xlsx: xlsx, wa: wa),
             ]),
@@ -874,8 +984,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(packName(t.main, pcs), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2)),
-                    if (packMismatch('${p['name']}', pcs)) Text('⚠ ${tr('The name says another pack size')} ($pcs ${tr('pcs/ctn')})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning)),
+                    Text(packName(t.main, pcs),
+                        maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2)),
+                    if (packMismatch('${p['name']}', pcs))
+                      Text('⚠ ${tr('The name says another pack size')} ($pcs ${tr('pcs/ctn')})',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning)),
                     if (t.sub.isNotEmpty) Text(t.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -884,20 +997,31 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
                         child: Text.rich(TextSpan(style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary), children: [
                           TextSpan(text: '${tr('Sale')} '),
-                          TextSpan(text: currentSell > 0 ? '${sar(currentSell)}/${tr('ctn')}' : (toNum(p['sale_price']) > 0 ? '${sar(p['sale_price'])}/${tr(unitOf(p['sale_price_unit']))}' : '—'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                          if (currentSell > 0 && pcs != null) TextSpan(text: '  PC ${(currentSell / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
+                          TextSpan(
+                              text: currentSell > 0
+                                  ? '${sar(currentSell)}/${tr('ctn')}'
+                                  : (toNum(p['sale_price']) > 0 ? '${sar(p['sale_price'])}/${tr(unitOf(p['sale_price_unit']))}' : '—'),
+                              style: const TextStyle(fontWeight: FontWeight.w800)),
+                          if (currentSell > 0 && pcs != null)
+                            TextSpan(
+                                text: '  PC ${(currentSell / pcs).toStringAsFixed(2)}',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
                         ])),
                       ),
                       _userTag(p['user_id'], name: p['created_by_name']),
                     ]),
                     const SizedBox(height: 6),
                     Row(children: [
-                      Flexible(child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                      Flexible(
+                          child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                       if ('${p['barcode'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(width: 8),
                         Icon(Lucide.tag, size: 12, color: AppColors.muted),
                         const SizedBox(width: 3),
-                        Flexible(child: Text('${p['barcode']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                        Flexible(
+                            child:
+                                Text('${p['barcode']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                       ],
                       const Spacer(),
                       if (canEdit)
@@ -927,23 +1051,32 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 onTap: pcs == null && canEdit ? () => _editProduct(p) : null,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(color: pcs == null ? const Color(0x26F59E0B) : AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-                  child: Text(pcs == null ? tr('Set pcs / ctn') : '📦 $pcs ${tr('pcs/ctn')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pcs == null ? AppColors.warning : AppColors.primary)),
+                  decoration: BoxDecoration(
+                      color: pcs == null ? const Color(0x26F59E0B) : AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+                  child: Text(pcs == null ? tr('Set pcs / ctn') : '📦 $pcs ${tr('pcs/ctn')}',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pcs == null ? AppColors.warning : AppColors.primary)),
                 ),
               ),
             ),
             if (off.isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('Set pieces per carton to include per-piece prices in comparisons, exports and shares.'), style: const TextStyle(fontSize: 13, color: AppColors.warning))),
+              Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(tr('Set pieces per carton to include per-piece prices in comparisons, exports and shares.'),
+                      style: const TextStyle(fontSize: 13, color: AppColors.warning))),
             const SizedBox(height: 12),
             Container(
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
               child: IntrinsicHeight(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _priceStat('Lowest', lowest, pcs, lowestRow == null ? '—' : CompanyDirectory.instance.label(or(lowestRow['supplier_name'], or(lowestRow['market_name'], ''))), icon: Lucide.arrowDown, color: AppColors.success),
+                  _priceStat('Lowest', lowest, pcs,
+                      lowestRow == null ? '—' : CompanyDirectory.instance.label(or(lowestRow['supplier_name'], or(lowestRow['market_name'], ''))),
+                      icon: Lucide.arrowDown, color: AppColors.success),
                   VerticalDivider(width: 1, color: AppColors.border),
                   _priceStat('Latest', toNum(latest?['purchase_price']), pcs, latest == null ? '—' : _shortDate(latest['record_date'])),
                   VerticalDivider(width: 1, color: AppColors.border),
-                  _priceStat('Highest', highest, pcs, highestRow == null ? '—' : CompanyDirectory.instance.label(or(highestRow['supplier_name'], or(highestRow['market_name'], ''))), icon: Lucide.arrowUp, color: AppColors.danger),
+                  _priceStat('Highest', highest, pcs,
+                      highestRow == null ? '—' : CompanyDirectory.instance.label(or(highestRow['supplier_name'], or(highestRow['market_name'], ''))),
+                      icon: Lucide.arrowUp, color: AppColors.danger),
                 ]),
               ),
             ),
@@ -961,8 +1094,10 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         alignment: Alignment.center,
-                        decoration: historical == m.$1 ? BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), boxShadow: softShadow()) : null,
-                        child: Text(tr(m.$2), maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: historical == m.$1 ? null : AppColors.muted)),
+                        decoration:
+                            historical == m.$1 ? BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), boxShadow: softShadow()) : null,
+                        child: Text(tr(m.$2),
+                            maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: historical == m.$1 ? null : AppColors.muted)),
                       ),
                     ),
                   ),
@@ -1008,12 +1143,16 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               if (icon != null) Icon(icon, size: 12, color: AppColors.muted),
-              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
+              Flexible(
+                  child: Text(tr(label),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
             ]),
             const SizedBox(height: 4),
-            Text(value != 0 ? value.toStringAsFixed(2) : '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
+            Text(value != 0 ? value.toStringAsFixed(2) : '—',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
             const SizedBox(height: 2),
-            if (value != 0 && pcs != null) Text('PC ${(value / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
+            if (value != 0 && pcs != null)
+              Text('PC ${(value / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
             Text(sub.isEmpty ? '—' : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
@@ -1033,127 +1172,151 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       key: Key('pc-rec-${r['id']}'),
       padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 32,
-          height: 32,
-          margin: const EdgeInsets.only(top: 2),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: isBest ? const Color(0x1A10B981) : AppColors.soft, borderRadius: BorderRadius.circular(12)),
-          child: Text('$rank', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isBest ? AppColors.success : AppColors.muted)),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CompanyName(or(r['supplier_name'], or(r['market_name'], ''))),
-            _userTag(r['user_id']),
-            const SizedBox(height: 4),
-            Row(children: [
-              Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-              if ('${r['invoice_no'] ?? ''}'.isNotEmpty) Flexible(child: Text(' · Inv ${r['invoice_no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-              offlineTagFor(r, padding: const EdgeInsets.only(left: 6)),
-              if (editor.isNotEmpty) ...[
-                Container(width: 3, height: 3, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.muted.withValues(alpha: .5))),
-                const Icon(Lucide.pencil, size: 12, color: AppColors.warning),
-                const SizedBox(width: 3),
-                Flexible(child: Text('$editor${r['updated_at'] != null ? ' · ${_riyadhClock(r['updated_at'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))),
-              ],
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 32,
+            height: 32,
+            margin: const EdgeInsets.only(top: 2),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: isBest ? const Color(0x1A10B981) : AppColors.soft, borderRadius: BorderRadius.circular(12)),
+            child: Text('$rank', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isBest ? AppColors.success : AppColors.muted)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              CompanyName(or(r['supplier_name'], or(r['market_name'], ''))),
+              _userTag(r['user_id']),
+              const SizedBox(height: 4),
+              Row(children: [
+                Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                if ('${r['invoice_no'] ?? ''}'.isNotEmpty)
+                  Flexible(
+                      child: Text(' · Inv ${r['invoice_no']}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                offlineTagFor(r, padding: const EdgeInsets.only(left: 6)),
+                if (editor.isNotEmpty) ...[
+                  Container(
+                      width: 3,
+                      height: 3,
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.muted.withValues(alpha: .5))),
+                  const Icon(Lucide.pencil, size: 12, color: AppColors.warning),
+                  const SizedBox(width: 3),
+                  Flexible(
+                      child: Text('$editor${r['updated_at'] != null ? ' · ${_riyadhClock(r['updated_at'])}' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))),
+                ],
+              ]),
+              if ('${r['notes'] ?? ''}'.isNotEmpty)
+                Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              if (img.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: GestureDetector(
+                    onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(img))),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
+                      clipBehavior: Clip.antiAlias,
+                      child: isPdf ? Icon(Lucide.file, size: 18, color: AppColors.muted) : MemoThumb(img),
+                    ),
+                  ),
+                ),
             ]),
-            if ('${r['notes'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
-            if (img.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: GestureDetector(
-                  onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(img))),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
-                    clipBehavior: Clip.antiAlias,
-                    child: isPdf ? Icon(Lucide.file, size: 18, color: AppColors.muted) : MemoThumb(img),
+          ),
+          const SizedBox(width: 8),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text.rich(TextSpan(children: [
+              TextSpan(text: 'SAR ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              TextSpan(text: price.toStringAsFixed(2), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              TextSpan(text: '/${tr(off ? unit : 'ctn')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
+            ])),
+            if (!off)
+              Text('PC ${piece?.toStringAsFixed(2) ?? '—'}',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: piece == null ? AppColors.muted : _orange)),
+            const SizedBox(height: 4),
+            if (!off)
+              isBest
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(99)),
+                      child: Text(tr('Best price'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.success)),
+                    )
+                  : Text('+${(price - best).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
+          ]),
+          if (canEdit || canDel)
+            PopupMenuButton<String>(
+              icon: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Lucide.ellipsisVertical, size: 22),
+              ),
+              padding: EdgeInsets.zero,
+              onSelected: (k) async {
+                if (k == 'edit' && await _recordForm(raw.firstWhere((x) => x['id'] == r['id']))) _reload();
+                if (k == 'del') await _deleteRecord(r);
+              },
+              itemBuilder: (_) => [
+                if (canEdit) menuItem('edit', Lucide.pencil, 'Edit'),
+                if (canDel) menuItem('del', Lucide.trash2, 'Delete', danger: true),
+              ],
+            )
+          else
+            const SizedBox(width: 8),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(left: 44),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(color: const Color(0x1A0EA5E9), borderRadius: BorderRadius.circular(8)),
+            child: Text(
+                '${tr(unit == 'pc' ? 'entered per piece' : 'entered per carton')}: ${entered.toStringAsFixed(2)}${off ? ' · ${tr('set pcs/ctn to compare')}' : ''}',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
+          ),
+        ),
+        if (past.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 44, right: 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  key: Key('pc-past-$rank'),
+                  onTap: () => setState(() => open ? _past.remove(companyOf(r)) : _past.add(companyOf(r))),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text('${open ? '▴ ${tr('Hide earlier purchases')}' : '▾ ${tr('Show earlier purchases')}'} (${past.length})',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
                   ),
                 ),
               ),
-          ]),
-        ),
-        const SizedBox(width: 8),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text.rich(TextSpan(children: [
-            TextSpan(text: 'SAR ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
-            TextSpan(text: price.toStringAsFixed(2), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            TextSpan(text: '/${tr(off ? unit : 'ctn')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
-          ])),
-          if (!off) Text('PC ${piece?.toStringAsFixed(2) ?? '—'}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: piece == null ? AppColors.muted : _orange)),
-          const SizedBox(height: 4),
-          if (!off) isBest
-              ? Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(99)),
-                  child: Text(tr('Best price'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.success)),
-                )
-              : Text('+${(price - best).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
-        ]),
-        if (canEdit || canDel)
-          PopupMenuButton<String>(
-            icon: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Lucide.ellipsisVertical, size: 22),
-            ),
-            padding: EdgeInsets.zero,
-            onSelected: (k) async {
-              if (k == 'edit' && await _recordForm(raw.firstWhere((x) => x['id'] == r['id']))) _reload();
-              if (k == 'del') await _deleteRecord(r);
-            },
-            itemBuilder: (_) => [
-              if (canEdit) menuItem('edit', Lucide.pencil, 'Edit'),
-              if (canDel) menuItem('del', Lucide.trash2, 'Delete', danger: true),
-            ],
-          )
-        else
-          const SizedBox(width: 8),
-      ]),
-      Padding(
-        padding: const EdgeInsets.only(left: 44),
-        child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0x1A0EA5E9), borderRadius: BorderRadius.circular(8)),
-                child: Text('${tr(unit == 'pc' ? 'entered per piece' : 'entered per carton')}: ${entered.toStringAsFixed(2)}${off ? ' · ${tr('set pcs/ctn to compare')}' : ''}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
-              ),
-      ),
-      if (past.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(left: 44, right: 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: InkWell(
-                key: Key('pc-past-$rank'),
-                onTap: () => setState(() => open ? _past.remove(companyOf(r)) : _past.add(companyOf(r))),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text('${open ? '▴ ${tr('Hide earlier purchases')}' : '▾ ${tr('Show earlier purchases')}'} (${past.length})', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
-                ),
-              ),
-            ),
-            if (open)
-              for (final h in past)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(children: [
-                    Expanded(child: Text('${_shortDate(h['record_date'])}${'${h['invoice_no'] ?? ''}'.isEmpty ? '' : ' · Inv ${h['invoice_no']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
-                    Text('SAR ${toNum(h['purchase_price']).toStringAsFixed(2)}/${tr(unitOf(h['price_unit']))}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-          ]),
-        ),
+              if (open)
+                for (final h in past)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Expanded(
+                          child: Text('${_shortDate(h['record_date'])}${'${h['invoice_no'] ?? ''}'.isEmpty ? '' : ' · Inv ${h['invoice_no']}'}',
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                      Text('SAR ${toNum(h['purchase_price']).toStringAsFixed(2)}/${tr(unitOf(h['price_unit']))}',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    ]),
+                  ),
+            ]),
+          ),
       ]),
     );
   }
 
   Future<void> _deleteRecord(Map<String, dynamic> r) async {
-    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete'))
+      return;
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_records', '${r['id']}', 'price_compare')) return;
       await mustChange(db.from('price_compare_records').delete().eq('id', r['id']));
@@ -1165,7 +1328,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   }
 
   Future<void> _deleteProduct(Map<String, dynamic> p) async {
-    if (!await confirm(context, 'Delete this product?', message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this product?',
+        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '${p['id']}', 'price_compare')) return;
       await mustChange(db.from('price_compare_products').delete().eq('id', p['id']));
@@ -1178,8 +1342,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     }
   }
 
-  Future<bool> _recordForm(Map<String, dynamic>? record) async =>
-      await pushSheet<bool>(context, (_) => _RecordForm(product!, record)) == true;
+  Future<bool> _recordForm(Map<String, dynamic>? record) async => await pushSheet<bool>(context, (_) => _RecordForm(product!, record)) == true;
 
   Future<Map<String, dynamic>?> _productForm({Map<String, dynamic>? editing, String initial = ''}) =>
       pushSheet<Map<String, dynamic>>(context, (_) => _ProductForm(editing, canDelete: canDel, initial: initial));
@@ -1215,7 +1378,10 @@ Future<Map<String, dynamic>> _saveProductPrices(String request, String? id, Map<
 /// Only the fields that differ from the saved row.
 Map<String, dynamic> _changed(Map old, Map<String, dynamic> now) => {
       for (final e in now.entries)
-        if (e.value is num || old[e.key] is num ? (e.value == null) != (old[e.key] == null) || toNum(e.value) != toNum(old[e.key]) : '${e.value ?? ''}' != '${old[e.key] ?? ''}') e.key: e.value,
+        if (e.value is num || old[e.key] is num
+            ? (e.value == null) != (old[e.key] == null) || toNum(e.value) != toNum(old[e.key])
+            : '${e.value ?? ''}' != '${old[e.key] ?? ''}')
+          e.key: e.value,
     };
 
 const _priceInput = numInput;
@@ -1228,14 +1394,17 @@ Widget _convHint(String price, String unit, int? pcs) {
   return Padding(
     padding: const EdgeInsets.only(top: 4),
     child: Text(
-      v == null ? tr(unit == 'ctn' ? 'Pieces per carton not set — saved per carton' : 'Pieces per carton not set — saved per piece') : '= ${v.toStringAsFixed(2)} ${tr(unit == 'ctn' ? 'per piece' : 'per carton')}',
+      v == null
+          ? tr(unit == 'ctn' ? 'Pieces per carton not set — saved per carton' : 'Pieces per carton not set — saved per piece')
+          : '= ${v.toStringAsFixed(2)} ${tr(unit == 'ctn' ? 'per piece' : 'per carton')}',
       style: TextStyle(fontSize: 12, color: v == null ? AppColors.warning : AppColors.primary),
     ),
   );
 }
 
 /// Back / Cancel with typed changes asks first.
-Future<bool> _leaveForm(BuildContext context) async => await askSheet(context, 'Unsaved Changes', const [('stay', 'Continue Editing', false), ('drop', 'Discard Changes', true)]) == 'drop';
+Future<bool> _leaveForm(BuildContext context) async =>
+    await askSheet(context, 'Unsaved Changes', const [('stay', 'Continue Editing', false), ('drop', 'Discard Changes', true)]) == 'drop';
 
 /// Company, price, date and memo of one purchase: a new one, or a saved one being edited.
 class _Block {
@@ -1251,7 +1420,8 @@ class _Block {
   bool get isEmpty => company.trim().isEmpty && price.text.trim().isEmpty && memo == null && invoice.text.trim().isEmpty;
   String get stamp => '$company|${price.text}|$date|$memo|${invoice.text}|$deleted';
 
-  Map<String, dynamic> get draft => {'id': old?['id'], 'company': company, 'price': price.text, 'date': date, 'memo': memo, 'invoice': invoice.text, 'deleted': deleted};
+  Map<String, dynamic> get draft =>
+      {'id': old?['id'], 'company': company, 'price': price.text, 'date': date, 'memo': memo, 'invoice': invoice.text, 'deleted': deleted};
   void fill(Map d) {
     company = '${d['company'] ?? ''}';
     price.text = '${d['price'] ?? ''}';
@@ -1262,7 +1432,10 @@ class _Block {
   }
 
   Map<String, dynamic> values(String companyName, {required bool withInvoice}) => {
-        'record_date': date, 'supplier_name': companyName.trim().isEmpty ? null : companyName.trim(), 'purchase_price': amount, 'image_url': memo,
+        'record_date': date,
+        'supplier_name': companyName.trim().isEmpty ? null : companyName.trim(),
+        'purchase_price': amount,
+        'image_url': memo,
         if (withInvoice) 'invoice_no': invoice.text.trim().isEmpty ? null : invoice.text.trim(),
       };
 
@@ -1300,9 +1473,12 @@ class _MemoField extends StatelessWidget {
         onTap: b.uploading ? null : () => _pick(context),
         child: Container(
           height: 70,
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .45), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border, width: 1.5)),
+          decoration: BoxDecoration(
+              color: AppColors.soft.withValues(alpha: .45), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border, width: 1.5)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            b.uploading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Lucide.camera, size: 17, color: AppColors.muted),
+            b.uploading
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : Icon(Lucide.camera, size: 17, color: AppColors.muted),
             const SizedBox(width: 8),
             Text(tr(b.uploading ? 'Uploading…' : 'Attach image or PDF'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
           ]),
@@ -1404,7 +1580,9 @@ class _RecordFormState extends State<_RecordForm> {
     try {
       await _saveProductPrices(request, '${widget.product['id']}', {}, [
         for (final b in invoices)
-          b.old == null ? {...b.values(company, withInvoice: true), 'price_unit': unit} : {'id': b.old!['id'], ..._changed(b.old!, b.values(company, withInvoice: true))},
+          b.old == null
+              ? {...b.values(company, withInvoice: true), 'price_unit': unit}
+              : {'id': b.old!['id'], ..._changed(b.old!, b.values(company, withInvoice: true))},
       ]);
       toast(editing ? 'Company price updated' : 'Company price added');
       if (mounted) Navigator.pop(context, true);
@@ -1428,7 +1606,8 @@ class _RecordFormState extends State<_RecordForm> {
         appBar: SheetBar(title: Text(tr(editing ? 'Edit Company Price' : 'Add Another Company Price'))),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           FieldLabel('Company Name *'),
-          CompanyField(fieldKey: const Key('pr-supplier'), value: company, onChanged: (v) => company = v, extra: names, onAddNew: () => _addNewCompany(context)),
+          CompanyField(
+              fieldKey: const Key('pr-supplier'), value: company, onChanged: (v) => company = v, extra: names, onAddNew: () => _addNewCompany(context)),
           for (final (i, b) in invoices.indexed)
             Panel(
               key: ObjectKey(b),
@@ -1436,17 +1615,25 @@ class _RecordFormState extends State<_RecordForm> {
                 if (invoices.length > 1)
                   Row(children: [
                     Expanded(child: Text('${tr('Invoice')} ${i + 1}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-                    if (b.old == null) TextButton(onPressed: () => setState(() => invoices.removeAt(i)), child: Text(tr('Remove'), style: const TextStyle(color: AppColors.danger))),
+                    if (b.old == null)
+                      TextButton(
+                          onPressed: () => setState(() => invoices.removeAt(i)), child: Text(tr('Remove'), style: const TextStyle(color: AppColors.danger))),
                   ]),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       FieldLabel('Invoice No.'),
-                      TextField(key: Key('pr-invoice-$i'), controller: b.invoice, maxLength: 60, decoration: const InputDecoration(hintText: '378071', counterText: '')),
+                      TextField(
+                          key: Key('pr-invoice-$i'),
+                          controller: b.invoice,
+                          maxLength: 60,
+                          decoration: const InputDecoration(hintText: '378071', counterText: '')),
                     ]),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel('Invoice Date *'), _dateButton(context, b, refresh)])),
+                  Expanded(
+                      child:
+                          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel('Invoice Date *'), _dateButton(context, b, refresh)])),
                 ]),
                 FieldLabel('${tr('Purchase Price *')} / ${tr(unit == 'pc' ? 'piece' : 'carton')}'),
                 TextField(
@@ -1473,7 +1660,8 @@ class _RecordFormState extends State<_RecordForm> {
         ]),
         bottomNavigationBar: FooterBar([
           OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel'))),
-          FilledButton(key: const Key('pr-save'), onPressed: saving || uploading ? null : _save, child: Text(tr(saving ? 'Saving…' : (editing ? 'Update' : 'Save')))),
+          FilledButton(
+              key: const Key('pr-save'), onPressed: saving || uploading ? null : _save, child: Text(tr(saving ? 'Saving…' : (editing ? 'Update' : 'Save')))),
         ]),
       ),
     );
@@ -1532,10 +1720,18 @@ class _ProductFormState extends State<_ProductForm> {
     if (saving || loading || start.isEmpty || _asking || _stamp == start || _stamp == _kept) return;
     _kept = _stamp;
     try {
-      await (await SharedPreferences.getInstance()).setString(_draftKey, jsonEncode({
-        'at': DateTime.now().millisecondsSinceEpoch, 'name': name.text, 'barcode': barcode.text, 'pcs': pcs.text, 'sale': salePrice.text, 'unit': unit, 'image': image,
-        'blocks': [for (final b in blocks) b.draft],
-      }));
+      await (await SharedPreferences.getInstance()).setString(
+          _draftKey,
+          jsonEncode({
+            'at': DateTime.now().millisecondsSinceEpoch,
+            'name': name.text,
+            'barcode': barcode.text,
+            'pcs': pcs.text,
+            'sale': salePrice.text,
+            'unit': unit,
+            'image': image,
+            'blocks': [for (final b in blocks) b.draft],
+          }));
     } catch (err, st) {
       logError('pc draft', err, st); // the form still works, only the draft is not kept
     }
@@ -1556,10 +1752,13 @@ class _ProductFormState extends State<_ProductForm> {
       if (raw == null) return;
       final d = jsonDecode(raw) as Map;
       final list = (d['blocks'] as List? ?? const []).cast<Map>();
-      final typed = ['name', 'barcode', 'sale'].any((k) => '${d[k] ?? ''}'.trim().isNotEmpty) || list.any((b) => '${b['company'] ?? ''}${b['price'] ?? ''}'.trim().isNotEmpty);
+      final typed = ['name', 'barcode', 'sale'].any((k) => '${d[k] ?? ''}'.trim().isNotEmpty) ||
+          list.any((b) => '${b['company'] ?? ''}${b['price'] ?? ''}'.trim().isNotEmpty);
       if (!typed || DateTime.now().millisecondsSinceEpoch - toNum(d['at']) > const Duration(days: 7).inMilliseconds) return await _dropDraft();
       if (!mounted) return;
-      final v = await askSheet(context, 'Unfinished product', const [('go', 'Resume Previous Draft', false), ('new', 'Start New', false), ('drop', 'Discard Draft', true)], message: or(d['name'], '').isEmpty ? null : '${d['name']}');
+      final v = await askSheet(
+          context, 'Unfinished product', const [('go', 'Resume Previous Draft', false), ('new', 'Start New', false), ('drop', 'Discard Draft', true)],
+          message: or(d['name'], '').isEmpty ? null : '${d['name']}');
       if (v == null) return;
       if (v != 'go') {
         await _dropDraft();
@@ -1598,7 +1797,8 @@ class _ProductFormState extends State<_ProductForm> {
       loadError = null;
     });
     try {
-      final r = await fetchAllRows(() => db.from('price_compare_records').select().eq('product_id', e!['id']).order('record_date', ascending: false).order('id'));
+      final r =
+          await fetchAllRows(() => db.from('price_compare_records').select().eq('product_id', e!['id']).order('record_date', ascending: false).order('id'));
       blocks.addAll(r.map(_Block.new));
       if (blocks.isEmpty) blocks.add(_Block());
       start = _stamp;
@@ -1645,7 +1845,8 @@ class _ProductFormState extends State<_ProductForm> {
   Future<void> _close() async {
     if (busy) return;
     if (_stamp != start && start.isNotEmpty) {
-      final v = await askSheet(context, 'Unsaved Changes', const [('stay', 'Continue Editing', false), ('keep', 'Save Draft & Close', false), ('drop', 'Discard Changes', true)]);
+      final v = await askSheet(
+          context, 'Unsaved Changes', const [('stay', 'Continue Editing', false), ('keep', 'Save Draft & Close', false), ('drop', 'Discard Changes', true)]);
       if (v == 'keep') {
         await _keepDraft();
         toast('Draft saved');
@@ -1662,7 +1863,8 @@ class _ProductFormState extends State<_ProductForm> {
   Future<void> _delete() async {
     final id = e?['id'];
     if (id == null) return;
-    if (!await confirm(context, 'Delete this product?', message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this product?',
+        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '$id', 'price_compare')) return;
       await mustChange(db.from('price_compare_products').delete().eq('id', id));
@@ -1711,8 +1913,12 @@ class _ProductFormState extends State<_ProductForm> {
     setState(() => saving = true);
     try {
       final now = <String, dynamic>{
-        'name': n, 'barcode': barcode.text.trim().isEmpty ? null : barcode.text.trim(), 'image_url': or(image, '').isEmpty ? null : image,
-        'sale_price': sale, 'sale_price_unit': unit, 'pcs_per_ctn': _pcs,
+        'name': n,
+        'barcode': barcode.text.trim().isEmpty ? null : barcode.text.trim(),
+        'image_url': or(image, '').isEmpty ? null : image,
+        'sale_price': sale,
+        'sale_price_unit': unit,
+        'pcs_per_ctn': _pcs,
       };
       final saved = await _saveProductPrices(request, e?['id']?.toString(), e == null ? now : _changed(e!, now), changes);
       await _dropDraft();
@@ -1738,16 +1944,18 @@ class _ProductFormState extends State<_ProductForm> {
           body: loading
               ? const Loading()
               : loadError != null
-                  ? Center(child: OutlinedButton(onPressed: _load, child: Text(tr('Could not load the product and its prices. Please retry.'), textAlign: TextAlign.center)))
+                  ? Center(
+                      child: OutlinedButton(
+                          onPressed: _load, child: Text(tr('Could not load the product and its prices. Please retry.'), textAlign: TextAlign.center)))
                   : _form(context),
           bottomNavigationBar: FooterBar([
-          OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel'))),
-          FilledButton(
-                    key: const Key('pp-save'),
-                    onPressed: busy || loading || loadError != null ? null : _save,
-                    child: Text(tr(saving ? 'Saving…' : (e != null ? 'Update Product' : 'Save Product'))),
-                  ),
-        ]),
+            OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel'))),
+            FilledButton(
+              key: const Key('pp-save'),
+              onPressed: busy || loading || loadError != null ? null : _save,
+              child: Text(tr(saving ? 'Saving…' : (e != null ? 'Update Product' : 'Save Product'))),
+            ),
+          ]),
         ),
       );
 
@@ -1802,7 +2010,9 @@ class _ProductFormState extends State<_ProductForm> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 2), child: Text(tr('Already in the list — tap to open it'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+            Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+                child: Text(tr('Already in the list — tap to open it'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             for (final p in same)
               InkWell(
                 onTap: () async {
@@ -1817,13 +2027,17 @@ class _ProductFormState extends State<_ProductForm> {
                       height: 32,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)),
-                      child: or(p['image_url'], '').isEmpty ? Icon(Lucide.package, size: 15, color: AppColors.muted) : Image.network('${p['image_url']}', cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 15, color: AppColors.muted)),
+                      child: or(p['image_url'], '').isEmpty
+                          ? Icon(Lucide.package, size: 15, color: AppColors.muted)
+                          : Image.network('${p['image_url']}',
+                              cacheWidth: 150, fit: BoxFit.cover, errorBuilder: (a, b, c) => Icon(Lucide.package, size: 15, color: AppColors.muted)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
-                        Text(or(p['barcode'], or(p['brand'], tr('Existing product'))), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(or(p['barcode'], or(p['brand'], tr('Existing product'))),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                   ]),
@@ -1834,9 +2048,13 @@ class _ProductFormState extends State<_ProductForm> {
         const SizedBox(height: 10),
       ],
       Row(children: [
-        Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('camera'), icon: const Icon(Lucide.camera, size: 17), label: Text(tr('Camera')))),
+        Expanded(
+            child: OutlinedButton.icon(
+                onPressed: uploading ? null : () => _photo('camera'), icon: const Icon(Lucide.camera, size: 17), label: Text(tr('Camera')))),
         const SizedBox(width: 8),
-        Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('gallery'), icon: const Icon(Lucide.image, size: 17), label: Text(tr('Gallery')))),
+        Expanded(
+            child: OutlinedButton.icon(
+                onPressed: uploading ? null : () => _photo('gallery'), icon: const Icon(Lucide.image, size: 17), label: Text(tr('Gallery')))),
       ]),
       FieldLabel('Barcode'),
       Row(children: [
@@ -1852,21 +2070,30 @@ class _ProductFormState extends State<_ProductForm> {
         ),
       ]),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _col('Pcs in 1 carton', TextField(
-          key: const Key('pp-pcs'),
-          controller: pcs,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(hintText: tr('e.g. 24')),
-          onChanged: (_) => refresh(),
-        )),
+        _col(
+            'Pcs in 1 carton',
+            TextField(
+              key: const Key('pp-pcs'),
+              controller: pcs,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(hintText: tr('e.g. 24')),
+              onChanged: (_) => refresh(),
+            )),
         const SizedBox(width: 10),
-        _col('Prices per', SegmentTabs(items: [['ctn', 'Carton'], ['pc', 'Piece']], value: unit, onChanged: (v) => setState(() => unit = v))),
+        _col(
+            'Prices per',
+            SegmentTabs(items: [
+              ['ctn', 'Carton'],
+              ['pc', 'Piece']
+            ], value: unit, onChanged: (v) => setState(() => unit = v))),
       ]),
       if (guess != null)
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(onPressed: () => setState(() => pcs.text = '$guess'), child: Text('${tr('From the name')}: $guess ${tr('pcs/ctn')} — ${tr('Use')}', style: const TextStyle(fontSize: 12))),
+          child: TextButton(
+              onPressed: () => setState(() => pcs.text = '$guess'),
+              child: Text('${tr('From the name')}: $guess ${tr('pcs/ctn')} — ${tr('Use')}', style: const TextStyle(fontSize: 12))),
         ),
       FieldLabel('${tr('Sale price')} / ${tr(unit == 'pc' ? 'piece' : 'carton')}'),
       TextField(
@@ -1890,9 +2117,16 @@ class _ProductFormState extends State<_ProductForm> {
             key: ObjectKey(b),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Expanded(child: CompanyField(fieldKey: Key('pp-company-$i'), value: b.company, onChanged: (v) => b.company = v, extra: names, onAddNew: () => _addNewCompany(context))),
+                Expanded(
+                    child: CompanyField(
+                        fieldKey: Key('pp-company-$i'),
+                        value: b.company,
+                        onChanged: (v) => b.company = v,
+                        extra: names,
+                        onAddNew: () => _addNewCompany(context))),
                 if (b.old == null ? shown.length > 1 : widget.canDelete)
-                  IconButton(tooltip: tr('Remove'), icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => setState(() => b.deleted = true)),
+                  IconButton(
+                      tooltip: tr('Remove'), icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => setState(() => b.deleted = true)),
               ]),
               const SizedBox(height: 8),
               Row(children: [
@@ -1915,7 +2149,11 @@ class _ProductFormState extends State<_ProductForm> {
             ]),
           );
         }(),
-      OutlinedButton.icon(key: const Key('pp-add-company'), onPressed: () => setState(() => blocks.add(_Block())), icon: const Icon(Lucide.plus, size: 18), label: Text(tr('Add another company'))),
+      OutlinedButton.icon(
+          key: const Key('pp-add-company'),
+          onPressed: () => setState(() => blocks.add(_Block())),
+          icon: const Icon(Lucide.plus, size: 18),
+          label: Text(tr('Add another company'))),
       if (e != null && widget.canDelete) ...[
         const SizedBox(height: 14),
         OutlinedButton.icon(

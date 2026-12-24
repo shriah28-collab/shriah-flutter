@@ -12,11 +12,35 @@ import '../ui/widgets.dart';
 
 const _action = {'create': 'add', 'edit': 'edit', 'delete': 'delete', 'reopen': 'reopen'};
 const _field = {
-  'name': 'Name', 'code': 'Short name', 'phone': 'Phone', 'vat_number': 'VAT number', 'cr_number': 'CR number', 'legal_name': 'Legal name', 'arabic_name': 'Arabic name',
-  'supplier_type': 'Type', 'vat_status': 'VAT status', 'mobile_number': 'Mobile', 'whatsapp_number': 'WhatsApp', 'full_address': 'Address', 'is_active': 'Status',
-  'verification_status': 'Verification', 'verification_notes': 'Verification notes', 'contact_person': 'Contact person',
+  'name': 'Name',
+  'code': 'Short name',
+  'phone': 'Phone',
+  'vat_number': 'VAT number',
+  'cr_number': 'CR number',
+  'legal_name': 'Legal name',
+  'arabic_name': 'Arabic name',
+  'supplier_type': 'Type',
+  'vat_status': 'VAT status',
+  'mobile_number': 'Mobile',
+  'whatsapp_number': 'WhatsApp',
+  'full_address': 'Address',
+  'is_active': 'Status',
+  'verification_status': 'Verification',
+  'verification_notes': 'Verification notes',
+  'contact_person': 'Contact person',
 };
-const _derived = {'net_halalas', 'vat_halalas', 'paid_halalas', 'original_due_halalas', 'outstanding_due_halalas', 'payment_status', 'entered_halalas', 'status', 'verified_by', 'verified_at'};
+const _derived = {
+  'net_halalas',
+  'vat_halalas',
+  'paid_halalas',
+  'original_due_halalas',
+  'outstanding_due_halalas',
+  'payment_status',
+  'entered_halalas',
+  'status',
+  'verified_by',
+  'verified_at'
+};
 String _label(String k) => _field[k] ?? (k.replaceAll('_', ' ').isEmpty ? k : k.replaceAll('_', ' ')[0].toUpperCase() + k.replaceAll('_', ' ').substring(1));
 String _show(String k, dynamic v) {
   if (k.endsWith('_halalas') && v != null) return 'SAR ${(toNum(v) / 100).toStringAsFixed(2)}';
@@ -57,7 +81,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     }
     List ids(String t) => approvals.where((x) => x['entry_id'] != null && x['entry_type'] == t).map((x) => x['entry_id']).toList();
     final label = <String, String>{};
-    Future<List<Map<String, dynamic>>> q(String t, String table, String cols) async => ids(t).isEmpty ? [] : rows(await db.from(table).select(cols).inFilter('id', ids(t)));
+    Future<List<Map<String, dynamic>>> q(String t, String table, String cols) async =>
+        ids(t).isEmpty ? [] : rows(await db.from(table).select(cols).inFilter('id', ids(t)));
     final l = await Future.wait([
       q('price_compare', 'price_compare_products', 'id,name'),
       q('price_compare', 'price_compare_records', 'id,supplier_name,market_name,record_date,price_compare_products(name)'),
@@ -69,10 +94,15 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       label['${x['id']}'] = 'Product ${x['name']}';
     }
     for (final x in l[1]) {
-      label['${x['id']}'] = 'Price record ${(x['price_compare_products'] as Map?)?['name'] ?? ''} ${[x['supplier_name'], x['market_name']].where((e) => e != null && '$e'.isNotEmpty).join(' / ')} ${x['record_date'] ?? ''}'.trim();
+      label['${x['id']}'] = 'Price record ${(x['price_compare_products'] as Map?)?['name'] ?? ''} ${[
+        x['supplier_name'],
+        x['market_name']
+      ].where((e) => e != null && '$e'.isNotEmpty).join(' / ')} ${x['record_date'] ?? ''}'
+          .trim();
     }
     for (final x in l[2]) {
-      label['${x['id']}'] = 'Invoice ${x['invoice_no'] ?? '—'} · ${x['entry_date']}${x['gross_halalas'] != null ? ' · SAR ${(toNum(x['gross_halalas']) / 100).toStringAsFixed(2)}' : ''}';
+      label['${x['id']}'] =
+          'Invoice ${x['invoice_no'] ?? '—'} · ${x['entry_date']}${x['gross_halalas'] != null ? ' · SAR ${(toNum(x['gross_halalas']) / 100).toStringAsFixed(2)}' : ''}';
     }
     for (final x in l[3]) {
       label['${x['id']}'] = 'Document ${x['name']}';
@@ -84,22 +114,44 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
     for (final x in reviews) {
       final c = sup['${x['ref_id']}'];
       out.add({
-        'key': 's${x['id']}', 'source': 'supplier', 'id': x['id'], 'title': x['title'], 'detail': x['detail'] ?? '', 'who': names['${x['requested_by']}'] ?? '—',
-        'at': pending ? x['created_at'] : (x['decided_at'] ?? x['created_at']), 'status': x['status'], 'reason': x['reason'], 'action': x['action'], 'changes': x['changes'],
-        'extra': c == null ? <String>[] : [if (c['vat_number'] != null) 'VAT ${c['vat_number']}', c['mobile_number'] ?? c['phone'], c['city'], c['supplier_type']].where((e) => e != null && '$e'.isNotEmpty).map((e) => '$e').toList(),
+        'key': 's${x['id']}',
+        'source': 'supplier',
+        'id': x['id'],
+        'title': x['title'],
+        'detail': x['detail'] ?? '',
+        'who': names['${x['requested_by']}'] ?? '—',
+        'at': pending ? x['created_at'] : (x['decided_at'] ?? x['created_at']),
+        'status': x['status'],
+        'reason': x['reason'],
+        'action': x['action'],
+        'changes': x['changes'],
+        'extra': c == null
+            ? <String>[]
+            : [if (c['vat_number'] != null) 'VAT ${c['vat_number']}', c['mobile_number'] ?? c['phone'], c['city'], c['supplier_type']]
+                .where((e) => e != null && '$e'.isNotEmpty)
+                .map((e) => '$e')
+                .toList(),
       });
     }
     for (final x in approvals) {
       var st = x['status'];
       if (!pending && st == 'used') st = 'approved';
       out.add({
-        'key': 'p${x['id']}', 'source': 'permission', 'id': x['id'],
+        'key': 'p${x['id']}',
+        'source': 'permission',
+        'id': x['id'],
         'title': x['action'] == 'reopen'
             ? 'Request to reopen a closed day · Purchase Tax'
             : 'Permission to ${_action[x['action']] ?? x['action']}${x['entry_type'] != null ? ' · ${'${x['entry_type']}'.replaceAll('_', ' ')}' : ''}',
-        'detail': [label['${x['entry_id']}'], x['reason'], x['amount'] != null ? 'Amount ${x['amount']}' : null].where((e) => e != null && '$e'.isNotEmpty).join(' · '),
-        'who': names['${x['requested_by']}'] ?? '—', 'at': pending ? x['created_at'] : (x['decided_at'] ?? x['created_at']), 'status': st,
-        'reason': x['reason'], 'changes': x['changes'], 'action': x['action'],
+        'detail': [label['${x['entry_id']}'], x['reason'], x['amount'] != null ? 'Amount ${x['amount']}' : null]
+            .where((e) => e != null && '$e'.isNotEmpty)
+            .join(' · '),
+        'who': names['${x['requested_by']}'] ?? '—',
+        'at': pending ? x['created_at'] : (x['decided_at'] ?? x['created_at']),
+        'status': st,
+        'reason': x['reason'],
+        'changes': x['changes'],
+        'action': x['action'],
       });
     }
     out.sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
@@ -129,13 +181,17 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (!UiPrefs.instance.aurora) Row(children: [
-            Icon(Lucide.clipboardCheck, size: 20, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w800)),
-          ]),
+          if (!UiPrefs.instance.aurora)
+            Row(children: [
+              Icon(Lucide.clipboardCheck, size: 20, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w800)),
+            ]),
           const SizedBox(height: 10),
-          SegmentTabs(items: const [['1', 'Waiting'], ['0', 'History']], value: pending ? '1' : '0', onChanged: (v) => setState(() => pending = v == '1')),
+          SegmentTabs(items: const [
+            ['1', 'Waiting'],
+            ['0', 'History']
+          ], value: pending ? '1' : '0', onChanged: (v) => setState(() => pending = v == '1')),
         ]),
       ),
       Expanded(
@@ -164,7 +220,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         padding: EdgeInsets.zero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, size: 20, color: AppColors.primary)),
+            Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+                child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, size: 20, color: AppColors.primary)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -183,22 +243,34 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     padding: const EdgeInsets.only(top: 3),
                     child: Text.rich(TextSpan(style: const TextStyle(fontSize: 12), children: [
                       TextSpan(text: '${tr(_label(c.key))}: ', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      TextSpan(text: _show(c.key, (c.value as Map?)?['old']), style: const TextStyle(color: AppColors.danger, decoration: TextDecoration.lineThrough)),
+                      TextSpan(
+                          text: _show(c.key, (c.value as Map?)?['old']),
+                          style: const TextStyle(color: AppColors.danger, decoration: TextDecoration.lineThrough)),
                       const TextSpan(text: '  →  '),
                       TextSpan(text: _show(c.key, (c.value as Map?)?['new']), style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w600)),
                     ])),
                   ),
-                if (changes.isEmpty && (it['extra'] as List?)?.isNotEmpty == true) Text((it['extra'] as List).join(' · '), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                if (changes.isEmpty && (it['extra'] as List?)?.isNotEmpty == true)
+                  Text((it['extra'] as List).join(' · '), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
-            if (!pending) TonePill(tr(it['status'] == 'approved' ? 'Approved' : 'Rejected'), it['status'] == 'approved' ? AppColors.success : AppColors.danger, filled: true),
+            if (!pending)
+              TonePill(tr(it['status'] == 'approved' ? 'Approved' : 'Rejected'), it['status'] == 'approved' ? AppColors.success : AppColors.danger,
+                  filled: true),
           ]),
           if (pending) ...[
             const SizedBox(height: 8),
             Row(children: [
-              Expanded(child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve', icon: Lucide.check, height: 44, onPressed: b ? null : () => _decide(it, true))),
+              Expanded(
+                  child: GradientButton(it['action'] == 'reopen' ? 'Approve & reopen' : 'Approve',
+                      icon: Lucide.check, height: 44, onPressed: b ? null : () => _decide(it, true))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: b ? null : () => _decide(it, false), style: OutlinedButton.styleFrom(minimumSize: const Size(40, 44)), icon: const Icon(Lucide.x, size: 16), label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
+              Expanded(
+                  child: OutlinedButton.icon(
+                      onPressed: b ? null : () => _decide(it, false),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(40, 44)),
+                      icon: const Icon(Lucide.x, size: 16),
+                      label: Text(tr(it['action'] == 'edit' || it['action'] == 'delete' ? 'Reject & undo' : 'Reject')))),
             ]),
           ],
         ]),

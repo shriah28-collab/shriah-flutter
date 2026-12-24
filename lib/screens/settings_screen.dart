@@ -19,10 +19,25 @@ import '../core/log.dart';
 import '../ui/load_state.dart';
 
 const softDeletableTables = {
-  'transactions': 'Transaction', 'shop_entries': 'Shop entry', 'warehouse_ledger': 'Warehouse entry', 'warehouse_items': 'Stock item',
-  'categories': 'Category', 'sub_categories': 'Sub-category', 'parties': 'Party', 'cashiers': 'Cashier', 'shops': 'Shop', 'employees': 'Employee',
-  'employee_entries': 'Employee entry', 'shop_sales': 'POS sale', 'shop_purchases': 'POS purchase', 'shop_orders': 'Website order', 'shop_products': 'Product',
-  'pos_customers': 'Customer', 'company_transactions': 'Company transaction', 'vault_documents': 'Vault document', 'vault_transactions': 'Vault transaction',
+  'transactions': 'Transaction',
+  'shop_entries': 'Shop entry',
+  'warehouse_ledger': 'Warehouse entry',
+  'warehouse_items': 'Stock item',
+  'categories': 'Category',
+  'sub_categories': 'Sub-category',
+  'parties': 'Party',
+  'cashiers': 'Cashier',
+  'shops': 'Shop',
+  'employees': 'Employee',
+  'employee_entries': 'Employee entry',
+  'shop_sales': 'POS sale',
+  'shop_purchases': 'POS purchase',
+  'shop_orders': 'Website order',
+  'shop_products': 'Product',
+  'pos_customers': 'Customer',
+  'company_transactions': 'Company transaction',
+  'vault_documents': 'Vault document',
+  'vault_transactions': 'Vault transaction',
   'ahsan_account_entries': 'Ahsan Account entry',
 };
 
@@ -42,42 +57,88 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final a = AppSession.instance.access!;
     final full = a.isAdmin || a.hasPage('settings');
     final groups = <(String, List<_Item>)>[
-      ('Application', [
-        if (full) (Lucide.slidersHorizontal, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen(), false),
-        (Lucide.palette, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen(), false),
-      ]),
-      ('Notifications', [
-        (Lucide.bell, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen(), false),
-      ]),
+      (
+        'Application',
+        [
+          if (full) (Lucide.slidersHorizontal, 'General Settings', 'Display name, landing page, regional format.', (_) => const GeneralSettingsScreen(), false),
+          (Lucide.palette, 'Appearance & Display', 'Language and text size for your login.', (_) => const AppearanceSettingsScreen(), false),
+        ]
+      ),
+      (
+        'Notifications',
+        [
+          (Lucide.bell, 'Notification Center', 'Order alerts and notification switches.', (_) => const NotificationSettingsScreen(), false),
+        ]
+      ),
       if (full)
-        ('Data Management', [
-          (Lucide.databaseBackup, 'Backup', 'Make or download a backup (opens the web app).',
-              (_) => const WebSectionScreen(section: 'backup', title: 'Backup', text: 'Backups are made on the server. Open the web app to back up, download or restore.'), false),
-          (Lucide.trash2, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen(), false),
-          if (a.isAdmin)
-            (Lucide.trash2, 'Delete All Data', 'Danger zone (opens the web app).',
-                (_) => const WebSectionScreen(section: 'delete', title: 'Delete All Data', text: 'Deleting all data is done only in the web app, with extra checks.'), true),
-        ]),
+        (
+          'Data Management',
+          [
+            (
+              Lucide.databaseBackup,
+              'Backup',
+              'Make or download a backup (opens the web app).',
+              (_) => const WebSectionScreen(
+                  section: 'backup', title: 'Backup', text: 'Backups are made on the server. Open the web app to back up, download or restore.'),
+              false
+            ),
+            (Lucide.trash2, 'Recycle Bin', 'Restore items that were deleted by mistake.', (_) => const RecycleBinScreen(), false),
+            if (a.isAdmin)
+              (
+                Lucide.trash2,
+                'Delete All Data',
+                'Danger zone (opens the web app).',
+                (_) => const WebSectionScreen(
+                    section: 'delete', title: 'Delete All Data', text: 'Deleting all data is done only in the web app, with extra checks.'),
+                true
+              ),
+          ]
+        ),
       if (full)
-        ('Security & Monitoring', [
-          (Lucide.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
-          if (a.isAdmin) (Lucide.triangleAlert, 'App errors', 'Errors that happened on the phones of your staff.', (_) => const AppErrorsScreen(), false),
-        ]),
-      ('Connectivity', [
-        (Lucide.wifiOff, 'Offline Mode', 'Save entries without internet and send them later.', (_) => const OfflineSettingsScreen(), false),
-        if (full) ...[
-          (Lucide.fileSpreadsheet, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
-              (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.'), false),
-          (Lucide.scanSearch, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
-              (_) => const WebSectionScreen(section: 'find-image', title: 'Find Image & Hosting', text: 'Image search and hosting keys are managed on the server. Open the web app to change them.'), false),
-        ],
-      ]),
+        (
+          'Security & Monitoring',
+          [
+            (Lucide.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
+            if (a.isAdmin) (Lucide.triangleAlert, 'App errors', 'Errors that happened on the phones of your staff.', (_) => const AppErrorsScreen(), false),
+          ]
+        ),
+      (
+        'Connectivity',
+        [
+          (Lucide.wifiOff, 'Offline Mode', 'Save entries without internet and send them later.', (_) => const OfflineSettingsScreen(), false),
+          if (full) ...[
+            (
+              Lucide.fileSpreadsheet,
+              'Google Sheets Integration',
+              'Sync to Google Sheets (opens the web app).',
+              (_) => const WebSectionScreen(
+                  section: 'google-sheets',
+                  title: 'Google Sheets Integration',
+                  text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.'),
+              false
+            ),
+            (
+              Lucide.scanSearch,
+              'Find Image & Hosting',
+              'Product image search and hosting (opens the web app).',
+              (_) => const WebSectionScreen(
+                  section: 'find-image',
+                  title: 'Find Image & Hosting',
+                  text: 'Image search and hosting keys are managed on the server. Open the web app to change them.'),
+              false
+            ),
+          ],
+        ]
+      ),
       if (full)
-        ('Workspace & Account', [
-          (Lucide.store, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen(), false),
-          (Lucide.shieldCheck, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen(), false),
-          if (a.isAdmin) (Lucide.banknote, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen(), false),
-        ]),
+        (
+          'Workspace & Account',
+          [
+            (Lucide.store, 'Shop Management', 'Create, edit, activate and archive shops.', (_) => const ShopManagementScreen(), false),
+            (Lucide.shieldCheck, 'Rules & Permission', 'Roles, permissions and entry rules.', (_) => const RulesScreen(), false),
+            if (a.isAdmin) (Lucide.banknote, 'Payroll', 'Monthly salary, shop-wise, with pay slips.', (_) => const PayrollScreen(), false),
+          ]
+        ),
     ];
     final needle = q.trim().toLowerCase();
     return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
@@ -105,7 +166,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       child: Row(children: [
-                        Expanded(child: Text(tr(shown[k].$2), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: shown[k].$5 ? AppColors.danger : AppColors.foreground))),
+                        Expanded(
+                            child: Text(tr(shown[k].$2),
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: shown[k].$5 ? AppColors.danger : AppColors.foreground))),
                         Icon(Lucide.chevronRight, size: 18, color: AppColors.muted),
                       ]),
                     ),
@@ -137,7 +200,10 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
   String table = 'all';
   final failed = <String>[];
 
-  static String _label(String t) => softDeletableTables[t] ?? const {'price_compare_products': 'Price Compare product', 'price_compare_records': 'Price Compare price', 'shop_deliveries': 'Delivery'}[t] ?? t;
+  static String _label(String t) =>
+      softDeletableTables[t] ??
+      const {'price_compare_products': 'Price Compare product', 'price_compare_records': 'Price Compare price', 'shop_deliveries': 'Delivery'}[t] ??
+      t;
 
   String _title(String t, Map r) {
     for (final k in ['name', 'title', 'customer_name', 'supplier_name', 'description', 'category', 'invoice_number']) {
@@ -157,7 +223,12 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
           for (final t in softDeletableTables.keys)
             () async {
               try {
-                final r = rows(await db.from(t == 'shop_products' ? 'shop_products_safe' : t).select().eq('is_deleted', true).order('deleted_at', ascending: false).limit(500));
+                final r = rows(await db
+                    .from(t == 'shop_products' ? 'shop_products_safe' : t)
+                    .select()
+                    .eq('is_deleted', true)
+                    .order('deleted_at', ascending: false)
+                    .limit(500));
                 for (final x in r) {
                   out.add({...x, '__table': t});
                 }
@@ -198,9 +269,14 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.all(8),
               child: Row(children: [
-                Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr('All')} (${all.length})'), selected: table == 'all', onSelected: (_) => setState(() => table = 'all'))),
+                Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoicePill(label: Text('${tr('All')} (${all.length})'), selected: table == 'all', onSelected: (_) => setState(() => table = 'all'))),
                 for (final e in counts.entries)
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr(_label(e.key))} (${e.value})'), selected: table == e.key, onSelected: (_) => setState(() => table = e.key))),
+                  Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ChoicePill(
+                          label: Text('${tr(_label(e.key))} (${e.value})'), selected: table == e.key, onSelected: (_) => setState(() => table = e.key))),
               ]),
             ),
             Expanded(
@@ -218,10 +294,13 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                           child: Row(children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(_title(t, r), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                Text(_title(t, r),
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 3),
-                                Text('${tr(_label(t))}${amount != null ? ' · ${sar(amount)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
-                                Text('${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                                Text('${tr(_label(t))}${amount != null ? ' · ${sar(amount)}' : ''}',
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                                Text('${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}',
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                               ]),
                             ),
                             const SizedBox(width: 8),
@@ -231,7 +310,9 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                               label: Text(tr('Restore')),
                               onPressed: () async {
                                 try {
-                                  r['__bin'] == null ? await restoreRecord(t, '${r['id']}') : await db.rpc('restore_deleted_record', params: {'_id': r['__bin']});
+                                  r['__bin'] == null
+                                      ? await restoreRecord(t, '${r['id']}')
+                                      : await db.rpc('restore_deleted_record', params: {'_id': r['__bin']});
                                   toast('Record restored');
                                   reload();
                                 } catch (e) {
@@ -277,7 +358,8 @@ class AppErrorsScreen extends StatelessWidget {
                 Text('${e['message']}', maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text('${list[i].length}× · ${fmtDateTime(e['at'])} · ${people.join(', ')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                Text('${e['place'] ?? ''} · build ${e['build'] ?? 0} · ${e['device'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${e['place'] ?? ''} · build ${e['build'] ?? 0} · ${e['device'] ?? ''}',
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             );
           },

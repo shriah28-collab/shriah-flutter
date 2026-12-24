@@ -18,7 +18,9 @@ void logError(String where, Object error, [StackTrace? stack]) {
 }
 
 /// Without internet everything fails; those errors tell nothing about the app.
-bool worthSending(Object error) => !RegExp('SocketException|ClientException|TimeoutException|HandshakeException|HttpException|Failed host lookup|AuthRetryableFetch').hasMatch('${error.runtimeType} $error');
+bool worthSending(Object error) =>
+    !RegExp('SocketException|ClientException|TimeoutException|HandshakeException|HttpException|Failed host lookup|AuthRetryableFetch')
+        .hasMatch('${error.runtimeType} $error');
 
 /// Personal data and amounts stay on the phone: quoted values, long numbers, e-mails and row contents are taken out.
 String cleanForReport(String s) => s

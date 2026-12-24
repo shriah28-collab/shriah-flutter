@@ -35,7 +35,12 @@ class Book {
   Future<void> remove(Object? id, {String? reason}) => mustChange(bin
       ? db
           .from(table)
-          .update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id, if (reason != null) 'delete_reason': reason})
+          .update({
+            'is_deleted': true,
+            'deleted_at': DateTime.now().toUtc().toIso8601String(),
+            'deleted_by': AppSession.instance.user!.id,
+            if (reason != null) 'delete_reason': reason
+          })
           .eq('id', id!)
           .eq('is_deleted', false)
       : db.from(table).delete().eq('id', id!));

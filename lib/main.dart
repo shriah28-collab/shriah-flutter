@@ -63,7 +63,12 @@ Future<void> main() async {
   sendError = (where, error, stack) async {
     if (AppSession.instance.user == null) return;
     await db.rpc('report_app_error', params: {
-      '_message': error, '_stack': stack, '_place': where, '_build': appBuild, '_live': isLiveDb, '_device': '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+      '_message': error,
+      '_stack': stack,
+      '_place': where,
+      '_build': appBuild,
+      '_live': isLiveDb,
+      '_device': '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
     });
   };
   runApp(const ShriahApp());
@@ -90,7 +95,9 @@ class ShriahApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear((MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3) * UiPrefs.instance.scale).clamp(.85, 1.4)) /* bigger than this the amounts leave their cards */),
+            data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear((MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3) * UiPrefs.instance.scale)
+                    .clamp(.85, 1.4)) /* bigger than this the amounts leave their cards */),
             child: ToastHost(child: child!),
           ),
           home: const _Root(),
@@ -110,9 +117,7 @@ class _Root extends StatelessWidget {
     if (s.user == null) return const LoginScreen();
     if (s.access == null) {
       return Scaffold(
-        body: s.loading
-            ? const Loading()
-            : ErrorView(s.loadError ?? 'Could not load your access', onRetry: s.refresh),
+        body: s.loading ? const Loading() : ErrorView(s.loadError ?? 'Could not load your access', onRetry: s.refresh),
       );
     }
     return Stack(children: [
@@ -120,7 +125,8 @@ class _Root extends StatelessWidget {
       const OfflinePill(),
       if (!isLiveDb)
         const Positioned(
-          top: 0, right: 0,
+          top: 0,
+          right: 0,
           child: SafeArea(child: IgnorePointer(child: Banner(message: 'TEST', location: BannerLocation.topEnd, child: SizedBox(width: 56, height: 56)))),
         ),
     ]);

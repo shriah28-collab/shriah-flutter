@@ -98,7 +98,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   onSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Lucide.lock),
-                    suffixIcon: IconButton(tooltip: tr('Show or hide the password'), icon: Icon(_show ? Lucide.eyeOff : Lucide.eye), onPressed: () => setState(() => _show = !_show)),
+                    suffixIcon: IconButton(
+                        tooltip: tr('Show or hide the password'),
+                        icon: Icon(_show ? Lucide.eyeOff : Lucide.eye),
+                        onPressed: () => setState(() => _show = !_show)),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -107,20 +110,27 @@ class _LoginScreenState extends State<LoginScreen> {
                 FilledButton(
                   key: const Key('login-submit'),
                   onPressed: _busy ? null : _submit,
-                  child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(tr('Sign in')),
+                  child: _busy
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : Text(tr('Sign in')),
                 ),
                 TextButton(
                   key: const Key('login-forgot'),
                   // The reset link is sent by the web app; the test database has no such page.
                   onPressed: () async {
                     if (!isLiveDb) return toast('Test app: ask the owner for a new password.');
-                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication)) toast('Could not open the page', error: true);
+                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication))
+                      toast('Could not open the page', error: true);
                   },
                   child: Text(tr('Forgot password?')),
                 ),
                 const SizedBox(height: 16),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (final l in const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
+                  for (final l in const [
+                    ['en', 'English'],
+                    ['bn', 'বাংলা'],
+                    ['ar', 'العربية']
+                  ])
                     TextButton(onPressed: () => I18n.instance.setLang(l[0]), child: Text(l[1])),
                 ]),
               ]),
@@ -131,7 +141,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-
 
 /// Same messages as the web login page (routes/login.tsx).
 String loginErrorText(LoginResult r) {

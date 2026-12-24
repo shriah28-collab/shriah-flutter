@@ -33,8 +33,14 @@ class PosLine {
   PosLine(this.productId, this.name, this.qty, this.price, {this.cost = 0, this.freeQty = 0, this.imageUrl, this.stock});
   double get paidQty => (qty - freeQty) < 0 ? 0 : qty - freeQty;
   Map<String, dynamic> toJson() => {
-        'product_id': productId, 'name': name, 'qty': qty, if (freeQty > 0) 'free_qty': freeQty, 'price': price, 'cost': cost,
-        'image_url': imageUrl, if (stock != null) 'stock': stock,
+        'product_id': productId,
+        'name': name,
+        'qty': qty,
+        if (freeQty > 0) 'free_qty': freeQty,
+        'price': price,
+        'cost': cost,
+        'image_url': imageUrl,
+        if (stock != null) 'stock': stock,
       };
 }
 
@@ -98,7 +104,13 @@ class _PosScreenState extends State<PosScreen> {
       if (r?['stock_validation_mode'] != null) stockMode = '${r!['stock_validation_mode']}';
     });
     if (!sale) {
-      db.from('parties').select('id,name,phone').eq('is_deleted', false).inFilter('party_type', ['supplier', 'mixed']).order('name').then((r) => safeSet(() => suppliers = rows(r)));
+      db
+          .from('parties')
+          .select('id,name,phone')
+          .eq('is_deleted', false)
+          .inFilter('party_type', ['supplier', 'mixed'])
+          .order('name')
+          .then((r) => safeSet(() => suppliers = rows(r)));
     }
     if (isEdit) _loadEdit();
     for (final c in [paid, discountC]) {
@@ -122,7 +134,9 @@ class _PosScreenState extends State<PosScreen> {
         final pid = '${it['product_id'] ?? it['id'] ?? ''}';
         if (pid.isEmpty) continue;
         lines.add(PosLine(pid, '${it['name'] ?? ''}', toNum(it['qty']).toDouble(), toNum(it['price']).toDouble(),
-            cost: toNum(it['cost'] ?? it['price']).toDouble(), imageUrl: it['image_url']?.toString(), stock: it['stock'] is num ? (it['stock'] as num).toDouble() : null));
+            cost: toNum(it['cost'] ?? it['price']).toDouble(),
+            imageUrl: it['image_url']?.toString(),
+            stock: it['stock'] is num ? (it['stock'] as num).toDouble() : null));
       }
     });
   }
@@ -143,13 +157,26 @@ class _PosScreenState extends State<PosScreen> {
       final term = search.text.trim();
       if (term.isNotEmpty) {
         final safe = searchTerm(term);
-        final r = await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).neq('is_active', false)
-            .or('name.ilike.%$safe%,barcode.ilike.%$safe%,item_code.ilike.%$safe%').order('name').limit(60);
+        final r = await db
+            .from('shop_products_safe')
+            .select(productCols)
+            .eq('is_deleted', false)
+            .neq('is_active', false)
+            .or('name.ilike.%$safe%,barcode.ilike.%$safe%,item_code.ilike.%$safe%')
+            .order('name')
+            .limit(60);
         if (turn != _turn) return;
         products = rows(r);
         more = false;
       } else {
-        final r = rows(await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).neq('is_active', false).order('name').order('id').range(page * 30, page * 30 + 29));
+        final r = rows(await db
+            .from('shop_products_safe')
+            .select(productCols)
+            .eq('is_deleted', false)
+            .neq('is_active', false)
+            .order('name')
+            .order('id')
+            .range(page * 30, page * 30 + 29));
         if (turn != _turn) return;
         final seen = products.map((p) => p['id']).toSet();
         products.addAll(r.where((p) => !seen.contains(p['id'])));
@@ -169,7 +196,8 @@ class _PosScreenState extends State<PosScreen> {
         ex.qty += 1;
         ex.stock = toNum(p['stock']).toDouble();
       } else {
-        lines.add(PosLine('${p['id']}', '${p['name']}', 1, toNum(sale ? p['price'] : (toNum(p['purchase_price']) != 0 ? p['purchase_price'] : p['price'])).toDouble(),
+        lines.add(PosLine(
+            '${p['id']}', '${p['name']}', 1, toNum(sale ? p['price'] : (toNum(p['purchase_price']) != 0 ? p['purchase_price'] : p['price'])).toDouble(),
             cost: toNum(p['purchase_price']).toDouble(), imageUrl: p['image_url']?.toString(), stock: toNum(p['stock']).toDouble()));
       }
     });
@@ -198,15 +226,23 @@ class _PosScreenState extends State<PosScreen> {
             Text(tr('Create a product and add it to the cart. You can edit full details later.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
             Labeled(tr('Product name *'), child: TextField(controller: name)),
             Row(children: [
-              Expanded(child: Labeled(tr('Sale price'), child: TextField(controller: price, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')))),
+              Expanded(
+                  child: Labeled(tr('Sale price'),
+                      child:
+                          TextField(controller: price, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')))),
               const SizedBox(width: 8),
-              Expanded(child: Labeled(tr('Purchase cost'), child: TextField(controller: cost, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')))),
+              Expanded(
+                  child: Labeled(tr('Purchase cost'),
+                      child: TextField(controller: cost, keyboardType: money, inputFormatters: numInput, decoration: const InputDecoration(hintText: '0.00')))),
             ]),
           ]),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
-          FilledButton(style: solidButton(AppColors.success), onPressed: () => name.text.trim().isEmpty ? null : Navigator.pop(c, true), child: Text(tr('Create & Add'))),
+          FilledButton(
+              style: solidButton(AppColors.success),
+              onPressed: () => name.text.trim().isEmpty ? null : Navigator.pop(c, true),
+              child: Text(tr('Create & Add'))),
         ],
       ),
     );
@@ -217,10 +253,20 @@ class _PosScreenState extends State<PosScreen> {
       if (p != null) {
         toast('Product already exists — added to cart');
       } else {
-        final r = await db.from('shop_products').insert({
-          'name': n, 'price': needNum(price.text, tr('Sale price')), 'purchase_price': needNum(cost.text, tr('Purchase price')), 'stock': 0, 'tax_rate': 15,
-          'is_visible': true, 'show_stock': true, 'created_by': AppSession.instance.user!.id,
-        }).select('id').single();
+        final r = await db
+            .from('shop_products')
+            .insert({
+              'name': n,
+              'price': needNum(price.text, tr('Sale price')),
+              'purchase_price': needNum(cost.text, tr('Purchase price')),
+              'stock': 0,
+              'tax_rate': 15,
+              'is_visible': true,
+              'show_stock': true,
+              'created_by': AppSession.instance.user!.id,
+            })
+            .select('id')
+            .single();
         p = await db.from('shop_products_safe').select(productCols).eq('id', r['id']).single();
         toast('Product added');
       }
@@ -250,7 +296,10 @@ class _PosScreenState extends State<PosScreen> {
       final off = lines.where((l) => l.stock != null && l.stock! - l.qty < 0).toList();
       if (off.isNotEmpty) {
         if (stockMode == 'block') {
-          final go = await confirm(context, 'Low stock warning', message: off.map((l) => '${l.name}: ${tr('stock')} ${num2(l.stock)}, ${tr('qty')} ${num2(l.qty)}').join('\n'), ok: 'Continue', tone: ConfirmTone.warning);
+          final go = await confirm(context, 'Low stock warning',
+              message: off.map((l) => '${l.name}: ${tr('stock')} ${num2(l.stock)}, ${tr('qty')} ${num2(l.qty)}').join('\n'),
+              ok: 'Continue',
+              tone: ConfirmTone.warning);
           if (!go) return;
         } else {
           toast('${tr('Insufficient stock for')} ${off.length} ${tr(off.length > 1 ? 'items' : 'item')}. ${tr('Continuing — negative stock is allowed.')}');
@@ -349,7 +398,11 @@ class _PosScreenState extends State<PosScreen> {
     Map<String, dynamic>? found;
     if (phone.isNotEmpty) found = rows(await db.from('pos_customers').select().eq('phone', phone).limit(1)).firstOrNull;
     if (found == null && name.isNotEmpty) found = rows(await db.from('pos_customers').select().ilike('name', name).limit(1)).firstOrNull;
-    found ??= await db.from('pos_customers').insert({'name': name.isEmpty ? 'Web customer' : name, 'phone': phone.isEmpty ? null : phone, 'notes': 'Auto-created from website order'}).select().single();
+    found ??= await db
+        .from('pos_customers')
+        .insert({'name': name.isEmpty ? 'Web customer' : name, 'phone': phone.isEmpty ? null : phone, 'notes': 'Auto-created from website order'})
+        .select()
+        .single();
     safeSet(() => customer = found);
     return found;
   }
@@ -370,7 +423,8 @@ class _PosScreenState extends State<PosScreen> {
     setState(() => picking = true);
     if (customers != null) return;
     try {
-      final r = await Future.wait<dynamic>([fetchAllRows(() => db.from('pos_customers').select().eq('is_deleted', false).eq('is_active', true).order('name').order('id')), posDueMap()]);
+      final r = await Future.wait<dynamic>(
+          [fetchAllRows(() => db.from('pos_customers').select().eq('is_deleted', false).eq('is_active', true).order('name').order('id')), posDueMap()]);
       safeSet(() {
         customers = rows(r[0]);
         dues = r[1] as Map<String, double>;
@@ -398,29 +452,49 @@ class _PosScreenState extends State<PosScreen> {
     final tone = due > 0 ? _rose : _green;
     return Container(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .04), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
+      decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: .04),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
       child: Row(children: [
-        Container(width: 36, height: 36, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)), child: Icon(Lucide.user, size: 16, color: AppColors.primary)),
+        Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)),
+            child: Icon(Lucide.user, size: 16, color: AppColors.primary)),
         const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Flexible(child: Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+              Flexible(
+                  child: Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: tone.withValues(alpha: .4))),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.wallet, size: 11, color: tone), const SizedBox(width: 3), Text('${tr('Due')} ${sar(due)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tone))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Lucide.wallet, size: 11, color: tone),
+                  const SizedBox(width: 3),
+                  Text('${tr('Due')} ${sar(due)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tone))
+                ]),
               ),
             ]),
             if ('${c['phone'] ?? ''}'.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Row(children: [Icon(Lucide.phone, size: 11, color: AppColors.muted), const SizedBox(width: 4), Text('${c['phone']}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
+                child: Row(children: [
+                  Icon(Lucide.phone, size: 11, color: AppColors.muted),
+                  const SizedBox(width: 4),
+                  Text('${c['phone']}', style: TextStyle(fontSize: 12, color: AppColors.muted))
+                ]),
               ),
           ]),
         ),
-        IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Change customer'), icon: Icon(Lucide.x, size: 16, color: AppColors.muted), onPressed: () => setState(() => customer = null)),
+        IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: tr('Change customer'),
+            icon: Icon(Lucide.x, size: 16, color: AppColors.muted),
+            onPressed: () => setState(() => customer = null)),
       ]),
     );
   }
@@ -438,7 +512,8 @@ class _PosScreenState extends State<PosScreen> {
             hintText: tr('Customer name * — search or add'),
             suffixIcon: !picking
                 ? null
-                : IconButton(tooltip: tr('Close'), 
+                : IconButton(
+                    tooltip: tr('Close'),
                     icon: const Icon(Lucide.x, size: 16),
                     onPressed: () => setState(() {
                       custQ.clear();
@@ -454,11 +529,15 @@ class _PosScreenState extends State<PosScreen> {
     final q = custQ.text.trim().toLowerCase();
     final all = [...?customers];
     if (q.isEmpty) all.sort((x, y) => (dues['${y['id']}'] ?? 0).compareTo(dues['${x['id']}'] ?? 0));
-    final list = all.where((c) => q.isEmpty || '${c['name']} ${c['phone'] ?? ''} ${c['alias'] ?? ''} ${c['name_ar'] ?? ''}'.toLowerCase().contains(q)).take(100).toList();
+    final list = all
+        .where((c) => q.isEmpty || '${c['name']} ${c['phone'] ?? ''} ${c['alias'] ?? ''} ${c['name_ar'] ?? ''}'.toLowerCase().contains(q))
+        .take(100)
+        .toList();
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
+      decoration:
+          BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
       child: Material(
         type: MaterialType.transparency,
         child: ListView(padding: const EdgeInsets.all(4), children: [
@@ -466,7 +545,10 @@ class _PosScreenState extends State<PosScreen> {
             const Loading()
           else ...[
             if (q.isEmpty && list.isNotEmpty)
-              Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 4), child: Text(tr('Recent & due').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w500, color: AppColors.muted))),
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+                  child: Text(tr('Recent & due').toUpperCase(),
+                      style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w500, color: AppColors.muted))),
             for (final c in list)
               InkWell(
                 key: Key('cust-${c['id']}'),
@@ -475,7 +557,11 @@ class _PosScreenState extends State<PosScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Row(children: [
-                    Container(width: 32, height: 32, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Icon(Lucide.user, size: 16, color: AppColors.muted)),
+                    Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
+                        child: Icon(Lucide.user, size: 16, color: AppColors.muted)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -487,13 +573,17 @@ class _PosScreenState extends State<PosScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: _rose.withValues(alpha: .4))),
-                        child: Text('${tr('Due')} ${num2(dues['${c['id']}']!)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _rose)),
+                        child:
+                            Text('${tr('Due')} ${num2(dues['${c['id']}']!)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _rose)),
                       ),
                   ]),
                 ),
               ),
             if (list.isEmpty)
-              Padding(padding: const EdgeInsets.all(16), child: Text(q.isEmpty ? tr('No customers yet') : '${tr('No match for')} "${custQ.text.trim()}"', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(q.isEmpty ? tr('No customers yet') : '${tr('No match for')} "${custQ.text.trim()}"',
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted))),
             if (sd!.can('allow_customer_create')) ...[
               Divider(height: 9, color: AppColors.border),
               InkWell(
@@ -510,7 +600,9 @@ class _PosScreenState extends State<PosScreen> {
                   child: Row(children: [
                     Icon(Lucide.userPlus, size: 16, color: AppColors.primary),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('${tr('Add new customer')}${custQ.text.trim().isEmpty ? '' : ' "${custQ.text.trim()}"'}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.primary))),
+                    Expanded(
+                        child: Text('${tr('Add new customer')}${custQ.text.trim().isEmpty ? '' : ' "${custQ.text.trim()}"'}',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.primary))),
                   ]),
                 ),
               ),
@@ -540,7 +632,11 @@ class _PosScreenState extends State<PosScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _small(sale ? 'Sale options' : 'Supplier details'),
-                  Text(head, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: !sale && party.text.trim().isNotEmpty ? AppColors.foreground : AppColors.muted)),
+                  Text(head,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w500, color: !sale && party.text.trim().isNotEmpty ? AppColors.foreground : AppColors.muted)),
                 ]),
               ),
               Icon(details ? Lucide.chevronUp : Lucide.chevronDown, size: 16, color: AppColors.muted),
@@ -557,7 +653,12 @@ class _PosScreenState extends State<PosScreen> {
                   final m = suppliers.where((s) => s['name'] == v).firstOrNull;
                   if (m?['phone'] != null && mobile.text.isEmpty) mobile.text = '${m!['phone']}';
                 }),
-                fieldViewBuilder: (c, ctl, f, sub) => TextField(key: const Key('pos-supplier'), controller: ctl, focusNode: f, onChanged: (v) => party.text = v, decoration: InputDecoration(hintText: tr('Supplier name *'))),
+                fieldViewBuilder: (c, ctl, f, sub) => TextField(
+                    key: const Key('pos-supplier'),
+                    controller: ctl,
+                    focusNode: f,
+                    onChanged: (v) => party.text = v,
+                    decoration: InputDecoration(hintText: tr('Supplier name *'))),
               ),
               const SizedBox(height: 8),
               TextField(controller: mobile, keyboardType: TextInputType.phone, decoration: InputDecoration(hintText: tr('Mobile'))),
@@ -571,7 +672,8 @@ class _PosScreenState extends State<PosScreen> {
               TextField(
                 controller: discountC,
                 enabled: !_discountLocked,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: numInput,
                 decoration: InputDecoration(hintText: tr('Discount (SAR)'), helperText: sd!.restricted ? '${tr('Max')} ${sd!.maxDiscount}%' : null),
               ),
               const SizedBox(height: 8),
@@ -592,7 +694,9 @@ class _PosScreenState extends State<PosScreen> {
             const SizedBox(height: 6),
             if (attachmentUrl != null)
               Row(children: [
-                ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(attachmentUrl!, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Lucide.fileText))),
+                ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(attachmentUrl!, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Lucide.fileText))),
                 const SizedBox(width: 8),
                 Expanded(child: Text(tr('Invoice photo attached'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 16), onPressed: () => setState(() => attachmentUrl = null)),
@@ -641,7 +745,9 @@ class _PosScreenState extends State<PosScreen> {
     final cart = jsonEncode([for (final l in lines) l.toJson()]);
     _firstCart ??= isEdit && lines.isEmpty ? null : cart; // what was there when the form opened
     UnsavedGuard.mark(context, _firstCart != null && cart != _firstCart);
-    final title = sale ? (widget.initial?['orderId'] != null ? 'Convert order to sale' : 'New sale') : (isEdit ? '${tr('Edit purchase')}${invoiceNumber != null ? ' #$invoiceNumber' : ''}' : 'New purchase');
+    final title = sale
+        ? (widget.initial?['orderId'] != null ? 'Convert order to sale' : 'New sale')
+        : (isEdit ? '${tr('Edit purchase')}${invoiceNumber != null ? ' #$invoiceNumber' : ''}' : 'New purchase');
     final inCart = {for (final l in lines) l.productId: l};
     final q = search.text.trim();
     final noMatch = q.isNotEmpty && !loading && products.isEmpty;
@@ -674,7 +780,8 @@ class _PosScreenState extends State<PosScreen> {
                       hintText: tr('Search products, barcode…'),
                       suffixIcon: search.text.isEmpty
                           ? null
-                          : IconButton(tooltip: tr('Close'), 
+                          : IconButton(
+                              tooltip: tr('Close'),
                               icon: const Icon(Lucide.x, size: 16),
                               onPressed: () {
                                 search.clear();
@@ -716,12 +823,18 @@ class _PosScreenState extends State<PosScreen> {
                 if (noMatch)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: Column(children: [Icon(Lucide.package, size: 40, color: AppColors.muted.withValues(alpha: .5)), const SizedBox(height: 8), Text(tr('Tap + above to create this product'), style: TextStyle(fontSize: 14, color: AppColors.muted))]),
+                    child: Column(children: [
+                      Icon(Lucide.package, size: 40, color: AppColors.muted.withValues(alpha: .5)),
+                      const SizedBox(height: 8),
+                      Text(tr('Tap + above to create this product'), style: TextStyle(fontSize: 14, color: AppColors.muted))
+                    ]),
                   ),
                 for (final p in products) _productRow(p, inCart['${p['id']}']),
                 if (loading) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())),
                 if (!loading && !more && q.isEmpty && products.length > 30)
-                  Padding(padding: const EdgeInsets.all(12), child: Text(tr('All products loaded'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                  Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(tr('All products loaded'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted))),
               ]),
             ),
           ),
@@ -739,7 +852,10 @@ class _PosScreenState extends State<PosScreen> {
           child: Container(
             width: 46,
             height: 46,
-            decoration: BoxDecoration(color: solid ? _green : _green.withValues(alpha: .1), borderRadius: BorderRadius.circular(16), border: Border.all(color: _green.withValues(alpha: .4))),
+            decoration: BoxDecoration(
+                color: solid ? _green : _green.withValues(alpha: .1),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: _green.withValues(alpha: .4))),
             child: Icon(icon, size: 20, color: solid ? Colors.white : _green),
           ),
         ),
@@ -771,21 +887,27 @@ class _PosScreenState extends State<PosScreen> {
                 height: 16,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99)),
-                child: Text('${lines.length}', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.6, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                child: Text('${lines.length}',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 1.6, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ),
           ]),
           const SizedBox(width: 14),
           Expanded(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${tr('Qty')} ${_n(totalQty)}'.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: .4, color: Color(0xE6FFFFFF))),
+              Text('${lines.length} ${tr(lines.length == 1 ? 'item' : 'items')} · ${tr('Qty')} ${_n(totalQty)}'.toUpperCase(),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: .4, color: Color(0xE6FFFFFF))),
               Text(sar(total), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
             ]),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [Text(tr('Review'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)), const SizedBox(width: 5), const Icon(Lucide.chevronUp, size: 14, color: Colors.white)]),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(tr('Review'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
+              const SizedBox(width: 5),
+              const Icon(Lucide.chevronUp, size: 14, color: Colors.white)
+            ]),
           ),
         ]),
       ),
@@ -847,7 +969,11 @@ class _PosScreenState extends State<PosScreen> {
             ),
             const SizedBox(width: 8),
             if (cart == null)
-              Container(width: 36, height: 36, decoration: BoxDecoration(shape: BoxShape.circle, gradient: primaryGradient()), child: const Icon(Lucide.plus, size: 16, color: Colors.white))
+              Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: primaryGradient()),
+                  child: const Icon(Lucide.plus, size: 16, color: Colors.white))
             else if (editingQty == id)
               SizedBox(
                 width: 68,
@@ -876,7 +1002,8 @@ class _PosScreenState extends State<PosScreen> {
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(gradient: primaryGradient(), borderRadius: BorderRadius.circular(99)),
-                  child: Text(_n(cart.qty), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Text(_n(cart.qty),
+                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ),
           ]),
@@ -917,14 +1044,20 @@ class _PosScreenState extends State<PosScreen> {
     Widget line(String k, String v, {Color? color, bool bold = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 1.5),
           child: Row(children: [
-            Expanded(child: Text(k, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: bold ? AppColors.foreground : (color ?? AppColors.muted)))),
+            Expanded(
+                child: Text(k,
+                    style: TextStyle(
+                        fontSize: 12, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: bold ? AppColors.foreground : (color ?? AppColors.muted)))),
             Text(v, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.w600 : FontWeight.w400, color: color)),
           ]),
         );
     Widget panel(List<Widget> x) => Container(
           margin: const EdgeInsets.only(top: 8),
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .25), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
+          decoration: BoxDecoration(
+              color: AppColors.soft.withValues(alpha: .25),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border.withValues(alpha: .7))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: x),
         );
     Widget mini(String t, VoidCallback f, {Key? key}) => InkWell(
@@ -944,14 +1077,17 @@ class _PosScreenState extends State<PosScreen> {
 
     final narrow = MediaQuery.sizeOf(c).width < 400;
     Widget action(String label, IconData icon, String a, {Key? key, bool main = false}) {
-      final style = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(0, 44)), padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)));
+      final style =
+          ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(0, 44)), padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)));
       final text = Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, size: 15),
         const SizedBox(width: 4),
         Flexible(child: FitText(tr(label), style: const TextStyle(fontSize: 13))),
       ]);
       final tap = blocked ? null : () => done(a);
-      return Expanded(child: main ? FilledButton(key: key, style: style, onPressed: tap, child: text) : OutlinedButton(key: key, style: style, onPressed: tap, child: text));
+      return Expanded(
+          child:
+              main ? FilledButton(key: key, style: style, onPressed: tap, child: text) : OutlinedButton(key: key, style: style, onPressed: tap, child: text));
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -987,7 +1123,11 @@ class _PosScreenState extends State<PosScreen> {
             if (lines.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 40),
-                child: Column(children: [Icon(Lucide.shoppingCart, size: 40, color: AppColors.muted.withValues(alpha: .4)), const SizedBox(height: 8), Text(tr('Cart is empty'), style: TextStyle(color: AppColors.muted))]),
+                child: Column(children: [
+                  Icon(Lucide.shoppingCart, size: 40, color: AppColors.muted.withValues(alpha: .4)),
+                  const SizedBox(height: 8),
+                  Text(tr('Cart is empty'), style: TextStyle(color: AppColors.muted))
+                ]),
               ),
             for (final l in [...lines])
               _CartLine(
@@ -1006,7 +1146,12 @@ class _PosScreenState extends State<PosScreen> {
               ),
             if (lines.isNotEmpty) ...[
               const SizedBox(height: 4),
-              TextField(controller: notes, minLines: 2, maxLines: 3, style: const TextStyle(fontSize: 14), decoration: InputDecoration(hintText: tr('Add notes (optional)'))),
+              TextField(
+                  controller: notes,
+                  minLines: 2,
+                  maxLines: 3,
+                  style: const TextStyle(fontSize: 14),
+                  decoration: InputDecoration(hintText: tr('Add notes (optional)'))),
             ],
             if (sale && lines.isNotEmpty) ...[
               panel([
@@ -1019,7 +1164,8 @@ class _PosScreenState extends State<PosScreen> {
                       controller: pctC,
                       readOnly: _discountLocked,
                       textAlign: TextAlign.right,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: numInput,
                       style: const TextStyle(fontSize: 14),
                       decoration: const InputDecoration(hintText: '0', contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
                       onChanged: (v) => up(() => _setPct(v)),
@@ -1031,7 +1177,8 @@ class _PosScreenState extends State<PosScreen> {
                 if (sd!.restricted)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(_discountLocked ? tr('Discount not allowed') : '${tr('Maximum allowed')}: ${sd!.maxDiscount}%', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    child: Text(_discountLocked ? tr('Discount not allowed') : '${tr('Maximum allowed')}: ${sd!.maxDiscount}%',
+                        textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ),
                 const SizedBox(height: 7),
                 Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
@@ -1074,7 +1221,13 @@ class _PosScreenState extends State<PosScreen> {
                       isExpanded: true,
                       initialValue: method,
                       items: [
-                        for (final m in [('cash', 'Cash'), ('pos', 'POS'), ('bank', 'Bank'), if (sd!.can('allow_credit_sale') || method == 'due') ('due', 'Due (credit)'), ('mixed', 'Mixed')])
+                        for (final m in [
+                          ('cash', 'Cash'),
+                          ('pos', 'POS'),
+                          ('bank', 'Bank'),
+                          if (sd!.can('allow_credit_sale') || method == 'due') ('due', 'Due (credit)'),
+                          ('mixed', 'Mixed')
+                        ])
                           DropdownMenuItem(value: m.$1, child: Text(tr(m.$2), style: const TextStyle(fontSize: 14))),
                       ],
                       onChanged: (v) => up(() => method = v ?? 'cash'),
@@ -1083,7 +1236,8 @@ class _PosScreenState extends State<PosScreen> {
                 ]),
                 const SizedBox(height: 6),
                 line(tr('Due this sale'), sar(dueAmount), color: dueAmount > 0 ? _rose : _green),
-                if (customer != null) line('${customer!['name']} · ${tr('total after')}', sar((balance?.currentDue ?? 0) + dueAmount), color: AppColors.foreground),
+                if (customer != null)
+                  line('${customer!['name']} · ${tr('total after')}', sar((balance?.currentDue ?? 0) + dueAmount), color: AppColors.foreground),
               ]),
             ],
           ]),
@@ -1095,7 +1249,10 @@ class _PosScreenState extends State<PosScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_small('Total · VAT incl.'), Text(sar(total), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3))]),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _small('Total · VAT incl.'),
+                Text(sar(total), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3))
+              ]),
             ),
             DefaultTextStyle.merge(
               style: TextStyle(fontSize: 12, height: 1.35, color: AppColors.muted),
@@ -1112,8 +1269,12 @@ class _PosScreenState extends State<PosScreen> {
             Container(
               margin: const EdgeInsets.only(bottom: 7),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.warning.withValues(alpha: .4))),
-              child: Text('⚠ ${tr('Select customer before completing sale')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning)),
+              decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.warning.withValues(alpha: .4))),
+              child: Text('⚠ ${tr('Select customer before completing sale')}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning)),
             ),
           if (sale && !needCustomer && total > 0 && paidAmount == 0 && method != 'due') ...[
             OutlinedButton.icon(
@@ -1132,12 +1293,16 @@ class _PosScreenState extends State<PosScreen> {
             const SizedBox(height: 8),
           ],
           if (narrow) ...[
-            Row(children: [action(sale ? 'Complete Sale' : (isEdit ? 'Update Purchase' : 'Save Purchase'), Lucide.circleCheck, 'save', key: const Key('pos-complete'), main: true)]),
+            Row(children: [
+              action(sale ? 'Complete Sale' : (isEdit ? 'Update Purchase' : 'Save Purchase'), Lucide.circleCheck, 'save',
+                  key: const Key('pos-complete'), main: true)
+            ]),
             const SizedBox(height: 8),
           ],
           Row(children: [
             if (!narrow) ...[
-              action(sale ? 'Complete Sale' : (isEdit ? 'Update Purchase' : 'Save Purchase'), Lucide.circleCheck, 'save', key: const Key('pos-complete'), main: true),
+              action(sale ? 'Complete Sale' : (isEdit ? 'Update Purchase' : 'Save Purchase'), Lucide.circleCheck, 'save',
+                  key: const Key('pos-complete'), main: true),
               const SizedBox(width: 8),
             ],
             action('Save & Share', Lucide.messageCircle, 'share'),
@@ -1155,7 +1320,16 @@ class _CartLine extends StatefulWidget {
   final bool sale, showCost, priceLocked, freeAllowed;
   final Widget photo;
   final VoidCallback onChanged, onRemove;
-  const _CartLine({super.key, required this.line, required this.sale, required this.showCost, required this.priceLocked, required this.freeAllowed, required this.photo, required this.onChanged, required this.onRemove});
+  const _CartLine(
+      {super.key,
+      required this.line,
+      required this.sale,
+      required this.showCost,
+      required this.priceLocked,
+      required this.freeAllowed,
+      required this.photo,
+      required this.onChanged,
+      required this.onRemove});
   @override
   State<_CartLine> createState() => _CartLineState();
 }
@@ -1191,11 +1365,22 @@ class _CartLineState extends State<_CartLine> {
     final amount = l.paidQty * l.price, profit = amount - l.cost * l.qty;
     const green = AppColors.success, rose = AppColors.danger;
     final line = BorderSide(color: AppColors.border.withValues(alpha: .6));
-    Widget btn(IconData i, VoidCallback f, {double size = 34}) => InkWell(borderRadius: BorderRadius.circular(8), onTap: f, child: SizedBox(width: size, height: size, child: Icon(i, size: 14, color: AppColors.muted)));
-    const flat = InputDecoration(filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 7), hintText: '0');
+    Widget btn(IconData i, VoidCallback f, {double size = 34}) =>
+        InkWell(borderRadius: BorderRadius.circular(8), onTap: f, child: SizedBox(width: size, height: size, child: Icon(i, size: 14, color: AppColors.muted)));
+    const flat = InputDecoration(
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(vertical: 7),
+        hintText: '0');
     return Container(
       margin: const EdgeInsets.only(bottom: 7),
-      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: .3)), boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 3, offset: Offset(0, 1))]),
+      decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.primary.withValues(alpha: .3)),
+          boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 3, offset: Offset(0, 1))]),
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.all(8),
@@ -1205,7 +1390,8 @@ class _CartLineState extends State<_CartLine> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+                  Flexible(
+                      child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
                   if (l.freeQty > 0)
                     Container(
                       margin: const EdgeInsets.only(left: 6),
@@ -1222,8 +1408,14 @@ class _CartLineState extends State<_CartLine> {
               ]),
             ),
             const SizedBox(width: 6),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(num2(amount), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), Text('SAR', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
-            InkWell(borderRadius: BorderRadius.circular(8), onTap: widget.onRemove, child: const SizedBox(width: 30, height: 30, child: Icon(Lucide.trash2, size: 14, color: Color(0xFFF43F5E)))),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(num2(amount), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              Text('SAR', style: TextStyle(fontSize: 12, color: AppColors.muted))
+            ]),
+            InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: widget.onRemove,
+                child: const SizedBox(width: 30, height: 30, child: Icon(Lucide.trash2, size: 14, color: Color(0xFFF43F5E)))),
           ]),
         ),
         Container(
@@ -1239,7 +1431,8 @@ class _CartLineState extends State<_CartLine> {
                   child: TextField(
                     controller: qty,
                     textAlign: TextAlign.center,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: numInput,
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     decoration: flat,
                     onChanged: (v) {
@@ -1261,7 +1454,8 @@ class _CartLineState extends State<_CartLine> {
                 controller: price,
                 readOnly: widget.priceLocked,
                 onTap: widget.priceLocked ? () => toast('Price change is not allowed for your account', error: true) : null,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: numInput,
                 style: const TextStyle(fontSize: 14),
                 decoration: const InputDecoration(hintText: '0.00', contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
                 onChanged: (v) {
@@ -1279,9 +1473,14 @@ class _CartLineState extends State<_CartLine> {
             child: Row(children: [
               Expanded(child: Text(tr('Free Qty'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))),
               btn(Lucide.minus, () => _free(-1), size: 30),
-              SizedBox(width: 24, child: Text(l.freeQty == 0 ? '0' : _s(l.freeQty), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+              SizedBox(
+                  width: 24,
+                  child: Text(l.freeQty == 0 ? '0' : _s(l.freeQty),
+                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
               btn(Lucide.plus, () => _free(1), size: 30),
-              Expanded(child: Text('${tr('Paid Qty')}: ${l.paidQty == 0 ? '0' : _s(l.paidQty)}', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              Expanded(
+                  child: Text('${tr('Paid Qty')}: ${l.paidQty == 0 ? '0' : _s(l.paidQty)}',
+                      textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted))),
             ]),
           ),
       ]),

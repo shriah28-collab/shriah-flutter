@@ -22,7 +22,8 @@ String payDateLabel(String iso) {
 
 /// Same fields as PayslipRow in payslip-print.ts (layout == 'manual' for hand-typed slips).
 Map<String, dynamic> slipRow(Map<String, dynamic> s) => {
-      for (final k in ['basic', 'absent_days', 'absence_deduction', 'overtime_hours', 'overtime_amount', 'bonus', 'advance_deduction', 'penalty', 'net']) k: toNum(s[k]),
+      for (final k in ['basic', 'absent_days', 'absence_deduction', 'overtime_hours', 'overtime_amount', 'bonus', 'advance_deduction', 'penalty', 'net'])
+        k: toNum(s[k]),
       ...s.map((k, v) => MapEntry(k, v)),
     };
 
@@ -31,7 +32,8 @@ const _light = PdfColor.fromInt(0xFFEEEEEE);
 const _mm = PdfPageFormat.mm;
 
 pw.Widget _box(pw.Widget child, {double w = .25, PdfColor? fill}) => pw.Container(
-      decoration: pw.BoxDecoration(border: pw.Border.all(color: w > .3 ? PdfColors.black : _grey, width: w * _mm), borderRadius: pw.BorderRadius.circular(1.2 * _mm), color: fill),
+      decoration: pw.BoxDecoration(
+          border: pw.Border.all(color: w > .3 ? PdfColors.black : _grey, width: w * _mm), borderRadius: pw.BorderRadius.circular(1.2 * _mm), color: fill),
       child: child,
     );
 
@@ -92,7 +94,11 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
             height: 3.4 * _mm,
             alignment: pw.Alignment.center,
             decoration: pw.BoxDecoration(border: pw.Border.all(width: .35 * _mm), borderRadius: pw.BorderRadius.circular(.7 * _mm)),
-            child: (s['id'] == p['shop_id'] || (p['shop_id'] == null && s['name'] == p['shop_name'])) ? pw.SvgImage(svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M1.5 5.5 L4 8 L8.5 2" stroke="black" stroke-width="1.6" fill="none"/></svg>') : null,
+            child: (s['id'] == p['shop_id'] || (p['shop_id'] == null && s['name'] == p['shop_name']))
+                ? pw.SvgImage(
+                    svg:
+                        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M1.5 5.5 L4 8 L8.5 2" stroke="black" stroke-width="1.6" fill="none"/></svg>')
+                : null,
           ),
           pw.SizedBox(width: 1.6 * _mm),
           pw.Expanded(child: ptext('${s['name']}', size: 8)),
@@ -117,13 +123,20 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
     final thisDue = v('this_due'), oldDue = v('old_due'), total = thisDue + oldDue, cut = v('advance_deduction');
     final still = ((total - cut) * 100).round() / 100;
     body = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-      pw.Expanded(flex: 2, child: _box(pw.Column(children: [_h('Earnings'), _r('Basic salary', v('basic')), _r('Overtime', v('overtime_amount')), _r('Bonus', v('bonus')), _t('Total', earn)]))),
+      pw.Expanded(
+          flex: 2,
+          child: _box(pw.Column(
+              children: [_h('Earnings'), _r('Basic salary', v('basic')), _r('Overtime', v('overtime_amount')), _r('Bonus', v('bonus')), _t('Total', earn)]))),
       pw.SizedBox(width: 3 * _mm),
       pw.Expanded(
         flex: 3,
         child: _box(pw.Column(children: [
-          _h('Deduction'), _r('This month due', thisDue), _r('Old due', oldDue), _r('Total due', total, bold: true),
-          _r('Deduction from total due', cut, minus: true), _t('Advance still due', still < 0 ? 0 : still),
+          _h('Deduction'),
+          _r('This month due', thisDue),
+          _r('Old due', oldDue),
+          _r('Total due', total, bold: true),
+          _r('Deduction from total due', cut, minus: true),
+          _t('Advance still due', still < 0 ? 0 : still),
         ])),
       ),
       pw.SizedBox(width: 3 * _mm),
@@ -141,22 +154,36 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
             child: _box(pw.Column(children: [
               pw.Expanded(
                 child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-                  pw.Expanded(child: pw.Column(children: [
-                    _h('Earnings'), _r('Basic salary', v('basic')),
-                    _r('Overtime', v('overtime_amount'), extra: v('overtime_hours') > 0 ? ' (${_f0(v('overtime_hours'))} h)' : ''), _r('Bonus', v('bonus')),
+                  pw.Expanded(
+                      child: pw.Column(children: [
+                    _h('Earnings'),
+                    _r('Basic salary', v('basic')),
+                    _r('Overtime', v('overtime_amount'), extra: v('overtime_hours') > 0 ? ' (${_f0(v('overtime_hours'))} h)' : ''),
+                    _r('Bonus', v('bonus')),
                   ])),
                   pw.Container(width: .25 * _mm, color: _grey),
-                  pw.Expanded(child: pw.Column(children: [
-                    _h('Deductions'), _r('Absence', v('absence_deduction'), extra: v('absent_days') > 0 ? ' (${_f0(v('absent_days'))} d)' : ''),
-                    _r('Advance deducted', v('advance_deduction')), _r('Penalty', v('penalty')),
+                  pw.Expanded(
+                      child: pw.Column(children: [
+                    _h('Deductions'),
+                    _r('Absence', v('absence_deduction'), extra: v('absent_days') > 0 ? ' (${_f0(v('absent_days'))} d)' : ''),
+                    _r('Advance deducted', v('advance_deduction')),
+                    _r('Penalty', v('penalty')),
                   ])),
                 ]),
               ),
-              pw.Row(children: [pw.Expanded(child: _t('Total', earn)), pw.Container(width: .25 * _mm, height: 5 * _mm, color: _grey), pw.Expanded(child: _t('Total', ded))]),
+              pw.Row(children: [
+                pw.Expanded(child: _t('Total', earn)),
+                pw.Container(width: .25 * _mm, height: 5 * _mm, color: _grey),
+                pw.Expanded(child: _t('Total', ded))
+              ]),
             ])),
           ),
           pw.SizedBox(height: 2 * _mm),
-          _box(pw.Container(height: 8 * _mm, alignment: pw.Alignment.centerLeft, padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm), child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
+          _box(pw.Container(
+              height: 8 * _mm,
+              alignment: pw.Alignment.centerLeft,
+              padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm),
+              child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
         ]),
       ),
       pw.SizedBox(width: 3 * _mm),
@@ -185,26 +212,51 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
       pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
         pw.Text('ShRiAh Group', style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
         pw.Column(children: [_k('Pay slip'), pw.Text(slipMonthLabel('${p['month']}'), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))]),
-        pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [_k('Pay date'), pw.Text(payDateLabel('${p['month']}'), style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold))]),
+        pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [_k('Pay date'), pw.Text(payDateLabel('${p['month']}'), style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold))]),
       ]),
       pw.SizedBox(height: 2 * _mm),
       ...grid,
       _box(pw.Row(children: [
-        pw.Expanded(child: pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm), child: pw.RichText(text: pw.TextSpan(children: [pw.TextSpan(text: 'EMPLOYEE ', style: const pw.TextStyle(fontSize: 6.5)), pw.TextSpan(text: '${p['employee_name']}', style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold))])))),
+        pw.Expanded(
+            child: pw.Padding(
+                padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm),
+                child: pw.RichText(
+                    text: pw.TextSpan(children: [
+                  pw.TextSpan(text: 'EMPLOYEE ', style: const pw.TextStyle(fontSize: 6.5)),
+                  pw.TextSpan(text: '${p['employee_name']}', style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold))
+                ])))),
         pw.Container(width: .25 * _mm, height: 6 * _mm, color: _grey),
-        pw.Expanded(child: pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm), child: pw.RichText(text: pw.TextSpan(children: [pw.TextSpan(text: 'IQAMA NO. ', style: const pw.TextStyle(fontSize: 6.5)), pw.TextSpan(text: '${p['iqama'] ?? '-'}', style: const pw.TextStyle(fontSize: 9.5))])))),
+        pw.Expanded(
+            child: pw.Padding(
+                padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm),
+                child: pw.RichText(
+                    text: pw.TextSpan(children: [
+                  pw.TextSpan(text: 'IQAMA NO. ', style: const pw.TextStyle(fontSize: 6.5)),
+                  pw.TextSpan(text: '${p['iqama'] ?? '-'}', style: const pw.TextStyle(fontSize: 9.5))
+                ])))),
       ])),
       pw.SizedBox(height: 2 * _mm),
       pw.Expanded(child: body),
       if (manual) ...[
         pw.SizedBox(height: 2 * _mm),
-        _box(pw.Container(height: 8 * _mm, alignment: pw.Alignment.centerLeft, padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm), child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
+        _box(pw.Container(
+            height: 8 * _mm,
+            alignment: pw.Alignment.centerLeft,
+            padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm),
+            child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
       ],
       pw.SizedBox(height: 3 * _mm),
       pw.Row(children: [
         for (final s in ['Employee signature', 'Manager signature']) ...[
           if (s.startsWith('M')) pw.SizedBox(width: 20 * _mm),
-          pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.Container(height: .25 * _mm, color: PdfColors.black), pw.SizedBox(height: .8 * _mm), pw.Text(s, style: const pw.TextStyle(fontSize: 6.5, color: PdfColor.fromInt(0xFF555555)))])),
+          pw.Expanded(
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Container(height: .25 * _mm, color: PdfColors.black),
+            pw.SizedBox(height: .8 * _mm),
+            pw.Text(s, style: const pw.TextStyle(fontSize: 6.5, color: PdfColor.fromInt(0xFF555555)))
+          ])),
         ],
       ]),
     ]),
@@ -254,17 +306,47 @@ Future<void> shareManualSummaryPdf(List<Map<String, dynamic>> list, String month
     for (var i = 0; i < list.length; i++)
       () {
         final r = list[i], c = _calc(r);
-        return ['${i + 1}', '${r['name']}', '${r['shop']}', '${r['iqama']}', _f(toNum(r['salary'])), _f(toNum(r['ot'])), _f(toNum(r['bonus'])), _f(c['totalDue']!), _f(toNum(r['deducted'])), _f(c['still']!), _f(c['cash']!), ''];
+        return [
+          '${i + 1}',
+          '${r['name']}',
+          '${r['shop']}',
+          '${r['iqama']}',
+          _f(toNum(r['salary'])),
+          _f(toNum(r['ot'])),
+          _f(toNum(r['bonus'])),
+          _f(c['totalDue']!),
+          _f(toNum(r['deducted'])),
+          _f(c['still']!),
+          _f(c['cash']!),
+          ''
+        ];
       }(),
-    ['', 'TOTAL (${list.length})', '', '', _f(s('salary')), _f(s('ot')), _f(s('bonus')), _f(sc('totalDue')), _f(s('deducted')), _f(sc('still')), _f(sc('cash')), ''],
+    [
+      '',
+      'TOTAL (${list.length})',
+      '',
+      '',
+      _f(s('salary')),
+      _f(s('ot')),
+      _f(s('bonus')),
+      _f(sc('totalDue')),
+      _f(s('deducted')),
+      _f(sc('still')),
+      _f(sc('cash')),
+      ''
+    ],
   ];
-  final f = await buildPdf('pay-summary-${month.substring(0, 7)}.pdf', [
-    ptext('ShRiAh Group — Pay summary', size: 13, bold: true),
-    ptext('${slipMonthLabel(month)} · Pay date ${payDateLabel(month)}', size: 10),
-    pw.SizedBox(height: 8),
-    pdfTable(['#', 'Employee', 'Shop', 'Iqama', 'Salary', 'Overtime', 'Bonus', 'Total due', 'Deducted', 'Still due', 'Cash in envelope', 'Signature'], body,
-        right: {4, 5, 6, 7, 8, 9, 10}, widths: {0: .4, 1: 2, 2: 1.4, 3: 1.2, 11: 1.8}),
-  ], landscape: true, footer: 'ShRiAh Group · Pay summary');
+  final f = await buildPdf(
+      'pay-summary-${month.substring(0, 7)}.pdf',
+      [
+        ptext('ShRiAh Group — Pay summary', size: 13, bold: true),
+        ptext('${slipMonthLabel(month)} · Pay date ${payDateLabel(month)}', size: 10),
+        pw.SizedBox(height: 8),
+        pdfTable(['#', 'Employee', 'Shop', 'Iqama', 'Salary', 'Overtime', 'Bonus', 'Total due', 'Deducted', 'Still due', 'Cash in envelope', 'Signature'], body,
+            right: {4, 5, 6, 7, 8, 9, 10}, widths: {0: .4, 1: 2, 2: 1.4, 3: 1.2, 11: 1.8}),
+      ],
+      landscape: true,
+      footer: 'ShRiAh Group · Pay summary');
   await shareFile(f, text: 'Pay summary');
 }
 
@@ -277,9 +359,37 @@ Future<void> shareManualSummaryXlsx(List<Map<String, dynamic>> list, String mont
       for (var i = 0; i < list.length; i++)
         () {
           final r = list[i], c = _calc(r);
-          return <Object?>[i + 1, r['name'], r['shop'], r['iqama'], toNum(r['salary']), toNum(r['ot']), toNum(r['bonus']), toNum(r['thisDue']), toNum(r['oldDue']), c['totalDue'], toNum(r['deducted']), c['still'], c['cash']];
+          return <Object?>[
+            i + 1,
+            r['name'],
+            r['shop'],
+            r['iqama'],
+            toNum(r['salary']),
+            toNum(r['ot']),
+            toNum(r['bonus']),
+            toNum(r['thisDue']),
+            toNum(r['oldDue']),
+            c['totalDue'],
+            toNum(r['deducted']),
+            c['still'],
+            c['cash']
+          ];
         }(),
-      ['', 'TOTAL (${list.length})', '', '', s('salary'), s('ot'), s('bonus'), s('thisDue'), s('oldDue'), sc('totalDue'), s('deducted'), sc('still'), sc('cash')],
+      [
+        '',
+        'TOTAL (${list.length})',
+        '',
+        '',
+        s('salary'),
+        s('ot'),
+        s('bonus'),
+        s('thisDue'),
+        s('oldDue'),
+        sc('totalDue'),
+        s('deducted'),
+        sc('still'),
+        sc('cash')
+      ],
     ],
   });
 }

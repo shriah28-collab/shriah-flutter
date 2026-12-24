@@ -28,6 +28,7 @@ Map? findEarlierImport(Iterable<Map> imports, {String? companyId, required Strin
 // ---------------- Check prices: one invoice line ----------------
 /// An earlier price of the matched product: company, price, unit.
 typedef LinePrice = ({String s, double p, String u});
+
 enum LineTone { fresh, same, update, odd }
 
 class ImportLine {
@@ -84,10 +85,30 @@ class ImportLine {
 
   /// Same shape as the web app's draft rows, so a draft can be continued in the web app and the other way round.
   Map<String, dynamic> toDraft(String date) => {
-        'requestId': requestId, 'key': requestId, 'invoiceName': invoiceName.isEmpty ? name : invoiceName, 'name': name, 'price': price, 'sale': sale, 'date': date,
-        'include': include, 'img': img, 'imgState': 'idle', 'match': match, 'linked': linked, 'note': note,
-        'recs': [for (final r in recs) {'s': r.s, 'p': r.p, 'u': r.u}],
-        'aiName': aiName.isEmpty ? name : aiName, 'aiPrice': aiPrice, 'code': code, 'qty': qty, 'barcode': barcode, 'unit': unit, 'pack': pack, 'suggest': null,
+        'requestId': requestId,
+        'key': requestId,
+        'invoiceName': invoiceName.isEmpty ? name : invoiceName,
+        'name': name,
+        'price': price,
+        'sale': sale,
+        'date': date,
+        'include': include,
+        'img': img,
+        'imgState': 'idle',
+        'match': match,
+        'linked': linked,
+        'note': note,
+        'recs': [
+          for (final r in recs) {'s': r.s, 'p': r.p, 'u': r.u}
+        ],
+        'aiName': aiName.isEmpty ? name : aiName,
+        'aiPrice': aiPrice,
+        'code': code,
+        'qty': qty,
+        'barcode': barcode,
+        'unit': unit,
+        'pack': pack,
+        'suggest': null,
       };
 
   static ImportLine fromDraft(Map d, String newId) {

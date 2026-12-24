@@ -15,13 +15,20 @@ class _VaultScreenState extends State<VaultScreen> {
       load: loadVault,
       builder: (context, d, reload) {
         if (!d.perms.can('view')) return EmptyState('You do not have access to Company Vault.');
-        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns')) return ListView(padding: const EdgeInsets.all(14), children: [MissingParts(d.failed, reload)]);
+        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns'))
+          return ListView(padding: const EdgeInsets.all(14), children: [MissingParts(d.failed, reload)]);
         final att = attentionItems(d.docs, d.actions, d.versions);
         final live = d.docs.where((x) => x['is_archived'] != true).toList();
         int? dd(Map x) => daysUntil(x['expiry_date']);
         final t = q.toLowerCase();
-        final txns = d.txns.where((x) => (tab != 'shops' || fShop.isEmpty || x['shop_id'] == fShop) &&
-            (t.isEmpty || '${x['title']} ${x['party'] ?? ''} ${x['reference'] ?? ''} ${x['notes'] ?? ''} ${x['payment_method'] ?? ''} ${x['amount']} ${d.shopName(x['shop_id'])}'.toLowerCase().contains(t))).toList();
+        final txns = d.txns
+            .where((x) =>
+                (tab != 'shops' || fShop.isEmpty || x['shop_id'] == fShop) &&
+                (t.isEmpty ||
+                    '${x['title']} ${x['party'] ?? ''} ${x['reference'] ?? ''} ${x['notes'] ?? ''} ${x['payment_method'] ?? ''} ${x['amount']} ${d.shopName(x['shop_id'])}'
+                        .toLowerCase()
+                        .contains(t)))
+            .toList();
         var docs = d.docs.where((x) {
           if (tab == 'archived') {
             if (x['is_archived'] != true) return false;
@@ -36,13 +43,17 @@ class _VaultScreenState extends State<VaultScreen> {
           if (tab == 'expired' && docStatus(x) != 'expired') return false;
           if (tab == 'noexp' && x['expiry_date'] != null) return false;
           if (fStatus.isNotEmpty && docStatus(x) != fStatus) return false;
-          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat) return false;
+          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat)
+            return false;
           if (fShop.isNotEmpty && x['shop_id'] != fShop) return false;
           if (fWho.isNotEmpty && x['responsible_user_id'] != fWho) return false;
           if (fExpFrom.isNotEmpty && (x['expiry_date'] == null || '${x['expiry_date']}'.compareTo(fExpFrom) < 0)) return false;
           if (fExpTo.isNotEmpty && (x['expiry_date'] == null || '${x['expiry_date']}'.compareTo(fExpTo) > 0)) return false;
           if (fAdded.isNotEmpty && '${x['created_at'] ?? ''}'.substring(0, '${x['created_at'] ?? ''}'.length.clamp(0, 10)).compareTo(fAdded) < 0) return false;
-          return t.isEmpty || '${x['name']} ${x['doc_number'] ?? ''} ${x['issued_by'] ?? ''} ${(x['tags'] as List? ?? []).join(' ')} ${d.catName(x['category_id'])} ${d.shopName(x['shop_id'])} ${x['notes'] ?? ''}'.toLowerCase().contains(t);
+          return t.isEmpty ||
+              '${x['name']} ${x['doc_number'] ?? ''} ${x['issued_by'] ?? ''} ${(x['tags'] as List? ?? []).join(' ')} ${d.catName(x['category_id'])} ${d.shopName(x['shop_id'])} ${x['notes'] ?? ''}'
+                  .toLowerCase()
+                  .contains(t);
         }).toList();
         docs.sort((a, b) => switch (sort) {
               'expiry' => '${a['expiry_date'] ?? '9999'}'.compareTo('${b['expiry_date'] ?? '9999'}'),
@@ -54,7 +65,14 @@ class _VaultScreenState extends State<VaultScreen> {
         docs = [...docs.where((x) => d.favorites.contains(x['id'])), ...docs.where((x) => !d.favorites.contains(x['id']))];
         final tabs = [
           ['all', 'All Papers', live.length],
-          ['expiring', 'Expiring Soon', live.where((x) { final n = dd(x); return n != null && n >= 0 && n <= 90; }).length],
+          [
+            'expiring',
+            'Expiring Soon',
+            live.where((x) {
+              final n = dd(x);
+              return n != null && n >= 0 && n <= 90;
+            }).length
+          ],
           ['expired', 'Expired', live.where((x) => docStatus(x) == 'expired').length],
           ['attention', 'Needs Attention', att.map((a) => (a['doc'] as Map)['id']).toSet().length],
           ['shops', 'Shops', 0],
@@ -63,9 +81,16 @@ class _VaultScreenState extends State<VaultScreen> {
           ['noexp', 'No Expiry', live.where((x) => x['expiry_date'] == null).length],
           ['archived', 'Archived', d.docs.where((x) => x['is_archived'] == true).length],
         ];
-        Widget sel(String v, List<List<String>> opts, ValueChanged<String> on) => SelectBox(value: v, options: [for (final o in opts) (o[0], o[1])], onChanged: (x) => setState(() => on(x)));
-        final shopOpts = [['', 'All Shops'], for (final s in d.shops) ['${s['id']}', '${s['name']}']];
-        final chosen = [for (final x in docs) if (picked.contains('${x['id']}')) x];
+        Widget sel(String v, List<List<String>> opts, ValueChanged<String> on) =>
+            SelectBox(value: v, options: [for (final o in opts) (o[0], o[1])], onChanged: (x) => setState(() => on(x)));
+        final shopOpts = [
+          ['', 'All Shops'],
+          for (final s in d.shops) ['${s['id']}', '${s['name']}']
+        ];
+        final chosen = [
+          for (final x in docs)
+            if (picked.contains('${x['id']}')) x
+        ];
         final canPick = d.perms.can('share') || d.perms.can('download');
         final listTab = tab != 'txns' && tab != 'attention';
         double sum(String type) => txns.where((x) => x['txn_type'] == type).fold(0.0, (s, x) => s + toNum(x['amount']));
@@ -77,7 +102,12 @@ class _VaultScreenState extends State<VaultScreen> {
                   key: key,
                   customBorder: const CircleBorder(),
                   onTap: onTap,
-                  child: Container(width: 42, height: 42, decoration: BoxDecoration(shape: BoxShape.circle, color: on ? AppColors.soft : AppColors.card, border: Border.all(color: AppColors.border)), child: Icon(icon, size: 17, color: AppColors.foreground)),
+                  child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration:
+                          BoxDecoration(shape: BoxShape.circle, color: on ? AppColors.soft : AppColors.card, border: Border.all(color: AppColors.border)),
+                      child: Icon(icon, size: 17, color: AppColors.foreground)),
                 ),
               ),
             );
@@ -85,8 +115,21 @@ class _VaultScreenState extends State<VaultScreen> {
           floatingActionButton: selecting
               ? null
               : tab == 'txns'
-                  ? (d.perms.can('add_transactions') ? AddFab(label: 'Add', onPressed: () async { if (await vaultTxnForm(context, d)) _reload(); }) : null)
-                  : (d.perms.can('add_documents') ? AddFab(key: const Key('vault-add'), label: 'Add', onPressed: () async { if (await vaultDocForm(context, d)) _reload(); }) : null),
+                  ? (d.perms.can('add_transactions')
+                      ? AddFab(
+                          label: 'Add',
+                          onPressed: () async {
+                            if (await vaultTxnForm(context, d)) _reload();
+                          })
+                      : null)
+                  : (d.perms.can('add_documents')
+                      ? AddFab(
+                          key: const Key('vault-add'),
+                          label: 'Add',
+                          onPressed: () async {
+                            if (await vaultDocForm(context, d)) _reload();
+                          })
+                      : null),
           bottomNavigationBar: !selecting
               ? null
               : Container(
@@ -94,8 +137,17 @@ class _VaultScreenState extends State<VaultScreen> {
                   decoration: BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border))),
                   child: Row(children: [
                     Expanded(child: Text('${chosen.length} ${tr('Selected')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
-                    FilledButton.icon(onPressed: chosen.isEmpty ? null : () => shareVaultDocs(d, chosen), icon: const Icon(Lucide.share2, size: 16), label: Text(tr('Share'))),
-                    IconButton(tooltip: tr('Clear'), icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() { selecting = false; picked.clear(); })),
+                    FilledButton.icon(
+                        onPressed: chosen.isEmpty ? null : () => shareVaultDocs(d, chosen),
+                        icon: const Icon(Lucide.share2, size: 16),
+                        label: Text(tr('Share'))),
+                    IconButton(
+                        tooltip: tr('Clear'),
+                        icon: const Icon(Lucide.x, size: 18),
+                        onPressed: () => setState(() {
+                              selecting = false;
+                              picked.clear();
+                            })),
                   ]),
                 ),
           body: RefreshIndicator(
@@ -118,11 +170,21 @@ class _VaultScreenState extends State<VaultScreen> {
               if (tab == 'shops')
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Row(children: [Icon(Lucide.store, size: 17, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: sel(fShop, shopOpts, (v) => fShop = v))]),
+                  child: Row(children: [
+                    Icon(Lucide.store, size: 17, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(child: sel(fShop, shopOpts, (v) => fShop = v))
+                  ]),
                 ),
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search, size: 17), hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')), onChanged: (v) => setState(() => q = v.trim()))),
+                Expanded(
+                    child: TextField(
+                        decoration: InputDecoration(
+                            isDense: true,
+                            prefixIcon: const Icon(Lucide.search, size: 17),
+                            hintText: tr(tab == 'txns' ? 'Search transactions…' : 'Search papers and transactions…')),
+                        onChanged: (v) => setState(() => q = v.trim()))),
                 if (listTab) round(Lucide.slidersHorizontal, 'Filters', () => setState(() => showFilters = !showFilters), on: showFilters),
                 if (AppSession.instance.access!.isAdmin)
                   round(Lucide.shieldCheck, 'Company Vault permissions', () async {
@@ -136,14 +198,64 @@ class _VaultScreenState extends State<VaultScreen> {
               ]),
               if (showFilters && listTab)
                 BoxCard(children: [
-                  _two(sel(sort, [['urgent', 'Sort: Most urgent'], ['expiry', 'Sort: Expiry'], ['added', 'Sort: Added'], ['updated', 'Sort: Updated'], ['name', 'Sort: Name']], (v) => sort = v),
-                      sel(fStatus, [['', 'All statuses'], ['valid', 'Valid'], ['expiring', 'Expiring soon'], ['expired', 'Expired'], ['no_expiry', 'No expiry'], ['archived', 'Archived']], (v) => fStatus = v)),
-                  _two(sel(fCat, [['', 'All categories'], for (final c in d.categories.where((c) => c['kind'] == null || c['kind'] == 'document')) ['${c['id']}', '${c['parent_id'] != null ? '— ' : ''}${c['name']}']], (v) => fCat = v), sel(fShop, shopOpts, (v) => fShop = v)),
-                  _two(sel(fWho, [['', 'Anyone responsible'], for (final e in d.users.entries) [e.key, e.value]], (v) => fWho = v), const SizedBox()),
-                  _two(DateField(future: true, label: 'Expiry from', value: fExpFrom, onChanged: (v) => setState(() => fExpFrom = v)), DateField(future: true, label: 'Expiry to', value: fExpTo, onChanged: (v) => setState(() => fExpTo = v))),
+                  _two(
+                      sel(
+                          sort,
+                          [
+                            ['urgent', 'Sort: Most urgent'],
+                            ['expiry', 'Sort: Expiry'],
+                            ['added', 'Sort: Added'],
+                            ['updated', 'Sort: Updated'],
+                            ['name', 'Sort: Name']
+                          ],
+                          (v) => sort = v),
+                      sel(
+                          fStatus,
+                          [
+                            ['', 'All statuses'],
+                            ['valid', 'Valid'],
+                            ['expiring', 'Expiring soon'],
+                            ['expired', 'Expired'],
+                            ['no_expiry', 'No expiry'],
+                            ['archived', 'Archived']
+                          ],
+                          (v) => fStatus = v)),
+                  _two(
+                      sel(
+                          fCat,
+                          [
+                            ['', 'All categories'],
+                            for (final c in d.categories.where((c) => c['kind'] == null || c['kind'] == 'document'))
+                              ['${c['id']}', '${c['parent_id'] != null ? '— ' : ''}${c['name']}']
+                          ],
+                          (v) => fCat = v),
+                      sel(fShop, shopOpts, (v) => fShop = v)),
+                  _two(
+                      sel(
+                          fWho,
+                          [
+                            ['', 'Anyone responsible'],
+                            for (final e in d.users.entries) [e.key, e.value]
+                          ],
+                          (v) => fWho = v),
+                      const SizedBox()),
+                  _two(DateField(future: true, label: 'Expiry from', value: fExpFrom, onChanged: (v) => setState(() => fExpFrom = v)),
+                      DateField(future: true, label: 'Expiry to', value: fExpTo, onChanged: (v) => setState(() => fExpTo = v))),
                   _two(
                     DateField(label: 'Added since', value: fAdded, onChanged: (v) => setState(() => fAdded = v)),
-                    Padding(padding: const EdgeInsets.only(top: 18), child: TextButton(onPressed: () => setState(() { fStatus = ''; fCat = ''; fShop = ''; fWho = ''; fExpFrom = ''; fExpTo = ''; fAdded = ''; }), child: Text(tr('Clear filters')))),
+                    Padding(
+                        padding: const EdgeInsets.only(top: 18),
+                        child: TextButton(
+                            onPressed: () => setState(() {
+                                  fStatus = '';
+                                  fCat = '';
+                                  fShop = '';
+                                  fWho = '';
+                                  fExpFrom = '';
+                                  fExpTo = '';
+                                  fAdded = '';
+                                }),
+                            child: Text(tr('Clear filters')))),
                   ),
                 ]),
               const SizedBox(height: 10),
@@ -153,7 +265,11 @@ class _VaultScreenState extends State<VaultScreen> {
               ] else if (tab == 'txns') ...[
                 if (txns.isEmpty) _empty('No transactions yet.'),
                 for (final x in txns) _txnCard(d, x),
-                if (txns.isNotEmpty) Padding(padding: const EdgeInsets.all(6), child: Text('${tr('Paid')} ${sar(sum('payment'))} · ${tr('Received')} ${sar(sum('receipt'))}', textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                if (txns.isNotEmpty)
+                  Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Text('${tr('Paid')} ${sar(sum('payment'))} · ${tr('Received')} ${sar(sum('receipt'))}',
+                          textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted))),
               ] else ...[
                 if (docs.isEmpty) _empty(d.docs.isEmpty ? 'No documents yet. Tap Add to store your first paper.' : 'No documents match.'),
                 if (docs.isNotEmpty && canPick)
@@ -164,7 +280,10 @@ class _VaultScreenState extends State<VaultScreen> {
                       if (selecting)
                         TextButton(onPressed: () => setState(() => picked.addAll([for (final x in docs) '${x['id']}'])), child: Text(tr('Select all'))),
                       TextButton.icon(
-                        onPressed: () => setState(() { selecting = !selecting; picked.clear(); }),
+                        onPressed: () => setState(() {
+                          selecting = !selecting;
+                          picked.clear();
+                        }),
                         icon: Icon(selecting ? Lucide.check : Lucide.checkSquare, size: 15),
                         label: Text(tr(selecting ? 'Done' : 'Select')),
                       ),
@@ -172,7 +291,9 @@ class _VaultScreenState extends State<VaultScreen> {
                   ),
                 for (final x in docs) _docTile(d, x),
                 if (txns.isNotEmpty && (tab == 'shops' || t.isNotEmpty)) ...[
-                  Padding(padding: const EdgeInsets.fromLTRB(4, 10, 4, 8), child: Align(alignment: Alignment.centerLeft, child: SmallCaps(t.isNotEmpty ? 'Matching transactions' : 'Transactions'))),
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
+                      child: Align(alignment: Alignment.centerLeft, child: SmallCaps(t.isNotEmpty ? 'Matching transactions' : 'Transactions'))),
                   for (final x in txns) _txnCard(d, x),
                 ],
               ],
@@ -183,11 +304,20 @@ class _VaultScreenState extends State<VaultScreen> {
     );
   }
 
-  Widget _two(Widget a, Widget b) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]));
+  Widget _two(Widget a, Widget b) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]));
 
-  Widget _empty(String text) => DottedBox(child: Padding(padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 20), child: Center(child: Text(tr(text), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))));
+  Widget _empty(String text) => DottedBox(
+      child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 20),
+          child: Center(child: Text(tr(text), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))));
 
-  Widget _square(IconData icon, Color c, [double size = 40]) => Container(width: size, height: size, decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)), child: Icon(icon, size: size * .44, color: c));
+  Widget _square(IconData icon, Color c, [double size = 40]) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)),
+      child: Icon(icon, size: size * .44, color: c));
 
   Widget _txnCard(VaultData d, Map<String, dynamic> x) {
     final c = x['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger;
@@ -201,7 +331,8 @@ class _VaultScreenState extends State<VaultScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${x['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-            Text([fmtDate(x['txn_date']), if (x['shop_id'] != null) d.shopName(x['shop_id']), if (doc != null) '${doc['name']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text([fmtDate(x['txn_date']), if (x['shop_id'] != null) d.shopName(x['shop_id']), if (doc != null) '${doc['name']}'].join(' · '),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         const SizedBox(width: 10),
@@ -238,14 +369,19 @@ class _VaultScreenState extends State<VaultScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${doc['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             Text(tr('${a['problem']}'), style: TextStyle(fontSize: 12, color: danger ? AppColors.danger : AppColors.muted)),
-            Text('${tr('Responsible')}: ${d.users['${doc['responsible_user_id']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('${tr('Responsible')}: ${d.users['${doc['responsible_user_id']}'] ?? '—'}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         const SizedBox(width: 8),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 112),
           child: OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 12), foregroundColor: danger ? AppColors.danger : null, shape: const StadiumBorder()),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size(40, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                foregroundColor: danger ? AppColors.danger : null,
+                shape: const StadiumBorder()),
             onPressed: act,
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
           ),
@@ -262,7 +398,13 @@ class _VaultScreenState extends State<VaultScreen> {
     return Panel(
       margin: const EdgeInsets.only(bottom: 9),
       padding: const EdgeInsets.fromLTRB(14, 13, 4, 13),
-      borderColor: selecting && on ? AppColors.primary : s == 'expired' ? AppColors.danger.withValues(alpha: .5) : s == 'expiring' ? AppColors.warning.withValues(alpha: .5) : null,
+      borderColor: selecting && on
+          ? AppColors.primary
+          : s == 'expired'
+              ? AppColors.danger.withValues(alpha: .5)
+              : s == 'expiring'
+                  ? AppColors.warning.withValues(alpha: .5)
+                  : null,
       color: selecting && on ? AppColors.primary.withValues(alpha: .05) : null,
       onTap: () => selecting ? setState(() => on ? picked.remove(id) : picked.add(id)) : _openDoc(d, x),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -271,18 +413,30 @@ class _VaultScreenState extends State<VaultScreen> {
             width: 20,
             height: 20,
             margin: const EdgeInsets.only(right: 10, top: 12),
-            decoration: BoxDecoration(color: on ? AppColors.primary : null, borderRadius: BorderRadius.circular(8), border: Border.all(width: 2, color: on ? AppColors.primary : AppColors.muted.withValues(alpha: .4))),
+            decoration: BoxDecoration(
+                color: on ? AppColors.primary : null,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(width: 2, color: on ? AppColors.primary : AppColors.muted.withValues(alpha: .4))),
             child: on ? const Icon(Lucide.check, size: 13, color: Colors.white) : null,
           ),
-        _square(or(v?['file_path'], '').isEmpty ? Lucide.file : isPicture(v) ? Lucide.image : Lucide.fileText, c, 44),
+        _square(
+            or(v?['file_path'], '').isEmpty
+                ? Lucide.file
+                : isPicture(v)
+                    ? Lucide.image
+                    : Lucide.fileText,
+            c,
+            44),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text('${x['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+              Expanded(
+                  child: Text('${x['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
               if (x['is_sensitive'] == true) Padding(padding: const EdgeInsets.only(left: 5), child: Icon(Lucide.lock, size: 13, color: AppColors.muted)),
             ]),
-            Text('${d.catName(x['category_id'])}${or(x['doc_number'], '').isEmpty ? '' : ' · #${x['doc_number']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+            Text('${d.catName(x['category_id'])}${or(x['doc_number'], '').isEmpty ? '' : ' · #${x['doc_number']}'}',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
             const SizedBox(height: 5),
             Wrap(spacing: 10, runSpacing: 3, children: [
               Text('📅 ${x['expiry_date'] == null ? tr('No expiry') : fmtDate(x['expiry_date'])}', style: small),
@@ -298,7 +452,10 @@ class _VaultScreenState extends State<VaultScreen> {
           onTap: () async {
             if (await toggleVaultFav(x['id'], fav)) _reload();
           },
-          child: Padding(padding: const EdgeInsets.all(8), child: Icon(fav ? Icons.star_rounded : Icons.star_border_rounded, size: 19, color: fav ? AppColors.warning : AppColors.muted.withValues(alpha: .6))),
+          child: Padding(
+              padding: const EdgeInsets.all(8),
+              child:
+                  Icon(fav ? Icons.star_rounded : Icons.star_border_rounded, size: 19, color: fav ? AppColors.warning : AppColors.muted.withValues(alpha: .6))),
         ),
         if (!selecting)
           PopupMenuButton<String>(
@@ -314,7 +471,8 @@ class _VaultScreenState extends State<VaultScreen> {
                 if (p.can('replace_attachment', x)) menuItem('replace', Lucide.upload, 'Replace'),
                 if (p.can('add_transactions')) menuItem('txn', Lucide.receipt, 'Add Transaction'),
                 if (p.can('delete_documents', x)) const PopupMenuDivider(),
-                if (p.can('delete_documents', x) && p.can('edit_documents', x)) menuItem('archive', x['is_archived'] == true ? Lucide.archiveRestore : Lucide.archive, x['is_archived'] == true ? 'Unarchive' : 'Archive'),
+                if (p.can('delete_documents', x) && p.can('edit_documents', x))
+                  menuItem('archive', x['is_archived'] == true ? Lucide.archiveRestore : Lucide.archive, x['is_archived'] == true ? 'Unarchive' : 'Archive'),
                 if (p.can('delete_documents', x)) menuItem('delete', Lucide.trash2, 'Delete', danger: true),
               ];
             },
@@ -329,9 +487,12 @@ class _VaultScreenState extends State<VaultScreen> {
 
   Future<void> _toggleAction(Map a) async {
     try {
-      await mustChange(db.from('vault_actions').update(a['is_done'] == true
-          ? {'is_done': false, 'done_at': null, 'done_by': null}
-          : {'is_done': true, 'done_at': DateTime.now().toUtc().toIso8601String(), 'done_by': AppSession.instance.user!.id}).eq('id', a['id']));
+      await mustChange(db
+          .from('vault_actions')
+          .update(a['is_done'] == true
+              ? {'is_done': false, 'done_at': null, 'done_by': null}
+              : {'is_done': true, 'done_at': DateTime.now().toUtc().toIso8601String(), 'done_by': AppSession.instance.user!.id})
+          .eq('id', a['id']));
       toast(a['is_done'] == true ? 'Marked as pending' : 'Marked as done');
     } catch (e) {
       toastError(e);
@@ -388,7 +549,8 @@ Future<bool> vaultDocAction(BuildContext context, VaultData d, Map<String, dynam
     case 'delete':
       if (!await confirm(context, 'Delete this document?', message: tr('It moves to the Recycle Bin.'), danger: true)) return false;
       try {
-        await mustChange(db.from('vault_documents').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', doc['id']));
+        await mustChange(db.from('vault_documents').update(
+            {'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', doc['id']));
         toast('Document deleted');
         return true;
       } catch (e) {
@@ -416,7 +578,11 @@ void vaultTxnDetail(BuildContext context, VaultData d, Map<String, dynamic> x, V
           ]),
         ]),
         const SizedBox(height: 12),
-        if (x['receipt_path'] != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: () => openVaultFile('${x['receipt_path']}'), icon: const Icon(Lucide.receipt, size: 16), label: Text(tr('Open receipt')))),
+        if (x['receipt_path'] != null)
+          Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: OutlinedButton.icon(
+                  onPressed: () => openVaultFile('${x['receipt_path']}'), icon: const Icon(Lucide.receipt, size: 16), label: Text(tr('Open receipt')))),
         Row(children: [
           if (d.perms.can('edit_transactions'))
             Expanded(
@@ -498,13 +664,18 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         ),
       );
 
-  Widget _acc(String k, IconData icon, String title, String summary, List<Widget> children) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  Widget _acc(String k, IconData icon, String title, String summary, List<Widget> children) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
           onTap: () => setState(() => open = open == k ? null : k),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(children: [
-              Container(width: 32, height: 32, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.soft), child: Icon(icon, size: 15, color: AppColors.muted)),
+              Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.soft),
+                  child: Icon(icon, size: 15, color: AppColors.muted)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -516,7 +687,8 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
             ]),
           ),
         ),
-        if (open == k) Padding(padding: const EdgeInsets.fromLTRB(14, 2, 14, 14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+        if (open == k)
+          Padding(padding: const EdgeInsets.fromLTRB(14, 2, 14, 14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
         Divider(height: 1, color: AppColors.border.withValues(alpha: .6)),
       ]);
 
@@ -532,7 +704,11 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 14, color: AppColors.primary), const SizedBox(width: 5), Text(tr(text), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary))]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 14, color: AppColors.primary),
+                const SizedBox(width: 5),
+                Text(tr(text), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary))
+              ]),
             ),
           ),
         ),
@@ -547,7 +723,9 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
     final pending = actions.where((a) => a['is_done'] != true).toList()..sort((a, b) => or(a['due_date'], '9999').compareTo(or(b['due_date'], '9999')));
     final txns = d.txns.where((t) => t['document_id'] == doc['id']).toList();
     final fav = d.favorites.contains(doc['id']), s = docStatus(doc);
-    final edit = p.can('edit_documents', doc), hasFile = or(current?['file_path'], '').isNotEmpty, mayOpen = hasFile && (p.can('view_details', doc) || p.can('download', doc));
+    final edit = p.can('edit_documents', doc),
+        hasFile = or(current?['file_path'], '').isNotEmpty,
+        mayOpen = hasFile && (p.can('view_details', doc) || p.can('download', doc));
     String who(dynamic id) => id == null ? '—' : d.users['$id'] ?? '—';
     final cat = doc['category_id'] == null ? null : d.catName(doc['category_id']), shop = doc['shop_id'] == null ? null : d.shopName(doc['shop_id']);
     final next = nextReminder(doc), tags = (doc['tags'] as List? ?? []).map((x) => '$x').toList();
@@ -563,7 +741,8 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         alert = (text: tr('Renewal fee pending'), c: AppColors.warning, button: p.can('add_transactions') ? 'Add Payment' : null, onTap: () => _do('txn'));
       } else if (due != null && due <= 7) {
         alert = (
-          text: '${pending.first['action_type']} · ${due < 0 ? '${tr('overdue')} ${-due} ${tr('days')}' : due == 0 ? tr('due today') : '${tr('due in')} $due ${tr('days')}'}',
+          text:
+              '${pending.first['action_type']} · ${due < 0 ? '${tr('overdue')} ${-due} ${tr('days')}' : due == 0 ? tr('due today') : '${tr('due in')} $due ${tr('days')}'}',
           c: due < 0 ? AppColors.danger : AppColors.warning,
           button: edit ? 'Mark Complete' : null,
           onTap: () async {
@@ -575,13 +754,26 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
     }
     return ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 20), children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(width: 44, height: 44, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .1)), child: Icon(Lucide.fileText, size: 20, color: AppColors.primary)),
+        Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .1)),
+            child: Icon(Lucide.fileText, size: 20, color: AppColors.primary)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${doc['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 16, fontWeight: FontWeight.w700, height: 1.2)),
+            Text('${doc['name']}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 16, fontWeight: FontWeight.w700, height: 1.2)),
             const SizedBox(height: 2),
-            Text([if (cat != null) cat, if (shop != null) shop].join(' • ').isEmpty ? tr('Uncategorized') : [if (cat != null) cat, if (shop != null) shop].join(' • '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(
+                [if (cat != null) cat, if (shop != null) shop].join(' • ').isEmpty
+                    ? tr('Uncategorized')
+                    : [if (cat != null) cat, if (shop != null) shop].join(' • '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 5),
             Wrap(spacing: 6, children: [
               TonePill(tr(statusText(doc)), statusColor(s), filled: true),
@@ -608,7 +800,10 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                   : Column(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Lucide.fileText, size: 34, color: AppColors.muted),
                       const SizedBox(height: 8),
-                      Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(or(current?['file_name'], tr('File')), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(or(current?['file_name'], tr('File')),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                       const SizedBox(height: 4),
                       Text(tr('Open'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
                     ]),
@@ -630,11 +825,14 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         Container(
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.fromLTRB(12, 7, 7, 7),
-          decoration: BoxDecoration(color: alert.c.withValues(alpha: .1), borderRadius: BorderRadius.circular(16), border: Border.all(color: alert.c.withValues(alpha: .35))),
+          decoration: BoxDecoration(
+              color: alert.c.withValues(alpha: .1), borderRadius: BorderRadius.circular(16), border: Border.all(color: alert.c.withValues(alpha: .35))),
           child: Row(children: [
             Icon(Lucide.bell, size: 16, color: alert.c),
             const SizedBox(width: 9),
-            Expanded(child: Text(alert.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: alert.c))),
+            Expanded(
+                child: Text(alert.text,
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: alert.c))),
             if (alert.button != null) TextButton(onPressed: alert.onTap, child: Text(tr(alert.button!), style: const TextStyle(fontSize: 12))),
           ]),
         ),
@@ -645,7 +843,8 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         child: Material(
           type: MaterialType.transparency,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _acc('overview', Lucide.folderOpen, 'Overview', [doc['expiry_date'] == null ? tr('No expiry') : fmtDate(doc['expiry_date']), if (shop != null) shop, if (cat != null) cat].join(' • '), [
+            _acc('overview', Lucide.folderOpen, 'Overview',
+                [doc['expiry_date'] == null ? tr('No expiry') : fmtDate(doc['expiry_date']), if (shop != null) shop, if (cat != null) cat].join(' • '), [
               FactList([
                 ('Status', tr(statusText(doc))),
                 if (or(doc['doc_number'], '').isNotEmpty) ('Document No.', '${doc['doc_number']}'),
@@ -655,46 +854,60 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                 if (doc['issue_date'] != null) ('Issue Date', fmtDate(doc['issue_date'])),
                 ('Expiry Date', doc['expiry_date'] == null ? tr('No expiry') : fmtDate(doc['expiry_date'])),
                 if (days != null) ('Remaining', days < 0 ? '${-days} ${tr('days ago')}' : '$days ${tr('days left')}'),
-                if (doc['renewal_date'] != null) ('Last Renewed', '${fmtDate(doc['renewal_date'])}${toNum(renewed?['renewal_cost']) > 0 ? ' · ${sar(renewed!['renewal_cost'])}' : ''}'),
+                if (doc['renewal_date'] != null)
+                  ('Last Renewed', '${fmtDate(doc['renewal_date'])}${toNum(renewed?['renewal_cost']) > 0 ? ' · ${sar(renewed!['renewal_cost'])}' : ''}'),
                 if (doc['responsible_user_id'] != null) ('Responsible', who(doc['responsible_user_id'])),
               ]),
             ]),
-            _acc('rem', Lucide.bell, 'Reminders & Actions', '${next == null ? tr('No reminders') : '${tr('Next')} ${fmtDate(next)}'} • ${pending.isEmpty ? tr('No pending action') : '${pending.length} ${tr('pending actions')}'}', [
-              const Align(alignment: Alignment.centerLeft, child: SmallCaps('Reminder schedule')),
-              const SizedBox(height: 6),
-              if (reminderDates(doc).isEmpty) _none('No reminders configured') else Wrap(spacing: 6, runSpacing: 6, children: [for (final r in reminderDates(doc)) TonePill(fmtDate(r), AppColors.muted)]),
-              const SizedBox(height: 12),
-              const Align(alignment: Alignment.centerLeft, child: SmallCaps('Actions')),
-              const SizedBox(height: 4),
-              if (actions.isEmpty) _none('No actions'),
-              for (final a in actions)
-                Row(children: [
-                  Expanded(
-                    child: CheckLine(
-                      '${a['action_type']}',
-                      a['is_done'] == true,
-                      edit
-                          ? (_) async {
-                              await widget.onToggleAction(a);
-                              await _refresh();
-                            }
-                          : null,
-                      sub: [a['due_date'] == null ? tr('No due date') : '${tr('Due')} ${fmtDate(a['due_date'])}', if (a['responsible_user_id'] != null) who(a['responsible_user_id']), if (or(a['notes'], '').isNotEmpty) '${a['notes']}'].join(' · '),
-                    ),
-                  ),
-                  if (edit)
-                    InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () async {
-                        if (await vaultActionForm(context, d, doc, action: a)) await _refresh();
-                      },
-                      child: Padding(padding: const EdgeInsets.all(9), child: Icon(Lucide.pencil, size: 14, color: AppColors.muted)),
-                    ),
+            _acc(
+                'rem',
+                Lucide.bell,
+                'Reminders & Actions',
+                '${next == null ? tr('No reminders') : '${tr('Next')} ${fmtDate(next)}'} • ${pending.isEmpty ? tr('No pending action') : '${pending.length} ${tr('pending actions')}'}',
+                [
+                  const Align(alignment: Alignment.centerLeft, child: SmallCaps('Reminder schedule')),
+                  const SizedBox(height: 6),
+                  if (reminderDates(doc).isEmpty)
+                    _none('No reminders configured')
+                  else
+                    Wrap(spacing: 6, runSpacing: 6, children: [for (final r in reminderDates(doc)) TonePill(fmtDate(r), AppColors.muted)]),
+                  const SizedBox(height: 12),
+                  const Align(alignment: Alignment.centerLeft, child: SmallCaps('Actions')),
+                  const SizedBox(height: 4),
+                  if (actions.isEmpty) _none('No actions'),
+                  for (final a in actions)
+                    Row(children: [
+                      Expanded(
+                        child: CheckLine(
+                          '${a['action_type']}',
+                          a['is_done'] == true,
+                          edit
+                              ? (_) async {
+                                  await widget.onToggleAction(a);
+                                  await _refresh();
+                                }
+                              : null,
+                          sub: [
+                            a['due_date'] == null ? tr('No due date') : '${tr('Due')} ${fmtDate(a['due_date'])}',
+                            if (a['responsible_user_id'] != null) who(a['responsible_user_id']),
+                            if (or(a['notes'], '').isNotEmpty) '${a['notes']}'
+                          ].join(' · '),
+                        ),
+                      ),
+                      if (edit)
+                        InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () async {
+                            if (await vaultActionForm(context, d, doc, action: a)) await _refresh();
+                          },
+                          child: Padding(padding: const EdgeInsets.all(9), child: Icon(Lucide.pencil, size: 14, color: AppColors.muted)),
+                        ),
+                    ]),
+                  if (edit) _link(Lucide.plus, 'Add Action', () => _do('action')),
                 ]),
-              if (edit) _link(Lucide.plus, 'Add Action', () => _do('action')),
-            ]),
             if (p.can('view_transactions'))
-              _acc('txn', Lucide.receipt, 'Transactions', txns.isEmpty ? tr('No linked transactions') : '${txns.length} • ${sar(txns.fold<double>(0, (a, t) => a + toNum(t['amount'])))}', [
+              _acc('txn', Lucide.receipt, 'Transactions',
+                  txns.isEmpty ? tr('No linked transactions') : '${txns.length} • ${sar(txns.fold<double>(0, (a, t) => a + toNum(t['amount'])))}', [
                 if (txns.isEmpty) _none('No transactions linked'),
                 for (final t in txns)
                   InkWell(
@@ -704,21 +917,30 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${t['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                            Text([fmtDate(t['txn_date']), if (or(t['party'], '').isNotEmpty) '${t['party']}', '${t['payment_method']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                            Text('${t['title']}',
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                            Text([fmtDate(t['txn_date']), if (or(t['party'], '').isNotEmpty) '${t['party']}', '${t['payment_method']}'].join(' · '),
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
-                        Text(sar(t['amount']), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger)),
+                        Text(sar(t['amount']),
+                            style:
+                                TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger)),
                       ]),
                     ),
                   ),
                 if (p.can('add_transactions')) _link(Lucide.plus, 'Add Transaction', () => _do('txn')),
               ]),
-            _acc('notes', Lucide.tags, 'Notes & Tags', [if (tags.isNotEmpty) '${tags.length} ${tr('tags')}', tr(or(doc['notes'], '').isEmpty ? 'No notes' : 'Notes available')].join(' • '), [
-              if (tags.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 6, runSpacing: 6, children: [for (final t in tags) TonePill(t, AppColors.primary, filled: true)])),
+            _acc('notes', Lucide.tags, 'Notes & Tags',
+                [if (tags.isNotEmpty) '${tags.length} ${tr('tags')}', tr(or(doc['notes'], '').isEmpty ? 'No notes' : 'Notes available')].join(' • '), [
+              if (tags.isNotEmpty)
+                Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Wrap(spacing: 6, runSpacing: 6, children: [for (final t in tags) TonePill(t, AppColors.primary, filled: true)])),
               if (or(doc['notes'], '').isEmpty) _none('No notes added yet.') else Text('${doc['notes']}', style: const TextStyle(fontSize: 14)),
             ]),
-            _acc('ver', Lucide.history, 'Versions & Files', older.isEmpty ? tr(versions.isEmpty ? 'No file' : 'Original version') : '${tr('Current')} + ${older.length} ${tr('previous')}', [
+            _acc('ver', Lucide.history, 'Versions & Files',
+                older.isEmpty ? tr(versions.isEmpty ? 'No file' : 'Original version') : '${tr('Current')} + ${older.length} ${tr('previous')}', [
               if (current != null)
                 FactList([
                   ('File', or(current['file_name'], tr('No file'))),
@@ -731,17 +953,32 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(or(v['version_label'], tr('Version')), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      Text([fmtDate(v['created_at']), who(v['created_by']), if (v['expiry_date'] != null) 'exp ${fmtDate(v['expiry_date'])}', if (toNum(v['renewal_cost']) > 0) sar(v['renewal_cost'])].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text(
+                          [
+                            fmtDate(v['created_at']),
+                            who(v['created_by']),
+                            if (v['expiry_date'] != null) 'exp ${fmtDate(v['expiry_date'])}',
+                            if (toNum(v['renewal_cost']) > 0) sar(v['renewal_cost'])
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
-                  if (or(v['file_path'], '').isNotEmpty && p.can('download', doc)) IconButton(tooltip: tr('Download'), icon: const Icon(Lucide.download, size: 17), onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),
+                  if (or(v['file_path'], '').isNotEmpty && p.can('download', doc))
+                    IconButton(
+                        tooltip: tr('Download'),
+                        icon: const Icon(Lucide.download, size: 17),
+                        onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),
                 ]),
             ]),
             _acc('access', Lucide.lock, 'Access & Security', tr(doc['is_sensitive'] == true ? 'Restricted' : 'Standard Access'), [
               FactList([
                 ('Access', tr(doc['is_sensitive'] == true ? 'Restricted / Sensitive' : 'Standard')),
-                if (doc['is_sensitive'] == true) ('Roles', (doc['allowed_roles'] as List? ?? []).isEmpty ? tr('Admins only') : (doc['allowed_roles'] as List).join(', ')),
-                if (doc['is_sensitive'] == true) ('Users', (doc['allowed_users'] as List? ?? []).isEmpty ? '—' : (doc['allowed_users'] as List).map(who).join(', ')),
+                if (doc['is_sensitive'] == true)
+                  ('Roles', (doc['allowed_roles'] as List? ?? []).isEmpty ? tr('Admins only') : (doc['allowed_roles'] as List).join(', ')),
+                if (doc['is_sensitive'] == true)
+                  ('Users', (doc['allowed_users'] as List? ?? []).isEmpty ? '—' : (doc['allowed_users'] as List).map(who).join(', ')),
               ]),
               _none(doc['is_sensitive'] == true
                   ? "Admins and the uploader always have access. Download and share follow each person's Company Vault permissions."
@@ -761,10 +998,16 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         const SizedBox(height: 14),
         Row(children: [
           if (edit) ...[
-            Expanded(child: OutlinedButton.icon(onPressed: () => _do('archive'), icon: Icon(doc['is_archived'] == true ? Lucide.archiveRestore : Lucide.archive, size: 16), label: Text(tr(doc['is_archived'] == true ? 'Unarchive' : 'Archive')))),
+            Expanded(
+                child: OutlinedButton.icon(
+                    onPressed: () => _do('archive'),
+                    icon: Icon(doc['is_archived'] == true ? Lucide.archiveRestore : Lucide.archive, size: 16),
+                    label: Text(tr(doc['is_archived'] == true ? 'Unarchive' : 'Archive')))),
             const SizedBox(width: 12),
           ],
-          Expanded(child: FilledButton.icon(style: solidButton(AppColors.danger), onPressed: () => _do('delete'), icon: const Icon(Lucide.trash2, size: 16), label: Text(tr('Delete')))),
+          Expanded(
+              child: FilledButton.icon(
+                  style: solidButton(AppColors.danger), onPressed: () => _do('delete'), icon: const Icon(Lucide.trash2, size: 16), label: Text(tr('Delete')))),
         ]),
       ],
     ]);
@@ -799,7 +1042,11 @@ Widget _dateBtn(BuildContext c, String label, String? v, void Function(String?) 
         FormLabel(label),
         Row(children: [
           Expanded(child: DateField(future: true, label: '', value: v ?? '', onChanged: set)),
-          if (v != null && v.isNotEmpty) InkWell(customBorder: const CircleBorder(), onTap: () => set(null), child: Padding(padding: const EdgeInsets.all(9), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
+          if (v != null && v.isNotEmpty)
+            InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => set(null),
+                child: Padding(padding: const EdgeInsets.all(9), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
         ]),
       ]),
     );

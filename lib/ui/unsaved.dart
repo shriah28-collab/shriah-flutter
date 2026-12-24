@@ -91,7 +91,8 @@ class UnsavedGuardState extends State<UnsavedGuard> {
     if (!dirty) return true;
     if (_asking) return false;
     _asking = true;
-    final yes = await confirm(context, 'Leave without saving?', message: 'What you typed here is not saved yet.', ok: 'Leave', danger: true, icon: Lucide.triangleAlert);
+    final yes = await confirm(context, 'Leave without saving?',
+        message: 'What you typed here is not saved yet.', ok: 'Leave', danger: true, icon: Lucide.triangleAlert);
     _asking = false;
     if (yes) forget();
     return yes;

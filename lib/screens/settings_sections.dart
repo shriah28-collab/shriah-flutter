@@ -18,15 +18,34 @@ import '../core/image_store.dart';
 import '../core/calc.dart';
 
 const landingPages = [
-  ['summary', 'Home / Summary'], ['shop', 'Shop'], ['reports', 'Reports'], ['daily-closing', 'Daily Closing'], ['ai-insights', 'ShRiAh AI (Ask AI)'],
-  ['employees', 'Employees'], ['company-transactions', 'Company Transactions'], ['settings', 'Settings'], ['store-admin', 'WholeSale'],
-  ['sales-return', 'Sales Returns'], ['my-expenses', 'My Wallet (Employee)'], ['employee-expenses', 'Employee Wallet (Admin)'], ['price-compare', 'Price Compare'],
-  ['company-vault', 'Company Vault'], ['purchase-tax', 'Purchase Tax Management'], ['daily-report', 'Daily Report'], ['invoice-settings', 'Manage Invoice Settings'],
+  ['summary', 'Home / Summary'],
+  ['shop', 'Shop'],
+  ['reports', 'Reports'],
+  ['daily-closing', 'Daily Closing'],
+  ['ai-insights', 'ShRiAh AI (Ask AI)'],
+  ['employees', 'Employees'],
+  ['company-transactions', 'Company Transactions'],
+  ['settings', 'Settings'],
+  ['store-admin', 'WholeSale'],
+  ['sales-return', 'Sales Returns'],
+  ['my-expenses', 'My Wallet (Employee)'],
+  ['employee-expenses', 'Employee Wallet (Admin)'],
+  ['price-compare', 'Price Compare'],
+  ['company-vault', 'Company Vault'],
+  ['purchase-tax', 'Purchase Tax Management'],
+  ['daily-report', 'Daily Report'],
+  ['invoice-settings', 'Manage Invoice Settings'],
 ];
 
 const _generalDefault = {
-  'displayName': 'ShRiAh', 'language': 'en', 'timezone': 'Asia/Riyadh', 'dateFormat': 'dd/MM/yyyy', 'timeFormat': '12',
-  'numberLocale': 'en-GB', 'currencyDisplay': 'code', 'landingPage': 'summary',
+  'displayName': 'ShRiAh',
+  'language': 'en',
+  'timezone': 'Asia/Riyadh',
+  'dateFormat': 'dd/MM/yyyy',
+  'timeFormat': '12',
+  'numberLocale': 'en-GB',
+  'currencyDisplay': 'code',
+  'landingPage': 'summary',
 };
 
 /// Pull this login's appearance (Classic / New UI, palette, text size) from app_user_preferences.
@@ -34,7 +53,8 @@ Future<void> syncUiPrefs() async {
   try {
     final p = await loadUserPrefs();
     final ap = (p['appearance'] as Map?) ?? {};
-    await UiPrefs.instance.apply(ui: '${ap['ui'] ?? 'classic'}', palette: '${ap['palette'] ?? 'default'}', fontSize: '${ap['fontSize'] ?? UiPrefs.instance.fontSize}');
+    await UiPrefs.instance
+        .apply(ui: '${ap['ui'] ?? 'classic'}', palette: '${ap['palette'] ?? 'default'}', fontSize: '${ap['fontSize'] ?? UiPrefs.instance.fontSize}');
   } catch (e, st) {
     logError('settings_sections:32', e, st);
   }
@@ -51,14 +71,16 @@ Future<void> saveUserPrefs(Map<String, dynamic> prefs) async {
 
 Widget _select(String label, String value, List<List<String>> opts, ValueChanged<String>? on) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Labeled(tr(label), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
-        key: ValueKey('$label/$value'),
-        isExpanded: true,
-        initialValue: opts.any((o) => o[0] == value) ? value : opts.first[0],
-        decoration: InputDecoration(),
-        items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
-        onChanged: on == null ? null : (v) => on(v ?? opts.first[0]),
-      )),
+      child: Labeled(tr(label),
+          child: DropdownButtonFormField<String>(
+            icon: const Icon(Lucide.chevronDown, size: 16),
+            key: ValueKey('$label/$value'),
+            isExpanded: true,
+            initialValue: opts.any((o) => o[0] == value) ? value : opts.first[0],
+            decoration: InputDecoration(),
+            items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
+            onChanged: on == null ? null : (v) => on(v ?? opts.first[0]),
+          )),
     );
 
 class GeneralSettingsScreen extends StatefulWidget {
@@ -126,7 +148,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       bottomNavigationBar: admin
           ? FooterBar([
               OutlinedButton.icon(
-                onPressed: busy ? null : () => setState(() { draft = {..._generalDefault}; _name.text = '${draft['displayName']}'; }),
+                onPressed: busy
+                    ? null
+                    : () => setState(() {
+                          draft = {..._generalDefault};
+                          _name.text = '${draft['displayName']}';
+                        }),
                 icon: const Icon(Lucide.rotateCcw, size: 16),
                 label: FitText(tr('Reset to default')),
               ),
@@ -149,10 +176,37 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr('How dates, times, numbers and money are shown across the app.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 8),
-            _select('Default language', '${draft['language']}', const [['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']], admin ? (v) => ch('language', v) : null),
-            _select('Display timezone', '${draft['timezone']}', [for (final z in ['Asia/Riyadh', 'Asia/Dhaka', 'UTC', 'Europe/London', 'America/New_York']) [z, z]], admin ? (v) => ch('timezone', v) : null),
-            _select('Number formatting', '${draft['numberLocale']}', [for (final z in ['en-GB', 'en-US', 'ar-SA', 'bn-BD']) [z, z]], admin ? (v) => ch('numberLocale', v) : null),
-            _select('Currency display (SAR)', '${draft['currencyDisplay']}', const [['code', 'Currency code'], ['symbol', 'Currency symbol']], admin ? (v) => ch('currencyDisplay', v) : null),
+            _select(
+                'Default language',
+                '${draft['language']}',
+                const [
+                  ['en', 'English'],
+                  ['bn', 'বাংলা'],
+                  ['ar', 'العربية']
+                ],
+                admin ? (v) => ch('language', v) : null),
+            _select(
+                'Display timezone',
+                '${draft['timezone']}',
+                [
+                  for (final z in ['Asia/Riyadh', 'Asia/Dhaka', 'UTC', 'Europe/London', 'America/New_York']) [z, z]
+                ],
+                admin ? (v) => ch('timezone', v) : null),
+            _select(
+                'Number formatting',
+                '${draft['numberLocale']}',
+                [
+                  for (final z in ['en-GB', 'en-US', 'ar-SA', 'bn-BD']) [z, z]
+                ],
+                admin ? (v) => ch('numberLocale', v) : null),
+            _select(
+                'Currency display (SAR)',
+                '${draft['currencyDisplay']}',
+                const [
+                  ['code', 'Currency code'],
+                  ['symbol', 'Currency symbol']
+                ],
+                admin ? (v) => ch('currencyDisplay', v) : null),
           ]),
         ),
         const SizedBox(height: 8),
@@ -166,7 +220,8 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               Text(draft['dateFormat'] == 'yyyy-MM-dd' ? '2026-11-01, 07:16 pm' : '01/11/2026, 07:16 pm', style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(draft['currencyDisplay'] == 'symbol' ? '﷼ 12,345.67' : 'SAR 12,345.67'),
               const SizedBox(height: 4),
-              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
         ),
@@ -239,7 +294,12 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         title: 'Language',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final o in const [[null, 'Default'], ['en', 'English'], ['bn', 'বাংলা'], ['ar', 'العربية']])
+            for (final o in const [
+              [null, 'Default'],
+              ['en', 'English'],
+              ['bn', 'বাংলা'],
+              ['ar', 'العربية']
+            ])
               ChoicePill(label: Text(tr('${o[1]}')), selected: lang == o[0], onSelected: (_) => _setLang(o[0])),
           ]),
           const SizedBox(height: 4),
@@ -252,7 +312,10 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         child: ListenableBuilder(
           listenable: UiPrefs.instance,
           builder: (_, __) => Row(children: [
-            for (final o in const [['classic', 'Classic', 'Current look'], ['new', 'New UI', 'Aurora · modern']])
+            for (final o in const [
+              ['classic', 'Classic', 'Current look'],
+              ['new', 'New UI', 'Aurora · modern']
+            ])
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(3),
@@ -272,7 +335,15 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         child: ListenableBuilder(
           listenable: UiPrefs.instance,
           builder: (_, __) => Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final o in const [['default', 'Default'], ['plum', 'Plum & Cream'], ['sage', 'Sage'], ['ocean', 'Ocean Teal'], ['terracotta', 'Terracotta'], ['slate', 'Slate Blue'], ['rose', 'Rose Wine']])
+            for (final o in const [
+              ['default', 'Default'],
+              ['plum', 'Plum & Cream'],
+              ['sage', 'Sage'],
+              ['ocean', 'Ocean Teal'],
+              ['terracotta', 'Terracotta'],
+              ['slate', 'Slate Blue'],
+              ['rose', 'Rose Wine']
+            ])
               ChoicePill(
                 avatar: CircleAvatar(backgroundColor: palettes[o[0]]?.primary ?? const Color(0xFF14B8A6), radius: 8),
                 label: Text(tr(o[1])),
@@ -288,7 +359,11 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
         child: ListenableBuilder(
           listenable: UiPrefs.instance,
           builder: (_, __) => Wrap(spacing: 6, children: [
-            for (final o in const [['small', 'Small'], ['standard', 'Standard'], ['large', 'Large']])
+            for (final o in const [
+              ['small', 'Small'],
+              ['standard', 'Standard'],
+              ['large', 'Large']
+            ])
               ChoicePill(label: Text(tr(o[1])), selected: UiPrefs.instance.fontSize == o[0], onSelected: (_) => _setFont(o[0])),
           ]),
         ),
@@ -317,12 +392,23 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     });
   }
 
-  Map<String, dynamic> get _n => {'enabled': true, 'push': true, 'transaction': true, 'security': true, 'backup': true, 'system': true, ...((prefs?['notifications'] as Map?) ?? {}).cast<String, dynamic>()};
+  Map<String, dynamic> get _n => {
+        'enabled': true,
+        'push': true,
+        'transaction': true,
+        'security': true,
+        'backup': true,
+        'system': true,
+        ...((prefs?['notifications'] as Map?) ?? {}).cast<String, dynamic>()
+      };
 
   Future<void> _change(String k, bool v) async {
     setState(() => busy = true);
     try {
-      final next = {...?prefs, 'notifications': {..._n, k: v}};
+      final next = {
+        ...?prefs,
+        'notifications': {..._n, k: v}
+      };
       await saveUserPrefs(next);
       prefs = next;
       toast('Notification preference saved');
@@ -364,7 +450,10 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${tr('Order')} #${n.orderNumber} · ${n.customer}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
+                        Text('${tr('Order')} #${n.orderNumber} · ${n.customer}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 14, fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
                         Text('${tr('Transaction')} · ${tr(n.read ? 'Read' : 'Unread')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
@@ -431,14 +520,16 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
                       tr('Without internet you can keep adding Shop, Wholesale, Employee expense / My Wallet and Price Compare entries. They are saved on this phone and sent automatically when the internet returns. Tap Download for offline once a day while online so every list is available offline.'),
                       style: TextStyle(color: AppColors.muted, fontSize: 13)),
                   const SizedBox(height: 6),
-                  Text(tr('Anything else (reports, settings, user and permission changes, deleting records) needs internet.'), style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                  Text(tr('Anything else (reports, settings, user and permission changes, deleting records) needs internet.'),
+                      style: TextStyle(color: AppColors.muted, fontSize: 12)),
                 ]),
               ),
             ),
             const OfflineDownloadCard(),
             Panel(
               child: Column(children: [
-                KV('Connection', online == null ? tr('Checking…') : tr(online! ? 'Online' : 'Offline'), bold: true, color: online == false ? AppColors.danger : AppColors.success),
+                KV('Connection', online == null ? tr('Checking…') : tr(online! ? 'Online' : 'Offline'),
+                    bold: true, color: online == false ? AppColors.danger : AppColors.success),
                 KV('Entries waiting to send', '${q.pending}'),
                 KV('Entries rejected by the server', '${q.failed}', color: q.failed > 0 ? AppColors.danger : null),
                 KV('Saved data copy on this phone', copyBytes == null ? '…' : '${(copyBytes! / 1024 / 1024).toStringAsFixed(1)} MB'),
@@ -447,12 +538,17 @@ class _OfflineSettingsScreenState extends State<OfflineSettingsScreen> {
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton.icon(onPressed: _check, icon: const Icon(Lucide.refreshCw), label: Text(tr('Refresh status'))),
-              OutlinedButton.icon(key: const Key('offline-open-list'), onPressed: () => showOfflineEntries(context), icon: const Icon(Lucide.list), label: Text(tr('Offline entries'))),
+              OutlinedButton.icon(
+                  key: const Key('offline-open-list'),
+                  onPressed: () => showOfflineEntries(context),
+                  icon: const Icon(Lucide.list),
+                  label: Text(tr('Offline entries'))),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                 onPressed: () async {
                   if (!await confirm(context, 'Clear saved data copy?',
-                      message: 'Removes the offline copy of lists and pages data from this device. Entries still waiting to be sent are NOT removed. The copy rebuilds while you use the app online.',
+                      message:
+                          'Removes the offline copy of lists and pages data from this device. Entries still waiting to be sent are NOT removed. The copy rebuilds while you use the app online.',
                       ok: 'Clear copy')) {
                     return;
                   }

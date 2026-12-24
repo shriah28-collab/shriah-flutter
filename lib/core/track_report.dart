@@ -81,7 +81,10 @@ double _sec(Pt a, Pt b) => b.t.difference(a.t).inMilliseconds / 1000;
 
 /// Drops fixes with a poor accuracy and keeps time order.
 List<Pt> cleanPoints(List<Pt> pts) {
-  final out = [for (final p in pts) if (p.acc == null || p.acc! <= maxAccuracyM) p];
+  final out = [
+    for (final p in pts)
+      if (p.acc == null || p.acc! <= maxAccuracyM) p
+  ];
   out.sort((a, b) => a.t.compareTo(b.t));
   return out;
 }

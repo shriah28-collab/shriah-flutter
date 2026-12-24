@@ -54,7 +54,10 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     final p = await SharedPreferences.getInstance();
     try {
       final s = jsonDecode(p.getString(_key) ?? '[]') as List;
-      if (s.isNotEmpty) list = [for (final r in s) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}];
+      if (s.isNotEmpty)
+        list = [
+          for (final r in s) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}
+        ];
     } catch (e, st) {
       logError('manual_payslips_screen:53', e, st);
     }
@@ -93,16 +96,41 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
   Map<String, dynamic>? get current => saved.where((b) => b['id'] == batchId).firstOrNull;
 
   Map<String, dynamic> _toSlip(Map<String, String> r) => {
-        'id': r['id'], 'employee_name': r['name']!.trim().isEmpty ? '-' : r['name']!.trim(), 'iqama': r['iqama']!.trim().isEmpty ? null : r['iqama']!.trim(),
-        'shop_id': r['shopId']!.isEmpty ? null : r['shopId'], 'shop_name': shopName(r).isEmpty ? null : shopName(r), 'month': widget.month,
-        'basic': _n(r['salary']), 'absent_days': 0, 'absence_deduction': 0, 'overtime_hours': 0, 'overtime_amount': _n(r['ot']), 'bonus': _n(r['bonus']),
-        'advance_deduction': _n(r['advance']), 'penalty': 0, 'net': net(r), 'status': 'pending', 'pay_method': 'cash', 'layout': 'manual',
-        'this_due': _n(r['thisDue']), 'old_due': _n(r['prev']),
+        'id': r['id'],
+        'employee_name': r['name']!.trim().isEmpty ? '-' : r['name']!.trim(),
+        'iqama': r['iqama']!.trim().isEmpty ? null : r['iqama']!.trim(),
+        'shop_id': r['shopId']!.isEmpty ? null : r['shopId'],
+        'shop_name': shopName(r).isEmpty ? null : shopName(r),
+        'month': widget.month,
+        'basic': _n(r['salary']),
+        'absent_days': 0,
+        'absence_deduction': 0,
+        'overtime_hours': 0,
+        'overtime_amount': _n(r['ot']),
+        'bonus': _n(r['bonus']),
+        'advance_deduction': _n(r['advance']),
+        'penalty': 0,
+        'net': net(r),
+        'status': 'pending',
+        'pay_method': 'cash',
+        'layout': 'manual',
+        'this_due': _n(r['thisDue']),
+        'old_due': _n(r['prev']),
       };
 
   List<Map<String, dynamic>> _summary(List<Map<String, String>> l) => [
         for (final r in l)
-          {'name': r['name']!.trim(), 'shop': shopName(r), 'iqama': r['iqama']!.trim(), 'salary': _n(r['salary']), 'ot': _n(r['ot']), 'bonus': _n(r['bonus']), 'thisDue': _n(r['thisDue']), 'oldDue': _n(r['prev']), 'deducted': _n(r['advance'])},
+          {
+            'name': r['name']!.trim(),
+            'shop': shopName(r),
+            'iqama': r['iqama']!.trim(),
+            'salary': _n(r['salary']),
+            'ot': _n(r['ot']),
+            'bonus': _n(r['bonus']),
+            'thisDue': _n(r['thisDue']),
+            'oldDue': _n(r['prev']),
+            'deducted': _n(r['advance'])
+          },
       ];
 
   Future<void> _print(List<Map<String, String>> l) async {
@@ -138,7 +166,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     safeSet(() => saving = false);
   }
 
-  List<Map<String, String>> _rowsOf(Map b) => [for (final r in (b['rows'] as List? ?? [])) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}];
+  List<Map<String, String>> _rowsOf(Map b) => [
+        for (final r in (b['rows'] as List? ?? [])) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}
+      ];
 
   void _open(Map<String, dynamic> b) {
     final rs = _rowsOf(b);
@@ -188,18 +218,29 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
   Widget build(BuildContext context) {
     final f = filled;
     final ql = q.toLowerCase();
-    final shown = list.where((r) => ql.isEmpty || r['name']!.toLowerCase().contains(ql) || shopName(r).toLowerCase().contains(ql) || r['iqama']!.contains(ql)).toList();
+    final shown =
+        list.where((r) => ql.isEmpty || r['name']!.toLowerCase().contains(ql) || shopName(r).toLowerCase().contains(ql) || r['iqama']!.contains(ql)).toList();
     return Scaffold(
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Manual pay slips')),
-          Text('${slipMonthLabel(widget.month)} · ${current != null ? '${tr('list')}: ${current!['title']} · ${tr('saved')} ✓' : tr('not saved yet')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('${slipMonthLabel(widget.month)} · ${current != null ? '${tr('list')}: ${current!['title']} · ${tr('saved')} ✓' : tr('not saved yet')}',
+              style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
         actions: [
           PopupMenuButton<String>(
             onSelected: (v) async {
-              if (v == 'new') _set(() { list = [_blank()]; batchId = null; _title.clear(); });
-              if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true)) _set(() { list = [_blank()]; batchId = null; });
+              if (v == 'new')
+                _set(() {
+                  list = [_blank()];
+                  batchId = null;
+                  _title.clear();
+                });
+              if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true))
+                _set(() {
+                  list = [_blank()];
+                  batchId = null;
+                });
             },
             itemBuilder: (_) => [menuItem('new', Lucide.plus, 'New empty list'), menuItem('clear', Lucide.trash2, 'Clear all', danger: true)],
           ),
@@ -210,25 +251,50 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Row(children: [
-                  Expanded(flex: 13, child: FilledButton.icon(onPressed: f.isEmpty ? null : () => _print(f), icon: const Icon(Lucide.printer, size: 18), label: Text('${tr('Print all')} (${f.length})'))),
+                  Expanded(
+                      flex: 13,
+                      child: FilledButton.icon(
+                          onPressed: f.isEmpty ? null : () => _print(f),
+                          icon: const Icon(Lucide.printer, size: 18),
+                          label: Text('${tr('Print all')} (${f.length})'))),
                   const SizedBox(width: 6),
-                  Expanded(flex: 10, child: OutlinedButton(onPressed: f.isEmpty ? null : () => shareManualSummaryPdf(_summary(f), widget.month).catchError((e) => toastError(e)), child: const Text('PDF'))),
+                  Expanded(
+                      flex: 10,
+                      child: OutlinedButton(
+                          onPressed: f.isEmpty ? null : () => shareManualSummaryPdf(_summary(f), widget.month).catchError((e) => toastError(e)),
+                          child: const Text('PDF'))),
                   const SizedBox(width: 6),
-                  Expanded(flex: 10, child: OutlinedButton(onPressed: f.isEmpty ? null : () => shareManualSummaryXlsx(_summary(f), widget.month).catchError((e) => toastError(e)), child: Text(tr('Excel')))),
+                  Expanded(
+                      flex: 10,
+                      child: OutlinedButton(
+                          onPressed: f.isEmpty ? null : () => shareManualSummaryXlsx(_summary(f), widget.month).catchError((e) => toastError(e)),
+                          child: Text(tr('Excel')))),
                 ]),
               ),
             )
           : null,
       body: ListView(padding: const EdgeInsets.all(12), children: [
         SegmentTabs(
-          items: [['slips', '${tr('Slips')} (${f.length})'], ['saved', '${tr('Saved lists')}${saved.isNotEmpty ? ' (${saved.length})' : ''}']],
+          items: [
+            ['slips', '${tr('Slips')} (${f.length})'],
+            ['saved', '${tr('Saved lists')}${saved.isNotEmpty ? ' (${saved.length})' : ''}']
+          ],
           value: view,
           onChanged: (s) => setState(() => view = s),
         ),
         const SizedBox(height: 10),
-        if (view == 'saved') ..._savedView() else ...[
+        if (view == 'saved')
+          ..._savedView()
+        else ...[
           Row(children: [
-            OutlinedButton.icon(onPressed: () { final b = _blank(); _set(() => list.add(b)); _edit(b); }, icon: const Icon(Lucide.plus), label: Text(tr('Add'))),
+            OutlinedButton.icon(
+                onPressed: () {
+                  final b = _blank();
+                  _set(() => list.add(b));
+                  _edit(b);
+                },
+                icon: const Icon(Lucide.plus),
+                label: Text(tr('Add'))),
             const SizedBox(width: 8),
             OutlinedButton.icon(onPressed: saving ? null : _save, icon: const Icon(Lucide.save), label: Text(tr(current != null ? 'Save changes' : 'Save'))),
           ]),
@@ -254,7 +320,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             ],
           ]),
           const SizedBox(height: 8),
-          TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, shop, iqama…')), onChanged: (v) => setState(() => q = v.trim())),
+          TextField(
+              decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, shop, iqama…')),
+              onChanged: (v) => setState(() => q = v.trim())),
           const SizedBox(height: 6),
           if (shown.isEmpty) EmptyState('No match'),
           for (final r in shown) _card(r),
@@ -272,7 +340,11 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${tr('To open type')} "Open"', style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              TextField(key: const Key('mp-pass'), decoration: const InputDecoration(hintText: 'Open'), autocorrect: false, onChanged: (v) => setState(() => pass = v)),
+              TextField(
+                  key: const Key('mp-pass'),
+                  decoration: const InputDecoration(hintText: 'Open'),
+                  autocorrect: false,
+                  onChanged: (v) => setState(() => pass = v)),
               const SizedBox(height: 4),
               Text(tr('Saved lists are closed. Type the word above to see them.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
@@ -283,13 +355,21 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     return [
       Row(children: [
         Expanded(child: Text(tr('Saved lists'), style: const TextStyle(fontWeight: FontWeight.w700))),
-        OutlinedButton.icon(onPressed: () => setState(() { pass = ''; view = 'slips'; }), icon: const Icon(Lucide.check, size: 16), label: Text(tr('Close'))),
+        OutlinedButton.icon(
+            onPressed: () => setState(() {
+                  pass = '';
+                  view = 'slips';
+                }),
+            icon: const Icon(Lucide.check, size: 16),
+            label: Text(tr('Close'))),
       ]),
       Panel(
         child: Padding(
           padding: EdgeInsets.zero,
           child: Column(children: [
-            TextField(controller: _title, decoration: InputDecoration(hintText: tr(current != null ? 'Rename current list (optional)' : 'Name for the list you save (optional)'))),
+            TextField(
+                controller: _title,
+                decoration: InputDecoration(hintText: tr(current != null ? 'Rename current list (optional)' : 'Name for the list you save (optional)'))),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(child: FilledButton(onPressed: saving ? null : _save, child: Text(tr(current != null ? 'Save changes' : 'Save list')))),
@@ -307,10 +387,12 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${(b['title'] ?? '').toString().isEmpty ? b['month'] : b['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}',
+                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 6),
               Row(children: [
-                Expanded(child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Lucide.calendarDays, size: 16), label: Text(tr('Next month')))),
+                Expanded(
+                    child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Lucide.calendarDays, size: 16), label: Text(tr('Next month')))),
                 const SizedBox(width: 6),
                 Expanded(child: OutlinedButton(onPressed: () => _open(b), child: Text(tr('Open')))),
                 IconButton(tooltip: tr('Delete'), color: AppColors.danger, icon: const Icon(Lucide.trash2), onPressed: () => _remove('${b['id']}')),
@@ -322,7 +404,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-        child: Text("📅 ${tr('Next month')}: ${tr("same employees (name, shop, iqama, phone), amounts empty, last month's Still due becomes this month's Old due.")}", style: const TextStyle(fontSize: 12)),
+        child: Text(
+            "📅 ${tr('Next month')}: ${tr("same employees (name, shop, iqama, phone), amounts empty, last month's Still due becomes this month's Old due.")}",
+            style: const TextStyle(fontSize: 12)),
       ),
     ];
   }
@@ -340,7 +424,11 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
               onTap: onTap,
-              child: Container(width: 34, height: 34, decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)), child: Icon(icon, size: 16, color: c ?? AppColors.foreground)),
+              child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
+                  child: Icon(icon, size: 16, color: c ?? AppColors.foreground)),
             ),
           ),
         );
@@ -350,21 +438,30 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       onTap: () => _edit(r),
       child: Column(children: [
         Row(children: [
-          Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .15)), child: Text(ini, style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700))),
+          Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary.withValues(alpha: .15)),
+              child: Text(ini, style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700))),
           const SizedBox(width: 11),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(nm.isEmpty ? tr('New employee') : nm, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              Text(sub.isEmpty ? tr('tap to fill details') : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(nm.isEmpty ? tr('New employee') : nm,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(sub.isEmpty ? tr('tap to fill details') : sub,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
           has
               ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(_m(net(r)), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  Text(still > 0 ? '${tr('due')} ${_m(still)}' : tr('no due'), style: TextStyle(fontSize: 12, color: still > 0 ? AppColors.danger : AppColors.success)),
+                  Text(still > 0 ? '${tr('due')} ${_m(still)}' : tr('no due'),
+                      style: TextStyle(fontSize: 12, color: still > 0 ? AppColors.danger : AppColors.success)),
                 ])
-              : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
+              : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'),
+                  style: const TextStyle(fontSize: 12, color: AppColors.warning)),
         ]),
         const SizedBox(height: 8),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -405,7 +502,8 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       );
 
   Future<void> _edit(Map<String, String> r) async {
-    await pushSheet(context, (_) => _SlipEditor(row: r, shops: widget.shops, onChanged: () => _set(() {}), onPrint: () => _print([r]), onSend: () => _sendPicture(r)));
+    await pushSheet(
+        context, (_) => _SlipEditor(row: r, shops: widget.shops, onChanged: () => _set(() {}), onPrint: () => _print([r]), onSend: () => _sendPicture(r)));
     safeSet(() {});
   }
 }
@@ -424,19 +522,21 @@ class _SlipEditorState extends State<_SlipEditor> {
 
   Widget _field(String label, String key, {TextInputType? kb, String? hint}) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Labeled(tr(label), child: TextFormField(
-          key: Key('mp-$key'),
-          initialValue: r[key],
-          keyboardType: kb,
-          decoration: InputDecoration(hintText: hint),
-          onChanged: (v) {
-            setState(() => r[key] = v);
-            widget.onChanged();
-          },
-        )),
+        child: Labeled(tr(label),
+            child: TextFormField(
+              key: Key('mp-$key'),
+              initialValue: r[key],
+              keyboardType: kb,
+              decoration: InputDecoration(hintText: hint),
+              onChanged: (v) {
+                setState(() => r[key] = v);
+                widget.onChanged();
+              },
+            )),
       );
 
-  Widget _two(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)]);
+  Widget _two(Widget a, Widget b) =>
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)]);
 
   @override
   Widget build(BuildContext context) {
@@ -447,10 +547,13 @@ class _SlipEditorState extends State<_SlipEditor> {
     return Scaffold(
       appBar: SheetBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
       bottomNavigationBar: FooterBar([
-          FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print'))),
-          OutlinedButton.icon(onPressed: widget.onSend, icon: Icon(Lucide.messageCircle, size: 16, color: AppColors.success), label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis)),
-          OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done'))),
-        ]),
+        FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print'))),
+        OutlinedButton.icon(
+            onPressed: widget.onSend,
+            icon: Icon(Lucide.messageCircle, size: 16, color: AppColors.success),
+            label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis)),
+        OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done'))),
+      ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 16), children: [
         BoxCard(title: 'Fixed (saved for every month)', children: [
           _field('Employee name', 'name'),
@@ -477,7 +580,8 @@ class _SlipEditorState extends State<_SlipEditor> {
             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
             child: Row(children: [
               Expanded(child: Text('${tr('Total due')} ${_m(totalDue)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
-              Text('${tr('Still due')} ${_m(still)}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: still > 0 ? AppColors.danger : AppColors.success)),
+              Text('${tr('Still due')} ${_m(still)}',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: still > 0 ? AppColors.danger : AppColors.success)),
             ]),
           ),
           const SizedBox(height: 10),

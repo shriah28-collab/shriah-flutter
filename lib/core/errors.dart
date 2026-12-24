@@ -35,10 +35,17 @@ const noInternet = 'No internet, or the connection is too slow. Check it and try
 const noPermission = "You don't have permission to do this.";
 
 bool isConnectionError(Object e) =>
-    e is SocketException || e is http.ClientException || e is HandshakeException || e is TimeoutException || e is HttpException || e is AuthRetryableFetchException;
+    e is SocketException ||
+    e is http.ClientException ||
+    e is HandshakeException ||
+    e is TimeoutException ||
+    e is HttpException ||
+    e is AuthRetryableFetchException;
 
 /// Text of a rule we wrote ourselves in the database ("Return qty for … exceeds remaining"), not of the database program.
-bool _ownWords(String m) => m.isNotEmpty && !RegExp(r'violates|permission denied|relation "|column "|row-level|syntax error|null value in|duplicate key', caseSensitive: false).hasMatch(m);
+bool _ownWords(String m) =>
+    m.isNotEmpty &&
+    !RegExp(r'violates|permission denied|relation "|column "|row-level|syntax error|null value in|duplicate key', caseSensitive: false).hasMatch(m);
 
 PlainError plainError(Object e) {
   if (e is InputError) return (text: e.message, detail: null);
@@ -55,7 +62,10 @@ PlainError plainError(Object e) {
     if (code == '23502') return (text: 'A needed field is empty.', detail: RegExp(r'column "(\w+)"').firstMatch(m)?.group(1)?.replaceAll('_', ' '));
     if (code == '23514' && !_ownWords(m)) {
       final c = RegExp(r'constraint "(\w+)"').firstMatch(m)?.group(1) ?? '';
-      return (text: c.contains('not_negative') || c.contains('amount') ? 'An amount cannot be negative.' : 'One of the values is not allowed here.', detail: null);
+      return (
+        text: c.contains('not_negative') || c.contains('amount') ? 'An amount cannot be negative.' : 'One of the values is not allowed here.',
+        detail: null
+      );
     }
     if (_byCode[code] case final t?) return (text: t, detail: null);
     if (code == '42501' && !_ownWords(m) || m.contains('row-level security') || m.startsWith('permission denied')) return (text: noPermission, detail: null);
@@ -67,7 +77,11 @@ PlainError plainError(Object e) {
     final d = e.details;
     final m = d is Map ? '${d['error'] ?? d['message'] ?? ''}' : '';
     if (m.isNotEmpty && _ownWords(m)) return (text: m, detail: null);
-    return e.status == 401 ? (text: 'Your sign-in has expired. Sign in again.', detail: null) : e.status == 403 ? (text: noPermission, detail: null) : (text: 'The server has a problem. Try again in a minute.', detail: null);
+    return e.status == 401
+        ? (text: 'Your sign-in has expired. Sign in again.', detail: null)
+        : e.status == 403
+            ? (text: noPermission, detail: null)
+            : (text: 'The server has a problem. Try again in a minute.', detail: null);
   }
   if (e is StorageException) {
     if (e.statusCode == '403' || e.message.contains('row-level')) return (text: noPermission, detail: null);
@@ -77,6 +91,7 @@ PlainError plainError(Object e) {
   if (e is AuthException) return (text: e.message, detail: null);
   final s = '$e'.replaceFirst(RegExp(r'^(Exception|Error|Bad state|FormatException): '), '');
   // A programming error ("type 'Null' is not a subtype of …") says nothing to the user.
-  if (e is Error || s.contains('is not a subtype') || s.contains('Null check operator')) return (text: 'Something went wrong on this page. The error was reported.', detail: null);
+  if (e is Error || s.contains('is not a subtype') || s.contains('Null check operator'))
+    return (text: 'Something went wrong on this page. The error was reported.', detail: null);
   return (text: s, detail: null);
 }

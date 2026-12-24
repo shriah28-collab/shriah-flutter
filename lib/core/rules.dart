@@ -24,28 +24,71 @@ class EntryRules {
   /// The rules could not be read and no earlier copy exists: every permission is off until they load.
   final bool locked;
   EntryRules(this.raw, this.admin, {this.locked = false});
-  EntryRules.unknown() : raw = const {}, admin = false, locked = true;
+  EntryRules.unknown()
+      : raw = const {},
+        admin = false,
+        locked = true;
 
   /// Same rule as the web: the server marks administrators; anything else is a normal user.
   factory EntryRules.fromServer(Map<String, dynamic> m) => EntryRules(m, m['admin'] == true);
 
   static const shopDefaults = <String, dynamic>{
     'types': {'sale': true, 'purchase': true, 'expense': true, 'withdraw': true},
-    'edit_days': null, 'delete_days': null, 'own_only': false, 'max_amount': null,
-    'delete_reason': false, 'lock_after_closing': false, 'work_from': null, 'work_to': null,
-    'view_cash': true, 'can_view_reports': true, 'can_export': true, 'view_days': null,
-    'negative_cash': 'off', 'idle_logout_min': null, 'require_pin': false,
+    'edit_days': null,
+    'delete_days': null,
+    'own_only': false,
+    'max_amount': null,
+    'delete_reason': false,
+    'lock_after_closing': false,
+    'work_from': null,
+    'work_to': null,
+    'view_cash': true,
+    'can_view_reports': true,
+    'can_export': true,
+    'view_days': null,
+    'negative_cash': 'off',
+    'idle_logout_min': null,
+    'require_pin': false,
   };
   static const moduleDefaults = <String, Map<String, dynamic>>{
-    'price_compare': {'delete_reason': false, 'delete_needs_approval': true, 'edit_needs_approval': true, 'can_add': true, 'can_edit': true, 'can_delete': true},
-    'purchase_tax': {
-      'edit_days': null, 'delete_days': null, 'max_amount': null, 'can_report': true, 'can_export': true, 'can_cash_in': true,
-      'needs_verify': true, 'sup_view': false, 'sup_add': false, 'sup_edit': false, 'sup_delete': false, 'sup_needs_approval': false,
+    'price_compare': {
+      'delete_reason': false,
+      'delete_needs_approval': true,
+      'edit_needs_approval': true,
+      'can_add': true,
+      'can_edit': true,
+      'can_delete': true
     },
-    'company_vault': {'delete_reason': false, 'delete_needs_approval': false, 'visible_categories': null, 'shop_scope': 'all', 'can_add': true, 'can_edit': true, 'can_delete': true},
+    'purchase_tax': {
+      'edit_days': null,
+      'delete_days': null,
+      'max_amount': null,
+      'can_report': true,
+      'can_export': true,
+      'can_cash_in': true,
+      'needs_verify': true,
+      'sup_view': false,
+      'sup_add': false,
+      'sup_edit': false,
+      'sup_delete': false,
+      'sup_needs_approval': false,
+    },
+    'company_vault': {
+      'delete_reason': false,
+      'delete_needs_approval': false,
+      'visible_categories': null,
+      'shop_scope': 'all',
+      'can_add': true,
+      'can_edit': true,
+      'can_delete': true
+    },
   };
 
-  dynamic _get(String k) => locked && shopDefaults[k] == true ? false : admin || !raw.containsKey(k) ? shopDefaults[k] : raw[k];
+  dynamic _get(String k) => locked && shopDefaults[k] == true
+      ? false
+      : admin || !raw.containsKey(k)
+          ? shopDefaults[k]
+          : raw[k];
   bool get viewCash => _get('view_cash') != false;
   bool get canExport => _get('can_export') != false;
   bool get canViewReports => _get('can_view_reports') != false;
@@ -105,8 +148,12 @@ bool handleEntryRuleError(Object err) {
     () async {
       try {
         await db.rpc('er_request_approval', params: {
-          '_action': a.group(1), '_entry': a.group(2)!.isEmpty ? null : a.group(2), '_type': a.group(3)!.isEmpty ? null : a.group(3),
-          '_amount': a.group(4)!.isEmpty ? null : num.tryParse(a.group(4)!), '_reason': parts[0].trim(), '_changes': changes,
+          '_action': a.group(1),
+          '_entry': a.group(2)!.isEmpty ? null : a.group(2),
+          '_type': a.group(3)!.isEmpty ? null : a.group(3),
+          '_amount': a.group(4)!.isEmpty ? null : num.tryParse(a.group(4)!),
+          '_reason': parts[0].trim(),
+          '_changes': changes,
         });
         toast('${tr('Sent to admin for approval')}: ${parts[0].trim()}. ${tr('After the admin approves, do the same action again.')}');
       } catch (e) {
@@ -134,7 +181,12 @@ Future<void> softDelete(String table, String id) async {
   final uid = AppSession.instance.user!.id;
   final r = await db.from('user_roles').select('role').eq('user_id', uid).eq('role', 'admin').maybeSingle();
   if (r == null) throw Exception('Only admins can delete or restore records');
-  final done = await db.from(table).update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': uid}).eq('id', id).eq('is_deleted', false).select('id');
+  final done = await db
+      .from(table)
+      .update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': uid})
+      .eq('id', id)
+      .eq('is_deleted', false)
+      .select('id');
   if (done.isEmpty) throw Exception('Nothing was deleted: it is already deleted or you may not delete it');
 }
 
@@ -154,7 +206,10 @@ Future<Map<String, String>> profileNames() async {
   final data = await db.from('profiles').select('id,full_name,username,email');
   _names = {
     for (final p in data)
-      '${p['id']}': ((p['full_name'] ?? '').toString().isNotEmpty ? p['full_name'] : ((p['username'] ?? '').toString().isNotEmpty ? p['username'] : (p['email'] ?? 'User'))).toString(),
+      '${p['id']}': ((p['full_name'] ?? '').toString().isNotEmpty
+              ? p['full_name']
+              : ((p['username'] ?? '').toString().isNotEmpty ? p['username'] : (p['email'] ?? 'User')))
+          .toString(),
   };
   _namesAt = DateTime.now();
   return _names!;
@@ -212,7 +267,10 @@ Future<void> showEditHistory(BuildContext context, String entityType, String ent
       const PopupTitle('Edit history'),
       Flexible(
         child: ListView(shrinkWrap: true, padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + MediaQuery.paddingOf(c).bottom), children: [
-          if (rows.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('No edits recorded yet.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted))),
+          if (rows.isEmpty)
+            Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tr('No edits recorded yet.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted))),
           for (final r in rows)
             Container(
               padding: const EdgeInsets.only(left: 12, bottom: 16),
@@ -227,12 +285,16 @@ Future<void> showEditHistory(BuildContext context, String entityType, String ent
                         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: .5, color: AppColors.muted)),
                   ),
                 ]),
-                Text('${tr('By')} ${r['changed_by'] == null ? tr('system') : names['${r['changed_by']}'] ?? '—'}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                Text('${tr('By')} ${r['changed_by'] == null ? tr('system') : names['${r['changed_by']}'] ?? '—'}',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
                 if (r['changes'] is Map && (r['changes'] as Map).isNotEmpty)
                   Container(
                     margin: const EdgeInsets.only(top: 8),
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
-                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .3), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                    decoration: BoxDecoration(
+                        color: AppColors.soft.withValues(alpha: .3),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border.withValues(alpha: .6))),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       for (final f in (r['changes'] as Map).entries)
                         Padding(
@@ -256,7 +318,18 @@ Future<void> showEditHistory(BuildContext context, String entityType, String ent
   );
 }
 
-const _historyFields = {'txn_date': 'Date', 'shop_id': 'Shop', 'cashier_id': 'Cashier', 'attachment_url': 'Attachment', 'pos_sale': 'POS sale', 'party_name': 'Party', 'party_id': 'Party', 'subcategory': 'Sub-category', 'product_name': 'Product', 'is_deleted': 'Deleted'};
+const _historyFields = {
+  'txn_date': 'Date',
+  'shop_id': 'Shop',
+  'cashier_id': 'Cashier',
+  'attachment_url': 'Attachment',
+  'pos_sale': 'POS sale',
+  'party_name': 'Party',
+  'party_id': 'Party',
+  'subcategory': 'Sub-category',
+  'product_name': 'Product',
+  'is_deleted': 'Deleted'
+};
 
 /// "purchase_amount" → "Purchase amount" (FIELD_LABEL on the web).
 String historyFieldLabel(String field) {
@@ -268,10 +341,22 @@ String historyFieldLabel(String field) {
 
 // ---------------- Delivery & Sales permissions (app_settings.sales_delivery_permissions) ----------------
 const sdDefaults = <String, dynamic>{
-  'allow_price_change': false, 'max_discount_pct': 0, 'allow_negative_stock': false, 'allow_credit_sale': false,
-  'allow_customer_create': true, 'allow_customer_edit': false, 'allow_invoice_edit': false, 'allow_invoice_delete': false,
-  'allow_backdated': false, 'allow_sales_return': false, 'allow_return_without_invoice': false, 'allow_free_products': false,
-  'view_purchase_rate': false, 'view_other_sales': false, 'allow_expense': false, 'allow_due_collection': true,
+  'allow_price_change': false,
+  'max_discount_pct': 0,
+  'allow_negative_stock': false,
+  'allow_credit_sale': false,
+  'allow_customer_create': true,
+  'allow_customer_edit': false,
+  'allow_invoice_edit': false,
+  'allow_invoice_delete': false,
+  'allow_backdated': false,
+  'allow_sales_return': false,
+  'allow_return_without_invoice': false,
+  'allow_free_products': false,
+  'view_purchase_rate': false,
+  'view_other_sales': false,
+  'allow_expense': false,
+  'allow_due_collection': true,
 };
 
 class SdPerms {

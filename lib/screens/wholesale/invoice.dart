@@ -61,7 +61,12 @@ class InvoiceData {
   List<InvoiceItem> items = [];
   double total = 0, paid = 0, previousDue = 0, newDue = 0;
   // Seller
-  String sellerName = 'Azzouz WholeSale', sellerNameAr = '', sellerVat = '311339561300003', sellerCr = '', sellerAddress = 'Walyal Ahd, Makkah', sellerPhone = '0553687388';
+  String sellerName = 'Azzouz WholeSale',
+      sellerNameAr = '',
+      sellerVat = '311339561300003',
+      sellerCr = '',
+      sellerAddress = 'Walyal Ahd, Makkah',
+      sellerPhone = '0553687388';
   String? logoUrl;
   // Totals (halala exact)
   double subtotal = 0, discount = 0, taxable = 0, vat = 0, grand = 0;
@@ -192,7 +197,8 @@ class InvoiceReceipt extends StatelessWidget {
               Expanded(flex: 20, child: Text(money((it.qty - (it.freeQty > it.qty ? it.qty : it.freeQty)) * it.price), textAlign: TextAlign.right, style: b)),
             ]),
             if (it.freeQty > 0)
-              Text('Qty ${num2(it.qty)} · FREE ${num2(it.freeQty)} · Chargeable ${num2(it.qty - it.freeQty)}', style: ts.copyWith(fontSize: 10, color: const Color(0xFF047857), fontWeight: FontWeight.w700)),
+              Text('Qty ${num2(it.qty)} · FREE ${num2(it.freeQty)} · Chargeable ${num2(it.qty - it.freeQty)}',
+                  style: ts.copyWith(fontSize: 10, color: const Color(0xFF047857), fontWeight: FontWeight.w700)),
             if (it.returnedQty > 0)
               Text('Returned: ${it.returnedQty.toStringAsFixed(2)} · Net Sold: ${(it.qty - it.returnedQty).clamp(0, double.infinity).toStringAsFixed(2)}',
                   style: ts.copyWith(fontSize: 10, color: const Color(0xFFB45309), fontWeight: FontWeight.w600)),
@@ -257,7 +263,6 @@ Future<void> shareSaleInvoice(BuildContext context, String saleId) async {
   );
 }
 
-
 /// Same as the web's normalizeMobile (lib/whatsapp.ts): digits only, 00 → drop, leading 0 → 966.
 String normalizeMobile(String input) {
   final d = input.replaceAll(RegExp(r'\D'), '');
@@ -293,7 +298,8 @@ Future<void> sendSaleInvoiceToWhatsApp(BuildContext context, String saleId, Stri
         final doc = pw.Document();
         final pic = pw.MemoryImage(png);
         const w = 80 * PdfPageFormat.mm;
-        doc.addPage(pw.Page(pageFormat: PdfPageFormat(w, w * img.height / img.width), margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pic, fit: pw.BoxFit.fill)));
+        doc.addPage(
+            pw.Page(pageFormat: PdfPageFormat(w, w * img.height / img.width), margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pic, fit: pw.BoxFit.fill)));
         f = File('${dir.path}/$base.pdf');
         await f.writeAsBytes(await doc.save());
         mime = 'application/pdf';

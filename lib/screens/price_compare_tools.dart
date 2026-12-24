@@ -96,15 +96,18 @@ class _ProductSearchState extends State<_ProductSearch> {
               onTap: () => widget.onPick(p),
             ),
           ),
-        if (found != null && found!.isEmpty) Padding(padding: const EdgeInsets.all(6), child: Text(tr('No products found.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
+        if (found != null && found!.isEmpty)
+          Padding(padding: const EdgeInsets.all(6), child: Text(tr('No products found.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
       ]);
 }
 
 /// Pick one existing product; null when closed.
-Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => pushSheet<Map<String, dynamic>>(context, (c) => Scaffold(
-        appBar: SheetBar(title: Text(tr('Choose product'))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [_ProductSearch(showAll: true, limit: 60, onPick: (p) => Navigator.pop(c, p))]),
-      ));
+Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => pushSheet<Map<String, dynamic>>(
+    context,
+    (c) => Scaffold(
+          appBar: SheetBar(title: Text(tr('Choose product'))),
+          body: ListView(padding: const EdgeInsets.all(16), children: [_ProductSearch(showAll: true, limit: 60, onPick: (p) => Navigator.pop(c, p))]),
+        ));
 
 // ---------------- Matching Rules ----------------
 const _ruleKinds = [
@@ -209,7 +212,12 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
     if (next == '${p['ar_reading'] ?? ''}') return toast('Nothing to change');
     setState(() => saving = true);
     try {
-      final r = await db.rpc('pc_save_product', params: {'_request': uuidV4(), '_id': p['id'], '_product': {'ar_reading': next.isEmpty ? null : next}, '_changes': []});
+      final r = await db.rpc('pc_save_product', params: {
+        '_request': uuidV4(),
+        '_id': p['id'],
+        '_product': {'ar_reading': next.isEmpty ? null : next},
+        '_changes': []
+      });
       product = Map<String, dynamic>.from((r is List ? r.first : r) as Map);
       changed = true;
       PcSearch.instance.reset();
@@ -221,7 +229,12 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
   }
 
   Widget _chip(String text, {bool own = false, bool off = false, VoidCallback? onTap, required VoidCallback onRemove}) => InputChip(
-        label: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: off ? AppColors.muted : (own ? AppColors.primary : null), decoration: off ? TextDecoration.lineThrough : null)),
+        label: Text(text,
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: off ? AppColors.muted : (own ? AppColors.primary : null),
+                decoration: off ? TextDecoration.lineThrough : null)),
         backgroundColor: own && !off ? AppColors.primary.withValues(alpha: .1) : AppColors.soft,
         side: BorderSide.none,
         visualDensity: VisualDensity.compact,
@@ -240,12 +253,14 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         ]),
       );
 
-  Widget _chips(List<Widget> list) => list.isEmpty ? Text(tr('None yet'), style: TextStyle(fontSize: 12, color: AppColors.muted)) : Wrap(spacing: 6, runSpacing: 2, children: list);
+  Widget _chips(List<Widget> list) =>
+      list.isEmpty ? Text(tr('None yet'), style: TextStyle(fontSize: 12, color: AppColors.muted)) : Wrap(spacing: 6, runSpacing: 2, children: list);
 
   Widget _addRow(String key, TextEditingController c, String hint, Future<void> Function() add, {Widget? mic}) => Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Row(children: [
-          Expanded(child: TextField(key: Key('mr-$key'), controller: c, decoration: InputDecoration(hintText: tr(hint), isDense: true), onSubmitted: (_) => add())),
+          Expanded(
+              child: TextField(key: Key('mr-$key'), controller: c, decoration: InputDecoration(hintText: tr(hint), isDense: true), onSubmitted: (_) => add())),
           if (mic != null) mic,
           const SizedBox(width: 6),
           IconButton.filled(tooltip: tr('Add'), key: Key('mr-$key-add'), icon: const Icon(Lucide.plus, size: 20), onPressed: add),
@@ -291,7 +306,8 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         appBar: SheetBar(title: Text(tr('Matching Rules'))),
         bottomNavigationBar: p == null
             ? null
-            : FormFooter(FilledButton(key: const Key('mr-save'), onPressed: saving ? null : _saveReading, child: Text(tr(saving ? 'Saving…' : 'Save all changes')))),
+            : FormFooter(
+                FilledButton(key: const Key('mr-save'), onPressed: saving ? null : _saveReading, child: Text(tr(saving ? 'Saving…' : 'Save all changes')))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           if (p == null)
             _ProductSearch(onPick: _choose)
@@ -313,17 +329,27 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
             _section('1 · Voice names', 'Tap the microphone and say it the way people say it, or type. Several with commas. Then tap +.', [
               _chips([
                 for (final v in voice)
-                  _chip('${v['heard'] ?? v['heard_key']}${v['manual'] != true && toNum(v['hits']) > 1 ? ' ×${v['hits']}' : ''}', own: v['manual'] == true, onRemove: () => _delete('price_compare_voice_aliases', v['id'])),
+                  _chip('${v['heard'] ?? v['heard_key']}${v['manual'] != true && toNum(v['hits']) > 1 ? ' ×${v['hits']}' : ''}',
+                      own: v['manual'] == true, onRemove: () => _delete('price_compare_voice_aliases', v['id'])),
               ]),
-              _addRow('voice', say, 'What people say…', _addVoice, mic: MicButton(onHeard: (h) => setState(() => say.text = {..._split(say), ...h}.join(', ')))),
+              _addRow('voice', say, 'What people say…', _addVoice,
+                  mic: MicButton(onHeard: (h) => setState(() => say.text = {..._split(say), ...h}.join(', ')))),
               const SizedBox(height: 4),
               Text(tr('Blue = taught here · grey = learned from searches'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
             _section('2 · Arabic reading (Bangla)', 'Shown as the main name in Bangla mode and used in search', [
-              TextField(key: const Key('mr-reading'), controller: reading, maxLength: 200, minLines: 1, maxLines: 2, decoration: const InputDecoration(counterText: '')),
+              TextField(
+                  key: const Key('mr-reading'),
+                  controller: reading,
+                  maxLength: 200,
+                  minLines: 1,
+                  maxLines: 2,
+                  decoration: const InputDecoration(counterText: '')),
               if (_suggestion.isNotEmpty)
                 Row(children: [
-                  Expanded(child: Text('${tr('Suggestion')}: $_suggestion', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                  Expanded(
+                      child: Text('${tr('Suggestion')}: $_suggestion',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                   TextButton(onPressed: () => setState(() => reading.text = _suggestion), child: Text(tr('Use'))),
                 ]),
             ]),
@@ -352,22 +378,25 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
           ],
           Panel(
             padding: EdgeInsets.zero,
-            child: Material(type: MaterialType.transparency, child: ExpansionTile(
-              key: const Key('mr-global'),
-              shape: const Border(),
-              title: Text(tr('Global word rules (all products)'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              subtitle: Text(tr('Used by Import from Invoice (“Looks like: …”).'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-              childrenPadding: const EdgeInsets.all(12),
-              children: [
-                for (final (kind, title, help, hint) in _ruleKinds)
-                  _section(title, help, [
-                    _chips([
-                      for (final r in rules.where((r) => r['kind'] == kind)) _chip((r['words'] as List).join(' = '), onRemove: () => _delete('price_compare_match_rules', r['id'], global: true)),
-                    ]),
-                    _addRow(kind, words[kind]!, hint, () => _addRule(kind)),
-                  ]),
-              ],
-            )),
+            child: Material(
+                type: MaterialType.transparency,
+                child: ExpansionTile(
+                  key: const Key('mr-global'),
+                  shape: const Border(),
+                  title: Text(tr('Global word rules (all products)'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  subtitle: Text(tr('Used by Import from Invoice (“Looks like: …”).'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  childrenPadding: const EdgeInsets.all(12),
+                  children: [
+                    for (final (kind, title, help, hint) in _ruleKinds)
+                      _section(title, help, [
+                        _chips([
+                          for (final r in rules.where((r) => r['kind'] == kind))
+                            _chip((r['words'] as List).join(' = '), onRemove: () => _delete('price_compare_match_rules', r['id'], global: true)),
+                        ]),
+                        _addRow(kind, words[kind]!, hint, () => _addRule(kind)),
+                      ]),
+                  ],
+                )),
           ),
         ]),
       ),
@@ -408,7 +437,10 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
   }
 
   Future<void> _loadPrices() async {
-    final ids = [for (final i in s.items) if (i.product != null && !by.containsKey('${i.product!['id']}')) '${i.product!['id']}'];
+    final ids = [
+      for (final i in s.items)
+        if (i.product != null && !by.containsKey('${i.product!['id']}')) '${i.product!['id']}'
+    ];
     if (ids.isEmpty) return;
     try {
       final r = await widget.prices(ids);
@@ -438,7 +470,9 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
 
   String _best(ScanItem i) {
     final low = lowestOf(by['${i.product!['id']}'] ?? const [], pcsOf(i.product!));
-    return low == null ? tr('No price yet') : '${tr('Best')} ${low.lowest.toStringAsFixed(2)}/${tr(low.unit)} · ${CompanyDirectory.instance.label(low.company)}';
+    return low == null
+        ? tr('No price yet')
+        : '${tr('Best')} ${low.lowest.toStringAsFixed(2)}/${tr(low.unit)} · ${CompanyDirectory.instance.label(low.company)}';
   }
 
   Widget _count(String label, int n, Color c) => Expanded(
@@ -446,34 +480,56 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-          child: Column(children: [Text(tr(label), style: TextStyle(fontSize: 12, color: AppColors.muted)), Text('$n', style: const TextStyle(fontWeight: FontWeight.w700))]),
+          child: Column(children: [
+            Text(tr(label), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text('$n', style: const TextStyle(fontWeight: FontWeight.w700))
+          ]),
         ),
       );
 
   Widget _list() => ListView(padding: const EdgeInsets.all(12), children: [
-        Row(children: [_count('Scanned', s.scanned, AppColors.muted), _count('Matched', s.matched, const Color(0xFF10B981)), _count('Not found', s.notFound, AppColors.danger)]),
+        Row(children: [
+          _count('Scanned', s.scanned, AppColors.muted),
+          _count('Matched', s.matched, const Color(0xFF10B981)),
+          _count('Not found', s.notFound, AppColors.danger)
+        ]),
         const SizedBox(height: 8),
         if (s.items.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(tr('Nothing scanned yet.'), style: TextStyle(color: AppColors.muted))),
         for (final i in s.items.reversed)
           ListTile(
             dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            title: Text(i.product == null ? tr('Not found') : packName('${i.product!['name']}', pcsOf(i.product!)), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: i.product == null ? AppColors.danger : null)),
+            title: Text(i.product == null ? tr('Not found') : packName('${i.product!['name']}', pcsOf(i.product!)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: i.product == null ? AppColors.danger : null)),
             subtitle: Text('${i.product == null ? '' : '${_best(i)} · '}${i.code}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             onTap: i.product == null ? null : () => Navigator.pop<ScanChoice>(context, (open: i.product, add: null)),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (i.product == null && widget.canAdd) TextButton(onPressed: () => Navigator.pop<ScanChoice>(context, (open: null, add: i.code)), child: Text(tr('Add Product'))),
-              IconButton(tooltip: tr('Less'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.minus, size: 18), onPressed: i.qty == 1 ? null : () => setState(() => s.change(i.code, -1))),
+              if (i.product == null && widget.canAdd)
+                TextButton(onPressed: () => Navigator.pop<ScanChoice>(context, (open: null, add: i.code)), child: Text(tr('Add Product'))),
+              IconButton(
+                  tooltip: tr('Less'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Lucide.minus, size: 18),
+                  onPressed: i.qty == 1 ? null : () => setState(() => s.change(i.code, -1))),
               Text('${i.qty}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              IconButton(tooltip: tr('Add'), visualDensity: VisualDensity.compact, icon: const Icon(Lucide.plus, size: 18), onPressed: () => setState(() => s.change(i.code, 1))),
-              IconButton(visualDensity: VisualDensity.compact, tooltip: tr('Remove'), icon: const Icon(Lucide.x, size: 18), onPressed: () => setState(() => s.remove(i.code))),
+              IconButton(
+                  tooltip: tr('Add'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Lucide.plus, size: 18),
+                  onPressed: () => setState(() => s.change(i.code, 1))),
+              IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: tr('Remove'),
+                  icon: const Icon(Lucide.x, size: 18),
+                  onPressed: () => setState(() => s.remove(i.code))),
             ]),
           ),
       ]);
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SheetBar(title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
+        appBar: SheetBar(
+            title: Text(tr('Multi Scan')), actions: [IconButton(tooltip: tr('Flash'), icon: const Icon(Lucide.zap), onPressed: () => cam.toggleTorch())]),
         body: Column(children: [
           if (!review)
             SizedBox(
@@ -494,25 +550,26 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
         bottomNavigationBar: FooterBar([
           OutlinedButton(onPressed: s.items.isEmpty ? null : () => setState(s.undo), child: Text(tr('Undo last scan'), textAlign: TextAlign.center)),
           OutlinedButton(
-                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                  onPressed: s.items.isEmpty
-                      ? null
-                      : () async {
-                          if (await confirm(context, 'Clear all scanned products?', message: 'This action cannot be undone.', ok: 'Clear all', danger: true)) safeSet(s.clear);
-                        },
-                  child: Text(tr('Clear all')),
-                ),
-          SaveButton(
-                  key: const Key('ms-done'),
-                  onPressed: () async {
-                    if (!review && s.items.isNotEmpty) {
-                      await cam.stop();
-                      return safeSet(() => review = true);
-                    }
-                    Navigator.pop(context);
+            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+            onPressed: s.items.isEmpty
+                ? null
+                : () async {
+                    if (await confirm(context, 'Clear all scanned products?', message: 'This action cannot be undone.', ok: 'Clear all', danger: true))
+                      safeSet(s.clear);
                   },
-                  child: Text(tr(review || s.items.isEmpty ? 'Done' : 'Finish')),
-                ),
+            child: Text(tr('Clear all')),
+          ),
+          SaveButton(
+            key: const Key('ms-done'),
+            onPressed: () async {
+              if (!review && s.items.isNotEmpty) {
+                await cam.stop();
+                return safeSet(() => review = true);
+              }
+              Navigator.pop(context);
+            },
+            child: Text(tr(review || s.items.isEmpty ? 'Done' : 'Finish')),
+          ),
         ]),
       );
 }

@@ -4,9 +4,18 @@ import 'package:shriah_erp/logic/price_search.dart';
 
 Map<String, dynamic> p(String id, String name, [Map<String, dynamic> more = const {}]) => {'id': id, 'name': name, ...more};
 final rules = MatchRules([
-  {'kind': 'same', 'words': ['THOWEEL', 'TOWEL']},
-  {'kind': 'must', 'words': ['ZERO']},
-  {'kind': 'ignore', 'words': ['NEW']},
+  {
+    'kind': 'same',
+    'words': ['THOWEEL', 'TOWEL']
+  },
+  {
+    'kind': 'must',
+    'words': ['ZERO']
+  },
+  {
+    'kind': 'ignore',
+    'words': ['NEW']
+  },
 ]);
 
 void main() {
@@ -17,10 +26,18 @@ void main() {
       p('choc', 'BETTY CROCKER CHOCOLATE'),
     ],
     rules: rules,
-    records: [{'product_id': '7up', 'supplier_name': 'Harafain'}],
-    aliases: [{'product_id': 'choc', 'invoice_name': 'b.crock choco', 'item_code': 'BC-77'}],
-    voice: [{'product_id': 'red', 'heard': 'kudrat'}],
-    tags: [{'product_id': 'choc', 'tag_key': 'cake mix'}],
+    records: [
+      {'product_id': '7up', 'supplier_name': 'Harafain'}
+    ],
+    aliases: [
+      {'product_id': 'choc', 'invoice_name': 'b.crock choco', 'item_code': 'BC-77'}
+    ],
+    voice: [
+      {'product_id': 'red', 'heard': 'kudrat'}
+    ],
+    tags: [
+      {'product_id': 'choc', 'tag_key': 'cake mix'}
+    ],
   );
   List<String> find(String q) => [for (final x in index.search(q)) '${x['id']}'];
 
@@ -51,7 +68,10 @@ void main() {
   });
 
   test('learned phrase: exact, close, or nothing', () {
-    const mem = [{'heard_key': 'kudrat', 'product_id': 'red', 'hits': 3}, {'heard_key': 'betty cooker', 'product_id': 'choc', 'hits': 1}];
+    const mem = [
+      {'heard_key': 'kudrat', 'product_id': 'red', 'hits': 3},
+      {'heard_key': 'betty cooker', 'product_id': 'choc', 'hits': 1}
+    ];
     expect(learnedProduct(['Kudrot!'], mem), 'red');
     expect(learnedProduct(['banana', 'betty cooker'], mem), 'choc');
     expect(learnedProduct(['water'], mem), isNull);

@@ -29,8 +29,14 @@ import '../../ui/kept_pages.dart';
 import '../../data/books.dart';
 
 const _shopTones = [
-  Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
-  Color(0xFFEAB308), Color(0xFF0F766E), Color(0xFFDB2777), Color(0xFF475569),
+  Color(0xFFC026D3),
+  Color(0xFF0891B2),
+  Color(0xFF65A30D),
+  Color(0xFF7C3AED),
+  Color(0xFFEAB308),
+  Color(0xFF0F766E),
+  Color(0xFFDB2777),
+  Color(0xFF475569),
 ];
 
 class ShopScreen extends StatefulWidget {
@@ -129,8 +135,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
 
   ({String from, String to}) get bounds => rangeBounds(range, WorkingDate.instance.date, customFrom, customTo);
 
-  bool _inRange(String d, ({String from, String to}) b) =>
-      (b.from.isEmpty || d.compareTo(b.from) >= 0) && (b.to.isEmpty || d.compareTo(b.to) <= 0);
+  bool _inRange(String d, ({String from, String to}) b) => (b.from.isEmpty || d.compareTo(b.from) >= 0) && (b.to.isEmpty || d.compareTo(b.to) <= 0);
 
   List<Map<String, dynamic>> get filtered {
     final b = bounds;
@@ -312,7 +317,10 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
       );
 
   Widget _popupButton(IconData icon, String label, VoidCallback onTap, {Key? key, bool danger = false}) {
-    const compact = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(40, 38)), padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)), tapTargetSize: MaterialTapTargetSize.shrinkWrap);
+    const compact = ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(40, 38)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap);
     final child = Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 15),
       const SizedBox(width: 7),
@@ -324,7 +332,8 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
   }
 
   Widget _shareButton(VoidCallback onTap) => FilledButton.icon(
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 16, fontWeight: FontWeight.w600)),
+        style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(46), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 16, fontWeight: FontWeight.w600)),
         onPressed: onTap,
         icon: const Icon(Lucide.share2, size: 18),
         label: Text(tr('Share as Image')),
@@ -333,11 +342,12 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
   void _shareEntry(Map<String, dynamic> e) {
     final t = '${e['entry_type']}';
     final meta = {
-      'sale': ['Sale Entry', AppColors.success],
-      'purchase': ['Purchase Entry', const Color(0xFFEA580C)],
-      'expense': ['Expense Entry', AppColors.danger],
-      'withdraw': ['Withdraw Entry', const Color(0xFF2563EB)],
-    }[t] ?? ['Entry', const Color(0xFF0F172A)];
+          'sale': ['Sale Entry', AppColors.success],
+          'purchase': ['Purchase Entry', const Color(0xFFEA580C)],
+          'expense': ['Expense Entry', AppColors.danger],
+          'withdraw': ['Withdraw Entry', const Color(0xFF2563EB)],
+        }[t] ??
+        ['Entry', const Color(0xFF0F172A)];
     final amount = t == 'sale' ? toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) : shopEntryAmount(e);
     final rowsL = <ShareRow>[ShareRow('Date', fmtDate(e['txn_date']))];
     final created = parseTs(e['created_at']);
@@ -346,9 +356,18 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
     if (t == 'sale') {
       final pos = toNum(e['pos_sale']);
       final total = toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) - toNum(e['due_receivable']);
-      rowsL.addAll([ShareRow('Cash Sale', sar(e['cash_sale'])), ShareRow('Bank Sale', sar(e['bank_sale'])), ShareRow('POS Sale', sar(pos)), ShareRow('Credit Sale', sar(e['credit_sale']))]);
+      rowsL.addAll([
+        ShareRow('Cash Sale', sar(e['cash_sale'])),
+        ShareRow('Bank Sale', sar(e['bank_sale'])),
+        ShareRow('POS Sale', sar(pos)),
+        ShareRow('Credit Sale', sar(e['credit_sale']))
+      ]);
       final d = total - pos;
-      hl = (label: 'Plus / Minus (Total Sale − POS Sale)', amount: '${d > 0 ? '+' : (d < 0 ? '−' : '')}${sar(d.abs())}', tone: d > 0.001 ? 'positive' : (d < -0.001 ? 'negative' : 'neutral'));
+      hl = (
+        label: 'Plus / Minus (Total Sale − POS Sale)',
+        amount: '${d > 0 ? '+' : (d < 0 ? '−' : '')}${sar(d.abs())}',
+        tone: d > 0.001 ? 'positive' : (d < -0.001 ? 'negative' : 'neutral')
+      );
     }
     if (e['attachment_url'] != null) rowsL.add(const ShareRow('Attachment', 'Yes'));
     shareCardImage(
@@ -407,7 +426,8 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
   }
 
   Future<void> _removeDelivery(BuildContext popup, Map<String, dynamic> r) async {
-    if (!await confirm(context, 'Delete this delivery entry?', message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+    if (!await confirm(context, 'Delete this delivery entry?',
+        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
     try {
       await mustChange(db.from('shop_deliveries').delete().eq('id', r['id']));
       toast('Delivery deleted');
@@ -462,7 +482,9 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
     final pos = computeShopPositions(d.shops, d.entries, from: b.from.isEmpty ? null : b.from, to: b.to.isEmpty ? null : b.to);
 
     // Merge deliveries into the list when no type filter is on (same rule as web).
-    final items = <Map<String, dynamic>>[for (final e in shown) {'t': 'e', 'e': e, 'k': '${e['txn_date']}|${e['created_at'] ?? ''}'}];
+    final items = <Map<String, dynamic>>[
+      for (final e in shown) {'t': 'e', 'e': e, 'k': '${e['txn_date']}|${e['created_at'] ?? ''}'}
+    ];
     if (active.isEmpty) {
       final truncated = list.length > shown.length;
       final floor = truncated && shown.isNotEmpty ? '${shown.last['txn_date']}|${shown.last['created_at'] ?? ''}' : '';
@@ -485,7 +507,13 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             if (UiPrefs.instance.aurora)
               Expanded(
                 child: SegmentTabs(
-                  items: const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Weekly'], ['month', 'Monthly'], ['custom', 'Custom']],
+                  items: const [
+                    ['today', 'Today'],
+                    ['yesterday', 'Yesterday'],
+                    ['week', 'Weekly'],
+                    ['month', 'Monthly'],
+                    ['custom', 'Custom']
+                  ],
                   value: range,
                   keyPrefix: 'range-',
                   onChanged: (v) => setState(() {
@@ -501,7 +529,8 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
               position: PopupMenuPosition.under,
               offset: const Offset(0, 6),
               constraints: const BoxConstraints(minWidth: 220, maxWidth: 240),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Color.lerp(AppColors.border, AppColors.primary, .14)!)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16), side: BorderSide(color: Color.lerp(AppColors.border, AppColors.primary, .14)!)),
               onSelected: (v) {
                 if (v == 'new') _openForm();
                 if (v == 'mgmt') goRoute(context, 'shop-management');
@@ -529,17 +558,25 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
               child: Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
+                decoration: BoxDecoration(
+                    color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border), boxShadow: softShadow()),
                 child: Icon(Lucide.ellipsisVertical, size: 20, color: AppColors.foreground),
               ),
             ),
           ]),
           const SizedBox(height: 8),
           if (!UiPrefs.instance.aurora)
-            FadeEnd(child: SingleChildScrollView(
+            FadeEnd(
+                child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(children: [
-                for (final o in const [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Weekly'], ['month', 'Monthly'], ['custom', 'Custom']])
+                for (final o in const [
+                  ['today', 'Today'],
+                  ['yesterday', 'Yesterday'],
+                  ['week', 'Weekly'],
+                  ['month', 'Monthly'],
+                  ['custom', 'Custom']
+                ])
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: ChoicePill(
@@ -589,11 +626,16 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
               padding: const EdgeInsets.only(top: 8),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 5, 6, 5),
-                decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .05), borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
+                decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: .05),
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
                 child: Row(children: [
                   Icon(Lucide.store, size: 14, color: AppColors.primary),
                   const SizedBox(width: 8),
-                  Flexible(child: Text(d.shopName(shopFilter), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                  Flexible(
+                      child: Text(d.shopName(shopFilter),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -631,8 +673,17 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: Row(children: [
-                  for (final o in const [['all', 'All'], ['pos_sale', 'POS Sale'], ['cash_sale', 'Cash Sale'], ['bank_sale', 'Bank Sale'], ['credit_sale', 'Credit Sale'],
-                    ['purchase', 'Purchase'], ['expense', 'Expense'], ['withdraw', 'Withdraw'], ['difference', 'Plus/Minus']])
+                  for (final o in const [
+                    ['all', 'All'],
+                    ['pos_sale', 'POS Sale'],
+                    ['cash_sale', 'Cash Sale'],
+                    ['bank_sale', 'Bank Sale'],
+                    ['credit_sale', 'Credit Sale'],
+                    ['purchase', 'Purchase'],
+                    ['expense', 'Expense'],
+                    ['withdraw', 'Withdraw'],
+                    ['difference', 'Plus/Minus']
+                  ])
                     _typePill(o[0], o[1], o[0] == 'all' ? active.isEmpty && !dlvOnly : !dlvOnly && active.contains(o[0]), () {
                       dlvOnly = false;
                       visible = 20;
@@ -660,7 +711,8 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(total.label.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                        Text('${tr(label)} · ${list.length} ${tr(list.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text('${tr(label)} · ${list.length} ${tr(list.length == 1 ? 'entry' : 'entries')}',
+                            style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                     SarText(total.value, key: const Key('filter-total'), size: 20, color: total.color),
@@ -741,13 +793,25 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Container(width: 28, height: 28, decoration: BoxDecoration(color: const Color(0x1AF59E0B), borderRadius: BorderRadius.circular(8)), child: const Icon(Lucide.store, size: 15, color: Color(0xFFF59E0B))),
+              Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(color: const Color(0x1AF59E0B), borderRadius: BorderRadius.circular(8)),
+                  child: const Icon(Lucide.store, size: 15, color: Color(0xFFF59E0B))),
               const SizedBox(width: 8),
-              Expanded(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+              Expanded(
+                  child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
             ]),
             const SizedBox(height: 10),
             Text(tr('Balance').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: AppColors.muted)),
-            SarText(bal, size: 22, sign: true, color: bal > 0 ? const Color(0xFF10B981) : bal < 0 ? const Color(0xFFF43F5E) : AppColors.foreground),
+            SarText(bal,
+                size: 22,
+                sign: true,
+                color: bal > 0
+                    ? const Color(0xFF10B981)
+                    : bal < 0
+                        ? const Color(0xFFF43F5E)
+                        : AppColors.foreground),
             const SizedBox(height: 8),
             Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
             const SizedBox(height: 8),
@@ -771,15 +835,28 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
     Widget chip(String label, double v, bool bank) {
       final zero = v.abs() < 0.005;
       final neg = v < 0;
-      final fg = zero ? AppColors.muted : neg ? AppColors.danger : bank ? const Color(0xFF0B86A8) : const Color(0xFF0F9F6E);
-      final bg = zero ? AppColors.soft : neg ? const Color(0x24F43F5E) : bank ? const Color(0x2606B6D4) : const Color(0x2610B981);
+      final fg = zero
+          ? AppColors.muted
+          : neg
+              ? AppColors.danger
+              : bank
+                  ? const Color(0xFF0B86A8)
+                  : const Color(0xFF0F9F6E);
+      final bg = zero
+          ? AppColors.soft
+          : neg
+              ? const Color(0x24F43F5E)
+              : bank
+                  ? const Color(0x2606B6D4)
+                  : const Color(0x2610B981);
       return Container(
         width: small ? 76 : 104, // small phones: keep room for the shop name
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .5, color: fg.withValues(alpha: .8))),
-          Text(signedMoney(v, whole: !bank), maxLines: 1, style: TextStyle(fontSize: small ? 11.5 : 14, fontWeight: FontWeight.w800, color: neg && bank ? const Color(0xFFF97316) : fg)),
+          Text(signedMoney(v, whole: !bank),
+              maxLines: 1, style: TextStyle(fontSize: small ? 11.5 : 14, fontWeight: FontWeight.w800, color: neg && bank ? const Color(0xFFF97316) : fg)),
         ]),
       );
     }
@@ -791,9 +868,15 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
         color: selected ? AppColors.primary.withValues(alpha: .09) : null,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(children: [
-          Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(Lucide.store, size: 17, color: AppColors.primary)),
+          Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+              child: Icon(Lucide.store, size: 17, color: AppColors.primary)),
           const SizedBox(width: 8),
-          Expanded(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -.2))),
+          Expanded(
+              child: Text('${s['name']}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -.2))),
           if (viewCash) ...[chip('Cash', cashPos, false), const SizedBox(width: 6), chip('Bank', expectedBank, true)],
         ]),
       ),
@@ -824,7 +907,10 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             border: Border.all(color: (v >= 0 ? pos : neg).withValues(alpha: .3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            Text(tr(label).toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w600, color: AppColors.muted)),
             FittedBox(fit: BoxFit.scaleDown, child: Money(v, size: size, decimals: true, color: v >= 0 ? pos : neg)),
           ]),
         );
@@ -848,17 +934,27 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             Container(
               width: 26,
               height: 26,
-              decoration: BoxDecoration(color: simple ? const Color(0x1AF59E0B) : AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
+              decoration:
+                  BoxDecoration(color: simple ? const Color(0x1AF59E0B) : AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(8)),
               child: Icon(Lucide.store, size: 14, color: simple ? const Color(0xFFF59E0B) : AppColors.primary),
             ),
             const SizedBox(width: 6),
-            Expanded(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+            Expanded(
+                child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
             if (selected) Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary)),
           ]),
           const Spacer(),
           if (simple) ...[
             Text(tr('Balance').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w600, color: AppColors.muted)),
-            FittedBox(fit: BoxFit.scaleDown, child: Money(t.cashIn - t.simpleExpense, size: 20, color: (t.cashIn - t.simpleExpense) > 0 ? const Color(0xFF10B981) : (t.cashIn - t.simpleExpense) < 0 ? const Color(0xFFF43F5E) : null)),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Money(t.cashIn - t.simpleExpense,
+                    size: 20,
+                    color: (t.cashIn - t.simpleExpense) > 0
+                        ? const Color(0xFF10B981)
+                        : (t.cashIn - t.simpleExpense) < 0
+                            ? const Color(0xFFF43F5E)
+                            : null)),
             const SizedBox(height: 6),
             Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
             const SizedBox(height: 6),
@@ -874,7 +970,8 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             box('Expected Bank Balance', expectedBank, const Color(0xFF0D9488), const Color(0xFFF97316), 13),
           ],
           const SizedBox(height: 6),
-          Text(last != null ? '${tr('Last activity')} · $last' : tr('No activity'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(last != null ? '${tr('Last activity')} · $last' : tr('No activity'),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       ),
     );
@@ -905,24 +1002,41 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
       badges: [
         _shopBadge('${e['shop_id']}'),
         _badge(t.toUpperCase(), text, fill, edge),
-        if (t == 'sale' && MediaQuery.sizeOf(context).width >= 350) Flexible(child: _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA), const Color(0xFFE0E7FF), const Color(0xFFC7D2FE), icon: Lucide.user, round: true)),
+        if (t == 'sale' && MediaQuery.sizeOf(context).width >= 350)
+          Flexible(
+              child:
+                  _badge(data!.saleCashierLabel(e), const Color(0xFF4338CA), const Color(0xFFE0E7FF), const Color(0xFFC7D2FE), icon: Lucide.user, round: true)),
         if (isOfflinePending(e)) const OfflineTag(),
       ],
       line: '${fmtDate(e['txn_date'])}${(e['notes'] ?? '').toString().isNotEmpty ? ' · ${e['notes']}' : ''}',
       amount: shownAmt,
       under: applicable.isEmpty
           ? null
-          : Text(applicable.map((f) => tr(filterField[f]![1])).join(' + ').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: .5, color: AppColors.muted)),
+          : Text(applicable.map((f) => tr(filterField[f]![1])).join(' + ').toUpperCase(),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: .5, color: AppColors.muted)),
     );
   }
 
-  Widget _row({Key? key, required VoidCallback onTap, required IconData icon, required Color tint, required List<Widget> badges, required String line, required dynamic amount, Widget? under}) => InkWell(
+  Widget _row(
+          {Key? key,
+          required VoidCallback onTap,
+          required IconData icon,
+          required Color tint,
+          required List<Widget> badges,
+          required String line,
+          required dynamic amount,
+          Widget? under}) =>
+      InkWell(
         key: key,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           child: Row(children: [
-            Container(width: 36, height: 36, decoration: BoxDecoration(shape: BoxShape.circle, color: tint.withValues(alpha: .1)), child: Icon(icon, size: 16, color: tint)),
+            Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: tint.withValues(alpha: .1)),
+                child: Icon(icon, size: 16, color: tint)),
             const SizedBox(width: 11),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -955,7 +1069,9 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
         decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(round ? 99 : 6), border: Border.all(color: edge)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: 10, color: c), const SizedBox(width: 2)],
-          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.1, fontWeight: FontWeight.w600, color: c))),
+          Flexible(
+              child:
+                  Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.1, fontWeight: FontWeight.w600, color: c))),
         ]),
       );
 
@@ -967,7 +1083,10 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             onTap: () => _deliveryDetail(r),
             icon: Lucide.bike,
             tint: AppColors.primary,
-            badges: [_shopBadge('${r['shop_id']}'), _badge(tr('Delivery').toUpperCase(), AppColors.primary, AppColors.primary.withValues(alpha: .15), AppColors.primary.withValues(alpha: .3))],
+            badges: [
+              _shopBadge('${r['shop_id']}'),
+              _badge(tr('Delivery').toUpperCase(), AppColors.primary, AppColors.primary.withValues(alpha: .15), AppColors.primary.withValues(alpha: .3))
+            ],
             line: fmtDate(r['entry_date']),
             amount: r['total_amount'],
             under: Text('${r['total_count']} ${tr('deliveries')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
@@ -997,7 +1116,8 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Total Delivery').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.3, color: AppColors.primary)),
+              Text(tr('Total Delivery').toUpperCase(),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.3, color: AppColors.primary)),
               const SizedBox(height: 2),
               Text('${tr(label)} · ${rowsL.length} ${tr(rowsL.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
@@ -1005,7 +1125,10 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('$total', style: TextStyle(fontSize: 30, height: 1, fontWeight: FontWeight.w800, color: AppColors.primary)),
             const SizedBox(height: 4),
-            Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [TextSpan(text: '${tr('Amount')} '), TextSpan(text: sar(amount), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))])),
+            Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
+              TextSpan(text: '${tr('Amount')} '),
+              TextSpan(text: sar(amount), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground))
+            ])),
           ]),
         ]),
         if (list.isNotEmpty) ...[
@@ -1024,7 +1147,9 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Flexible(child: Text(list[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                      Flexible(
+                          child: Text(list[i].name,
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                       if (i == 0 && list.length > 1)
                         Container(
                           margin: const EdgeInsets.only(left: 6),
@@ -1033,16 +1158,21 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
                           child: Text(tr('Top').toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.warning)),
                         ),
                     ]),
-                    Text('${list[i].days.length} ${tr(list[i].days.length == 1 ? 'day' : 'days')} · ${total == 0 ? 0 : (list[i].count * 100 / total).round()}%', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text('${list[i].days.length} ${tr(list[i].days.length == 1 ? 'day' : 'days')} · ${total == 0 ? 0 : (list[i].count * 100 / total).round()}%',
+                        style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 Text('${list[i].count}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 8),
-              LinearProgressIndicator(value: list[i].count / max, minHeight: 6, borderRadius: BorderRadius.circular(8), backgroundColor: AppColors.soft, color: AppColors.primary),
+              LinearProgressIndicator(
+                  value: list[i].count / max, minHeight: 6, borderRadius: BorderRadius.circular(8), backgroundColor: AppColors.soft, color: AppColors.primary),
             ]),
           ),
-        if (rowsL.isEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(tr('No deliveries for this period.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
+        if (rowsL.isEmpty)
+          Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(tr('No deliveries for this period.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
       ]),
     );
   }
@@ -1092,14 +1222,16 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
                       child: Row(children: [
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
+                          decoration:
+                              BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
                           child: Text(tr(x.$2), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
                         ),
                         const SizedBox(width: 8),
                         Container(
                           width: 44,
                           height: 44,
-                          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: x.$4)),
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: x.$4)),
                           child: Icon(x.$3, size: 18, color: Colors.white),
                         ),
                       ]),
