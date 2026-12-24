@@ -35,6 +35,17 @@ tools/                 CI scripts (Android project setup, signing, e2e runner)
 supabase/functions/    edge functions used by the app
 ```
 
+## AI and Find Image
+
+`supabase/functions/flutter-ai` does all of it; the app only calls `callAi(action, data)` (`lib/core/ai.dart`).
+
+- Secret `ANTHROPIC_API_KEY` (Supabase → Edge Functions → Secrets) turns AI on. Optional: `SERPER_API_KEY`, `BRAVE_API_KEY`;
+  picture search keys can also be entered in Settings → Find Image & AI. No key is ever sent to the app.
+- Ask ShRiAh AI reads as the signed-in user (Row Level Security) and only tables of pages that user may open (`TABLES` in `ask.ts`).
+  It never writes; an entry it proposes opens in the normal shop form.
+- Tests: `SUPABASE_URL=http://x.test SUPABASE_SERVICE_ROLE_KEY=x ANTHROPIC_API_KEY=x deno test -A supabase/functions/flutter-ai/`
+
+
 ## Rules for changes
 
 - Money is calculated in halalas (integer) where the web does; rounding matches the web.
@@ -46,7 +57,7 @@ supabase/functions/    edge functions used by the app
 
 ## Checks (GitHub Actions, `.github/workflows/build.yml`)
 
-Runs on every push to `main` and `quality-*` branches:
+Runs on every push to `main` and `quality-*`, `port-*`, `feat-*` branches:
 
 1. `flutter analyze --no-fatal-infos` — errors **and warnings** fail the build
 2. `flutter test` — unit tests

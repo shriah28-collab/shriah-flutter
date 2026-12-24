@@ -25,7 +25,9 @@ import '../core/log.dart';
 import '../core/theme.dart';
 import '../logic/price_compare.dart';
 import '../logic/price_search.dart';
+import '../core/ai.dart';
 import '../ui/attachments.dart';
+import '../ui/find_image.dart';
 import '../ui/memo_view.dart';
 import '../ui/scanner.dart';
 import '../ui/share_card.dart';
@@ -127,7 +129,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Map<String, String> people = {};
   String heard = ''; // what the last voice search heard
   String _answered = ''; // the search whose "right result?" bar was answered or closed
-  bool listening = false;
+  bool listening = false, photoBusy = false;
   final scans = ScanSession(); // Multi Scan keeps its list until it is cleared
 
   @override
@@ -357,7 +359,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                     ValueListenableBuilder(
                       valueListenable: search,
                       builder: (_, v, __) => v.text.isEmpty
-                          ? const SizedBox.shrink()
+                          ? IconButton(
+                              key: const Key('pc-photo'),
+                              tooltip: tr('Search by photo'),
+                              icon: photoBusy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.camera, size: 20),
+                              onPressed: photoBusy ? null : _photoSearch,
+                            )
                           : IconButton(
                               tooltip: tr('Clear search'),
                               icon: const Icon(Lucide.x, size: 20),
@@ -509,6 +516,28 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         IconButton(tooltip: tr('Close'), icon: const Icon(Lucide.x, size: 17), onPressed: done),
       ]),
     );
+  }
+
+  /// Photo of a product: AI reads the package, then the normal search runs with those words.
+  Future<void> _photoSearch() async {
+    try {
+      final f = await pickAttachmentFrom('camera');
+      if (f == null) return;
+      safeSet(() => photoBusy = true);
+      final r = await callAi('ai_identify', {'image': aiPhoto(f.bytes)});
+      final code = '${r['barcode'] ?? ''}', index = await PcSearch.instance.index();
+      final words = [r['brand'], r['name'], r['size']].whereType<String>().join(' ');
+      final text = code.length >= 8 && index.search(code, limit: 1).isNotEmpty ? code : words;
+      if (text.isEmpty) return toast('Could not recognise the product', error: true);
+      if (!mounted) return;
+      search.text = text;
+      heard = '';
+      _search(text);
+    } catch (e) {
+      toastError(e);
+    } finally {
+      safeSet(() => photoBusy = false);
+    }
   }
 
   Future<void> _multiScan() async {
@@ -1687,6 +1716,33 @@ class _ProductFormState extends State<_ProductForm> {
     safeSet(() => uploading = false);
   }
 
+  /// First tap puts the best picture in by itself; the next tap shows all of them.
+  String _foundFor = '';
+  Future<void> _findImage() async {
+    final words = name.text.trim().isNotEmpty ? name.text.trim() : barcode.text.trim();
+    if (words.isEmpty) return toast('Type the product name first', error: true);
+    FocusScope.of(context).unfocus();
+    if (_foundFor != words && or(image, '').isEmpty) {
+      safeSet(() => uploading = true);
+      try {
+        final url = await autoFindImage(words);
+        _foundFor = words;
+        if (url != null) {
+          safeSet(() => image = url);
+          toast('Picture added — tap Find image again for others');
+          return;
+        }
+      } catch (err) {
+        return toastError(err);
+      } finally {
+        safeSet(() => uploading = false);
+      }
+    }
+    if (!mounted) return;
+    final url = await pickWebImage(context, words);
+    if (url != null) safeSet(() => image = url);
+  }
+
   Future<void> _save() async {
     final n = name.text.trim();
     if (n.isEmpty) return toast('Product name is required', error: true);
@@ -1837,6 +1893,8 @@ class _ProductFormState extends State<_ProductForm> {
         const SizedBox(width: 8),
         Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('gallery'), icon: const Icon(Lucide.image, size: 17), label: Text(tr('Gallery')))),
       ]),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(key: const Key('pp-find-image'), onPressed: uploading ? null : _findImage, icon: Icon(Lucide.sparkles, size: 17, color: AppColors.primary), label: Text(tr('Find image'))),
       FieldLabel('Barcode'),
       Row(children: [
         Expanded(child: TextField(key: const Key('pp-barcode'), controller: barcode, decoration: InputDecoration(hintText: tr('Scan or type')))),

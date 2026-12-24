@@ -81,6 +81,35 @@ class ImportLine {
     return best;
   }
 
+  /// A line as AI read it. When quantity × price does not give the printed line amount, the printed amount wins.
+  static ImportLine fromAi(Map it, String id) {
+    double? n(dynamic v) => v is num && v > 0 ? v.toDouble() : null;
+    final name = '${it['name'] ?? ''}'.trim(), q = n(it['qty']) ?? 1, total = n(it['line_total']);
+    var price = n(it['unit_price']);
+    String? note;
+    if (total != null && (price == null || (price * q - total).abs() > (total * .02 > .05 ? total * .02 : .05))) {
+      final want = (total / q * 100).round() / 100, qty = q == q.roundToDouble() ? '${q.round()}' : '$q';
+      note = price == null ? 'from line total ${total.toStringAsFixed(2)} ÷ $qty' : 'fixed: ${price.toStringAsFixed(2)} × $qty ≠ line total ${total.toStringAsFixed(2)}';
+      price = want;
+    }
+    final text = price == null ? '' : '$price'.replaceFirst(RegExp(r'\.0$'), '');
+    return ImportLine(id, name: name, invoiceName: name)
+      ..price = text
+      ..aiPrice = text
+      ..aiName = name
+      ..note = note
+      ..qty = it['qty'] is num ? it['qty'] as num : null
+      ..code = it['code']?.toString()
+      ..unit = it['unit'] == 'pc' ? 'pc' : 'ctn'
+      ..pack = n(it['packing'])?.round() ?? packFromName(name);
+  }
+
+  /// What the person changed after AI read the line, so the next reading of this company is better.
+  List<Map<String, dynamic>> corrections() => [
+        if (aiPrice.isNotEmpty && ((double.tryParse(aiPrice) ?? 0) - amount).abs() > .004) {'field': 'price', 'ai_value': aiPrice, 'final_value': price.trim(), 'line_text': invoiceName},
+        if (aiPrice.isNotEmpty && !linked && aiName.isNotEmpty && pcMatchKey(aiName) != pcMatchKey(name)) {'field': 'name', 'ai_value': aiName, 'final_value': name.trim(), 'line_text': invoiceName},
+      ];
+
   /// Same shape as the web app's draft rows, so a draft can be continued in the web app and the other way round.
   Map<String, dynamic> toDraft(String date) => {
         'requestId': requestId, 'key': requestId, 'invoiceName': invoiceName.isEmpty ? name : invoiceName, 'name': name, 'price': price, 'sale': sale, 'date': date,

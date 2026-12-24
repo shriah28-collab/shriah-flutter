@@ -1,5 +1,5 @@
 // Port of src/components/settings/{general,appearance,notification,offline}-settings.tsx.
-// Backup / Delete All Data / Google Sheets / Find Image run as server functions on shriah.shop, so they open there.
+// Backup / Delete All Data / Google Sheets run as server functions on shriah.shop, so they open there.
 import 'dart:io';
 
 import 'package:flutter/material.dart';

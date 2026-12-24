@@ -1,8 +1,12 @@
 // Invoice Rules (web invoice-rules-dialog.tsx): how each company's invoice must be read, a sample, and its name links.
-// Drafting and testing the rules with AI is not here yet, so a rule written here is marked "not tested".
+// AI writes a first version from a sample photo and reads the sample with the rules, so the prices can be checked before saving.
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../ui/lucide.dart';
+import '../core/ai.dart';
 import '../core/calc.dart' show rows;
 import '../core/company_dir.dart';
 import '../core/format.dart';
@@ -166,7 +170,85 @@ class _RuleFormState extends State<_RuleForm> {
   late String company = widget.rule == null ? '' : _coName('${widget.rule!['company_id']}');
   late final text = TextEditingController(text: '${widget.rule?['instructions'] ?? ''}');
   late String? sample = widget.rule?['sample_url']?.toString();
-  bool busy = false;
+  bool busy = false, working = false;
+  Uint8List? photo;
+  Map<String, dynamic>? fingerprint, tested;
+  String testedText = '';
+
+  String? get _companyId => widget.rule?['company_id']?.toString() ?? CompanyDirectory.instance.find(company)?.id;
+
+  Future<String> _samplePhoto() async {
+    if (photo == null) {
+      final url = await resolveMemo(sample);
+      if (url == null) throw Exception(tr('Add a photo of a sample invoice first.'));
+      final r = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
+      if (r.statusCode != 200) throw Exception(tr('The invoice picture could not be loaded.'));
+      photo = r.bodyBytes;
+    }
+    return aiPhoto(photo!);
+  }
+
+  Future<void> _ai(Future<void> Function(String image, String companyId) job) async {
+    final id = _companyId;
+    if (id == null) return toast('Pick the company first.', error: true);
+    FocusScope.of(context).unfocus();
+    setState(() => working = true);
+    try {
+      await job(await _samplePhoto(), id);
+    } catch (e, st) {
+      logError('invoice rule ai', e, st);
+      toastError(e);
+    }
+    safeSet(() => working = false);
+  }
+
+  Future<void> _draft() async {
+    if (text.text.trim().isNotEmpty && !await confirm(context, 'Write the rules again with AI?', message: 'The text below is replaced.', ok: 'Write again')) return;
+    if (!mounted) return;
+    await _ai((image, id) async {
+      final r = await callAi('ai_draft_rules', {'image': image, 'company': _coName(id)});
+      safeSet(() {
+        text.text = '${r['text'] ?? ''}';
+        fingerprint = r['fingerprint'] is Map ? Map<String, dynamic>.from(r['fingerprint'] as Map) : null;
+        tested = null;
+      });
+      toast("Draft ready — read it, fix what's wrong, then test it.");
+    });
+  }
+
+  Future<void> _test() async {
+    final rule = text.text.trim();
+    if (rule.isEmpty) return toast('The rules text is empty.', error: true);
+    await _ai((image, id) async {
+      final r = await callAi('ai_scan_items', {'image': image, 'companyId': id, 'rule': rule});
+      safeSet(() {
+        tested = r;
+        testedText = rule;
+      });
+    });
+  }
+
+  Widget _result(Map<String, dynamic> r) {
+    final ok = r['totals_match'] != false;
+    String m(dynamic v) => v is num ? v.toStringAsFixed(2) : '—';
+    return Panel(
+      borderColor: (ok ? AppColors.success : AppColors.danger).withValues(alpha: .5),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr(ok ? 'Lines add up to the invoice total' : "Lines don't add up to the total — check prices."), style: TextStyle(fontWeight: FontWeight.w700, color: ok ? AppColors.success : AppColors.danger)),
+        Text('${tr('Invoice No')} ${r['invoice_no'] ?? '—'} · ${r['invoice_date'] ?? '—'} · ${tr('Total')} ${m(r['total_after_tax'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        const SizedBox(height: 6),
+        for (final x in (r['items'] as List? ?? const []).whereType<Map>())
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(children: [
+              Expanded(child: Text('${x['name']}', style: const TextStyle(fontSize: 12.5))),
+              const SizedBox(width: 8),
+              Text('${x['qty'] ?? 1} × ${m(x['unit_price'])}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+      ]),
+    );
+  }
 
   @override
   void dispose() {
@@ -180,7 +262,11 @@ class _RuleFormState extends State<_RuleForm> {
       if (f == null) return;
       safeSet(() => busy = true);
       final u = await uploadMemo(f);
-      safeSet(() => sample = u);
+      safeSet(() {
+        sample = u;
+        photo = f.bytes;
+        tested = null;
+      });
     } catch (e) {
       toastError(e);
     }
@@ -188,9 +274,11 @@ class _RuleFormState extends State<_RuleForm> {
   }
 
   Future<void> _save() async {
-    final id = widget.rule?['company_id']?.toString() ?? CompanyDirectory.instance.find(company)?.id;
+    final id = _companyId;
     if (id == null) return toast('Pick the company first.', error: true);
     if (text.text.trim().isEmpty) return toast('The rules text is empty.', error: true);
+    if (testedText != text.text.trim() && !await confirm(context, 'Save without a test?', message: 'These rules were not tested on the sample. Wrong rules give wrong prices.', ok: 'Save anyway')) return;
+    if (!mounted) return;
     setState(() => busy = true);
     try {
       if (widget.rule == null) {
@@ -200,7 +288,7 @@ class _RuleFormState extends State<_RuleForm> {
           return safeSet(() => busy = false);
         }
       }
-      await db.from('price_compare_invoice_rules').upsert({'company_id': id, 'instructions': text.text.trim(), 'sample_url': sample, 'updated_by': AppSession.instance.user!.id}, onConflict: 'company_id');
+      await db.from('price_compare_invoice_rules').upsert({'company_id': id, 'instructions': text.text.trim(), 'sample_url': sample, if (fingerprint != null) 'fingerprint': fingerprint, 'updated_by': AppSession.instance.user!.id}, onConflict: 'company_id');
       toast('Saved');
       if (mounted) Navigator.pop(context, true);
       return;
@@ -214,7 +302,7 @@ class _RuleFormState extends State<_RuleForm> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr(widget.rule == null ? 'Teach a company' : 'Invoice Rules'))),
-        bottomNavigationBar: FormFooter(FilledButton(key: const Key('ir-save'), onPressed: busy ? null : _save, child: Text(tr('Save rules')))),
+        bottomNavigationBar: FormFooter(FilledButton(key: const Key('ir-save'), onPressed: busy || working ? null : _save, child: Text(tr('Save rules')))),
         body: ListView(padding: const EdgeInsets.all(14), children: [
           FieldLabel('Company'),
           widget.rule == null ? CompanyField(fieldKey: const Key('ir-company'), value: company, extra: const [], onChanged: (v) => company = v) : Text(company, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -226,7 +314,13 @@ class _RuleFormState extends State<_RuleForm> {
           FieldLabel('Rules'),
           TextField(key: const Key('ir-text'), controller: text, minLines: 8, maxLines: 16, decoration: InputDecoration(hintText: tr('Write how to read this invoice (Bangla is fine).'))),
           const SizedBox(height: 8),
-          Text(tr('Not tested with AI here. Test it in the web app before you rely on it.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(key: const Key('ir-draft'), onPressed: busy || working || sample == null ? null : _draft, icon: Icon(Lucide.sparkles, size: 17, color: AppColors.primary), label: Text(tr('Write with AI'), maxLines: 1))),
+            const SizedBox(width: 8),
+            Expanded(child: OutlinedButton.icon(key: const Key('ir-test'), onPressed: busy || working || sample == null ? null : _test, icon: const Icon(Lucide.scanText, size: 17), label: Text(tr('Test on sample'), maxLines: 1))),
+          ]),
+          if (working) const Padding(padding: EdgeInsets.all(16), child: Loading()),
+          if (!working && tested != null) _result(tested!),
         ]),
       );
 }

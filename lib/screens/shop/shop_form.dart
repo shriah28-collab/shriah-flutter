@@ -27,7 +27,9 @@ class ShopEntryForm extends StatefulWidget {
   final Map<String, dynamic>? editing;
   final Map<String, dynamic>? editingDelivery;
   final String? initialKind;
-  const ShopEntryForm({super.key, required this.data, this.editing, this.editingDelivery, this.initialKind});
+  /// A new entry with values already filled in (from ShRiAh AI): kind, shop_id, cashier_id, date, amount, note. It is still checked and saved here.
+  final Map<String, dynamic>? prefill;
+  const ShopEntryForm({super.key, required this.data, this.editing, this.editingDelivery, this.initialKind, this.prefill});
 
   @override
   State<ShopEntryForm> createState() => _ShopEntryFormState();
@@ -111,6 +113,14 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
       dlvAmount.text = toNum(d['total_amount']) == 0 ? '' : '${d['total_amount']}';
       notes.text = '${d['notes'] ?? ''}';
       attachmentUrl = d['attachment_url']?.toString();
+    } else if (widget.prefill != null) {
+      final p = widget.prefill!;
+      kind = '${p['kind']}';
+      date = '${p['date']}';
+      shopId = '${p['shop_id']}';
+      cashierId = '${p['cashier_id'] ?? ''}';
+      notes.text = '${p['note'] ?? ''}';
+      ({'sale': cash, 'purchase': purchase, 'expense': expense, 'withdraw': withdraw}[kind] ?? cash).text = '${p['amount']}';
     } else {
       _loadDraft();
     }
@@ -153,7 +163,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
 
   void _changed() {
     setState(() {});
-    if (editing != null || editingDlv != null) return;
+    if (editing != null || editingDlv != null || widget.prefill != null) return;
     SharedPreferences.getInstance().then((p) => p.setString(_draftKey, jsonEncode({
           'kind': kind, 'date': date, 'shopId': shopId, 'cashierId': cashierId, 'pos': pos.text, 'cashSale': cash.text,
           'bankSale': bank.text, 'creditSale': credit.text, 'purchaseAmt': purchase.text, 'expenseAmt': expense.text,
@@ -204,7 +214,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
 
   bool get canDelivery => shopId.isNotEmpty && (a.isAdmin || ['sale', 'expense', 'purchase', 'withdraw'].any((k) => canKind(k, shopId)));
 
-  Future<void> _clearDraft() async => (await SharedPreferences.getInstance()).remove(_draftKey);
+  Future<void> _clearDraft() async => widget.prefill != null ? null : (await SharedPreferences.getInstance()).remove(_draftKey);
 
   // ---------- duplicate detection (same rules as web) ----------
   ({String kind, String id, String label, Map<String, String?> details})? _findDuplicate() {

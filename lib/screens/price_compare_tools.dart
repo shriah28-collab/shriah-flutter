@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../ui/lucide.dart';
+import '../core/ai.dart';
+import '../core/calc.dart' show fetchAllRows;
 import '../core/company_dir.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -105,6 +107,78 @@ Future<Map<String, dynamic>?> pickPcProduct(BuildContext context) => pushSheet<M
         body: ListView(padding: const EdgeInsets.all(16), children: [_ProductSearch(showAll: true, limit: 60, onPick: (p) => Navigator.pop(c, p))]),
       ));
 
+// ---------------- AI search tags for all products (web ai-tags-panel.tsx) ----------------
+class _TagQueue extends StatefulWidget {
+  const _TagQueue();
+  @override
+  State<_TagQueue> createState() => _TagQueueState();
+}
+
+class _TagQueueState extends State<_TagQueue> {
+  int? waiting, failed, total;
+  bool running = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _count();
+  }
+
+  Future<void> _count() async {
+    try {
+      final r = await fetchAllRows(() => db.from('price_compare_products').select('id,tag_status').order('id'));
+      int n(Set<String> s) => r.where((p) => s.contains('${p['tag_status'] ?? 'pending'}')).length;
+      safeSet(() {
+        total = r.length;
+        waiting = n({'pending', 'processing'});
+        failed = n({'failed'});
+      });
+    } catch (e, st) {
+      logError('tag queue', e, st);
+    }
+  }
+
+  /// Two products per call, until none is left, the person stops it or the page is closed.
+  Future<void> _run() async {
+    setState(() => running = true);
+    var bad = 0;
+    try {
+      while (mounted && running) {
+        final r = await callAi('ai_tag_batch', {'limit': 2});
+        if (toNum(r['processed']) == 0) break;
+        bad = toNum(r['done']) == 0 ? bad + 1 : 0;
+        await _count();
+        if (bad >= 3) throw Exception(tr('AI stopped: several products failed in a row.'));
+      }
+    } catch (e) {
+      toastError(e);
+    }
+    PcSearch.instance.reset();
+    safeSet(() => running = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => total == null
+      ? const SizedBox.shrink()
+      : Panel(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('AI search tags'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text('$total ${tr('products')} · $waiting ${tr('waiting')} · $failed ${tr('failed')}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            if (waiting! > 0) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('mr-tags-run'),
+                onPressed: running ? () => setState(() => running = false) : _run,
+                icon: Icon(running ? Lucide.x : Lucide.sparkles, size: 17),
+                label: Text(tr(running ? 'Stop' : 'Make tags for waiting products')),
+              ),
+              Text(tr('Uses AI credit: about 0.01 USD per product.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            ],
+          ]),
+        );
+}
+
 // ---------------- Matching Rules ----------------
 const _ruleKinds = [
   ('same', 'Same meaning', 'These words mean the same product word.', 'e.g. THOWEEL, TOWEL'),
@@ -122,7 +196,7 @@ class MatchRulesScreen extends StatefulWidget {
 class _MatchRulesScreenState extends State<MatchRulesScreen> {
   Map<String, dynamic>? product;
   List<Map<String, dynamic>> rules = [], voice = [], names = [], tags = [];
-  bool saving = false, changed = false;
+  bool saving = false, changed = false, tagging = false;
   final reading = TextEditingController(), say = TextEditingController(), tag = TextEditingController();
   final words = {for (final k in _ruleKinds) k.$1: TextEditingController()};
 
@@ -251,6 +325,18 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
 
   Iterable<String> _split(TextEditingController c) => c.text.split(RegExp(r'[,،=\n]+')).map((s) => s.trim()).where((s) => s.isNotEmpty);
 
+  /// New AI tags for this product; tags typed by hand stay.
+  Future<void> _aiTags() async {
+    final id = '${product!['id']}';
+    setState(() => tagging = true);
+    await _do(() async {
+      final r = await callAi('ai_tag_batch', {'limit': 1, 'productId': id});
+      if (toNum(r['done']) == 0) throw Exception(tr('AI could not make good tags for this product.'));
+      toast('Saved');
+    });
+    safeSet(() => tagging = false);
+  }
+
   Future<void> _addVoice() async {
     if (_split(say).isEmpty) return;
     final phrases = _split(say).toList();
@@ -338,6 +424,15 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
                     onRemove: () => _delete('price_compare_ai_tags', t['id']),
                   ),
               ]),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('mr-ai-tags'),
+                  onPressed: tagging ? null : _aiTags,
+                  icon: const Icon(Lucide.sparkles, size: 16),
+                  label: Text(tr(tagging ? 'AI is making tags…' : 'Make tags with AI')),
+                ),
+              ),
               _addRow('tag', tag, 'Add your own tag…', () async {
                 if (tag.text.trim().isEmpty) return;
                 await _do(() async {
@@ -347,6 +442,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
               }),
             ]),
           ],
+          if (p == null && AppSession.instance.access!.isAdmin) const _TagQueue(),
           Panel(
             padding: EdgeInsets.zero,
             child: Material(type: MaterialType.transparency, child: ExpansionTile(

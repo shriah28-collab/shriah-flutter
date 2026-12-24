@@ -1874,3 +1874,123 @@ Invoice import	استيراد فاتورة	ইনভয়েস ইমপোর
 Invoice rule	قاعدة الفاتورة	ইনভয়েস নিয়ম
 h ago	ساعة مضت	ঘণ্টা আগে
 It also refreshes by itself every few hours while the phone has internet, even when the app is closed.	ويتحدث تلقائياً كل بضع ساعات ما دام في الهاتف إنترنت، حتى والتطبيق مغلق.	ফোনে ইন্টারনেট থাকলে অ্যাপ বন্ধ থাকলেও কয়েক ঘণ্টা পরপর নিজে থেকে আপডেট হয়।
+The invoice picture could not be loaded.	تعذر تحميل صورة الفاتورة.	ইনভয়েসের ছবি লোড হয়নি।
+Read the invoice again?	قراءة الفاتورة مرة أخرى؟	ইনভয়েস আবার পড়বে?
+The lines below are replaced.	سيتم استبدال السطور أدناه.	নিচের লাইনগুলো বদলে যাবে।
+Read again	اقرأ مجدداً	আবার পড়ো
+Type the product name first	اكتب اسم المنتج أولاً	আগে প্রোডাক্টের নাম লেখো
+Read with AI	اقرأ بالذكاء الاصطناعي	AI দিয়ে পড়ো
+Read again with AI	اقرأ مجدداً بالذكاء الاصطناعي	AI দিয়ে আবার পড়ো
+Add a photo of a sample invoice first.	أضف صورة لفاتورة نموذجية أولاً.	আগে একটা নমুনা ইনভয়েসের ছবি দাও।
+Write the rules again with AI?	كتابة القواعد مجدداً بالذكاء الاصطناعي؟	AI দিয়ে নিয়ম আবার লিখবে?
+The text below is replaced.	سيتم استبدال النص أدناه.	নিচের লেখা বদলে যাবে।
+Write again	اكتب مجدداً	আবার লেখো
+Draft ready — read it, fix what's wrong, then test it.	المسودة جاهزة — اقرأها وصحح الخطأ ثم اختبرها.	খসড়া তৈরি — পড়ে ভুল ঠিক করো, তারপর টেস্ট করো।
+Lines add up to the invoice total	السطور تطابق إجمالي الفاتورة	লাইনগুলো ইনভয়েসের মোটের সাথে মিলেছে
+Lines don't add up to the total — check prices.	السطور لا تطابق الإجمالي — راجع الأسعار.	লাইনগুলো মোটের সাথে মিলছে না — দাম দেখে নাও।
+Save without a test?	الحفظ بدون اختبار؟	টেস্ট ছাড়াই সেভ করবে?
+These rules were not tested on the sample. Wrong rules give wrong prices.	لم تُختبر هذه القواعد على النموذج. القواعد الخاطئة تعطي أسعاراً خاطئة.	এই নিয়ম নমুনায় টেস্ট করা হয়নি। ভুল নিয়মে ভুল দাম আসবে।
+Save anyway	احفظ على أي حال	তবুও সেভ করো
+Write with AI	اكتب بالذكاء الاصطناعي	AI দিয়ে লেখো
+AI stopped: several products failed in a row.	توقف الذكاء الاصطناعي: فشلت عدة منتجات متتالية.	AI থেমে গেছে: পরপর কয়েকটা প্রোডাক্টে হয়নি।
+Make tags for waiting products	أنشئ وسوماً للمنتجات المنتظرة	বাকি প্রোডাক্টের ট্যাগ বানাও
+Uses AI credit: about 0.01 USD per product.	يستهلك رصيد الذكاء الاصطناعي: نحو 0.01 دولار لكل منتج.	AI ক্রেডিট লাগে: প্রতি প্রোডাক্টে প্রায় 0.01 ডলার।
+AI could not make good tags for this product.	لم يتمكن الذكاء الاصطناعي من إنشاء وسوم جيدة لهذا المنتج.	AI এই প্রোডাক্টের ভালো ট্যাগ বানাতে পারেনি।
+AI is making tags…	الذكاء الاصطناعي ينشئ الوسوم…	AI ট্যাগ বানাচ্ছে…
+Make tags with AI	أنشئ وسوماً بالذكاء الاصطناعي	AI দিয়ে ট্যাগ বানাও
+waiting	بالانتظار	বাকি
+products	منتجات	প্রোডাক্ট
+Could not read this invoice. Take a clearer photo, straight and in good light.	تعذرت قراءة الفاتورة. التقط صورة أوضح ومستقيمة وبإضاءة جيدة.	ইনভয়েস পড়া যায়নি। সোজা করে ভালো আলোতে পরিষ্কার ছবি তোলো।
+Amounts do not add up — check the total	المبالغ غير متطابقة — راجع الإجمالي	টাকার হিসাব মিলছে না — মোট দেখে নাও
+AI read the invoice. Check every value before saving.	قرأ الذكاء الاصطناعي الفاتورة. راجع كل قيمة قبل الحفظ.	AI ইনভয়েস পড়েছে। সেভের আগে সব মিলিয়ে নাও।
+AI read the invoice. Check every price before saving.	قرأ الذكاء الاصطناعي الفاتورة. راجع كل سعر قبل الحفظ.	AI ইনভয়েস পড়েছে। সেভের আগে সব দাম মিলিয়ে নাও।
+AI read the invoice. Company not found, pick it	قرأ الذكاء الاصطناعي الفاتورة. الشركة غير موجودة، اخترها	AI ইনভয়েস পড়েছে। কোম্পানি পাওয়া যায়নি, বেছে নাও
+AI is reading…	الذكاء الاصطناعي يقرأ…	AI পড়ছে…
+AI: from gallery	الذكاء الاصطناعي: من المعرض	AI: গ্যালারি থেকে
+Find Image & AI	البحث عن الصور والذكاء الاصطناعي	ছবি খোঁজা ও AI
+Picture search sources, keys, credit and AI usage.	مصادر البحث عن الصور والمفاتيح والرصيد واستخدام الذكاء الاصطناعي.	ছবি খোঁজার সোর্স, কি, ক্রেডিট আর AI খরচ।
+This took too long. Check the internet and try again.	استغرق هذا وقتاً طويلاً. تحقق من الإنترنت وحاول مجدداً.	অনেক সময় লাগছে। ইন্টারনেট দেখে আবার চেষ্টা করো।
+AI can read photos only (JPG or PNG), not PDF.	يقرأ الذكاء الاصطناعي الصور فقط (JPG أو PNG) وليس PDF.	AI শুধু ছবি (JPG বা PNG) পড়তে পারে, PDF না।
+This photo is too big. Take it again a little further away.	هذه الصورة كبيرة جداً. التقطها من مسافة أبعد قليلاً.	ছবিটা বেশি বড়। একটু দূর থেকে আবার তোলো।
+What is today's total sale?	كم إجمالي مبيعات اليوم؟	আজকের মোট বিক্রি কত?
+Which shop sold the most this month?	أي محل باع أكثر هذا الشهر؟	এই মাসে কোন দোকান সবচেয়ে বেশি বিক্রি করেছে?
+Yesterday's expenses, shop by shop	مصروفات أمس لكل محل	গতকালের খরচ, দোকান অনুযায়ী
+Who owes me the most?	من يدين لي بأكبر مبلغ؟	কার কাছে সবচেয়ে বেশি বাকি?
+Which products are out of stock?	ما المنتجات التي نفدت من المخزون؟	কোন প্রোডাক্টের স্টক শেষ?
+Wholesale sale this month	مبيعات الجملة هذا الشهر	এই মাসের হোলসেল বিক্রি
+Who sells Pepsi cheapest?	من يبيع بيبسي بأرخص سعر؟	পেপসি সবচেয়ে সস্তা কার কাছে?
+Total purchase VAT this month	إجمالي ضريبة المشتريات هذا الشهر	এই মাসের মোট ক্রয় VAT
+Highest employee balance?	أي موظف لديه أعلى رصيد؟	কোন কর্মচারীর ব্যালেন্স সবচেয়ে বেশি?
+Which documents expire soon?	ما المستندات التي ستنتهي قريباً؟	কোন কাগজের মেয়াদ শিগগির শেষ?
+Please write a shorter question.	اكتب سؤالاً أقصر من فضلك.	প্রশ্নটা একটু ছোট করে লেখো।
+Check and save	راجع واحفظ	দেখে সেভ করো
+Ask anything about your business	اسأل أي شيء عن عملك	ব্যবসা নিয়ে যা খুশি জিজ্ঞেস করো
+In Bangla, English or Arabic. Type it or tap the microphone.	بالبنغالية أو الإنجليزية أو العربية. اكتب أو اضغط الميكروفون.	বাংলা, ইংরেজি বা আরবিতে। লেখো বা মাইকে চাপ দিয়ে বলো।
+Thinking…	يفكر…	ভাবছে…
+AI can make mistakes. Check important numbers on the page itself.	قد يخطئ الذكاء الاصطناعي. راجع الأرقام المهمة في صفحتها.	AI ভুল করতে পারে। জরুরি হিসাব আসল পেজে মিলিয়ে নাও।
+Clear conversation	مسح المحادثة	কথাবার্তা মোছো
+No questions yet.	لا توجد أسئلة بعد.	এখনো কোনো প্রশ্ন নেই।
+Kept only on this phone.	محفوظ على هذا الهاتف فقط.	শুধু এই ফোনে থাকে।
+Ask	اسأل	জিজ্ঞেস
+Teach	علّم	শেখাও
+Ask ShRiAh AI	اسأل ShRiAh AI	ShRiAh AI-কে জিজ্ঞেস করো
+Send	إرسال	পাঠাও
+AI Analysis (this month)	تحليل الذكاء الاصطناعي (هذا الشهر)	AI বিশ্লেষণ (এই মাস)
+Monthly summary	ملخص الشهر	মাসের সারাংশ
+Find unusual	ابحث عن غير المعتاد	অস্বাভাবিক খোঁজো
+Write what the AI should always know. Example: “Azzouz fuel is always Expense” or “today sale = Today Azzouz total sale”.	اكتب ما يجب أن يعرفه الذكاء الاصطناعي دائماً. مثال: “وقود عزوز دائماً مصروف”.	AI-এর যা সব সময় জানা দরকার তা লেখো। যেমন: “আজ্জুজের তেল সব সময় খরচ”।
+Nothing remembered yet.	لا شيء محفوظ بعد.	এখনো কিছু শেখানো হয়নি।
+Limit reached	تم بلوغ الحد	লিমিট শেষ
+Free	مجاني	ফ্রি
+Add key	أضف المفتاح	কি দাও
+Key saved	المفتاح محفوظ	কি সেভ আছে
+searches left	عمليات بحث متبقية	সার্চ বাকি
+searches	عمليات بحث	সার্চ
+Only administrators can open this page.	هذه الصفحة للمسؤولين فقط.	শুধু অ্যাডমিন এই পেজ খুলতে পারবে।
+Search order	ترتيب البحث	সার্চের ক্রম
+Refresh credits	تحديث الرصيد	ক্রেডিট রিফ্রেশ
+The first source is asked first. Hold and drag to change the order.	يُسأل المصدر الأول أولاً. اضغط مطولاً واسحب لتغيير الترتيب.	উপরেরটা আগে চেষ্টা হয়। চেপে ধরে টেনে ক্রম বদলাও।
+Save credit	توفير الرصيد	ক্রেডিট বাঁচানো
+Try next source by itself	جرّب المصدر التالي تلقائياً	পরের সোর্স নিজে চেষ্টা করুক
+Pictures per search	الصور لكل بحث	প্রতি সার্চে ছবি
+Keep results	الاحتفاظ بالنتائج	রেজাল্ট জমা থাকবে
+days	أيام	দিন
+Clear saved results?	مسح النتائج المحفوظة؟	জমা রেজাল্ট মুছবে?
+Pictures you attached before are kept.	الصور التي أرفقتها سابقاً تبقى.	আগে লাগানো ছবি থাকবে।
+Cleared	تم المسح	মোছা হয়েছে
+Clear saved results	مسح النتائج المحفوظة	জমা রেজাল্ট মোছো
+Claude usage	استخدام Claude	Claude ব্যবহার
+pictures	صور	ছবি
+pictures found	صور وُجدت	ছবি পাওয়া গেছে
+No pictures returned.	لم تُرجع أي صور.	কোনো ছবি আসেনি।
+Used this month	المستخدم هذا الشهر	এই মাসে ব্যবহার
+Credits left	الرصيد المتبقي	ক্রেডিট বাকি
+API key	مفتاح API	API কি
+Paste key	الصق المفتاح	কি পেস্ট করো
+paste a new key to change it	الصق مفتاحاً جديداً لتغييره	বদলাতে নতুন কি পেস্ট করো
+Get a key	احصل على مفتاح	কি নাও
+Stop after (per month)	توقف بعد (شهرياً)	মাসে এতগুলোর পর বন্ধ
+Try a search	جرّب بحثاً	সার্চ করে দেখো
+Type a product	اكتب منتجاً	প্রোডাক্টের নাম লেখো
+Test	اختبار	টেস্ট
+1 test = 1 credit	اختبار واحد = رصيد واحد	১ টেস্ট = ১ ক্রেডিট
+Credit & limit settings	إعدادات الرصيد والحد	ক্রেডিট ও লিমিট সেটিংস
+Credit loaded (USD) — a new amount starts the counter again	الرصيد المشحون (دولار) — المبلغ الجديد يعيد بدء العداد	ভরা ক্রেডিট (ডলার) — নতুন অঙ্ক দিলে হিসাব নতুন করে শুরু হবে
+Monthly limit (USD, 0 = none)	الحد الشهري (دولار، 0 = بلا حد)	মাসিক লিমিট (ডলার, 0 = নেই)
+Stop AI when the monthly limit is reached	أوقف الذكاء الاصطناعي عند بلوغ الحد الشهري	মাসিক লিমিট শেষ হলে AI বন্ধ
+The Claude key is not added on the server yet. AI will not work.	لم تتم إضافة مفتاح Claude على الخادم بعد. لن يعمل الذكاء الاصطناعي.	সার্ভারে Claude কি এখনো দেওয়া হয়নি। AI চলবে না।
+The Claude key is not added on the server yet.	لم تتم إضافة مفتاح Claude على الخادم بعد.	সার্ভারে Claude কি এখনো দেওয়া হয়নি।
+Credit left	الرصيد المتبقي	ক্রেডিট বাকি
+Requests this month	الطلبات هذا الشهر	এই মাসের অনুরোধ
+Estimated from the words used. The real balance is in your Anthropic account.	تقدير حسب الكلمات المستخدمة. الرصيد الفعلي في حساب Anthropic.	ব্যবহারের আন্দাজ। আসল ব্যালেন্স Anthropic অ্যাকাউন্টে।
+Pictures you saved before — no credit used.	صور حفظتها سابقاً — بدون رصيد.	আগে সেভ করা ছবি — ক্রেডিট লাগেনি।
+Saved earlier — no credit used.	محفوظ سابقاً — بدون رصيد.	আগের সার্চ থেকে — ক্রেডিট লাগেনি।
+Image added	تمت إضافة الصورة	ছবি যোগ হয়েছে
+Large pictures only	الصور الكبيرة فقط	শুধু বড় ছবি
+All search sources are off. Turn one on in Settings → Find Image.	كل مصادر البحث متوقفة. شغّل واحداً من الإعدادات ← البحث عن الصور.	সব সোর্স বন্ধ। সেটিংস → ছবি খোঁজা থেকে একটা চালু করো।
+No images found. Try a different keyword.	لم يتم العثور على صور. جرّب كلمة أخرى.	ছবি পাওয়া যায়নি। অন্য শব্দ দিয়ে দেখো।
+Tap a picture to use it. A copy is kept in your own storage.	اضغط صورة لاستخدامها. تُحفظ نسخة في مساحتك.	ছবিতে চাপ দিলে বসে যাবে। কপি তোমার নিজের স্টোরেজে থাকবে।
+Show more	عرض المزيد	আরো দেখাও
+Not right? Try	غير مناسب؟ جرّب	ঠিক না? চেষ্টা করো
+1 more search	بحث إضافي واحد	আরো ১টা সার্চ
+Find pictures for new products	ابحث عن صور للمنتجات الجديدة	নতুন প্রোডাক্টের ছবি খোঁজো

@@ -13,6 +13,7 @@ import 'activity_screen.dart';
 import 'pages.dart';
 import 'payroll_screen.dart';
 import 'rules_screen.dart';
+import 'find_image_settings.dart';
 import 'settings_sections.dart';
 import 'shop_management_screen.dart';
 import '../core/log.dart';
@@ -66,8 +67,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (full) ...[
           (Lucide.fileSpreadsheet, 'Google Sheets Integration', 'Sync to Google Sheets (opens the web app).',
               (_) => const WebSectionScreen(section: 'google-sheets', title: 'Google Sheets Integration', text: 'Google Sheets sync is set up on the server. Open the web app to connect or check it.'), false),
-          (Lucide.scanSearch, 'Find Image & Hosting', 'Product image search and hosting (opens the web app).',
-              (_) => const WebSectionScreen(section: 'find-image', title: 'Find Image & Hosting', text: 'Image search and hosting keys are managed on the server. Open the web app to change them.'), false),
+          (Lucide.scanSearch, 'Find Image & AI', 'Picture search sources, keys, credit and AI usage.',
+              (_) => const FindImageSettingsScreen(), false),
         ],
       ]),
       if (full)
