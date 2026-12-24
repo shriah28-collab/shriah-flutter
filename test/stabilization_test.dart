@@ -359,7 +359,7 @@ void main() {
   test('UI-06 text sizes and corners come from one scale', () {
     const fonts = {'12', '13', '14', '15', '16', '18', '20', '22', '24', '28'}, corners = {'4', '8', '12', '16', '24', '99'};
     // Printed papers, shared pictures and the map keep their own sizes.
-    const own = {'invoice.dart', 'payslip_pdf.dart', 'share_pictures.dart', 'track_map.dart', 'share_card.dart'};
+    const own = {'invoice.dart', 'payslip_pdf.dart', 'share_pictures.dart', 'track_map.dart', 'track_map_mark_widget.dart', 'share_card.dart'};
     final odd = <String>[];
     for (final f in [...Directory('lib/screens').listSync(recursive: true), ...Directory('lib/ui').listSync()].whereType<File>()) {
       if (!f.path.endsWith('.dart') || own.contains(f.uri.pathSegments.last)) continue;
