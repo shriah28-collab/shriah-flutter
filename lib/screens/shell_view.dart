@@ -120,8 +120,9 @@ class ShellState extends State<Shell> {
         await openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd));
         done = true;
     }
-    if (done && mounted && !(_guard.currentState?.dirty ?? false))
+    if (done && mounted && !(_guard.currentState?.dirty ?? false)) {
       setState(() => _refresh++); // the page behind shows it at once, unless something is typed there
+    }
   }
 
   final _history = PageHistory();

@@ -123,8 +123,9 @@ Future<bool> ptEntryForm(BuildContext context,
                 if (ctx.mounted) Navigator.pop(ctx, true);
               } catch (e) {
                 set(() => saving = false);
-                if (edit == null && savedId != null)
+                if (edit == null && savedId != null) {
                   return toast('The entry is saved, but a picture did not go up. Press Save again to send only the picture.', error: true);
+                }
                 if ('$e'.contains('23505')) return toast('This company already has a purchase with this Tax Invoice Number', error: true);
                 if (edit != null && handleEntryRuleError(e)) return;
                 ptError(e);

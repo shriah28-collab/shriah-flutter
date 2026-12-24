@@ -253,8 +253,10 @@ class _RulesScreenState extends State<RulesScreen> {
                   : v == 'manager'
                       ? 'A Manager can do everything except change a Super Admin. Only a Super Admin can remove a Manager.'
                       : 'A Super Admin has full control, including over Managers.';
-              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?', message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff'))
+              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?',
+                  message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff')) {
                 return;
+              }
               await callServer('flutter-rba', 'setAccountLevel', {'user_id': u['id'], 'level': v});
               toast('${u['name']} ${tr('is now')} ${tr(label)}');
               await reload();

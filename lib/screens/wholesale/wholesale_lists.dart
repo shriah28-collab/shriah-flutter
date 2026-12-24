@@ -262,8 +262,9 @@ class _TxnListState extends State<TxnList> {
               mainAxisSize: MainAxisSize.min,
               children: [Icon(i, size: 16), const SizedBox(width: 6), Flexible(child: Text(tr(t), maxLines: 1, overflow: TextOverflow.ellipsis))]),
         );
-    if (!sale)
+    if (!sale) {
       return Align(alignment: AlignmentDirectional.centerEnd, child: one(const Key('new-purchase'), Lucide.plus, 'New purchase', () => widget.onNew()));
+    }
     return Row(children: [
       Expanded(child: one(const Key('new-sale'), Lucide.plus, 'New Sale', () => widget.onNew())),
       const SizedBox(width: 8),
@@ -378,7 +379,9 @@ class _TxnListState extends State<TxnList> {
 
   Future<void> _delete(Map<String, dynamic> r, String table) async {
     if (!await confirm(context, 'Delete this ${widget.kind}?',
-        message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) return;
+        message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) {
+      return;
+    }
     try {
       await softDelete(table, '${r['id']}');
       toast('Moved to Recycle Bin — stock restored');

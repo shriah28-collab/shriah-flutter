@@ -79,7 +79,9 @@ class _EntryFormState extends State<_EntryForm> {
 
   Future<void> _delete() async {
     if (!await confirm(context, 'Delete this entry?',
-        message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) return;
+        message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) {
+      return;
+    }
     try {
       await Books.ownerAccount.remove(r!['id']);
       toast('Moved to Recycle Bin');

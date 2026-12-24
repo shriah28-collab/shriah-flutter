@@ -146,8 +146,9 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
             onPressed: s.items.isEmpty
                 ? null
                 : () async {
-                    if (await confirm(context, 'Clear all scanned products?', message: 'This action cannot be undone.', ok: 'Clear all', danger: true))
+                    if (await confirm(context, 'Clear all scanned products?', message: 'This action cannot be undone.', ok: 'Clear all', danger: true)) {
                       safeSet(s.clear);
+                    }
                   },
             child: Text(tr('Clear all')),
           ),

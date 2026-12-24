@@ -279,8 +279,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
                               : () async {
                                   final pend = g.value.where((s) => s['status'] == 'pending').toList();
                                   if (!await confirm(context, 'Mark ${pend.length} paid?',
-                                      message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}'))
+                                      message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}')) {
                                     return;
+                                  }
                                   await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');
                                 },
                         ),
@@ -303,7 +304,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       ? null
                       : () async {
                           if (!await confirm(context, 'Remove all unpaid payslips?',
-                              message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) return;
+                              message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) {
+                            return;
+                          }
                           await _rpc('payroll_delete_month_unpaid', {'_month': month}, (n) => '$n unpaid payslips removed');
                         },
                   child: Text(tr('Remove unpaid')),

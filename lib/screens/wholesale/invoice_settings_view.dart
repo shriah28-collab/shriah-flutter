@@ -121,7 +121,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
     final numberingChanged = ['inv_prefix', 'cn_prefix', 'dn_prefix', 'number_digits', 'year_in_number'].any((k) => st![k] != origSt![k]);
     if (numberingChanged &&
         !await confirm(context, 'Change invoice numbering?',
-            message: 'Only future documents will use the new format. Issued documents keep their numbers.', ok: 'Save numbering')) return;
+            message: 'Only future documents will use the new format. Issued documents keep their numbers.', ok: 'Save numbering')) {
+      return;
+    }
     safeSet(() => saving = true);
     try {
       final now = DateTime.now().toUtc().toIso8601String();

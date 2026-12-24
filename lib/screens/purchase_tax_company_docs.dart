@@ -66,8 +66,10 @@ class _CompanyDocsState extends State<_CompanyDocs> {
   }
 
   Future<void> _remove(Map d) async {
-    if (!await confirm(context, 'Remove document?', message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true))
+    if (!await confirm(context, 'Remove document?',
+        message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true)) {
       return;
+    }
     try {
       await mustChange(db.from('pt_company_documents').delete().eq('id', d['id']));
       try {

@@ -60,7 +60,9 @@ class _DayViewState extends State<_DayView> {
                 ? p.cash <= 0
                 : pay == 'bank'
                     ? p.bank <= 0
-                    : p.outstanding <= 0) return false;
+                    : p.outstanding <= 0) {
+              return false;
+            }
           }
           return t.isEmpty ||
               '${(e['purchaser_companies'] as Map?)?['name'] ?? ''} ${e['invoice_no'] ?? ''} ${e['supplier_vat_no'] ?? ''} ${e['notes'] ?? ''}'

@@ -139,7 +139,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 90),
             itemCount: (list.isEmpty ? 1 : list.length) + 1,
             itemBuilder: (c, i) {
-              if (i > 0)
+              if (i > 0) {
                 return list.isEmpty
                     ? Panel(
                         padding: const EdgeInsets.all(30),
@@ -149,6 +149,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
                           Text(tr(all.isEmpty ? 'No companies yet.' : 'No companies match.'), style: TextStyle(fontSize: 14, color: AppColors.muted))
                         ]))
                     : _row(list[i - 1], reload);
+              }
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (waiting > 0)
                   Panel(

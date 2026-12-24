@@ -196,7 +196,9 @@ class _ProductFormState extends State<_ProductForm> {
     final id = e?['id'];
     if (id == null) return;
     if (!await confirm(context, 'Delete this product?',
-        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
+        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) {
+      return;
+    }
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '$id', 'price_compare')) return;
       await mustChange(db.from('price_compare_products').delete().eq('id', id));

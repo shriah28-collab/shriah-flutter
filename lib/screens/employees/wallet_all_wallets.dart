@@ -449,8 +449,9 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
                   if (n != null) await _do(() => mustChange(db.from('employee_expense_categories').update({'name': n}).eq('id', r['id'])), ok: 'Renamed');
                 }),
                 SquareAct(Lucide.trash2, () async {
-                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete'))
+                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete')) {
                     await _do(() => mustChange(db.from('employee_expense_categories').delete().eq('id', r['id'])), ok: 'Deleted');
+                  }
                 }, color: AppColors.danger),
               ]),
             ),

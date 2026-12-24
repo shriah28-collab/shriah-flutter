@@ -412,8 +412,9 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     if (co == null || printed.isEmpty || (l.code == null && pcMatchKey(printed) == pcMatchKey('${product['name']}'))) return;
     final code = l.code == null ? null : codeKey(l.code!).substring(6);
     try {
-      if (code != null && code.isNotEmpty)
+      if (code != null && code.isNotEmpty) {
         await db.from('price_compare_name_aliases').delete().eq('company_id', co).eq('item_code', code).neq('invoice_name', printed);
+      }
       await db.from('price_compare_name_aliases').upsert(
           {'company_id': co, 'invoice_name': printed, 'product_id': product['id'], 'item_code': (code ?? '').isEmpty ? null : code},
           onConflict: 'company_id,invoice_name');
@@ -446,8 +447,9 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
     if (todo.isEmpty && !tax) return toast('Nothing to save — tick the lines you want to import.', error: true);
     for (final l in todo) {
       final s = l.sale.trim();
-      if (pcMatchKey(l.name).isEmpty || l.amount <= 0)
+      if (pcMatchKey(l.name).isEmpty || l.amount <= 0) {
         return toast('${tr('Every line needs a product name and a price')}${l.name.trim().isEmpty ? '' : ': ${l.name.trim()}'}', error: true);
+      }
       if (s.isNotEmpty && parseNum(s) == null) return toast('${tr('Invalid sale price')}: ${l.name.trim()}', error: true);
     }
     if (todo.isNotEmpty && duplicateWarning != null && !await confirm(context, 'Save this invoice again?', message: duplicateWarning)) return;
@@ -463,13 +465,14 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
       try {
         final ref = l.reference(_mine), p = await _saveLine(l, co, made);
         done.add(l);
-        if (ref > 0 && l.amount > ref + .004)
+        if (ref > 0 && l.amount > ref + .004) {
           rose.add((
             name: '${p['name']}',
             old: ref,
             now: l.amount,
             sale: p['sale_price'] == null ? null : convPrice(toNum(p['sale_price']), unitOf(p['sale_price_unit']), l.pcs, l.unit)
           ));
+        }
         await _remember(l, p);
       } catch (e, st) {
         if (!handleEntryRuleError(e)) logError('pc import line', e, st);

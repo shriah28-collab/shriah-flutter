@@ -227,7 +227,9 @@ class _MyWalletState extends State<MyWallet> {
                         }),
                         SquareAct(Lucide.trash2, () async {
                           if (!await confirm(context, 'Delete this wallet entry?',
-                              message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) return;
+                              message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) {
+                            return;
+                          }
                           try {
                             await Books.wallet.remove(r['id']);
                             toast('Entry deleted');

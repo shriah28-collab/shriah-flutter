@@ -249,7 +249,9 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
 
   Future<bool> _delete(BuildContext c, Map<String, dynamic> r) async {
     if (!await confirm(c, 'Delete this transaction?',
-        message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) return false;
+        message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) {
+      return false;
+    }
     try {
       await softDelete('company_transactions', '${r['id']}');
       toast('Deleted');

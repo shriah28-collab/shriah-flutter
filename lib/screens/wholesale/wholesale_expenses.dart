@@ -269,7 +269,9 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                     if (!await confirm(d, 'Delete this expense?',
                         message: r['paid_from'] == 'customer' ? "The customer's due adjustment will be reversed." : 'The deduction will be reversed.',
                         ok: 'Delete',
-                        danger: true)) return;
+                        danger: true)) {
+                      return;
+                    }
                     try {
                       await Books.wholesaleExpenses.remove(r['id']);
                       toast('Expense deleted — balances restored');

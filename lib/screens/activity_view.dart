@@ -56,7 +56,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
     if (ids.isEmpty) return;
     if (!AppSession.instance.access!.isAdmin) return toast('Only an admin can delete history.', error: true);
     if (!await confirm(context, '${tr('Delete')} ${ids.length} ${tr(ids.length == 1 ? 'log entry' : 'log entries')}?',
-        message: 'This cannot be undone. The business records themselves are not deleted.', ok: 'Delete', danger: true)) return;
+        message: 'This cannot be undone. The business records themselves are not deleted.', ok: 'Delete', danger: true)) {
+      return;
+    }
     try {
       final r = await db.rpc('delete_activity_entries', params: {'_ids': ids});
       toast('${toNum(r).toInt()} ${tr('deleted')}');
@@ -79,7 +81,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
         !await confirm(context, 'Delete ALL activity logs?',
             message: '${tr('All')} $count ${tr('log entries will be deleted. This cannot be undone. The business records themselves are not deleted.')}',
             ok: 'Delete all',
-            danger: true)) return;
+            danger: true)) {
+      return;
+    }
     safeSet(() => clearing = true);
     try {
       final r = await db.rpc('delete_all_activity');

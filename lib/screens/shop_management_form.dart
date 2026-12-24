@@ -52,7 +52,9 @@ class _ShopFormState extends State<_ShopForm> {
     if (busy) return;
     if (dirty &&
         !await confirm(context, 'Discard unsaved changes?',
-            message: 'You have unsaved changes in this shop form. Closing now will lose them.', ok: 'Discard changes')) return;
+            message: 'You have unsaved changes in this shop form. Closing now will lose them.', ok: 'Discard changes')) {
+      return;
+    }
     if (mounted) Navigator.pop(context, false);
   }
 

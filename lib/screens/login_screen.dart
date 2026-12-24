@@ -119,8 +119,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   // The reset link is sent by the web app; the test database has no such page.
                   onPressed: () async {
                     if (!isLiveDb) return toast('Test app: ask the owner for a new password.');
-                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication))
+                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication)) {
                       toast('Could not open the page', error: true);
+                    }
                   },
                   child: Text(tr('Forgot password?')),
                 ),

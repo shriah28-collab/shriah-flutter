@@ -814,7 +814,9 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                     if (!await confirm(s, 'Delete this closing?',
                         message: '${fmtDate(c['closing_date'])}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}',
                         danger: true,
-                        ok: 'Delete')) return;
+                        ok: 'Delete')) {
+                      return;
+                    }
                     try {
                       await Books.dailyClosings.remove(c['id']);
                       toast('Closing deleted');

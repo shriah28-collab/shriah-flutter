@@ -164,7 +164,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       if (todo.isEmpty) return toast('All product photos are already clean');
       if (!mounted ||
           !await confirm(context, 'Remove the background of the product photos?',
-              message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) return;
+              message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) {
+        return;
+      }
       var ok = 0;
       for (final (i, p) in todo.indexed) {
         if (!mounted) return;
@@ -1202,8 +1204,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   }
 
   Future<void> _deleteRecord(Map<String, dynamic> r) async {
-    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete'))
+    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete')) {
       return;
+    }
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_records', '${r['id']}', 'price_compare')) return;
       await mustChange(db.from('price_compare_records').delete().eq('id', r['id']));
@@ -1216,7 +1219,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
 
   Future<void> _deleteProduct(Map<String, dynamic> p) async {
     if (!await confirm(context, 'Delete this product?',
-        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
+        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) {
+      return;
+    }
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '${p['id']}', 'price_compare')) return;
       await mustChange(db.from('price_compare_products').delete().eq('id', p['id']));

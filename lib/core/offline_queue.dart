@@ -369,8 +369,9 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     if (l is! List) return null;
     if (l.isEmpty) return 'This entry was removed by somebody else, so your change was not saved.';
     final now = Map<String, dynamic>.from(l.first as Map), mine = Map<String, dynamic>.from(jsonDecode(item.body!) as Map);
-    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted'))
+    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted')) {
       return 'This entry is in the Recycle Bin now, so your change was not saved.';
+    }
     final theirs = changedOnly(Map<String, dynamic>.from(base), {
       for (final k in base.keys)
         if (now.containsKey(k)) '$k': now[k]

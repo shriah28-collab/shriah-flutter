@@ -15,8 +15,9 @@ class _VaultScreenState extends State<VaultScreen> {
       load: loadVault,
       builder: (context, d, reload) {
         if (!d.perms.can('view')) return EmptyState('You do not have access to Company Vault.');
-        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns'))
+        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns')) {
           return ListView(padding: const EdgeInsets.all(14), children: [MissingParts(d.failed, reload)]);
+        }
         final att = attentionItems(d.docs, d.actions, d.versions);
         final live = d.docs.where((x) => x['is_archived'] != true).toList();
         int? dd(Map x) => daysUntil(x['expiry_date']);
@@ -43,8 +44,9 @@ class _VaultScreenState extends State<VaultScreen> {
           if (tab == 'expired' && docStatus(x) != 'expired') return false;
           if (tab == 'noexp' && x['expiry_date'] != null) return false;
           if (fStatus.isNotEmpty && docStatus(x) != fStatus) return false;
-          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat)
+          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat) {
             return false;
+          }
           if (fShop.isNotEmpty && x['shop_id'] != fShop) return false;
           if (fWho.isNotEmpty && x['responsible_user_id'] != fWho) return false;
           if (fExpFrom.isNotEmpty && (x['expiry_date'] == null || '${x['expiry_date']}'.compareTo(fExpFrom) < 0)) return false;

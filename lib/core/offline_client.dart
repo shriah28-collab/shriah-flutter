@@ -65,7 +65,7 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
   if (!wantsRows) return out(204);
   final idParam = Uri.parse(item.url).queryParameters['id'];
   final id = idParam != null && idParam.startsWith('eq.') ? idParam.substring(3) : null;
-  if (item.method == 'DELETE')
+  if (item.method == 'DELETE') {
     return out(
         200,
         single
@@ -73,6 +73,7 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
             : [
                 if (id != null) {'id': id}
               ]);
+  }
   final row = {if (id != null) 'id': id, if (parsed is Map) ...parsed, 'updated_at': now};
   return out(200, single ? row : [row]);
 }
@@ -132,8 +133,9 @@ class OfflineClient extends http.BaseClient {
     final r = await _pass(send);
     if (!w.retry || r.statusCode != 409) return r;
     final res = await http.Response.fromStream(r);
-    if (!alreadySaved(res.statusCode, res.body))
+    if (!alreadySaved(res.statusCode, res.body)) {
       return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers, reasonPhrase: res.reasonPhrase);
+    }
     return syntheticResponse(QueuedItem(
         ownerId: '',
         createdAt: 0,

@@ -187,7 +187,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _deletePicked() async {
     final ids = [...picked];
     if (!await confirm(context, '${tr('Delete')} ${ids.length} ${tr('product(s)?')}',
-        message: 'They will be moved to the Recycle Bin. You can restore them later.', ok: 'Move to Recycle Bin', danger: true)) return;
+        message: 'They will be moved to the Recycle Bin. You can restore them later.', ok: 'Move to Recycle Bin', danger: true)) {
+      return;
+    }
     var done = 0;
     try {
       for (final id in ids) {
@@ -301,12 +303,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
               for (final x in scored)
                 if (q.isEmpty || x.$2 > 0) x.$1
             ];
-            if (q.isNotEmpty)
+            if (q.isNotEmpty) {
               list = [
                 for (var s = 4; s > 0; s--)
                   for (final x in scored)
                     if (x.$2 == s) x.$1
               ];
+            }
             final off = all.where((p) => !_active(p)).length, counts = _stockCounts(byStatus);
             final hidden = q.isEmpty || status != 'active' ? const <_Row>[] : all.where((p) => !_active(p) && _hits(p, q)).toList();
             final none = q.isNotEmpty && list.isEmpty && hidden.isEmpty;

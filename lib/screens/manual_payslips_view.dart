@@ -27,10 +27,11 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
     final p = await SharedPreferences.getInstance();
     try {
       final s = jsonDecode(p.getString(_key) ?? '[]') as List;
-      if (s.isNotEmpty)
+      if (s.isNotEmpty) {
         list = [
           for (final r in s) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}
         ];
+      }
     } catch (e, st) {
       logError('manual_payslips_screen:53', e, st);
     }
@@ -203,17 +204,19 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
         actions: [
           PopupMenuButton<String>(
             onSelected: (v) async {
-              if (v == 'new')
+              if (v == 'new') {
                 _set(() {
                   list = [_blank()];
                   batchId = null;
                   _title.clear();
                 });
-              if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true))
+              }
+              if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true)) {
                 _set(() {
                   list = [_blank()];
                   batchId = null;
                 });
+              }
             },
             itemBuilder: (_) => [menuItem('new', Lucide.plus, 'New empty list'), menuItem('clear', Lucide.trash2, 'Clear all', danger: true)],
           ),

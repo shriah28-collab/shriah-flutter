@@ -56,7 +56,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
               const SizedBox(width: 8),
               Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))
             ]);
-            if (p == null)
+            if (p == null) {
               return CardPopup(title: title, children: [
                 s.hasError
                     ? ErrorView(s.error!)
@@ -64,6 +64,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                         ? EmptyState('Not found')
                         : const SizedBox(height: 140, child: Loading())
               ]);
+            }
             final items = (p['items'] as List? ?? []).cast<Map>();
             final line = BoxDecoration(border: Border(top: BorderSide(color: AppColors.border)));
             Widget meta(String k, String v, {String? sub, bool first = false, IconData? icon}) => Container(

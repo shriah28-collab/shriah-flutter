@@ -459,11 +459,12 @@ class SheetBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(height);
   @override
   Widget build(BuildContext context) {
-    if (!_InSheet.of(context))
+    if (!_InSheet.of(context)) {
       return AppBar(
           title: title,
           actions: actions,
           leading: IconButton(tooltip: tr('Back'), icon: const Icon(Lucide.arrowLeft, size: 20), onPressed: () => Navigator.maybePop(context)));
+    }
     return Container(
       height: 56,
       padding: const EdgeInsets.fromLTRB(20, 0, 14, 8),

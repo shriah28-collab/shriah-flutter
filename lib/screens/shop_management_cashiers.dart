@@ -30,8 +30,9 @@ class _CashiersState extends State<_Cashiers> {
     Future<void> save(BuildContext popup) async {
       final nm = ctl.text.trim();
       if (nm.isEmpty) return toast("Enter the cashier's name", error: true);
-      if ((list ?? []).any((x) => x['id'] != c?['id'] && _norm(x['name']) == nm.toLowerCase()))
+      if ((list ?? []).any((x) => x['id'] != c?['id'] && _norm(x['name']) == nm.toLowerCase())) {
         return toast('This shop already has a cashier with this name', error: true);
+      }
       try {
         if (c == null) {
           await db.from('cashiers').insert({'name': nm, 'shop_id': widget.shopId, 'created_by': AppSession.instance.user!.id});
@@ -69,7 +70,9 @@ class _CashiersState extends State<_Cashiers> {
 
   Future<void> _remove(Map<String, dynamic> c) async {
     if (!await confirm(context, '${tr('Remove cashier')} "${c['name']}"?',
-        message: 'Their past entries stay intact. You can restore the cashier from the Recycle Bin.', ok: 'Move to Bin')) return;
+        message: 'Their past entries stay intact. You can restore the cashier from the Recycle Bin.', ok: 'Move to Bin')) {
+      return;
+    }
     try {
       await softDelete('cashiers', '${c['id']}');
       toast('Moved to Recycle Bin');

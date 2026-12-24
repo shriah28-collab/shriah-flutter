@@ -246,13 +246,14 @@ void main() {
     String daysAgo(int n) => DateTime.now().subtract(Duration(days: n)).toIso8601String().substring(0, 10);
     server.answer = (r) {
       final t = r.url.pathSegments.last;
-      if (t == 'shops')
+      if (t == 'shops') {
         return http.Response(
             jsonEncode([
               {'id': 'A', 'name': 'Shop A'},
               {'id': 'B', 'name': 'Shop B'}
             ]),
             200);
+      }
       if (t == 'shop_entries') {
         expect(r.url.queryParameters.keys, contains('txn_date'));
         return http.Response(
@@ -416,21 +417,23 @@ void main() {
     server.online = true;
     server.answer = (r) {
       final t = r.url.pathSegments.last;
-      if (t == 'shops')
+      if (t == 'shops') {
         return http.Response(
             jsonEncode([
               {'id': 'A', 'name': 'Shop A'},
               {'id': 'B', 'name': 'Shop B'}
             ]),
             200);
+      }
       if (t == 'shop_entries') return http.Response(jsonEncode([]), 200);
       if (t == 'profiles') return http.Response('[]', 200);
-      if (t == 'daily_closings')
+      if (t == 'daily_closings') {
         return http.Response(
             jsonEncode([
               {'id': 'c1', 'closing_date': '2026-12-10', 'counted_cash': 100}
             ]),
             200);
+      }
       return http.Response('[]', 200);
     };
     await q.download();

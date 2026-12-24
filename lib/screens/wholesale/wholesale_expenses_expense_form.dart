@@ -168,8 +168,9 @@ class _ExpenseFormState extends State<_ExpenseForm> {
                     label: '',
                     value: date,
                     onChanged: (v) {
-                      if (old == null && v.compareTo(riyadhToday()) < 0 && !widget.sd.can('allow_backdated'))
+                      if (old == null && v.compareTo(riyadhToday()) < 0 && !widget.sd.can('allow_backdated')) {
                         return toast('Backdated entries are not allowed for your account', error: true);
+                      }
                       setState(() => date = v);
                     },
                   ),

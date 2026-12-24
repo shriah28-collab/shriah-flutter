@@ -287,7 +287,9 @@ class _Saved extends StatelessWidget {
                 style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                 onPressed: () async {
                   if (!await confirm(c, 'Delete snapshot?',
-                      message: tr('This removes the saved profit summary. No transactions are affected.'), danger: true, ok: 'Delete')) return;
+                      message: tr('This removes the saved profit summary. No transactions are affected.'), danger: true, ok: 'Delete')) {
+                    return;
+                  }
                   try {
                     await Books.profits.remove(s['id']);
                     toast('Snapshot deleted');

@@ -66,8 +66,9 @@ class _ItemFormState extends State<_ItemForm> {
     if (popup ? image == null && t(title) == null : image == null) return toast(popup ? 'Add an image or a title' : 'Banner image is required', error: true);
     if (linkType == 'product' && link == null) return toast('Choose a product', error: true);
     if (linkType == 'category' && link == null) return toast('Choose a category', error: true);
-    if (linkType == 'url' && (link == null || !(RegExp(r'^https?://', caseSensitive: false).hasMatch(link) || link.startsWith('/'))))
+    if (linkType == 'url' && (link == null || !(RegExp(r'^https?://', caseSensitive: false).hasMatch(link) || link.startsWith('/')))) {
       return toast('Enter a valid link starting with https:// or /', error: true);
+    }
     setState(() => busy = true);
     final payload = <String, dynamic>{
       'title': t(title),

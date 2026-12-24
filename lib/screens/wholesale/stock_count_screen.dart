@@ -148,7 +148,9 @@ class _StockCountScreenState extends State<StockCountScreen> {
         message:
             'Are you sure you want to finish this Stock Count? System stock will be replaced by the counted quantities and the comparison report will be generated. This cannot be undone.',
         ok: 'End Stock Count',
-        danger: true)) return;
+        danger: true)) {
+      return;
+    }
     await _run(() async {
       final r = await db.rpc('end_stock_count_session', params: {'_session_id': s['id']});
       toast('Stock count ended. ${(r as Map?)?['adjustments'] ?? 0} adjustments applied.');
@@ -160,7 +162,9 @@ class _StockCountScreenState extends State<StockCountScreen> {
     if (!await confirm(context, 'Discard Stock Count Session?',
         message: 'This removes the current Stock Count session and all counted progress. No stock adjustments will be applied.',
         ok: 'Discard Session',
-        danger: true)) return;
+        danger: true)) {
+      return;
+    }
     await _run(() async {
       await mustChange(db.from('stock_count_sessions').update({'is_deleted': true}).eq('id', s['id']));
       toast('Stock count session discarded');
@@ -306,7 +310,9 @@ class _SessionDetailsState extends State<_SessionDetails> {
         message:
             'This will update the current Wholesale stock using the counted quantities from this completed Stock Count session. History will remain unchanged. This can only be done once.',
         ok: 'Apply Stock',
-        tone: ConfirmTone.warning)) return;
+        tone: ConfirmTone.warning)) {
+      return;
+    }
     safeSet(() => busy = true);
     try {
       final r = await db.rpc('reapply_stock_count', params: {'_session_id': widget.id});

@@ -411,7 +411,9 @@ class _AdvancesState extends State<_Advances> {
                                     if (!await confirm(context, 'Delete payment receipt?',
                                         message: 'Remove this customer payment and recalculate the customer balance. Allocation history remains retained.',
                                         ok: 'Delete',
-                                        danger: true)) return;
+                                        danger: true)) {
+                                      return;
+                                    }
                                     await _run(() async {
                                       await Books.payments.remove(p['id']);
                                     }, 'Receipt deleted');
@@ -480,7 +482,9 @@ class _AdvancesState extends State<_Advances> {
                                 : () async {
                                     if (!await confirm(context, 'Reverse advance allocation?',
                                         message: 'Restore ${sar(a['amount'])} to this receipt and the invoice due. Customer net balance stays unchanged.',
-                                        ok: 'Reverse allocation')) return;
+                                        ok: 'Reverse allocation')) {
+                                      return;
+                                    }
                                     await _run(
                                         () async => await db
                                             .rpc('pos_reverse_advance', params: {'_allocation': a['id'], '_note': 'Reversed by customer advance manager'}),

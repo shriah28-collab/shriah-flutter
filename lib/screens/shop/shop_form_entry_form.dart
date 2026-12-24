@@ -503,7 +503,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
 
   Future<void> _deleteDelivery() async {
     if (!await confirm(context, 'Delete this delivery entry?',
-        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) {
+      return;
+    }
     try {
       await mustChange(db.from('shop_deliveries').delete().eq('id', editingDlv!['id']));
       toast('Delivery deleted');

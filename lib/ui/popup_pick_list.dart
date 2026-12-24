@@ -36,10 +36,11 @@ class _PickListState extends State<_PickList> {
           padding: EdgeInsets.fromLTRB(10, 0, 10, 14 + MediaQuery.paddingOf(context).bottom),
           itemCount: list.isEmpty ? 1 : list.length,
           itemBuilder: (c, i) {
-            if (list.isEmpty)
+            if (list.isEmpty) {
               return Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(tr('No matching results'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)));
+            }
             final o = list[i], on = o.value == widget.value;
             return Material(
               color: on ? AppColors.primary.withValues(alpha: .1) : Colors.transparent,

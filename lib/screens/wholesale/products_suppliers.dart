@@ -19,7 +19,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         message: 'Linked ledger history is preserved. You can restore this party anytime from the Recycle Bin.',
         ok: 'Move to Bin',
         tone: ConfirmTone.warning,
-        icon: Lucide.archiveRestore)) return;
+        icon: Lucide.archiveRestore)) {
+      return;
+    }
     try {
       await softDelete('parties', '${p['id']}');
       toast('Moved to Recycle Bin');

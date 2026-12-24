@@ -18,10 +18,11 @@ Future<String> _newRole(String name, String? description, Iterable<String> keys,
             'status': status,
             'created_by': AppSession.instance.user!.id
           }).select('id').single())['id']}';
-  if (keys.isNotEmpty)
+  if (keys.isNotEmpty) {
     await db.from('rba_role_permissions').insert([
       for (final k in keys) {'role_id': id, 'permission_key': k}
     ]);
+  }
   return id;
 }
 
@@ -213,8 +214,9 @@ class _RoleEditorState extends State<_RoleEditor> {
   Future<void> _save() async {
     final nm = name.text.trim();
     if (nm.isEmpty) return toast('Role name is required', error: true);
-    if (widget.d.allRoles.any((x) => x['id'] != r?['id'] && '${x['name']}'.toLowerCase() == nm.toLowerCase()))
+    if (widget.d.allRoles.any((x) => x['id'] != r?['id'] && '${x['name']}'.toLowerCase() == nm.toLowerCase())) {
       return toast('A role with this name already exists', error: true);
+    }
     setState(() => busy = true);
     try {
       final d = desc.text.trim();

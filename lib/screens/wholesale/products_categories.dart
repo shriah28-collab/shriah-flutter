@@ -211,7 +211,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   ),
                   _btn(Lucide.x, () async {
                     if (!await confirm(context, '${tr('Remove from category')}?',
-                        message: '${p['name']} → ${cat['name']}', ok: 'Remove', tone: ConfirmTone.warning)) return;
+                        message: '${p['name']} → ${cat['name']}', ok: 'Remove', tone: ConfirmTone.warning)) {
+                      return;
+                    }
                     final left = idsOf(p)..remove(id);
                     await _run(
                         () async => await mustChange(db

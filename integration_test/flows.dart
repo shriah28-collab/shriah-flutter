@@ -227,8 +227,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
     await _step('$user cannot open owner pages', () async {
       for (final r in ['rules-by-ahsan', 'ahsan-account']) {
         await _go(t, r);
-        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty)
+        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty) {
           throw '$r is open';
+        }
       }
     });
   }

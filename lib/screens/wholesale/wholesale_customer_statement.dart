@@ -173,7 +173,9 @@ class _CustomerStatementState extends State<CustomerStatement> {
         message:
             'Change from SAR ${old.toStringAsFixed(2)} to SAR ${next.toStringAsFixed(2)}. ${tr('Ledger history stays intact; only the base balance changes.')}',
         ok: 'Update',
-        tone: ConfirmTone.warning)) return;
+        tone: ConfirmTone.warning)) {
+      return;
+    }
     try {
       await db.from('pos_customers').update({'opening_due': next}).eq('id', c['id']).select('id').single();
       await _logOpening(c['id'], old, next, note.text.trim().isEmpty ? null : note.text.trim());

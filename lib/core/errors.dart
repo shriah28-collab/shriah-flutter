@@ -91,7 +91,8 @@ PlainError plainError(Object e) {
   if (e is AuthException) return (text: e.message, detail: null);
   final s = '$e'.replaceFirst(RegExp(r'^(Exception|Error|Bad state|FormatException): '), '');
   // A programming error ("type 'Null' is not a subtype of …") says nothing to the user.
-  if (e is Error || s.contains('is not a subtype') || s.contains('Null check operator'))
+  if (e is Error || s.contains('is not a subtype') || s.contains('Null check operator')) {
     return (text: 'Something went wrong on this page. The error was reported.', detail: null);
+  }
   return (text: s, detail: null);
 }

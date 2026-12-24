@@ -142,7 +142,9 @@ class _UserAccessState extends State<_UserAccess> {
               style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.danger)),
               onPressed: () async {
                 if (!await confirm(context, '${tr('Remove')} ${r?['name'] ?? tr('role')}?',
-                    message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) return;
+                    message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) {
+                  return;
+                }
                 try {
                   await mustChange(db.from('rba_user_roles').delete().eq('id', a['id']));
                   toast('Role removed');

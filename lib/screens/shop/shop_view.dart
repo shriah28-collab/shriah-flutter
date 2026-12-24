@@ -388,7 +388,9 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
 
   Future<void> _removeDelivery(BuildContext popup, Map<String, dynamic> r) async {
     if (!await confirm(context, 'Delete this delivery entry?',
-        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) {
+      return;
+    }
     try {
       await mustChange(db.from('shop_deliveries').delete().eq('id', r['id']));
       toast('Delivery deleted');

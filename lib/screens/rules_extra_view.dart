@@ -122,7 +122,9 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
   Future<void> _logout(Map<String, dynamic> u) async {
     final name = '${u['full_name'] ?? u['email'] ?? ''}';
     if (!await confirm(context, 'Sign out this user?',
-        message: '$name ${tr('will be signed out from all devices and must log in again.')}', ok: 'Sign out', danger: true)) return;
+        message: '$name ${tr('will be signed out from all devices and must log in again.')}', ok: 'Sign out', danger: true)) {
+      return;
+    }
     try {
       final r = await callServer('flutter-employee', 'forceLogoutUser', {'userId': u['user_id']});
       final n = toNum((r as Map)['sessions']).toInt();

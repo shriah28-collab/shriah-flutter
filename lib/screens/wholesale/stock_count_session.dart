@@ -179,7 +179,9 @@ class _StockCountSessionState extends State<StockCountSession> {
         message:
             'This clears all counted values and re-snapshots the Previous Stock baseline from your current warehouse stock. Actual warehouse stock is NOT changed.',
         ok: 'Reset counts',
-        danger: true)) return;
+        danger: true)) {
+      return;
+    }
     try {
       for (final w in _waiting.values) {
         w.$1.cancel();

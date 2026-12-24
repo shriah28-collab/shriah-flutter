@@ -105,7 +105,9 @@ class _ProductFormState extends State<_ProductForm> {
     }
     if (await confirm(context, 'Barcode already exists',
         message: '${tr('The barcode')} $code ${tr('is already assigned to')} ${same['name']}. ${tr('Duplicates are not allowed.')}',
-        ok: 'Open existing product')) safeSet(() => _fill(same));
+        ok: 'Open existing product')) {
+      safeSet(() => _fill(same));
+    }
   }
 
   Future<void> _save() async {
@@ -235,10 +237,11 @@ class _ProductFormState extends State<_ProductForm> {
     final q = c['name']!.text.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
     if (e != null || q.length < 4) return const SizedBox();
     final l = widget.all.where((p) => '${p['name']}'.toLowerCase().contains(q)).take(5).toList();
-    if (l.isEmpty)
+    if (l.isEmpty) {
       return Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text('✅ ${tr('A new product can be created.')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: _green)));
+    }
     return Container(
       margin: const EdgeInsets.only(top: 4),
       clipBehavior: Clip.antiAlias,

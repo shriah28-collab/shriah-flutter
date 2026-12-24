@@ -123,7 +123,9 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
   Future<void> _delete() async {
     if (history == true) return toast('Customer has ledger history and cannot be deleted', error: true);
     if (!await confirm(context, 'Delete this customer?',
-        message: 'The customer will be moved to the recycle bin. Existing sales and payments remain unchanged.', ok: 'Delete', danger: true)) return;
+        message: 'The customer will be moved to the recycle bin. Existing sales and payments remain unchanged.', ok: 'Delete', danger: true)) {
+      return;
+    }
     try {
       await softDelete('pos_customers', widget.id);
       toast('Moved to recycle bin');
