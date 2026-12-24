@@ -1,74 +1,15 @@
-diff --git a/integration_test/app_test.dart b/integration_test/app_test.dart
-index f2523e5..76072a6 100644
---- a/integration_test/app_test.dart
-+++ b/integration_test/app_test.dart
-@@ -1,6 +1,6 @@
- // Runs on an Android emulator in CI against the TEST database only.
- // Test accounts exist only in the test project (shriah-flutter-test).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter_test/flutter_test.dart';
- import 'package:integration_test/integration_test.dart';
- import 'package:shriah_erp/core/session.dart';
-diff --git a/integration_test/flows.dart b/integration_test/flows.dart
-index 0fd84bd..0c0169d 100644
---- a/integration_test/flows.dart
-+++ b/integration_test/flows.dart
-@@ -1,5 +1,5 @@
- // Per-module end-to-end checks (TEST database only).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter_test/flutter_test.dart';
- import 'package:integration_test/integration_test.dart';
- import 'package:shriah_erp/core/i18n.dart';
-diff --git a/lib/core/app_update.dart b/lib/core/app_update.dart
-index ddae125..58b74b2 100644
---- a/lib/core/app_update.dart
-+++ b/lib/core/app_update.dart
-@@ -4,7 +4,7 @@ import 'dart:io';
- import 'dart:math';
- 
- import 'package:flutter/foundation.dart';
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
-diff --git a/lib/core/company_dir.dart b/lib/core/company_dir.dart
-index 3cd2594..90e472b 100644
---- a/lib/core/company_dir.dart
-+++ b/lib/core/company_dir.dart
-@@ -1,6 +1,6 @@
- // One list of companies (Purchase Tax Management → Companies) for every company picker in the app.
- // Port of web lib/company-directory.ts + components/company/company-combo.tsx + lib/local-names.tsx (cached part).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import 'i18n.dart';
 diff --git a/lib/core/rules.dart b/lib/core/rules.dart
-index 1e28e56..f2f6b16 100644
+index 1e28e56..c321300 100644
 --- a/lib/core/rules.dart
 +++ b/lib/core/rules.dart
-@@ -3,7 +3,7 @@
- import 'dart:async';
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
+@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
  import 'package:shared_preferences/shared_preferences.dart';
  import 'package:supabase_flutter/supabase_flutter.dart';
  
-diff --git a/lib/core/theme.dart b/lib/core/theme.dart
-index 4658d88..83a602f 100644
---- a/lib/core/theme.dart
-+++ b/lib/core/theme.dart
-@@ -1,4 +1,4 @@
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- 
- /// One colour set = the CSS variables of the web app (src/styles.css + src/lib/themes.ts).
+-import '../ui/popup.dart';
+ import '../ui/widgets.dart';
+ import 'config.dart';
+ import 'format.dart';
 diff --git a/lib/logic/purchase_tax_math.dart b/lib/logic/purchase_tax_math.dart
 index 09c47bb..a4af7a0 100644
 --- a/lib/logic/purchase_tax_math.dart
@@ -91,81 +32,19 @@ index 09c47bb..a4af7a0 100644
  }
  
  ({int net, int vat, int gross}) computeVat(int entered, String mode, int rateBp) {
-diff --git a/lib/main.dart b/lib/main.dart
-index d289d69..bd0a35e 100644
---- a/lib/main.dart
-+++ b/lib/main.dart
-@@ -1,9 +1,11 @@
- import 'dart:io' show Platform;
- import 'dart:ui' show PlatformDispatcher;
- 
--import 'package:flutter/material.dart';
-+import 'package:cupertino_ui/cupertino_ui.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter_localizations/flutter_localizations.dart';
- import 'package:http/http.dart' as http;
-+import 'package:material_ui/material_ui.dart';
- import 'package:supabase_flutter/supabase_flutter.dart';
- 
- import 'core/app_update.dart';
-@@ -115,11 +117,11 @@ class _Root extends StatelessWidget {
-             : ErrorView(s.loadError ?? 'Could not load your access', onRetry: s.refresh),
-       );
-     }
--    return Stack(children: [
--      const Shell(),
--      const OfflinePill(),
-+    return const Stack(children: [
-+      Shell(),
-+      OfflinePill(),
-       if (!isLiveDb)
--        const Positioned(
-+        Positioned(
-           top: 0, right: 0,
-           child: SafeArea(child: IgnorePointer(child: Banner(message: 'TEST', location: BannerLocation.topEnd, child: SizedBox(width: 56, height: 56)))),
-         ),
-diff --git a/lib/screens/activity_screen.dart b/lib/screens/activity_screen.dart
-index b68b8c4..d0ad780 100644
---- a/lib/screens/activity_screen.dart
-+++ b/lib/screens/activity_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/activity.tsx (business activity feed from entity_history).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:supabase_flutter/supabase_flutter.dart' show CountOption;
- 
- import '../ui/lucide.dart';
-@@ -321,7 +321,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
-                 itemCount: headers.length + (list.isEmpty ? 1 : list.length),
-                 itemBuilder: (c, i0) {
-                   if (i0 < headers.length) return headers[i0];
--                  if (list.isEmpty) return EmptyState('No activity in this period.');
-+                  if (list.isEmpty) return const EmptyState('No activity in this period.');
-                   final i = i0 - headers.length;
-                   final h = list[i];
-                   final ch = (h['changes'] as Map?) ?? {};
 diff --git a/lib/screens/ahsan_account_screen.dart b/lib/screens/ahsan_account_screen.dart
-index d8dc935..d45bcd2 100644
+index d8dc935..b6ba253 100644
 --- a/lib/screens/ahsan_account_screen.dart
 +++ b/lib/screens/ahsan_account_screen.dart
-@@ -1,6 +1,6 @@
+@@ -1,7 +1,6 @@
  // Port of web src/routes/_app/ahsan-account.tsx + lib/ahsan-account-pdf.ts: the owner's own income / expense book.
  // Admin only (the database checks it too). Shop and employee are labels: their balances never change here.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter/services.dart';
  import 'package:pdf/widgets.dart' as pw;
  import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
-@@ -54,7 +54,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
  
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Admins only', icon: Lucide.lock);
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Admins only', icon: Lucide.lock);
-     final p = resolvePeriod(mode, anchor, cf, ct);
-     final monthKey = '${p.from.substring(0, 7)}-01';
-     return AsyncBody<List<dynamic>>(
-@@ -305,7 +305,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
+@@ -305,7 +304,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                ]),
                const SizedBox(height: 3),
                Row(children: [
@@ -174,78 +53,10 @@ index d8dc935..d45bcd2 100644
                  if (file.isNotEmpty)
                    InkWell(
                      onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(16), child: AttachmentView(file, bucket: ahsanFilesBucket))),
-@@ -477,7 +477,7 @@ class _EntryFormState extends State<_EntryForm> {
-     return Scaffold(
-       appBar: SheetBar(title: Text(tr(r != null ? 'Edit entry' : (type == 'income' ? 'Add Money' : 'Add Spend')))),
-       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), children: [
--        SegmentTabs(items: [['income', 'Money in'], ['expense', 'Spend']], value: type, onChanged: (v) => setState(() {
-+        SegmentTabs(items: const [['income', 'Money in'], ['expense', 'Spend']], value: type, onChanged: (v) => setState(() {
-             type = v;
-             category = '';
-           })),
-@@ -491,7 +491,7 @@ class _EntryFormState extends State<_EntryForm> {
-             inputFormatters: numInput,
-           )),
-         ]),
--        FieldLabel('Category'),
-+        const FieldLabel('Category'),
-         _select('cat', category, [for (final c in cats) (c, tr(c))], (v) => category = v),
-         if (cats.isEmpty) Text(tr('No categories yet. Add them from the ⋮ menu → Manage categories.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-@@ -505,9 +505,9 @@ class _EntryFormState extends State<_EntryForm> {
-             if (v.isNotEmpty) shop = '';
-           })),
-         ]),
--        FieldLabel('Note'),
-+        const FieldLabel('Note'),
-         TextField(key: const Key('aa-note'), controller: notes, minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: tr('Optional description'))),
--        FieldLabel('Attachment (optional)'),
-+        const FieldLabel('Attachment (optional)'),
-         if (file != null || stored.isNotEmpty)
-           Container(
-             padding: const EdgeInsets.only(left: 12),
-diff --git a/lib/screens/approvals_screen.dart b/lib/screens/approvals_screen.dart
-index 125bae9..60bbfb5 100644
---- a/lib/screens/approvals_screen.dart
-+++ b/lib/screens/approvals_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/approvals.tsx (Review).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -124,7 +124,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can open Review.');
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Only admin can open Review.');
-     return Column(children: [
-       Padding(
-         padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-diff --git a/lib/screens/closing_assistant.dart b/lib/screens/closing_assistant.dart
-index 134ae58..470276b 100644
---- a/lib/screens/closing_assistant.dart
-+++ b/lib/screens/closing_assistant.dart
-@@ -1,5 +1,5 @@
- // Port of src/lib/closing-analyzer.ts + components/closing-assistant.tsx — rule-based, runs on tap only.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart';
- 
- import '../ui/lucide.dart';
 diff --git a/lib/screens/company_transactions_screen.dart b/lib/screens/company_transactions_screen.dart
-index 510bbac..3305ed5 100644
+index 510bbac..71fc9fe 100644
 --- a/lib/screens/company_transactions_screen.dart
 +++ b/lib/screens/company_transactions_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/company-transactions.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
 @@ -234,7 +234,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
              Row(children: [
                TonePill(tr(inc ? 'Income' : 'Expense').toUpperCase(), c, filled: true, icon: inc ? Lucide.trendingUp : Lucide.trendingDown),
@@ -256,25 +67,9 @@ index 510bbac..3305ed5 100644
              const SizedBox(height: 6),
              Text(tr('${r['category']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
 diff --git a/lib/screens/daily_closing_screen.dart b/lib/screens/daily_closing_screen.dart
-index b41dd7d..b24126a 100644
+index b41dd7d..1f5ff19 100644
 --- a/lib/screens/daily_closing_screen.dart
 +++ b/lib/screens/daily_closing_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/daily-closing.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -552,7 +552,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
-           ),
-         ]),
-         const Eyebrow('Closing History', number: '08'),
--        if (x.closings.isEmpty) EmptyState('No closings yet.', icon: Lucide.history),
-+        if (x.closings.isEmpty) const EmptyState('No closings yet.', icon: Lucide.history),
-         for (final c in x.closings)
-           Panel(
-             margin: const EdgeInsets.only(bottom: 6),
 @@ -561,7 +561,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
              child: Row(children: [
                Expanded(
@@ -284,39 +79,10 @@ index b41dd7d..b24126a 100644
                    const SizedBox(height: 2),
                    Text('Exp ${num2(c['expected_cash'])} · Cnt ${num2(c['counted_cash'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                  ]),
-diff --git a/lib/screens/daily_report_screen.dart b/lib/screens/daily_report_screen.dart
-index 9f2a885..99bea06 100644
---- a/lib/screens/daily_report_screen.dart
-+++ b/lib/screens/daily_report_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/daily-report.tsx + components/daily-report/daily-report-tabs.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart';
- 
- import '../ui/lucide.dart';
-@@ -117,7 +117,7 @@ class _ShopTab extends StatelessWidget {
-         final (shops, entries) = d;
-         final visible = shopSel == 'all' ? shops : shops.where((s) => s['id'] == shopSel).toList();
-         return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
--          if (visible.isEmpty) EmptyState('No authorized shops to show.', icon: Lucide.store),
-+          if (visible.isEmpty) const EmptyState('No authorized shops to show.', icon: Lucide.store),
-           for (final s in visible) _card('${s['name']}', summarizeShopDay('${s['id']}', entries)),
-         ]);
-       },
 diff --git a/lib/screens/employees/employee_profile.dart b/lib/screens/employees/employee_profile.dart
-index 3cf5794..f7115c1 100644
+index 3cf5794..9b9631d 100644
 --- a/lib/screens/employees/employee_profile.dart
 +++ b/lib/screens/employees/employee_profile.dart
-@@ -17,7 +17,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
-         load: _load,
-         builder: (context, d, _) {
-           final emp = d[0] as Map<String, dynamic>?;
--          if (emp == null) return EmptyState('Employee not found');
-+          if (emp == null) return const EmptyState('Employee not found');
-           final entries = rows(d[1]);
-           double given = 0, received = 0;
-           for (final e in entries) {
 @@ -127,7 +127,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                ]),
                const SizedBox(height: 2),
@@ -353,166 +119,33 @@ index 3cf5794..f7115c1 100644
          ]),
          const Divider(),
 diff --git a/lib/screens/employees/employees_screen.dart b/lib/screens/employees/employees_screen.dart
-index c2df79d..a0b8ddb 100644
+index c2df79d..1950115 100644
 --- a/lib/screens/employees/employees_screen.dart
 +++ b/lib/screens/employees/employees_screen.dart
-@@ -1,6 +1,6 @@
+@@ -1,7 +1,6 @@
  // Port of routes/_app/employees.index.tsx + components/employee-profile.tsx, employee-form-dialog.tsx,
  // employee-entry-dialog.tsx, employee-entry-detail-dialog.tsx, employee-login-account.tsx.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter/services.dart';
  
  import '../../ui/lucide.dart';
+ import '../../core/calc.dart';
 diff --git a/lib/screens/employees/wallet.dart b/lib/screens/employees/wallet.dart
-index 0a1e2fa..df35436 100644
+index 0a1e2fa..90477ae 100644
 --- a/lib/screens/employees/wallet.dart
 +++ b/lib/screens/employees/wallet.dart
-@@ -1,6 +1,6 @@
+@@ -1,7 +1,6 @@
  // Employee wallet: port of employee-wallet-mine.tsx, employee-wallet-all.tsx, employee-expense-dialog.tsx,
  // lib/employee-wallet.ts and routes/_app/my-expenses.tsx.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter/services.dart';
  import 'package:share_plus/share_plus.dart';
  
-@@ -73,7 +73,7 @@ class _WalletScreenState extends State<WalletScreen> {
-         return Column(children: [
-           Padding(
-             padding: const EdgeInsets.all(8),
--            child: SegmentTabs(items: [['all', 'All employees'], ['mine', 'My Wallet']], value: tab, onChanged: (v) => setState(() => tab = v)),
-+            child: SegmentTabs(items: const [['all', 'All employees'], ['mine', 'My Wallet']], value: tab, onChanged: (v) => setState(() => tab = v)),
-           ),
-           Expanded(child: tab == 'all' ? const AllWallets() : const MyWallet()),
-         ]);
-@@ -107,7 +107,7 @@ class _MyWalletState extends State<MyWallet> {
-         builder: (context, d, reload) {
-           final (emp, all) = d;
-           if (emp == null) {
--            return ListView(children: [
-+            return ListView(children: const [
-               EmptyState('Employee profile connection needs repair.\nThis sign-in is not connected to an employee record. Please contact your administrator.', icon: Lucide.receipt),
-             ]);
-           }
-@@ -177,7 +177,7 @@ class _MyWalletState extends State<MyWallet> {
-                 ]),
-               ),
-             const SizedBox(height: 8),
--            if (list.isEmpty) EmptyState('No transactions in this range.'),
-+            if (list.isEmpty) const EmptyState('No transactions in this range.'),
-             for (final r in list)
-               walletRow(
-                 context,
-@@ -596,7 +596,7 @@ class _AllWalletsState extends State<AllWallets> {
-               ];
-             }(),
-             Eyebrow('${tr('All transactions')} (${list.length})'),
--            if (list.isEmpty) EmptyState('No transactions match these filters.'),
-+            if (list.isEmpty) const EmptyState('No transactions match these filters.'),
-             for (final x in list)
-               walletRow(
-                 context,
-@@ -719,7 +719,7 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
-           ]),
-           const SizedBox(height: 12),
-           if (list == null) const Loading(),
--          if (list != null && list!.isEmpty) EmptyState('No categories yet.'),
-+          if (list != null && list!.isEmpty) const EmptyState('No categories yet.'),
-           for (final r in list ?? const <Map<String, dynamic>>[])
-             Container(
-               margin: const EdgeInsets.only(bottom: 6),
-diff --git a/lib/screens/live_tracking_screen.dart b/lib/screens/live_tracking_screen.dart
-index 1ff97c8..cd2ffd9 100644
---- a/lib/screens/live_tracking_screen.dart
-+++ b/lib/screens/live_tracking_screen.dart
-@@ -1,7 +1,7 @@
- import 'dart:async';
- import 'dart:math' as math;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- 
- import '../ui/lucide.dart';
-@@ -574,7 +574,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
-   // ---------------------------------------------------------------- build
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Admin only.');
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Admin only.');
-     if (err != null && people.isEmpty) return ErrorView(err!, onRetry: _loadPeople);
-     _analyze();
-     final (marks, lines) = _mapData();
-@@ -1483,7 +1483,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
-               child: Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
-                 TextSpan(text: '$icon $text'),
-                 TextSpan(text: bold, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
--                if (moving) TextSpan(text: ' · ${tr('driving now')}', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
-+                if (moving) TextSpan(text: ' · ${tr('driving now')}', style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
-               ])),
-             ),
-           ),
-diff --git a/lib/screens/login_screen.dart b/lib/screens/login_screen.dart
-index 01ea5cc..8b50c08 100644
---- a/lib/screens/login_screen.dart
-+++ b/lib/screens/login_screen.dart
-@@ -1,4 +1,4 @@
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
-@@ -81,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
-                 const SizedBox(height: 4),
-                 Text(tr('Sign in to continue'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
-                 const SizedBox(height: 24),
--                FieldLabel('Username, mobile or email'),
-+                const FieldLabel('Username, mobile or email'),
-                 TextField(
-                   key: const Key('login-id'),
-                   controller: _id,
-@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
-                   textInputAction: TextInputAction.next,
-                   decoration: const InputDecoration(prefixIcon: Icon(Lucide.user)),
-                 ),
--                FieldLabel('Password'),
-+                const FieldLabel('Password'),
-                 TextField(
-                   key: const Key('login-pw'),
-                   controller: _pw,
-diff --git a/lib/screens/low_stock_screen.dart b/lib/screens/low_stock_screen.dart
-index 1290248..3a651f7 100644
---- a/lib/screens/low_stock_screen.dart
-+++ b/lib/screens/low_stock_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/low-stock.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -63,7 +63,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
-             ]),
-           ),
-           const SizedBox(height: 4),
--          if (list.isEmpty) EmptyState('All stock levels look good.'),
-+          if (list.isEmpty) const EmptyState('All stock levels look good.'),
-           MoreRows(count: list.length, row: (i) {
-  final p = list[i];
-  return () {
+ import '../../ui/lucide.dart';
 diff --git a/lib/screens/manual_payslips_screen.dart b/lib/screens/manual_payslips_screen.dart
-index 5193458..5d488da 100644
+index 5193458..4656d29 100644
 --- a/lib/screens/manual_payslips_screen.dart
 +++ b/lib/screens/manual_payslips_screen.dart
-@@ -2,7 +2,7 @@
- import 'dart:convert';
- import 'dart:math';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- 
- import '../ui/lucide.dart';
 @@ -23,7 +23,7 @@ const _fields = ['id', 'name', 'shopId', 'iqama', 'salary', 'ot', 'bonus', 'this
  
  String _uid() => '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 30)}';
@@ -522,44 +155,10 @@ index 5193458..5d488da 100644
  double _r2(num v) => (v * 100).round() / 100;
  String _m(num v) => num2(v);
  
-@@ -256,7 +256,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
-           const SizedBox(height: 8),
-           TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search name, shop, iqama…')), onChanged: (v) => setState(() => q = v.trim())),
-           const SizedBox(height: 6),
--          if (shown.isEmpty) EmptyState('No match'),
-+          if (shown.isEmpty) const EmptyState('No match'),
-           for (final r in shown) _card(r),
-         ],
-       ]),
-@@ -318,7 +318,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
-             ]),
-           ),
-         ),
--      if (saved.isEmpty) EmptyState('No saved lists yet'),
-+      if (saved.isEmpty) const EmptyState('No saved lists yet'),
-       Container(
-         padding: const EdgeInsets.all(10),
-         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-@@ -448,7 +448,7 @@ class _SlipEditorState extends State<_SlipEditor> {
-       appBar: SheetBar(title: Text(r['name']!.trim().isEmpty ? tr('New employee') : r['name']!.trim())),
-       bottomNavigationBar: FooterBar([
-           FilledButton.icon(onPressed: widget.onPrint, icon: const Icon(Lucide.printer), label: Text(tr('Print'))),
--          OutlinedButton.icon(onPressed: widget.onSend, icon: Icon(Lucide.messageCircle, size: 16, color: AppColors.success), label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis)),
-+          OutlinedButton.icon(onPressed: widget.onSend, icon: const Icon(Lucide.messageCircle, size: 16, color: AppColors.success), label: const Text('WhatsApp', maxLines: 1, overflow: TextOverflow.ellipsis)),
-           OutlinedButton.icon(onPressed: () => Navigator.pop(context), icon: const Icon(Lucide.check), label: Text(tr('Done'))),
-         ]),
-       body: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 16), children: [
 diff --git a/lib/screens/monthly_screens.dart b/lib/screens/monthly_screens.dart
-index 0cedda5..8450e67 100644
+index 0cedda5..d142511 100644
 --- a/lib/screens/monthly_screens.dart
 +++ b/lib/screens/monthly_screens.dart
-@@ -1,5 +1,5 @@
- // Ports of src/routes/_app/monthly-snapshot.tsx and monthly-closing.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:pdf/widgets.dart' as pw;
- 
- import '../ui/lucide.dart';
 @@ -393,7 +393,9 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
      final uid = AppSession.instance.user!.id;
      if (!await _warn('WARNING', ['${tr('You are about to close:')} ${monthLabelIso(month)}', tr('After closing:')], const [
@@ -582,56 +181,8 @@ index 0cedda5..8450e67 100644
      try {
        await Books.monthlyClosings.change(c['id'], {'status': 'reopened', 'reopened_at': DateTime.now().toUtc().toIso8601String(), 'reopened_by': AppSession.instance.user!.id});
        toast('${monthLabelIso('${c['month']}')} reopened');
-@@ -441,7 +445,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Monthly Closing can only be performed by an administrator.');
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Monthly Closing can only be performed by an administrator.');
-     return AsyncBody<(List<Map<String, dynamic>>, Map<String, String>)>(
-       key: _k,
-       load: () async => (rows(await db.from('monthly_closings').select().order('month', ascending: false)), await profileNames()),
-diff --git a/lib/screens/pages.dart b/lib/screens/pages.dart
-index 263436e..c0064d4 100644
---- a/lib/screens/pages.dart
-+++ b/lib/screens/pages.dart
-@@ -1,4 +1,4 @@
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/i18n.dart';
-diff --git a/lib/screens/payroll_screen.dart b/lib/screens/payroll_screen.dart
-index 4c0f0fc..644ff78 100644
---- a/lib/screens/payroll_screen.dart
-+++ b/lib/screens/payroll_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/payroll.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -98,7 +98,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can see payroll.');
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Only admin can see payroll.');
-     return AsyncBody<List<Map<String, dynamic>>>(
-       key: ValueKey(month),
-       load: () async {
-@@ -193,7 +193,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
-                         Money(g.value.fold<num>(0, (a, s) => a + toNum(s['net'])), size: 14, decimals: false),
-                         g.value.any((s) => s['status'] == 'pending')
-                             ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))
--                            : Text(tr('All paid'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
-+                            : Text(tr('All paid'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
-                       ]),
-                     ]),
-                   ),
 diff --git a/lib/screens/payslip_pdf.dart b/lib/screens/payslip_pdf.dart
-index 1aa2446..1fff90d 100644
+index 1aa2446..7415ac7 100644
 --- a/lib/screens/payslip_pdf.dart
 +++ b/lib/screens/payslip_pdf.dart
 @@ -28,7 +28,7 @@ Map<String, dynamic> slipRow(Map<String, dynamic> s) => {
@@ -643,109 +194,10 @@ index 1aa2446..1fff90d 100644
  
  pw.Widget _box(pw.Widget child, {double w = .25, PdfColor? fill}) => pw.Container(
        decoration: pw.BoxDecoration(border: pw.Border.all(color: w > .3 ? PdfColors.black : _grey, width: w * _mm), borderRadius: pw.BorderRadius.circular(1.2 * _mm), color: fill),
-@@ -39,12 +39,12 @@ pw.Widget _k(String s) => pw.Text(s.toUpperCase(), style: const pw.TextStyle(fon
- pw.Widget _h(String s) => pw.Container(
-       width: double.infinity,
-       color: _light,
--      padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1 * _mm),
-+      padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1 * _mm),
-       child: pw.Text(s.toUpperCase(), style: pw.TextStyle(fontSize: 6.5, fontWeight: pw.FontWeight.bold, letterSpacing: .6)),
-     );
- pw.Widget _r(String l, num v, {String extra = '', bool minus = false, bool bold = false}) => pw.Expanded(
-       child: pw.Container(
--        padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm),
-+        padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm),
-         decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: PdfColor.fromInt(0xFFBBBBBB), width: .5))),
-         child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-           pw.Text('$l$extra', style: pw.TextStyle(fontSize: 8.5, fontWeight: bold ? pw.FontWeight.bold : null)),
-@@ -54,7 +54,7 @@ pw.Widget _r(String l, num v, {String extra = '', bool minus = false, bool bold
-     );
- pw.Widget _t(String l, num v) => pw.Container(
-       color: _light,
--      padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm),
-+      padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm),
-       child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-         pw.Text(l, style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold)),
-         pw.Text(_f(v), style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold)),
-@@ -63,7 +63,7 @@ pw.Widget _t(String l, num v) => pw.Container(
- 
- pw.Widget _net(String label, num net, String sub, {double size = 17}) => _box(
-       pw.Padding(
--        padding: pw.EdgeInsets.all(1.5 * _mm),
-+        padding: const pw.EdgeInsets.all(1.5 * _mm),
-         child: pw.Column(mainAxisAlignment: pw.MainAxisAlignment.center, children: [
-           _k(label),
-           pw.SizedBox(height: 1 * _mm),
-@@ -84,7 +84,7 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
-     for (final s in shops)
-       pw.Container(
-         height: 5.8 * _mm,
--        padding: pw.EdgeInsets.symmetric(horizontal: 1.5 * _mm),
-+        padding: const pw.EdgeInsets.symmetric(horizontal: 1.5 * _mm),
-         decoration: pw.BoxDecoration(border: pw.Border.all(color: _grey, width: .25 * _mm), borderRadius: pw.BorderRadius.circular(1.2 * _mm)),
-         child: pw.Row(children: [
-           pw.Container(
-@@ -102,7 +102,7 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
-   final grid = <pw.Widget>[];
-   for (var i = 0; i < shopBoxes.length; i += cols) {
-     grid.add(pw.Padding(
--      padding: pw.EdgeInsets.only(bottom: 1.6 * _mm),
-+      padding: const pw.EdgeInsets.only(bottom: 1.6 * _mm),
-       child: pw.Row(children: [
-         for (var j = 0; j < cols; j++) ...[
-           if (j > 0) pw.SizedBox(width: 2 * _mm),
-@@ -156,7 +156,7 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
-             ])),
-           ),
-           pw.SizedBox(height: 2 * _mm),
--          _box(pw.Container(height: 8 * _mm, alignment: pw.Alignment.centerLeft, padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm), child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
-+          _box(pw.Container(height: 8 * _mm, alignment: pw.Alignment.centerLeft, padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm), child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
-         ]),
-       ),
-       pw.SizedBox(width: 3 * _mm),
-@@ -179,8 +179,8 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
-   }
- 
-   return pw.Page(
--    pageFormat: PdfPageFormat(225 * _mm, 115 * _mm),
--    margin: pw.EdgeInsets.fromLTRB(13 * _mm, 8 * _mm, 13 * _mm, 9 * _mm),
-+    pageFormat: const PdfPageFormat(225 * _mm, 115 * _mm),
-+    margin: const pw.EdgeInsets.fromLTRB(13 * _mm, 8 * _mm, 13 * _mm, 9 * _mm),
-     build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
-       pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-         pw.Text('ShRiAh Group', style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
-@@ -190,15 +190,15 @@ pw.Page _slipPage(Map<String, dynamic> p, List<Map<String, dynamic>> shops) {
-       pw.SizedBox(height: 2 * _mm),
-       ...grid,
-       _box(pw.Row(children: [
--        pw.Expanded(child: pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm), child: pw.RichText(text: pw.TextSpan(children: [pw.TextSpan(text: 'EMPLOYEE ', style: const pw.TextStyle(fontSize: 6.5)), pw.TextSpan(text: '${p['employee_name']}', style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold))])))),
-+        pw.Expanded(child: pw.Padding(padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm), child: pw.RichText(text: pw.TextSpan(children: [const pw.TextSpan(text: 'EMPLOYEE ', style: pw.TextStyle(fontSize: 6.5)), pw.TextSpan(text: '${p['employee_name']}', style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold))])))),
-         pw.Container(width: .25 * _mm, height: 6 * _mm, color: _grey),
--        pw.Expanded(child: pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm), child: pw.RichText(text: pw.TextSpan(children: [pw.TextSpan(text: 'IQAMA NO. ', style: const pw.TextStyle(fontSize: 6.5)), pw.TextSpan(text: '${p['iqama'] ?? '-'}', style: const pw.TextStyle(fontSize: 9.5))])))),
-+        pw.Expanded(child: pw.Padding(padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm, vertical: 1.2 * _mm), child: pw.RichText(text: pw.TextSpan(children: [const pw.TextSpan(text: 'IQAMA NO. ', style: pw.TextStyle(fontSize: 6.5)), pw.TextSpan(text: '${p['iqama'] ?? '-'}', style: const pw.TextStyle(fontSize: 9.5))])))),
-       ])),
-       pw.SizedBox(height: 2 * _mm),
-       pw.Expanded(child: body),
-       if (manual) ...[
-         pw.SizedBox(height: 2 * _mm),
--        _box(pw.Container(height: 8 * _mm, alignment: pw.Alignment.centerLeft, padding: pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm), child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
-+        _box(pw.Container(height: 8 * _mm, alignment: pw.Alignment.centerLeft, padding: const pw.EdgeInsets.symmetric(horizontal: 2.4 * _mm), child: pw.Text('Remarks:', style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0xFF555555))))),
-       ],
-       pw.SizedBox(height: 3 * _mm),
-       pw.Row(children: [
 diff --git a/lib/screens/price_compare_import.dart b/lib/screens/price_compare_import.dart
-index a822ed9..493bfef 100644
+index a822ed9..e637374 100644
 --- a/lib/screens/price_compare_import.dart
 +++ b/lib/screens/price_compare_import.dart
-@@ -3,7 +3,7 @@
- // saved lines leave the list, lines that failed stay for another try and are never saved twice.
- import 'dart:async';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
- import 'package:http/http.dart' as http;
- import 'package:image_picker/image_picker.dart' show ImagePicker;
 @@ -271,10 +271,12 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
    /// Which product is this line? Name memory of the company first, then the same name, else only a suggestion.
    Future<void> _match(_Card c, {bool keep = false}) async {
@@ -778,94 +230,10 @@ index a822ed9..493bfef 100644
    Widget _field(String key, String label, TextEditingController c, void Function(String) set, {bool number = true, Widget? suffix}) => Labeled(tr(label), child: TextField(
          key: Key(key),
          controller: c,
-@@ -586,7 +588,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
-                 enabled: !saving,
-                 minLines: 1,
-                 maxLines: 3,
--                decoration: InputDecoration(isDense: true),
-+                decoration: const InputDecoration(isDense: true),
-                 onChanged: (t) {
-                   l.name = t;
-                   if (l.aiName.isEmpty) l.invoiceName = t;
-@@ -730,7 +732,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
-       );
- 
-   Widget _unfinished() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--        FieldLabel('Unfinished'),
-+        const FieldLabel('Unfinished'),
-         for (final (i, d) in drafts.indexed)
-           Panel(
-             borderColor: _amber.withValues(alpha: .4),
-@@ -785,7 +787,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
-           FilledButton(key: const Key('pci-save'), onPressed: saving || uploading ? null : _save, child: Text(saving ? tr('Saving…') : '${tr('Save')}${ready > 0 ? ' ($ready)' : ''}')),
-         ]),
-         body: ListView(padding: const EdgeInsets.all(14), children: [
--          FieldLabel('Company Name *'),
-+          const FieldLabel('Company Name *'),
-           CompanyField(
-             key: ValueKey('co-$_resumed'),
-             fieldKey: const Key('pci-company'),
-@@ -808,7 +810,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
-                 key: const Key('pci-invoice-no'),
-                 controller: invoiceNo,
-                 maxLength: 60,
--                decoration: InputDecoration(counterText: ''),
-+                decoration: const InputDecoration(counterText: ''),
-                 onChanged: (_) {
-                   _checkDuplicate();
-                   _touch();
-diff --git a/lib/screens/price_compare_invoice_rules.dart b/lib/screens/price_compare_invoice_rules.dart
-index 249f224..18fdd9e 100644
---- a/lib/screens/price_compare_invoice_rules.dart
-+++ b/lib/screens/price_compare_invoice_rules.dart
-@@ -1,6 +1,6 @@
- // Invoice Rules (web invoice-rules-dialog.tsx): how each company's invoice must be read, a sample, and its name links.
- // Drafting and testing the rules with AI is not here yet, so a rule written here is marked "not tested".
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart' show mustChange, rows;
-@@ -216,14 +216,14 @@ class _RuleFormState extends State<_RuleForm> {
-         appBar: SheetBar(title: Text(tr(widget.rule == null ? 'Teach a company' : 'Invoice Rules'))),
-         bottomNavigationBar: FormFooter(FilledButton(key: const Key('ir-save'), onPressed: busy ? null : _save, child: Text(tr('Save rules')))),
-         body: ListView(padding: const EdgeInsets.all(14), children: [
--          FieldLabel('Company'),
-+          const FieldLabel('Company'),
-           widget.rule == null ? CompanyField(fieldKey: const Key('ir-company'), value: company, extra: const [], onChanged: (v) => company = v) : Text(company, style: const TextStyle(fontWeight: FontWeight.w700)),
--          FieldLabel('Sample invoice'),
-+          const FieldLabel('Sample invoice'),
-           Row(children: [
-             if (sample != null) TextButton(onPressed: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(sample!))), child: Text(tr('View'))),
-             OutlinedButton.icon(onPressed: busy ? null : _pick, icon: const Icon(Lucide.camera, size: 18), label: Text(tr(sample == null ? 'Add photo' : 'Change'))),
-           ]),
--          FieldLabel('Rules'),
-+          const FieldLabel('Rules'),
-           TextField(key: const Key('ir-text'), controller: text, minLines: 8, maxLines: 16, decoration: InputDecoration(hintText: tr('Write how to read this invoice (Bangla is fine).'))),
-           const SizedBox(height: 8),
-           Text(tr('Not tested with AI here. Test it in the web app before you rely on it.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
 diff --git a/lib/screens/price_compare_screen.dart b/lib/screens/price_compare_screen.dart
-index 059900c..c178a48 100644
+index 059900c..64dbd3f 100644
 --- a/lib/screens/price_compare_screen.dart
 +++ b/lib/screens/price_compare_screen.dart
-@@ -4,7 +4,7 @@ import 'dart:async';
- import 'dart:convert';
- import 'dart:math';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:pdf/widgets.dart' as pw;
- import 'package:flutter/services.dart';
- import 'package:http/http.dart' as http;
-@@ -177,7 +177,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
-   Widget build(BuildContext context) {
-     if (sd == null) return const Loading();
-     if (!sd!.can('view_purchase_rate')) {
--      return EmptyState('Price Compare shows purchase rates, so it is not available for your account.', icon: Lucide.lock);
-+      return const EmptyState('Price Compare shows purchase rates, so it is not available for your account.', icon: Lucide.lock);
-     }
-     return AnimatedBuilder(
-       animation: Listenable.merge([CompanyDirectory.instance, localNamesVersion]),
 @@ -1218,7 +1218,7 @@ Map<String, dynamic> _changed(Map old, Map<String, dynamic> now) => {
          if (e.value is num || old[e.key] is num ? (e.value == null) != (old[e.key] == null) || toNum(e.value) != toNum(old[e.key]) : '${e.value ?? ''}' != '${old[e.key] ?? ''}') e.key: e.value,
      };
@@ -875,125 +243,10 @@ index 059900c..c178a48 100644
  
  /// "= 9.10 per piece" under a price.
  Widget _convHint(String price, String unit, int? pcs) {
-@@ -1427,7 +1427,7 @@ class _RecordFormState extends State<_RecordForm> {
-       child: Scaffold(
-         appBar: SheetBar(title: Text(tr(editing ? 'Edit Company Price' : 'Add Another Company Price'))),
-         body: ListView(padding: const EdgeInsets.all(16), children: [
--          FieldLabel('Company Name *'),
-+          const FieldLabel('Company Name *'),
-           CompanyField(fieldKey: const Key('pr-supplier'), value: company, onChanged: (v) => company = v, extra: names, onAddNew: () => _addNewCompany(context)),
-           for (final (i, b) in invoices.indexed)
-             Panel(
-@@ -1441,12 +1441,12 @@ class _RecordFormState extends State<_RecordForm> {
-                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                   Expanded(
-                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--                      FieldLabel('Invoice No.'),
-+                      const FieldLabel('Invoice No.'),
-                       TextField(key: Key('pr-invoice-$i'), controller: b.invoice, maxLength: 60, decoration: const InputDecoration(hintText: '378071', counterText: '')),
-                     ]),
-                   ),
-                   const SizedBox(width: 10),
--                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [FieldLabel('Invoice Date *'), _dateButton(context, b, refresh)])),
-+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const FieldLabel('Invoice Date *'), _dateButton(context, b, refresh)])),
-                 ]),
-                 FieldLabel('${tr('Purchase Price *')} / ${tr(unit == 'pc' ? 'piece' : 'carton')}'),
-                 TextField(
-@@ -1458,7 +1458,7 @@ class _RecordFormState extends State<_RecordForm> {
-                   onChanged: (_) => refresh(),
-                 ),
-                 _convHint(b.price.text, unit, pcs),
--                FieldLabel('Memo (Image or PDF)'),
-+                const FieldLabel('Memo (Image or PDF)'),
-                 _MemoField(b, refresh),
-               ]),
-             ),
-@@ -1838,7 +1838,7 @@ class _ProductFormState extends State<_ProductForm> {
-         const SizedBox(width: 8),
-         Expanded(child: OutlinedButton.icon(onPressed: uploading ? null : () => _photo('gallery'), icon: const Icon(Lucide.image, size: 17), label: Text(tr('Gallery')))),
-       ]),
--      FieldLabel('Barcode'),
-+      const FieldLabel('Barcode'),
-       Row(children: [
-         Expanded(child: TextField(key: const Key('pp-barcode'), controller: barcode, decoration: InputDecoration(hintText: tr('Scan or type')))),
-         const SizedBox(width: 8),
-@@ -1861,7 +1861,7 @@ class _ProductFormState extends State<_ProductForm> {
-           onChanged: (_) => refresh(),
-         )),
-         const SizedBox(width: 10),
--        _col('Prices per', SegmentTabs(items: [['ctn', 'Carton'], ['pc', 'Piece']], value: unit, onChanged: (v) => setState(() => unit = v))),
-+        _col('Prices per', SegmentTabs(items: const [['ctn', 'Carton'], ['pc', 'Piece']], value: unit, onChanged: (v) => setState(() => unit = v))),
-       ]),
-       if (guess != null)
-         Align(
-diff --git a/lib/screens/price_compare_tools.dart b/lib/screens/price_compare_tools.dart
-index f142e10..a03a966 100644
---- a/lib/screens/price_compare_tools.dart
-+++ b/lib/screens/price_compare_tools.dart
-@@ -2,7 +2,7 @@
- // (web product-picker-dialog.tsx, match-rules-dialog.tsx and the Multi Scan part of routes/_app/price-compare.tsx).
- import 'dart:async';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:mobile_scanner/mobile_scanner.dart';
- 
- import '../ui/lucide.dart';
-diff --git a/lib/screens/profit_summary_screen.dart b/lib/screens/profit_summary_screen.dart
-index 535d8fa..3a2aadb 100644
---- a/lib/screens/profit_summary_screen.dart
-+++ b/lib/screens/profit_summary_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/profit-summary.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:share_plus/share_plus.dart';
- 
- import '../ui/lucide.dart';
-@@ -549,7 +549,7 @@ class _Saved extends StatelessWidget {
-   Widget build(BuildContext context) => AsyncBody<List<Map<String, dynamic>>>(
-         load: () async => rows(await db.from('profit_snapshots').select().order('created_at', ascending: false)),
-         builder: (context, list, reload) {
--          if (list.isEmpty) return EmptyState('No snapshots saved yet');
-+          if (list.isEmpty) return const EmptyState('No snapshots saved yet');
-           return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
-             for (final s in list)
-               Panel(
-@@ -601,7 +601,7 @@ class _Saved extends StatelessWidget {
-             ),
-           ]),
-           const SizedBox(height: 12),
--          if (s['payload'] is Map) ProfitReportView(report: s['payload'] as Map) else EmptyState('No details'),
-+          if (s['payload'] is Map) ProfitReportView(report: s['payload'] as Map) else const EmptyState('No details'),
-         ]),
-       );
- }
 diff --git a/lib/screens/purchase_tax_companies.dart b/lib/screens/purchase_tax_companies.dart
-index e5f6398..9b82cdb 100644
+index e5f6398..d55fff9 100644
 --- a/lib/screens/purchase_tax_companies.dart
 +++ b/lib/screens/purchase_tax_companies.dart
-@@ -241,16 +241,16 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
-       return Scaffold(
-         appBar: SheetBar(title: Text(tr(row == null ? 'Add Company' : 'Edit Company'))),
-         body: ListView(padding: const EdgeInsets.all(12), children: [
--          Labeled(tr('Company Type'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: type, decoration: InputDecoration(), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type))),
--          Labeled(tr('VAT Status'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: vatStatus, decoration: InputDecoration(), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus))),
-+          Labeled(tr('Company Type'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: type, decoration: const InputDecoration(), items: [for (final x in supplierTypes.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => type = v ?? type))),
-+          Labeled(tr('VAT Status'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: vatStatus, decoration: const InputDecoration(), items: [for (final x in vatStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => vatStatus = v ?? vatStatus))),
-           for (final f in fields) ...[
--            Labeled(tr(f[1]), child: TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: InputDecoration())),
-+            Labeled(tr(f[1]), child: TextField(key: Key('co-${f[0]}'), controller: ctl[f[0]], decoration: const InputDecoration())),
-             if (const {'code': 'code', 'legal_name': 'name', 'arabic_name': 'arabic_name'}[f[0]] case final field?)
-               _NameMatches(field: field, controller: ctl[f[0]]!, selfId: row?['id']?.toString()),
-           ],
--          Labeled(tr('Verification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: verif, decoration: InputDecoration(), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif))),
-+          Labeled(tr('Verification'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: verif, decoration: const InputDecoration(), items: [for (final x in verificationStatuses.entries) DropdownMenuItem(value: x.key, child: Text(tr(x.value)))], onChanged: (v) => set(() => verif = v ?? verif))),
-           if (row == null) SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => set(() => active = v)),
--          if (row != null && needsReason) Labeled(tr('Reason for this edit *'), child: TextField(controller: reason, decoration: InputDecoration())),
-+          if (row != null && needsReason) Labeled(tr('Reason for this edit *'), child: TextField(controller: reason, decoration: const InputDecoration())),
-         ]),
-         bottomNavigationBar: Container(
-           padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(ctx).bottom),
 @@ -333,11 +333,11 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                      FactList(size: 14, [
                        ('Company', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
@@ -1008,15 +261,6 @@ index e5f6398..9b82cdb 100644
                        ('Treatment', tr(_treat[r['vat_treatment']] ?? '')),
                        ('Calculation', tr(r['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
                        ('VAT rate', pctBp(r['vat_rate_bp'])),
-@@ -468,7 +468,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
-                       ])),
-             ),
-           ]),
--          if (list.isEmpty) EmptyState('No verified purchases for these filters.'),
-+          if (list.isEmpty) const EmptyState('No verified purchases for these filters.'),
-           if (grouped)
-             for (final g in groups.values) ...[
-               Padding(
 diff --git a/lib/screens/purchase_tax_day.dart b/lib/screens/purchase_tax_day.dart
 index e2c029f..87def84 100644
 --- a/lib/screens/purchase_tax_day.dart
@@ -1039,48 +283,10 @@ index e2c029f..87def84 100644
                  ('Treatment', tr(_treat[e['vat_treatment']] ?? '')),
                  ('Classification', tr(_class[e['classification']] ?? '')),
                  ('Calculation', tr(e['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
-diff --git a/lib/screens/purchase_tax_screen.dart b/lib/screens/purchase_tax_screen.dart
-index 4a46b84..2ce940f 100644
---- a/lib/screens/purchase_tax_screen.dart
-+++ b/lib/screens/purchase_tax_screen.dart
-@@ -1,7 +1,7 @@
- // Port of src/routes/_app/purchase-tax.tsx + components/purchase-tax/* (daily entries, verification, companies, tax ledger).
- import 'dart:async';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
- import 'package:share_plus/share_plus.dart';
- import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
-@@ -85,7 +85,7 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
-   @override
-   Widget build(BuildContext context) {
-     final a = AppSession.instance.access!;
--    if (!a.has('purchase_tax.view')) return EmptyState('You do not have access to Purchase Tax Management.');
-+    if (!a.has('purchase_tax.view')) return const EmptyState('You do not have access to Purchase Tax Management.');
-     if (shops == null || rules == null) return const Loading();
-     final tabs = [
-       ['daily', 'Daily Entries'],
-@@ -152,7 +152,7 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
-         ]),
-       ),
-       if (shops!.isEmpty && tab != 'companies' && tab != 'ledger')
--        Expanded(child: EmptyState('No Shop Access'))
-+        const Expanded(child: EmptyState('No Shop Access'))
-       else
-         Expanded(
-           child: switch (tab) {
 diff --git a/lib/screens/reports_screen.dart b/lib/screens/reports_screen.dart
-index 3190802..a527db0 100644
+index 3190802..f09bf94 100644
 --- a/lib/screens/reports_screen.dart
 +++ b/lib/screens/reports_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/reports.tsx (All / Shop / Transaction / Employee) + components/wholesale-report.tsx.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:url_launcher/url_launcher.dart';
- import 'package:intl/intl.dart' show DateFormat;
- import 'package:pdf/widgets.dart' as pw;
 @@ -417,8 +417,8 @@ class _ShopReportState extends State<ShopReport> {
          return r != 0 ? r : groups[b]![1].compareTo(groups[a]![1]);
        });
@@ -1092,104 +298,10 @@ index 3190802..a527db0 100644
      final summary = <(String, num)>[for (final l in lines) (l.$1, l.$2), if (showPos) ('Cash Position', cashPos)];
  
      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-diff --git a/lib/screens/rules_extra.dart b/lib/screens/rules_extra.dart
-index 1f40cad..cfbab2d 100644
---- a/lib/screens/rules_extra.dart
-+++ b/lib/screens/rules_extra.dart
-@@ -2,7 +2,7 @@
- // Entry Rules (entry-rules-settings.tsx) and Login & Security (login-security-settings.tsx).
- import 'dart:async';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -63,7 +63,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
-     }
- 
-     return ListView(padding: const EdgeInsets.all(12), children: [
--      SegmentTabs(items: [['role', 'By role'], ['user', 'By user']], value: mode, onChanged: (s) => setState(() => mode = s)),
-+      SegmentTabs(items: const [['role', 'By role'], ['user', 'By user']], value: mode, onChanged: (s) => setState(() => mode = s)),
-       const SizedBox(height: 8),
-       Row(children: [
-         Expanded(child: TextField(decoration: InputDecoration(isDense: true, hintText: tr(mode == 'role' ? 'Search roles' : 'Search users')), onChanged: (v) => setState(() => q = v.trim()))),
-@@ -149,7 +149,7 @@ class _TrackingAccessTabState extends State<TrackingAccessTab> {
-                 OutlinedButton(key: const Key('tracking-open-map'), style: OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 12)), onPressed: () => openPage(context, 'Live Tracking', (_) => const LiveTrackingScreen()), child: Text(tr('Open map'))),
-               ])),
-             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search people')), onChanged: (v) => setState(() => q = v.trim())),
--            if (list.isEmpty) EmptyState('No people found.'),
-+            if (list.isEmpty) const EmptyState('No people found.'),
-             for (final p in list)
-               () {
-                 final t = tmap['${p['user_id']}'];
-@@ -233,7 +233,7 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
-           final list = d.$1.where((r) => s.isEmpty || '${_auditLabel[r['action_type']]} ${_auditDetail(r)} ${names['${r['actor_user_id']}']} ${names['${r['target_user_id']}']}'.toLowerCase().contains(s)).toList();
-           return ListView(padding: const EdgeInsets.all(12), children: [
-             TextField(decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Lucide.search), hintText: tr('Search by person, role or action…')), onChanged: (v) => setState(() => q = v.trim())),
--            if (list.isEmpty) EmptyState('No changes recorded yet. Role and access changes from now on appear here.'),
-+            if (list.isEmpty) const EmptyState('No changes recorded yet. Role and access changes from now on appear here.'),
-             for (final r in list)
-               Panel(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                     Row(children: [
-@@ -412,7 +412,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
-         Labeled(tr('Page'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
-           isExpanded: true,
-           initialValue: tab,
--          decoration: InputDecoration(),
-+          decoration: const InputDecoration(),
-           items: [for (final t in _erTabs) DropdownMenuItem(value: t[0], child: Text(tr(t[1])))],
-           onChanged: (v) async {
-             setState(() { tab = v ?? 'shop'; scope = 'default'; loading = true; });
-@@ -424,7 +424,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
-           key: ValueKey('scope/$tab'),
-           isExpanded: true,
-           initialValue: scope,
--          decoration: InputDecoration(),
-+          decoration: const InputDecoration(),
-           items: [
-             DropdownMenuItem(value: 'default', child: Text(tr('Everyone (default)'))),
-             for (final u in users) DropdownMenuItem(value: '${u['id']}', child: Text('${u['full_name'] ?? u['email']}${ruleRows.any((r) => r['user_id'] == u['id']) ? ' ★' : ''}', overflow: TextOverflow.ellipsis)),
-diff --git a/lib/screens/rules_roles.dart b/lib/screens/rules_roles.dart
-index e8d7fc7..c07db88 100644
---- a/lib/screens/rules_roles.dart
-+++ b/lib/screens/rules_roles.dart
-@@ -1,5 +1,5 @@
- // Roles tab of Rules & Permission (src/components/rba/role-levels.tsx): one level per page, assigned employees, standard roles.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../core/i18n.dart';
- import '../core/rba_registry.dart';
-@@ -376,7 +376,7 @@ class _RoleEmployeesState extends State<_RoleEmployees> {
-             child: Text(tr("New assignments start with no shops selected. Set the shops from the user's Manage Access."), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-           ),
-         const SizedBox(height: 8),
--        if (list.isEmpty) EmptyState('No employees found'),
-+        if (list.isEmpty) const EmptyState('No employees found'),
-         for (final e in list)
-           () {
-             final u = d.users.where((x) => e['user_id'] != null && x['id'] == e['user_id']).firstOrNull;
 diff --git a/lib/screens/rules_screen.dart b/lib/screens/rules_screen.dart
-index f49c32c..354eb3e 100644
+index f49c32c..4e584cc 100644
 --- a/lib/screens/rules_screen.dart
 +++ b/lib/screens/rules_screen.dart
-@@ -1,5 +1,5 @@
- // Rules By Ahsan (src/routes/_app/rules-by-ahsan.tsx): users & role assignments, roles & permission keys.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -103,7 +103,7 @@ class _RulesScreenState extends State<RulesScreen> {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can manage Rules & Permission.');
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Only admin can manage Rules & Permission.');
-     return DefaultTabController(
-       length: 7,
-       child: Column(children: [
 @@ -241,7 +241,9 @@ class _RulesScreenState extends State<RulesScreen> {
                if (!await confirm(context, '${tr('Delete')} ${u['name']}?',
                    message: tr('The login account and its roles are removed and they can never log in again. Everything they entered stays, with their name. To stop a login for a while, use Disable User.'),
@@ -1201,237 +313,67 @@ index f49c32c..354eb3e 100644
                await callServer('flutter-rba', 'deleteRbaUser', {'user_id': u['id']});
                toast('User deleted');
                await reload();
-@@ -401,7 +403,7 @@ void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
-         else if (!d.assigns.any((a) => a['user_id'] == u['id']))
-           Text(tr('No extra role — only Price Compare and My Wallet.'), style: TextStyle(color: AppColors.muted))
-         else ...[
--          SmallCaps('Roles'),
-+          const SmallCaps('Roles'),
-           const SizedBox(height: 6),
-           Wrap(spacing: 5, runSpacing: 5, children: active.isEmpty ? [TonePill(tr('No active role — no access'), AppColors.muted)] : [for (final x in active) TonePill('${x.r['name']}', AppColors.primary, filled: true)]),
-           const SizedBox(height: 12),
-@@ -643,7 +645,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
-           child: Text(tr(busy ? 'Saving…' : assign == null ? 'Save Assignment' : 'Save Scope')),
-         )),
-         body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
--          SmallCaps('1 · Choose role'),
-+          const SmallCaps('1 · Choose role'),
-           const SizedBox(height: 6),
-           for (final r in d.roles.where((r) => '${r['id']}' == roleId || !taken.contains('${r['id']}')))
-             row(
-@@ -660,7 +662,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
-               ]),
-             ),
-           const SizedBox(height: 12),
--          SmallCaps('2 · Which shops?'),
-+          const SmallCaps('2 · Which shops?'),
-           const SizedBox(height: 4),
-           Text(tr('This user can use the role only in the shops you choose.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-           const SizedBox(height: 6),
-@@ -681,7 +683,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
-           ],
-           if (scope != 'hide' && cashierRole) ...[
-             const SizedBox(height: 12),
--            SmallCaps('Allowed cashiers'),
-+            const SmallCaps('Allowed cashiers'),
-             const SizedBox(height: 4),
-             Text(tr('None ticked = any cashier of the chosen shops.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-             const SizedBox(height: 6),
-diff --git a/lib/screens/settings_screen.dart b/lib/screens/settings_screen.dart
-index c3a50cc..b0bf5c3 100644
---- a/lib/screens/settings_screen.dart
-+++ b/lib/screens/settings_screen.dart
-@@ -1,5 +1,5 @@
- // Settings hub (port of src/routes/_app/settings.tsx essentials) + Recycle Bin (components/recycle-bin.tsx).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../ui/lucide.dart';
- import '../core/calc.dart';
-@@ -148,7 +148,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admin can open the Recycle Bin.');
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Only admin can open the Recycle Bin.');
-     return AsyncBody<List<Map<String, dynamic>>>(
-       load: () async {
-         final out = <Map<String, dynamic>>[];
-@@ -205,7 +205,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
-             ),
-             Expanded(
-               child: list.isEmpty
--                  ? EmptyState('Recycle Bin is empty.')
-+                  ? const EmptyState('Recycle Bin is empty.')
-                   : ListView.builder(
-                       itemCount: list.length,
-                       itemBuilder: (c, i) {
-@@ -257,7 +257,7 @@ class AppErrorsScreen extends StatelessWidget {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState("You don't have permission to do this.");
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState("You don't have permission to do this.");
-     return AsyncBody<(List<Map<String, dynamic>>, Map<String, String>)>(
-       load: () async => (rows(await db.from('app_errors').select().order('at', ascending: false).limit(500)), await profileNames()),
-       builder: (context, d, reload) {
-@@ -265,7 +265,7 @@ class AppErrorsScreen extends StatelessWidget {
-         for (final e in d.$1) {
-           groups.putIfAbsent('${e['place']}|${e['message']}', () => []).add(e);
-         }
--        if (groups.isEmpty) return EmptyState('No errors in the last 90 days.');
-+        if (groups.isEmpty) return const EmptyState('No errors in the last 90 days.');
-         final list = groups.values.toList();
-         return ListView.builder(
-           padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
-diff --git a/lib/screens/settings_sections.dart b/lib/screens/settings_sections.dart
-index ef9ba93..bcf35f1 100644
---- a/lib/screens/settings_sections.dart
-+++ b/lib/screens/settings_sections.dart
-@@ -2,7 +2,7 @@
- // Backup / Delete All Data / Google Sheets / Find Image run as server functions on shriah.shop, so they open there.
- import 'dart:io';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
- import '../ui/lucide.dart';
-@@ -55,7 +55,7 @@ Widget _select(String label, String value, List<List<String>> opts, ValueChanged
-         key: ValueKey('$label/$value'),
-         isExpanded: true,
-         initialValue: opts.any((o) => o[0] == value) ? value : opts.first[0],
--        decoration: InputDecoration(),
-+        decoration: const InputDecoration(),
-         items: [for (final o in opts) DropdownMenuItem(value: o[0], child: Text(tr(o[1]), overflow: TextOverflow.ellipsis))],
-         onChanged: on == null ? null : (v) => on(v ?? opts.first[0]),
-       )),
-@@ -139,7 +139,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
-         SectionCard(
-           title: 'Workspace',
-           child: Column(children: [
--            Labeled(tr('Application display name'), child: TextField(controller: _name, enabled: admin, maxLength: 60, decoration: InputDecoration())),
-+            Labeled(tr('Application display name'), child: TextField(controller: _name, enabled: admin, maxLength: 60, decoration: const InputDecoration())),
-             _select('Default landing page after login', '${draft['landingPage']}', landingPages, admin ? (v) => ch('landingPage', v) : null),
-           ]),
-         ),
 diff --git a/lib/screens/shell.dart b/lib/screens/shell.dart
-index c67e6b1..df590f2 100644
+index a723684..1be7d3f 100644
 --- a/lib/screens/shell.dart
 +++ b/lib/screens/shell.dart
-@@ -1,4 +1,4 @@
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
+@@ -19,7 +19,6 @@ import '../core/location_tracker.dart';
+ import '../ui/kept_pages.dart';
+ import '../ui/unsaved.dart';
+ import '../core/rules.dart';
+-import '../ui/popup.dart';
+ import 'shop/shop_screen.dart';
+ import 'wholesale/pos_screen.dart';
  
- import '../ui/lucide.dart';
- import '../core/app_update.dart';
-@@ -252,7 +252,7 @@ class ShellState extends State<Shell> {
-             ? _locationGate(a.isAdmin)
-             : allowed
-             ? _withBackgroundHint(UnsavedGuard(key: _guard, route: false, child: KeptPages(route: _route, refresh: _refresh, build: buildScreen)))
--            : EmptyState("You don't have permission to access this page.", icon: Lucide.lock),
-+            : const EmptyState("You don't have permission to access this page.", icon: Lucide.lock),
-         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route), onAdd: _quick.isEmpty ? null : _add),
-       ),
-     ),
 diff --git a/lib/screens/shop/shop_form.dart b/lib/screens/shop/shop_form.dart
-index 51503f5..99a9714 100644
+index 51503f5..258d82e 100644
 --- a/lib/screens/shop/shop_form.dart
 +++ b/lib/screens/shop/shop_form.dart
-@@ -1,7 +1,7 @@
- // New / edit shop entry + delivery entry (the bottom sheet form of src/routes/_app/shop.tsx).
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
- import 'package:intl/intl.dart';
- import 'package:shared_preferences/shared_preferences.dart';
-@@ -611,7 +611,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
-       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-         Expanded(
-           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--            FormLabel('Date'),
-+            const FormLabel('Date'),
-             InkWell(
-               key: const Key('form-date'),
-               borderRadius: BorderRadius.circular(16),
-@@ -634,7 +634,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
-         const SizedBox(width: 12),
-         Expanded(
-           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--            FormLabel('Shop'),
-+            const FormLabel('Shop'),
-             DropdownButtonFormField<String>(
-               key: const Key('form-shop'),
-               initialValue: shopId.isEmpty ? null : shopId,
-@@ -656,7 +656,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
-       if (!delivery) ...[
-         if (!simpleMode)
-           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--            FormLabel('Cashier'),
-+            const FormLabel('Cashier'),
-             DropdownButtonFormField<String>(
-               key: ValueKey('cashier-$shopId-$kind-$cashierId'),
-               initialValue: cashierId,
-@@ -681,7 +681,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
-         _amount('Total Amount', dlvAmount),
-       ],
-       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--        FormLabel('Notes'),
-+        const FormLabel('Notes'),
-         TextField(
-           key: const Key('f-notes'),
-           controller: notes,
-@@ -693,7 +693,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
-       ]),
-       if (!simpleMode || delivery)
-         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--          FormLabel('Attachment (image / PDF)'),
-+          const FormLabel('Attachment (image / PDF)'),
-           FileBox(
-             fileName: file?.name,
-             onTap: () async {
+@@ -14,7 +14,6 @@ import '../../core/rules.dart';
+ import '../../core/session.dart';
+ import '../../core/theme.dart';
+ import '../../ui/attachments.dart';
+-import '../../ui/popup.dart';
+ import '../../ui/widgets.dart';
+ import 'shop_data.dart';
+ import '../../core/log.dart';
 diff --git a/lib/screens/shop/shop_import.dart b/lib/screens/shop/shop_import.dart
-index 5821541..104613a 100644
+index 5821541..e9b3311 100644
 --- a/lib/screens/shop/shop_import.dart
 +++ b/lib/screens/shop/shop_import.dart
-@@ -3,7 +3,7 @@ import 'dart:convert';
- 
- import 'package:excel/excel.dart' hide Border, TextSpan;
- import 'package:file_picker/file_picker.dart';
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../../ui/lucide.dart';
- import '../../core/calc.dart';
+@@ -12,7 +12,6 @@ import '../../core/format.dart';
+ import '../../core/i18n.dart';
+ import '../../core/session.dart';
+ import '../../core/theme.dart';
+-import '../../ui/popup.dart';
+ import '../../ui/widgets.dart';
+ import '../../core/num_input.dart';
+ import '../../data/books.dart';
 diff --git a/lib/screens/shop/shop_report.dart b/lib/screens/shop/shop_report.dart
-index 13d2e19..3712c13 100644
+index 13d2e19..a380dbc 100644
 --- a/lib/screens/shop/shop_report.dart
 +++ b/lib/screens/shop/shop_report.dart
-@@ -3,7 +3,7 @@ import 'dart:io';
- import 'dart:typed_data';
- import 'dart:ui' as ui;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/rendering.dart';
- import 'package:path_provider/path_provider.dart';
- import 'package:pdf/widgets.dart' as pw;
+@@ -14,7 +14,6 @@ import '../../core/format.dart';
+ import '../../core/i18n.dart';
+ import '../../core/theme.dart';
+ import '../../ui/lucide.dart';
+-import '../../ui/popup.dart';
+ import '../../ui/widgets.dart';
+ import 'shop_data.dart';
+ import '../../logic/shop_totals.dart';
 diff --git a/lib/screens/shop/shop_screen.dart b/lib/screens/shop/shop_screen.dart
-index 919e0b8..9e99cf9 100644
+index 919e0b8..43f8777 100644
 --- a/lib/screens/shop/shop_screen.dart
 +++ b/lib/screens/shop/shop_screen.dart
-@@ -1,7 +1,7 @@
- // Port of src/routes/_app/shop.tsx (list, summary cards, filters, detail).
- import 'dart:async';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
- import 'package:supabase_flutter/supabase_flutter.dart';
- 
-@@ -244,7 +244,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+@@ -13,7 +13,6 @@ import '../../core/rules.dart';
+ import '../../core/session.dart';
+ import '../../core/theme.dart';
+ import '../../ui/attachments.dart';
+-import '../../ui/popup.dart';
+ import '../../ui/share_card.dart';
+ import '../../ui/widgets.dart';
+ import '../shell.dart';
+@@ -244,7 +243,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
        context,
        title: '${t[0].toUpperCase()}${t.substring(1)} Entry',
        children: (c) => [
@@ -1440,7 +382,7 @@ index 919e0b8..9e99cf9 100644
          PopRow('Shop', data!.shopName('${e['shop_id']}')),
          PopRow('Cashier', data!.cashierName(e['cashier_id']?.toString()) ?? '—'),
          PopRow('Entered by', null, child: _enteredBy(e)),
-@@ -340,7 +340,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+@@ -340,7 +339,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
        'withdraw': ['Withdraw Entry', const Color(0xFF2563EB)],
      }[t] ?? ['Entry', const Color(0xFF0F172A)];
      final amount = t == 'sale' ? toNum(e['cash_sale']) + toNum(e['bank_sale']) + toNum(e['credit_sale']) : shopEntryAmount(e);
@@ -1449,7 +391,7 @@ index 919e0b8..9e99cf9 100644
      final created = parseTs(e['created_at']);
      if (created != null) rowsL.add(ShareRow('Time', '${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}'));
      ({String label, String amount, String tone})? hl;
-@@ -377,7 +377,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+@@ -377,7 +376,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
        context,
        title: 'Delivery entry',
        children: (c) => [
@@ -1458,7 +400,7 @@ index 919e0b8..9e99cf9 100644
          PopRow('Shop', data!.shopName('${r['shop_id']}')),
          PopRow('Entered by', null, child: _enteredBy(r)),
          for (final l in (r['lines'] as List? ?? [])) PopRow('${l['name']}', '${l['count']}', bold: true),
-@@ -430,7 +430,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+@@ -430,7 +429,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
            badge: 'Delivery Entry',
            accent: const Color(0xFF6366F1),
            rows: [
@@ -1467,7 +409,7 @@ index 919e0b8..9e99cf9 100644
              for (final l in (r['lines'] as List? ?? [])) ShareRow('${l['name']}', '${l['count']} deliveries'),
              ShareRow('Total Delivery', '${r['total_count']}'),
              if (r['attachment_url'] != null) const ShareRow('Attachment', 'Yes'),
-@@ -969,7 +969,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+@@ -969,7 +968,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
              icon: Lucide.bike,
              tint: AppColors.primary,
              badges: [_shopBadge('${r['shop_id']}'), _badge(tr('Delivery').toUpperCase(), AppColors.primary, AppColors.primary.withValues(alpha: .15), AppColors.primary.withValues(alpha: .3))],
@@ -1477,17 +419,18 @@ index 919e0b8..9e99cf9 100644
              under: Text('${r['total_count']} ${tr('deliveries')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
            ),
 diff --git a/lib/screens/shop_management_screen.dart b/lib/screens/shop_management_screen.dart
-index 02f9764..3788689 100644
+index 02f9764..6b28c4d 100644
 --- a/lib/screens/shop_management_screen.dart
 +++ b/lib/screens/shop_management_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/shop-management.tsx (+ shop-form-dialog, shop-cashiers, delivery men manager).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
+@@ -10,7 +10,6 @@ import '../core/rules.dart';
+ import '../core/session.dart';
+ import '../core/theme.dart';
+ import '../ui/attachments.dart';
+-import '../ui/popup.dart';
+ import '../ui/widgets.dart';
+ import '../core/num_input.dart';
  
- import '../ui/lucide.dart';
-@@ -221,10 +221,12 @@ class _ShopDetailState extends State<ShopDetail> {
+@@ -221,10 +220,12 @@ class _ShopDetailState extends State<ShopDetail> {
  
    Future<void> _refresh() async {
      final r = await db.from('shops').select().eq('id', s['id']).maybeSingle();
@@ -1501,85 +444,10 @@ index 02f9764..3788689 100644
    }
  
    Future<void> _setStatus(String st, String label) async {
-@@ -790,7 +792,7 @@ class _ShopFormState extends State<_ShopForm> {
-           if (_has(e['shop_code'])) ...[
-             const SizedBox(width: 10),
-             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
--              FormLabel('Shop Code'),
-+              const FormLabel('Shop Code'),
-               Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)), child: Text('${e['shop_code']}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12))),
-             ]),
-           ],
-@@ -813,11 +815,11 @@ class _ShopFormState extends State<_ShopForm> {
-           Text(tr('Total customer baki before this shop started using the app. Credit Sale adds to it, Due Receivable reduces it. Not counted as sale.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-         ]),
-         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--          FormLabel('Shop Type'),
-+          const FormLabel('Shop Type'),
-           _choice(const [('full_erp', 'Full ERP', null), ('simple_cash', 'Simple Cash', null)], type, (x) => type = x),
-         ]),
-         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--          FormLabel('Shop Status'),
-+          const FormLabel('Shop Status'),
-           _choice([('active', 'Active', AppColors.primary), ('inactive', 'Inactive', AppColors.warning)], status, (x) => status = x),
-         ]),
-       ],
-diff --git a/lib/screens/summary_screen.dart b/lib/screens/summary_screen.dart
-index a920d3c..bde593d 100644
---- a/lib/screens/summary_screen.dart
-+++ b/lib/screens/summary_screen.dart
-@@ -1,7 +1,7 @@
- // Port of src/routes/_app/summary.tsx (Home).
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- 
- import '../ui/lucide.dart';
 diff --git a/lib/screens/track_map.dart b/lib/screens/track_map.dart
-index dc92167..ba3f9e9 100644
+index dc92167..9efd22b 100644
 --- a/lib/screens/track_map.dart
 +++ b/lib/screens/track_map.dart
-@@ -2,7 +2,7 @@ import 'dart:math' as math;
- import 'dart:typed_data';
- import 'dart:ui' as ui;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter_map/flutter_map.dart' as fm;
- import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
- import 'package:latlong2/latlong.dart' as ll;
-@@ -206,7 +206,7 @@ class _TrackMapState extends State<TrackMap> {
-         markerId: gm.MarkerId(m.id),
-         position: gm.LatLng(m.lat, m.lng),
-         icon: icon,
--        anchor: m.label != null ? const Offset(.5, 1) : (m.beside ? const Offset(-.15, 1.05) : const Offset(.5, .5)),
-+        anchor: const Offset(.5, 1),
-         consumeTapEvents: true,
-         onTap: () => _tap(m),
-       ));
-@@ -312,16 +312,16 @@ class _TrackMapState extends State<TrackMap> {
-                 points: [for (final p in l.pts) ll.LatLng(p.$1, p.$2)],
-                 color: l.color,
-                 strokeWidth: l.width,
--                pattern: l.dashed ? fm.StrokePattern.dotted(spacingFactor: 2) : const fm.StrokePattern.solid(),
-+                pattern: l.dashed ? const fm.StrokePattern.dotted(spacingFactor: 2) : const fm.StrokePattern.solid(),
-               ),
-         ]),
-         fm.MarkerLayer(markers: [
-           for (final m in [...widget.marks]..sort((a, b) => _z(a).compareTo(_z(b))))
-             fm.Marker(
-               point: ll.LatLng(m.lat, m.lng),
--              width: m.kind == MarkKind.place ? 190 : (m.label != null ? 170 : 34),
--              height: m.kind == MarkKind.place ? 26 : (m.label != null ? 48 : 34),
--              alignment: m.label != null ? Alignment.topCenter : Alignment.center,
-+              width: m.kind == MarkKind.place ? 190 : (170),
-+              height: m.kind == MarkKind.place ? 26 : (48),
-+              alignment: Alignment.topCenter,
-               child: GestureDetector(
-                 onTap: () => _tap(m),
-                 child: m.beside
 @@ -524,7 +524,7 @@ Future<Uint8List> paintMarker(MarkKind kind, double dpr, {String? label, Color?
        final t = TextPainter(text: const TextSpan(text: 'STOP', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w900)), textDirection: TextDirection.ltr)..layout();
        t.paint(c, r.center - Offset(t.width / 2, t.height / 2));
@@ -1589,323 +457,22 @@ index dc92167..ba3f9e9 100644
          final bw = math.max(14.0, nt.width + 6);
          final badge = RRect.fromRectAndRadius(Rect.fromLTWH(r.right - bw + 3, r.top - 1.5, bw, 14), const Radius.circular(7));
          c.drawRRect(badge.inflate(1.5), Paint()..color = Colors.white);
-diff --git a/lib/screens/vault_forms.dart b/lib/screens/vault_forms.dart
-index 808997c..6621c82 100644
---- a/lib/screens/vault_forms.dart
-+++ b/lib/screens/vault_forms.dart
-@@ -68,28 +68,28 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
-                 Navigator.pop(ctx, false);
-               },
-             ),
--          Labeled(tr('Document name *'), child: TextField(key: const Key('vd-name'), controller: name, decoration: InputDecoration())),
-+          Labeled(tr('Document name *'), child: TextField(key: const Key('vd-name'), controller: name, decoration: const InputDecoration())),
-           Labeled(tr('Category'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-             initialValue: cat,
--            decoration: InputDecoration(),
--            items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in docCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
-+            decoration: const InputDecoration(),
-+            items: [const DropdownMenuItem(value: null, child: Text('—')), for (final x in docCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
-             onChanged: (v) => set(() => cat = v),
-           )),
-           Labeled(tr('Shop'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-             initialValue: shop,
--            decoration: InputDecoration(),
--            items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
-+            decoration: const InputDecoration(),
-+            items: [const DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
-             onChanged: (v) => set(() => shop = v),
-           )),
-           if (d.folders.isNotEmpty)
-             Labeled(tr('Folder'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-               initialValue: folder,
--              decoration: InputDecoration(),
--              items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.folders) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
-+              decoration: const InputDecoration(),
-+              items: [const DropdownMenuItem(value: null, child: Text('—')), for (final x in d.folders) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))],
-               onChanged: (v) => set(() => folder = v),
-             )),
--          Labeled(tr('Document number'), child: TextField(controller: number, decoration: InputDecoration())),
--          Labeled(tr('Issued by'), child: TextField(controller: issuedBy, decoration: InputDecoration())),
-+          Labeled(tr('Document number'), child: TextField(controller: number, decoration: const InputDecoration())),
-+          Labeled(tr('Issued by'), child: TextField(controller: issuedBy, decoration: const InputDecoration())),
-           const SizedBox(height: 8),
-           Row(children: [
-             Expanded(child: _dateBtn(ctx, 'Issue date', issue, (v) => set(() => issue = v))),
-@@ -99,17 +99,17 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
-           _dateBtn(ctx, 'Renewal date', renewal, (v) => set(() => renewal = v)),
-           Labeled(tr('Responsible'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-             initialValue: who,
--            decoration: InputDecoration(),
--            items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
-+            decoration: const InputDecoration(),
-+            items: [const DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
-             onChanged: (v) => set(() => who = v),
-           )),
-           const SizedBox(height: 8),
--          FieldLabel('Reminders (days before expiry)'),
-+          const FieldLabel('Reminders (days before expiry)'),
-           Wrap(spacing: 6, children: [
-             for (final n in reminderOptions) ChoicePill(label: Text('$n'), selected: reminders.contains(n), onSelected: (v) => set(() => v ? reminders.add(n) : reminders.remove(n))),
-           ]),
--          Labeled(tr('Tags (comma separated)'), child: TextField(controller: tags, decoration: InputDecoration())),
--          Labeled(tr('Notes'), child: TextField(controller: notes, maxLines: 2, decoration: InputDecoration())),
-+          Labeled(tr('Tags (comma separated)'), child: TextField(controller: tags, decoration: const InputDecoration())),
-+          Labeled(tr('Notes'), child: TextField(controller: notes, maxLines: 2, decoration: const InputDecoration())),
-           SwitchRow(title: Text(tr('Renewal fee pending')), value: feePending, onChanged: (v) => set(() => feePending = v)),
-           SwitchRow(title: Text(tr('Sensitive document')), value: sensitive, onChanged: (v) => set(() => sensitive = v)),
-           if ((doc == null && d.perms.can('upload_attachment')) || (doc != null && d.perms.can('replace_attachment', doc)))
-@@ -143,17 +143,17 @@ Future<bool> vaultRenewForm(BuildContext context, Map<String, dynamic> doc, Stri
-             _dateBtn(c, 'Issue date', issue, (v) => set(() => issue = v)),
-             _dateBtn(c, 'Expiry date', expiry, (v) => set(() => expiry = v)),
-             if (mode == 'renew') ...[
--              Labeled(tr('Renewal cost'), child: TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: InputDecoration())),
-+              Labeled(tr('Renewal cost'), child: TextField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration())),
-               if (canAddTxn) CheckLine(tr('Also record payment transaction'), createTxn, (v) => set(() => createTxn = v)),
-               if (createTxn)
-                 Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-                   initialValue: method,
--                  decoration: InputDecoration(),
-+                  decoration: const InputDecoration(),
-                   items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))],
-                   onChanged: (v) => set(() => method = v ?? 'cash'),
-                 )),
-             ],
--            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
-+            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: const InputDecoration())),
-           ]),
-         ),
-         actions: [
-@@ -201,15 +201,15 @@ Future<bool> vaultActionForm(BuildContext context, VaultData d, Map<String, dyna
-         content: SingleChildScrollView(
-           child: Column(mainAxisSize: MainAxisSize.min, children: [
-             DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: type, items: [for (final a in actionTypes) DropdownMenuItem(value: a, child: Text(tr(a)))], onChanged: (v) => set(() => type = v ?? type)),
--            if (type == 'Custom Action') Labeled(tr('Custom action'), child: TextField(controller: custom, decoration: InputDecoration())),
-+            if (type == 'Custom Action') Labeled(tr('Custom action'), child: TextField(controller: custom, decoration: const InputDecoration())),
-             _dateBtn(c, 'Due date', due, (v) => set(() => due = v)),
-             Labeled(tr('Responsible'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, 
-               initialValue: who,
--              decoration: InputDecoration(),
--              items: [DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
-+              decoration: const InputDecoration(),
-+              items: [const DropdownMenuItem(value: null, child: Text('—')), for (final u in d.users.entries) DropdownMenuItem(value: u.key, child: Text(u.value))],
-               onChanged: (v) => set(() => who = v),
-             )),
--            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
-+            Labeled(tr('Notes'), child: TextField(controller: notes, decoration: const InputDecoration())),
-           ]),
-         ),
-         actions: [
-@@ -254,18 +254,18 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
-       builder: (ctx, set) => Scaffold(
-         appBar: SheetBar(title: Text(tr(txn == null ? 'Add Transaction' : 'Edit Transaction'))),
-         body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), children: [
--          Labeled(tr('Title *'), child: TextField(controller: title, decoration: InputDecoration())),
-+          Labeled(tr('Title *'), child: TextField(controller: title, decoration: const InputDecoration())),
-           const SizedBox(height: 12),
-           InOutTiles(outItem: const ('payment', 'Payment (out)'), inItem: const ('receipt', 'Received (in)'), value: type, onChanged: (s) => set(() => type = s)),
--          Labeled(tr('Amount *'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: InputDecoration())),
-+          Labeled(tr('Amount *'), child: TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration())),
-           _dateBtn(ctx, 'Date', date, (v) => set(() => date = v ?? date)),
--          Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: method, decoration: InputDecoration(), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash'))),
--          Labeled(tr('Category'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: cat, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v))),
--          Labeled(tr('Shop'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: shop, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v))),
--          Labeled(tr('Linked document'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), initialValue: docId, isExpanded: true, decoration: InputDecoration(), items: [DropdownMenuItem(value: null, child: Text('—')), for (final x in d.docs) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))], onChanged: (v) => set(() => docId = v))),
--          Labeled(tr('Party'), child: TextField(controller: party, decoration: InputDecoration())),
--          Labeled(tr('Reference'), child: TextField(controller: ref, decoration: InputDecoration())),
--          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: InputDecoration())),
-+          Labeled(tr('Payment method'), child: DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: method, decoration: const InputDecoration(), items: [for (final m in paymentMethods) DropdownMenuItem(value: m, child: Text(tr(m)))], onChanged: (v) => set(() => method = v ?? 'cash'))),
-+          Labeled(tr('Category'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: cat, decoration: const InputDecoration(), items: [const DropdownMenuItem(value: null, child: Text('—')), for (final x in txCats) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => cat = v))),
-+          Labeled(tr('Shop'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), isExpanded: true, initialValue: shop, decoration: const InputDecoration(), items: [const DropdownMenuItem(value: null, child: Text('—')), for (final x in d.shops) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}'))], onChanged: (v) => set(() => shop = v))),
-+          Labeled(tr('Linked document'), child: DropdownButtonFormField<String?>(icon: const Icon(Lucide.chevronDown, size: 16), initialValue: docId, isExpanded: true, decoration: const InputDecoration(), items: [const DropdownMenuItem(value: null, child: Text('—')), for (final x in d.docs) DropdownMenuItem(value: '${x['id']}', child: Text('${x['name']}', overflow: TextOverflow.ellipsis))], onChanged: (v) => set(() => docId = v))),
-+          Labeled(tr('Party'), child: TextField(controller: party, decoration: const InputDecoration())),
-+          Labeled(tr('Reference'), child: TextField(controller: ref, decoration: const InputDecoration())),
-+          Labeled(tr('Notes'), child: TextField(controller: notes, decoration: const InputDecoration())),
-           const SizedBox(height: 14),
-           const FormLabel('Receipt'),
-           PickFileRow(file: file, hasOld: false, onPick: (f) => set(() => file = f)),
-@@ -362,7 +362,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
-     return Scaffold(
-       appBar: SheetBar(title: Text(tr('Categories'))),
-       body: ListView(padding: const EdgeInsets.all(12), children: [
--        SegmentTabs(items: [['document', 'Doc categories'], ['transaction', 'Txn categories']], value: kind, onChanged: (s) => setState(() { kind = s; parent = ''; })),
-+        SegmentTabs(items: const [['document', 'Doc categories'], ['transaction', 'Txn categories']], value: kind, onChanged: (s) => setState(() { kind = s; parent = ''; })),
-         const SizedBox(height: 8),
-         Row(children: [
-           Expanded(child: TextField(controller: name, decoration: InputDecoration(isDense: true, hintText: tr('New category')), onSubmitted: (_) => _add())),
-@@ -380,7 +380,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
-           IconButton.filled(tooltip: tr('Add'), onPressed: _add, icon: const Icon(Lucide.plus)),
-         ]),
-         const SizedBox(height: 8),
--        if (ordered.isEmpty) EmptyState('Nothing yet'),
-+        if (ordered.isEmpty) const EmptyState('Nothing yet'),
-         for (final c in ordered)
-           Container(
-             margin: EdgeInsets.only(bottom: 6, left: c['parent_id'] != null ? 18 : 0),
-diff --git a/lib/screens/vault_list.dart b/lib/screens/vault_list.dart
-index c8c65c7..c928cf5 100644
---- a/lib/screens/vault_list.dart
-+++ b/lib/screens/vault_list.dart
-@@ -14,7 +14,7 @@ class _VaultScreenState extends State<VaultScreen> {
-       key: _k,
-       load: loadVault,
-       builder: (context, d, reload) {
--        if (!d.perms.can('view')) return EmptyState('You do not have access to Company Vault.');
-+        if (!d.perms.can('view')) return const EmptyState('You do not have access to Company Vault.');
-         if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns')) return ListView(padding: const EdgeInsets.all(14), children: [MissingParts(d.failed, reload)]);
-         final att = attentionItems(d.docs, d.actions, d.versions);
-         final live = d.docs.where((x) => x['is_archived'] != true).toList();
-diff --git a/lib/screens/vault_screen.dart b/lib/screens/vault_screen.dart
-index 9fe1080..018c947 100644
---- a/lib/screens/vault_screen.dart
-+++ b/lib/screens/vault_screen.dart
-@@ -1,7 +1,7 @@
- // Port of src/routes/_app/company-vault.tsx + lib/vault.ts + components/vault/*.
- import 'dart:math';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
- import 'package:url_launcher/url_launcher.dart';
- 
-diff --git a/lib/screens/wholesale/invoice.dart b/lib/screens/wholesale/invoice.dart
-index a0dd36f..b000a97 100644
---- a/lib/screens/wholesale/invoice.dart
-+++ b/lib/screens/wholesale/invoice.dart
-@@ -3,7 +3,7 @@ import 'dart:convert';
- import 'dart:io';
- import 'dart:ui' as ui;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/rendering.dart';
- import 'package:flutter/services.dart';
- import 'package:path_provider/path_provider.dart';
-diff --git a/lib/screens/wholesale/invoice_settings_screen.dart b/lib/screens/wholesale/invoice_settings_screen.dart
-index 765cf45..c879c10 100644
---- a/lib/screens/wholesale/invoice_settings_screen.dart
-+++ b/lib/screens/wholesale/invoice_settings_screen.dart
-@@ -2,7 +2,7 @@
- // server/web; everything stored in invoice_settings and zatca_seller_profile is editable here.
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
- import '../../ui/lucide.dart';
-@@ -400,7 +400,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
-             const SizedBox(height: 10),
-             Row(children: [
-               Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tr('QR code position')), _tag('Display only')])),
--              SizedBox(width: 130, child: SegmentTabs(items: [['left', 'Left'], ['right', 'Right']], value: '${a4['qr_position'] ?? 'right'}', onChanged: (v) => _setA4('qr_position', v))),
-+              SizedBox(width: 130, child: SegmentTabs(items: const [['left', 'Left'], ['right', 'Right']], value: '${a4['qr_position'] ?? 'right'}', onChanged: (v) => _setA4('qr_position', v))),
-             ]),
-           ], desc: 'Changes how the A4 page looks for new documents. They never change amounts, the QR code or the XML.'),
-           _card('Long invoices', [
-@@ -676,7 +676,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
-   Widget build(BuildContext context) {
-     final a = AppSession.instance.access!;
-     if (!(a.isAdmin || a.hasPage('invoice-settings'))) {
--      return EmptyState("You don't have permission to manage Invoice Settings. Ask an admin to grant \"Manage Invoice Settings\" in Rules & Permission.");
-+      return const EmptyState("You don't have permission to manage Invoice Settings. Ask an admin to grant \"Manage Invoice Settings\" in Rules & Permission.");
-     }
-     if (err != null && st == null) return ErrorView(err!, onRetry: _load);
-     if (st == null || seller == null) return const Loading();
 diff --git a/lib/screens/wholesale/pos_screen.dart b/lib/screens/wholesale/pos_screen.dart
-index 822d9ca..10ba5e7 100644
+index 822d9ca..e012df0 100644
 --- a/lib/screens/wholesale/pos_screen.dart
 +++ b/lib/screens/wholesale/pos_screen.dart
-@@ -2,7 +2,7 @@ import 'dart:convert';
- // Port of src/components/transaction-dialog.tsx (New sale / New purchase / Edit purchase).
+@@ -3,7 +3,6 @@ import 'dart:convert';
  import 'dart:async';
  
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter/services.dart';
  import 'package:url_launcher/url_launcher.dart';
  
-@@ -945,7 +945,7 @@ class _PosScreenState extends State<PosScreen> {
- 
-     final narrow = MediaQuery.sizeOf(c).width < 400;
-     Widget action(String label, IconData icon, String a, {Key? key, bool main = false}) {
--      final style = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(0, 44)), padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)));
-+      const style = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 44)), padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)));
-       final text = Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-         Icon(icon, size: 15),
-         const SizedBox(width: 4),
-diff --git a/lib/screens/wholesale/product_list_export.dart b/lib/screens/wholesale/product_list_export.dart
-index 3381448..0124b1e 100644
---- a/lib/screens/wholesale/product_list_export.dart
-+++ b/lib/screens/wholesale/product_list_export.dart
-@@ -1,7 +1,7 @@
- // Ports of web components/print-product-list-dialog.tsx and product-export-dialog.tsx (lib/product-export.ts).
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:pdf/pdf.dart';
- import 'package:pdf/widgets.dart' as pw;
- import 'package:shared_preferences/shared_preferences.dart';
-diff --git a/lib/screens/wholesale/products_screen.dart b/lib/screens/wholesale/products_screen.dart
-index 7df8cad..0f189d9 100644
---- a/lib/screens/wholesale/products_screen.dart
-+++ b/lib/screens/wholesale/products_screen.dart
-@@ -1,5 +1,5 @@
- // Ports of store-admin/products-tab.tsx, categories-tab.tsx and party-manager.tsx (suppliers).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
  import '../../ui/lucide.dart';
- import '../../core/calc.dart';
-@@ -337,7 +337,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
-                 ),
-                 Expanded(
-                   child: list.isEmpty
--                      ? (q.isEmpty ? EmptyState('No products yet') : const SizedBox())
-+                      ? (q.isEmpty ? const EmptyState('No products yet') : const SizedBox())
-                       : ListView.builder(
-                           padding: const EdgeInsets.fromLTRB(14, 0, 14, 90),
-                           itemCount: list.length + 1,
-diff --git a/lib/screens/wholesale/sale_detail.dart b/lib/screens/wholesale/sale_detail.dart
-index 8dfcdb0..fc167ad 100644
---- a/lib/screens/wholesale/sale_detail.dart
-+++ b/lib/screens/wholesale/sale_detail.dart
-@@ -1,5 +1,5 @@
- // Read-only sale / purchase detail sheets (from pos-sale-details-dialog.tsx, purchase-details-dialog.tsx).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../../ui/lucide.dart';
- import '../../core/calc.dart' show rows, fetchAllRows;
-@@ -556,7 +556,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
-           builder: (c, s) {
-             final p = s.data?.$1;
-             final title = Row(children: [const Icon(Lucide.truck, size: 16, color: AppColors.warning), const SizedBox(width: 8), Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))]);
--            if (p == null) return CardPopup(title: title, children: [s.hasError ? ErrorView(s.error!) : s.hasData ? EmptyState('Not found') : const SizedBox(height: 140, child: Loading())]);
-+            if (p == null) return CardPopup(title: title, children: [s.hasError ? ErrorView(s.error!) : s.hasData ? const EmptyState('Not found') : const SizedBox(height: 140, child: Loading())]);
-             final items = (p['items'] as List? ?? []).cast<Map>();
-             final line = BoxDecoration(border: Border(top: BorderSide(color: AppColors.border)));
-             Widget meta(String k, String v, {String? sub, bool first = false, IconData? icon}) => Container(
 diff --git a/lib/screens/wholesale/sales_return_screen.dart b/lib/screens/wholesale/sales_return_screen.dart
-index 04539d0..bcdfd21 100644
+index 04539d0..1901ea1 100644
 --- a/lib/screens/wholesale/sales_return_screen.dart
 +++ b/lib/screens/wholesale/sales_return_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/sales-return.tsx + components/sales-return-wizard.tsx
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart' show DateFormat;
- 
- import '../../ui/lucide.dart';
-@@ -39,7 +39,7 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
-   @override
-   Widget build(BuildContext context) {
-     final a = AppSession.instance.access!;
--    if (!(a.isAdmin || a.isManager || a.hasPage('sales-return'))) return EmptyState("You don't have permission to view sales returns.");
-+    if (!(a.isAdmin || a.isManager || a.hasPage('sales-return'))) return const EmptyState("You don't have permission to view sales returns.");
-     return Scaffold(
-       floatingActionButton: AddFab(key: const Key('sr-new'), icon: Lucide.undo2, label: 'New Sales Return', onPressed: () async {
-           final sd = await salesDeliveryPerms();
 @@ -255,10 +255,12 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
      });
      final r = rows(await db.from('shop_sales').select('id,invoice_number,created_at,subtotal,discount,total,paid_amount,due_amount,status,items').eq('customer_id', c['id']).eq('is_deleted', false).not('status', 'in', '(fully_returned,cancelled)').order('created_at', ascending: false).limit(200));
@@ -1920,117 +487,8 @@ index 04539d0..bcdfd21 100644
    });
  
    Future<void> _pickSale(Map<String, dynamic> s) => _run(() async {
-@@ -431,14 +433,14 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
-         margin: EdgeInsets.zero,
-         padding: const EdgeInsets.all(12),
-         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
--          Align(alignment: AlignmentDirectional.centerStart, child: const SmallCaps('Returning')),
-+          const Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps('Returning')),
-           Text('${customer!['name']} · INV-${sale!['invoice_number']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-           Text('${tr('Current balance')}: ${sar(oldBal)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-         ]),
-       ),
-       BoxCard(padding: EdgeInsets.zero, children: [for (final (i, l) in lines.indexed) _lineBox(i, l)]),
-       const SizedBox(height: 14),
--      Align(alignment: AlignmentDirectional.centerStart, child: const SmallCaps('Settlement')),
-+      const Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps('Settlement')),
-       const SizedBox(height: 6),
-       IntrinsicHeight(
-         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-diff --git a/lib/screens/wholesale/share_pictures.dart b/lib/screens/wholesale/share_pictures.dart
-index fc77dde..e8d013c 100644
---- a/lib/screens/wholesale/share_pictures.dart
-+++ b/lib/screens/wholesale/share_pictures.dart
-@@ -2,7 +2,7 @@
- import 'dart:io';
- import 'dart:ui' as ui;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/rendering.dart';
- import 'package:path_provider/path_provider.dart';
- import 'package:share_plus/share_plus.dart';
-diff --git a/lib/screens/wholesale/stock_count_screen.dart b/lib/screens/wholesale/stock_count_screen.dart
-index 6303248..41e3462 100644
---- a/lib/screens/wholesale/stock_count_screen.dart
-+++ b/lib/screens/wholesale/stock_count_screen.dart
-@@ -1,7 +1,7 @@
- // Port of src/routes/_app/stock-count.index.tsx + stock-count.$sessionId.tsx + lib/stock-count/api.ts
- import 'dart:async';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart' show DateFormat, NumberFormat;
- import 'package:pdf/widgets.dart' as pw;
- import 'package:share_plus/share_plus.dart';
-@@ -759,7 +759,7 @@ class _StockCountSessionState extends State<StockCountSession> {
-               return false;
-             },
-             child: items.isEmpty
--                ? (loading ? const Loading() : EmptyState('No products match.'))
-+                ? (loading ? const Loading() : const EmptyState('No products match.'))
-                 : ListView.builder(
-                     padding: const EdgeInsets.fromLTRB(10, 2, 10, 24),
-                     itemCount: items.length + (loading ? 1 : 0),
-diff --git a/lib/screens/wholesale/website_screen.dart b/lib/screens/wholesale/website_screen.dart
-index b30b40d..3173a41 100644
---- a/lib/screens/wholesale/website_screen.dart
-+++ b/lib/screens/wholesale/website_screen.dart
-@@ -1,6 +1,6 @@
- // Website tab (store-admin.tsx WebsiteSection): overview card, website banners (shop_banners), website ads (shop_ads),
- // popup ads (shop_popup_ads) and storefront notifications (shop_notifications).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
- import '../../ui/lucide.dart';
-diff --git a/lib/screens/wholesale/website_settings_screen.dart b/lib/screens/wholesale/website_settings_screen.dart
-index d27606a..8580ad3 100644
---- a/lib/screens/wholesale/website_settings_screen.dart
-+++ b/lib/screens/wholesale/website_settings_screen.dart
-@@ -1,6 +1,6 @@
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:file_picker/file_picker.dart';
- 
- import '../../ui/lucide.dart';
-@@ -473,7 +473,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
- 
-   @override
-   Widget build(BuildContext context) {
--    if (!AppSession.instance.access!.isAdmin) return EmptyState('Only admins can manage website settings.', icon: Lucide.settings);
-+    if (!AppSession.instance.access!.isAdmin) return const EmptyState('Only admins can manage website settings.', icon: Lucide.settings);
-     if (err != null && !loaded) return ErrorView(err!, onRetry: _load);
-     if (!loaded) return const Loading();
-     const tabs = [
-diff --git a/lib/screens/wholesale/wh_data.dart b/lib/screens/wholesale/wh_data.dart
-index 1a95d06..86916c5 100644
---- a/lib/screens/wholesale/wh_data.dart
-+++ b/lib/screens/wholesale/wh_data.dart
-@@ -1,5 +1,5 @@
- // Wholesale data helpers: lib/pos-ledger.ts, hooks/use-pos-due-map.ts, customer picker queries.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../../ui/lucide.dart';
- import '../../core/calc.dart';
-diff --git a/lib/screens/wholesale/wh_tools.dart b/lib/screens/wholesale/wh_tools.dart
-index c266f90..83f7b93 100644
---- a/lib/screens/wholesale/wh_tools.dart
-+++ b/lib/screens/wholesale/wh_tools.dart
-@@ -2,7 +2,7 @@
- // and Customize Tabs (hide / rename / reorder, saved on this phone like the web's localStorage).
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart';
- import 'package:pdf/widgets.dart' as pw;
- import 'package:shared_preferences/shared_preferences.dart';
 diff --git a/lib/screens/wholesale/wholesale_expenses.dart b/lib/screens/wholesale/wholesale_expenses.dart
-index dc7104d..cc03527 100644
+index dc7104d..6fecfdd 100644
 --- a/lib/screens/wholesale/wholesale_expenses.dart
 +++ b/lib/screens/wholesale/wholesale_expenses.dart
 @@ -176,7 +176,7 @@ MoreRows(count: list.length, row: (i) {
@@ -2042,48 +500,18 @@ index dc7104d..cc03527 100644
        ('Note', or(r['notes'], '—')), ('Source', tr('Wholesale')), ('Created by', _name(r['created_by'])), ('Created at', fmtDateTime(r['created_at'])), ('Expense ID', '${r['id']}'.substring(0, 8).toUpperCase()),
      ];
      showDialog<void>(
-@@ -595,7 +595,7 @@ class _SdDashboard extends StatelessWidget {
-               ]),
-               const SizedBox(height: 8),
-               Text(tr('Recent entries'), style: const TextStyle(fontWeight: FontWeight.w700)),
--              if (recent.isEmpty) EmptyState('No recent activity'),
-+              if (recent.isEmpty) const EmptyState('No recent activity'),
-               for (final r in recent)
-                 ListTile(
-                   dense: true,
-diff --git a/lib/screens/wholesale/wholesale_screen.dart b/lib/screens/wholesale/wholesale_screen.dart
-index 72821a5..2fae56c 100644
---- a/lib/screens/wholesale/wholesale_screen.dart
-+++ b/lib/screens/wholesale/wholesale_screen.dart
-@@ -1,5 +1,5 @@
- // Port of src/routes/_app/store-admin.tsx (Wholesale): dashboard, sales, purchases, customers, payments, orders, expenses.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
-@@ -98,7 +98,7 @@ class _WholesaleScreenState extends State<WholesaleScreen> {
-       return true;
-     }).toList();
-     _visibleTabs = tabs;
--    if (tabs.isEmpty) return EmptyState('No wholesale access');
-+    if (tabs.isEmpty) return const EmptyState('No wholesale access');
-     final start = tabs.indexWhere((t) => t[0] == WholesaleScreen.initialTab);
-     WholesaleScreen.initialTab = null;
-     return DefaultTabController(
 diff --git a/lib/ui/attachments.dart b/lib/ui/attachments.dart
-index b854857..b4e9a7d 100644
+index b854857..009cc29 100644
 --- a/lib/ui/attachments.dart
 +++ b/lib/ui/attachments.dart
-@@ -2,7 +2,7 @@ import 'dart:io';
- import 'dart:typed_data';
- 
- import 'package:file_picker/file_picker.dart';
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:image_picker/image_picker.dart';
- import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
+@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
  import 'package:url_launcher/url_launcher.dart';
+ 
+ import 'lucide.dart';
+-import 'popup.dart';
+ import '../core/i18n.dart';
+ import '../core/rules.dart';
+ import '../core/session.dart';
 diff --git a/lib/ui/doc_scan.dart b/lib/ui/doc_scan.dart
 index 19a8c41..f226a35 100644
 --- a/lib/ui/doc_scan.dart
@@ -2096,176 +524,27 @@ index 19a8c41..f226a35 100644
  
  import 'package:flutter/services.dart';
  
-diff --git a/lib/ui/kept_pages.dart b/lib/ui/kept_pages.dart
-index 36621a0..ba50376 100644
---- a/lib/ui/kept_pages.dart
-+++ b/lib/ui/kept_pages.dart
-@@ -1,5 +1,5 @@
- // Pages stay as they were (filters, scroll place) while another page is open, and Back goes to the page before.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- /// Tells a page how many times it was shown again. Its numbers may be old then, so it reads them again quietly.
- class PageShown extends InheritedWidget {
-diff --git a/lib/ui/load_state.dart b/lib/ui/load_state.dart
-index 44eb5d8..36caf03 100644
---- a/lib/ui/load_state.dart
-+++ b/lib/ui/load_state.dart
-@@ -1,5 +1,5 @@
- // A page built from several reads. A part that could not be read is named on the page; it is never counted as 0.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import '../core/i18n.dart';
- import '../core/log.dart';
-@@ -42,7 +42,7 @@ class MissingParts extends StatelessWidget {
-       padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-       decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
-       child: Row(children: [
--        Icon(Lucide.circleAlert, size: 18, color: AppColors.warning),
-+        const Icon(Lucide.circleAlert, size: 18, color: AppColors.warning),
-         const SizedBox(width: 10),
-         Expanded(child: Text('${tr('Not loaded')}: ${failed.map(tr).join(', ')}. ${tr('Totals that need it are shown as —')}', style: TextStyle(fontSize: 13, color: AppColors.foreground))),
-         TextButton(onPressed: onRetry, child: Text(tr('Retry'))),
-diff --git a/lib/ui/memo_view.dart b/lib/ui/memo_view.dart
-index dee1c69..25bff67 100644
---- a/lib/ui/memo_view.dart
-+++ b/lib/ui/memo_view.dart
-@@ -1,5 +1,5 @@
- // Memo / invoice file of a Price Compare price: opens private files with a short-lived signed link.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import 'lucide.dart';
- import '../core/pc_memos.dart';
-diff --git a/lib/ui/offline_bar.dart b/lib/ui/offline_bar.dart
-index 26dd37b..30b4687 100644
---- a/lib/ui/offline_bar.dart
-+++ b/lib/ui/offline_bar.dart
-@@ -1,6 +1,6 @@
- // Port of src/components/offline-manager.tsx: the status pill and the list of entries saved on the phone.
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import 'lucide.dart';
- import '../core/format.dart';
 diff --git a/lib/ui/popup.dart b/lib/ui/popup.dart
-index ed7cf5b..71c0478 100644
+index ed7cf5b..898cd50 100644
 --- a/lib/ui/popup.dart
 +++ b/lib/ui/popup.dart
-@@ -1,7 +1,7 @@
- // The web app's popup pieces: entry popup (centred card), detail rows, SAR amounts and the big amount field.
- import 'dart:async';
+@@ -3,7 +3,6 @@ import 'dart:async';
  
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
+ import 'package:flutter/material.dart';
  import 'package:flutter/rendering.dart';
- import 'package:flutter/services.dart';
+-import 'package:flutter/services.dart';
  import 'package:intl/intl.dart';
-diff --git a/lib/ui/scanner.dart b/lib/ui/scanner.dart
-index d0fa0c5..5c96349 100644
---- a/lib/ui/scanner.dart
-+++ b/lib/ui/scanner.dart
-@@ -1,5 +1,5 @@
- // Camera barcode scanner (mobile_scanner) with a "type it" fallback.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:mobile_scanner/mobile_scanner.dart';
  
- import 'lucide.dart';
-diff --git a/lib/ui/share_card.dart b/lib/ui/share_card.dart
-index 0ed779e..488b14e 100644
---- a/lib/ui/share_card.dart
-+++ b/lib/ui/share_card.dart
-@@ -2,7 +2,7 @@
- import 'dart:io';
- import 'dart:ui' as ui;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/rendering.dart';
- import 'package:path_provider/path_provider.dart';
- import 'package:share_plus/share_plus.dart';
-diff --git a/lib/ui/topbar.dart b/lib/ui/topbar.dart
-index 63de327..92b471b 100644
---- a/lib/ui/topbar.dart
-+++ b/lib/ui/topbar.dart
-@@ -2,7 +2,7 @@
- import 'dart:async';
- import 'dart:convert';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:intl/intl.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- import 'package:supabase_flutter/supabase_flutter.dart';
-diff --git a/lib/ui/tutorial.dart b/lib/ui/tutorial.dart
-index 4b0943d..89d2130 100644
---- a/lib/ui/tutorial.dart
-+++ b/lib/ui/tutorial.dart
-@@ -1,5 +1,5 @@
- // TutorialButton (components/tutorial-button.tsx): opens the page's how-to video.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:url_launcher/url_launcher.dart';
- 
- import 'lucide.dart';
-diff --git a/lib/ui/unsaved.dart b/lib/ui/unsaved.dart
-index 46bfcd2..9d5c815 100644
---- a/lib/ui/unsaved.dart
-+++ b/lib/ui/unsaved.dart
-@@ -1,5 +1,5 @@
- // "Leave without saving?" for every form: a wrong tap on Back or ✕ never throws away what was typed.
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import 'lucide.dart';
- import 'widgets.dart';
-diff --git a/lib/ui/voice.dart b/lib/ui/voice.dart
-index 9605e15..b2b42d7 100644
---- a/lib/ui/voice.dart
-+++ b/lib/ui/voice.dart
-@@ -1,5 +1,5 @@
- // The phone's own (free) speech recogniser. No popup: the microphone just turns on (web lib/price-compare/voice.ts nativeListen).
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter/services.dart';
- import 'package:permission_handler/permission_handler.dart';
- 
-diff --git a/lib/ui/widgets.dart b/lib/ui/widgets.dart
-index 43f0325..09ac5b2 100644
---- a/lib/ui/widgets.dart
-+++ b/lib/ui/widgets.dart
-@@ -2,7 +2,7 @@ import 'dart:async';
- import 'dart:math';
- import 'dart:ui' as ui;
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- 
- import 'kept_pages.dart';
- import 'lucide.dart';
-diff --git a/test/sheet_height_test.dart b/test/sheet_height_test.dart
-index 9f4d029..2ed1559 100644
---- a/test/sheet_height_test.dart
-+++ b/test/sheet_height_test.dart
-@@ -1,4 +1,4 @@
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter_test/flutter_test.dart';
- import 'package:shriah_erp/ui/widgets.dart';
- 
+ import '../core/format.dart';
 diff --git a/test/stabilization_test.dart b/test/stabilization_test.dart
-index fb89c99..a8c82c8 100644
+index fb89c99..e393637 100644
 --- a/test/stabilization_test.dart
 +++ b/test/stabilization_test.dart
-@@ -2,7 +2,7 @@
- import 'dart:async';
- import 'dart:io';
- 
--import 'package:flutter/material.dart';
-+import 'package:material_ui/material_ui.dart';
- import 'package:flutter_test/flutter_test.dart';
- import 'package:http/http.dart' as http;
- import 'package:shriah_erp/core/app_update.dart';
+@@ -18,7 +18,6 @@ import 'package:shriah_erp/logic/shop_totals.dart';
+ import 'package:shriah_erp/ui/kept_pages.dart';
+ import 'package:shriah_erp/ui/load_state.dart';
+ import 'package:shriah_erp/ui/lucide.dart';
+-import 'package:shriah_erp/ui/popup.dart';
+ import 'package:shriah_erp/ui/unsaved.dart';
+ import 'package:shriah_erp/ui/widgets.dart';
+ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;

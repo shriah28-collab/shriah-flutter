@@ -1,43 +1,10 @@
-lib/ui/memo_view.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/offline_bar.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/popup.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/scanner.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/share_card.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/topbar.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/tutorial.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/unsaved.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/voice.dart
-  deprecated_member_use - 1 fix
-
-lib/ui/widgets.dart
-  deprecated_member_use - 1 fix
-
-pubspec.yaml
-  missing_dependency - 1 fix
-
-test/sheet_height_test.dart
-  deprecated_member_use - 1 fix
-
-test/stabilization_test.dart
-  deprecated_member_use - 1 fix
-
-282 fixes made in 83 files.
+6 fixes made in 5 files.
+Nothing to fix!
+5 fixes made in 4 files.
+2 fixes made in 1 file.
+15 fixes made in 15 files.
+21 fixes made in 11 files.
+Nothing to fix!
 Formatted test/track_report_test.dart
 Formatted integration_test/flows.dart
-Formatted 152 files (121 changed) in 0.56 seconds.
+Formatted 152 files (121 changed) in 0.80 seconds.
