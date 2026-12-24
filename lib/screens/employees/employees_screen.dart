@@ -24,6 +24,7 @@ import '../../data/books.dart';
 
 part 'employee_profile.dart';
 part 'employee_wallet_tab.dart';
+part 'employee_profile_toggle_employee_status.dart';
 
 String employeeReference(String id) => 'EMP-${id.substring(0, 8).toUpperCase()}';
 const _fnEmp = 'flutter-employee';

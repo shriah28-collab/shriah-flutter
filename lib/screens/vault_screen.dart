@@ -23,6 +23,9 @@ import '../data/books.dart';
 part 'vault_list.dart';
 part 'vault_forms.dart';
 part 'vault_permissions.dart';
+part 'vault_forms_categories.dart';
+part 'vault_list_txn_detail.dart';
+part 'vault_list_doc_detail.dart';
 
 const vaultBucket = 'company-vault';
 const reminderOptions = [90, 60, 30, 15, 7, 1];

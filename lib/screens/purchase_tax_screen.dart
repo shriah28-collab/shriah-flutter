@@ -33,6 +33,8 @@ part 'purchase_tax_day.dart';
 part 'purchase_tax_verification.dart';
 part 'purchase_tax_companies.dart';
 part 'purchase_tax_company_docs.dart';
+part 'purchase_tax_companies_tax_ledger_tab.dart';
+part 'purchase_tax_verification_companies_tab.dart';
 
 const _treat = {'standard': 'Standard', 'zero': 'Zero-rated', 'exempt': 'Exempt', 'out_of_scope': 'Out of scope'};
 const _class = {'domestic': 'Domestic', 'import': 'Import', 'reverse_charge': 'Reverse charge'};
