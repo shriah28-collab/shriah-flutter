@@ -962,7 +962,7 @@ Future<String?> pickOne(BuildContext context, List<(String, IconData, String)> o
 
 /// Card with money amounts side by side, thin lines between them.
 class MoneyStrip extends StatelessWidget {
-  final List<(String, num, Color?)> cells;
+  final List<(String, num?, Color?)> cells;
   final bool flat;
   const MoneyStrip(this.cells, {super.key, this.flat = false});
   @override

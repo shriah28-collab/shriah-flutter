@@ -85,7 +85,6 @@ const cachedRpcs = {
   'customer_balances',
   'price_compare_company_names',
   'pt_list_shops',
-  'get_company_opening', // the wholesale value calculation must not fail on an offline open
 };
 
 const _tableLabel = {

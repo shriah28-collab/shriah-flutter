@@ -5,7 +5,6 @@ import '../ui/lucide.dart';
 import '../core/calc.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
-import '../core/log.dart';
 import '../core/rules.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
@@ -66,7 +65,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
     if (_loadedDay != day) safeSet(() => d = null); // never show (or save) one day's numbers under another date
     final p = LoadParts();
     Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
-    Future<Map<String, dynamic>?> one(String name, dynamic Function() read) => p.get(name, () async => (await read() as Map?)?.cast<String, dynamic>());
+    Future<Map<String, dynamic>?> one(String name, dynamic Function() read) => p.get<Map<String, dynamic>?>(name, () async => (await read() as Map?)?.cast<String, dynamic>());
     final r = await Future.wait<dynamic>([
       list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),
       list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).eq('txn_date', day).order('id'))),

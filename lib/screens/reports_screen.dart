@@ -9,7 +9,6 @@ import '../core/calc.dart';
 import '../core/export_kit.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
-import '../core/log.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../logic/money.dart';
@@ -219,7 +218,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               'all': ['Transactions', 'Shops', 'Shop entries', 'Warehouse', 'Wholesale'], 'shop': ['Shops', 'Shop entries', 'Shop cash'], 'transaction': ['Transactions'], 'employee': ['Employees', 'Employee entries'],
             };
             final missing = d.failed.where((f) => (needs[gTab] ?? needs['all']!).contains(f)).toList();
-            if (missing.isNotEmpty) return MissingParts(missing, () => _generate(force: true));
+            if (missing.isNotEmpty) return MissingParts(missing, () async => _generate(force: true));
             bool inRange(dynamic x) => '$x'.compareTo(gFrom!) >= 0 && '$x'.compareTo(gTo!) <= 0;
             return switch (gTab) {
               'shop' => ShopReport(key: ValueKey('s$gen'), d: d, from: gFrom!, to: gTo!, inRange: inRange),
