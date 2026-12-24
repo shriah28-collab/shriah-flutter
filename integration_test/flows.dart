@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shriah_erp/core/ai.dart';
 import 'package:shriah_erp/core/session.dart';
 import 'package:shriah_erp/screens/shell.dart';
 import 'package:shriah_erp/ui/lucide.dart';
@@ -135,7 +136,71 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
       if (after != before + 1) throw 'entry not saved ($before → $after)';
     });
   }
+  if (user == 'cashier') {
+    await _step('cashier cannot reach AI and Find Image settings', () async {
+      for (final (action, data) in <(String, Map<String, dynamic>)>[('img_config', {}), ('img_save_settings', {'cacheDays': 9}), ('ai_analyze', {'kind': 'monthly', 'title': 't', 'dataJson': '{}'})]) {
+        try {
+          await callAi(action, data);
+        } catch (e) {
+          if (!'$e'.contains('Administrator')) throw '$action: wrong refusal: $e';
+          continue;
+        }
+        throw '$action was allowed';
+      }
+    });
+  }
   if (user != 'admin') return;
+
+  await _step('admin find image', () async {
+    final r = await callAi('img_search', {'text': 'Pepsi can'});
+    final n = (r['suggestions'] as List).length;
+    debugPrint('E2E INFO image search: $n pictures, from ${r['from']} ${r['used']} ${r['note']}');
+    if (n == 0) throw 'no pictures: ${r['note']}';
+    await _go(t, 'price-compare');
+    await _tap(t, find.byKey(const Key('pc-add-product')));
+    if (!await _waitFor(t, find.byKey(const Key('pp-name')))) throw 'product form missing';
+    await t.enterText(find.byKey(const Key('pp-name')), 'Pepsi can');
+    await _pump(t, 1);
+    await _tap(t, find.byKey(const Key('pp-find-image')));
+    await _pump(t, 15);
+    await shot(b, t, 'admin_96_find_image_auto');
+    await _tap(t, find.byKey(const Key('pp-find-image')));
+    if (!await _waitFor(t, find.byKey(const Key('fi-query')), seconds: 20)) throw 'picture list did not open';
+    await _pump(t, 8);
+    await shot(b, t, 'admin_96_find_image_list');
+    final lib = await callAi('img_search', {'text': 'pepsi  CAN'});
+    if (lib['from'] == 'api') throw 'the same words spent a second search';
+  });
+  await _step('admin find image settings', () async {
+    await _go(t, 'settings');
+    await _tap(t, find.text('Find Image & AI'));
+    if (!await _waitFor(t, find.byKey(const ValueKey('fi-bing')))) throw 'sources missing';
+    await _pump(t, 4);
+    await shot(b, t, 'admin_96_find_image_settings');
+    await _tap(t, find.byKey(const ValueKey('fi-serper')));
+    await _pump(t, 3);
+    await shot(b, t, 'admin_96_find_image_source');
+    if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'settings show an error';
+  });
+  await _step('admin ShRiAh AI', () async {
+    final key = (await callAi('ai_status'))['claude'] == true;
+    debugPrint('E2E INFO claude key on the test server: $key');
+    await _go(t, 'ai-insights');
+    if (!await _waitFor(t, find.byKey(const Key('ai-input')))) throw 'AI page missing';
+    await t.enterText(find.byKey(const Key('ai-input')), "What is today's total sale?");
+    await _tap(t, find.byKey(const Key('ai-send')));
+    await _pump(t, key ? 40 : 8);
+    await shot(b, t, 'admin_96_ai_answer');
+    if (find.text('Thinking…').evaluate().isNotEmpty) throw 'no answer';
+    if (key && find.text('Retry').evaluate().isNotEmpty) throw 'the question failed';
+    if (!key && find.textContaining('Claude key').evaluate().isEmpty) throw 'missing key is not explained';
+    for (final tab in ['recent', 'teach', 'credit']) {
+      await _tap(t, find.byKey(Key('ai-tab-$tab')));
+      await _pump(t, 4);
+      if (find.byType(ErrorView).evaluate().isNotEmpty) throw '$tab shows an error';
+      await shot(b, t, 'admin_96_ai_$tab');
+    }
+  });
 
   await _step('admin shop popups', () async {
     Future<void> close() async {

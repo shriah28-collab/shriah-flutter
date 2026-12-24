@@ -205,6 +205,7 @@ async function ask(raw: any, ctx: Ctx) {
     history: z.array(z.object({ q: z.string().max(600), a: z.string().max(4000) })).max(6).default([]),
   }).parse(raw);
   const a = await needPage(ctx, "ai-insights");
+  if (a.sales) throw new Error("ShRiAh AI is not available for sales delivery logins.");
   const allowed = Object.keys(TABLES).filter((k) => may(a, TABLES[k]));
   const read = (t: string, c: string) => (allowed.includes(t) ? live(ctx.supabase.from(t).select(c)).order("name").limit(300).then((r: any) => r.data ?? []) : []);
   const [shops, cashiers, notes] = await Promise.all([

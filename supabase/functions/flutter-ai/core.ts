@@ -99,11 +99,12 @@ const ROLE: Record<string, string[]> = {
   deliveryman: ["store-admin", "price-compare", "my-expenses"], sales_delivery: ["store-admin", "price-compare", "my-expenses"],
   salesman: ["price-compare", "my-expenses"], staff: ["summary", "shop", "reports", "price-compare", "my-expenses", "daily-report"],
 };
-export type Access = { admin: boolean; pages: Set<string> };
+/** sales: a sales delivery login, which the app shows no buying prices and no sales of others. */
+export type Access = { admin: boolean; sales: boolean; pages: Set<string> };
 
 export function pagesFor(basics: any, rba: any): Access {
   const roles: string[] = basics?.roles ?? [];
-  if (roles.includes("admin") || roles.includes("super_admin")) return { admin: true, pages: new Set(Object.keys(VIEW)) };
+  if (roles.includes("admin") || roles.includes("super_admin")) return { admin: true, sales: false, pages: new Set(Object.keys(VIEW)) };
   const pages = new Set<string>();
   if (rba?.controlled === true) {
     const keys = new Set<string>();
@@ -113,7 +114,7 @@ export function pagesFor(basics: any, rba: any): Access {
     for (const g of basics?.grants ?? []) pages.add(String(g));
     for (const r of roles) { for (const p of ROLE[r] ?? []) pages.add(p); if (r !== "viewer") pages.add("price-compare"); }
   }
-  return { admin: false, pages };
+  return { admin: false, sales: roles.includes("sales_delivery") && !roles.includes("manager"), pages };
 }
 
 export async function accessOf(ctx: Ctx): Promise<Access> {

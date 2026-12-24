@@ -73,5 +73,6 @@ Deno.test("an entry is only proposed", async () => {
 });
 
 Deno.test("without the ShRiAh AI permission nobody can ask", async () => {
+  await assertRejects(() => askWith([], { roles: ["sales_delivery"], grants: ["ai-insights"] }), /sales delivery/);
   await assertRejects(() => askWith([], { roles: ["cashier"] }), /permission/);
 });
