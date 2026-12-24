@@ -210,11 +210,23 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   Future<void> _clearDraft() async => (await SharedPreferences.getInstance()).remove(_draftKey);
 
   // ---------- duplicate detection (same rules as web) ----------
+  List<Map<String, dynamic>>? _sameDay;
+
+  /// That day's entries as they are now: also what somebody else saved a minute ago, and old days the page did not load.
+  Future<void> _readSameDay() async {
+    try {
+      _sameDay = rows(await db.from('shop_entries').select().eq('is_deleted', false).eq('txn_date', date));
+    } catch (e, st) {
+      _sameDay = null;
+      logError('shop-form:same-day', e, st);
+    }
+  }
+
   ({String kind, String id, String label, Map<String, String?> details})? _findDuplicate() {
     if (shopId.isEmpty) return null;
     final ex = editing?['id'];
     final shopName = widget.data.shopName(shopId);
-    final entries = widget.data.entries;
+    final entries = _sameDay ?? widget.data.entries;
     if (kind == 'sale' && cashierId.isNotEmpty) {
       final hit = entries.where((e) => e['id'] != ex && e['shop_id'] == shopId && e['txn_date'] == date && e['cashier_id'] == cashierId && e['entry_type'] == 'sale').firstOrNull;
       if (hit != null) {
@@ -271,6 +283,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
       setState(() => notesError = tr('Notes is required.'));
       return toast('Notes is required.', error: true);
     }
+    await _readSameDay();
+    if (!mounted) return;
     final dup = _findDuplicate();
     if (dup != null) {
       final amount = kind == 'withdraw' ? n(withdraw) : (kind == 'sale' ? n(pos) + n(cash) + n(bank) + n(credit) : (kind == 'purchase' ? n(purchase) : 0.0));

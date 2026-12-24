@@ -355,40 +355,35 @@ class _WholesaleReportState extends State<WholesaleReport> {
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('shop_sales').select('id,invoice_number,customer_name,total,is_deleted,txn_date,edit_count').gte('txn_date', f).lte('txn_date', t).order('id')),
           fetchAllRows(() => db.from('shop_purchases').select('id,invoice_number,supplier_name,total,is_deleted,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
-          fetchAllRows(() => db.from('pos_payments').select('id,amount,kind,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
+          fetchAllRows(() => db.from('pos_payments').select('id,amount,kind,method,txn_date').gte('txn_date', f).lte('txn_date', t).order('id')),
         ]);
         final sales = rows(r[0]), buys = rows(r[1]);
         final out = <List<dynamic>>[
           for (final x in sales) ['${x['txn_date']}', x['is_deleted'] == true ? 'Sale Deleted' : toNum(x['edit_count']) > 0 ? 'Sale Edited' : 'Sale', '#${x['invoice_number'] ?? ''}', or(x['customer_name'], ''), toNum(x['total'])],
           for (final x in buys) ['${x['txn_date']}', x['is_deleted'] == true ? 'Purchase Deleted' : 'Purchase', '#${x['invoice_number'] ?? ''}', or(x['supplier_name'], ''), toNum(x['total'])],
-          for (final x in rows(r[2])) ['${x['txn_date']}', x['kind'] == 'payment_in' ? 'Payment In' : 'Payment Out', '', '', toNum(x['amount'])],
+          for (final x in rows(r[2])) ['${x['txn_date']}', paymentMeaning(x['kind'], x['method']).label, '', '', toNum(x['amount'])],
         ]..sort((a, b) => '${b[0]}'.compareTo('${a[0]}'));
         bool gone(Map x) => x['is_deleted'] == true;
         return _WsData('Activity', '$f → $t', const [], counts: [('Sales', sales.where((x) => !gone(x)).length), ('Purchases', buys.where((x) => !gone(x)).length), ('Deleted', sales.where(gone).length + buys.where(gone).length)], headers: const ['Date', 'Action', 'Ref', 'Detail', 'Amount'], rightFrom: 4, rows: out);
       default:
         final r = await Future.wait<dynamic>([
           fetchAllRows(() => db.from('pos_customers').select('id,name,phone,opening_due').eq('is_deleted', false).order('id')),
-          fetchAllRows(() => db.from('shop_sales').select('customer_id,due_amount,txn_date,status').eq('is_deleted', false).order('id')),
-          fetchAllRows(() => db.from('pos_payments').select('customer_id,amount,allocated_amount,kind').order('id')),
+          fetchAllRows(() => db.from('shop_sales').select('customer_id,due_amount,txn_date,status').eq('is_deleted', false).order('id'), complete: true),
+          db.rpc('customer_balances'),
         ]);
-        final m = <String, Map<String, dynamic>>{for (final c in rows(r[0])) '${c['id']}': {'name': c['name'], 'phone': c['phone'], 'due': toNum(c['opening_due']).toDouble(), 'oldest': ''}};
+        final m = <String, Map<String, dynamic>>{for (final c in rows(r[0])) '${c['id']}': {'name': c['name'], 'phone': c['phone'], 'due': 0.0, 'oldest': ''}};
         for (final s in rows(r[1])) {
           if (s['customer_id'] == null || s['status'] == 'cancelled') continue;
           final x = m['${s['customer_id']}'];
           if (x == null) continue;
           final d0 = toNum(s['due_amount']);
-          if (d0 > 0) {
-            x['due'] += d0;
-            if ('${x['oldest']}'.isEmpty || '${s['txn_date']}'.compareTo('${x['oldest']}') < 0) x['oldest'] = '${s['txn_date']}';
-          }
+          if (d0 > 0 && ('${x['oldest']}'.isEmpty || '${s['txn_date']}'.compareTo('${x['oldest']}') < 0)) x['oldest'] = '${s['txn_date']}';
         }
-        for (final p in rows(r[2])) {
-          if (p['kind'] != 'payment_in') continue;
-          final x = m['${p['customer_id']}'];
-          if (x != null) x['due'] -= unallocatedPaymentAmount(p);
+        for (final b in rows(r[2])) {
+          m['${b['customer_id']}']?['due'] = toNum(b['current_due']).toDouble();
         }
         final arr = m.values.where((x) => x['due'] > 0.01).map((x) {
-          final days = '${x['oldest']}'.isEmpty ? 0 : DateTime.now().difference(DateTime.parse('${x['oldest']}')).inDays;
+          final days = '${x['oldest']}'.isEmpty ? 0 : DateTime.parse(riyadhToday()).difference(DateTime.parse('${x['oldest']}')).inDays;
           return {...x, 'days': days};
         }).toList()
           ..sort((a, b) => (b['due'] as double).compareTo(a['due'] as double));

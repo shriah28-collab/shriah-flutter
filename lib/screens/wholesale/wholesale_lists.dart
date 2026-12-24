@@ -424,7 +424,7 @@ class _ReturnsCardState extends State<_ReturnsCard> {
 
   Future<void> _load() async {
     try {
-      final r = await fetchAllRows(() => db.from('sales_returns').select('id,created_at,return_value').order('id'));
+      final r = await fetchAllRows(() => db.from('sales_returns').select('id,created_at,return_value').order('id'), complete: true);
       final t = riyadhToday();
       final out = [0.0, 0.0, 0.0];
       for (final x in r) {

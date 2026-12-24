@@ -61,16 +61,16 @@ Future<ReportData> loadReportData() async {
   final p = LoadParts();
   Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
   final r = await Future.wait<dynamic>([
-    list('Transactions', () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    list('Transactions', () => fetchAllRows(() => db.from('transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
     list('Shops', () => db.from('shops').select().eq('is_deleted', false)),
     list('Cashiers', () => db.from('cashiers').select().eq('is_deleted', false)),
     list('Suppliers', () => db.from('parties').select().eq('is_deleted', false).order('name')),
-    list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
-    list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    list('Warehouse', () => fetchAllRows(() => db.from('warehouse_ledger').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
+    list('Shop entries', () => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
     list('Categories', () => db.from('categories').select().eq('is_deleted', false)),
     p.get('Settings', () => db.from('app_settings').select().eq('id', 1).maybeSingle()),
     list('Employees', () => db.from('employees').select().eq('is_deleted', false).order('name')),
-    list('Employee entries', () => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
+    list('Employee entries', () => fetchAllRows(() => db.from('employee_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'), complete: true)),
     p.get('Wholesale', fetchWholesaleFinancials),
     p.get('Shop cash', fetchShopSums),
   ]);

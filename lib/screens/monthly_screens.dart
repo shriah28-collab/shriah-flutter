@@ -47,7 +47,7 @@ Future<Map<String, dynamic>> computeMonthSnapshot(String monthIso) async {
     fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).gte('txn_date', from).lte('txn_date', to).order('id')),
     // Stock value and customer receivable as they were at the end of the selected month.
     db.rpc('wholesale_value_asof', params: {'_to': to}),
-    fetchAllRows(() => db.from('employee_entries').select('entry_type,amount,txn_date').eq('is_deleted', false).lte('txn_date', to).order('id')),
+    fetchAllRows(() => db.from('employee_entries').select('entry_type,amount,txn_date').eq('is_deleted', false).lte('txn_date', to).order('id'), complete: true),
     db.from('parties').select('party_type,opening_payable').eq('is_deleted', false),
   ]);
   final shops = sortShops(rows(r[0])), entries = rows(r[1]);

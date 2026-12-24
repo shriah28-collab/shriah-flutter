@@ -862,8 +862,8 @@ Future<void> _logOpening(dynamic customer, double old, double next, String? note
 Future<List<Map<String, dynamic>>> _fetchLedger(Map<String, dynamic> c) async {
   final id = c['id'];
   final r = await Future.wait<dynamic>([
-    fetchAllRows(() => db.from('shop_sales').select('id,invoice_number,total,paid_amount,due_amount,txn_date,created_at,status,payment_method').eq('customer_id', id).eq('is_deleted', false).order('created_at').order('id')),
-    fetchAllRows(() => db.from('pos_payments').select('id,amount,allocated_amount,method,txn_date,created_at,kind,notes,sale_id').eq('customer_id', id).order('created_at').order('id')),
+    fetchAllRows(() => db.from('shop_sales').select('id,invoice_number,total,paid_amount,due_amount,txn_date,created_at,status,payment_method').eq('customer_id', id).eq('is_deleted', false).order('created_at').order('id'), complete: true),
+    fetchAllRows(() => db.from('pos_payments').select('id,amount,allocated_amount,method,txn_date,created_at,kind,notes,sale_id').eq('customer_id', id).order('created_at').order('id'), complete: true),
   ]);
   return customerStatementLedger(toNum(c['opening_due']).toDouble(), rows(r[0]), rows(r[1]));
 }

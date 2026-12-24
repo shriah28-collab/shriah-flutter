@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shriah_erp/core/app_update.dart';
+import 'package:shriah_erp/core/errors.dart';
 import 'package:shriah_erp/core/format.dart';
+import 'package:shriah_erp/core/log.dart';
 import 'package:shriah_erp/core/num_input.dart';
 import 'package:shriah_erp/core/once.dart';
 import 'package:shriah_erp/logic/money.dart';
@@ -13,6 +15,7 @@ import 'package:shriah_erp/logic/payments.dart';
 import 'package:shriah_erp/logic/shop_totals.dart';
 import 'package:shriah_erp/ui/load_state.dart';
 import 'package:shriah_erp/ui/widgets.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
   group('MON-20 numbers people type', () {
@@ -148,5 +151,29 @@ void main() {
 
   test('DAT-07 an edit sends only what changed', () {
     expect(changedOnly({'name': 'A', 'phone': '1', 'stock': 5}, {'name': 'A', 'phone': '2', 'stock': 5}), {'phone': '2'});
+  });
+
+  group('UX-03 errors in plain words', () {
+    PostgrestException pg(String code, String m, [Object? d]) => PostgrestException(message: m, code: code, details: d);
+    test('database codes', () {
+      expect(plainError(pg('42501', 'new row violates row-level security policy for table "x"')).text, noPermission);
+      expect(plainError(pg('42501', 'Only a Super Admin can do this')).text, 'Only a Super Admin can do this');
+      expect(plainError(pg('23505', 'duplicate key value violates unique constraint "a"', 'Key (item_code)=(123) already exists.')), (text: 'This is already saved, it cannot be added twice.', detail: '123'));
+      expect(plainError(pg('23514', 'new row for relation "shop_entries" violates check constraint "shop_entries_not_negative"')).text, 'An amount cannot be negative.');
+      expect(plainError(pg('P0001', 'Return qty for Rice, 5kg exceeds remaining (max 2)')).text, 'Return qty for Rice, 5kg exceeds remaining (max 2)');
+      expect(plainError(pg('23514', 'CREDIT_LIMIT: this customer already owes 900.50, the limit is 1000.00.')).detail, '900.50 / 1000.00');
+      expect(plainError(pg('PGRST202', 'Could not find the function')).text, contains('newer server'));
+    });
+    test('no program text reaches the user', () {
+      expect(plainError(TimeoutException('x')).text, noInternet);
+      expect(plainError(TypeError()).text, isNot(contains('TypeError')));
+      expect(plainError(Exception('Pick a shop')).text, 'Pick a shop');
+    });
+  });
+
+  test('REL-01 a report holds no personal data, and no internet is not reported', () {
+    expect(cleanForReport('Key (phone)=(0553687388) a@b.com 123456789 eyJabc.def'), 'Key (phone)=(…) <email> ###### <token>');
+    expect(worthSending(TimeoutException('x')), isFalse);
+    expect(worthSending(StateError('x')), isTrue);
   });
 }

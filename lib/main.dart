@@ -1,13 +1,18 @@
+import 'dart:io' show Platform;
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/app_update.dart';
 import 'core/background_sync.dart';
 import 'core/calc.dart';
 import 'core/config.dart';
 import 'core/i18n.dart';
 import 'core/image_store.dart';
+import 'core/log.dart';
 import 'core/login_store.dart';
 import 'core/offline.dart';
 import 'core/session.dart';
@@ -45,6 +50,22 @@ Future<void> main() async {
   await UiPrefs.instance.load();
   registerScreens();
   await AppSession.instance.start();
+  // Errors nobody caught: written down and reported, the app goes on.
+  final shown = FlutterError.onError;
+  FlutterError.onError = (d) {
+    shown?.call(d);
+    logError('screen: ${d.context ?? d.library ?? ''}', d.exception, d.stack);
+  };
+  PlatformDispatcher.instance.onError = (e, st) {
+    logError('uncaught', e, st);
+    return true;
+  };
+  sendError = (where, error, stack) async {
+    if (AppSession.instance.user == null) return;
+    await db.rpc('report_app_error', params: {
+      '_message': error, '_stack': stack, '_place': where, '_build': appBuild, '_live': isLiveDb, '_device': '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+    });
+  };
   runApp(const ShriahApp());
 }
 

@@ -289,22 +289,22 @@ class _ItemCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .08), borderRadius: BorderRadius.circular(8)),
-              child: Text(i.error ?? '', style: const TextStyle(fontSize: 12, color: AppColors.danger)),
+              child: Text((i.error ?? '').split('\n').map(tr).join('\n'), style: const TextStyle(fontSize: 12, color: AppColors.danger)),
             ),
             const SizedBox(height: 6),
             Row(children: [
-              OutlinedButton.icon(onPressed: () => OfflineQueue.instance.retry(i), icon: const Icon(Lucide.rotateCcw, size: 16), label: Text(tr('Try again'))),
+              OutlinedButton.icon(onPressed: () => OfflineQueue.instance.retry(i), icon: const Icon(Lucide.rotateCcw, size: 16), label: Text(tr(i.meta['clash'] == true ? 'Keep mine' : 'Try again'))),
               const SizedBox(width: 8),
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                 onPressed: () async {
                   if (await confirm(context, 'Discard this entry?',
-                      message: 'It was rejected by the server and will be removed from this phone. This cannot be undone.', ok: 'Discard', danger: true)) {
+                      message: i.meta['clash'] == true ? 'Your change is dropped and the other person\'s stays.' : 'It was rejected by the server and will be removed from this phone. This cannot be undone.', ok: 'Discard', danger: true)) {
                     await OfflineQueue.instance.discard(i);
                   }
                 },
                 icon: const Icon(Lucide.trash2, size: 16),
-                label: Text(tr('Discard')),
+                label: Text(tr(i.meta['clash'] == true ? 'Keep theirs' : 'Discard')),
               ),
             ]),
           ],

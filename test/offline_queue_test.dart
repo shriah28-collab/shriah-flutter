@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -282,6 +283,80 @@ void main() {
     expect((await q.flush()).sent, 1);
     final snap = (await q.snapsFor('u1'))['shop_entries']!;
     expect(snap.rows.where((x) => x['cash_sale'] == 9), hasLength(1));
+  });
+
+  /// A phone that downloaded customer c1, went offline and changed the phone number.
+  Future<(OfflineQueue, OfflineClient, FakeServer)> editedOffline() async {
+    final (q, client, server) = await setup();
+    server.answer = (r) => http.Response(r.url.pathSegments.last == 'pos_customers' ? jsonEncode([{'id': 'c1', 'name': 'Ali', 'phone': '1', 'credit_limit': 5}]) : '[]', 200);
+    await q.download();
+    server.online = false;
+    await client.send(http.Request('PATCH', Uri.parse('$base/rest/v1/pos_customers?id=eq.c1'))
+      ..headers['Authorization'] = 'Bearer ${jwt('u1')}'
+      ..body = jsonEncode({'name': 'Ali', 'phone': '2'}));
+    server
+      ..online = true
+      ..seen.clear();
+    return (q, client, server);
+  }
+
+  http.Response Function(http.Request) nowOnServer(List<Map<String, dynamic>> l) => (r) => http.Response(r.method == 'GET' ? jsonEncode(l) : '[{"id":"c1"}]', 200);
+
+  test('DAT-05: an offline edit never overwrites what somebody else changed meanwhile', () async {
+    final (q, _, server) = await editedOffline();
+    server.answer = nowOnServer([{'id': 'c1', 'name': 'Ali', 'phone': '3', 'credit_limit': 5}]);
+    expect((await q.flush()).failed, 1);
+    expect(server.seen.map((r) => r.method), ['GET']);
+    expect(q.items.single.error, contains('phone: 3 ← 2'));
+    // the user saw both values and keeps his own
+    await q.retry(q.items.single);
+    expect(server.seen.map((r) => r.method), ['GET', 'PATCH']);
+    expect(q.items, isEmpty);
+  });
+
+  test('DAT-05: another field changed by somebody else is no conflict', () async {
+    final (q, _, server) = await editedOffline();
+    server.answer = nowOnServer([{'id': 'c1', 'name': 'Ali', 'phone': '1', 'credit_limit': 99}]);
+    expect((await q.flush()).sent, 1);
+  });
+
+  test('DAT-05: an edit of a row that is gone is not lost silently', () async {
+    final (q, _, server) = await editedOffline();
+    server.answer = nowOnServer([]);
+    expect((await q.flush()).failed, 1);
+    expect(q.items.single.error, contains('removed'));
+  });
+
+  test('MON-11: a total is never made from the last 90 days', () async {
+    final (q, client, server) = await setup();
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    server.answer = (r) => http.Response(r.url.pathSegments.last == 'shop_entries' ? jsonEncode([{'id': 'e1', 'txn_date': day, 'cash_sale': 5}]) : '[]', 200);
+    await q.download();
+    Future<List<Map<String, dynamic>>> sum() => runZoned(() => listOf(client, 'shop_entries?select=cash_sale'), zoneValues: {needAllRows: true});
+    server.online = false;
+    await expectLater(sum(), throwsA(isA<SocketException>()));
+    expect(await listOf(client, 'shop_entries?select=cash_sale'), hasLength(1)); // a list may show the kept days
+    // once the whole list was read online, that answer is used, although the 90-day copy is newer
+    server
+      ..online = true
+      ..answer = (r) => http.Response(jsonEncode([{'cash_sale': 5}, {'cash_sale': 7}]), 200);
+    await sum();
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    server.answer = (r) => http.Response(r.url.pathSegments.last == 'shop_entries' ? jsonEncode([{'id': 'e1', 'txn_date': day, 'cash_sale': 5}]) : '[]', 200);
+    await q.download();
+    server.online = false;
+    expect(await sum(), hasLength(2));
+  });
+
+  test('FUN-05: a server that does not answer gives an error, not an endless wait', () async {
+    final q = OfflineQueue.forTest();
+    await q.init(inner: MockClient((_) => Completer<http.Response>().future), supabaseUrl: base, apiKey: 'pk', store: MemoryQueueStore(), cache: MemoryReadCache(), snapshots: MemorySnapshotStore());
+    await q.setOwner('u1', flushNow: false);
+    final before = OfflineClient.readTimeout;
+    OfflineClient.readTimeout = const Duration(milliseconds: 20);
+    addTearDown(() => OfflineClient.readTimeout = before);
+    await expectLater(OfflineClient(q).send(get('shops?select=id')), throwsA(isA<TimeoutException>()));
+    await expectLater(OfflineClient(q).send(http.Request('POST', Uri.parse('$base/rest/v1/rpc/some_other_function'))), throwsA(isA<TimeoutException>()));
   });
 
   test('fresh install: offline reads fail until the first sync, then work offline', () async {

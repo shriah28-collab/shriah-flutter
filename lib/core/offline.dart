@@ -27,6 +27,7 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import 'format.dart';
 import 'log.dart';
 import 'offline_ops.dart';
 import 'offline_query.dart';
@@ -490,7 +491,7 @@ class FileReadCache implements ReadCache {
   Future<void> put(String key, CachedResponse r) async {
     await dir.create(recursive: true);
     final f = _f(key);
-    final tmp = File('${f.path}.tmp');
+    final tmp = File('${f.path}.${newUuid()}.tmp'); // two answers saved at the same moment never share a file
     await tmp.writeAsString(jsonEncode({'key': key, 'status': r.status, 'headers': r.headers, 'body': base64Encode(r.body), 'savedAt': r.savedAt}));
     await tmp.rename(f.path);
     if (++_puts % 25 == 0) await _prune();
@@ -693,7 +694,11 @@ class FileSnapshotStore implements SnapshotStore {
   }
 }
 
-typedef LocalAnswer = ({int status, Map<String, String> headers, Uint8List body, int savedAt});
+/// [partial]: the list was asked without dates, but the phone keeps only the last [offlineDownloadDays] days.
+typedef LocalAnswer = ({int status, Map<String, String> headers, Uint8List body, int savedAt, bool partial});
+
+/// Zone key set by `fetchAllRows(complete: true)`: the rows are added up, so a partial copy is no answer.
+const needAllRows = #needAllRows;
 
 String _dateOnly(String v) => v.length >= 10 ? v.substring(0, 10) : v;
 
@@ -872,6 +877,12 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
   Future<bool> hasPendingFor(String owner) async => (await store.all()).any((i) => i.ownerId == owner && i.pending);
 
   Future<http.StreamedResponse> enqueue(QueuedItem item, Uint8List? raw, {required bool noInternet}) async {
+    try {
+      final base = await baseOf(item);
+      if (base != null && base.isNotEmpty) item.meta['base'] = base;
+    } catch (e, st) {
+      logError('offline:base', e, st);
+    }
     await store.add(item, raw);
     if (noInternet) {
       lastQueuedOffline = DateTime.now();
@@ -973,6 +984,16 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
         }
         http.Response res;
         try {
+          final clash = await _clash(item, t);
+          if (clash != null) {
+            item
+              ..status = 'failed'
+              ..error = clash
+              ..meta['clash'] = true;
+            await store.update(item);
+            failedNow++;
+            continue;
+          }
           res = await http.Response.fromStream(await inner.send(req).timeout(const Duration(seconds: 60)));
         } catch (e) {
           if (isNetworkError(e)) markOffline();
@@ -1014,8 +1035,57 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
     return FlushResult(sent, failedNow);
   }
 
+  /// The row one edit is about, when it is an edit of a single row by id.
+  static ({String table, String id})? _oneRow(QueuedItem i) {
+    if (i.kind != ReqKind.rest || i.method != 'PATCH') return null;
+    final u = Uri.parse(i.url), id = u.queryParameters['id'];
+    return id == null || !id.startsWith('eq.') ? null : (table: u.pathSegments.last, id: id.substring(3));
+  }
+
+  /// What the row looked like when this edit was made: the downloaded copy plus earlier edits that still wait.
+  /// Kept with the edit, so a change somebody else makes in the meantime is noticed before it is overwritten.
+  Future<Map<String, dynamic>?> baseOf(QueuedItem item) async {
+    final row = _oneRow(item);
+    if (row == null) return null;
+    final saved = (await snapsFor(item.ownerId))[row.table]?.rows.where((r) => '${r['id']}' == row.id).firstOrNull;
+    if (saved == null) return null;
+    final base = <String, dynamic>{...saved};
+    for (final i in await store.all()) {
+      if (i.ownerId != item.ownerId || !i.pending || i.kind != ReqKind.rest) continue;
+      for (final o in i.ops()) {
+        if (o.table != row.table || '${o.id ?? o.row['id']}' != row.id) continue;
+        base.addAll(o.row);
+      }
+    }
+    final body = jsonDecode(item.body ?? '{}');
+    return body is Map ? {for (final k in body.keys) if (base.containsKey(k)) '$k': base[k]} : null;
+  }
+
+  /// Text for the user when somebody else changed the same fields (or removed the row) after this edit was made.
+  Future<String?> _clash(QueuedItem item, String token) async {
+    final row = _oneRow(item), base = item.meta['base'];
+    if (row == null || item.meta['force'] == true || base is! Map) return null;
+    final u = Uri.parse(item.url);
+    final res = await http.Response.fromStream(await inner
+        .send(http.Request('GET', u.replace(queryParameters: {'select': '*', 'id': 'eq.${row.id}'}))
+          ..headers.addAll({'apikey': apiKey, 'Authorization': 'Bearer $token', 'Accept': 'application/json'}))
+        .timeout(OfflineClient.readTimeout));
+    if (res.statusCode != 200) return null; // the write itself will say what is wrong
+    final l = jsonDecode(res.body);
+    if (l is! List) return null;
+    if (l.isEmpty) return 'This entry was removed by somebody else, so your change was not saved.';
+    final now = Map<String, dynamic>.from(l.first as Map), mine = Map<String, dynamic>.from(jsonDecode(item.body!) as Map);
+    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted')) return 'This entry is in the Recycle Bin now, so your change was not saved.';
+    final theirs = changedOnly(Map<String, dynamic>.from(base), {for (final k in base.keys) if (now.containsKey(k)) '$k': now[k]});
+    final both = changedOnly(theirs, {for (final k in theirs.keys) k: mine[k]});
+    both.removeWhere((k, _) => const {'updated_at', 'updated_by', 'edited_at', 'edited_by', 'edit_count', 'deleted_at', 'deleted_by', 'delete_reason'}.contains(k));
+    if (both.isEmpty) return null;
+    return ['Somebody else changed this after you did. Nothing was overwritten.', for (final k in both.keys) '${k.replaceAll('_', ' ')}: ${or(theirs[k], '—')} ← ${or(mine[k], '—')}'].join('\n');
+  }
+
   Future<void> retry(QueuedItem i) async {
     if (i.ownerId != _owner) return;
+    if (i.meta.remove('clash') != null) i.meta['force'] = true; // the user has seen both values and wants his own
     i
       ..status = 'pending'
       ..error = null;
@@ -1200,6 +1270,7 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
       return null;
     }
     final res = q.run(s.rows, (t) => snaps[t]?.rows);
+    var partial = false;
     if (s.dateCol != null) {
       final lb = q.lowerBound(s.dateCol!);
       final inWindow = lb != null && _dateOnly(lb).compareTo(s.since!) >= 0;
@@ -1212,9 +1283,7 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
         final ub = q.upperBound(s.dateCol!);
         if (ub != null && _dateOnly(ub).compareTo(s.since!) <= 0) return null; // asks only for dates before the window
       }
-      // An unbounded list read is answered with what is kept on the phone (the last 90 days);
-      // the screen already notes that lists are the saved copy, and the same query is re-
-      // answered with the full data as soon as the server is reachable.
+      partial = !inWindow && !foundById;
     }
     final h = {'content-type': 'application/json; charset=utf-8', 'x-offline-copy': '1'};
     final from = q.offset ?? 0;
@@ -1231,11 +1300,12 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
             'message': 'JSON object requested, multiple (or no) rows returned',
           })),
           savedAt: s.savedAt,
+          partial: false,
         );
       }
-      return (status: 200, headers: h, body: utf8.encode(jsonEncode(res.rows.single)), savedAt: s.savedAt);
+      return (status: 200, headers: h, body: utf8.encode(jsonEncode(res.rows.single)), savedAt: s.savedAt, partial: false);
     }
-    return (status: 200, headers: h, body: utf8.encode(jsonEncode(res.rows)), savedAt: s.savedAt);
+    return (status: 200, headers: h, body: utf8.encode(jsonEncode(res.rows)), savedAt: s.savedAt, partial: partial);
   }
 
   /// Puts entries that still wait to be sent into a list answer (new rows, and edits on existing rows).
@@ -1364,6 +1434,9 @@ class OfflineClient extends http.BaseClient {
 
   final once = SendOnce();
 
+  /// Nothing waits longer than this for an answer; then the page offers Retry.
+  static Duration readTimeout = const Duration(seconds: 30);
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final body = request is http.Request && _ours(request.url) ? request.body : null;
@@ -1414,8 +1487,10 @@ class OfflineClient extends http.BaseClient {
 
   Future<http.StreamedResponse> _pass(http.BaseRequest request) async {
     try {
-      final r = await q.inner.send(request);
-      if (_ours(request.url)) q.markOnline();
+      if (!_ours(request.url)) return await q.inner.send(request);
+      final long = request.url.path.startsWith('/functions/') || request.url.path.startsWith('/storage/');
+      final r = await q.inner.send(request).timeout(long ? const Duration(seconds: 120) : readTimeout);
+      q.markOnline();
       return r;
     } catch (e) {
       if (_ours(request.url) && isNetworkError(e)) q.markOffline();
@@ -1443,9 +1518,7 @@ class OfflineClient extends http.BaseClient {
     Uint8List bytes;
     String? reason;
     try {
-      var future = q.inner.send(copy);
-      if (saved != null) future = future.timeout(const Duration(seconds: 20));
-      final res = await http.Response.fromStream(await future);
+      final res = await q.inner.send(copy).then(http.Response.fromStream).timeout(saved != null ? const Duration(seconds: 20) : readTimeout);
       q.markOnline();
       if (res.statusCode >= 200 && res.statusCode < 300 && res.bodyBytes.length <= _maxCachedBody) {
         unawaited(q.cache
@@ -1464,6 +1537,8 @@ class OfflineClient extends http.BaseClient {
           logError('offline:local-answer', e2, st);
         }
       }
+      // The last full answer is better than a newer copy of only the last days.
+      if (local != null && local.partial && (saved != null || Zone.current[needAllRows] == true)) local = null;
       if (local != null && (saved == null || local.savedAt >= saved.savedAt)) {
         (status, headers, bytes) = (local.status, local.headers, local.body);
       } else if (saved != null) {

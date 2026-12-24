@@ -25,6 +25,8 @@ import 'shop_import.dart';
 import '../../core/offline_query.dart';
 import '../../ui/offline_bar.dart';
 import '../../logic/shop_totals.dart';
+import '../../ui/load_state.dart';
+import '../../core/num_input.dart';
 
 const _shopTones = [
   Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
@@ -79,8 +81,11 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<void> _load() async {
     try {
       final r = await myEntryRules();
-      final d = await ShopData.load(viewDays: r.viewDays);
-      if (mounted) setState(() {
+      final need = _need;
+      final d = await ShopData.load(viewDays: r.viewDays, from: need);
+      if (!mounted) return;
+      if (need.compareTo(_need) > 0) return _load(); // a longer period was chosen meanwhile
+      setState(() {
         data = d;
         rules = r;
         error = null;
@@ -89,6 +94,14 @@ class _ShopScreenState extends State<ShopScreen> {
       if (mounted) setState(() => error = e);
     }
   }
+
+  /// The first day this page needs: the start of the chosen period, and at least the last 40 days.
+  String get _need {
+    final b = bounds.from, recent = ymd(DateTime.parse(WorkingDate.instance.date).subtract(const Duration(days: 40)));
+    return b.compareTo(recent) < 0 ? b : recent;
+  }
+
+  bool _more = false;
 
   ({String from, String to}) get bounds => rangeBounds(range, WorkingDate.instance.date, customFrom, customTo);
 
@@ -154,7 +167,7 @@ class _ShopScreenState extends State<ShopScreen> {
       (_) => ShopEntryForm(data: data!, editing: editing, editingDelivery: delivery, initialKind: kind),
     );
     if (r?['view'] != null) {
-      final e = data!.entries.where((x) => x['id'] == r!['view']).firstOrNull;
+      final e = data!.entries.where((x) => x['id'] == r!['view']).firstOrNull ?? await db.from('shop_entries').select().eq('id', r!['view']).maybeSingle();
       if (e != null && mounted) _detail(e);
     }
     if (r?['saved'] == true) await _load();
@@ -177,10 +190,11 @@ class _ShopScreenState extends State<ShopScreen> {
             return;
           }
         }
-        await db.from('shop_entries').update({
+        final gone = rows(await db.from('shop_entries').update({
           'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id,
           if (reason != null) 'delete_reason': reason,
-        }).eq('id', e['id']).eq('is_deleted', false);
+        }).eq('id', e['id']).eq('is_deleted', false).select('id'));
+        if (gone.isEmpty) throw const InputError('The entry was not deleted. It may be gone already, or your account may not delete it.');
       } else {
         await softDelete('shop_entries', '${e['id']}');
       }
@@ -411,6 +425,14 @@ class _ShopScreenState extends State<ShopScreen> {
     if (error != null && data == null) return ErrorView(error!, onRetry: _load);
     if (data == null) return const Loading();
     final d = data!;
+    if (d.from.isNotEmpty && rules?.viewDays == null && _need.compareTo(d.from) < 0) {
+      // The chosen period starts before what is loaded.
+      if (!_more) {
+        _more = true;
+        _load().whenComplete(() => _more = false);
+      }
+      return error != null ? ErrorView(error!, onRetry: _load) : const Loading();
+    }
     final b = bounds;
     final list = filtered;
     final total = _filterTotal(list);
@@ -437,6 +459,7 @@ class _ShopScreenState extends State<ShopScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 100), children: [
+          MissingParts(d.failed, _load),
           Row(children: [
             if (!UiPrefs.instance.aurora) ...[Pill('${tr('Shops')} · ${d.shops.length}'), const Spacer()],
             if (UiPrefs.instance.aurora)

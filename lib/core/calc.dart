@@ -1,6 +1,8 @@
 // Shared "single source of truth" calculations, ported 1:1 from the web app:
 //   use-company-opening.ts, use-working-date.tsx, use-wholesale-financials.ts,
 //   use-shop-positions.tsx, employee-outstanding.ts, shop-order.ts
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,7 +34,12 @@ bool isSimpleShop(Map? s) => s?['shop_type'] == 'simple_cash';
 
 /// Reads every row of a query, 1000 at a time (Supabase returns at most 1000 rows per request).
 /// [build] must return a fresh query with a stable order (end it with .order('id')).
-Future<List<Map<String, dynamic>>> fetchAllRows(dynamic Function() build) async {
+/// Every row of a query. [complete]: the rows are added up, so without internet a copy of only the last
+/// 90 days is refused (the page then says "Not loaded" instead of showing a wrong total).
+Future<List<Map<String, dynamic>>> fetchAllRows(dynamic Function() build, {bool complete = false}) =>
+    complete ? runZoned(() => _allRows(build), zoneValues: {needAllRows: true}) : _allRows(build);
+
+Future<List<Map<String, dynamic>>> _allRows(dynamic Function() build) async {
   final out = <Map<String, dynamic>>[];
   for (var offset = 0;; offset += 1000) {
     final l = rows(await build().range(offset, offset + 999));

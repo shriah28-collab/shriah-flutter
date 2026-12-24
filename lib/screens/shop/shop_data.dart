@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../core/log.dart';
 import '../../core/session.dart';
 import '../../logic/shop_totals.dart';
+import '../../ui/load_state.dart';
 
 const shopKinds = ['sale', 'purchase', 'expense', 'withdraw'];
 
@@ -49,34 +50,34 @@ class ShopData {
     return 'Unknown Cashier';
   }
 
-  static Future<ShopData> load({int? viewDays}) async {
-    final d = ShopData();
-    // Each query answers on its own: while offline, a table with no copy on the phone
-    // contributes "no data" instead of failing the whole page.
-    dynamic part(dynamic Function() fn) =>
-        fn().then<dynamic>(
-          (v) => v,
-          onError: (Object e, StackTrace st) {
-            logError('shop-data:load', e, st);
-            return null;
-          },
-        );
+  /// Entries before this day are not loaded ('' = everything is).
+  String from = '';
+
+  /// Parts that could not be read.
+  List<String> failed = [];
+
+  /// [from]: the first day the page needs; '' reads every entry there is.
+  static Future<ShopData> load({int? viewDays, String from = ''}) async {
+    if (viewDays != null) {
+      final floor = ymd(DateTime.parse(riyadhToday()).subtract(Duration(days: viewDays)));
+      if (from.compareTo(floor) < 0) from = floor;
+    }
+    final d = ShopData()..from = from;
+    final p = LoadParts();
+    Future<List<Map<String, dynamic>>?> list(String name, dynamic Function() read) => p.get(name, () async => rows(await read()));
+    dynamic since(dynamic q, String col) => from.isEmpty ? q : q.gte(col, from);
     final r = await Future.wait<dynamic>([
-      part(() => db.from('shops').select().eq('is_deleted', false)),
-      part(() => db.from('cashiers').select().eq('is_deleted', false).order('name')),
-      part(() => fetchAllRows(() => db.from('shop_entries').select().eq('is_deleted', false).order('txn_date', ascending: false).order('created_at', ascending: false).order('id'))),
-      part(() => db.from('shop_deliveries').select().order('entry_date', ascending: false).order('created_at', ascending: false).limit(500)),
-      part(() => db.from('profiles').select('id, full_name, username, email')),
-      part(() => db.from('user_roles').select('user_id, role')),
+      list('Shops', () => db.from('shops').select().eq('is_deleted', false)),
+      list('Cashiers', () => db.from('cashiers').select().eq('is_deleted', false).order('name')),
+      list('Shop entries', () => fetchAllRows(() => since(db.from('shop_entries').select().eq('is_deleted', false), 'txn_date').order('txn_date', ascending: false).order('created_at', ascending: false).order('id'), complete: true)),
+      list('Deliveries', () => fetchAllRows(() => since(db.from('shop_deliveries').select(), 'entry_date').order('entry_date', ascending: false).order('created_at', ascending: false).order('id'), complete: true)),
+      list('Names', () => db.from('profiles').select('id, full_name, username, email')),
+      list('Roles', () => db.from('user_roles').select('user_id, role')),
     ]);
+    d.failed = p.failed.where((f) => f != 'Names' && f != 'Roles').toList();
     d.shops = sortShops(rows(r[0]));
     d.cashiers = rows(r[1]);
-    var entries = rows(r[2]);
-    if (viewDays != null) {
-      final floor = ymd(DateTime.now().toUtc().add(const Duration(hours: 3)).subtract(Duration(days: viewDays)));
-      entries = entries.where((e) => '${e['txn_date']}'.compareTo(floor) >= 0).toList();
-    }
-    d.entries = entries;
+    d.entries = rows(r[2]);
     d.deliveries = rows(r[3]);
     d.profiles = {for (final p in rows(r[4])) '${p['id']}': p};
     for (final x in rows(r[5])) {

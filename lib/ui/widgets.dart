@@ -11,6 +11,8 @@ import '../core/theme.dart';
 import '../core/log.dart';
 import '../core/offline.dart';
 import 'popup.dart';
+import '../core/errors.dart';
+import '../core/num_input.dart';
 
 export 'popup.dart';
 
@@ -72,15 +74,14 @@ class ToastHost extends StatelessWidget {
 
 /// Friendly text for database errors (port of src/lib/permission-warning.tsx idea).
 String friendlyError(Object e) {
-  final s = e.toString();
-  if (s.contains('42501') || s.toLowerCase().contains('permission') || s.contains('row-level security')) {
-    return tr("You don't have permission to do this.");
-  }
-  final m = RegExp(r'message: ([^,]+)').firstMatch(s);
-  return m != null ? m.group(1)!.trim() : s.replaceFirst('Exception: ', '');
+  final p = plainError(e);
+  return p.detail == null ? tr(p.text) : '${tr(p.text)} (${p.detail})';
 }
 
-void toastError(Object e) => toast(friendlyError(e), error: true);
+void toastError(Object e) {
+  if (e is! InputError) logError('shown to the user', e);
+  toast(friendlyError(e), error: true);
+}
 
 /// After saved offline entries were sent (or rejected) by the server.
 void announceOfflineSync(int sent, int failed) {

@@ -72,6 +72,7 @@ Map<String, dynamic> changedOnly(Map<String, dynamic> before, Map<String, dynami
   bool same(dynamic a, dynamic b) {
     if (a == b || (a ?? '') == (b ?? '')) return true;
     if (a is List && b is List) return a.length == b.length && [for (var i = 0; i < a.length; i++) same(a[i], b[i])].every((x) => x);
+    if (a is Map && b is Map) return a.length == b.length && a.keys.every((k) => b.containsKey(k) && same(a[k], b[k]));
     if (a is num || b is num) return num.tryParse('$a') != null && num.tryParse('$a') == num.tryParse('$b');
     return false;
   }
