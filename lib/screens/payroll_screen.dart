@@ -13,6 +13,7 @@ import 'manual_payslips_screen.dart';
 import 'monthly_screens.dart' show monthLabelIso;
 import 'payslip_pdf.dart';
 import '../core/num_input.dart';
+import '../logic/payroll.dart';
 
 double _num(String v) {
   final n = parseNum(v) ?? 0;
@@ -128,7 +129,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
         for (final s in slips) {
           groups.putIfAbsent('${s['shop_name'] ?? 'No shop'}', () => []).add(s);
         }
-        final total = slips.fold<num>(0, (a, s) => a + toNum(s['net']));
+        final total = cashToPay(slips);
         final pending = slips.where((s) => s['status'] == 'pending').toList();
         return ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 24), children: [
           Row(children: [
@@ -226,7 +227,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                         ]),
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Money(g.value.fold<num>(0, (a, s) => a + toNum(s['net'])), size: 14, decimals: false),
+                        Money(cashToPay(g.value), size: 14, decimals: false),
                         g.value.any((s) => s['status'] == 'pending')
                             ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}',
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))
@@ -279,7 +280,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                               : () async {
                                   final pend = g.value.where((s) => s['status'] == 'pending').toList();
                                   if (!await confirm(context, 'Mark ${pend.length} paid?',
-                                      message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}')) {
+                                      message: '${g.key}: ${sar(cashToPay(pend))} cash. ${tr('Advances are deducted.')}')) {
                                     return;
                                   }
                                   await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');
