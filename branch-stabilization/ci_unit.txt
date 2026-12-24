@@ -6,15 +6,15 @@
 00:00 +4: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: returned free units are worth nothing
 00:00 +5: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: a return lowers the invoice due first, only the rest is cash
 00:00 +6: /home/runner/work/shriah-flutter/shriah-flutter/test/money_rules_test.dart: rejected wallet expense does not reduce the balance
-00:00 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: totals
-00:00 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: filters
-00:00 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: day label
-00:01 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
-00:01 +11: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: a single GPS jump does not end a stop
-00:01 +12: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: short wait (traffic light) is not a stop
-00:01 +13: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: inaccurate fixes are ignored
-00:02 +14: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: unallocatedPaymentAmount subtracts in halalas (no float drift)
-00:02 +15: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: WholesaleFinancials value = stock + receivable − advances
+00:01 +7: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: totals
+00:01 +8: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: filters
+00:01 +9: /home/runner/work/shriah-flutter/shriah-flutter/test/ahsan_account_test.dart: day label
+00:02 +10: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: real day: distance, stops and timeline
+00:02 +11: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: a single GPS jump does not end a stop
+00:02 +12: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: short wait (traffic light) is not a stop
+00:02 +13: /home/runner/work/shriah-flutter/shriah-flutter/test/track_report_test.dart: inaccurate fixes are ignored
+00:03 +14: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: unallocatedPaymentAmount subtracts in halalas (no float drift)
+00:03 +15: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: WholesaleFinancials value = stock + receivable − advances
 00:03 +16: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: WholesaleFinancials MON-02: one customer's advance does not hide another customer's due
 00:03 +17: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: WholesaleFinancials no float dust
 00:03 +18: /home/runner/work/shriah-flutter/shriah-flutter/test/ledger_test.dart: shopPositionsFromSums gives the same answer as adding every entry
@@ -44,63 +44,84 @@
 00:04 +42: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: display fsar
 00:04 +43: /home/runner/work/shriah-flutter/shriah-flutter/test/purchase_tax_math_test.dart: display pctBp
 00:05 +44: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it
-00:06 +45: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it
-00:06 +46: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it
-00:06 +47: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it
-00:06 +48: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it
-00:06 +49: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: scroll view bodies fit too
-00:06 +50: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: long form stays at most 92 % of the screen
-00:06 +51: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: page with a fixed part above its list keeps the full height
-00:07 +52: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: only the agreed writes and reads are handled offline
-00:07 +53: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: token owner and insert ids
-00:07 +54: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: online insert goes straight through with a phone-made id
-00:07 +55: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: no internet: entry is kept, form gets its row back, sent later in order
-00:07 +56: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: duplicate id on resend counts as sent; a real rejection is kept with its message
-00:07 +57: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: server hiccup keeps the entry waiting
-00:07 +58: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: entries are only sent with the account that saved them
-00:07 +59: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: reads keep a copy that is used when offline
-00:07 +60: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: attachment upload is kept and replayed byte for byte
-00:07 +61: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: entries waiting to be sent show up in the lists, only where they belong
-00:07 +62: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: an offline edit shows on the existing row; an offline delete hides it
-00:07 +63: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: download for offline: lists answer from the phone, but never from part of the data
-00:07 +64: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: DAT-05: an offline edit never overwrites what somebody else changed meanwhile
-00:07 +65: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: DAT-05: another field changed by somebody else is no conflict
-00:07 +66: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: DAT-05: an edit of a row that is gone is not lost silently
-00:07 +67: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: MON-11: a total is never made from the last 90 days
-00:07 +68: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: FUN-05: a server that does not answer gives an error, not an endless wait
-00:07 +69: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: fresh install: offline reads fail until the first sync, then work offline
-00:07 +70: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: offline delete: hidden from the lists at once, sent later, gone from the phone copy
-00:07 +71: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: an upsert keeps its own key: no phone-made id is added
-00:07 +72: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: Price Compare offline: a new product with prices shows in the lists, then gets the server id for later edits
-00:07 +73: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: approval request and delete reason wait on the phone too
-00:07 +74: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
-00:07 +75: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
-00:07 +76: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
-00:07 +77: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
-00:07 +78: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
-00:07 +79: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: sending waits while the background sync holds the queue
-00:08 +80: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: toNum
-00:08 +81: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: sar
-00:08 +82: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: Saudi time stamps
-00:08 +83: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: or() like JS ||
-00:09 +84: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-20 numbers people type commas, Bengali and Arabic digits
-00:09 +85: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-20 numbers people type unclear text is no number, and never 0
-00:09 +86: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry what is guarded
-00:09 +87: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry a second identical save gets the first answer; later it is a new save
-00:09 +88: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry after a failure the retry uses the same row ids
-00:09 +89: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry SaveButton runs once however fast it is tapped
-00:09 +90: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry SaveButton runs once however fast it is tapped
-00:09 +91: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry SaveButton runs once however fast it is tapped
-00:09 +92: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry SaveButton runs once however fast it is tapped
-00:09 +93: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry SaveButton runs once however fast it is tapped
-00:10 +94: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-03/MON-13 one sale formula cash + bank + credit − old dues; the machine total is only compared
-00:10 +95: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-19 what a payment row means
-00:10 +96: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-05/MON-21 a return follows the discount part, then the rest: together exactly the bill
-00:10 +97: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-05/MON-21 a return follows the discount never more than what is left of the bill
-00:10 +98: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-24 a quantity keeps its decimals
-00:10 +99: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: FUN-03 invoice time is Saudi time, once
-00:10 +100: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-12 a part that did not load is not 0 sums
-00:10 +101: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-12 a part that did not load is not 0 the missing part has a name
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a numeric value within <2> of <266>
+  Actual: <466.0>
+   Which:  differs by <200.0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart:38:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart line 38
+The test description was:
+  short form opens as high as its content and grows with it
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +44 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it [E]
+  Test failed. See exception logs above.
+  The test description was: short form opens as high as its content and grows with it
+  
+00:06 +44 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: scroll view bodies fit too
+00:06 +45 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: long form stays at most 92 % of the screen
+00:06 +46 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: page with a fixed part above its list keeps the full height
+00:06 +47 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: daily, monthly (1st … working date) and all time
+00:06 +48 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: MON-14: without the right to see expenses there is no net profit, not a too high one
+00:06 +49 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: a period with both ends included
+00:06 +50 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/profit_test.dart: nothing sold
+00:07 +51 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: only the agreed writes and reads are handled offline
+00:07 +52 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: token owner and insert ids
+00:07 +53 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: online insert goes straight through with a phone-made id
+00:07 +54 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: no internet: entry is kept, form gets its row back, sent later in order
+00:07 +55 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: duplicate id on resend counts as sent; a real rejection is kept with its message
+00:07 +56 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: server hiccup keeps the entry waiting
+00:07 +57 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: entries are only sent with the account that saved them
+00:07 +58 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: reads keep a copy that is used when offline
+00:07 +59 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: attachment upload is kept and replayed byte for byte
+00:07 +60 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: entries waiting to be sent show up in the lists, only where they belong
+00:07 +61 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: an offline edit shows on the existing row; an offline delete hides it
+00:07 +62 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: download for offline: lists answer from the phone, but never from part of the data
+00:07 +63 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: DAT-05: an offline edit never overwrites what somebody else changed meanwhile
+00:07 +64 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: DAT-05: another field changed by somebody else is no conflict
+00:07 +65 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: DAT-05: an edit of a row that is gone is not lost silently
+00:07 +66 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: MON-11: a total is never made from the last 90 days
+00:07 +67 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: FUN-05: a server that does not answer gives an error, not an endless wait
+00:07 +68 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: fresh install: offline reads fail until the first sync, then work offline
+00:07 +69 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: offline delete: hidden from the lists at once, sent later, gone from the phone copy
+00:07 +70 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: an upsert keeps its own key: no phone-made id is added
+00:07 +71 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: Price Compare offline: a new product with prices shows in the lists, then gets the server id for later edits
+00:07 +72 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: approval request and delete reason wait on the phone too
+00:07 +73 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
+00:08 +74 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
+00:08 +75 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
+00:08 +76 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
+00:08 +77 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: opened again days later with no internet: old data shows, new entries are kept and sent later
+00:08 +78 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_queue_test.dart: sending waits while the background sync holds the queue
+00:08 +79 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: toNum
+00:08 +80 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: sar
+00:08 +81 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: Saudi time stamps
+00:09 +82 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/format_test.dart: or() like JS ||
+00:09 +83 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-20 numbers people type commas, Bengali and Arabic digits
+00:09 +84 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-20 numbers people type unclear text is no number, and never 0
+00:09 +85 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry what is guarded
+00:09 +86 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry a second identical save gets the first answer; later it is a new save
+00:09 +87 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry after a failure the retry uses the same row ids
+00:09 +88 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-03 one tap, one entry SaveButton runs once however fast it is tapped
+00:09 +89 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-03/MON-13 one sale formula cash + bank + credit − old dues; the machine total is only compared
+00:09 +90 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-19 what a payment row means
+00:09 +91 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-05/MON-21 a return follows the discount part, then the rest: together exactly the bill
+00:09 +92 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-05/MON-21 a return follows the discount never more than what is left of the bill
+00:09 +93 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-24 a quantity keeps its decimals
+00:09 +94 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: FUN-03 invoice time is Saudi time, once
+00:09 +95 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-12 a part that did not load is not 0 sums
+00:09 +96 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-12 a part that did not load is not 0 the missing part has a name
 [ShRiAh][load:Shops] Exception: x
 #0      main.<anonymous closure>.<anonymous closure>.<anonymous closure> (file:///home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart:133:47)
 #1      LoadParts.get (package:shriah_erp/ui/load_state.dart:18:24)
@@ -112,46 +133,54 @@
 #5      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
 <asynchronous suspension>
 
-00:10 +102: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-12 a part that did not load is not 0 Money shows a dash
-00:10 +103: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: REL-02/REL-03/SEC-07 updates newer, required, step by step
-00:10 +104: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: REL-02/REL-03/SEC-07 updates a link to anywhere else is refused
-00:10 +105: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: DAT-07 an edit sends only what changed
-00:10 +106: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-03 errors in plain words database codes
-00:10 +107: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-03 errors in plain words no program text reaches the user
-00:10 +108: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: REL-01 a report holds no personal data, and no internet is not reported
-00:10 +109: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-01 pages stay as they were Back goes to the page before, without repeats
-00:10 +110: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-01 pages stay as they were a page keeps its state and is told when it is shown again
-00:10 +111: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap asks when something was typed, and stays when the answer is no
-00:10 +112: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap asks when something was typed, and stays when the answer is no
-00:10 +113: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap asks when something was typed, and stays when the answer is no
-00:10 +114: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap asks when something was typed, and stays when the answer is no
-00:10 +115: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap asks when something was typed, and stays when the answer is no
-00:10 +116: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap closes at once when nothing was typed or it is only a search
-00:10 +117: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: FUN-06 a typed bracket or comma does not break the search
-00:11 +118: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: names match without spaces, symbols and case
-00:11 +119: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: first product wins when two share a key
-00:11 +120: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: earlier import is found by company id, or by name on older rows
-00:12 +121: /home/runner/work/shriah-flutter/shriah-flutter/test/rba_registry_test.dart: standard roles get the same level per page as on the web
-00:12 +122: /home/runner/work/shriah-flutter/shriah-flutter/test/rba_registry_test.dart: page and part levels change only their own keys
-00:12 +123: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: received / given / expected
-00:12 +124: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: shortage and extra beyond 1 halala
-00:13 +125: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: toHalalas rounds SAR to whole halalas
-00:13 +126: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: exclOfIncl removes 15% VAT
-00:13 +127: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals plain sale
-00:13 +128: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals free pieces are not charged, never more than sold
-00:13 +129: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals MON-23: the discount has its own line and lowers the VAT
-00:13 +130: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals MON-22: net + VAT is always exactly what was charged
-00:13 +131: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: sale form totals discount before VAT
-00:13 +132: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: sale form totals no float dust, free pieces, a discount never above the bill
-00:13 +133: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: sale form totals the form and the invoice show the same VAT
-00:13 +134: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search forgives spelling and knows same-meaning words
-00:13 +135: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search looks at barcode, item code, company, reading, voice name and tag
-00:13 +136: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: different size, pack or must-word is never the same product
-00:13 +137: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: learned phrase: exact, close, or nothing
-00:13 +138: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: tag key turns Arabic and Bangla digits into 0-9
-00:13 +139: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
-00:13 +140: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
-00:13 +141: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a price in another unit cannot be compared without pieces per carton
-00:13 +142: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices cheaper uses the latest price of every other company
-00:13 +143: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a draft comes back the same
-00:13 +144: All tests passed!
+00:09 +97 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: MON-12 a part that did not load is not 0 Money shows a dash
+00:09 +98 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: writes become table steps
+00:09 +99 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: writes become table steps
+00:09 +100 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: writes become table steps
+00:09 +101 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: writes become table steps
+00:09 +102 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: writes become table steps
+00:09 +103 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-03 errors in plain words database codes
+00:09 +104 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: applyOps: insert, upsert by key, patch by filter, delete
+00:09 +105 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: applyOps: insert, upsert by key, patch by filter, delete
+00:09 +106 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: applyOps: insert, upsert by key, patch by filter, delete
+00:09 +107 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/offline_ops_test.dart: applyOps: insert, upsert by key, patch by filter, delete
+00:09 +108 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-01 pages stay as they were a page keeps its state and is told when it is shown again
+00:09 +109 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-01 pages stay as they were a page keeps its state and is told when it is shown again
+00:09 +110 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-01 pages stay as they were a page keeps its state and is told when it is shown again
+00:10 +111 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap asks when something was typed, and stays when the answer is no
+00:10 +112 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: UX-02 nothing typed is thrown away by a wrong tap closes at once when nothing was typed or it is only a search
+00:10 +113 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/stabilization_test.dart: FUN-06 a typed bracket or comma does not break the search
+00:10 +114 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: piece price is compared per carton
+00:10 +115 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: piece price without pieces per carton is left out of the lowest price
+00:10 +116 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: latest price and all-time low per company
+00:10 +117 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_compare_test.dart: pack size from names
+00:11 +118 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: names match without spaces, symbols and case
+00:11 +119 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: first product wins when two share a key
+00:11 +120 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_import_test.dart: earlier import is found by company id, or by name on older rows
+00:11 +121 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/rba_registry_test.dart: standard roles get the same level per page as on the web
+00:11 +122 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/rba_registry_test.dart: page and part levels change only their own keys
+00:12 +123 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: received / given / expected
+00:12 +124 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/daily_closing_test.dart: shortage and extra beyond 1 halala
+00:12 +125 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: toHalalas rounds SAR to whole halalas
+00:12 +126 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: exclOfIncl removes 15% VAT
+00:12 +127 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals plain sale
+00:12 +128 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals free pieces are not charged, never more than sold
+00:12 +129 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals MON-23: the discount has its own line and lowers the VAT
+00:12 +130 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: invoice totals MON-22: net + VAT is always exactly what was charged
+00:12 +131 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: sale form totals discount before VAT
+00:12 +132 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: sale form totals no float dust, free pieces, a discount never above the bill
+00:12 +133 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/vat_test.dart: sale form totals the form and the invoice show the same VAT
+00:13 +134 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search forgives spelling and knows same-meaning words
+00:13 +135 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: search looks at barcode, item code, company, reading, voice name and tag
+00:13 +136 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: different size, pack or must-word is never the same product
+00:13 +137 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: learned phrase: exact, close, or nothing
+00:13 +138 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: tag key turns Arabic and Bangla digits into 0-9
+00:13 +139 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: multi scan counts a held barcode once and undoes the last scan
+00:13 +140 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices new, same, changed and jumped prices
+00:13 +141 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a price in another unit cannot be compared without pieces per carton
+00:13 +142 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices cheaper uses the latest price of every other company
+00:13 +143 -1: /home/runner/work/shriah-flutter/shriah-flutter/test/price_search_test.dart: check prices a draft comes back the same
+00:13 +144 -1: Some tests failed.
+
+Failing tests:
+  /home/runner/work/shriah-flutter/shriah-flutter/test/sheet_height_test.dart: short form opens as high as its content and grows with it
