@@ -121,7 +121,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
             Expanded(
               child: UiPrefs.instance.aurora ? const SizedBox.shrink() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Payroll'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.4)),
-                Text('${tr('Pay date')} ${payDateLabel(month)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                Text('${tr('Pay date')} ${payDateLabel(month)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.muted)),
               ]),
             ),
             Container(
@@ -142,8 +142,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('TOTAL TO PAY'), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.foreground)),
-                  Text('${slips.length} ${tr('employees')} · ${pending.length} ${tr('pending')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(tr('TOTAL TO PAY'), style: TextStyle(fontSize: 12, letterSpacing: .4, color: AppColors.foreground)),
+                  Text('${slips.length} ${tr('employees')} · ${pending.length} ${tr('pending')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               Money(total, size: 20, decimals: false),
@@ -163,7 +163,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
           if (slips.isEmpty) ...[
             Container(
               padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
               child: Column(children: [
                 Icon(Lucide.users, size: 30, color: AppColors.muted),
                 const SizedBox(height: 8),
@@ -186,14 +186,14 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(g.key, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          Text('${g.value.length} ${tr('employees')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                          Text('${g.value.length} ${tr('employees')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Money(g.value.fold<num>(0, (a, s) => a + toNum(s['net'])), size: 14, decimals: false),
                         g.value.any((s) => s['status'] == 'pending')
-                            ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.warning))
-                            : Text(tr('All paid'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.success)),
+                            ? Text('${g.value.where((s) => s['status'] == 'pending').length} ${tr('pending')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))
+                            : Text(tr('All paid'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success)),
                       ]),
                     ]),
                   ),
@@ -219,7 +219,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                           const SizedBox(width: 10),
                           Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                             Text(num2(s['net']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                            Text(tr(s['status'] == 'paid' ? 'Paid' : 'Pending'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
+                            Text(tr(s['status'] == 'paid' ? 'Paid' : 'Pending'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s['status'] == 'paid' ? AppColors.success : AppColors.warning)),
                           ]),
                         ]),
                       ),
@@ -294,7 +294,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   FormLabel(label),
                   TextField(controller: c[k], enabled: !paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: numInput, decoration: const InputDecoration(hintText: '0'), onChanged: (_) => set(() {})),
-                  if (hint != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(hint, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+                  if (hint != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(hint, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 ]),
               );
           Widget pair(Widget x, Widget y) => Padding(padding: const EdgeInsets.only(top: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [x, const SizedBox(width: 12), y]));
@@ -319,7 +319,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
               child: Row(children: [Expanded(child: Text(tr('Net pay'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))), Money(net, size: 18, decimals: true)]),
             ),
             const SizedBox(height: 14),

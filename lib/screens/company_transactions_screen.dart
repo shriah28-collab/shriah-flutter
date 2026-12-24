@@ -80,7 +80,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                 Row(children: [
                   Icon(icon, size: 14, color: c),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.foreground))),
+                  Expanded(child: Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.foreground))),
                   if (trailing != null) trailing,
                 ]),
                 const SizedBox(height: 6),
@@ -102,7 +102,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             ]),
             Panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(tr('Period').toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
+                Text(tr('Period').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, color: AppColors.muted)),
                 const SizedBox(height: 4),
                 DropdownButtonFormField<String>(icon: const Icon(Lucide.chevronDown, size: 16), 
                   isExpanded: true,
@@ -120,7 +120,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                     Expanded(child: DateField(label: 'To', value: ct, onChanged: (v) => setState(() => ct = v))),
                   ]),
                 const SizedBox(height: 6),
-                Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             tinted(
@@ -130,7 +130,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               trailing: a.isAdmin ? InkWell(onTap: () => _opening(monthKey, opening), child: Icon(Lucide.pencil, size: 17, color: AppColors.foreground)) : null,
               body: [
                 Text(sar(opening), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFC2410C))),
-                Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Carried forward · Month of')} ${monthKey.substring(0, 7)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
             tinted(
@@ -147,13 +147,13 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                         decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(8)),
-                        child: Row(children: [Expanded(child: Text(tr(l), style: TextStyle(fontSize: 11, color: AppColors.muted))), Text('—', style: TextStyle(fontSize: 11, color: AppColors.muted))]),
+                        child: Row(children: [Expanded(child: Text(tr(l), style: TextStyle(fontSize: 12, color: AppColors.muted))), Text('—', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
                       ),
                     ),
                   ],
                 ]),
                 const SizedBox(height: 6),
-                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
             tinted(
@@ -161,8 +161,8 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               icon: Lucide.landmark,
               title: 'Current Company Balance',
               body: [
-                Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? const Color(0xFF059669) : AppColors.danger)),
-                Text(tr('Opening + Company Income − Company Expense'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(sar(current), key: const Key('ct-current'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: current >= 0 ? AppColors.success : AppColors.danger)),
+                Text(tr('Opening + Company Income − Company Expense'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
             Row(children: [
@@ -222,7 +222,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
 
   Widget _row(Map<String, dynamic> r) {
     final inc = r['txn_type'] == 'income', c = inc ? AppColors.success : AppColors.danger;
-    Widget act(IconData icon, VoidCallback onTap, [Color? col]) => InkWell(borderRadius: BorderRadius.circular(9), onTap: onTap, child: SizedBox(width: 34, height: 32, child: Icon(icon, size: 15, color: col ?? AppColors.foreground)));
+    Widget act(IconData icon, VoidCallback onTap, [Color? col]) => InkWell(borderRadius: BorderRadius.circular(8), onTap: onTap, child: SizedBox(width: 34, height: 32, child: Icon(icon, size: 15, color: col ?? AppColors.foreground)));
     return Panel(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -233,21 +233,21 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
             Row(children: [
               TonePill(tr(inc ? 'Income' : 'Expense').toUpperCase(), c, filled: true, icon: inc ? Lucide.trendingUp : Lucide.trendingDown),
               const SizedBox(width: 8),
-              Flexible(child: Text('${r['txn_date']}', maxLines: 1, style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+              Flexible(child: Text('${fmtDate(r['txn_date'])}', maxLines: 1, style: TextStyle(fontSize: 12, color: AppColors.muted))),
             ]),
             const SizedBox(height: 6),
-            Text(tr('${r['category']}'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+            Text(tr('${r['category']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             if ('${r['notes'] ?? ''}'.isNotEmpty) Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             if ('${r['attachment_url'] ?? ''}'.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.paperclip, size: 12, color: AppColors.primary), const SizedBox(width: 4), Text(tr('Attachment'), style: TextStyle(fontSize: 11, color: AppColors.primary))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.paperclip, size: 12, color: AppColors.primary), const SizedBox(width: 4), Text(tr('Attachment'), style: TextStyle(fontSize: 12, color: AppColors.primary))]),
               ),
           ]),
         ),
         const SizedBox(width: 10),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(sar(r['amount']), style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: c)),
+          Text(sar(r['amount']), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c)),
           const SizedBox(height: 4),
           Row(mainAxisSize: MainAxisSize.min, children: [act(Lucide.pencil, () => _edit(r)), act(Lucide.trash2, () => _delete(context, r), AppColors.danger)]),
         ]),

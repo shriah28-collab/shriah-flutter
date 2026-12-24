@@ -343,7 +343,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(tr('Existing entry').toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
+                  Text(tr('Existing entry').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
                   for (final e in details)
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
@@ -360,7 +360,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .05), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.danger.withValues(alpha: .4))),
-                  child: Text(tr('Admin override will be recorded in the audit log.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  child: Text(tr('Admin override will be recorded in the audit log.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ),
             ]),
           ),
@@ -514,7 +514,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
 
   List<Widget> _saleFields() {
     final diff = difference;
-    final tone = diff == 0 ? null : (diff > 0 ? const Color(0xFF059669) : AppColors.danger);
+    final tone = diff == 0 ? null : (diff > 0 ? AppColors.success : AppColors.danger);
     Widget pair(Widget x, Widget y) => Row(children: [Expanded(child: x), const SizedBox(width: 12), Expanded(child: y)]);
     return [
       pair(_amount('POS Sale', pos, key: const Key('f-pos')), _amount('Cash Sale', cash, key: const Key('f-cash'))),
@@ -558,7 +558,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   }
 
   Widget _deliveryBy() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('Delivery By').toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .6, color: AppColors.muted)),
+        Text(tr('Delivery By').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .6, color: AppColors.muted)),
         const SizedBox(height: 8),
         if (_dlvRows.isEmpty)
           DottedBox(
@@ -605,7 +605,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
     final fixed = editing != null || editingDlv != null;
     final offDate = !fixed && date != wd;
     final needNotes = !delivery && ['purchase', 'expense', 'withdraw'].contains(kind);
-    final dateColor = date == wd ? const Color(0xFF047857) : const Color(0xFFB45309);
+    final dateColor = date == wd ? AppColors.success : AppColors.warning;
     final fields = <Widget>[
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
@@ -613,7 +613,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             FormLabel('Date'),
             InkWell(
               key: const Key('form-date'),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               onTap: () async {
                 final d = await pickDate(context, DateTime.parse(date), last: kind == 'purchase' ? DateTime.parse(riyadhToday()).add(const Duration(days: 1)) : null);
                 if (d != null) safeSet(() => date = ymd(d));
@@ -621,9 +621,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               child: Container(
                 height: 46,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(14), border: Border.all(color: offDate ? AppColors.warning : AppColors.border, width: offDate ? 1.6 : 1)),
+                decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(16), border: Border.all(color: offDate ? AppColors.warning : AppColors.border, width: offDate ? 1.6 : 1)),
                 child: Row(children: [
-                  Expanded(child: Text(date.split('-').reversed.join('/'), maxLines: 1, style: const TextStyle(fontSize: 15.5))),
+                  Expanded(child: Text(date.split('-').reversed.join('/'), maxLines: 1, style: const TextStyle(fontSize: 16))),
                   const Icon(Lucide.calendar, size: 16),
                 ]),
               ),
@@ -640,7 +640,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               isExpanded: true,
               decoration: _select,
               icon: Icon(Lucide.chevronDown, size: 16, color: AppColors.muted),
-              items: [for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5)))],
+              items: [for (final s in shops) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)))],
               onChanged: (v) {
                 shopId = v ?? '';
                 _afterShopChange();
@@ -663,8 +663,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               decoration: _select,
               icon: Icon(Lucide.chevronDown, size: 16, color: AppColors.muted),
               items: [
-                DropdownMenuItem(value: '', child: Text(tr('— None —'), style: const TextStyle(fontSize: 14.5))),
-                for (final c in filteredCashiers) DropdownMenuItem(value: '${c['id']}', child: Text('${c['name']}', style: const TextStyle(fontSize: 14.5))),
+                DropdownMenuItem(value: '', child: Text(tr('— None —'), style: const TextStyle(fontSize: 15))),
+                for (final c in filteredCashiers) DropdownMenuItem(value: '${c['id']}', child: Text('${c['name']}', style: const TextStyle(fontSize: 15))),
               ],
               onChanged: (v) => setState(() => cashierId = v ?? ''),
             ),
@@ -728,7 +728,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(color: dateColor.withValues(alpha: .1), borderRadius: BorderRadius.circular(99), border: Border.all(color: dateColor.withValues(alpha: .35))),
-              child: Text(DateFormat('d MMM yyyy').format(DateTime.parse(date)), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: dateColor)),
+              child: Text(DateFormat('d MMM yyyy').format(DateTime.parse(date)), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: dateColor)),
             ),
           ]),
           if (offDate)
@@ -737,8 +737,8 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
               decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
               child: Row(children: [
-                Expanded(child: Text('${tr('Entry date is')} ${fmtDate(date)} — ${tr('Working date is')} ${fmtDate(wd)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF92400E)))),
-                TextButton(onPressed: () => setState(() => date = wd), child: Text('${tr('Use')} ${fmtDate(wd)}', style: const TextStyle(fontSize: 11.5))),
+                Expanded(child: Text('${tr('Entry date is')} ${fmtDate(date)} — ${tr('Working date is')} ${fmtDate(wd)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning))),
+                TextButton(onPressed: () => setState(() => date = wd), child: Text('${tr('Use')} ${fmtDate(wd)}', style: const TextStyle(fontSize: 12))),
               ]),
             ),
         ]),

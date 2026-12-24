@@ -105,7 +105,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       child: Row(children: [
-                        Expanded(child: Text(tr(shown[k].$2), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: shown[k].$5 ? AppColors.danger : AppColors.foreground))),
+                        Expanded(child: Text(tr(shown[k].$2), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: shown[k].$5 ? AppColors.danger : AppColors.foreground))),
                         Icon(Lucide.chevronRight, size: 18, color: AppColors.muted),
                       ]),
                     ),
@@ -221,7 +221,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                                 Text(_title(t, r), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 3),
                                 Text('${tr(_label(t))}${amount != null ? ' · ${sar(amount)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
-                                Text('${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                                Text('${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                               ]),
                             ),
                             const SizedBox(width: 8),
@@ -274,10 +274,10 @@ class AppErrorsScreen extends StatelessWidget {
             final e = list[i].first, people = {for (final x in list[i]) d.$2['${x['user_id']}'] ?? '—'};
             return Panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${e['message']}', maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                Text('${e['message']}', maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
                 Text('${list[i].length}× · ${fmtDateTime(e['at'])} · ${people.join(', ')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                Text('${e['place'] ?? ''} · build ${e['build'] ?? 0} · ${e['device'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${e['place'] ?? ''} · build ${e['build'] ?? 0} · ${e['device'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             );
           },

@@ -40,11 +40,11 @@ class MissingParts extends StatelessWidget {
       key: const Key('missing-parts'),
       margin: const EdgeInsets.symmetric(vertical: 6),
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-      decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
+      decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
       child: Row(children: [
         Icon(Lucide.circleAlert, size: 18, color: AppColors.warning),
         const SizedBox(width: 10),
-        Expanded(child: Text('${tr('Not loaded')}: ${failed.map(tr).join(', ')}. ${tr('Totals that need it are shown as —')}', style: TextStyle(fontSize: 12.5, color: AppColors.foreground))),
+        Expanded(child: Text('${tr('Not loaded')}: ${failed.map(tr).join(', ')}. ${tr('Totals that need it are shown as —')}', style: TextStyle(fontSize: 13, color: AppColors.foreground))),
         TextButton(onPressed: onRetry, child: Text(tr('Retry'))),
       ]),
     );

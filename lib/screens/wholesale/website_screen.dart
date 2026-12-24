@@ -120,19 +120,19 @@ class _OverviewState extends State<_Overview> {
     final a = AppSession.instance.access!;
     final settings = a.can('wholesale.more_menu.view') && a.can('wholesale.more_menu.website_settings');
     final off = ws['maintenanceMode'] == true, tone = off ? AppColors.danger : AppColors.success;
-    final small = TextStyle(fontSize: 11, color: AppColors.muted);
+    final small = TextStyle(fontSize: 12, color: AppColors.muted);
     Widget link(String l, String tab) => Expanded(
           child: Material(
             color: AppColors.soft.withValues(alpha: .5),
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => _settings(tab), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9), child: Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)))),
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(borderRadius: BorderRadius.circular(16), onTap: () => _settings(tab), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9), child: Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)))),
           ),
         );
     Widget stat(int i, String l, String v) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
             decoration: i == 0 ? null : BoxDecoration(border: Border(left: BorderSide(color: AppColors.border.withValues(alpha: .6)))),
-            child: Column(children: [Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted))]),
+            child: Column(children: [Text(v, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))]),
           ),
         );
     return Panel(
@@ -143,7 +143,7 @@ class _OverviewState extends State<_Overview> {
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(width: 42, height: 42, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(15)), child: Icon(Lucide.globe, size: 20, color: AppColors.primary)),
+              Container(width: 42, height: 42, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)), child: Icon(Lucide.globe, size: 20, color: AppColors.primary)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -154,14 +154,14 @@ class _OverviewState extends State<_Overview> {
                   ]),
                   Text('shriah.shop/store', style: small),
                   if (updated != null) Text('${tr('Settings updated')} ${fmtDateTime(updated)}', style: small),
-                  if (!off && ws['enableOnlineOrders'] == false) Text(tr('Online orders are turned off'), style: const TextStyle(fontSize: 11, color: AppColors.warning)),
+                  if (!off && ws['enableOnlineOrders'] == false) Text(tr('Online orders are turned off'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
                 ]),
               ),
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: FilledButton.icon(onPressed: () => launchUrl(Uri.parse('https://shriah.shop/store'), mode: LaunchMode.externalApplication), icon: const Icon(Lucide.externalLink, size: 16), label: Text(tr('Visit Website'), maxLines: 1, overflow: TextOverflow.ellipsis))),
-              if (settings) ...[const SizedBox(width: 8), Expanded(child: OutlinedButton.icon(key: const Key('web-settings'), onPressed: () => _settings('branding'), icon: const Icon(Lucide.settings2, size: 16), label: Text(tr('Website Settings'), maxLines: 1, overflow: TextOverflow.ellipsis)))],
+              Expanded(child: FilledButton.icon(onPressed: () => launchUrl(Uri.parse('https://shriah.shop/store'), mode: LaunchMode.externalApplication), icon: const Icon(Lucide.externalLink, size: 16), label: FitText(tr('Visit Website')))),
+              if (settings) ...[const SizedBox(width: 8), Expanded(child: OutlinedButton.icon(key: const Key('web-settings'), onPressed: () => _settings('branding'), icon: const Icon(Lucide.settings2, size: 16), label: FitText(tr('Website Settings'))))],
             ]),
             if (settings) ...[const SizedBox(height: 8), Row(children: [link('Branding & Text', 'branding'), const SizedBox(width: 8), link('WhatsApp Order Number', 'orders')])],
           ]),
@@ -284,7 +284,7 @@ class _ItemsState extends State<_Items> {
       onTap: () => _form(x),
       child: Row(children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           child: Container(
             width: popup ? 60 : 84,
             height: 60,
@@ -296,7 +296,7 @@ class _ItemsState extends State<_Items> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(or(x['title'], tr('Untitled')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 3),
             Wrap(spacing: 4, children: [
               if (!popup && !banner) TonePill(tr(switch ('${x['placement']}') { 'home' => 'Home', 'success' => 'Order Success', _ => 'Both' }), AppColors.muted),
@@ -586,7 +586,7 @@ class _AlertsState extends State<_Alerts> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text('${n['title']}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
+                    Text('${n['title']}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                     TonePill(tr(_alertTypes[n['type']] ?? '${n['type']}'), AppColors.muted),
                     if (n['is_pinned'] == true) TonePill(tr('Pinned'), AppColors.primary, filled: true),
                     if (n['is_active'] == false) TonePill(tr('Inactive'), AppColors.muted),

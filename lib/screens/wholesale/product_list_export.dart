@@ -164,7 +164,7 @@ class _PrintProductListScreenState extends State<PrintProductListScreen> {
             selected: {landscape},
             onSelectionChanged: (v) => _set(() => landscape = v.first),
           ),
-          if (fields.length >= 7 && !landscape) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Tip: Landscape is better for this many columns.'), style: const TextStyle(fontSize: 11, color: Color(0xFFB45309)))),
+          if (fields.length >= 7 && !landscape) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Tip: Landscape is better for this many columns.'), style: const TextStyle(fontSize: 12, color: AppColors.warning))),
         ]),
         bottomNavigationBar: FormFooter(FilledButton.icon(
               key: const Key('ppl-print'),

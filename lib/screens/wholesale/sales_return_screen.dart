@@ -16,7 +16,7 @@ import '../../core/num_input.dart';
 
 const returnReasons = ['Expired', 'Damaged', 'Wrong Item', 'Customer Changed Mind', 'Other'];
 const _settle = {'due_reduction': 'Due reduced', 'cash': 'Cash refund', 'credit': 'Credit'};
-const _red = Color(0xFFBE123C), _green = Color(0xFF059669), _amber = Color(0xFFD97706);
+const _red = AppColors.danger, _green = AppColors.success, _amber = AppColors.warning;
 
 class SalesReturnScreen extends StatefulWidget {
   const SalesReturnScreen({super.key});
@@ -87,11 +87,11 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Icon(i, size: 13, color: AppColors.muted),
                       const SizedBox(width: 4),
-                      Expanded(child: Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 9.5, letterSpacing: .3, color: AppColors.muted))),
+                      Expanded(child: Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .3, color: AppColors.muted))),
                     ]),
                     const SizedBox(height: 4),
                     FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: v),
-                    Text(tr(sub), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                    Text(tr(sub), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
               );
@@ -108,7 +108,7 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                       child: Row(children: [
                         Expanded(child: Text(x.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))),
                         const SizedBox(width: 8),
-                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(sar(x.$2), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)), Text(x.$3, style: TextStyle(fontSize: 10, color: AppColors.muted))]),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(sar(x.$2), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)), Text(x.$3, style: TextStyle(fontSize: 12, color: AppColors.muted))]),
                       ]),
                     ),
                 ]),
@@ -153,11 +153,11 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [const Icon(Lucide.fileText, size: 14, color: _red), const SizedBox(width: 6), Flexible(child: Text(or(r['return_number'], '#${'${r['id']}'.substring(0, 6)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _red)))]),
-                            Text('${tr('Original')}: INV-${r['invoice_number'] ?? '—'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                            Text('${tr('Original')}: INV-${r['invoice_number'] ?? '—'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                             const SizedBox(height: 2),
                             Text('${or(r['customer_name'], 'Walk-in')}${'${r['customer_mobile'] ?? ''}'.isEmpty ? '' : ' · ${r['customer_mobile']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                             const SizedBox(height: 2),
-                            Text('${fmtDateTime(r['created_at'])}${r['processed_by_name'] == null ? '' : ' · ${tr('by')} ${r['processed_by_name']}'}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                            Text('${fmtDateTime(r['created_at'])}${r['processed_by_name'] == null ? '' : ' · ${tr('by')} ${r['processed_by_name']}'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
@@ -362,13 +362,13 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('INV-${s['invoice_number']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text('${fmtDateTime(s['created_at'])} · ${(s['items'] as List? ?? []).length} ${tr('items')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                  Text('${fmtDateTime(s['created_at'])} · ${(s['items'] as List? ?? []).length} ${tr('items')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   if (s['status'] == 'partially_returned') Padding(padding: const EdgeInsets.only(top: 4), child: TonePill(tr('Partial Return'), _amber, filled: true)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(sar(s['total']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                if (toNum(s['due_amount']) > 0) Text('${tr('Due')} ${sar(s['due_amount'])}', style: const TextStyle(fontSize: 10, color: _red)),
+                if (toNum(s['due_amount']) > 0) Text('${tr('Due')} ${sar(s['due_amount'])}', style: const TextStyle(fontSize: 12, color: _red)),
               ]),
             ]),
           ),
@@ -382,7 +382,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(l.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
         const SizedBox(height: 2),
-        Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Returned')} ${num2(l.already)} · ${tr('Available')} ${num2(max)} · ${sar(l.price)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text('${tr('Sold')} ${num2(l.sold)} · ${tr('Returned')} ${num2(l.already)} · ${tr('Available')} ${num2(max)} · ${sar(l.price)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             flex: 10,
@@ -403,7 +403,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
             child: Labeled(tr('Reason'), child: IgnorePointer(ignoring: l.qty == 0, child: Opacity(opacity: l.qty == 0 ? .5 : 1, child: SelectBox(value: l.reason, hint: 'Reason', options: [for (final r in returnReasons) (r, r)], onChanged: (v) => setState(() => l.reason = v))))),
           ),
         ]),
-        if (l.qty > max) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('You can return at most')} ${num2(max)}', style: const TextStyle(fontSize: 11, color: _red)))
+        if (l.qty > max) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('You can return at most')} ${num2(max)}', style: const TextStyle(fontSize: 12, color: _red)))
         else if (l.qty > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Line')}: ${sar(l.value)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
       ]),
     );
@@ -417,7 +417,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .1) : AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(i, size: 16, color: c), const SizedBox(height: 4), Text(tr(title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)), Text(tr(sub), style: TextStyle(fontSize: 10, color: AppColors.muted))]),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(i, size: 16, color: c), const SizedBox(height: 4), Text(tr(title), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)), Text(tr(sub), style: TextStyle(fontSize: 12, color: AppColors.muted))]),
         ),
       ),
     );
@@ -433,7 +433,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(alignment: AlignmentDirectional.centerStart, child: const SmallCaps('Returning')),
           Text('${customer!['name']} · INV-${sale!['invoice_number']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-          Text('${tr('Current balance')}: ${sar(oldBal)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text('${tr('Current balance')}: ${sar(oldBal)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       ),
       BoxCard(padding: EdgeInsets.zero, children: [for (final (i, l) in lines.indexed) _lineBox(i, l)]),
@@ -450,7 +450,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       Container(
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .04), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
+        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .04), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary.withValues(alpha: .3))),
         child: Column(children: [
           if (gross - value > .004) KV('Discount share', '− ${sar(diffSar(gross, value))}'),
           KV('Return Value', sar(value), bold: true),
@@ -460,7 +460,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
             Container(
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(color: _green.withValues(alpha: .08), borderRadius: BorderRadius.circular(10), border: Border.all(color: _green.withValues(alpha: .4))),
+              decoration: BoxDecoration(color: _green.withValues(alpha: .08), borderRadius: BorderRadius.circular(12), border: Border.all(color: _green.withValues(alpha: .4))),
               child: KV('Cash out to customer', sar(p.cashOut), bold: true, color: _green),
             ),
         ]),

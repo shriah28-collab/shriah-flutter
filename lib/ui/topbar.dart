@@ -39,20 +39,20 @@ class WorkingDateChip extends StatelessWidget {
           message: '${tr('Working date')}: ${DateFormat('d MMM yyyy').format(d)}',
           child: InkWell(
             key: const Key('working-date'),
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(99),
             onTap: () => _open(context),
             child: Container(
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 color: w.isToday ? AppColors.soft.withValues(alpha: .4) : const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: w.isToday ? AppColors.border.withValues(alpha: .6) : const Color(0xFFFCD34D)),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: w.isToday ? const Color(0xFF16A34A) : AppColors.warning)),
+                Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: w.isToday ? AppColors.success : AppColors.warning)),
                 const SizedBox(width: 6),
-                Text('${d.day}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: w.isToday ? AppColors.foreground : const Color(0xFF92400E))),
+                Text('${d.day}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: w.isToday ? AppColors.foreground : AppColors.warning)),
               ]),
             ),
           ),
@@ -71,7 +71,7 @@ class WorkingDateChip extends StatelessWidget {
       }
 
       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(tr('WORKING DATE'), style: TextStyle(fontSize: 11, letterSpacing: 1.2, color: AppColors.muted, fontWeight: FontWeight.w600)),
+        Text(tr('WORKING DATE'), style: TextStyle(fontSize: 12, letterSpacing: 1.2, color: AppColors.muted, fontWeight: FontWeight.w600)),
         Text(tr('All dashboard cards refresh for this date.')),
         if (!w.isToday) Padding(padding: const EdgeInsets.only(top: 4), child: Pill(tr('Viewing Historical Data'), color: AppColors.warning)),
         const SizedBox(height: 10),
@@ -293,7 +293,7 @@ class NotificationBell extends StatelessWidget {
           child: Column(children: [
             Icon(Lucide.bell, size: 34, color: AppColors.muted),
             Text(tr('No notifications yet'), style: TextStyle(color: AppColors.muted)),
-            Text(tr('New orders will appear here instantly.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(tr('New orders will appear here instantly.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         )
       else
@@ -312,7 +312,7 @@ class NotificationBell extends StatelessWidget {
                   Row(children: [
                     if (!n.read) Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
                     Expanded(child: Text('🛒 ${tr('Order')} #${n.orderNumber}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                    Text(timeAgo(n.createdAt), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(timeAgo(n.createdAt), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                   Text('${n.customer} — ${n.itemCount} ${tr('items')} · SAR ${n.total.toStringAsFixed(2)}', style: TextStyle(fontSize: 12, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
@@ -328,7 +328,7 @@ class NotificationBell extends StatelessWidget {
                       label: Text(tr('View')),
                     ),
                     FilledButton.icon(
-                      style: solidButton(const Color(0xFF059669)).copyWith(visualDensity: VisualDensity.compact),
+                      style: solidButton(AppColors.success).copyWith(visualDensity: VisualDensity.compact),
                       onPressed: () => o.openWhatsApp(n),
                       icon: const Icon(Lucide.messageCircle, size: 16),
                       label: const Text('WhatsApp'),
@@ -434,7 +434,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.or(cols.map((c) => '$c.eq.$n').join(',')) : qb.ilike('notes', like)).order('txn_date', ascending: false).limit(10);
           return [
             for (final e in rows(r))
-              SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}', '${e['txn_date']}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Lucide.store,
+              SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}', '${fmtDate(e['txn_date'])}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Lucide.store,
                   amount: cols.map((c) => toNum(e[c])).fold<num>(0, (s, v) => s + v), date: '${e['txn_date']}', before: () => ShopScreen.openEntry = '${e['id']}'),
           ];
         }),
@@ -444,7 +444,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.eq('amount', n) : qb.or('notes.ilike.$like,category.ilike.$like')).order('txn_date', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${e['txn_date']}', 'company-transactions', Lucide.building2, amount: toNum(e['amount']), before: () => CompanyTransactionsScreen.openDay = '${e['txn_date']}'),
+              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${fmtDate(e['txn_date'])}', 'company-transactions', Lucide.building2, amount: toNum(e['amount']), before: () => CompanyTransactionsScreen.openDay = '${e['txn_date']}'),
           ];
         }),
       if (a.hasPage('employees'))
@@ -517,7 +517,7 @@ class _BellButton extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tr('Notifications'),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: SizedBox(
             width: 38,
@@ -533,8 +533,8 @@ class _BellButton extends StatelessWidget {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(9), border: Border.all(color: AppColors.card, width: 1.5)),
-                    child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                    decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.card, width: 1.5)),
+                    child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                   ),
                 ),
             ]),

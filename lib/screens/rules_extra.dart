@@ -48,7 +48,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
             return (name: '${u['name']}', sub: u['isSuper'] == true ? 'Super Admin' : admin ? 'Manager' : (names.isEmpty ? 'Basic' : names), keys: d.effective(u['id'], base: true), full: admin, user: admin ? null : u);
           }(),
     ];
-    const amber = Color(0xFFB45309);
+    const amber = AppColors.warning;
     Widget cell(String lv) {
       final (label, c) = switch (lv) { 'full' => ('Full', AppColors.success), 'none' => ('–', AppColors.danger), 'view' => ('View', amber), 'entry' => ('Entry', amber), _ => ('Custom', amber) };
       return Container(
@@ -56,8 +56,8 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
         margin: const EdgeInsets.all(2),
         padding: const EdgeInsets.symmetric(vertical: 5),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(6)),
-        child: Text(tr(label), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c)),
+        decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(8)),
+        child: Text(tr(label), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)),
       );
     }
 
@@ -73,7 +73,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const SizedBox(width: 130),
-            for (final p in pages) SizedBox(width: 68, child: Text(tr(p.label.replaceAll(' Management', '').replaceAll('Home / ', '')), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
+            for (final p in pages) SizedBox(width: 68, child: Text(tr(p.label.replaceAll(' Management', '').replaceAll('Home / ', '')), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
           ]),
           for (final r in list)
             Row(children: [
@@ -85,7 +85,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        Text(r.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                        Text(r.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                     if (r.user != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(Lucide.eye, size: 14, color: AppColors.muted)),
@@ -98,7 +98,7 @@ class _RbaOverviewTabState extends State<RbaOverviewTab> {
         ]),
       ),
       const SizedBox(height: 6),
-      Text(tr(mode == 'user' ? 'Tap a user to see exactly what they can see.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text(tr(mode == 'user' ? 'Tap a user to see exactly what they can see.' : 'A user with several roles gets everything from all of them.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ]);
   }
 }
@@ -240,11 +240,11 @@ class _RbaAuditTabState extends State<RbaAuditTab> {
                         child: Text(tr(_auditLabel[r['action_type']] ?? '${r['action_type']}'.replaceAll('_', ' ')),
                             style: TextStyle(fontWeight: FontWeight.w600, color: '${r['action_type']}'.contains('removed') || '${r['action_type']}'.contains('deleted') ? AppColors.danger : null)),
                       ),
-                      Text(_fmtDt('${r['created_at']}'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                      Text(_fmtDt('${r['created_at']}'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                     if (r['target_user_id'] != null) Text('${tr('For')} ${names['${r['target_user_id']}'] ?? tr('Unknown user')}', style: const TextStyle(fontSize: 12)),
                     Text(_auditDetail(r), style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                    Text('${tr('By')} ${r['actor_user_id'] == null ? 'System / Super Admin' : names['${r['actor_user_id']}'] ?? 'Unknown'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text('${tr('By')} ${r['actor_user_id'] == null ? 'System / Super Admin' : names['${r['actor_user_id']}'] ?? 'Unknown'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ])),
           ]);
         },
@@ -373,7 +373,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
         )),
       );
 
-  Widget _sec(String t, List<Widget> c) => Panel(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, color: AppColors.muted, fontWeight: FontWeight.w600)), const SizedBox(height: 4), ...c]));
+  Widget _sec(String t, List<Widget> c) => Panel(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, color: AppColors.muted, fontWeight: FontWeight.w600)), const SizedBox(height: 4), ...c]));
 
   @override
   Widget build(BuildContext context) {
@@ -429,7 +429,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
           ],
           onChanged: (v) => setState(() { scope = v ?? 'default'; _merge(); }),
         )),
-        if (scope != 'default') Text(tr(hasOverride ? 'This user has their own rules (★).' : 'This user follows the default rules. Saving creates their own.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        if (scope != 'default') Text(tr(hasOverride ? 'This user has their own rules (★).' : 'This user follows the default rules. Saving creates their own.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         const SizedBox(height: 8),
         if (tab == 'shop') ...[
           _sec('Entry types allowed', [
@@ -505,7 +505,7 @@ class _EntryRulesTabState extends State<EntryRulesTab> {
               items: [DropdownMenuItem(value: 'all', child: Text(tr('All shops'))), DropdownMenuItem(value: 'own', child: Text(tr('Only their own shop')))],
               onChanged: (v) => setMod({'shop_scope': v ?? 'all'}),
             ),
-            Text(tr('"Own shop" hides other shops\' papers and also stops adding, editing or deleting them. Papers with no shop are hidden too.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text(tr('"Own shop" hides other shops\' papers and also stops adding, editing or deleting them. Papers with no shop are hidden too.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
           _sec('What they can do', [
             _sw('Add', m['can_add'] != false, (v) => setMod({'can_add': v})),
@@ -683,7 +683,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(12)),
-                  child: Text(tr('Give this password to the employee now. It cannot be read again later.'), style: const TextStyle(fontSize: 11, color: Color(0xFF92400E))),
+                  child: Text(tr('Give this password to the employee now. It cannot be read again later.'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
                 ),
               ],
             ]),
@@ -709,7 +709,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: .4, color: AppColors.muted)),
+            Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .4, color: AppColors.muted)),
             Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: color)),
           ]),
         ),
@@ -722,7 +722,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
         child: Row(children: [
           Icon(Lucide.lock, size: 14, color: AppColors.muted),
           const SizedBox(width: 8),
-          Expanded(child: Text(tr('Nobody can see a password. If it is forgotten, set a new one.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+          Expanded(child: Text(tr('Nobody can see a password. If it is forgotten, set a new one.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
         ]),
       );
 
@@ -746,21 +746,21 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              Text('${on ? tr('Active now') : '${tr('Last activity')} ${_ago(u['last_active'])}'}${devs.isNotEmpty ? ' · ${_device(devs.first['agent'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text('${on ? tr('Active now') : '${tr('Last activity')} ${_ago(u['last_active'])}'}${devs.isNotEmpty ? ' · ${_device(devs.first['agent'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           if (u['banned'] == true)
-            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(999)), child: Text(tr('Blocked'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.danger)))
+            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)), child: Text(tr('Blocked'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)))
           else
             InkWell(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(99),
               onTap: devs.isEmpty ? null : () => setState(() => openDev = openDev == id ? null : id),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(color: devs.isEmpty ? AppColors.soft : const Color(0x1A10B981), borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: devs.isEmpty ? AppColors.soft : const Color(0x1A10B981), borderRadius: BorderRadius.circular(99)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(devs.isEmpty ? tr('offline') : '${devs.length} device${devs.length == 1 ? '' : 's'}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: devs.isEmpty ? AppColors.muted : const Color(0xFF047857))),
-                  if (devs.isNotEmpty) Icon(openDev == id ? Lucide.chevronUp : Lucide.chevronDown, size: 12, color: const Color(0xFF047857)),
+                  Text(devs.isEmpty ? tr('offline') : '${devs.length} device${devs.length == 1 ? '' : 's'}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: devs.isEmpty ? AppColors.muted : AppColors.success)),
+                  if (devs.isNotEmpty) Icon(openDev == id ? Lucide.chevronUp : Lucide.chevronDown, size: 12, color: AppColors.success),
                 ]),
               ),
             ),
@@ -785,10 +785,10 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
                         ]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11),
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
-                    Text(_ago(d['last']), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(_ago(d['last']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
             ]),
@@ -796,8 +796,8 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
         ],
         const SizedBox(height: 10),
         _passwordView(),
-        if (u['locked_until'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Login locked until')} ${_riyadhTime(u['locked_until'])} (${tr('3 wrong passwords')})', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.danger))),
-        if (failedN > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Failed password attempts')}: $failedN${u['last_failed_at'] != null ? ' (last ${_ago(u['last_failed_at'])})' : ''}', style: const TextStyle(fontSize: 11, color: AppColors.warning))),
+        if (u['locked_until'] != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${tr('Login locked until')} ${_riyadhTime(u['locked_until'])} (${tr('3 wrong passwords')})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger))),
+        if (failedN > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Failed password attempts')}: $failedN${u['last_failed_at'] != null ? ' (last ${_ago(u['last_failed_at'])})' : ''}', style: const TextStyle(fontSize: 12, color: AppColors.warning))),
         if (isSuper) ...[
           const SizedBox(height: 10),
           Row(children: [
@@ -827,7 +827,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.all(12), children: [
-        if (isAdmin) Row(children: [_stat('Accounts', '${all.length}'), const SizedBox(width: 8), _stat('Online now', '$onlineCount', color: const Color(0xFF059669)), const SizedBox(width: 8), _stat('Devices', '$devCount')]),
+        if (isAdmin) Row(children: [_stat('Accounts', '${all.length}'), const SizedBox(width: 8), _stat('Online now', '$onlineCount', color: AppColors.success), const SizedBox(width: 8), _stat('Devices', '$devCount')]),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(14),
@@ -838,7 +838,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('My account'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
-                Text('$myEmail${me != null ? ' · ${me['sessions']} device${toNum(me['sessions']) == 1 ? '' : 's'}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                Text('$myEmail${me != null ? ' · ${me['sessions']} device${toNum(me['sessions']) == 1 ? '' : 's'}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white70)),
               ]),
             ),
             FilledButton.icon(
@@ -868,7 +868,7 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
               child: Text(tr('No match'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
             ),
           const SizedBox(height: 8),
-          Text(tr('Signing a user out ends their sessions on all devices. They can log in again with their password. To stop a person for good, deactivate them from Employees or Rules & Permission.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Signing a user out ends their sessions on all devices. They can log in again with their password. To stop a person for good, deactivate them from Employees or Rules & Permission.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ]),
     );

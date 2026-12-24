@@ -63,7 +63,7 @@ class ToastHost extends StatelessWidget {
                           child: Row(children: [
                             Icon(t.error ? Lucide.circleAlert : Lucide.circleCheck, size: 18, color: t.error ? const Color(0xFFD40000) : const Color(0xFF008A2E)),
                             const SizedBox(width: 9),
-                            Expanded(child: Text(t.text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: t.error ? const Color(0xFFD40000) : const Color(0xFF008A2E)))),
+                            Expanded(child: Text(t.text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: t.error ? const Color(0xFFD40000) : const Color(0xFF008A2E)))),
                           ]),
                         ),
                       ),
@@ -289,11 +289,11 @@ class Eyebrow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
         child: Row(children: [
           if (number != null) ...[
-            Text(number!, style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, color: AppColors.muted.withValues(alpha: .8))),
+            Text(number!, style: TextStyle(fontFamily: 'monospace', fontSize: 12, color: AppColors.muted.withValues(alpha: .8))),
             const SizedBox(width: 6),
           ],
           // The title keeps its full width; the line only fills what is left.
-          ConstrainedBox(constraints: BoxConstraints(maxWidth: max(80, MediaQuery.sizeOf(context).width - (trailing == null ? 110 : 210))), child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          ConstrainedBox(constraints: BoxConstraints(maxWidth: max(80, MediaQuery.sizeOf(context).width - (trailing == null ? 110 : 210))), child: Text(tr(title).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: .6, fontWeight: FontWeight.w700, color: AppColors.muted))),
           const SizedBox(width: 8),
           Expanded(child: Container(height: 1, color: AppColors.border.withValues(alpha: .8))),
           if (trailing != null) ...[const SizedBox(width: 6), trailing!],
@@ -308,7 +308,7 @@ class Money extends StatelessWidget {
   final Color? color;
   final bool decimals;
   final FontWeight weight;
-  const Money(this.value, {super.key, this.size = 22, this.color, this.decimals = false, this.weight = FontWeight.w800});
+  const Money(this.value, {super.key, this.size = 22, this.color, this.decimals = true, this.weight = FontWeight.w800});
   @override
   Widget build(BuildContext context) {
     final v = toNum(value);
@@ -361,7 +361,7 @@ class GradientButton extends StatelessWidget {
               onTap: onPressed,
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (icon != null) ...[Icon(icon, size: 17, color: Colors.white), const SizedBox(width: 6)],
-                Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13.5))),
+                Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14))),
               ]),
             ),
           ),
@@ -393,7 +393,7 @@ class SectionCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
-              Expanded(child: Text(tr(title!).toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: .7, color: AppColors.muted, fontWeight: FontWeight.w700))),
+              Expanded(child: Text(tr(title!).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .7, color: AppColors.muted, fontWeight: FontWeight.w700))),
               if (trailing != null) trailing!,
             ]),
           ),
@@ -419,7 +419,7 @@ class StatTile extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             if (icon != null) ...[IconTile(icon!), const SizedBox(width: 8)],
-            Expanded(child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (onTap != null && icon != null) Icon(Lucide.chevronRight, size: 18, color: AppColors.muted),
           ]),
           SizedBox(height: icon != null ? 10 : 5),
@@ -444,9 +444,9 @@ class KV extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: Text(tr(k), style: TextStyle(fontSize: 13.5, color: bold ? AppColors.foreground : AppColors.muted, fontWeight: bold ? FontWeight.w600 : FontWeight.normal))),
+          Expanded(child: Text(tr(k), style: TextStyle(fontSize: 14, color: bold ? AppColors.foreground : AppColors.muted, fontWeight: bold ? FontWeight.w600 : FontWeight.normal))),
           const SizedBox(width: 8),
-          Expanded(child: Text(v, textAlign: TextAlign.right, style: TextStyle(fontSize: 13.5, fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: color))),
+          Expanded(child: Text(v, textAlign: TextAlign.right, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w500, color: color))),
         ]),
       );
 }
@@ -458,9 +458,9 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
   final recycle = ok == 'Move to Bin' || title.contains('Recycle Bin');
   final t = tone ?? (recycle || !danger ? ConfirmTone.warning : ConfirmTone.danger);
   final (Color base, Color dark) = switch (t) {
-    ConfirmTone.danger => (const Color(0xFFEF4444), const Color(0xFFDC2626)),
+    ConfirmTone.danger => (AppColors.danger, AppColors.danger),
     ConfirmTone.warning => (const Color(0xFFF97316), const Color(0xFFEA580C)),
-    ConfirmTone.safe => (const Color(0xFF10B981), const Color(0xFF059669)),
+    ConfirmTone.safe => (const Color(0xFF10B981), AppColors.success),
   };
   final ic = icon ?? (recycle ? Lucide.recycle : switch (t) { ConfirmTone.danger => Lucide.trash2, ConfirmTone.warning => Lucide.triangleAlert, ConfirmTone.safe => Lucide.rotateCcw });
   final r = await showDialog<bool>(
@@ -471,7 +471,7 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
         insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
         contentPadding: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: BorderSide(color: AppColors.border.withValues(alpha: .6))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: BorderSide(color: AppColors.border.withValues(alpha: .6))),
         content: SizedBox(
           width: 420,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -487,7 +487,7 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
                     child: Icon(ic, size: 23, color: base),
                   ),
                   const SizedBox(height: 12),
-                  Text(tr(title), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.25)),
+                  Text(tr(title), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.25)),
                   if (message != null) ...[
                     const SizedBox(height: 6),
                     Text(tr(message), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 1.55, color: AppColors.muted)),
@@ -495,7 +495,7 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
                   if (details.isNotEmpty)
                     Container(
                       margin: const EdgeInsets.only(top: 12),
-                      decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+                      decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
                       child: Column(children: [
                         for (final (i, x) in details.indexed) ...[
                           if (i > 0) Divider(height: 1, color: AppColors.border.withValues(alpha: .5)),
@@ -540,7 +540,7 @@ Future<bool> confirm(BuildContext context, String title, {String? message, Strin
 
 final _bigPopupButton = ButtonStyle(
   minimumSize: const WidgetStatePropertyAll(Size(44, 48)),
-  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+  shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
 );
 
 /// Blurred page behind a popup (backdrop-blur on the web).
@@ -556,7 +556,7 @@ class SheetHandle extends StatelessWidget {
   const SheetHandle({super.key});
   @override
   Widget build(BuildContext context) => Center(
-        child: Container(width: 40, height: 4, margin: const EdgeInsets.only(top: 10, bottom: 8), decoration: BoxDecoration(color: AppColors.foreground.withValues(alpha: .18), borderRadius: BorderRadius.circular(9))),
+        child: Container(width: 40, height: 4, margin: const EdgeInsets.only(top: 10, bottom: 8), decoration: BoxDecoration(color: AppColors.foreground.withValues(alpha: .18), borderRadius: BorderRadius.circular(8))),
       );
 }
 
@@ -608,7 +608,7 @@ Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) buil
     modalBarrierColor: AppColors.foreground.withValues(alpha: .4),
     clipBehavior: Clip.antiAlias,
     enableDrag: drag,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (c) => UnsavedGuard(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.92),
@@ -627,7 +627,7 @@ class FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 5, top: 12),
-        child: Text(tr(text), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+        child: Text(tr(text), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
       );
 }
 
@@ -639,8 +639,8 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
-        child: Text(tr(text), style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
+        child: Text(tr(text), style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
       );
 }
 
@@ -754,14 +754,82 @@ class AddFab extends StatelessWidget {
       height: 50,
       width: label == null ? 50 : null,
       padding: label == null ? null : const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), gradient: primaryGradient(), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 24, spreadRadius: -6, offset: const Offset(0, 8))]),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: primaryGradient(), boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 24, spreadRadius: -6, offset: const Offset(0, 8))]),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, color: Colors.white, size: 20),
         if (label != null) ...[const SizedBox(width: 8), Text(tr(label!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white))],
       ]),
     );
-    final b = Semantics(button: true, child: GestureDetector(onTap: onPressed, behavior: HitTestBehavior.opaque, child: body));
-    return tooltip == null ? b : Tooltip(message: tooltip!, child: b);
+    final b = Semantics(button: true, label: tooltip, child: GestureDetector(onTap: onPressed, behavior: HitTestBehavior.opaque, child: body));
+    return HideOnScroll(child: tooltip == null ? b : Tooltip(message: tooltip!, child: b));
+  }
+}
+
+/// A floating button never covers an amount: it goes away while the list moves down and comes back on the way up
+/// and at the end (where the list has room for it).
+class HideOnScroll extends StatefulWidget {
+  final Widget child;
+  const HideOnScroll({super.key, required this.child});
+  @override
+  State<HideOnScroll> createState() => _HideOnScrollState();
+}
+
+class _HideOnScrollState extends State<HideOnScroll> {
+  ScrollNotificationObserverState? _page;
+  bool _away = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _page?.removeListener(_moved);
+    _page = ScrollNotificationObserver.maybeOf(context)?..addListener(_moved);
+  }
+
+  @override
+  void dispose() {
+    _page?.removeListener(_moved);
+    super.dispose();
+  }
+
+  void _moved(ScrollNotification n) {
+    if (n is! ScrollUpdateNotification || n.metrics.axis != Axis.vertical) return;
+    final d = n.scrollDelta ?? 0;
+    final away = n.metrics.extentAfter > 40 && n.metrics.extentBefore > 8 && (d.abs() < 1 ? _away : d > 0);
+    if (away != _away && mounted) setState(() => _away = away);
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        ignoring: _away,
+        child: AnimatedSlide(
+          offset: _away ? const Offset(0, 1.6) : Offset.zero,
+          duration: const Duration(milliseconds: 180),
+          child: AnimatedOpacity(opacity: _away ? 0 : 1, duration: const Duration(milliseconds: 180), child: widget.child),
+        ),
+      );
+}
+
+/// One line that gets smaller instead of losing letters: "Complete Sale" on a narrow phone, not "Complet…".
+class FitText extends StatelessWidget {
+  final String text;
+  final TextStyle? style;
+  const FitText(this.text, {super.key, this.style});
+  @override
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, style: style));
+}
+
+/// A row that scrolls sideways: its cut end fades, so it is clear that there is more.
+class FadeEnd extends StatelessWidget {
+  final Widget child;
+  const FadeEnd({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => LinearGradient(begin: rtl ? Alignment.centerRight : Alignment.centerLeft, end: rtl ? Alignment.centerLeft : Alignment.centerRight, colors: const [Colors.black, Colors.black, Colors.transparent], stops: const [0, .93, 1]).createShader(r),
+      child: child,
+    );
   }
 }
 
@@ -774,7 +842,7 @@ class IconTabCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
+        decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .6))),
         child: Row(children: [
           for (final it in items)
             Expanded(
@@ -784,11 +852,11 @@ class IconTabCard extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 160),
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(color: value == it.$1 ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(14), boxShadow: value == it.$1 ? softShadow() : null),
+                  decoration: BoxDecoration(color: value == it.$1 ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(16), boxShadow: value == it.$1 ? softShadow() : null),
                   child: Column(children: [
                     Icon(it.$3, size: 18, color: value == it.$1 ? AppColors.primary : AppColors.muted),
                     const SizedBox(height: 3),
-                    Text(tr(it.$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: value == it.$1 ? AppColors.primary : AppColors.muted)),
+                    Text(tr(it.$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: value == it.$1 ? AppColors.primary : AppColors.muted)),
                   ]),
                 ),
               ),
@@ -810,7 +878,7 @@ class DateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = DateTime.tryParse(value);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (label.isNotEmpty) ...[Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)), const SizedBox(height: 4)],
+      if (label.isNotEmpty) ...[Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, color: AppColors.muted)), const SizedBox(height: 4)],
       InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () async {
@@ -822,7 +890,7 @@ class DateField extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
           child: Row(children: [
-            Expanded(child: Text(d == null ? '—' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}', style: const TextStyle(fontSize: 14.5))),
+            Expanded(child: Text(d == null ? '—' : fmtDate(ymd(d)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15))),
             Icon(Lucide.calendar, size: 15, color: AppColors.foreground),
           ]),
         ),

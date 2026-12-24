@@ -29,7 +29,7 @@ Future<Map<String, dynamic>> stockCountSummary(String id) async {
 Future<(Map<String, dynamic>, List<Map<String, dynamic>>)> _detailData(String id) async =>
     (await stockCountSummary(id), rows(await db.from('stock_count_adjustments').select().eq('session_id', id).order('created_at', ascending: false)));
 
-const _g = Color(0xFF047857), _r = Color(0xFFDC2626);
+const _g = AppColors.success, _r = AppColors.danger;
 
 String _f(dynamic v) {
   final n = (toNum(v) * 100).round() / 100;
@@ -56,10 +56,10 @@ String _at(dynamic v, String f) {
 Widget _mini(String label, String value, {Color? color, bool center = true}) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
         child: Column(crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
-          Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9.5, color: AppColors.muted)),
-          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: color)),
+          Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color)),
         ]),
       ),
     );
@@ -73,7 +73,7 @@ Widget _chip(String label, bool on, VoidCallback f) => GestureDetector(
         margin: const EdgeInsetsDirectional.only(end: 5),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(color: on ? const Color(0x2610B981) : AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(99)),
-        child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: on ? _g : AppColors.muted)),
+        child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: on ? _g : AppColors.muted)),
       ),
     );
 
@@ -140,18 +140,18 @@ class _StockCountScreenState extends State<StockCountScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Active session').toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: .5, fontWeight: FontWeight.w600, color: Color(0xFF059669))),
+              Text(tr('Active session').toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.success)),
               Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              Text('${tr('Started')} ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text('${tr('Started')} ${_at(s['created_at'], 'dd MMM yyyy, hh:mm a')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           TonePill(tr('${s['status']}'.replaceAll('_', ' ')), _g, filled: true),
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: FilledButton.icon(key: const Key('sc-continue'), onPressed: busy ? null : () => _open(s), icon: const Icon(Lucide.circlePlay, size: 16), label: Text(tr('Continue counting'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          Expanded(child: FilledButton.icon(key: const Key('sc-continue'), onPressed: busy ? null : () => _open(s), icon: const Icon(Lucide.circlePlay, size: 16), label: FitText(tr('Continue counting')))),
           const SizedBox(width: 8),
-          Expanded(child: FilledButton(style: solidButton(AppColors.danger), onPressed: busy ? null : () => _end(s), child: Text(tr('End Stock Count'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          Expanded(child: FilledButton(style: solidButton(AppColors.danger), onPressed: busy ? null : () => _end(s), child: FitText(tr('End Stock Count')))),
         ]),
         const SizedBox(height: 8),
         OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: AppColors.muted), onPressed: busy ? null : () => _discard(s), icon: const Icon(Lucide.trash2, size: 16), label: Text(tr('Discard Session'))),
@@ -162,7 +162,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
         const SizedBox(height: 12),
         FilledButton.icon(
           key: const Key('sc-start'),
-          style: solidButton(const Color(0xFF059669)).copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(54))),
+          style: solidButton(AppColors.success).copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(54))),
           onPressed: busy ? null : _start,
           icon: const Icon(Lucide.circlePlay, size: 20),
           label: Text(tr('Start Stock Count'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -171,7 +171,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
 
   Widget _history(Map s) {
     final v = toNum(s['diff_value']);
-    final muted = TextStyle(fontSize: 11, color: AppColors.muted);
+    final muted = TextStyle(fontSize: 12, color: AppColors.muted);
     return Panel(
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.all(12),
@@ -185,8 +185,8 @@ class _StockCountScreenState extends State<StockCountScreen> {
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(tr('Diff').toUpperCase(), style: TextStyle(fontSize: 9.5, color: AppColors.muted)),
-          Text('${v > 0 ? '🟢 +' : v < 0 ? '🔴 ' : '⚪ '}${sar(v.abs())}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: _tone(v) ?? AppColors.muted)),
+          Text(tr('Diff').toUpperCase(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('${v > 0 ? '🟢 +' : v < 0 ? '🔴 ' : '⚪ '}${sar(v.abs())}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _tone(v) ?? AppColors.muted)),
         ]),
         Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
       ]),
@@ -201,8 +201,8 @@ class _StockCountScreenState extends State<StockCountScreen> {
           final active = list.where((s) => s['status'] == 'draft' || s['status'] == 'in_progress').firstOrNull;
           final history = list.where((s) => s['status'] == 'approved' || s['status'] == 'completed').toList();
           return ListView(padding: const EdgeInsets.fromLTRB(14, 10, 14, 24), children: [
-            Row(children: [const Icon(Lucide.package, size: 19, color: Color(0xFF059669)), const SizedBox(width: 8), Expanded(child: Text(tr('Wholesale Stock Count'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700)))]),
-            Text('${tr('Snapshot')} → ${tr('count')} → ${tr('compare')} → ${tr('save history')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Row(children: [const Icon(Lucide.package, size: 19, color: AppColors.success), const SizedBox(width: 8), Expanded(child: Text(tr('Wholesale Stock Count'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700)))]),
+            Text('${tr('Snapshot')} → ${tr('count')} → ${tr('compare')} → ${tr('save history')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 8),
             Panel(padding: const EdgeInsets.all(16), child: active == null ? _none() : _active(active)),
             Padding(
@@ -211,7 +211,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
                 Icon(Lucide.history, size: 16, color: AppColors.muted),
                 const SizedBox(width: 6),
                 Expanded(child: Text(tr('Stock Count History'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
-                Text('${history.length} ${tr('sessions')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${history.length} ${tr('sessions')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             if (history.isEmpty) Panel(padding: const EdgeInsets.all(24), child: Text(tr('No completed stock counts yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted))),
@@ -284,17 +284,17 @@ class _SessionDetailsState extends State<_SessionDetails> {
     return Container(
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.all(9),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${a['product_name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            Text('${_f(a['system_qty'])} → ${_f(a['physical_qty'])}${a['reason'] == null ? '' : ' · ${tr('${a['reason']}')}'}', style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+            Text('${_f(a['system_qty'])} → ${_f(a['physical_qty'])}${a['reason'] == null ? '' : ' · ${tr('${a['reason']}')}'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('${q > 0 ? '🟢 +' : '🔴 '}${_f(q.abs())}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c)),
-          Text('${q > 0 ? '+' : '−'}${sar(toNum(a['diff_value']).abs())}', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: c)),
+          Text('${q > 0 ? '+' : '−'}${sar(toNum(a['diff_value']).abs())}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)),
         ]),
       ]),
     );
@@ -325,26 +325,26 @@ class _SessionDetailsState extends State<_SessionDetails> {
                 Container(
                   margin: const EdgeInsets.only(top: 14),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color(0x0DF59E0B), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x4DF59E0B))),
+                  decoration: BoxDecoration(color: const Color(0x0DF59E0B), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x4DF59E0B))),
                   child: s['stock_applied'] == true
                       ? Row(children: [
                           const Icon(Lucide.circleCheck, size: 16, color: _g),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(tr('Stock Already Applied'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _g)),
-                              if (s['stock_applied_at'] != null) Text(_at(s['stock_applied_at'], 'dd MMM yyyy, hh:mm a'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                              Text(tr('Stock Already Applied'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _g)),
+                              if (s['stock_applied_at'] != null) Text(_at(s['stock_applied_at'], 'dd MMM yyyy, hh:mm a'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                             ]),
                           ),
                         ])
                       : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Text(tr('Recovery: update the current Wholesale stock using the counted quantities from this session. History is not changed.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                          Text(tr('Recovery: update the current Wholesale stock using the counted quantities from this session. History is not changed.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           const SizedBox(height: 8),
-                          FilledButton.icon(style: solidButton(const Color(0xFFD97706)), onPressed: busy ? null : _apply, icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Apply This Stock Count'))),
+                          FilledButton.icon(style: solidButton(AppColors.warning), onPressed: busy ? null : _apply, icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Apply This Stock Count'))),
                         ]),
                 ),
               const SizedBox(height: 18),
-              Row(children: [const Expanded(child: SmallCaps('Product Differences')), Text('${list.length}', style: TextStyle(fontSize: 11, color: AppColors.muted))]),
+              Row(children: [const Expanded(child: SmallCaps('Product Differences')), Text('${list.length}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
               const SizedBox(height: 8),
               Wrap(runSpacing: 5, children: [
                 for (final (k, l) in [('changed', '${tr('Changed')} (${adj.length})'), ('missing', '🔴 ${tr('Missing')} ($less)'), ('extra', '🟢 ${tr('Extra')} ($more)')]) _chip(l, filter == k, () => setState(() => filter = k)),
@@ -354,7 +354,7 @@ class _SessionDetailsState extends State<_SessionDetails> {
                 Container(
                   margin: const EdgeInsets.only(top: 6),
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                   child: Text(tr(adj.isEmpty ? 'No differences — stock matched the snapshot exactly.' : 'Nothing to show for this filter.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)),
                 ),
               for (final a in list) _diff(a),
@@ -560,7 +560,7 @@ class _StockCountSessionState extends State<StockCountSession> {
         ]),
         actions: [
           OutlinedButton(onPressed: () => Navigator.pop(d), child: Text(tr('Cancel'))),
-          if (AppSession.instance.access!.isAdmin) FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Approve Stock Count'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          if (AppSession.instance.access!.isAdmin) FilledButton(onPressed: () => Navigator.pop(d, true), child: FitText(tr('Approve Stock Count'))),
         ],
       ),
     );
@@ -626,7 +626,7 @@ class _StockCountSessionState extends State<StockCountSession> {
           constraints: const BoxConstraints(minWidth: 62),
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
-          child: Column(children: [Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 8, color: AppColors.muted)), Text(v, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: color))]),
+          child: Column(children: [Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 12, color: AppColors.muted)), Text(v, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color))]),
         );
     return Panel(
       margin: const EdgeInsets.only(top: 4),
@@ -671,7 +671,7 @@ class _StockCountSessionState extends State<StockCountSession> {
               focusNode: codeFocus,
               onSubmitted: _found,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(prefixIcon: const Icon(Lucide.scanLine, size: 16, color: Color(0xFF059669)), hintText: tr('Scan or type barcode'), contentPadding: const EdgeInsets.symmetric(vertical: 10)),
+              decoration: InputDecoration(prefixIcon: const Icon(Lucide.scanLine, size: 16, color: AppColors.success), hintText: tr('Scan or type barcode'), contentPadding: const EdgeInsets.symmetric(vertical: 10)),
             ),
           ),
           const SizedBox(width: 6),
@@ -695,11 +695,11 @@ class _StockCountSessionState extends State<StockCountSession> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(99)),
-              child: Row(children: [Icon(blind ? Lucide.eyeOff : Lucide.eye, size: 12, color: AppColors.muted), const SizedBox(width: 4), Text('${tr('Blind')}: ${blind ? 'ON' : 'OFF'}', style: TextStyle(fontSize: 11, color: AppColors.muted))]),
+              child: Row(children: [Icon(blind ? Lucide.eyeOff : Lucide.eye, size: 12, color: AppColors.muted), const SizedBox(width: 4), Text('${tr('Blind')}: ${blind ? 'ON' : 'OFF'}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
             ),
           ),
         ]),
-        if (message != null) Container(width: double.infinity, margin: const EdgeInsets.only(top: 5), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(6)), child: Text(message!, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+        if (message != null) Container(width: double.infinity, margin: const EdgeInsets.only(top: 5), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(8)), child: Text(message!, style: TextStyle(fontSize: 12, color: AppColors.muted))),
       ]);
 
   @override
@@ -711,8 +711,8 @@ class _StockCountSessionState extends State<StockCountSession> {
         titleSpacing: 0,
         leading: IconButton(tooltip: tr('Back'), icon: const Icon(Lucide.arrowLeft, size: 18), onPressed: () => Navigator.maybePop(context)),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${session?['name'] ?? tr('Loading…')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
-          Text('${tr('${session?['status'] ?? ''}'.replaceAll('_', ' '))}${blind ? ' · ${tr('Blind')}' : ''}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text('${session?['name'] ?? tr('Loading…')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text('${tr('${session?['status'] ?? ''}'.replaceAll('_', ' '))}${blind ? ' · ${tr('Blind')}' : ''}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
         actions: [
           if (!readonly && AppSession.instance.access!.isAdmin) _small(Lucide.rotateCcw, 'Reset', _reset),
@@ -803,8 +803,8 @@ class _CountRowState extends State<_CountRow> {
   Widget build(BuildContext context) {
     final it = widget.item, done = it['physical_qty'] != null;
     final diff = done ? toNum(it['physical_qty']) - toNum(it['frozen_qty']) : 0;
-    final muted = TextStyle(fontSize: 10.5, color: AppColors.muted), strong = TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.foreground);
-    Widget tag(String t, Color c) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: c.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)), child: Text(t, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: c)));
+    final muted = TextStyle(fontSize: 12, color: AppColors.muted), strong = TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.foreground);
+    Widget tag(String t, Color c) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: c.withValues(alpha: .13), borderRadius: BorderRadius.circular(99)), child: Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)));
     return Panel(
       margin: const EdgeInsets.symmetric(vertical: 3),
       padding: const EdgeInsets.fromLTRB(10, 7, 7, 7),

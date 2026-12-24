@@ -34,7 +34,7 @@ class SarText extends StatelessWidget {
   Widget build(BuildContext context) => Text.rich(
         TextSpan(children: [
           TextSpan(text: 'SAR  ', style: TextStyle(fontSize: (size * .62).clamp(9, 12).toDouble(), fontWeight: FontWeight.w500, letterSpacing: .4, color: AppColors.muted)),
-          TextSpan(text: signedMoney(value, whole: whole ?? size >= 20, plus: sign), style: TextStyle(fontSize: size, fontWeight: weight, letterSpacing: -.3, color: color ?? AppColors.foreground)),
+          TextSpan(text: signedMoney(value, whole: whole ?? false, plus: sign), style: TextStyle(fontSize: size, fontWeight: weight, letterSpacing: -.3, color: color ?? AppColors.foreground)),
         ]),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -56,7 +56,7 @@ Future<T?> showEntryPopup<T>(BuildContext context, {required String title, requi
               padding: const EdgeInsets.all(16),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.3))),
+                  Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.3))),
                   RoundClose(onTap: () => Navigator.maybePop(c)),
                 ]),
                 const SizedBox(height: 4),
@@ -125,7 +125,7 @@ class PopRow extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: child ?? Text(text ?? '—', textAlign: TextAlign.right, style: TextStyle(fontSize: 13.5, fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
+              child: child ?? Text(text ?? '—', textAlign: TextAlign.right, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w400)),
             ),
           ),
         ]),
@@ -167,7 +167,7 @@ class SarField extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(8)),
-                child: Text('SAR', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: .4, color: AppColors.primary)),
+                child: Text('SAR', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: .4, color: AppColors.primary)),
               ),
             ),
           ),
@@ -182,7 +182,7 @@ class FormLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 5),
-        child: Text(tr(text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+        child: Text(tr(text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted)),
       );
 }
 
@@ -193,14 +193,14 @@ class FileBox extends StatelessWidget {
   const FileBox({super.key, required this.fileName, required this.onTap});
   @override
   Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 13),
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
           child: Row(children: [
-            Text(tr('Choose file'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+            Text(tr('Choose file'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
             const SizedBox(width: 8),
             Expanded(child: Text(fileName ?? tr('No file chosen'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15))),
           ]),
@@ -224,7 +224,7 @@ PopupMenuItem<String> menuItem(String value, IconData icon, String label, {bool 
 PopupMenuItem<String> menuHeading(String label) => PopupMenuItem(
       enabled: false,
       height: 28,
-      child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
+      child: Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
     );
 
 /// Round tint with the first letter of a name.
@@ -284,7 +284,7 @@ class ChoicePill extends StatelessWidget {
           child: DefaultTextStyle.merge(
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600, color: selected ? Colors.white : AppColors.muted),
+            style: TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600, color: selected ? Colors.white : AppColors.muted),
             child: IconTheme.merge(data: IconThemeData(size: 14, color: selected ? Colors.white : AppColors.muted), child: avatar == null ? label : Row(mainAxisSize: MainAxisSize.min, children: [avatar!, const SizedBox(width: 5), Flexible(child: label)])),
           ),
         ),
@@ -461,7 +461,7 @@ class SheetDialog extends StatelessWidget {
   const SheetDialog({super.key, this.icon, this.title, this.content, this.actions});
   @override
   Widget build(BuildContext context) {
-    final buttons = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(44, 48)), shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))));
+    final buttons = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(44, 48)), shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))));
     final t = Theme.of(context);
     return UnsavedGuard(child: PopupBlur(
       child: AnimatedPadding(
@@ -472,7 +472,7 @@ class SheetDialog extends StatelessWidget {
           child: Material(
             color: AppColors.card,
             clipBehavior: Clip.antiAlias,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -530,7 +530,7 @@ class SmallCaps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? AppColors.muted;
-    final t = Text(tr(text).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: .5, fontWeight: FontWeight.w600, color: c));
+    final t = Text(tr(text).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: c));
     return icon == null ? t : Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 12, color: c), const SizedBox(width: 4), Flexible(child: t)]);
   }
 }
@@ -572,7 +572,7 @@ class TonePill extends StatelessWidget {
         decoration: BoxDecoration(color: filled ? color.withValues(alpha: .15) : null, borderRadius: BorderRadius.circular(99), border: Border.all(color: color.withValues(alpha: filled ? .1 : .4))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[Icon(icon, size: 11, color: color), const SizedBox(width: 3)],
-          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, height: 1.25, fontWeight: FontWeight.w600, color: color))),
+          Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.25, fontWeight: FontWeight.w600, color: color))),
         ]),
       );
 }
@@ -598,7 +598,7 @@ class CardPopup extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
               decoration: BoxDecoration(border: Border(bottom: line)),
               child: Row(children: [
-                Expanded(child: DefaultTextStyle.merge(style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -.3, color: AppColors.foreground), child: title)),
+                Expanded(child: DefaultTextStyle.merge(style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.3, color: AppColors.foreground), child: title)),
                 const SizedBox(width: 8),
                 RoundClose(onTap: () => Navigator.maybePop(context)),
               ]),
@@ -653,7 +653,7 @@ class IconStat extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Row(children: [
         if (wide) ...[
-          Container(width: 32, height: 32, decoration: BoxDecoration(color: tone?.withValues(alpha: .1) ?? AppColors.soft, borderRadius: BorderRadius.circular(11)), child: Icon(icon, size: 17, color: tone ?? AppColors.muted)),
+          Container(width: 32, height: 32, decoration: BoxDecoration(color: tone?.withValues(alpha: .1) ?? AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Icon(icon, size: 17, color: tone ?? AppColors.muted)),
           const SizedBox(width: 8),
         ],
         Expanded(
@@ -690,7 +690,7 @@ class SwitchRow extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     DefaultTextStyle.merge(style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), child: title),
-                    if (subtitle != null) DefaultTextStyle.merge(style: TextStyle(fontSize: 11, color: AppColors.muted), child: subtitle!),
+                    if (subtitle != null) DefaultTextStyle.merge(style: TextStyle(fontSize: 12, color: AppColors.muted), child: subtitle!),
                   ]),
                 ),
                 const SizedBox(width: 6),
@@ -721,7 +721,7 @@ class CountChip extends StatelessWidget {
         margin: const EdgeInsetsDirectional.only(end: 6),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(color: on ? bg : AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? bg : AppColors.border)),
-        child: Text.rich(TextSpan(style: TextStyle(fontSize: 11.5, fontWeight: dark ? FontWeight.w600 : FontWeight.w500, color: c), children: [TextSpan(text: '${tr(label)} '), TextSpan(text: '($count)', style: TextStyle(color: (c ?? AppColors.foreground).withValues(alpha: .7)))])),
+        child: Text.rich(TextSpan(style: TextStyle(fontSize: 12, fontWeight: dark ? FontWeight.w600 : FontWeight.w500, color: c), children: [TextSpan(text: '${tr(label)} '), TextSpan(text: '($count)', style: TextStyle(color: (c ?? AppColors.foreground).withValues(alpha: .7)))])),
       ),
     );
   }
@@ -754,7 +754,7 @@ class EqualChoices extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: solid && value == x.$1 && UiPrefs.instance.aurora ? primaryGradient() : null,
                         color: value != x.$1 ? AppColors.card : solid ? (UiPrefs.instance.aurora ? null : AppColors.primary) : AppColors.primary.withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: value == x.$1 ? AppColors.primary : AppColors.border),
                       ),
                       child: Text(tr(x.$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: value != x.$1 ? AppColors.muted : solid ? Colors.white : AppColors.primary)),
@@ -776,13 +776,13 @@ class NumberStrip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
-        decoration: BoxDecoration(color: (color ?? AppColors.primary).withValues(alpha: .1), borderRadius: BorderRadius.circular(13)),
+        decoration: BoxDecoration(color: (color ?? AppColors.primary).withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           for (final c in cells)
             Expanded(
               child: Column(children: [
-                Text(tr(c.$1), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
-                Text(c.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color)),
+                Text(tr(c.$1), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(c.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
               ]),
             ),
         ]),
@@ -860,7 +860,7 @@ class _PickListState extends State<_PickList> {
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 14, 8),
         child: Row(children: [
-          Expanded(child: Text(tr(widget.title), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 17, fontWeight: FontWeight.w700))),
+          Expanded(child: Text(tr(widget.title), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w700))),
           RoundClose(onTap: () => Navigator.maybePop(context)),
         ]),
       ),
@@ -976,7 +976,7 @@ Future<String?> pickOne(BuildContext context, List<(String, IconData, String)> o
               if (i > 0) const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(76), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(76), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                   onPressed: () => Navigator.pop(c, o.$1),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(o.$2, size: 22, color: AppColors.primary), const SizedBox(height: 6), Text(tr(o.$3), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))]),
                 ),
@@ -998,7 +998,7 @@ class MoneyStrip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: flat
             ? BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: AppColors.border)))
-            : BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+            : BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, c) in cells.indexed) ...[
@@ -1007,7 +1007,7 @@ class MoneyStrip extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr(c.$1), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(tr(c.$1), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 5),
                     Money(c.$2, size: 14.5, color: c.$3),
                   ]),
@@ -1068,11 +1068,11 @@ class InOutTiles extends StatelessWidget {
     return Expanded(
       child: InkWell(
         key: Key('seg-${o.$1}'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => onChanged(o.$1),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
-          decoration: BoxDecoration(color: on ? tone.withValues(alpha: .08) : null, borderRadius: BorderRadius.circular(14), border: Border.all(color: on ? tone : AppColors.border)),
+          decoration: BoxDecoration(color: on ? tone.withValues(alpha: .08) : null, borderRadius: BorderRadius.circular(16), border: Border.all(color: on ? tone : AppColors.border)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 16, color: on ? tone : AppColors.muted),
             const SizedBox(width: 7),
@@ -1102,9 +1102,9 @@ class IconFact extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 14, color: AppColors.muted),
           const SizedBox(width: 6),
-          Text(tr(label), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+          Text(tr(label), style: TextStyle(fontSize: 13, color: AppColors.muted)),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500))),
+          Expanded(child: Text(text, textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))),
         ]),
       );
 }
@@ -1124,7 +1124,7 @@ class MoneyHead extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(11)),
+          decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
           child: Icon(isIn ? Lucide.circleArrowDown : Lucide.circleArrowUp, size: 17, color: c),
         ),
         const SizedBox(width: 9),
@@ -1157,7 +1157,7 @@ class InfoGrid extends StatelessWidget {
                   child: n >= facts.length
                       ? const SizedBox()
                       : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(tr(facts[n].$1), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                          Text(tr(facts[n].$1), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           const SizedBox(height: 2),
                           Text(facts[n].$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                         ]),
@@ -1177,7 +1177,7 @@ class CheckLine extends StatelessWidget {
   const CheckLine(this.text, this.value, this.onChanged, {super.key, this.sub});
   @override
   Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         onTap: onChanged == null ? null : () => onChanged!(!value),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
@@ -1185,14 +1185,14 @@ class CheckLine extends StatelessWidget {
             Container(
               width: 18,
               height: 18,
-              decoration: BoxDecoration(color: value ? AppColors.primary.withValues(alpha: onChanged == null ? .4 : 1) : null, borderRadius: BorderRadius.circular(5), border: Border.all(color: value ? Colors.transparent : AppColors.muted.withValues(alpha: .6))),
+              decoration: BoxDecoration(color: value ? AppColors.primary.withValues(alpha: onChanged == null ? .4 : 1) : null, borderRadius: BorderRadius.circular(4), border: Border.all(color: value ? Colors.transparent : AppColors.muted.withValues(alpha: .6))),
               child: value ? const Icon(Lucide.check, size: 13, color: Colors.white) : null,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(text, style: const TextStyle(fontSize: 13.5)),
-                if (sub != null) Text(sub!, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(text, style: const TextStyle(fontSize: 14)),
+                if (sub != null) Text(sub!, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
           ]),
@@ -1212,7 +1212,7 @@ Future<String?> askOpeningBalance(BuildContext context, String monthKey, double 
         TextFormField(initialValue: monthKey.substring(0, 7), enabled: false),
         const SizedBox(height: 14),
         SarField('Amount (SAR)', ctl),
-        if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr(note), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+        if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr(note), style: TextStyle(fontSize: 12, color: AppColors.muted))),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),

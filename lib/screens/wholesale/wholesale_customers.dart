@@ -1,6 +1,6 @@
 part of 'wholesale_screen.dart';
 
-const _rose = Color(0xFFE11D48), _green = Color(0xFF059669), _amber = Color(0xFFB45309);
+const _rose = AppColors.danger, _green = AppColors.success, _amber = AppColors.warning;
 
 // ---------------- Payment In (pos-payment-in-dialog.tsx) ----------------
 Future<bool> paymentInDialog(BuildContext context, SdPerms sd, {Map<String, dynamic>? customer}) async {
@@ -107,7 +107,7 @@ class _PaymentInState extends State<_PaymentIn> {
             Text('${x['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
             Wrap(spacing: 6, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              if ('${x['phone'] ?? ''}'.isNotEmpty) Text('${x['phone']}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              if ('${x['phone'] ?? ''}'.isNotEmpty) Text('${x['phone']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               if (due != null) TonePill('${tr('Due')}: ${sar(due)}', due > 0 ? _rose : _green),
             ]),
           ]),
@@ -130,7 +130,7 @@ class _PaymentInState extends State<_PaymentIn> {
             Container(
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
               child: Column(children: [
                 _pair('Current due', sar(due)),
                 if (amount.text.isNotEmpty) ...[Divider(height: 9, color: AppColors.border), _pair('After this payment', sar(left), color: left > 0 ? _rose : _green)],
@@ -170,7 +170,7 @@ class _PaymentInState extends State<_PaymentIn> {
             Container(
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(color: _amber.withValues(alpha: .08), borderRadius: BorderRadius.circular(10), border: Border.all(color: _amber.withValues(alpha: .35))),
+              decoration: BoxDecoration(color: _amber.withValues(alpha: .08), borderRadius: BorderRadius.circular(12), border: Border.all(color: _amber.withValues(alpha: .35))),
               child: Row(children: [const Icon(Lucide.circleAlert, size: 14, color: _amber), const SizedBox(width: 6), Expanded(child: Text(tr('Payment exceeds current due — customer will have credit balance.'), style: const TextStyle(fontSize: 12, color: _amber)))]),
             ),
         ]),
@@ -185,7 +185,7 @@ class _PaymentInState extends State<_PaymentIn> {
 
 Widget _pair(String l, String v, {Color? color}) => Row(children: [
       Expanded(child: Text(tr(l), style: TextStyle(fontSize: 12, color: AppColors.muted))),
-      Text(v, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+      Text(v, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color)),
     ]);
 
 // ---------------- Customer advances (customer-advances-dialog.tsx) ----------------
@@ -432,7 +432,7 @@ class PaymentsTab extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Record customer payment'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                Text(tr('Apply a payment against open dues or as advance.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(tr('Apply a payment against open dues or as advance.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(width: 10),
@@ -481,7 +481,7 @@ class _CustomersTabState extends State<CustomersTab> {
         const SizedBox(width: 8),
         Expanded(child: IconStat(Lucide.circleAlert, 'With due', '${owing.length}', tone: owing.isEmpty ? null : _rose)),
         const SizedBox(width: 8),
-        Expanded(child: IconStat(Lucide.wallet, 'Total due', sar(sum, decimals: false), tone: sum > 0 ? _rose : null)),
+        Expanded(child: IconStat(Lucide.wallet, 'Total due', sar(sum), tone: sum > 0 ? _rose : null)),
       ]),
       const SizedBox(height: 12),
       TextField(key: const Key('cust-filter'), decoration: InputDecoration(hintText: tr('Search by name, phone or alias…')), onChanged: (v) => setState(() => q = v.trim().toLowerCase())),
@@ -524,7 +524,7 @@ class _CustomersTabState extends State<CustomersTab> {
         _k.currentState?.reload();
       },
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Icon(Lucide.users, size: 19, color: AppColors.primary)),
+        Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(Lucide.users, size: 19, color: AppColors.primary)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -691,7 +691,7 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
   Widget _kv(String l, dynamic v) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(l), Text(sar(v), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))]),
         ),
       );
@@ -699,15 +699,15 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
   Widget _mini(String l, double? v, {Color? color}) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .6), borderRadius: BorderRadius.circular(10)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(l), Text(v == null ? '…' : num2(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color))]),
+          decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .6), borderRadius: BorderRadius.circular(12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(l), Text(v == null ? '…' : num2(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color))]),
         ),
       );
 
   Widget _tile(String key, IconData i, String l, VoidCallback? f, {bool danger = false, bool on = false}) => Expanded(
         child: Material(
           color: on ? AppColors.primary.withValues(alpha: .05) : AppColors.card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: danger ? _rose.withValues(alpha: .35) : on ? AppColors.primary.withValues(alpha: .5) : AppColors.border)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: danger ? _rose.withValues(alpha: .35) : on ? AppColors.primary.withValues(alpha: .5) : AppColors.border)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: Key('cust-act-$key'),
@@ -717,7 +717,7 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
               child: Column(children: [
                 Icon(i, size: 17, color: danger ? _rose : on ? AppColors.primary : null),
                 const SizedBox(height: 4),
-                Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: danger ? _rose : on ? AppColors.primary : null)),
+                Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: danger ? _rose : on ? AppColors.primary : null)),
               ]),
             ),
           ),
@@ -759,16 +759,16 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                       gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.primary.withValues(alpha: .15), AppColors.primary.withValues(alpha: .05)]),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       SmallCaps('Current due', color: AppColors.primary),
-                      Text(sar(due), style: TextStyle(fontSize: 29, height: 1.25, fontWeight: FontWeight.w700, color: due > 0 ? _rose : const Color(0xFF047857))),
+                      Text(sar(due), style: TextStyle(fontSize: 28, height: 1.25, fontWeight: FontWeight.w700, color: due > 0 ? _rose : AppColors.success)),
                       const SizedBox(height: 8),
-                      Row(children: [_mini('Opening', toNum(x['opening_due']).toDouble()), gap, _mini('Total sales', bal?.totalSales), gap, _mini('Total paid', bal?.totalPaid, color: const Color(0xFF047857))]),
+                      Row(children: [_mini('Opening', toNum(x['opening_due']).toDouble()), gap, _mini('Total sales', bal?.totalSales), gap, _mini('Total paid', bal?.totalPaid, color: AppColors.success)]),
                       const SizedBox(height: 8),
-                      Text('${tr('Last payment')}: ${lastPaid ?? '—'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text('${tr('Last payment')}: ${lastPaid ?? '—'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                   const SizedBox(height: 12),
@@ -805,7 +805,7 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
                         Container(
                           margin: const EdgeInsets.only(top: 6),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(10)),
+                          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12)),
                           child: Text('${x['notes']}', style: const TextStyle(fontSize: 12)),
                         ),
                     ],
@@ -818,7 +818,7 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
                         Expanded(child: Labeled(tr('Credit limit'), child: TextField(controller: limit, keyboardType: decimals))),
                       ]),
                       const SizedBox(height: 4),
-                      Text(tr(canOpening ? 'Receivable auto-recalculates' : 'Admin/manager only'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                      Text(tr(canOpening ? 'Receivable auto-recalculates' : 'Admin/manager only'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ] else
                       Row(children: [_kv('Opening balance', x['opening_due']), gap, _kv('Credit limit', x['credit_limit'])]),
                   ]),
@@ -832,7 +832,7 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                               decoration: BoxDecoration(color: have.contains(k) ? color.withValues(alpha: .15) : null, borderRadius: BorderRadius.circular(99), border: Border.all(color: have.contains(k) ? color.withValues(alpha: .3) : AppColors.border)),
-                              child: Text(tr(l), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: have.contains(k) ? color : AppColors.muted)),
+                              child: Text(tr(l), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: have.contains(k) ? color : AppColors.muted)),
                             ),
                           ),
                     ]),

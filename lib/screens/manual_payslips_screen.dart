@@ -191,7 +191,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Manual pay slips')),
-          Text('${slipMonthLabel(widget.month)} · ${current != null ? '${tr('list')}: ${current!['title']} · ${tr('saved')} ✓' : tr('not saved yet')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text('${slipMonthLabel(widget.month)} · ${current != null ? '${tr('list')}: ${current!['title']} · ${tr('saved')} ✓' : tr('not saved yet')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
         actions: [
           PopupMenuButton<String>(
@@ -305,7 +305,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
             padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${(b['title'] ?? '').toString().isEmpty ? b['month'] : b['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text('${_rowsOf(b).where((r) => r['name']!.trim().isNotEmpty).length} ${tr('slips')} · ${b['month']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(child: FilledButton.icon(onPressed: () => _nextMonth(b), icon: const Icon(Lucide.calendarDays, size: 16), label: Text(tr('Next month')))),
@@ -336,9 +336,9 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
           child: Tooltip(
             message: tr(tip),
             child: InkWell(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(8),
               onTap: onTap,
-              child: Container(width: 34, height: 34, decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), border: Border.all(color: AppColors.border)), child: Icon(icon, size: 16, color: c ?? AppColors.foreground)),
+              child: Container(width: 34, height: 34, decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)), child: Icon(icon, size: 16, color: c ?? AppColors.foreground)),
             ),
           ),
         );
@@ -353,16 +353,16 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(nm.isEmpty ? tr('New employee') : nm, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              Text(sub.isEmpty ? tr('tap to fill details') : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(sub.isEmpty ? tr('tap to fill details') : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
           has
               ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(_m(net(r)), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  Text(still > 0 ? '${tr('due')} ${_m(still)}' : tr('no due'), style: TextStyle(fontSize: 10.5, color: still > 0 ? AppColors.danger : AppColors.success)),
+                  Text(still > 0 ? '${tr('due')} ${_m(still)}' : tr('no due'), style: TextStyle(fontSize: 12, color: still > 0 ? AppColors.danger : AppColors.success)),
                 ])
-              : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'), style: const TextStyle(fontSize: 10.5, color: AppColors.warning)),
+              : Text(_n(r['prev']) != 0 ? '${tr('old due')} ${_m(_n(r['prev']))}' : tr('amounts empty'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
         ]),
         const SizedBox(height: 8),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -483,7 +483,7 @@ class _SlipEditorState extends State<_SlipEditor> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
             child: Row(children: [
-              Expanded(child: Text(tr('Cash in envelope'), style: const TextStyle(fontSize: 13.5, color: Colors.white))),
+              Expanded(child: Text(tr('Cash in envelope'), style: const TextStyle(fontSize: 14, color: Colors.white))),
               Text('SAR ${_m(net)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
             ]),
           ),

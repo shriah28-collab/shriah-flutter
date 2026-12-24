@@ -137,7 +137,7 @@ class _ReportSheetState extends State<_ReportSheet> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(x.$1).toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, color: AppColors.muted)),
+            Text(tr(x.$1).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .6, color: AppColors.muted)),
             const SizedBox(height: 4),
             SarText(x.$2, size: 16, color: x.$1 == 'Plus / Minus' ? (x.$2 >= 0 ? const Color(0xFF10B981) : const Color(0xFFF43F5E)) : null),
           ]),
@@ -188,7 +188,7 @@ class _ReportPicture extends StatelessWidget {
   final _Report r;
   const _ReportPicture(this.r);
   static const _ink = Color(0xFF0A0A0A), _mid = Color(0xFF404040), _grey = Color(0xFF737373), _pale = Color(0xFFA3A3A3), _line = Color(0xFFF0F0F0);
-  static const _green = Color(0xFF047857), _red = Color(0xFFB91C1C);
+  static const _green = AppColors.success, _red = AppColors.danger;
 
   @override
   Widget build(BuildContext context) {

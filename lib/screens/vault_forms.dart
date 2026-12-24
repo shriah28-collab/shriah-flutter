@@ -385,9 +385,9 @@ class _VaultCategoriesState extends State<_VaultCategories> {
           Container(
             margin: EdgeInsets.only(bottom: 6, left: c['parent_id'] != null ? 18 : 0),
             padding: const EdgeInsets.fromLTRB(14, 3, 4, 3),
-            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: Row(children: [
-              Expanded(child: Text('${c['name']}${c['is_active'] == false ? ' (${tr('archived')})' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: c['is_active'] == false ? AppColors.muted : null))),
+              Expanded(child: Text('${c['name']}${c['is_active'] == false ? ' (${tr('archived')})' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c['is_active'] == false ? AppColors.muted : null))),
               if (c['is_active'] != false) IconButton(icon: const Icon(Lucide.trash2, size: 16, color: AppColors.danger), onPressed: () => _remove(c)) else const SizedBox(height: 44),
             ]),
           ),

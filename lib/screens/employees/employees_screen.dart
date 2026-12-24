@@ -102,7 +102,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.slidersHorizontal, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500))]),
+                sq(Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.slidersHorizontal, size: 16, color: AppColors.foreground), const SizedBox(width: 4), Text(tr('Filter'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))]),
                     onTap: () => _filters(shops, roleRows)),
                 const SizedBox(width: 6),
                 if (a.isAdmin) ...[
@@ -131,7 +131,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     if (a.isAdmin) menuItem('payroll', Lucide.wallet, 'Payroll'),
                     if (a.isAdmin) menuItem('tracking', Lucide.mapPin, 'Live Tracking'),
                   ],
-                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
+                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
                 ),
               ),
               const SizedBox(height: 6),
@@ -150,11 +150,11 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('${e['name']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                        if (e['status'] == 'inactive') Text(tr('Inactive'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                        if (e['status'] == 'inactive') Text(tr('Inactive'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(tr('Outstanding'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                      Text(tr('Outstanding'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       Money(toNum(e['balance']) > 0 ? e['balance'] : 0, size: 14),
                     ]),
                     PopupMenuButton<String>(
@@ -250,8 +250,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
       ];
       await sharePdf('Employee_Balance_${riyadhToday()}.pdf', [
         pdfHeader('Employee Balance Report'),
-        if (l.isEmpty) ptext('No data available.', size: 12) else pdfTable(['#', 'Employee Name', 'Receivable', 'Money Given', 'Outstanding'], body, right: {2, 3, 4}, widths: {0: .5, 1: 3, 2: 1.4, 3: 1.4, 4: 1.4}),
-        if (l.isNotEmpty) pdfSummary([['Total Employees', '${l.length}'], ['Total Receivable', xMoney(r)], ['Total Money Given', xMoney(g)], ['Total Outstanding', xMoney(g - r)]]),
+        if (l.isEmpty) ptext('No data available.', size: 12) else pdfTable(['#', 'Employee Name', 'Received', 'Money Given', 'Outstanding'], body, right: {2, 3, 4}, widths: {0: .5, 1: 3, 2: 1.4, 3: 1.4, 4: 1.4}),
+        if (l.isNotEmpty) pdfSummary([['Total Employees', '${l.length}'], ['Total Received', xMoney(r)], ['Total Money Given', xMoney(g)], ['Total Outstanding', xMoney(g - r)]]),
       ], text: 'Employee Balance Report');
     } catch (e) {
       toastError(e);
@@ -307,7 +307,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                     }(),
               builder: (c, s) => MoneyStrip([('Total Given', s.data?.g, AppColors.danger), ('Total Received', s.data?.r, AppColors.success), ('Outstanding', sumEmployeeOutstanding(emps), null)]),
             ),
-            if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            if (r != null) Text(tr('Given and Received follow the selected period. Outstanding is always the current balance.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]);
         },
       ),
@@ -318,7 +318,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(12)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)), Text('$v', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
       ));
 }
 

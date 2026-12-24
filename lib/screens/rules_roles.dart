@@ -209,9 +209,9 @@ class _RoleEditorState extends State<_RoleEditor> {
         width: 126,
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
         child: Row(children: [
-          Expanded(child: Text(tr(value == 'custom' ? 'Custom' : opts.firstWhere((o) => o.$1 == value, orElse: () => opts.last).$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: color))),
+          Expanded(child: Text(tr(value == 'custom' ? 'Custom' : opts.firstWhere((o) => o.$1 == value, orElse: () => opts.last).$2), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: color))),
           Icon(Lucide.chevronDown, size: 14, color: AppColors.muted),
         ]),
       ),
@@ -231,7 +231,7 @@ class _RoleEditorState extends State<_RoleEditor> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(children: [
                   SizedBox(width: 20, child: detail ? Icon(isOpen ? Lucide.chevronDown : Lucide.chevronRight, size: 16, color: AppColors.muted) : null),
-                  Expanded(child: Text(tr(p.label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(tr(p.label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                 ]),
               ),
             ),
@@ -258,7 +258,7 @@ class _RoleEditorState extends State<_RoleEditor> {
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12)),
                     child: Column(children: [
                       for (final a in f.actions)
                         CheckLine(tr(actionLabel[a] ?? a), keys.contains(featureKey(p, f, a)), (v) => setState(() => v ? keys.addAll([featureKey(p, f, a), pageViewKey(p)]) : keys.remove(featureKey(p, f, a)))),
@@ -313,7 +313,7 @@ class _RoleEditorState extends State<_RoleEditor> {
                       toast('${tr('Copied from')} ${others.firstWhere((x) => '${x['id']}' == id)['name']}');
                     },
               icon: const Icon(Lucide.copy, size: 15),
-              label: Text(tr('Copy from role…'), maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: FitText(tr('Copy from role…')),
             ),
           ),
           TextButton(onPressed: () => setState(() => keys = {}), child: Text(tr('Clear all'))),
@@ -322,7 +322,7 @@ class _RoleEditorState extends State<_RoleEditor> {
         Text(tr('Pick a level for each page. Tap a page to fine-tune parts of it or individual actions.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         const SizedBox(height: 8),
         Container(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
           child: Column(children: [
             for (var i = 0; i < pages.length; i++) ...[if (i > 0) Divider(height: 1, color: AppColors.border.withValues(alpha: .6)), _page(pages[i])],
           ]),
@@ -389,15 +389,15 @@ class _RoleEmployeesState extends State<_RoleEmployees> {
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
               child: u == null || u['isAdmin'] == true
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${e['name']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
-                            Text(sub, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                            Text('${e['name']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                            Text(sub, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         TonePill(tr(u == null ? 'No login' : 'Admin'), u == null ? AppColors.muted : AppColors.primary),

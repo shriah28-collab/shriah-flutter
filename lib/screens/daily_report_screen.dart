@@ -56,7 +56,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.calendar, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.calendar, size: 15, color: AppColors.foreground), const SizedBox(width: 8), Text(fmtDate(date), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))]),
               ),
             ),
             if (tab == 0 && shops.isNotEmpty) ...[
@@ -127,7 +127,7 @@ class _ShopTab extends StatelessWidget {
   Widget _row(String label, num? v) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
-        child: Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 13.5, color: AppColors.muted))), Money(v ?? 0, decimals: true, size: 14)]),
+        child: Row(children: [Expanded(child: Text(tr(label), style: TextStyle(fontSize: 14, color: AppColors.muted))), Money(v ?? 0, decimals: true, size: 14)]),
       );
 
   Widget _card(String name, Map<String, num> s) => Panel(
@@ -149,7 +149,7 @@ class _ShopTab extends StatelessWidget {
           Container(
             margin: const EdgeInsets.symmetric(vertical: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
             child: Row(children: [Expanded(child: Text(tr('Total Sale'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), Money(s['totalSale'], decimals: true, size: 17, color: AppColors.primary)]),
           ),
           _row('Purchase', s['purchase']),
@@ -200,7 +200,7 @@ class _Section extends StatelessWidget {
           const SizedBox(width: 9),
           Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
           const SizedBox(width: 7),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)), child: Text('$count', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: AppColors.muted))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(99)), child: Text('$count', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))),
         ],
         end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
         children: count == 0
@@ -208,7 +208,7 @@ class _Section extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12)),
                   child: Text(tr('No transactions for this date.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ),
               ]
@@ -256,16 +256,16 @@ class _FoldState extends State<_Fold> {
 }
 
 Widget _txn(String title, num amount, String time, String? ref, String? by, String tone, {VoidCallback? onTap}) => InkWell(
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
               const SizedBox(height: 1),
-              Text('$time${ref != null ? ' · $ref' : ''}${by != null ? ' · ${tr('by')} $by' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              Text('$time${ref != null ? ' · $ref' : ''}${by != null ? ' · ${tr('by')} $by' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 10),
@@ -275,7 +275,7 @@ Widget _txn(String title, num amount, String time, String? ref, String? by, Stri
     );
 
 Widget _group(String name, num total, String tone, List<Widget> children) => _Fold(
-      head: [Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)))],
+      head: [Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)))],
       end: Money(total, decimals: true, size: 14, color: _toneColor(tone)),
       children: children,
     );
@@ -308,7 +308,7 @@ class _WholesaleTab extends StatelessWidget {
         final sales = r[0] as List<Map<String, dynamic>>, purchases = r[1] as List<Map<String, dynamic>>, expenses = r[2] as List<Map<String, dynamic>>;
         final names = r[3] as Map<String, String>;
         return ListView(padding: const EdgeInsets.all(12), children: [
-          Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Each row shows name, amount, time, invoice/reference and entry creator'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 6),
           _Section(label: 'Sale', icon: Lucide.trendingUp, total: _sum(sales, 'total'), count: sales.length, tone: 'success', children: [
             MoreRows(count: sales.length, row: (i) {

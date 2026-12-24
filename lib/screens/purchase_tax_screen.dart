@@ -99,7 +99,7 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
         child: Row(children: [
-          Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)), child: Icon(Lucide.receipt, size: 16, color: AppColors.primary)),
+          Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)), child: Icon(Lucide.receipt, size: 16, color: AppColors.primary)),
           const Spacer(),
           const TutorialButton('purchase_tax'),
           const SizedBox(width: 6),
@@ -107,13 +107,13 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
             Container(
               height: 34,
               padding: const EdgeInsets.only(left: 12, right: 4),
-              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: shopId,
                   isDense: true,
                   icon: Icon(Lucide.chevronDown, size: 18, color: AppColors.muted),
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.foreground, fontFamily: UiPrefs.instance.font),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.foreground, fontFamily: UiPrefs.instance.font),
                   items: [for (final s in shops!) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
                   onChanged: (v) => setState(() => shopId = v),
                 ),
@@ -129,7 +129,7 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
               padding: const EdgeInsets.only(right: 6),
               child: InkWell(
                 key: Key('pt-tab-${t[0]}'),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(99),
                 onTap: () => setState(() => tab = t[0]),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -137,13 +137,13 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
                   decoration: BoxDecoration(
                     gradient: tab == t[0] ? primaryGradient() : null,
                     color: tab == t[0] ? null : AppColors.card,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(99),
                     border: tab == t[0] ? null : Border.all(color: AppColors.border),
                   ),
                   child: Row(children: [
                     Icon(tabIcons[t[0]], size: 14, color: tab == t[0] ? Colors.white : AppColors.muted),
                     const SizedBox(width: 5),
-                    Text(tr(t[1]), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: tab == t[0] ? Colors.white : AppColors.foreground)),
+                    Text(tr(t[1]), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tab == t[0] ? Colors.white : AppColors.foreground)),
                   ]),
                 ),
               ),

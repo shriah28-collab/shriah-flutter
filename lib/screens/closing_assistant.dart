@@ -112,7 +112,7 @@ class _ClosingAssistantState extends State<ClosingAssistant> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Closing Assistant'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(tr('Rule-based anomaly check — runs on demand'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(tr('Rule-based anomaly check — runs on demand'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             OutlinedButton(key: const Key('closing-analyze'), onPressed: () => setState(() => findings = widget.analyze()), child: Text(tr(findings == null ? 'Analyze Closing' : 'Re-analyze'))),
@@ -131,7 +131,7 @@ class _ClosingAssistantState extends State<ClosingAssistant> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr(f.title), style: TextStyle(fontWeight: FontWeight.w600, color: _c(f.severity))),
                   if (f.detail != null) Text(f.detail!, style: const TextStyle(fontSize: 12)),
-                  if (f.hint != null) Text(tr(f.hint!), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  if (f.hint != null) Text(tr(f.hint!), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
           ],

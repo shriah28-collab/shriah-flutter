@@ -189,7 +189,7 @@ Future<void> showWholesaleReportExport(BuildContext context) async {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [Icon(Lucide.fileText, color: AppColors.primary), const SizedBox(width: 8), Text(tr('Export Wholesale Report'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))]),
             const SizedBox(height: 4),
-            Text(tr('Generates a single A4 PDF with the Customer Due report and the Product Stock report.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+            Text(tr('Generates a single A4 PDF with the Customer Due report and the Product Stock report.'), style: TextStyle(fontSize: 13, color: AppColors.muted)),
             const SizedBox(height: 14),
             if (res == null)
               GradientButton(tr(loading ? 'Generating…' : 'Generate PDF'), key: const Key('wh-report-gen'), icon: Lucide.fileText, height: 46, onPressed: loading

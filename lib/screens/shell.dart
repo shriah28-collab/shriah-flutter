@@ -247,7 +247,7 @@ class ShellState extends State<Shell> {
               tr(!t.background
                   ? 'Location stops when the phone is locked. Tap Fix and choose "Allow all the time".'
                   : 'Battery saver may stop location when the phone is locked. Tap Fix and allow.'),
-              style: const TextStyle(fontSize: 12.5),
+              style: const TextStyle(fontSize: 13),
             ),
           ),
           TextButton(
@@ -278,7 +278,7 @@ class ShellState extends State<Shell> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 56, height: 56, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), shape: BoxShape.circle), child: Icon(Lucide.mapPin, color: AppColors.primary, size: 28)),
               const SizedBox(height: 12),
-              Text(tr('Location permission required'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              Text(tr('Location permission required'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               Text(tr('Your location is being tracked for work. Please allow location access to continue using the app.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
               if (LocationTracker.instance.permission == LocationPermission.deniedForever) ...[
@@ -303,10 +303,10 @@ class ShellState extends State<Shell> {
       );
 
   static const _tint = {
-    'ai-insights': Color(0xFFF59E0B), 'purchase-tax': Color(0xFFE11D48), 'price-compare': Color(0xFFF97316), 'company-vault': Color(0xFFF59E0B),
+    'ai-insights': Color(0xFFF59E0B), 'purchase-tax': AppColors.danger, 'price-compare': Color(0xFFF97316), 'company-vault': Color(0xFFF59E0B),
     'company-transactions': Color(0xFF0EA5E9), 'ahsan-account': Color(0xFF14B8A6), 'approvals': Color(0xFF10B981), 'employees': Color(0xFF6366F1), 'daily-closing': Color(0xFFF97316),
-    'daily-report': Color(0xFF0EA5E9), 'my-expenses': Color(0xFF8B5CF6), 'monthly-snapshot': Color(0xFF14B8A6), 'profit-summary': Color(0xFF16A34A),
-    'monthly-closing': Color(0xFF64748B), 'settings': Color(0xFFE11D48), 'summary': Color(0xFF14B8A6), 'shop': Color(0xFF0EA5E9),
+    'daily-report': Color(0xFF0EA5E9), 'my-expenses': Color(0xFF8B5CF6), 'monthly-snapshot': Color(0xFF14B8A6), 'profit-summary': AppColors.success,
+    'monthly-closing': Color(0xFF64748B), 'settings': AppColors.danger, 'summary': Color(0xFF14B8A6), 'shop': Color(0xFF0EA5E9),
     'store-admin': Color(0xFF6366F1), 'reports': Color(0xFF8B5CF6),
   };
   bool _wsOpen = false;
@@ -339,7 +339,7 @@ class ShellState extends State<Shell> {
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
                             child: Row(children: [
-                              Expanded(child: Text(tr('Workspace'), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
+                              Expanded(child: Text(tr('Workspace'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
                               Icon(_wsOpen ? Lucide.chevronDown : Lucide.chevronRight, size: 18),
                             ]),
                           ),
@@ -354,7 +354,7 @@ class ShellState extends State<Shell> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(tr('Signed in as'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(tr('Signed in as'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   Text(s.user?.email ?? s.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -382,15 +382,15 @@ class ShellState extends State<Shell> {
     final sel = n.route == _route;
     return InkWell(
       key: Key('nav-${n.route}'),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       onTap: () => go(n.route),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        decoration: BoxDecoration(color: sel ? AppColors.primary.withValues(alpha: .08) : null, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: sel ? AppColors.primary.withValues(alpha: .08) : null, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
           Container(width: 34, height: 34, decoration: BoxDecoration(color: c.withValues(alpha: .15), shape: BoxShape.circle), child: Icon(n.icon, size: 17, color: c)),
           const SizedBox(width: 12),
-          Expanded(child: Text(tr(n.label), style: TextStyle(fontSize: 14.5, fontWeight: sel ? FontWeight.w600 : FontWeight.w500))),
+          Expanded(child: Text(tr(n.label), style: TextStyle(fontSize: 15, fontWeight: sel ? FontWeight.w600 : FontWeight.w500))),
           Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
         ]),
       ),
@@ -411,14 +411,14 @@ class HeaderButton extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tooltip,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: Container(
             width: 38,
             height: 41,
             decoration: BoxDecoration(
               color: shadow || badge == null ? AppColors.card : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: shadow || badge == null ? AppColors.border : Colors.transparent),
               boxShadow: shadow ? softShadow() : null,
             ),
@@ -444,7 +444,7 @@ class FloatingNav extends StatelessWidget {
             margin: const EdgeInsets.fromLTRB(11, 4, 11, 10),
             decoration: BoxDecoration(
               color: AppColors.card.withValues(alpha: .98),
-              borderRadius: BorderRadius.circular(22.5),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(color: AppColors.border),
               boxShadow: [
                 BoxShadow(color: (UiPrefs.instance.aurora ? const Color(0xFF3C1EA0) : Colors.black).withValues(alpha: UiPrefs.instance.aurora ? .3 : .12), blurRadius: 32, spreadRadius: -12, offset: const Offset(0, 12)),
@@ -456,7 +456,7 @@ class FloatingNav extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     key: Key(items[i].key),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(24),
                     onTap: () => onTap(i),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       AnimatedContainer(
@@ -464,14 +464,14 @@ class FloatingNav extends StatelessWidget {
                         width: 37,
                         height: 37,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                           gradient: i == index ? primaryGradient() : null,
                           boxShadow: i == index ? [BoxShadow(color: AppColors.primary.withValues(alpha: .45), blurRadius: 30, spreadRadius: -10, offset: const Offset(0, 10))] : null,
                         ),
                         child: Icon(items[i].icon, size: 21, color: i == index ? Colors.white : AppColors.muted),
                       ),
                       const SizedBox(height: 3),
-                      Text(items[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: i == index ? AppColors.primary : AppColors.muted)),
+                      Text(items[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i == index ? AppColors.primary : AppColors.muted)),
                     ]),
                   ),
                 ),

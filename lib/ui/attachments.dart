@@ -159,14 +159,14 @@ class PickFileRow extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (hasOld && file == null)
         box(Row(children: [
-          Expanded(child: Text(tr('Existing attachment'), style: const TextStyle(fontSize: 12.5))),
+          Expanded(child: Text(tr('Existing attachment'), style: const TextStyle(fontSize: 13))),
           if (onRemoveOld != null) InkWell(onTap: onRemoveOld, child: Padding(padding: const EdgeInsets.all(6), child: Icon(Lucide.x, size: 15, color: AppColors.muted))),
         ])),
       box(
         Row(children: [
           Icon(Lucide.paperclip, size: 15, color: AppColors.muted),
           const SizedBox(width: 8),
-          Expanded(child: Text(file?.name ?? tr('Choose file'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: file == null ? AppColors.muted : null))),
+          Expanded(child: Text(file?.name ?? tr('Choose file'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: file == null ? AppColors.muted : null))),
         ]),
         onTap: () async {
           final f = await pickAttachment(context, allowPdf: allowPdf);
@@ -185,7 +185,7 @@ class PictureFailed extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
         Icon(Lucide.imageOff, size: 18, color: AppColors.muted),
         const SizedBox(width: 8),
-        Expanded(child: Text(tr('The attachment did not load.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        Expanded(child: Text(tr('The attachment did not load.'), style: TextStyle(fontSize: 13, color: AppColors.muted))),
         TextButton(onPressed: onRetry, child: Text(tr('Retry'))),
       ]);
 }

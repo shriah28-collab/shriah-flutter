@@ -165,7 +165,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     'Maintenance': (Lucide.triangleAlert, Color(0xFFF59E0B), 'Temporarily close the website'),
     'Theme': (Lucide.palette, Color(0xFF8B5CF6), 'Colors and look of the website'),
     'Footer Settings': (Lucide.rows2, Color(0xFF0EA5E9), 'Footer links and text'),
-    'Advanced': (Lucide.wrench, Color(0xFFE11D48), 'Import, export and reset'),
+    'Advanced': (Lucide.wrench, AppColors.danger, 'Import, export and reset'),
   };
 
   Widget _section(String title, List<Widget> children) {
@@ -177,12 +177,12 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: Row(children: [
             if (m != null)
-              Container(width: 32, height: 32, decoration: BoxDecoration(color: m.$2.withValues(alpha: .15), borderRadius: BorderRadius.circular(10)), child: Icon(m.$1, size: 16, color: m.$2)),
+              Container(width: 32, height: 32, decoration: BoxDecoration(color: m.$2.withValues(alpha: .15), borderRadius: BorderRadius.circular(12)), child: Icon(m.$1, size: 16, color: m.$2)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr(title), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                if (m != null) Text(tr(m.$3), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(tr(title), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                if (m != null) Text(tr(m.$3), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
           ]),
@@ -209,7 +209,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
           Text(tr(label), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
           const SizedBox(height: 6),
           child,
-          if (hint != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(hint), style: TextStyle(fontSize: 11, color: AppColors.muted))),
+          if (hint != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(hint), style: TextStyle(fontSize: 12, color: AppColors.muted))),
         ]),
       );
 
@@ -292,10 +292,10 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
                 Container(
                   margin: const EdgeInsets.all(12),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.warning.withValues(alpha: .3))),
+                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .3))),
                   child: Text(
                     '${tr('A "Pre-Order" badge is shown on out-of-stock products instead of "Out of Stock". Customers can add up to')} ${d['backorderUnlimited'] == true ? tr('unlimited') : d['backorderMaxQty']} ${tr('pcs when stock is 0.')}',
-                    style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309)),
+                    style: const TextStyle(fontSize: 12, color: AppColors.warning),
                   ),
                 ),
               ],
@@ -375,9 +375,9 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFCD34D))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Lucide.triangleAlert, size: 16, color: Color(0xFF92400E)),
+                const Icon(Lucide.triangleAlert, size: 16, color: AppColors.warning),
                 const SizedBox(width: 8),
-                Expanded(child: Text(tr('Maintenance mode is ON — customers cannot open the website until you turn it off and save.'), style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)))),
+                Expanded(child: Text(tr('Maintenance mode is ON — customers cannot open the website until you turn it off and save.'), style: const TextStyle(fontSize: 12, color: AppColors.warning))),
               ]),
             ),
           _section('Maintenance', [

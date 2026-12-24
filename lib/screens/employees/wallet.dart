@@ -142,13 +142,13 @@ class _MyWalletState extends State<MyWallet> {
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(18), border: Border.all(color: tone.withValues(alpha: .4))),
+              decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: .4))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const SmallCaps('Wallet Balance', icon: Lucide.wallet),
                 const SizedBox(height: 3),
                 Money(t.balance, decimals: true, size: 22, color: tone),
                 const SizedBox(height: 4),
-                Text(tr(good ? 'You are still holding this much company money.' : 'The company owes you this amount.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                Text(tr(good ? 'You are still holding this much company money.' : 'The company owes you this amount.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(height: 8),
@@ -213,7 +213,7 @@ class SquareAct extends StatelessWidget {
   final Color? color;
   const SquareAct(this.icon, this.onTap, {super.key, this.color});
   @override
-  Widget build(BuildContext context) => InkWell(borderRadius: BorderRadius.circular(10), onTap: onTap, child: SizedBox(width: 34, height: 36, child: Icon(icon, size: 15, color: color ?? AppColors.muted)));
+  Widget build(BuildContext context) => InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap, child: SizedBox(width: 34, height: 36, child: Icon(icon, size: 15, color: color ?? AppColors.muted)));
 }
 
 void openWalletDetail(BuildContext context, Map<String, dynamic> r, String who) => showSheet(
@@ -245,7 +245,7 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Flexible(child: Text(who ?? tr(dep ? 'Deposit' : or(r['category'], 'Expense')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+          Flexible(child: Text(who ?? tr(dep ? 'Deposit' : or(r['category'], 'Expense')), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
           if (r['attachment_url'] != null) Padding(padding: const EdgeInsets.only(left: 5), child: Icon(Lucide.paperclip, size: 12, color: AppColors.muted)),
           if (r['status'] == 'pending') Padding(padding: const EdgeInsets.only(left: 6), child: TonePill(tr('Pending'), AppColors.warning, filled: true, icon: Lucide.clock)),
           offlineTagFor(r),
@@ -255,7 +255,7 @@ Widget walletRow(BuildContext context, Map<String, dynamic> r, {VoidCallback? on
           [if (who != null) tr(dep ? 'Deposit' : or(r['category'], 'Expense')), fmtDate(r['txn_date']), if ('${r['note'] ?? ''}'.isNotEmpty) '${r['note']}'].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+          style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
       ]),
     ),
@@ -365,7 +365,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
             const SizedBox(height: 14),
             const FormLabel('Category *'),
             SelectBox(value: category, hint: 'Select category', options: [for (final c in cats) ('${c['name']}', '${c['name']}')], onChanged: (v) => setState(() => category = v)),
-            if (cats.isEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('No active categories. Ask admin to add some in Wallet → ⋮ → Expense Categories.'), style: TextStyle(fontSize: 11, color: AppColors.muted))),
+            if (cats.isEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('No active categories. Ask admin to add some in Wallet → ⋮ → Expense Categories.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
           ],
           const SizedBox(height: 14),
           const FormLabel('Date'),
@@ -474,7 +474,7 @@ class _AllWalletsState extends State<AllWallets> {
               Expanded(
                 child: UiPrefs.instance.aurora ? const SizedBox.shrink() : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr('Employee Wallet'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                  Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(tr('Tracking only — never affects company accounting.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [const SmallCaps('Balance'), Money(t.balance, decimals: true, size: 16, color: t.balance >= 0 ? AppColors.primary : AppColors.danger)]),
@@ -502,7 +502,7 @@ class _AllWalletsState extends State<AllWallets> {
                   menuItem('xlsx', Lucide.fileSpreadsheet, 'Export Excel'),
                   menuItem('share', Lucide.share2, 'Share Report'),
                 ],
-                child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
+                child: Container(width: 34, height: 34, decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)), child: Icon(Lucide.ellipsisVertical, size: 18, color: AppColors.foreground)),
               ),
             ]),
             if (preset == 'custom') ...[
@@ -581,7 +581,7 @@ class _AllWalletsState extends State<AllWallets> {
                               Flexible(child: Text('${em?['name'] ?? 'Unknown'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                               if (w.pending > 0) Padding(padding: const EdgeInsets.only(left: 6), child: TonePill('${w.pending} ${tr('pending')}', AppColors.warning, filled: true, icon: Lucide.clock)),
                             ]),
-                            Text('${em?['shop_name'] ?? '—'} · ${e.value.count} ${tr('in range')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                            Text('${em?['shop_name'] ?? '—'} · ${e.value.count} ${tr('in range')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
@@ -723,10 +723,10 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
             Container(
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
               child: Row(children: [
                 Expanded(child: Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: r['is_active'] == true ? null : AppColors.muted, decoration: r['is_active'] == true ? null : TextDecoration.lineThrough))),
-                Text(tr(r['is_active'] == true ? 'Active' : 'Off'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                Text(tr(r['is_active'] == true ? 'Active' : 'Off'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 SizedBox(
                   height: 36,
                   child: Transform.scale(scale: .75, child: Switch(value: r['is_active'] == true, onChanged: (v) => _do(() => db.from('employee_expense_categories').update({'is_active': v}).eq('id', r['id'])))),

@@ -18,7 +18,7 @@ import '../../ui/kept_pages.dart';
 
 typedef _Row = Map<String, dynamic>;
 
-const _green = Color(0xFF059669), _rose = Color(0xFFE11D48), _amber = Color(0xFFD97706), _orange = Color(0xFFEA580C), _blue = Color(0xFF2563EB), _violet = Color(0xFF7C3AED);
+const _green = AppColors.success, _rose = AppColors.danger, _amber = AppColors.warning, _orange = Color(0xFFEA580C), _blue = Color(0xFF2563EB), _violet = Color(0xFF7C3AED);
 
 bool _active(Map p) => p['is_active'] != false;
 
@@ -28,7 +28,7 @@ String _stockState(Map p) {
   return st < 0 ? 'negative' : st == 0 ? 'zero' : min > 0 && st <= min ? 'low' : 'in';
 }
 
-const _stockLabels = {'in': ('In stock', Color(0xFF047857)), 'low': ('Low', Color(0xFFB45309)), 'zero': ('Zero', Color(0xFFC2410C)), 'negative': ('Negative', Color(0xFFBE123C))};
+const _stockLabels = {'in': ('In stock', AppColors.success), 'low': ('Low', AppColors.warning), 'zero': ('Zero', Color(0xFFC2410C)), 'negative': ('Negative', AppColors.danger)};
 
 Map<String, int> _stockCounts(Iterable<Map> l) {
   final m = {for (final k in _stockLabels.keys) k: 0};
@@ -164,7 +164,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget _tiny(String t, Color c, {bool outline = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         decoration: BoxDecoration(color: outline ? c.withValues(alpha: .1) : c, borderRadius: BorderRadius.circular(99), border: outline ? Border.all(color: c.withValues(alpha: .4)) : null),
-        child: Text(tr(t), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: outline ? c : Colors.white)),
+        child: Text(tr(t), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: outline ? c : Colors.white)),
       );
 
   Widget _card(int i, _Row p, List<_Row> all, List<_Row> cats) {
@@ -174,7 +174,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       if (await productForm(context, all, cats, editing: p)) _reload();
     }
 
-    Widget part(String l, String v, Color c) => Text.rich(TextSpan(style: const TextStyle(fontSize: 11.5), children: [TextSpan(text: '${tr(l)}: ', style: TextStyle(color: AppColors.muted)), TextSpan(text: v, style: TextStyle(fontWeight: FontWeight.w600, color: c))]));
+    Widget part(String l, String v, Color c) => Text.rich(TextSpan(style: const TextStyle(fontSize: 12), children: [TextSpan(text: '${tr(l)}: ', style: TextStyle(color: AppColors.muted)), TextSpan(text: v, style: TextStyle(fontWeight: FontWeight.w600, color: c))]));
     Widget act(IconData ic, String tip, VoidCallback f, {Color? color}) => IconButton(
           tooltip: tr(tip),
           onPressed: f,
@@ -283,7 +283,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                         child: PopupMenuButton<String>(
                           key: const Key('prod-menu'),
                           tooltip: tr('Product actions'),
@@ -320,7 +320,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   Container(
                     margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(color: _rose.withValues(alpha: .05), borderRadius: BorderRadius.circular(10), border: Border.all(color: _rose.withValues(alpha: .3))),
+                    decoration: BoxDecoration(color: _rose.withValues(alpha: .05), borderRadius: BorderRadius.circular(12), border: Border.all(color: _rose.withValues(alpha: .3))),
                     child: Row(children: [
                       Expanded(child: Text('${hidden.length} ${tr('inactive match')}: ${hidden.take(2).map((p) => p['name']).join(', ')}${hidden.length > 2 ? '…' : ''}', style: const TextStyle(fontSize: 12, color: _rose))),
                       TextButton(onPressed: () => setState(() => status = 'inactive'), style: TextButton.styleFrom(minimumSize: const Size(0, 30), foregroundColor: _rose), child: Text(tr('Show'))),
@@ -342,7 +342,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           padding: const EdgeInsets.fromLTRB(14, 0, 14, 90),
                           itemCount: list.length + 1,
                           itemBuilder: (c, i) => i == list.length
-                              ? Padding(padding: const EdgeInsets.all(14), child: Text('${tr('All products loaded')} · ${list.length}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)))
+                              ? Padding(padding: const EdgeInsets.all(14), child: Text('${tr('All products loaded')} · ${list.length}', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)))
                               : _card(i, list[i], all, cats),
                         ),
                 ),
@@ -510,7 +510,7 @@ class _ProductFormState extends State<_ProductForm> {
             Image.network(main, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Lucide.imageOff, color: AppColors.muted))
           else
             Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Lucide.imagePlus, size: 27, color: AppColors.muted), const SizedBox(height: 4), Text(tr('No image yet'), style: TextStyle(fontSize: 12, color: AppColors.muted))]),
-          if (main != null) Positioned(left: 8, top: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .85), borderRadius: BorderRadius.circular(99)), child: Text('★ ${tr('Main')}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)))),
+          if (main != null) Positioned(left: 8, top: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .85), borderRadius: BorderRadius.circular(99)), child: Text('★ ${tr('Main')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)))),
           if (uploading) ColoredBox(color: AppColors.background.withValues(alpha: .7), child: const Loading()),
         ]),
       ),
@@ -530,7 +530,7 @@ class _ProductFormState extends State<_ProductForm> {
       const SizedBox(height: 8),
       Row(children: [b(Lucide.camera, 'Camera', full ? null : () => _addImage('camera')), const SizedBox(width: 8), b(Lucide.upload, 'Gallery', full ? null : () => _addImage('gallery'))]),
       const SizedBox(height: 4),
-      Text('${images.length}/$_maxImages ${tr('images')} · ${tr('Tap a thumbnail to set as main.')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+      Text('${images.length}/$_maxImages ${tr('images')} · ${tr('Tap a thumbnail to set as main.')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ]);
   }
 
@@ -547,7 +547,7 @@ class _ProductFormState extends State<_ProductForm> {
       child: Material(
         color: AppColors.card,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(color: const Color(0x1FF59E0B), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text('⚠️ ${tr('Possible existing products — tap to edit instead')}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Color(0xFFB45309)))),
+          Container(color: const Color(0x1FF59E0B), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text('⚠️ ${tr('Possible existing products — tap to edit instead')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning))),
           for (final p in l)
             InkWell(
               onTap: () {
@@ -562,7 +562,7 @@ class _ProductFormState extends State<_ProductForm> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      Text('${p['item_code'] == null ? tr('No barcode') : '#${p['item_code']}'} • ${tr('Stock')}: ${_n(p['stock'])}${_active(p) ? '' : ' • ${tr('Inactive')}'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text('${p['item_code'] == null ? tr('No barcode') : '#${p['item_code']}'} • ${tr('Stock')}: ${_n(p['stock'])}${_active(p) ? '' : ' • ${tr('Inactive')}'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                 ]),
@@ -636,7 +636,7 @@ class _ProductFormState extends State<_ProductForm> {
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12)),
-          child: Text(tr('Sale price is the final price customers pay — 15% VAT is already included. If you enter SAR 15, the customer sees SAR 15.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          child: Text(tr('Sale price is the final price customers pay — 15% VAT is already included. If you enter SAR 15, the customer sees SAR 15.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ),
       ]),
       bottomNavigationBar: _FormButtons(saveKey: const Key('prod-save'), saving: saving || uploading, onSave: _save),
@@ -780,7 +780,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 child: Row(children: [
                   '${c['icon'] ?? ''}'.startsWith('http')
                       ? _picture('${c['icon']}', 40)
-                      : Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(10)), child: '${c['icon'] ?? ''}'.isEmpty ? Icon(Lucide.tag, size: 16, color: AppColors.primary.withValues(alpha: .6)) : Text('${c['icon']}', maxLines: 1)),
+                      : Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)), child: '${c['icon'] ?? ''}'.isEmpty ? Icon(Lucide.tag, size: 16, color: AppColors.primary.withValues(alpha: .6)) : Text('${c['icon']}', maxLines: 1)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -816,7 +816,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${cat['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              Text('${mine.length} ${tr('products')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text('${mine.length} ${tr('products')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           _btn(Lucide.pencil, () => _edit(cat, total), tip: 'Edit'),
@@ -915,7 +915,7 @@ class _ProductPickerState extends State<_ProductPicker> {
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                              Text('${tr('Stock')}: ${_n(p['stock'])} · ${tr('Sale')}: ${sar(p['price'])}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                              Text('${tr('Stock')}: ${_n(p['stock'])} · ${tr('Sale')}: ${sar(p['price'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                             ]),
                           ),
                         ]),
@@ -1006,7 +1006,7 @@ class _CategoryFormState extends State<_CategoryForm> {
           Labeled(tr('Sort order'), child: TextField(controller: sort, keyboardType: TextInputType.number)),
           Labeled(tr('Smart section (optional)'), child: SelectBox(value: slug, options: [...smart, if (!smart.any((s) => s.$1 == slug)) (slug, slug)], onChanged: (v) => setState(() => slug = v))),
           const SizedBox(height: 4),
-          Text(tr('Products assigned here automatically appear in the matching home section on the customer website.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Products assigned here automatically appear in the matching home section on the customer website.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           SwitchRow(title: Text(tr('Active')), value: active, onChanged: (v) => setState(() => active = v)),
         ]),
       ),
@@ -1058,7 +1058,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               Padding(padding: const EdgeInsets.only(top: 3), child: Wrap(spacing: 12, runSpacing: 2, children: [if ('${p['phone'] ?? ''}'.isNotEmpty) fact(Lucide.phone, p['phone']), if ('${p['address'] ?? ''}'.isNotEmpty) fact(Lucide.mapPin, p['address'])])),
             Wrap(spacing: 12, children: [
               for (final x in [('opening_due', 'Opening Due', _amber), ('opening_advance', 'Advance', _green), ('opening_payable', 'Payable', _rose)])
-                if (toNum(p[x.$1]) > 0) Padding(padding: const EdgeInsets.only(top: 3), child: Text('${tr(x.$2)} ${sar(p[x.$1])}', style: TextStyle(fontSize: 11, color: x.$3))),
+                if (toNum(p[x.$1]) > 0) Padding(padding: const EdgeInsets.only(top: 3), child: Text('${tr(x.$2)} ${sar(p[x.$1])}', style: TextStyle(fontSize: 12, color: x.$3))),
             ]),
           ]),
         ),

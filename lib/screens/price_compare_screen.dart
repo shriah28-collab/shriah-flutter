@@ -198,7 +198,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Lucide.user, size: 12, color: AppColors.muted),
       const SizedBox(width: 3),
-      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted))),
+      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
     ]);
   }
 
@@ -379,10 +379,10 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                       padding: const EdgeInsets.all(6),
                       child: Material(
                         color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         child: InkWell(
                           key: const Key('pc-scan'),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                           onTap: _scan,
                           onLongPress: _multiScan,
                           child: const SizedBox(width: 44, height: 40, child: Icon(Lucide.scanLine, size: 21, color: Colors.white)),
@@ -427,7 +427,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   Widget _titleIcon() => Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)),
+        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
         child: Icon(Lucide.database, size: 20, color: AppColors.primary),
       );
 
@@ -485,11 +485,11 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
       child: Row(children: [
         Icon(heard.isNotEmpty ? Lucide.mic : Lucide.search, size: 15, color: AppColors.muted),
         const SizedBox(width: 6),
-        Expanded(child: Text('${tr(heard.isNotEmpty ? 'Heard' : 'Top result right?')} “$term”', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        Expanded(child: Text('${tr(heard.isNotEmpty ? 'Heard' : 'Top result right?')} “$term”', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: AppColors.muted))),
         IconButton(
           key: const Key('pc-right'),
           tooltip: tr('Right — remember this'),
-          icon: const Text('👍', style: TextStyle(fontSize: 17)),
+          icon: const Text('👍', style: TextStyle(fontSize: 18)),
           onPressed: () {
             remember(first);
             done();
@@ -498,7 +498,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         IconButton(
           key: const Key('pc-wrong'),
           tooltip: tr('Wrong — pick the right one'),
-          icon: const Text('👎', style: TextStyle(fontSize: 17)),
+          icon: const Text('👎', style: TextStyle(fontSize: 18)),
           onPressed: () async {
             final p = await pickPcProduct(context);
             if (p == null || !mounted) return;
@@ -574,12 +574,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
 
   Widget _chip(String s, {Color? bg, Color? fg, double size = 10}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(color: bg ?? AppColors.soft, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: bg ?? AppColors.soft, borderRadius: BorderRadius.circular(8)),
         child: Text(s, maxLines: 1, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: fg ?? AppColors.muted)),
       );
 
   Widget _pcsChip(int? pcs, {double size = 10}) =>
-      pcs == null ? _chip(tr('set pcs/ctn'), bg: const Color(0x26F59E0B), fg: const Color(0xFFB45309), size: size) : _chip('📦 $pcs ${tr('pcs/ctn')}', size: size);
+      pcs == null ? _chip(tr('set pcs/ctn'), bg: const Color(0x26F59E0B), fg: AppColors.warning, size: size) : _chip('📦 $pcs ${tr('pcs/ctn')}', size: size);
 
   Widget _otherChip(String unit, double v, {double size = 10}) => _chip('${unit.toUpperCase()} ${v.toStringAsFixed(2)}', bg: const Color(0x26F97316), fg: _orange, size: size);
 
@@ -587,12 +587,12 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
     final pcs = pcsOf(p), low = lowestOf(raw, pcs), t = _title(p);
     final other = low == null ? null : (low.unit == 'ctn' ? 'pc' : 'ctn');
     final otherV = low == null ? null : convPrice(low.lowest, low.unit, pcs, other!);
-    final small = TextStyle(fontSize: 10.5, color: AppColors.muted);
+    final small = TextStyle(fontSize: 12, color: AppColors.muted);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
         color: AppColors.card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: AppColors.border)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.border)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: Key('pc-${p['id']}'),
@@ -606,9 +606,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text.rich(TextSpan(children: [
                     TextSpan(text: packName(t.main, pcs)),
-                    if (packMismatch('${p['name']}', pcs)) const TextSpan(text: ' ⚠', style: TextStyle(color: Color(0xFFD97706))),
-                  ]), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.2)),
-                  if (t.sub.isNotEmpty) Text(t.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    if (packMismatch('${p['name']}', pcs)) const TextSpan(text: ' ⚠', style: TextStyle(color: AppColors.warning)),
+                  ]), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.2)),
+                  if (t.sub.isNotEmpty) Text(t.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 2),
                   Row(children: [
                     if (low != null) ...[
@@ -627,7 +627,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                         ? Text(tr('No price records yet.'), style: small.copyWith(fontWeight: FontWeight.w600))
                         : Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(11)),
+                            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
                             child: _money(low.lowest, low.unit, 14),
                           ),
                   ]),
@@ -642,9 +642,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
 
   /// "SAR 51.58/ctn"
   Widget _money(num v, String unit, double size) => Text.rich(TextSpan(children: [
-        TextSpan(text: 'SAR ', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary)),
+        TextSpan(text: 'SAR ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
         TextSpan(text: v.toStringAsFixed(2), style: TextStyle(fontSize: size, fontWeight: FontWeight.w800)),
-        TextSpan(text: '/${tr(unit)}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.muted)),
+        TextSpan(text: '/${tr(unit)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
       ]));
 
   void _photo(String url) => showDialog<void>(
@@ -688,13 +688,13 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(CompanyDirectory.instance.label(companyOf(r)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-                          Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                          Text(CompanyDirectory.instance.label(companyOf(r)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                          Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         _money(toNum(r['purchase_price']), r['unit_off'] == true ? 'pc' : 'ctn', 15),
-                        if (r['unit_off'] != true && pcs != null) Text('PC ${(toNum(r['purchase_price']) / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _orange)),
+                        if (r['unit_off'] != true && pcs != null) Text('PC ${(toNum(r['purchase_price']) / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
                       ]),
                     ]),
                   ),
@@ -719,7 +719,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: best ? const Color(0x1A10B981) : AppColors.soft, borderRadius: BorderRadius.circular(size * .3)),
-        child: Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: best ? const Color(0xFF059669) : AppColors.muted)),
+        child: Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: best ? AppColors.success : AppColors.muted)),
       );
 
   // ---------------- detail ----------------
@@ -865,7 +865,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             ]),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 GestureDetector(
                   onTap: p['image_url'] == null ? null : () => _photo('${p['image_url']}'),
@@ -875,7 +875,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(packName(t.main, pcs), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2)),
-                    if (packMismatch('${p['name']}', pcs)) Text('⚠ ${tr('The name says another pack size')} ($pcs ${tr('pcs/ctn')})', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFB45309))),
+                    if (packMismatch('${p['name']}', pcs)) Text('⚠ ${tr('The name says another pack size')} ($pcs ${tr('pcs/ctn')})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning)),
                     if (t.sub.isNotEmpty) Text(t.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -885,19 +885,19 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                         child: Text.rich(TextSpan(style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary), children: [
                           TextSpan(text: '${tr('Sale')} '),
                           TextSpan(text: currentSell > 0 ? '${sar(currentSell)}/${tr('ctn')}' : (toNum(p['sale_price']) > 0 ? '${sar(p['sale_price'])}/${tr(unitOf(p['sale_price_unit']))}' : '—'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                          if (currentSell > 0 && pcs != null) TextSpan(text: '  PC ${(currentSell / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _orange)),
+                          if (currentSell > 0 && pcs != null) TextSpan(text: '  PC ${(currentSell / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
                         ])),
                       ),
                       _userTag(p['user_id'], name: p['created_by_name']),
                     ]),
                     const SizedBox(height: 6),
                     Row(children: [
-                      Flexible(child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+                      Flexible(child: Text(lastUpdated.isNotEmpty ? '${tr('Updated')} ${_shortDate(lastUpdated)}' : tr('No price records yet.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                       if ('${p['barcode'] ?? ''}'.isNotEmpty) ...[
                         const SizedBox(width: 8),
                         Icon(Lucide.tag, size: 12, color: AppColors.muted),
                         const SizedBox(width: 3),
-                        Flexible(child: Text('${p['barcode']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+                        Flexible(child: Text('${p['barcode']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                       ],
                       const Spacer(),
                       if (canEdit)
@@ -911,7 +911,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(Lucide.pencil, size: 13, color: AppColors.primary),
                               const SizedBox(width: 4),
-                              Text(tr('Edit Full Product'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                              Text(tr('Edit Full Product'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
                             ]),
                           ),
                         ),
@@ -928,22 +928,22 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(color: pcs == null ? const Color(0x26F59E0B) : AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-                  child: Text(pcs == null ? tr('Set pcs / ctn') : '📦 $pcs ${tr('pcs/ctn')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pcs == null ? const Color(0xFFB45309) : AppColors.primary)),
+                  child: Text(pcs == null ? tr('Set pcs / ctn') : '📦 $pcs ${tr('pcs/ctn')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: pcs == null ? AppColors.warning : AppColors.primary)),
                 ),
               ),
             ),
             if (off.isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('Set pieces per carton to include per-piece prices in comparisons, exports and shares.'), style: const TextStyle(fontSize: 13, color: Color(0xFFB45309)))),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('Set pieces per carton to include per-piece prices in comparisons, exports and shares.'), style: const TextStyle(fontSize: 13, color: AppColors.warning))),
             const SizedBox(height: 12),
             Container(
-              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
               child: IntrinsicHeight(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _priceStat('Lowest', lowest, pcs, lowestRow == null ? '—' : CompanyDirectory.instance.label(or(lowestRow['supplier_name'], or(lowestRow['market_name'], ''))), icon: Lucide.arrowDown, color: const Color(0xFF059669)),
+                  _priceStat('Lowest', lowest, pcs, lowestRow == null ? '—' : CompanyDirectory.instance.label(or(lowestRow['supplier_name'], or(lowestRow['market_name'], ''))), icon: Lucide.arrowDown, color: AppColors.success),
                   VerticalDivider(width: 1, color: AppColors.border),
                   _priceStat('Latest', toNum(latest?['purchase_price']), pcs, latest == null ? '—' : _shortDate(latest['record_date'])),
                   VerticalDivider(width: 1, color: AppColors.border),
-                  _priceStat('Highest', highest, pcs, highestRow == null ? '—' : CompanyDirectory.instance.label(or(highestRow['supplier_name'], or(highestRow['market_name'], ''))), icon: Lucide.arrowUp, color: const Color(0xFFDC2626)),
+                  _priceStat('Highest', highest, pcs, highestRow == null ? '—' : CompanyDirectory.instance.label(or(highestRow['supplier_name'], or(highestRow['market_name'], ''))), icon: Lucide.arrowUp, color: AppColors.danger),
                 ]),
               ),
             ),
@@ -972,13 +972,13 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(child: Text(tr('Companies'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
-                Text(tr(historical ? 'All-time low first' : 'Best current price first'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(tr(historical ? 'All-time low first' : 'Best current price first'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             if (viewed.isEmpty)
               Container(
                 padding: const EdgeInsets.all(32),
-                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
                 child: Column(children: [
                   Icon(Lucide.image, size: 32, color: AppColors.muted.withValues(alpha: .5)),
                   const SizedBox(height: 8),
@@ -987,7 +987,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
               )
             else
               Container(
-                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [
                   for (final (i, r) in [...companies, ...off].indexed) ...[
@@ -1008,13 +1008,13 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               if (icon != null) Icon(icon, size: 12, color: AppColors.muted),
-              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted))),
+              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted))),
             ]),
             const SizedBox(height: 4),
             Text(value != 0 ? value.toStringAsFixed(2) : '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
             const SizedBox(height: 2),
-            if (value != 0 && pcs != null) Text('PC ${(value / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: _orange)),
-            Text(sub.isEmpty ? '—' : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+            if (value != 0 && pcs != null) Text('PC ${(value / pcs).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _orange)),
+            Text(sub.isEmpty ? '—' : sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
       );
@@ -1039,8 +1039,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
           height: 32,
           margin: const EdgeInsets.only(top: 2),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: isBest ? const Color(0x1A10B981) : AppColors.soft, borderRadius: BorderRadius.circular(10)),
-          child: Text('$rank', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isBest ? const Color(0xFF059669) : AppColors.muted)),
+          decoration: BoxDecoration(color: isBest ? const Color(0x1A10B981) : AppColors.soft, borderRadius: BorderRadius.circular(12)),
+          child: Text('$rank', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isBest ? AppColors.success : AppColors.muted)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1049,17 +1049,17 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
             _userTag(r['user_id']),
             const SizedBox(height: 4),
             Row(children: [
-              Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-              if ('${r['invoice_no'] ?? ''}'.isNotEmpty) Flexible(child: Text(' · Inv ${r['invoice_no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600))),
+              Text(_shortDate(r['record_date']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              if ('${r['invoice_no'] ?? ''}'.isNotEmpty) Flexible(child: Text(' · Inv ${r['invoice_no']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
               offlineTagFor(r, padding: const EdgeInsets.only(left: 6)),
               if (editor.isNotEmpty) ...[
                 Container(width: 3, height: 3, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.muted.withValues(alpha: .5))),
-                const Icon(Lucide.pencil, size: 12, color: Color(0xFFB45309)),
+                const Icon(Lucide.pencil, size: 12, color: AppColors.warning),
                 const SizedBox(width: 3),
-                Flexible(child: Text('$editor${r['updated_at'] != null ? ' · ${_riyadhClock(r['updated_at'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFFB45309)))),
+                Flexible(child: Text('$editor${r['updated_at'] != null ? ' · ${_riyadhClock(r['updated_at'])}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning))),
               ],
             ]),
-            if ('${r['notes'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+            if ('${r['notes'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${r['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
             if (img.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -1079,19 +1079,19 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         const SizedBox(width: 8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text.rich(TextSpan(children: [
-            TextSpan(text: 'SAR ', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            TextSpan(text: 'SAR ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
             TextSpan(text: price.toStringAsFixed(2), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            TextSpan(text: '/${tr(off ? unit : 'ctn')}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.muted)),
+            TextSpan(text: '/${tr(off ? unit : 'ctn')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
           ])),
-          if (!off) Text('PC ${piece?.toStringAsFixed(2) ?? '—'}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: piece == null ? AppColors.muted : _orange)),
+          if (!off) Text('PC ${piece?.toStringAsFixed(2) ?? '—'}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: piece == null ? AppColors.muted : _orange)),
           const SizedBox(height: 4),
           if (!off) isBest
               ? Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(999)),
-                  child: Text(tr('Best price'), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF059669))),
+                  decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(99)),
+                  child: Text(tr('Best price'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.success)),
                 )
-              : Text('+${(price - best).toStringAsFixed(2)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFDC2626))),
+              : Text('+${(price - best).toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.danger)),
         ]),
         if (canEdit || canDel)
           PopupMenuButton<String>(
@@ -1118,8 +1118,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
         padding: const EdgeInsets.only(left: 44),
         child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: const Color(0x1A0EA5E9), borderRadius: BorderRadius.circular(6)),
-                child: Text('${tr(unit == 'pc' ? 'entered per piece' : 'entered per carton')}: ${entered.toStringAsFixed(2)}${off ? ' · ${tr('set pcs/ctn to compare')}' : ''}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
+                decoration: BoxDecoration(color: const Color(0x1A0EA5E9), borderRadius: BorderRadius.circular(8)),
+                child: Text('${tr(unit == 'pc' ? 'entered per piece' : 'entered per carton')}: ${entered.toStringAsFixed(2)}${off ? ' · ${tr('set pcs/ctn to compare')}' : ''}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
               ),
       ),
       if (past.isNotEmpty)
@@ -1133,7 +1133,7 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 onTap: () => setState(() => open ? _past.remove(companyOf(r)) : _past.add(companyOf(r))),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text('${open ? '▴ ${tr('Hide earlier purchases')}' : '▾ ${tr('Show earlier purchases')}'} (${past.length})', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                  child: Text('${open ? '▴ ${tr('Hide earlier purchases')}' : '▾ ${tr('Show earlier purchases')}'} (${past.length})', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
                 ),
               ),
             ),
@@ -1142,8 +1142,8 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(children: [
-                    Expanded(child: Text('${_shortDate(h['record_date'])}${'${h['invoice_no'] ?? ''}'.isEmpty ? '' : ' · Inv ${h['invoice_no']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
-                    Text('SAR ${toNum(h['purchase_price']).toStringAsFixed(2)}/${tr(unitOf(h['price_unit']))}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    Expanded(child: Text('${_shortDate(h['record_date'])}${'${h['invoice_no'] ?? ''}'.isEmpty ? '' : ' · Inv ${h['invoice_no']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                    Text('SAR ${toNum(h['purchase_price']).toStringAsFixed(2)}/${tr(unitOf(h['price_unit']))}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                   ]),
                 ),
           ]),
@@ -1229,7 +1229,7 @@ Widget _convHint(String price, String unit, int? pcs) {
     padding: const EdgeInsets.only(top: 4),
     child: Text(
       v == null ? tr(unit == 'ctn' ? 'Pieces per carton not set — saved per carton' : 'Pieces per carton not set — saved per piece') : '= ${v.toStringAsFixed(2)} ${tr(unit == 'ctn' ? 'per piece' : 'per carton')}',
-      style: TextStyle(fontSize: 11, color: v == null ? const Color(0xFFB45309) : AppColors.primary),
+      style: TextStyle(fontSize: 12, color: v == null ? AppColors.warning : AppColors.primary),
     ),
   );
 }
@@ -1296,15 +1296,15 @@ class _MemoField extends StatelessWidget {
     final memo = b.memo;
     if (memo == null) {
       return InkWell(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(12),
         onTap: b.uploading ? null : () => _pick(context),
         child: Container(
           height: 70,
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .45), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border, width: 1.5)),
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .45), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border, width: 1.5)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             b.uploading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Lucide.camera, size: 17, color: AppColors.muted),
             const SizedBox(width: 8),
-            Text(tr(b.uploading ? 'Uploading…' : 'Attach image or PDF'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+            Text(tr(b.uploading ? 'Uploading…' : 'Attach image or PDF'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
           ]),
         ),
       );
@@ -1469,7 +1469,7 @@ class _RecordFormState extends State<_RecordForm> {
             label: Text(tr('Add another invoice for this company')),
           ),
           const SizedBox(height: 4),
-          Text(tr('Each invoice is saved as its own price in the company history.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Each invoice is saved as its own price in the company history.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
         bottomNavigationBar: FooterBar([
           OutlinedButton(onPressed: saving ? null : _close, child: Text(tr('Cancel'))),
@@ -1763,7 +1763,7 @@ class _ProductFormState extends State<_ProductForm> {
             width: 78,
             height: 78,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
             child: uploading
                 ? const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
                 : photo.isEmpty
@@ -1800,9 +1800,9 @@ class _ProductFormState extends State<_ProductForm> {
       if (same.isNotEmpty) ...[
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 2), child: Text(tr('Already in the list — tap to open it'), style: TextStyle(fontSize: 11, color: AppColors.muted))),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 2), child: Text(tr('Already in the list — tap to open it'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             for (final p in same)
               InkWell(
                 onTap: () async {
@@ -1822,8 +1822,8 @@ class _ProductFormState extends State<_ProductForm> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5)),
-                        Text(or(p['barcode'], or(p['brand'], tr('Existing product'))), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                        Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
+                        Text(or(p['barcode'], or(p['brand'], tr('Existing product'))), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                   ]),

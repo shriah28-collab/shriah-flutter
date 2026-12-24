@@ -167,14 +167,14 @@ class _RulesScreenState extends State<RulesScreen> {
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${u['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                    Text('${u['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                     if ('${u['username'] ?? ''}'.isNotEmpty) Text('${u['username']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
-                  child: Text(tr(u['is_disabled'] == true ? 'Disabled' : 'Active'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: u['is_disabled'] == true ? AppColors.danger : AppColors.foreground)),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
+                  child: Text(tr(u['is_disabled'] == true ? 'Disabled' : 'Active'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: u['is_disabled'] == true ? AppColors.danger : AppColors.foreground)),
                 ),
                 if (!admin || _meSuper) _userMenu(u, d, reload, open),
               ]),
@@ -388,7 +388,7 @@ void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
   Widget box(List<Widget> c) => Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: c),
       );
   pushSheet<void>(
@@ -407,7 +407,7 @@ void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
           const SizedBox(height: 12),
           for (final x in active.where((x) => d.keysOf(x.r['id']).any(isShopKey)))
             box([
-              Text('${x.r['name']} ${tr('works in')}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
+              Text('${x.r['name']} ${tr('works in')}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
               Wrap(spacing: 5, runSpacing: 5, children: [
                 if (x.a['scope'] == 'all_view') TonePill(tr('ALL SHOP VIEW'), AppColors.primary) else if (x.a['scope'] == 'hide') TonePill(tr('ALL SHOP HIDE'), AppColors.muted) else for (final id in (x.a['shopIds'] as List)) TonePill(shopName('$id'), AppColors.primary),
@@ -419,7 +419,7 @@ void showEffective(BuildContext context, Map<String, dynamic> u, RbaData d) {
               final any = pageKeys(p).any(keys.contains), view = keys.contains(pageViewKey(p));
               return box([
                 Row(children: [
-                  Expanded(child: Text(tr(p.label), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(tr(p.label), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
                   TonePill(tr(view ? 'Page ✅' : any ? 'Page ❌' : 'No Access'), view ? AppColors.success : AppColors.muted),
                 ]),
                 if (any)
@@ -472,12 +472,12 @@ class _UserAccessState extends State<_UserAccess> {
             widget.onEffective(u, d);
           },
           icon: const Icon(Lucide.eye, size: 16),
-          label: Text(tr('Preview access'), maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: FitText(tr('Preview access')),
         ),
-        FilledButton.icon(key: const Key('rba-add-role'), onPressed: d.roles.isEmpty ? null : _edit, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('Add role'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        FilledButton.icon(key: const Key('rba-add-role'), onPressed: d.roles.isEmpty ? null : _edit, icon: const Icon(Lucide.plus, size: 16), label: FitText(tr('Add role'))),
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-        Text('${contact ?? tr('Access & roles')}', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+        Text('${contact ?? tr('Access & roles')}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
         const SizedBox(height: 8),
         Wrap(spacing: 5, runSpacing: 5, children: [
           if (emp != null) TonePill(tr(emp['status'] == 'inactive' ? 'Inactive employee' : 'Active employee'), emp['status'] == 'inactive' ? AppColors.muted : AppColors.primary),
@@ -489,7 +489,7 @@ class _UserAccessState extends State<_UserAccess> {
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
             child: Text(tr('Login blocked while Employee is inactive.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ),
         if (as.isEmpty)
@@ -529,7 +529,7 @@ class _UserAccessState extends State<_UserAccess> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${r?['name'] ?? 'Role'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                if (r?['status'] == 'disabled') Text(tr('Role disabled'), style: const TextStyle(fontSize: 11, color: AppColors.danger)),
+                if (r?['status'] == 'disabled') Text(tr('Role disabled'), style: const TextStyle(fontSize: 12, color: AppColors.danger)),
                 if ('${r?['description'] ?? ''}'.isNotEmpty) Text('${r!['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
@@ -557,7 +557,7 @@ class _UserAccessState extends State<_UserAccess> {
                 else if (scope == 'hide')
                   TonePill(tr('No shops'), AppColors.muted)
                 else if ((a['shopIds'] as List).isEmpty)
-                  Text(tr('No shop chosen yet — tap “Edit shops”'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFB45309)))
+                  Text(tr('No shop chosen yet — tap “Edit shops”'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.warning))
                 else
                   for (final s in (a['shopIds'] as List)) TonePill(shop('$s'), AppColors.primary),
                 if (cashierRole && scope != 'hide')
@@ -601,11 +601,11 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
       Widget row(bool on, VoidCallback? tap, Widget child) => Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: InkWell(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(12),
               onTap: tap,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .05) : null, borderRadius: BorderRadius.circular(11), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+                decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .05) : null, borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
                 child: child,
               ),
             ),
@@ -613,7 +613,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
       Widget tick(String text, bool on, ValueChanged<bool> f, {String? sub}) => Container(
             margin: const EdgeInsets.only(bottom: 6),
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: CheckLine(text, on, f, sub: sub),
           );
       return Scaffold(
@@ -652,8 +652,8 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
               Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${r['name']}${r['status'] == 'disabled' ? ' (${tr('disabled')})' : ''}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
-                    if ('${r['description'] ?? ''}'.isNotEmpty) Text('${r['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text('${r['name']}${r['status'] == 'disabled' ? ' (${tr('disabled')})' : ''}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    if ('${r['description'] ?? ''}'.isNotEmpty) Text('${r['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 if (roleId == '${r['id']}') Icon(Lucide.check, size: 16, color: AppColors.primary),
@@ -671,7 +671,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
               Row(children: [
                 Container(width: 15, height: 15, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scope == s.$1 ? AppColors.primary : AppColors.muted, width: scope == s.$1 ? 5 : 1))),
                 const SizedBox(width: 10),
-                Text(tr(s.$2), style: const TextStyle(fontSize: 13.5)),
+                Text(tr(s.$2), style: const TextStyle(fontSize: 14)),
               ]),
             ),
           if (scope == 'specific') ...[

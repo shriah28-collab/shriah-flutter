@@ -133,19 +133,19 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
       Align(
         alignment: Alignment.centerLeft,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(99),
           onTap: () => setState(() => tab = 'wholesale'),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: tab == 'wholesale' ? AppColors.primary.withValues(alpha: .12) : AppColors.soft.withValues(alpha: .5),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(99),
               border: Border.all(color: tab == 'wholesale' ? AppColors.primary.withValues(alpha: .5) : AppColors.border),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Lucide.store, size: 13, color: tab == 'wholesale' ? AppColors.primary : AppColors.muted),
               const SizedBox(width: 5),
-              Text(tr('WholeSale Report'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: tab == 'wholesale' ? AppColors.primary : AppColors.foreground)),
+              Text(tr('WholeSale Report'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tab == 'wholesale' ? AppColors.primary : AppColors.foreground)),
             ]),
           ),
         ),
@@ -165,7 +165,7 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
                 child: SizedBox(
                   height: 34,
                   child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                     onPressed: () {
                       final wd = DateTime.parse(WorkingDate.instance.date);
                       setState(() {
@@ -173,7 +173,7 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
                         to = ymd(wd);
                       });
                     },
-                    child: Text('${n}d', style: const TextStyle(fontSize: 12.5)),
+                    child: Text('${n}d', style: const TextStyle(fontSize: 13)),
                   ),
                 ),
               ),
@@ -194,13 +194,10 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
               ]),
             ),
           const SizedBox(height: 10),
-          Row(children: [
-            if (gTab != null) ...[
-              Expanded(child: OutlinedButton(onPressed: () => _generate(force: true), child: Text(tr('Refresh Report'), maxLines: 1, overflow: TextOverflow.ellipsis))),
-              const SizedBox(width: 8),
-            ],
-            Expanded(child: FilledButton(key: const Key('rep-generate'), onPressed: _generate, child: Text(tr(gTab == null ? 'Generate Report' : (changed ? 'Generate' : 'Re-generate')), maxLines: 1, overflow: TextOverflow.ellipsis))),
-          ]),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(key: const Key('rep-generate'), onPressed: () => _generate(force: gTab != null && !changed), child: FitText(tr(gTab == null || changed ? 'Generate Report' : 'Refresh Report'))),
+          ),
         ]),
       ),
       if (gTab == null)
@@ -211,7 +208,7 @@ class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
             const SizedBox(height: 8),
             Text(tr('No report generated yet'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 4),
-            Text(tr('Reports stay paused for speed. Choose your tab and date range, then tap Generate Report.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+            Text(tr('Reports stay paused for speed. Choose your tab and date range, then tap Generate Report.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ]),
         )
       else if (gTab == 'wholesale')
@@ -300,12 +297,12 @@ class AllReport extends StatelessWidget {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${r['label']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
-                    Text('${r['date']} · ${tr('${r['kind']}')}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    Text('${r['label']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    Text('${r['date']} · ${tr('${r['kind']}')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 const SizedBox(width: 10),
-                Text('${r['sign'] > 0 ? '+' : '−'}${sar(r['amount'])}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: r['sign'] > 0 ? AppColors.success : AppColors.danger)),
+                Text('${r['sign'] > 0 ? '+' : '−'}${sar(r['amount'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: r['sign'] > 0 ? AppColors.success : AppColors.danger)),
               ]),
             ),
         ]),

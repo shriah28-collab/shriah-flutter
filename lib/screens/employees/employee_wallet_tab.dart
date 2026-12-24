@@ -31,13 +31,13 @@ class _EmployeeWalletTab extends StatelessWidget {
             }
           }
 
-          final small = OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w500));
+          final small = OutlinedButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w500));
           return ListView(padding: const EdgeInsets.all(12), children: [
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr('Employee Wallet'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text(tr('Tracking only — does not affect company accounting.'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                  Text(tr('Tracking only — does not affect company accounting.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               if (admin) ...[
@@ -50,7 +50,7 @@ class _EmployeeWalletTab extends StatelessWidget {
             const SizedBox(height: 6),
             MoneyStrip([('Balance', t.balance, t.balance >= 0 ? AppColors.primary : AppColors.danger), ('Deposit', t.deposit, AppColors.success), ('Expense', t.expense, AppColors.danger)], flat: true),
             if (list.isEmpty)
-              Padding(padding: const EdgeInsets.all(20), child: Text(tr('No wallet entries yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted)))
+              Padding(padding: const EdgeInsets.all(20), child: Text(tr('No wallet entries yet.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))
             else
               const Padding(padding: EdgeInsets.only(top: 6), child: Align(alignment: Alignment.centerLeft, child: SmallCaps('Wallet activity'))),
             for (final r in list)
@@ -254,7 +254,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
     if (mounted) setState(() => busy = false);
   }
 
-  Widget _hint(String t) => Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(t), style: TextStyle(fontSize: 10.5, color: AppColors.muted)));
+  Widget _hint(String t) => Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(t), style: TextStyle(fontSize: 12, color: AppColors.muted)));
 
   @override
   void dispose() {
@@ -295,16 +295,16 @@ class _EmployeeFormState extends State<_EmployeeForm> {
               Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('Employee Login Account'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                    Text(tr(emp?['user_id'] != null ? 'This employee can sign in to the app.' : "Allow App Login to create the employee's sign-in."), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                    Text(tr('Employee Login Account'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    Text(tr(emp?['user_id'] != null ? 'This employee can sign in to the app.' : "Allow App Login to create the employee's sign-in."), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 if (emp?['user_id'] == null) ...[
-                  Text(tr('Allow App Login'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(tr('Allow App Login'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   SizedBox(height: 36, child: Transform.scale(scale: .8, child: Switch(value: allowLogin, onChanged: (v) => setState(() => allowLogin = v)))),
                 ],
               ]),
-              if (emp?['user_id'] == null && !allowLogin) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Status: No Login Account'), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+              if (emp?['user_id'] == null && !allowLogin) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('Status: No Login Account'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (emp?['user_id'] == null && allowLogin) ...[
                 const SizedBox(height: 10),
                 SegmentTabs(

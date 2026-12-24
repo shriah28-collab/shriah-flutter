@@ -255,7 +255,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
     if (failed.isNotEmpty) toast('${failed.length} row${failed.length == 1 ? '' : 's'} failed', error: true);
   }
 
-  static const _green = Color(0xFF059669), _amber = Color(0xFFB45309);
+  static const _green = AppColors.success, _amber = AppColors.warning;
 
   Widget _box(List<Widget> children, {Color? tone, EdgeInsets padding = const EdgeInsets.all(12)}) => Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -267,9 +267,9 @@ class _ShopImportPageState extends State<_ShopImportPage> {
   Widget _stat(String label, int v, Color tone) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(14), border: Border.all(color: tone.withValues(alpha: .3))),
+          decoration: BoxDecoration(color: tone.withValues(alpha: .05), borderRadius: BorderRadius.circular(16), border: Border.all(color: tone.withValues(alpha: .3))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: .5, color: AppColors.muted)),
+            Text(tr(label).toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, letterSpacing: .5, color: AppColors.muted)),
             Text('$v', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           ]),
         ),
@@ -283,7 +283,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(t == 'OK' ? Lucide.circleCheck : Lucide.triangleAlert, size: 10, color: c),
         const SizedBox(width: 3),
-        Text(tr(t), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: c)),
+        Text(tr(t), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)),
       ]),
     );
   }
@@ -295,7 +295,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .4),
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
       child: SingleChildScrollView(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -345,7 +345,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
               InkWell(
                 key: const Key('si-pick'),
                 onTap: _pick,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(16),
                 child: DottedBox(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
@@ -388,7 +388,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
-                TextButton.icon(onPressed: () => setState(() => stage = 'upload'), icon: const Icon(Lucide.x, size: 13), label: Text(tr('Change file'), style: const TextStyle(fontSize: 12.5))),
+                TextButton.icon(onPressed: () => setState(() => stage = 'upload'), icon: const Icon(Lucide.x, size: 13), label: Text(tr('Change file'), style: const TextStyle(fontSize: 13))),
               ]),
               const SizedBox(height: 6),
               Row(children: [
@@ -423,7 +423,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
               const SizedBox(height: 16),
               Text('${tr('Importing…')} (${valid.length})', textAlign: TextAlign.center, style: bold),
               const SizedBox(height: 14),
-              LinearProgressIndicator(value: progress, minHeight: 8, borderRadius: BorderRadius.circular(9), backgroundColor: AppColors.soft),
+              LinearProgressIndicator(value: progress, minHeight: 8, borderRadius: BorderRadius.circular(8), backgroundColor: AppColors.soft),
               const SizedBox(height: 10),
               Text('${(progress * 100).round()}%', textAlign: TextAlign.center, style: grey),
               const SizedBox(height: 30),

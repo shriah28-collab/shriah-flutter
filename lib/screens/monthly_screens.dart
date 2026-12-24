@@ -143,12 +143,12 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr('Create Monthly Snapshot'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                      Text(tr('Captures month totals + current wholesale / employee / supplier balances.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                      Text(tr('Captures month totals + current wholesale / employee / supplier balances.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                 ]),
                 const SizedBox(height: 10),
-                Text(tr('MONTH'), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)),
+                Text(tr('MONTH'), style: TextStyle(fontSize: 12, letterSpacing: .4, color: AppColors.muted)),
                 const SizedBox(height: 4),
                 LayoutBuilder(builder: (context, c) {
                   final monthBox = Container(
@@ -206,7 +206,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [Icon(Lucide.calendarDays, size: 16, color: AppColors.muted), const SizedBox(width: 8), Flexible(child: Text('${s['label'] ?? s['month']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)))]),
                       const SizedBox(height: 2),
-                      Text('${tr('Saved')} ${fmtDate(s['created_at'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text('${tr('Saved')} ${fmtDate(s['created_at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       const SizedBox(height: 3),
                       Text('Invest: ${sar(co['total_invest'])}  ·  WH: ${sar(co['wholesale_value'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                     ]),
@@ -237,7 +237,7 @@ class _SnapshotView extends StatelessWidget {
           margin: const EdgeInsets.only(top: 18, bottom: 4),
           padding: const EdgeInsets.only(bottom: 4),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.foreground.withValues(alpha: .2)))),
-          child: Text(tr(t).toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          child: Text(tr(t).toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
         );
     Widget row(String l, dynamic v, [bool strong = false]) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -248,7 +248,7 @@ class _SnapshotView extends StatelessWidget {
         );
     Widget cell(String t, bool first, {bool strong = false, bool head = false}) => Padding(
           padding: EdgeInsets.fromLTRB(first ? 0 : 8, 6, 4, 6),
-          child: Text(t, textAlign: first ? TextAlign.left : TextAlign.right, style: TextStyle(fontSize: 11.5, fontWeight: strong || head ? FontWeight.w700 : first ? FontWeight.w500 : FontWeight.w400)),
+          child: Text(t, textAlign: first ? TextAlign.left : TextAlign.right, style: TextStyle(fontSize: 12, fontWeight: strong || head ? FontWeight.w700 : first ? FontWeight.w500 : FontWeight.w400)),
         );
     TableRow line(List<Widget> cells, double w) => TableRow(decoration: BoxDecoration(border: Border(bottom: BorderSide(width: w, color: AppColors.foreground.withValues(alpha: .15)))), children: cells);
     return ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
@@ -280,7 +280,7 @@ class _SnapshotView extends StatelessWidget {
       const SizedBox(height: 18),
       Text('ShRiAh Group', textAlign: TextAlign.center, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 22, fontWeight: FontWeight.w700)),
       Text(tr('Monthly Snapshot'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-      Text('${s['label']} · ${fmtDateTime(s['created_at'])}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text('${s['label']} · ${fmtDateTime(s['created_at'])}', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
       title('Company Summary'),
       row('Total Cash Position', c['total_cash_position']),
       row('Total Bank Balance', c['total_bank_balance']),
@@ -288,7 +288,7 @@ class _SnapshotView extends StatelessWidget {
       row('Wholesale Value', c['wholesale_value']),
       title('Shop Summary'),
       if (shops.isEmpty)
-        Text(tr('No shop data.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted))
+        Text(tr('No shop data.'), style: TextStyle(fontSize: 13, color: AppColors.muted))
       else
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -310,7 +310,7 @@ class _SnapshotView extends StatelessWidget {
       title('Supplier Summary'),
       row('Total Supplier Due', (p['suppliers'] as Map?)?['total_due'], true),
       const SizedBox(height: 16),
-      Text(tr('This snapshot is a read-only archive. It does not affect any live calculations or reports.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+      Text(tr('This snapshot is a read-only archive. It does not affect any live calculations or reports.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
     ]);
   }
 }
@@ -372,7 +372,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
       await showCardPopup<bool>(
         context,
         (x) => CardPopup(
-          title: Row(children: [Icon(Lucide.shieldAlert, size: 20, color: c), const SizedBox(width: 8), Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)))]),
+          title: Row(children: [Icon(Lucide.shieldAlert, size: 20, color: c), const SizedBox(width: 8), Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))]),
           footer: Row(children: [
             Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(x, false), child: Text(tr('Cancel')))),
             const SizedBox(width: 10),
@@ -380,7 +380,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
           ]),
           children: [
             for (final l in lead) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(l, style: const TextStyle(fontSize: 14))),
-            for (final p in points) Padding(padding: const EdgeInsets.only(left: 10, bottom: 3), child: Text('•  ${tr(p)}', style: const TextStyle(fontSize: 12.5))),
+            for (final p in points) Padding(padding: const EdgeInsets.only(left: 10, bottom: 3), child: Text('•  ${tr(p)}', style: const TextStyle(fontSize: 13))),
             const SizedBox(height: 8),
             Text(end, style: TextStyle(fontSize: 13, color: AppColors.muted)),
           ],
@@ -456,14 +456,14 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
               Row(children: [
                 Icon(Lucide.calendarDays, size: 15, color: AppColors.muted),
                 const SizedBox(width: 6),
-                Expanded(child: Text(tr('SELECT MONTH'), style: TextStyle(fontSize: 11, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
+                Expanded(child: Text(tr('SELECT MONTH'), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(color: closed ? AppColors.danger : (reopened ? AppColors.warning : const Color(0xFF10B981)), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: closed ? AppColors.danger : (reopened ? AppColors.warning : const Color(0xFF10B981)), borderRadius: BorderRadius.circular(99)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(closed ? Lucide.lock : Lucide.lockOpen, size: 11, color: Colors.white),
                     const SizedBox(width: 3),
-                    Text(tr(closed ? 'CLOSED' : (reopened ? 'REOPENED' : 'OPEN')), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                    Text(tr(closed ? 'CLOSED' : (reopened ? 'REOPENED' : 'OPEN')), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                   ]),
                 ),
               ]),
@@ -482,18 +482,18 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .05), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.danger.withValues(alpha: .3))),
+                  decoration: BoxDecoration(color: AppColors.danger.withValues(alpha: .05), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.danger.withValues(alpha: .3))),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [const Icon(Lucide.lock, size: 14, color: AppColors.danger), const SizedBox(width: 6), Expanded(child: Text(tr('Month is closed'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.danger)))]),
+                    Row(children: [const Icon(Lucide.lock, size: 14, color: AppColors.danger), const SizedBox(width: 6), Expanded(child: Text(tr('Month is closed'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.danger)))]),
                     const SizedBox(height: 3),
                     Text(tr('All transactions, purchases, expenses and company entries in this month are locked. Reopen to make changes.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 const SizedBox(height: 10),
                 Row(children: [
-                  Expanded(child: OutlinedButton.icon(onPressed: () => _details(cur!, names), icon: const Icon(Lucide.eye, size: 16), label: Text(tr('View Details'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => _details(cur!, names), icon: const Icon(Lucide.eye, size: 16), label: FitText(tr('View Details')))),
                   const SizedBox(width: 8),
-                  Expanded(child: OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Lucide.lockOpen, size: 16), label: Text(tr('Reopen Month'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => _reopen(cur!), icon: const Icon(Lucide.lockOpen, size: 16), label: FitText(tr('Reopen Month')))),
                 ]),
               ],
               if (cur != null)
@@ -519,11 +519,11 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [Flexible(child: Text(monthLabelIso('${c['month']}'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))), const SizedBox(width: 8), _badge(c)]),
+                    Row(children: [Flexible(child: Text(monthLabelIso('${c['month']}'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))), const SizedBox(width: 8), _badge(c)]),
                     const SizedBox(height: 3),
-                    Text('${fmtDateTime(c['closed_at'])} · ${tr('by')} ${names['${c['closed_by']}'] ?? '—'}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text('${fmtDateTime(c['closed_at'])} · ${tr('by')} ${names['${c['closed_by']}'] ?? '—'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 3),
-                    Text('${tr('Final Profit')}: ${sar(c['final_business_profit'])}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    Text('${tr('Final Profit')}: ${sar(c['final_business_profit'])}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   ]),
                 ),
                 Icon(Lucide.eye, size: 16, color: AppColors.muted),
@@ -558,10 +558,10 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
         ]),
         const SizedBox(height: 14),
         const Align(alignment: Alignment.centerLeft, child: SmallCaps('Shop Summary')),
-        if (shops.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('No per-shop breakdown saved for this closing.'), style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        if (shops.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('No per-shop breakdown saved for this closing.'), style: TextStyle(fontSize: 13, color: AppColors.muted))),
         for (final s in shops)
           BoxCard(children: [
-            Text('${s['name']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+            Text('${s['name']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 2),
             FactList([('Income', sar(s['income'])), ('Expense', sar(s['expense'])), ('Profit', sar(s['profit']))], size: 12.5),
           ]),

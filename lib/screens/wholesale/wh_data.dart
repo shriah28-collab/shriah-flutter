@@ -154,4 +154,4 @@ Future<Map<String, dynamic>?> addCustomerDialog(BuildContext context, {String na
   );
 }
 
-Widget _fieldHint(String t) => Padding(padding: const EdgeInsets.only(top: 3), child: Text(tr(t), style: TextStyle(fontSize: 10.5, color: AppColors.muted)));
+Widget _fieldHint(String t) => Padding(padding: const EdgeInsets.only(top: 3), child: Text(tr(t), style: TextStyle(fontSize: 12, color: AppColors.muted)));

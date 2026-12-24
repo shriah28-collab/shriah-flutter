@@ -89,7 +89,7 @@ class RepStats extends StatelessWidget {
                             const SizedBox(height: 3),
                             items[n].money
                                 ? Money(items[n].value, size: per > 2 ? 14 : 16, color: items[n].color ?? AppColors.foreground)
-                                : Text(num2(items[n].value), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: items[n].color)),
+                                : Text(num2(items[n].value), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: items[n].color)),
                           ]),
                         ),
                 ),
@@ -111,7 +111,7 @@ class RepCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
         child: Material(
           type: MaterialType.transparency,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -161,12 +161,12 @@ class _RepTableState extends State<RepTable> {
                 defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                 children: [
                   TableRow(decoration: line.copyWith(color: AppColors.soft.withValues(alpha: .35)), children: [
-                    for (final (i, h) in w.headers.indexed) cell(tr(h).toUpperCase(), i, TextStyle(fontSize: 10.5, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                    for (final (i, h) in w.headers.indexed) cell(tr(h).toUpperCase(), i, TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w600, color: AppColors.muted)),
                   ]),
                   for (final r in w.rows.take(n))
                     TableRow(decoration: line, children: [
                       for (final (i, c) in r.cells.indexed)
-                        TableRowInkWell(onTap: r.onTap, child: cell(c, i, TextStyle(fontSize: 12.5, fontWeight: i == 0 ? FontWeight.w500 : FontWeight.w400, color: r.colors != null && i < r.colors!.length ? r.colors![i] ?? AppColors.foreground : AppColors.foreground))),
+                        TableRowInkWell(onTap: r.onTap, child: cell(c, i, TextStyle(fontSize: 13, fontWeight: i == 0 ? FontWeight.w500 : FontWeight.w400, color: r.colors != null && i < r.colors!.length ? r.colors![i] ?? AppColors.foreground : AppColors.foreground))),
                     ]),
                 ],
               ),
@@ -176,7 +176,7 @@ class _RepTableState extends State<RepTable> {
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
             child: Row(children: [
-              Expanded(child: Text('${tr('Showing')} ${n < w.rows.length ? n : w.rows.length} / ${w.rows.length}', style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+              Expanded(child: Text('${tr('Showing')} ${n < w.rows.length ? n : w.rows.length} / ${w.rows.length}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (n < w.rows.length) TextButton(onPressed: () => setState(() => n += 40), child: Text(tr('Load more'))),
             ]),
           ),
@@ -272,7 +272,7 @@ class MultiPick extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(9, 3, 6, 3),
                     decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(name(v), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.primary)),
+                      Text(name(v), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.primary)),
                       const SizedBox(width: 4),
                       Icon(Lucide.x, size: 11, color: AppColors.primary),
                     ]),
@@ -295,11 +295,11 @@ class CashPositionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: BoxDecoration(color: Color.alphaBlend(c.withValues(alpha: .08), AppColors.card), borderRadius: BorderRadius.circular(18), border: Border.all(width: 2, color: c.withValues(alpha: .4))),
+      decoration: BoxDecoration(color: Color.alphaBlend(c.withValues(alpha: .08), AppColors.card), borderRadius: BorderRadius.circular(16), border: Border.all(width: 2, color: c.withValues(alpha: .4))),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('Cash Position').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: AppColors.muted)),
+            Text(tr('Cash Position').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: AppColors.muted)),
             const SizedBox(height: 5),
             TonePill(tr(good ? 'Healthy Position' : 'Negative Position').toUpperCase(), c, filled: true),
           ]),
@@ -323,11 +323,11 @@ class SummaryStatement extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(scope, textAlign: TextAlign.center, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 21, fontWeight: FontWeight.w700, height: 1.2)),
+            Text(scope, textAlign: TextAlign.center, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 22, fontWeight: FontWeight.w700, height: 1.2)),
             const SizedBox(height: 3),
             Text(tr('Financial Summary Report'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            Text(range, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(range, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 8),
             Divider(height: 1, thickness: 2, color: AppColors.foreground.withValues(alpha: .8)),
             const SizedBox(height: 10),
@@ -338,7 +338,7 @@ class SummaryStatement extends StatelessWidget {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(tr(l.$1), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      if (l.$3 != null) Text(tr(l.$3!), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                      if (l.$3 != null) Text(tr(l.$3!), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                   const SizedBox(width: 10),

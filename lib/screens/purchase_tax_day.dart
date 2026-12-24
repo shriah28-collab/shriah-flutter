@@ -94,8 +94,8 @@ class _DayViewState extends State<_DayView> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(2, 10, 2, 4),
                 child: Row(children: [
-                  Expanded(child: Text(tr(widget.verify ? 'Entries to Verify' : 'Recent Entries'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
-                  Text(widget.date == riyadhToday() ? tr('Today') : widget.date, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  Expanded(child: Text(tr(widget.verify ? 'Entries to Verify' : 'Recent Entries'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+                  Text(widget.date == riyadhToday() ? tr('Today') : widget.date, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               if (widget.verify && d.entries.isNotEmpty) ...[
@@ -136,8 +136,8 @@ class _DayViewState extends State<_DayView> {
     Widget line(String l, dynamic v, {bool bold = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(children: [
-            Expanded(child: Text(tr(l), style: TextStyle(fontSize: 12.5, fontWeight: bold ? FontWeight.w600 : FontWeight.w400))),
-            Text(fsar(v), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+            Expanded(child: Text(tr(l), style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w600 : FontWeight.w400))),
+            Text(fsar(v), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           ]),
         );
     return Panel(
@@ -146,7 +146,7 @@ class _DayViewState extends State<_DayView> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr(widget.date == riyadhToday() ? "Today's Financial Summary" : "Day's Financial Summary").toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .3)),
+            Text(tr(widget.date == riyadhToday() ? "Today's Financial Summary" : "Day's Financial Summary").toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .3)),
             const SizedBox(height: 4),
             if (showCash) ...[line('Total Cash Received', bal['received']), Divider(height: 1, color: AppColors.border.withValues(alpha: .5))],
             line('Cash Purchase', bal['cash_purchases']),
@@ -167,7 +167,7 @@ class _DayViewState extends State<_DayView> {
               Expanded(child: Text(tr('Cash Remaining'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(fsar(bal['cash_remaining']), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: neg ? AppColors.danger : AppColors.primary)),
-                Text('${tr('of')} ${fsar(bal['received'])} ${tr('received')}', style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                Text('${tr('of')} ${fsar(bal['received'])} ${tr('received')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ]),
           ),
@@ -355,14 +355,14 @@ class _DayViewState extends State<_DayView> {
 
   Future<void> _verifyOne(Map<String, dynamic> e) => _call('pt_verify_one', {'_id': e['id'], '_action': 'verify', '_reason': null}, 'Entry verified successfully.');
 
-  static Color _statusColor(String s) => s == 'verified' ? const Color(0xFF047857) : s == 'rejected' ? AppColors.muted : const Color(0xFFB45309);
+  static Color _statusColor(String s) => s == 'verified' ? AppColors.success : s == 'rejected' ? AppColors.muted : AppColors.warning;
 
   /// 09:30 PM
   static String _clock(dynamic v) => fmtDateTime(v).split(', ').last;
 
   Widget _entryCard(Map<String, dynamic> e, _DayData d, bool selectable) {
     final cashIn = e['entry_type'] == 'cash_in', st = '${e['status']}';
-    final tone = cashIn ? const Color(0xFF047857) : const Color(0xFFC2410C);
+    final tone = cashIn ? AppColors.success : const Color(0xFFC2410C);
     final small = ButtonStyle(minimumSize: const WidgetStatePropertyAll(Size(0, 30)), padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)), tapTargetSize: MaterialTapTargetSize.shrinkWrap, textStyle: WidgetStatePropertyAll(TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12, fontWeight: FontWeight.w600)));
     return Panel(
       key: Key('pt-entry-${e['id']}'),
@@ -392,9 +392,9 @@ class _DayViewState extends State<_DayView> {
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text('${cashIn ? '+ ' : (widget.rules['can_cash_in'] != false ? '− ' : '')}${fsar(e['gross_halalas'])}',
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: cashIn ? AppColors.success : st == 'rejected' ? AppColors.muted : null, decoration: st == 'rejected' ? TextDecoration.lineThrough : null)),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: cashIn ? AppColors.success : st == 'rejected' ? AppColors.muted : null, decoration: st == 'rejected' ? TextDecoration.lineThrough : null)),
               const SizedBox(height: 2),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1), decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)), child: Text(tr(cashIn ? 'Received' : 'Purchase').toUpperCase(), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: tone))),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1), decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)), child: Text(tr(cashIn ? 'Received' : 'Purchase').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tone))),
             ]),
           ]),
         ),
@@ -405,7 +405,7 @@ class _DayViewState extends State<_DayView> {
             child: Row(children: [
               TonePill(tr(st), _statusColor(st), filled: true),
               const SizedBox(width: 6),
-              Expanded(child: Text(e['created_by'] == null ? '' : '${tr('by')} ${d.names['${e['created_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted))),
+              Expanded(child: Text(e['created_by'] == null ? '' : '${tr('by')} ${d.names['${e['created_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (st == 'pending' && !d.locked) ...[
                 TextButton(style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.danger)), onPressed: busy ? null : () => _reject(e), child: Text(tr('Reject'))),
                 const SizedBox(width: 4),
@@ -422,7 +422,7 @@ class _DayViewState extends State<_DayView> {
     final noVerify = widget.rules['needs_verify'] == false;
     final canChange = !d.locked && (e['status'] == 'pending' || (e['status'] == 'verified' && noVerify && !a.isAdmin && e['created_by'] == a.userId));
     final p = paymentsForEntry(e), purchase = e['entry_type'] == 'purchase', st = '${e['status']}';
-    final tone = purchase ? const Color(0xFFC2410C) : const Color(0xFF047857);
+    final tone = purchase ? const Color(0xFFC2410C) : AppColors.success;
     final extra = () async {
       final r = await Future.wait<dynamic>([
         db.from('pt_audit').select().eq('entry_id', e['id']).order('created_at'),
@@ -433,11 +433,11 @@ class _DayViewState extends State<_DayView> {
     final what = await showDialog<String>(
       context: context,
       builder: (c) => SheetDialog(
-        icon: Container(width: 34, height: 34, decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(11)), child: Icon(purchase ? Lucide.package : Lucide.arrowDownLeft, size: 17, color: tone)),
+        icon: Container(width: 34, height: 34, decoration: BoxDecoration(color: tone.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(purchase ? Lucide.package : Lucide.arrowDownLeft, size: 17, color: tone)),
         title: Text(tr(purchase ? 'Purchase' : 'Cash Received')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(fsar(e['gross_halalas']), style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w700)),
+            Text(fsar(e['gross_halalas']), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Wrap(spacing: 5, runSpacing: 5, children: [
               if (purchase && e['payment_type'] != null) TonePill('${e['payment_type']}'.toUpperCase(), AppColors.primary, filled: true),
@@ -447,7 +447,7 @@ class _DayViewState extends State<_DayView> {
             ]),
             Divider(height: 22, color: AppColors.border),
             FactList([
-              ('Business date', '${e['entry_date'] ?? '—'}'),
+              ('Business date', '${or(fmtDate(e['entry_date']), '—')}'),
               ('Created at', fmtDateTime(e['created_at'])),
               if (e['created_by'] != null) ('Created by', d.names['${e['created_by']}'] ?? '—'),
               ('Status', tr(st)),
@@ -463,7 +463,7 @@ class _DayViewState extends State<_DayView> {
                 if (e['bank_reference'] != null) ('Transaction Reference', '${e['bank_reference']}'),
                 ('Company VAT No.', '${e['supplier_vat_no'] ?? '—'}'),
                 ('Tax invoice', '${e['invoice_no'] ?? '—'}'),
-                ('Invoice date', '${e['invoice_date'] ?? '—'}'),
+                ('Invoice date', '${or(fmtDate(e['invoice_date']), '—')}'),
                 ('Treatment', tr(_treat[e['vat_treatment']] ?? '')),
                 ('Classification', tr(_class[e['classification']] ?? '')),
                 ('Calculation', tr(e['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
@@ -545,31 +545,31 @@ class _DayViewState extends State<_DayView> {
         ],
         if (audit.isNotEmpty) ...[
           Divider(height: 24, color: AppColors.border),
-          Text(tr('Audit History'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+          Text(tr('Audit History'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
           for (final au in audit)
             Container(
               margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   Expanded(
-                    child: Text.rich(TextSpan(style: const TextStyle(fontSize: 11.5), children: [
+                    child: Text.rich(TextSpan(style: const TextStyle(fontSize: 12), children: [
                       TextSpan(text: tr(const {'create': 'Created', 'update': 'Updated', 'delete': 'Deleted (voided)'}[au['action']] ?? '${au['action']}'), style: const TextStyle(fontWeight: FontWeight.w600)),
                       TextSpan(text: ' · ${d.names['${au['actor']}'] ?? '—'}', style: TextStyle(color: AppColors.muted)),
                     ])),
                   ),
-                  Text(fmtDateTime(au['created_at']), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(fmtDateTime(au['created_at']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
                 if (au['action'] == 'update')
                   for (final df in _auditDiff(au['old_data'] as Map?, au['new_data'] as Map?))
                     Padding(
                       padding: const EdgeInsets.only(top: 3),
-                      child: Text.rich(TextSpan(style: const TextStyle(fontSize: 11.5), children: [
+                      child: Text.rich(TextSpan(style: const TextStyle(fontSize: 12), children: [
                         TextSpan(text: '${tr(df.$1)}: ', style: const TextStyle(fontWeight: FontWeight.w500)),
                         TextSpan(text: df.$2, style: const TextStyle(color: AppColors.danger, decoration: TextDecoration.lineThrough)),
                         const TextSpan(text: ' → '),
-                        TextSpan(text: df.$3, style: const TextStyle(color: Color(0xFF047857))),
+                        TextSpan(text: df.$3, style: const TextStyle(color: AppColors.success)),
                       ])),
                     ),
               ]),

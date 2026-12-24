@@ -70,11 +70,11 @@ class _RecentEntriesState extends State<RecentEntries> {
       Padding(
         padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
         child: Row(children: [
-          Expanded(child: Text(tr('Recent entry').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted))),
+          Expanded(child: Text(tr('Recent entry').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: AppColors.border)),
-            child: Text('${shown.length}', style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppColors.border)),
+            child: Text('${shown.length}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
           ),
         ]),
       ),
@@ -88,8 +88,8 @@ class _RecentEntriesState extends State<RecentEntries> {
                 onTap: () => _setFilter(f[0]),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(gradient: filter == f[0] ? primaryGradient() : null, color: filter == f[0] ? null : AppColors.soft, borderRadius: BorderRadius.circular(999)),
-                  child: Text(tr(f[1]), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: filter == f[0] ? Colors.white : AppColors.muted)),
+                  decoration: BoxDecoration(gradient: filter == f[0] ? primaryGradient() : null, color: filter == f[0] ? null : AppColors.soft, borderRadius: BorderRadius.circular(99)),
+                  child: Text(tr(f[1]), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: filter == f[0] ? Colors.white : AppColors.muted)),
                 ),
               ),
             ),
@@ -128,8 +128,8 @@ class _RecentEntriesState extends State<RecentEntries> {
   Widget _row(Map<String, dynamic> e) {
     final k = '${e['kind']}';
     final (IconData icon, Color fg, String label, String sign) = switch (k) {
-      'sale' => (Lucide.shoppingBag, const Color(0xFF059669), 'Sale', '+'),
-      'purchase' => (Lucide.truck, const Color(0xFFD97706), 'Purchase', '−'),
+      'sale' => (Lucide.shoppingBag, AppColors.success, 'Sale', '+'),
+      'purchase' => (Lucide.truck, AppColors.warning, 'Purchase', '−'),
       _ => switch (e['meaning'] as ({String label, PayFlow flow})) {
           (label: final l, flow: PayFlow.moneyIn) => (Lucide.arrowDownLeft, AppColors.success, l, '+'),
           (label: final l, flow: PayFlow.moneyOut) => (Lucide.arrowUpRight, AppColors.danger, l, '−'),
@@ -152,14 +152,14 @@ class _RecentEntriesState extends State<RecentEntries> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(TextSpan(children: [
-                TextSpan(text: tr(label).toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                TextSpan(text: '  · $when', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                TextSpan(text: tr(label).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                TextSpan(text: '  · $when', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ])),
-              Text('${e['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
-              if ('${e['sub'] ?? ''}'.isNotEmpty) Text('${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+              Text('${e['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+              if ('${e['sub'] ?? ''}'.isNotEmpty) Text('${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
-          Text('$sign SAR ${NumberFormat('#,##0.##').format(toNum(e['amount']))}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: sign == '+' ? const Color(0xFF059669) : const Color(0xFFE11D48))),
+          Text('$sign ${sar(e['amount'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: sign == '+' ? AppColors.success : AppColors.danger)),
           if (k == 'sale') ...[
             const SizedBox(width: 6),
             PopupMenuButton<String>(
@@ -201,7 +201,7 @@ class _TxnListState extends State<TxnList> {
   }
 
   Widget _buttons() {
-    final style = FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600));
+    final style = FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600));
     Widget one(Key key, IconData i, String t, VoidCallback f) => FilledButton(
           key: key,
           style: style,
@@ -287,18 +287,18 @@ class _TxnListState extends State<TxnList> {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('#${r['invoice_number'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+            Text('#${r['invoice_number'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             Text('${r[sale ? 'customer_name' : 'supplier_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text('${(r['items'] as List? ?? []).length} ${tr('items')} · ${fmtDateTime(r['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             offlineTagFor(r),
           ]),
         ),
         const SizedBox(width: 8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('SAR ${toNum(r['total']).toStringAsFixed(2)}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+          Text('SAR ${toNum(r['total']).toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            if (sale) act(Lucide.messageCircle, const Color(0xFF059669), 'Share to WhatsApp', () => sendSaleInvoiceToWhatsApp(context, '${r['id']}', 'image')),
+            if (sale) act(Lucide.messageCircle, AppColors.success, 'Share to WhatsApp', () => sendSaleInvoiceToWhatsApp(context, '${r['id']}', 'image')),
             if (AppSession.instance.access!.isAdmin) act(Lucide.trash2, const Color(0xFFF43F5E), 'Move to Recycle Bin', () => _delete(r, table)),
           ]),
         ]),
@@ -369,9 +369,9 @@ class _TotalSaleCardState extends State<_TotalSaleCard> {
         borderColor: const Color(0x3310B981),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(const Color(0x1A10B981), AppColors.card), AppColors.card]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(tr('Total Sale').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted)),
+          Text(tr('Total Sale').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: AppColors.muted)),
           const SizedBox(height: 2),
-          Text(total == null ? '…' : sar(total, decimals: false), key: const Key('total-sale'), style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF047857))),
+          Text(total == null ? '…' : sar(total), key: const Key('total-sale'), style: const TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.success)),
           const SizedBox(height: 10),
           Wrap(runSpacing: 4, children: [
             for (final m in const [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom']])
@@ -403,7 +403,7 @@ class _SmallPill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.soft, borderRadius: BorderRadius.circular(99)),
-          child: Text(tr(text), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: on ? Colors.white : AppColors.muted)),
+          child: Text(tr(text), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: on ? Colors.white : AppColors.muted)),
         ),
       );
 }
@@ -444,7 +444,7 @@ class _ReturnsCardState extends State<_ReturnsCard> {
 
   @override
   Widget build(BuildContext context) {
-    const tone = Color(0xFFB45309);
+    const tone = AppColors.warning;
     return Panel(
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(12),
@@ -453,12 +453,12 @@ class _ReturnsCardState extends State<_ReturnsCard> {
       onTap: () => openPage(context, 'Sales Return', (_) => const SalesReturnScreen()),
       child: Column(children: [
         Row(children: [
-          Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(9)), child: const Icon(Lucide.undo2, size: 16, color: tone)),
+          Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(8)), child: const Icon(Lucide.undo2, size: 16, color: tone)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const SmallCaps('Sales Returns', color: tone),
-              Text(tr('Tap to view full history'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(tr('Tap to view full history'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),
@@ -472,8 +472,8 @@ class _ReturnsCardState extends State<_ReturnsCard> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(color: AppColors.background.withValues(alpha: .7), borderRadius: BorderRadius.circular(8)),
                 child: Column(children: [
-                  Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                  Text(sar(v[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: tone)),
+                  Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                  Text(sar(v[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: tone)),
                 ]),
               ),
             ),

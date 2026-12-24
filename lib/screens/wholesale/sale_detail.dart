@@ -23,7 +23,7 @@ double chargeableQty(Map it) {
   return q < 0 ? 0 : q.toDouble();
 }
 
-const _green = Color(0xFF059669), _rose = Color(0xFFE11D48), _amber = Color(0xFFB45309);
+const _green = AppColors.success, _rose = AppColors.danger, _amber = AppColors.warning;
 String _q(dynamic v) {
   final n = toNum(v);
   return n % 1 == 0 ? n.toStringAsFixed(0) : '$n';
@@ -33,7 +33,7 @@ String _q(dynamic v) {
 Widget _hero(String label, dynamic total, Color tone, List<Widget> under) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(tone.withValues(alpha: .15), AppColors.card), Color.alphaBlend(tone.withValues(alpha: .05), AppColors.card)]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label, color: tone), Text(sar(total), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -.6)), const SizedBox(height: 4), ...under]),
@@ -42,7 +42,7 @@ Widget _hero(String label, dynamic total, Color tone, List<Widget> under) => Con
 Widget _cell(String label, String value, {Color? color}) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SmallCaps(label),
           const SizedBox(height: 2),
@@ -291,8 +291,8 @@ class _SaleDetailState extends State<_SaleDetail> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
-                          Text('${sar(p['price'])} · ${tr('Stock')} ${_q(p['stock'])}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                          Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+                          Text('${sar(p['price'])} · ${tr('Stock')} ${_q(p['stock'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       Icon(Lucide.plus, size: 15, color: AppColors.primary),
@@ -317,7 +317,7 @@ class _SaleDetailState extends State<_SaleDetail> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               title,
-              Text.rich(TextSpan(style: TextStyle(fontSize: 11, color: AppColors.muted), children: [
+              Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
                 if (free > 0) ...[
                   TextSpan(text: '${tr('Qty')} ${_q(it['qty'])} · '),
                   TextSpan(text: '${tr('Free')} ${_q(free)}', style: const TextStyle(fontWeight: FontWeight.w600, color: _green)),
@@ -347,7 +347,7 @@ class _SaleDetailState extends State<_SaleDetail> {
         const SizedBox(height: 6),
         Row(children: [
           Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               b(Lucide.minus, () => step(-1)),
               SizedBox(
@@ -428,7 +428,7 @@ class _SaleDetailState extends State<_SaleDetail> {
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: AppColors.success.withValues(alpha: .1), foregroundColor: AppColors.success, side: BorderSide(color: AppColors.success.withValues(alpha: .4))),
                   onPressed: busy ? null : () => _send(() => sendSaleInvoiceToWhatsApp(context, widget.id, 'image')),
                   icon: const Icon(Lucide.messageCircle, size: 18),
-                  label: Text(tr('Share WhatsApp'), style: const TextStyle(fontSize: 15.5)),
+                  label: Text(tr('Share WhatsApp'), style: const TextStyle(fontSize: 16)),
                 ),
               ]),
         children: [
@@ -485,9 +485,9 @@ class _SaleDetailState extends State<_SaleDetail> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(fmtDateTime(e['changed_at']), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                    Text(fmtDateTime(e['changed_at']), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     if (e['diff'] is Map)
                       for (final d in (e['diff'] as Map).entries)
                         Text.rich(
@@ -554,7 +554,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
           future: f,
           builder: (c, s) {
             final p = s.data?.$1;
-            final title = Row(children: [const Icon(Lucide.truck, size: 16, color: Color(0xFFD97706)), const SizedBox(width: 8), Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))]);
+            final title = Row(children: [const Icon(Lucide.truck, size: 16, color: AppColors.warning), const SizedBox(width: 8), Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))]);
             if (p == null) return CardPopup(title: title, children: [s.hasError ? ErrorView(s.error!) : s.hasData ? EmptyState('Not found') : const SizedBox(height: 140, child: Loading())]);
             final items = (p['items'] as List? ?? []).cast<Map>();
             final line = BoxDecoration(border: Border(top: BorderSide(color: AppColors.border)));
@@ -562,12 +562,12 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: first ? null : line,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(padding: const EdgeInsets.only(top: 2), child: Text(tr(k).toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: .4, fontWeight: FontWeight.w500, color: AppColors.muted))),
+                    Padding(padding: const EdgeInsets.only(top: 2), child: Text(tr(k).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, fontWeight: FontWeight.w500, color: AppColors.muted))),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Row(mainAxisAlignment: MainAxisAlignment.end, children: [if (icon != null) ...[Icon(icon, size: 14), const SizedBox(width: 4)], Flexible(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)))]),
-                        if (sub != null) Text(sub, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                        if (sub != null) Text(sub, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                   ]),
@@ -604,7 +604,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                 _hero('Total Purchase', p['total'], _amber, [
                   Wrap(spacing: 12, runSpacing: 4, children: [
                     for (final (ic, t) in [(Lucide.calendarDays, fmtDateTime(p['created_at'])), (Lucide.hash, '${tr('Invoice')} #${p['invoice_number'] ?? ''}')])
-                      Row(mainAxisSize: MainAxisSize.min, children: [Icon(ic, size: 12, color: AppColors.muted), const SizedBox(width: 4), Text(t, style: TextStyle(fontSize: 11, color: AppColors.muted))]),
+                      Row(mainAxisSize: MainAxisSize.min, children: [Icon(ic, size: 12, color: AppColors.muted), const SizedBox(width: 4), Text(t, style: TextStyle(fontSize: 12, color: AppColors.muted))]),
                   ]),
                 ]),
                 BoxCard(padding: EdgeInsets.zero, children: [
@@ -617,7 +617,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                 BoxCard(padding: EdgeInsets.zero, children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 9, 12, 8),
-                    child: Row(children: [const Expanded(child: SmallCaps('Purchased Products')), Text('${items.length} ${tr(items.length == 1 ? 'item' : 'items')}', style: TextStyle(fontSize: 10, color: AppColors.muted))]),
+                    child: Row(children: [const Expanded(child: SmallCaps('Purchased Products')), Text('${items.length} ${tr(items.length == 1 ? 'item' : 'items')}', style: TextStyle(fontSize: 12, color: AppColors.muted))]),
                   ),
                   for (final it in items)
                     Container(
@@ -629,7 +629,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
                           const SizedBox(width: 8),
                           Text(sar(toNum(it['qty']) * toNum(it['price'])), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                         ]),
-                        Text('${tr('Qty')} ${_q(it['qty'])} × ${sar(it['price'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                        Text('${tr('Qty')} ${_q(it['qty'])} × ${sar(it['price'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                   foot('Total Quantity', _q(items.fold<num>(0, (a, it) => a + toNum(it['qty'])))),

@@ -193,7 +193,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Widget lbl(String t) => Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .4, color: AppColors.muted)));
+    Widget lbl(String t) => Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(tr(t).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .4, color: AppColors.muted)));
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
@@ -255,9 +255,9 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                     if (period == 'month' && monthStatus == 'closed')
                       Container(
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .08), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.warning.withValues(alpha: .35))),
+                        decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .08), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .35))),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(tr('This month is closed.'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFB45309))),
+                          Text(tr('This month is closed.'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.warning)),
                           const SizedBox(height: 2),
                           Text(tr('Closed month data is not auto-loaded. View it from Monthly Closing History.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           const SizedBox(height: 8),
@@ -268,10 +268,10 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
                       GradientButton(tr(busy ? 'Generating…' : 'Generate Report'), key: const Key('ps-generate'), icon: Lucide.sparkles, height: 44, onPressed: busy ? null : _generate),
                       const SizedBox(height: 8),
                       Row(children: [
-                        Expanded(child: OutlinedButton.icon(onPressed: report == null ? null : _save, icon: const Icon(Lucide.plus, size: 16), label: Text(tr('Save Snapshot'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                        Expanded(child: OutlinedButton.icon(onPressed: report == null ? null : _save, icon: const Icon(Lucide.plus, size: 16), label: FitText(tr('Save Snapshot')))),
                         if (report != null) ...[
                           const SizedBox(width: 8),
-                          Expanded(child: OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Lucide.printer, size: 16), label: Text(tr('Print / PDF'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+                          Expanded(child: OutlinedButton.icon(onPressed: () => shareProfitReport(context, report!), icon: const Icon(Lucide.printer, size: 16), label: FitText(tr('Print / PDF')))),
                         ],
                       ]),
                     ],
@@ -362,10 +362,10 @@ Widget _statBlock(String label, num v, Color c) => Expanded(
 Widget _moneyRows(String none, List<(String, String, num)> list, String total, num sum, Color c) => Container(
       margin: const EdgeInsets.only(top: 6),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (list.isEmpty)
-          Padding(padding: const EdgeInsets.all(12), child: Text(tr(none), style: TextStyle(fontSize: 12.5, color: AppColors.muted)))
+          Padding(padding: const EdgeInsets.all(12), child: Text(tr(none), style: TextStyle(fontSize: 13, color: AppColors.muted)))
         else ...[
           for (final x in list)
             Container(
@@ -373,15 +373,15 @@ Widget _moneyRows(String none, List<(String, String, num)> list, String total, n
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(width: 78, child: Text(x.$1, style: TextStyle(fontSize: 12, color: AppColors.muted))),
-                Expanded(child: Text(x.$2, style: const TextStyle(fontSize: 12.5))),
+                Expanded(child: Text(x.$2, style: const TextStyle(fontSize: 13))),
                 const SizedBox(width: 8),
-                Text(num2(x.$3), style: TextStyle(fontSize: 12.5, color: c)),
+                Text(num2(x.$3), style: TextStyle(fontSize: 13, color: c)),
               ]),
             ),
           Container(
             color: AppColors.soft.withValues(alpha: .4),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            child: Row(children: [Expanded(child: Text(tr(total), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))), Text(num2(sum), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c))]),
+            child: Row(children: [Expanded(child: Text(tr(total), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))), Text(num2(sum), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c))]),
           ),
         ],
       ]),
@@ -390,7 +390,7 @@ Widget _moneyRows(String none, List<(String, String, num)> list, String total, n
 Widget _formula(String title, List<(String, num, String)> lines) => Container(
       margin: const EdgeInsets.only(top: 6),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(color: AppColors.soft.withValues(alpha: .4), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), alignment: Alignment.centerLeft, child: SmallCaps(title)),
         for (final l in lines)
@@ -421,11 +421,11 @@ class _ProfitReportViewState extends State<ProfitReportView> {
     final inc = toNum(s['profit_before_expense']), exp = toNum(s['total_expense']), net = toNum(s['net_profit']);
     Widget btn(String k, String label, num v, Color c) => Expanded(
           child: InkWell(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(12),
             onTap: () => setState(() => view == k ? open.remove(id) : open[id] = k),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-              decoration: BoxDecoration(color: view == k ? c.withValues(alpha: .08) : AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(11), border: Border.all(color: view == k ? c.withValues(alpha: .5) : AppColors.border)),
+              decoration: BoxDecoration(color: view == k ? c.withValues(alpha: .08) : AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(12), border: Border.all(color: view == k ? c.withValues(alpha: .5) : AppColors.border)),
               child: Row(children: [_statBlock(label, v, c)]),
             ),
           ),
@@ -434,7 +434,7 @@ class _ProfitReportViewState extends State<ProfitReportView> {
     return Panel(
       margin: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [Expanded(child: Text('${s['shop_name']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))), Icon(view == null ? Lucide.chevronDown : Lucide.chevronUp, size: 16, color: AppColors.muted)]),
+        Row(children: [Expanded(child: Text('${s['shop_name']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))), Icon(view == null ? Lucide.chevronDown : Lucide.chevronUp, size: 16, color: AppColors.muted)]),
         const SizedBox(height: 10),
         Row(children: [btn('income', 'Income', inc, AppColors.success), const SizedBox(width: 8), btn('expense', 'Expense', exp, AppColors.danger), const SizedBox(width: 8), btn('profit', 'Profit', net, _profitTone(net))]),
         if (view != null) const SizedBox(height: 6),
@@ -456,13 +456,13 @@ class _ProfitReportViewState extends State<ProfitReportView> {
         : [for (final x in txns) if (x['type'] == type) ('${x['date']}', [x['category'], x['note']].where((e) => or(e, '').isNotEmpty).join(' · '), toNum(x['amount']))];
     Widget head(IconData icon, String title, bool on, VoidCallback tap) => InkWell(
           onTap: tap,
-          child: Row(children: [Icon(icon, size: 16, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))), Icon(on ? Lucide.chevronUp : Lucide.chevronDown, size: 16, color: AppColors.muted)]),
+          child: Row(children: [Icon(icon, size: 16, color: AppColors.primary), const SizedBox(width: 8), Expanded(child: Text(tr(title), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), Icon(on ? Lucide.chevronUp : Lucide.chevronDown, size: 16, color: AppColors.muted)]),
         );
     Widget fact(String l, String v, [Color? col]) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(11)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)), Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: col))]),
+            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)), Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: col))]),
           ),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -471,7 +471,7 @@ class _ProfitReportViewState extends State<ProfitReportView> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(children: [
           Expanded(child: Text(report['scope'] == 'company' ? tr('All Shops') : (shops.isEmpty ? '—' : '${shops.first['shop_name']}'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
-          Text('${report['period_label']}', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+          Text('${report['period_label']}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
         ]),
       ),
       for (final s in shops) _shop(s),
@@ -491,15 +491,15 @@ class _ProfitReportViewState extends State<ProfitReportView> {
             const SizedBox(height: 12),
             Row(children: [fact('Total Employees', num2(t['salary_employee_count'])), const SizedBox(width: 8), fact('Worked Days', num2(t['salary_worked_days_total'])), const SizedBox(width: 8), fact('Salary Expense', sar(t['salary_total']), AppColors.primary)]),
             const SizedBox(height: 8),
-            Text('${tr('Daily Salary = Monthly Salary ÷ 30 · Period')} = ${report['period_days']} ${tr('days')}. ${tr('Calculated from the Employee Profile salary; ledger balances are excluded.')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
-            if (people.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(tr('No employees configured for this scope.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+            Text('${tr('Daily Salary = Monthly Salary ÷ 30 · Period')} = ${report['period_days']} ${tr('days')}. ${tr('Calculated from the Employee Profile salary; ledger balances are excluded.')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            if (people.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(tr('No employees configured for this scope.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted))),
             for (final x in people)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border.withValues(alpha: .5)))),
                 child: Row(children: [
                   Expanded(child: Text('${x['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
-                  Text('${num2(x['monthly_salary'])} · ${num2(x['worked_days'])}d', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  Text('${num2(x['monthly_salary'])} · ${num2(x['worked_days'])}d', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(width: 12),
                   Text(sar(x['calculated_salary']), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 ]),
@@ -528,7 +528,7 @@ class _ProfitReportViewState extends State<ProfitReportView> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.alphaBlend(_profitTone(last).withValues(alpha: .12), AppColors.card), Color.alphaBlend(_profitTone(last).withValues(alpha: .05), AppColors.card)]),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(width: 2, color: _profitTone(last).withValues(alpha: .4)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -536,7 +536,7 @@ class _ProfitReportViewState extends State<ProfitReportView> {
           const SizedBox(height: 6),
           Money(last, size: 29, color: _profitTone(last)),
           const SizedBox(height: 4),
-          Text('${tr('Shop Net Profit')} ${sar(net)} + ${tr('Company Net Profit')} ${sar(c['net'])}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+          Text('${tr('Shop Net Profit')} ${sar(net)} + ${tr('Company Net Profit')} ${sar(c['net'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       ),
     ]);
@@ -559,9 +559,9 @@ class _Saved extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [Icon(Lucide.calendarDays, size: 16, color: AppColors.muted), const SizedBox(width: 8), Flexible(child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)))]),
                       const SizedBox(height: 2),
-                      Text('${tr('Saved')} ${fmtDate(s['created_at'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text('${tr('Saved')} ${fmtDate(s['created_at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       const SizedBox(height: 3),
-                      Text('${tr('Net Profit')}: ${sar(s['net_profit'])}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: toNum(s['net_profit']) < 0 ? AppColors.danger : AppColors.success)),
+                      Text('${tr('Net Profit')}: ${sar(s['net_profit'])}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: toNum(s['net_profit']) < 0 ? AppColors.danger : AppColors.success)),
                     ]),
                   ),
                   Icon(Lucide.chevronRight, size: 16, color: AppColors.muted),

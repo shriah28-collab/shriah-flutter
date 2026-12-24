@@ -3,8 +3,8 @@ part of 'wholesale_screen.dart';
 // ---------------- Orders (store-admin/orders-tab.tsx) ----------------
 const _orderStatuses = [('pending', 'Pending'), ('backorder', 'Backorder / Pre-Order'), ('confirmed', 'Confirmed'), ('preparing', 'Preparing'), ('delivered', 'Delivered'), ('cancelled', 'Cancelled')];
 const _statusColors = {
-  'pending': Color(0xFFB45309), 'backorder': Color(0xFFC2410C), 'confirmed': Color(0xFF1D4ED8),
-  'preparing': Color(0xFF7E22CE), 'delivered': Color(0xFF047857), 'cancelled': Color(0xFFBE123C),
+  'pending': AppColors.warning, 'backorder': Color(0xFFC2410C), 'confirmed': Color(0xFF1D4ED8),
+  'preparing': Color(0xFF7E22CE), 'delivered': AppColors.success, 'cancelled': AppColors.danger,
 };
 
 class OrdersTab extends StatefulWidget {
@@ -53,14 +53,14 @@ class _OrdersTabState extends State<OrdersTab> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Text('#${o['order_number']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)), const SizedBox(width: 8), Flexible(child: _badge(o))]),
+              Row(children: [Text('#${o['order_number']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)), const SizedBox(width: 8), Flexible(child: _badge(o))]),
               const SizedBox(height: 2),
               Text('${o['customer_name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
               Text('${o['customer_mobile'] ?? ''} · ${_items(o).length} ${tr('items')} · ${fmtDateTime(o['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
-          Text('SAR ${toNum(o['total']).toStringAsFixed(2)}', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700)),
+          Text('SAR ${toNum(o['total']).toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           SizedBox(
             width: 32,
             height: 30,

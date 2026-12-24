@@ -21,12 +21,12 @@ import 'company_transactions_screen.dart' show resolvePeriod;
 import '../core/num_input.dart';
 
 const ahsanFilesBucket = 'ahsan-account-files';
-const _green = Color(0xFF16A34A), _red = Color(0xFFDC2626);
+const _green = AppColors.success, _red = AppColors.danger;
 
 typedef _Lists = ({List<Map<String, dynamic>> categories, List<Map<String, dynamic>> shops, List<Map<String, dynamic>> employees});
 
 Text _eyebrow(String s, {Color? color}) =>
-    Text(tr(s).toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: color ?? AppColors.muted));
+    Text(tr(s).toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .6, fontWeight: FontWeight.w600, color: color ?? AppColors.muted));
 
 class AhsanAccountScreen extends StatefulWidget {
   const AhsanAccountScreen({super.key});
@@ -108,7 +108,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text.rich(TextSpan(children: [
-                    TextSpan(text: 'SAR ', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: c.withValues(alpha: .7))),
+                    TextSpan(text: 'SAR ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.withValues(alpha: .7))),
                     TextSpan(text: num2(v), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c)),
                   ])),
                 ),
@@ -123,7 +123,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             isExpanded: true,
             isDense: true,
             initialValue: items.any((i) => i.$1 == value) ? value : 'all',
-            style: TextStyle(fontSize: 11, color: AppColors.foreground),
+            style: TextStyle(fontSize: 12, color: AppColors.foreground),
             decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
             items: [for (final i in items) DropdownMenuItem(value: i.$1, child: Text(i.$2, maxLines: 1, overflow: TextOverflow.ellipsis))],
             onChanged: (v) => on(v ?? 'all'),
@@ -153,7 +153,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 7),
                             alignment: Alignment.center,
                             decoration: mode == m.$1 ? BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(8), boxShadow: softShadow()) : null,
-                            child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(m.$2), maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: mode == m.$1 ? AppColors.foreground : AppColors.muted))),
+                            child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(m.$2), maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: mode == m.$1 ? AppColors.foreground : AppColors.muted))),
                           ),
                         ),
                       ),
@@ -186,7 +186,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             ],
             const SizedBox(height: 6),
             Row(children: [
-              Expanded(child: Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 10.5, color: AppColors.muted))),
+              Expanded(child: Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (mode != 'custom')
                 TextButton(
                   key: const Key('aa-anchor'),
@@ -194,7 +194,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                     final x = await pickDate(context, DateTime.parse(anchor));
                     if (x != null) safeSet(() => anchor = ymd(x));
                   },
-                  child: Text(ahsanDayLabel(anchor), style: const TextStyle(fontSize: 11)),
+                  child: Text(ahsanDayLabel(anchor), style: const TextStyle(fontSize: 12)),
                 ),
             ]),
           ]),
@@ -204,7 +204,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _eyebrow('${tr('Opening balance')} · ${monthKey.substring(0, 7)}', color: const Color(0xFFB45309)),
+                _eyebrow('${tr('Opening balance')} · ${monthKey.substring(0, 7)}', color: AppColors.warning),
                 Text(sar(opening), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               ]),
             ),
@@ -218,7 +218,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             _eyebrow('Current balance'),
             const SizedBox(height: 4),
             FittedBox(fit: BoxFit.scaleDown, child: Text(sar(current), key: const Key('aa-current'), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: current >= 0 ? AppColors.primary : _red))),
-            Text(tr('Opening + Income − Expense'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+            Text(tr('Opening + Income − Expense'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         Row(children: [totalCard('income', 'Income', t.income, _green), const SizedBox(width: 8), totalCard('expense', 'Expense', t.expense, _red)]),
@@ -234,7 +234,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             if (cat != 'all' || shop != 'all' || emp != 'all')
               TextButton(
                 onPressed: () => setState(() => cat = shop = emp = 'all'),
-                child: Text(tr('Clear filters'), style: const TextStyle(fontSize: 11)),
+                child: Text(tr('Clear filters'), style: const TextStyle(fontSize: 12)),
               ),
           ]),
         ),
@@ -249,12 +249,12 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _eyebrow(strip.$1, color: AppColors.primary),
-                    Text('${p.from} → ${p.to} · ${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                    Text('${p.from} → ${p.to} · ${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 Text(sar(strip.$2), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: strip.$3)),
@@ -279,8 +279,8 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
     Widget tag(String s, {Color? bg, Color? fg}) => Container(
           margin: const EdgeInsets.only(right: 4),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6), border: bg == null ? Border.all(color: AppColors.border) : null),
-          child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: fg ?? AppColors.muted)),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8), border: bg == null ? Border.all(color: AppColors.border) : null),
+          child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg ?? AppColors.muted)),
         );
     return InkWell(
       key: Key('aa-row-${r['id']}'),
@@ -304,7 +304,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               ]),
               const SizedBox(height: 3),
               Row(children: [
-                Flexible(child: Text('${ahsanDayLabel('${r['txn_date']}')}${note.isEmpty ? '' : ' · $note'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                Flexible(child: Text('${ahsanDayLabel('${fmtDate(r['txn_date'])}')}${note.isEmpty ? '' : ' · $note'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 if (file.isNotEmpty)
                   InkWell(
                     onTap: () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(16), child: AttachmentView(file, bucket: ahsanFilesBucket))),
@@ -316,7 +316,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${isIn ? '+' : '−'} ${num2(r['amount'])}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c)),
-            Text('SAR', style: TextStyle(fontSize: 9.5, color: AppColors.muted)),
+            Text('SAR', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ]),
       ),
@@ -492,7 +492,7 @@ class _EntryFormState extends State<_EntryForm> {
         ]),
         FieldLabel('Category'),
         _select('cat', category, [for (final c in cats) (c, tr(c))], (v) => category = v),
-        if (cats.isEmpty) Text(tr('No categories yet. Add them from the ⋮ menu → Manage categories.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+        if (cats.isEmpty) Text(tr('No categories yet. Add them from the ⋮ menu → Manage categories.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           col('Shop (optional)', _select('shop', shop, widget.lists.shops.map(opt), (v) {
             shop = v;

@@ -187,7 +187,7 @@ class _VaultScreenState extends State<VaultScreen> {
 
   Widget _empty(String text) => DottedBox(child: Padding(padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 20), child: Center(child: Text(tr(text), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)))));
 
-  Widget _square(IconData icon, Color c, [double size = 40]) => Container(width: size, height: size, decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)), child: Icon(icon, size: size * .44, color: c));
+  Widget _square(IconData icon, Color c, [double size = 40]) => Container(width: size, height: size, decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)), child: Icon(icon, size: size * .44, color: c));
 
   Widget _txnCard(VaultData d, Map<String, dynamic> x) {
     final c = x['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger;
@@ -201,7 +201,7 @@ class _VaultScreenState extends State<VaultScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${x['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-            Text([fmtDate(x['txn_date']), if (x['shop_id'] != null) d.shopName(x['shop_id']), if (doc != null) '${doc['name']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text([fmtDate(x['txn_date']), if (x['shop_id'] != null) d.shopName(x['shop_id']), if (doc != null) '${doc['name']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         const SizedBox(width: 10),
@@ -238,7 +238,7 @@ class _VaultScreenState extends State<VaultScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${doc['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             Text(tr('${a['problem']}'), style: TextStyle(fontSize: 12, color: danger ? AppColors.danger : AppColors.muted)),
-            Text('${tr('Responsible')}: ${d.users['${doc['responsible_user_id']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+            Text('${tr('Responsible')}: ${d.users['${doc['responsible_user_id']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
         const SizedBox(width: 8),
@@ -258,7 +258,7 @@ class _VaultScreenState extends State<VaultScreen> {
     final s = docStatus(x), v = currentVersion(d, x['id']), id = '${x['id']}', on = picked.contains(id), fav = d.favorites.contains(id);
     final c = s == 'expired' || s == 'expiring' ? statusColor(s) : AppColors.muted;
     final n = daysUntil(x['expiry_date']);
-    final small = TextStyle(fontSize: 11.5, color: AppColors.muted);
+    final small = TextStyle(fontSize: 12, color: AppColors.muted);
     return Panel(
       margin: const EdgeInsets.only(bottom: 9),
       padding: const EdgeInsets.fromLTRB(14, 13, 4, 13),
@@ -271,7 +271,7 @@ class _VaultScreenState extends State<VaultScreen> {
             width: 20,
             height: 20,
             margin: const EdgeInsets.only(right: 10, top: 12),
-            decoration: BoxDecoration(color: on ? AppColors.primary : null, borderRadius: BorderRadius.circular(6), border: Border.all(width: 2, color: on ? AppColors.primary : AppColors.muted.withValues(alpha: .4))),
+            decoration: BoxDecoration(color: on ? AppColors.primary : null, borderRadius: BorderRadius.circular(8), border: Border.all(width: 2, color: on ? AppColors.primary : AppColors.muted.withValues(alpha: .4))),
             child: on ? const Icon(Lucide.check, size: 13, color: Colors.white) : null,
           ),
         _square(or(v?['file_path'], '').isEmpty ? Lucide.file : isPicture(v) ? Lucide.image : Lucide.fileText, c, 44),
@@ -484,16 +484,16 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
   }
 
   Widget _quick(IconData icon, String label, VoidCallback onTap, {bool on = false}) => InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
           width: (MediaQuery.sizeOf(context).width - 32 - 18) / 4,
           padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(16)),
           child: Column(children: [
             Icon(icon, size: 17, color: on ? AppColors.warning : AppColors.foreground),
             const SizedBox(height: 4),
-            Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500)),
+            Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
           ]),
         ),
       );
@@ -509,7 +509,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(tr(title), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               Icon(open == k ? Lucide.chevronDown : Lucide.chevronRight, size: 16, color: AppColors.muted),
@@ -532,7 +532,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 14, color: AppColors.primary), const SizedBox(width: 5), Text(tr(text), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.primary))]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 14, color: AppColors.primary), const SizedBox(width: 5), Text(tr(text), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary))]),
             ),
           ),
         ),
@@ -579,9 +579,9 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${doc['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 16.5, fontWeight: FontWeight.w700, height: 1.2)),
+            Text('${doc['name']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 16, fontWeight: FontWeight.w700, height: 1.2)),
             const SizedBox(height: 2),
-            Text([if (cat != null) cat, if (shop != null) shop].join(' • ').isEmpty ? tr('Uncategorized') : [if (cat != null) cat, if (shop != null) shop].join(' • '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text([if (cat != null) cat, if (shop != null) shop].join(' • ').isEmpty ? tr('Uncategorized') : [if (cat != null) cat, if (shop != null) shop].join(' • '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 5),
             Wrap(spacing: 6, children: [
               TonePill(tr(statusText(doc)), statusColor(s), filled: true),
@@ -594,13 +594,13 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
       ]),
       const SizedBox(height: 12),
       InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         onTap: mayOpen ? () => _do('open') : null,
         child: Container(
           height: 170,
           clipBehavior: Clip.antiAlias,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(16)),
           child: !mayOpen
               ? _none(hasFile ? 'Preview unavailable' : 'No file attached')
               : isPicture(current)
@@ -610,7 +610,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                       const SizedBox(height: 8),
                       Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(or(current?['file_name'], tr('File')), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                       const SizedBox(height: 4),
-                      Text(tr('Open'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                      Text(tr('Open'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
                     ]),
         ),
       ),
@@ -634,14 +634,14 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
           child: Row(children: [
             Icon(Lucide.bell, size: 16, color: alert.c),
             const SizedBox(width: 9),
-            Expanded(child: Text(alert.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: alert.c))),
+            Expanded(child: Text(alert.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: alert.c))),
             if (alert.button != null) TextButton(onPressed: alert.onTap, child: Text(tr(alert.button!), style: const TextStyle(fontSize: 12))),
           ]),
         ),
       const SizedBox(height: 12),
       Container(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.border)),
         child: Material(
           type: MaterialType.transparency,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -704,11 +704,11 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${t['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                            Text([fmtDate(t['txn_date']), if (or(t['party'], '').isNotEmpty) '${t['party']}', '${t['payment_method']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                            Text('${t['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                            Text([fmtDate(t['txn_date']), if (or(t['party'], '').isNotEmpty) '${t['party']}', '${t['payment_method']}'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
-                        Text(sar(t['amount']), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: t['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger)),
+                        Text(sar(t['amount']), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t['txn_type'] == 'receipt' ? AppColors.success : AppColors.danger)),
                       ]),
                     ),
                   ),
@@ -716,7 +716,7 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
               ]),
             _acc('notes', Lucide.tags, 'Notes & Tags', [if (tags.isNotEmpty) '${tags.length} ${tr('tags')}', tr(or(doc['notes'], '').isEmpty ? 'No notes' : 'Notes available')].join(' • '), [
               if (tags.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Wrap(spacing: 6, runSpacing: 6, children: [for (final t in tags) TonePill(t, AppColors.primary, filled: true)])),
-              if (or(doc['notes'], '').isEmpty) _none('No notes added yet.') else Text('${doc['notes']}', style: const TextStyle(fontSize: 13.5)),
+              if (or(doc['notes'], '').isEmpty) _none('No notes added yet.') else Text('${doc['notes']}', style: const TextStyle(fontSize: 14)),
             ]),
             _acc('ver', Lucide.history, 'Versions & Files', older.isEmpty ? tr(versions.isEmpty ? 'No file' : 'Original version') : '${tr('Current')} + ${older.length} ${tr('previous')}', [
               if (current != null)
@@ -730,8 +730,8 @@ class _VaultDocDetailState extends State<VaultDocDetail> {
                 Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(or(v['version_label'], tr('Version')), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                      Text([fmtDate(v['created_at']), who(v['created_by']), if (v['expiry_date'] != null) 'exp ${fmtDate(v['expiry_date'])}', if (toNum(v['renewal_cost']) > 0) sar(v['renewal_cost'])].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text(or(v['version_label'], tr('Version')), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      Text([fmtDate(v['created_at']), who(v['created_by']), if (v['expiry_date'] != null) 'exp ${fmtDate(v['expiry_date'])}', if (toNum(v['renewal_cost']) > 0) sar(v['renewal_cost'])].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                   if (or(v['file_path'], '').isNotEmpty && p.can('download', doc)) IconButton(icon: const Icon(Lucide.download, size: 17), onPressed: () => openVaultFile('${v['file_path']}', docId: '${doc['id']}')),

@@ -115,7 +115,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Align(alignment: AlignmentDirectional.centerStart, child: SmallCaps('${tr('Total')} · ${tr(_ranges[range]!)}')),
                 Text(sar(total), style: const TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w700)),
-                Text('${list.length} ${tr(list.length == 1 ? 'expense' : 'expenses')}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${list.length} ${tr(list.length == 1 ? 'expense' : 'expenses')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             Wrap(spacing: 6, runSpacing: 6, children: [
@@ -161,7 +161,7 @@ MoreRows(count: list.length, row: (i) {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${r['category']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      Text('${r['expense_date']} · ${_paidText(r)} · ${_name(r['created_by'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text('${fmtDate(r['expense_date'])} · ${_paidText(r)} · ${_name(r['created_by'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       if ('${r['notes'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${r['notes']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                     ]),
                   ),
@@ -176,7 +176,7 @@ MoreRows(count: list.length, row: (i) {
 
   void _detail(Map<String, dynamic> r) {
     final facts = [
-      ('Amount', sar(r['amount'])), ('Category', '${r['category']}'), ('Expense date', '${r['expense_date']}'), ('Paid from', _paidText(r)), ('Reference', or(r['reference_no'], '—')),
+      ('Amount', sar(r['amount'])), ('Category', '${r['category']}'), ('Expense date', '${fmtDate(r['expense_date'])}'), ('Paid from', _paidText(r)), ('Reference', or(r['reference_no'], '—')),
       ('Note', or(r['notes'], '—')), ('Source', tr('Wholesale')), ('Created by', _name(r['created_by'])), ('Created at', fmtDateTime(r['created_at'])), ('Expense ID', '${r['id']}'.substring(0, 8).toUpperCase()),
     ];
     showDialog<void>(
@@ -185,7 +185,7 @@ MoreRows(count: list.length, row: (i) {
         title: Text(tr('Expense details')),
         content: SingleChildScrollView(
           child: Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
             child: Column(children: [
               for (final (i, f) in facts.indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.border),
@@ -322,7 +322,7 @@ class _ExpenseCategoriesState extends State<_ExpenseCategories> {
               const Loading()
             else
               Container(
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                 child: Column(children: [
                   for (final (i, c) in cats!.indexed) ...[
                     if (i > 0) Divider(height: 1, color: AppColors.border),
@@ -447,12 +447,12 @@ class _ExpenseFormState extends State<_ExpenseForm> {
   }
 
   Widget _customer() {
-    Widget n(String l, String v, {Color? color}) => Expanded(child: Column(children: [Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 10, color: AppColors.muted)), Text(v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color))]));
+    Widget n(String l, String v, {Color? color}) => Expanded(child: Column(children: [Text(tr(l).toUpperCase(), style: TextStyle(fontSize: 12, color: AppColors.muted)), Text(v, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color))]));
     final e = _custError;
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
           onTap: () async {
@@ -477,7 +477,7 @@ class _ExpenseFormState extends State<_ExpenseForm> {
           Container(
             margin: const EdgeInsets.only(top: 6),
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12)),
             child: Row(children: [n('Current due', due == null ? '…' : num2(due)), n('Expense', '−${num2(amt)}'), n('Due after', due == null ? '…' : num2(due! - amt), color: due != null && due! - amt < 0 ? AppColors.danger : null)]),
           ),
         if (e != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr(e), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.danger))),

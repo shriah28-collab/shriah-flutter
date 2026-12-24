@@ -631,9 +631,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               key: const Key('lt-map-show'),
               color: AppColors.primary,
               elevation: 6,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(16),
               child: InkWell(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(16),
                 onTap: () => setState(() => _winMin = false),
                 child: Tooltip(message: tr('Show map'), child: const SizedBox(width: 52, height: 52, child: Icon(Lucide.map, color: Colors.white))),
               ),
@@ -712,12 +712,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   Widget _namesSwitch(VoidCallback after) => Material(
         color: Colors.white.withValues(alpha: .94),
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(12),
         elevation: 2,
         shadowColor: Colors.black26,
         child: InkWell(
           key: const Key('lt-names'),
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             setState(() => showNames = !showNames);
             SharedPreferences.getInstance().then((p) => p.setBool('lt_show_names', showNames));
@@ -726,7 +726,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(tr('Place names'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF2B2433))),
+              Text(tr('Place names'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF2B2433))),
               const SizedBox(width: 4),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
@@ -734,7 +734,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 height: 17,
                 padding: const EdgeInsets.all(2),
                 alignment: showNames ? Alignment.centerRight : Alignment.centerLeft,
-                decoration: BoxDecoration(color: showNames ? AppColors.primary : const Color(0xFF9CA3AF), borderRadius: BorderRadius.circular(9)),
+                decoration: BoxDecoration(color: showNames ? AppColors.primary : const Color(0xFF9CA3AF), borderRadius: BorderRadius.circular(8)),
                 child: Container(width: 13, height: 13, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
               ),
             ]),
@@ -746,7 +746,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     final small = width < 190;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: docked ? AppColors.border : Colors.white, width: docked ? 1 : 2),
         boxShadow: docked ? softShadow() : const [BoxShadow(color: Color(0x55000000), blurRadius: 24, offset: Offset(0, 10))],
       ),
@@ -782,7 +782,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               alignment: Alignment.topCenter,
               padding: const EdgeInsets.only(top: 8),
               decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF2B2433).withValues(alpha: docked ? .4 : .75), const Color(0x002B2433)])),
-              child: Container(width: 44, height: 5, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(5))),
+              child: Container(width: 44, height: 5, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4))),
             ),
           ),
         ),
@@ -816,7 +816,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   onTap: _dock,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    child: Text('📌 ${tr('Put back')}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
+                    child: Text('📌 ${tr('Put back')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
                   ),
                 ),
               ),
@@ -858,7 +858,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       child: ListView(scrollDirection: Axis.horizontal, children: [
         ActionChip(
           key: const Key('lt-sel-clear'),
-          label: Text(tr('Clear all'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+          label: Text(tr('Clear all'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           visualDensity: VisualDensity.compact,
           onPressed: () {
             setState(_clearSel);
@@ -874,7 +874,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 side: BorderSide(color: _selColors[i % _selColors.length], width: 1.5),
                 backgroundColor: AppColors.card,
                 avatar: CircleAvatar(radius: 6, backgroundColor: _selColors[i % _selColors.length]),
-                label: Text('${t.n} → ${PlaceNames.instance.label(t.to.lat, t.to.lng).title}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                label: Text('${t.n} → ${PlaceNames.instance.label(t.to.lat, t.to.lng).title}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 onDeleted: () => _toggleTrip(k),
                 onPressed: () => mapCtl.fit([for (final p in t.pts.sublist(t.a, t.b + 1)) (p.lat, p.lng)]),
               ),
@@ -910,21 +910,21 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Widget _chip(String t, Color bg, Color fg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-        child: Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg)),
+        child: Text(t, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
       );
 
   Widget _stat(String label, String value, {String unit = '', Color? bg}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
         decoration: BoxDecoration(color: bg ?? AppColors.soft, borderRadius: BorderRadius.circular(12), border: bg == null ? null : Border.all(color: AppColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted, fontWeight: FontWeight.w500)),
+          Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w500)),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text.rich(TextSpan(children: [
               TextSpan(text: value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.foreground)),
-              if (unit.isNotEmpty) TextSpan(text: ' $unit', style: TextStyle(fontSize: 10.5, color: AppColors.muted, fontWeight: FontWeight.w500)),
+              if (unit.isNotEmpty) TextSpan(text: ' $unit', style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w500)),
             ])),
           ),
         ]),
@@ -960,7 +960,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         height: 34,
         constraints: const BoxConstraints(maxWidth: 104),
         padding: const EdgeInsets.symmetric(horizontal: 9),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 9,
@@ -988,10 +988,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             height: 30,
-            decoration: BoxDecoration(color: on ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(9), boxShadow: on ? softShadow() : null),
+            decoration: BoxDecoration(color: on ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(8), boxShadow: on ? softShadow() : null),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               if (on) ...[Icon(icon, size: 12, color: AppColors.primaryGlow), const SizedBox(width: 2)],
-              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: on ? AppColors.foreground : AppColors.muted))),
+              Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? AppColors.foreground : AppColors.muted))),
             ]),
           ),
         ),
@@ -1000,7 +1000,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
     return Container(
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(11)),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
         b('live', 'Live', Lucide.radio),
         b('play', 'Play', Lucide.play),
@@ -1032,7 +1032,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           onTap: tap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+            decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
             child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? Colors.white : AppColors.muted)),
           ),
         ),
@@ -1071,12 +1071,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       padding: const EdgeInsets.all(11),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          if (on) _chip(moving ? '● ${tr('Moving')}' : '● ${tr('Stopped')}', moving ? const Color(0xFFDCFCE7) : AppColors.accent, moving ? const Color(0xFF15803D) : AppColors.accentFg),
+          if (on) _chip(moving ? '● ${tr('Moving')}' : '● ${tr('Stopped')}', moving ? const Color(0xFFDCFCE7) : AppColors.accent, moving ? AppColors.success : AppColors.accentFg),
           if (on) const SizedBox(width: 6),
-          _chip(on ? tr('Online') : tr('Offline'), on ? const Color(0x1A16A34A) : const Color(0xFFF1F5F9), on ? const Color(0xFF15803D) : const Color(0xFF64748B)),
+          _chip(on ? tr('Online') : tr('Offline'), on ? const Color(0x1A16A34A) : const Color(0xFFF1F5F9), on ? AppColors.success : const Color(0xFF64748B)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(lat == null ? '' : _hereText(lat, lng!), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w500)),
+            child: Text(lat == null ? '' : _hereText(lat, lng!), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w500)),
           ),
         ]),
         const SizedBox(height: 9),
@@ -1107,7 +1107,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           onTap: () => goRoute(context, 'rules-by-ahsan'),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text.rich(TextSpan(style: TextStyle(fontSize: 11.5, color: AppColors.muted), children: [
+            child: Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
               TextSpan(text: '${tr('Who is tracked')}: '),
               TextSpan(text: '${tr('Rules')} → ${tr('Tracking')}', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
             ])),
@@ -1135,7 +1135,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             height: 44,
             child: FilledButton(
               key: const Key('lt-play'),
-              style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), padding: EdgeInsets.zero),
+              style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), padding: EdgeInsets.zero),
               onPressed: _togglePlay,
               child: Icon(playing ? Lucide.pause : Lucide.play),
             ),
@@ -1145,9 +1145,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Text(fmtTime(cur.t), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                if (week) Text('  ${_niceDay(_dayOf(cur.t))}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                if (week) Text('  ${_niceDay(_dayOf(cur.t))}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const Spacer(),
-                Text(kmh != null ? '${kmh.round()} km/h' : '—', style: TextStyle(fontSize: 11.5, color: AppColors.muted, fontWeight: FontWeight.w600)),
+                Text(kmh != null ? '${kmh.round()} km/h' : '—', style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
               ]),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(trackHeight: 5, overlayShape: SliderComponentShape.noOverlay, activeTrackColor: AppColors.primaryGlow, thumbColor: AppColors.primaryGlow),
@@ -1169,9 +1169,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 ),
               ),
               Row(children: [
-                Text(fmtTime(pts.first.t), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                Text(fmtTime(pts.first.t), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const Spacer(),
-                Text(fmtTime(pts.last.t), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                Text(fmtTime(pts.last.t), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ]),
           ),
@@ -1182,7 +1182,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               width: 38,
               height: 30,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(9)),
+              decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(8)),
               child: Text('$factor×', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.accentFg)),
             ),
           ),
@@ -1197,7 +1197,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     return _glass(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       DefaultTextStyle(
-        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           item(const _MiniSign(stop: false), 'Start'),
           const SizedBox(width: 10),
@@ -1211,14 +1211,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   Widget _tile(String icon, String label, String value) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
         child: Row(children: [
           Text(icon, style: const TextStyle(fontSize: 14)),
           const SizedBox(width: 4),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9.5, color: AppColors.muted, height: 1.1)),
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.2))),
+              Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.1)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, height: 1.2))),
             ]),
           ),
         ]),
@@ -1263,9 +1263,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         padding: const EdgeInsets.fromLTRB(7, 8, 7, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Text(tr('Trip timeline'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+            Text(tr('Trip timeline'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
             const SizedBox(width: 6),
-            Expanded(child: Text(tr('Tap a card: the trip to that place is drawn on the map. You can pick several.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppColors.muted))),
+            Expanded(child: Text(tr('Tap a card: the trip to that place is drawn on the map. You can pick several.'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
           ]),
           const SizedBox(height: 4),
           for (final d in days.reversed) ...[
@@ -1277,7 +1277,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   const SizedBox(width: 6),
                   Text(_niceDay(d.d), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
                   const Spacer(),
-                  Text('${d.r.distanceKm.toStringAsFixed(1)} km · ${d.r.stops.length} ${tr('stops')}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  Text('${d.r.distanceKm.toStringAsFixed(1)} km · ${d.r.stops.length} ${tr('stops')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
             ..._timeline(d),
@@ -1321,18 +1321,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   /// "STOP 16:31" / "START 16:37" box inside a timeline card.
   Widget _signBox({required bool stop, required String time, bool now = false}) {
     final bg = stop ? const Color(0xFFFEE2E2) : (now ? AppColors.success : const Color(0xFFDCFCE7));
-    final fg = stop ? const Color(0xFFB91C1C) : (now ? Colors.white : const Color(0xFF15803D));
+    final fg = stop ? AppColors.danger : (now ? Colors.white : AppColors.success);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(7)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (!now) ...[SizedBox(width: 10, height: 10, child: _MiniSign(stop: stop)), const SizedBox(width: 4)],
         if (now)
-          Text(tr('still here'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: fg))
+          Text(tr('still here'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: fg))
         else
           Text.rich(TextSpan(children: [
-            TextSpan(text: stop ? 'STOP ' : 'START ', style: const TextStyle(fontSize: 9.5, letterSpacing: .2)),
-            TextSpan(text: time, style: const TextStyle(fontSize: 11.5)),
+            TextSpan(text: stop ? 'STOP ' : 'START ', style: const TextStyle(fontSize: 12, letterSpacing: .2)),
+            TextSpan(text: time, style: const TextStyle(fontSize: 12)),
           ]), style: TextStyle(fontWeight: FontWeight.w800, color: fg)),
       ]),
     );
@@ -1352,14 +1352,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         margin: const EdgeInsets.only(top: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-        child: Text('${ev.n}', style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
+        child: Text('${ev.n}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
       ),
       const SizedBox(width: 5),
       Expanded(
         child: Builder(
           builder: (cardCtx) => InkWell(
             key: Key('lt-stop-${ev.n}'),
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(12),
             onTap: () {
               if (_trips.containsKey(key)) {
                 if (!selTrips.contains(key)) _mapForCard(cardCtx);
@@ -1372,7 +1372,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               padding: const EdgeInsets.fromLTRB(9, 5, 6, 6),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(12),
                 border: pc != null
                     ? Border(left: BorderSide(color: pc, width: 5), top: BorderSide(color: pc, width: 1.5), right: BorderSide(color: pc, width: 1.5), bottom: BorderSide(color: pc, width: 1.5))
                     : Border.all(color: now ? AppColors.success : AppColors.border, width: now ? 1.5 : 1),
@@ -1391,14 +1391,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                               child: Container(
                                 margin: const EdgeInsets.only(left: 6),
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(7)),
-                                child: Text('${tr(_selColorNames[pick % _selColorNames.length])} ${tr('line')}', style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                                decoration: BoxDecoration(color: pc, borderRadius: BorderRadius.circular(8)),
+                                child: Text('${tr(_selColorNames[pick % _selColorNames.length])} ${tr('line')}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                               ),
                             ),
                         ]),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, height: 1.25),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, height: 1.25),
                       ),
                       Text.rich(
                         TextSpan(children: [
@@ -1411,15 +1411,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                 child: Container(
                                   margin: EdgeInsets.only(left: l.sub.isEmpty ? 0 : 5),
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(6)),
-                                  child: Text('✎ ${tr('Name this place')}', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.accentFg)),
+                                  decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(8)),
+                                  child: Text('✎ ${tr('Name this place')}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.accentFg)),
                                 ),
                               ),
                             ),
                         ]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10.5, color: AppColors.muted, height: 1.3),
+                        style: TextStyle(fontSize: 12, color: AppColors.muted, height: 1.3),
                       ),
                     ]),
                   ),
@@ -1439,8 +1439,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(7)),
-                        child: Text('⏱ ${fmtDur(stayed)} ${tr('stopped')}', maxLines: 1, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.accentFg)),
+                        decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(8)),
+                        child: Text('⏱ ${fmtDur(stayed)} ${tr('stopped')}', maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.accentFg)),
                       ),
                     ]),
                   ),
@@ -1457,9 +1457,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   Widget _gmapsBtn(double lat, double lng, {Key? key}) => Material(
         key: key,
         color: const Color(0xFFE8F0FE),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9), side: const BorderSide(color: Color(0xFFC6D7FB))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: Color(0xFFC6D7FB))),
         child: InkWell(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(8),
           onTap: () => openInGoogleMaps(lat, lng),
           child: Tooltip(message: tr('Open in Google Maps'), child: const SizedBox(width: 30, height: 30, child: Icon(Lucide.mapPin, size: 17, color: Color(0xFFEA4335)))),
         ),
@@ -1480,7 +1480,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text.rich(TextSpan(style: TextStyle(fontSize: 10.5, color: AppColors.muted), children: [
+              child: Text.rich(TextSpan(style: TextStyle(fontSize: 12, color: AppColors.muted), children: [
                 TextSpan(text: '$icon $text'),
                 TextSpan(text: bold, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
                 if (moving) TextSpan(text: ' · ${tr('driving now')}', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
@@ -1545,7 +1545,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       const SizedBox(height: 4),
       Text(
         '${tr('Long-press on the map to add a place here.')} ${tr('Shops, warehouse and places visited often. A stop inside the circle shows its name in reports.')}${who != null ? '\n${tr('Visits')}: $who · ${tr('last 7 days')}' : ''}',
-        style: TextStyle(fontSize: 11.5, color: AppColors.muted),
+        style: TextStyle(fontSize: 12, color: AppColors.muted),
       ),
       const SizedBox(height: 8),
       if (places.isEmpty && weekSpots.isEmpty) Panel(child: Text(tr('No places yet.'), style: TextStyle(color: AppColors.muted))),
@@ -1558,14 +1558,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(12)),
               child: Text(p.icon, style: const TextStyle(fontSize: 18)),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text('${tr('Radius')} ${p.radius} m${weekVisits[p.id] != null ? ' · ${weekVisits[p.id]} ${tr('stops')}' : ''}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Radius')} ${p.radius} m${weekVisits[p.id] != null ? ' · ${weekVisits[p.id]} ${tr('stops')}' : ''}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             _gmapsBtn(p.lat, p.lng),
@@ -1594,14 +1594,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: const Color(0xFFFDE2E2), borderRadius: BorderRadius.circular(10)),
-              child: const Text('❓', style: TextStyle(fontSize: 17)),
+              decoration: BoxDecoration(color: const Color(0xFFFDE2E2), borderRadius: BorderRadius.circular(12)),
+              child: const Text('❓', style: TextStyle(fontSize: 18)),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(PlaceNames.instance.label(x.$1, x.$2).title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text('${tr('No name')} · ${x.$3} ${tr('stops')}', style: TextStyle(fontSize: 11, color: AppColors.accentFg, fontWeight: FontWeight.w600)),
+                Text('${tr('No name')} · ${x.$3} ${tr('stops')}', style: TextStyle(fontSize: 12, color: AppColors.accentFg, fontWeight: FontWeight.w600)),
               ]),
             ),
             _gmapsBtn(x.$1, x.$2),
@@ -1652,8 +1652,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     const SizedBox(width: 8),
                     Material(
                       color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(borderRadius: BorderRadius.circular(14), onTap: () => Navigator.pop(ctx), child: const SizedBox(width: 44, height: 44, child: Icon(Lucide.x, color: Colors.white))),
+                      borderRadius: BorderRadius.circular(16),
+                      child: InkWell(borderRadius: BorderRadius.circular(16), onTap: () => Navigator.pop(ctx), child: const SizedBox(width: 44, height: 44, child: Icon(Lucide.x, color: Colors.white))),
                     ),
                   ]),
                   const SizedBox(height: 8),
@@ -1754,7 +1754,7 @@ class _PlaceEditorState extends State<_PlaceEditor> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .94), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-                  child: Text(tr('Move the map to put the pin on the place. Stops inside the circle get this name.'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                  child: Text(tr('Move the map to put the pin on the place. Stops inside the circle get this name.'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
                 ),
               ),
             ),
@@ -1769,7 +1769,7 @@ class _PlaceEditorState extends State<_PlaceEditor> {
               padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.viewInsetsOf(context).bottom),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(addr.place == null && addr.title != tr('Unnamed place') ? [addr.title, addr.sub].where((x) => x.isNotEmpty).join(' · ') : '${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 8),
                 Labeled(tr('Place name'), child: TextField(
                   key: const Key('lt-place-name'),
@@ -1793,7 +1793,7 @@ class _PlaceEditorState extends State<_PlaceEditor> {
                   Expanded(child: Slider(value: radius, min: 30, max: 300, divisions: 27, label: '${radius.round()} m', onChanged: (v) => setState(() => radius = v))),
                   SizedBox(width: 52, child: Text('${radius.round()} m', textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w800))),
                 ]),
-                Text(tr('Small shop ≈ 50 m · market ≈ 150 m'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                Text(tr('Small shop ≈ 50 m · market ≈ 150 m'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 10),
                 FilledButton(
                   key: const Key('lt-place-save'),

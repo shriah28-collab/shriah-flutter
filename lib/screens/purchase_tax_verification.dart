@@ -335,9 +335,9 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 title: Row(children: [
                   if (icon != null) ...[Icon(icon, size: 14, color: AppColors.muted), const SizedBox(width: 8)],
-                  Text(tr(title), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  Text(tr(title), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(right ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+                  Expanded(child: Text(right ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 ]),
                 children: children,
               )),
@@ -354,7 +354,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
             if (edit == null) ...[
               FilledButton.icon(key: const Key('pt-qr'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)), onPressed: readQr, icon: const Icon(Lucide.scanLine, size: 18), label: Text(tr('QR Reader'))),
               const SizedBox(height: 4),
-              Text(tr('QR: fast, no photo'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(tr('QR: fast, no photo'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
             Labeled(
               tr('Company'),
@@ -383,13 +383,13 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
                   height: 46,
                   alignment: AlignmentDirectional.centerStart,
                   padding: const EdgeInsets.symmetric(horizontal: 13),
-                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                  decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .6), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                   child: Text(vatNo.isEmpty ? tr(companyId == null ? 'Select a company' : 'VAT Number not available') : vatNo, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: vatNo.isEmpty ? AppColors.muted : null)),
                 ),
               ),
               Labeled(tr('Tax Invoice Number *'), child: TextField(key: const Key('pt-invoice'), controller: invoice, onChanged: checkInvoice)),
             ),
-            if (dupDate != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Already entered on')} ${fmtDate(dupDate)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.danger))),
+            if (dupDate != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${tr('Already entered on')} ${fmtDate(dupDate)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.danger))),
             pair(
               Labeled(tr('Tax Invoice Date'), child: DateField(label: '', value: invDate.isEmpty ? riyadhToday() : invDate, onChanged: (v) => set(() => invDate = v))),
               Labeled(tr('VAT Calculation Type'), child: SelectBox(value: mode, options: const [('inclusive', 'Inclusive'), ('exclusive', 'Exclusive')], onChanged: (v) => set(() => mode = v))),
@@ -408,7 +408,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               Labeled(tr('VAT Rate (%)'), child: TextField(controller: rate, enabled: treatment == 'standard', keyboardType: money, inputFormatters: numInput, onChanged: (_) => set(() {}))),
             ]),
             const SizedBox(height: 14),
-            Text(tr('Payment Type'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text(tr('Payment Type'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             EqualChoices(
               keyPrefix: 'pt-pay-',
@@ -441,7 +441,7 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
               onTap: () => set(() => recoverable = recoverable != true),
               child: Row(children: [Checkbox(value: recoverable == true, onChanged: (v) => set(() => recoverable = v ?? true)), Expanded(child: Text(tr('Input VAT is recoverable'), style: const TextStyle(fontSize: 14)))]),
             ),
-            Text(tr('Attachments'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text(tr('Attachments'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             Row(children: [
               for (final (i, x) in const [(Lucide.camera, 'Camera', 'camera'), (Lucide.image, 'Gallery', 'gallery'), (Lucide.fileText, 'PDF', 'pdf')].indexed) ...[

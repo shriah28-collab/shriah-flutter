@@ -20,12 +20,12 @@ Future<bool> _permsSheet(BuildContext context, VaultData d) async {
             Panel(
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr(c[1]), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                Text(tr(c[1]), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final r in _vaultRoles)
                     ChoicePill(
-                      label: Text(r.replaceAll('_', ' & '), style: const TextStyle(fontSize: 11.5)),
+                      label: Text(r.replaceAll('_', ' & '), style: const TextStyle(fontSize: 12)),
                       selected: draft[c[0]]?.contains(r) ?? false,
                       onSelected: (v) => set(() => v ? (draft[c[0]] ??= {}).add(r) : draft[c[0]]?.remove(r)),
                     ),

@@ -72,8 +72,8 @@ class _LowStockScreenState extends State<LowStockScreen> {
               const orange = Color(0xFFEA580C);
               final badge = st < 0 ? 'Negative stock' : (st == 0 ? 'Out of stock' : 'Low stock');
               Widget kv(String k, String v) => Text.rich(TextSpan(children: [
-                    TextSpan(text: '${tr(k)}: ', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
-                    TextSpan(text: v, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    TextSpan(text: '${tr(k)}: ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    TextSpan(text: v, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   ]));
               return Panel(
                 color: const Color(0xFFFFF7ED),
@@ -82,7 +82,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       child: Container(
                         width: 50,
                         height: 50,
@@ -99,8 +99,8 @@ class _LowStockScreenState extends State<LowStockScreen> {
                           Expanded(child: Text('${p['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(color: st < 0 ? AppColors.danger : orange, borderRadius: BorderRadius.circular(999)),
-                            child: Text(tr(badge), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                            decoration: BoxDecoration(color: st < 0 ? AppColors.danger : orange, borderRadius: BorderRadius.circular(99)),
+                            child: Text(tr(badge), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                           ),
                         ]),
                         const SizedBox(height: 4),
@@ -114,19 +114,19 @@ class _LowStockScreenState extends State<LowStockScreen> {
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600), backgroundColor: AppColors.card),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 10), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600), backgroundColor: AppColors.card),
                       onPressed: () => _edit(p, reload),
                       icon: const Icon(Lucide.pencil, size: 15),
                       label: Text(tr('Edit stock')),
                     ),
                     TextButton.icon(
-                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
+                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
                       onPressed: () => _openProduct(p, reload),
                       icon: const Icon(Lucide.package, size: 15),
                       label: Text(tr('Open product')),
                     ),
                     TextButton.icon(
-                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 12.5, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
+                      style: TextButton.styleFrom(minimumSize: const Size(40, 34), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: TextStyle(fontFamily: UiPrefs.instance.font, fontSize: 13, fontWeight: FontWeight.w600), foregroundColor: AppColors.foreground),
                       onPressed: () async {
                         if (await openPos(context, 'purchase')) reload();
                       },

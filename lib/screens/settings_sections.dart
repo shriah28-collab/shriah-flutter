@@ -127,9 +127,9 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               OutlinedButton.icon(
                 onPressed: busy ? null : () => setState(() { draft = {..._generalDefault}; _name.text = '${draft['displayName']}'; }),
                 icon: const Icon(Lucide.rotateCcw, size: 16),
-                label: Text(tr('Reset to default'), maxLines: 1, overflow: TextOverflow.ellipsis),
+                label: FitText(tr('Reset to default')),
               ),
-              FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Lucide.save, size: 16), label: Text(tr(busy ? 'Saving…' : 'Save changes'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              FilledButton.icon(onPressed: busy ? null : _save, icon: const Icon(Lucide.save, size: 16), label: FitText(tr(busy ? 'Saving…' : 'Save changes'))),
             ])
           : null,
       body: ListView(padding: const EdgeInsets.all(12), children: [
@@ -160,12 +160,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
           child: Padding(
             padding: EdgeInsets.zero,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('PREVIEW'), style: TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600)),
+              Text(tr('PREVIEW'), style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text(draft['dateFormat'] == 'yyyy-MM-dd' ? '2026-11-01, 07:16 pm' : '01/11/2026, 07:16 pm', style: const TextStyle(fontWeight: FontWeight.w600)),
               Text(draft['currencyDisplay'] == 'symbol' ? '﷼ 12,345.67' : 'SAR 12,345.67'),
               const SizedBox(height: 4),
-              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              Text(tr('Business dates, invoice values and stored currency remain unchanged. Individual permitted landing pages take precedence.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
         ),
@@ -256,7 +256,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(3),
                   child: ChoicePill(
-                    label: Column(children: [Text(tr(o[1])), Text(tr(o[2]), style: const TextStyle(fontSize: 10))]),
+                    label: Column(children: [Text(tr(o[1])), Text(tr(o[2]), style: const TextStyle(fontSize: 12))]),
                     selected: UiPrefs.instance.ui == o[0],
                     onSelected: (_) => _setAppearance('ui', o[0]),
                   ),
@@ -363,8 +363,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${tr('Order')} #${n.orderNumber} · ${n.customer}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
-                        Text('${tr('Transaction')} · ${tr(n.read ? 'Read' : 'Unread')}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                        Text('${tr('Order')} #${n.orderNumber} · ${n.customer}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
+                        Text('${tr('Transaction')} · ${tr(n.read ? 'Read' : 'Unread')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ),
                     if (!n.read) TextButton(onPressed: () => o.markRead(n.id), child: Text(tr('Mark read'))),

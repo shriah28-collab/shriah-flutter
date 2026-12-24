@@ -86,20 +86,20 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
                           height: 44,
                           child: Stack(alignment: Alignment.center, children: [
                             CircularProgressIndicator(value: (pct ?? 0) / 100, color: weak ? AppColors.danger : AppColors.primary, backgroundColor: AppColors.soft),
-                            Text(pct == null ? '—' : '$pct%', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                            Text(pct == null ? '—' : '$pct%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                           ]),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_coName('${r['company_id']}'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text(a == null || a.$1 == 0 ? tr('No imports yet') : '${a.$1} ${tr('lines')} · ${a.$2} ${tr('fixed')} (30 d)', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                            Text(a == null || a.$1 == 0 ? tr('No imports yet') : '${a.$1} ${tr('lines')} · ${a.$2} ${tr('fixed')} (30 d)', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                           ]),
                         ),
                         TextButton(onPressed: () => _edit(r), child: Text(tr('Edit'))),
                         IconButton(tooltip: tr('Remove'), icon: const Icon(Lucide.trash2, color: AppColors.danger), onPressed: () => _remove(r)),
                       ]),
-                      if (weak) Text(tr('Rule needs fixing'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.danger)),
+                      if (weak) Text(tr('Rule needs fixing'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.danger)),
                       _NameLinks('${r['company_id']}'),
                     ]),
                   );
@@ -133,10 +133,10 @@ class _NameLinksState extends State<_NameLinks> {
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TextButton(onPressed: list == null ? _load : () => setState(() => list = null), child: Text(tr(list == null ? 'Name links (invoice name → product)' : 'Hide name links'), style: const TextStyle(fontSize: 12))),
-        if (list != null && list!.isEmpty) Text(tr('No links yet. They are made when you link a line during an import.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+        if (list != null && list!.isEmpty) Text(tr('No links yet. They are made when you link a line during an import.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         for (final x in list ?? const <Map<String, dynamic>>[])
           Row(children: [
-            Expanded(child: Text('${'${x['invoice_name']}'.toUpperCase()} → ${(x['price_compare_products'] as Map?)?['name'] ?? '?'}', style: const TextStyle(fontSize: 11.5))),
+            Expanded(child: Text('${'${x['invoice_name']}'.toUpperCase()} → ${(x['price_compare_products'] as Map?)?['name'] ?? '?'}', style: const TextStyle(fontSize: 12))),
             IconButton(
               tooltip: tr('Remove'),
               visualDensity: VisualDensity.compact,
@@ -226,7 +226,7 @@ class _RuleFormState extends State<_RuleForm> {
           FieldLabel('Rules'),
           TextField(key: const Key('ir-text'), controller: text, minLines: 8, maxLines: 16, decoration: InputDecoration(hintText: tr('Write how to read this invoice (Bangla is fine).'))),
           const SizedBox(height: 8),
-          Text(tr('Not tested with AI here. Test it in the web app before you rely on it.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+          Text(tr('Not tested with AI here. Test it in the web app before you rely on it.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       );
 }

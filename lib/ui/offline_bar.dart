@@ -49,7 +49,7 @@ class OfflinePill extends StatelessWidget {
                         const SizedBox(width: 6),
                         if (q.offline || (q.pending == 0 && q.failed == 0)) Text(tr(q.offline ? 'Offline' : 'Saved copy'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         if ((q.offline || q.usedSavedCopy) && q.lastSync != null)
-                          Text(' · ${tr('Updated')} ${_ago(q.lastSync!)}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                          Text(' · ${tr('Updated')} ${_ago(q.lastSync!)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         if (q.pending > 0) _chip('${q.pending} ${tr('waiting to send')}', AppColors.warning),
                         if (q.failed > 0) _chip('${q.failed} ${tr('rejected')}', AppColors.danger),
                       ]),
@@ -66,7 +66,7 @@ class OfflinePill extends StatelessWidget {
         margin: const EdgeInsets.only(left: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(99)),
-        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c == AppColors.warning ? const Color(0xFFB45309) : c)),
+        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c == AppColors.warning ? AppColors.warning : c)),
       );
 }
 
@@ -85,11 +85,11 @@ class OfflineTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .16), borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .16), borderRadius: BorderRadius.circular(8)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Lucide.cloudUpload, size: 11, color: Color(0xFFB45309)),
+          const Icon(Lucide.cloudUpload, size: 11, color: AppColors.warning),
           const SizedBox(width: 3),
-          Text(tr('Not sent yet'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFB45309))),
+          Text(tr('Not sent yet'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.warning)),
         ]),
       );
 }
@@ -191,7 +191,7 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
               const SizedBox(height: 4),
               Text(
                 last == null ? tr('Not downloaded yet.') : '${tr('Last downloaded')}: ${fmtDateTime(last)}',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: last == null ? const Color(0xFFB45309) : AppColors.success),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: last == null ? AppColors.warning : AppColors.success),
               ),
               const SizedBox(height: 8),
               FilledButton.icon(
@@ -234,7 +234,7 @@ class _OfflineList extends StatelessWidget {
             ),
             if (q.usedSavedCopy) ...[
               const SizedBox(height: 6),
-              Text(tr('Lists on screen are the copy saved on this phone and may be out of date.'), style: const TextStyle(fontSize: 12, color: Color(0xFFB45309))),
+              Text(tr('Lists on screen are the copy saved on this phone and may be out of date.'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
             ],
             const OfflineDownloadCard(),
             if (q.pending > 0)
@@ -277,11 +277,11 @@ class _ItemCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(_label, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (i.summary.isNotEmpty) Text(i.summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                Text('${tr('Saved')} ${fmtDateTime(DateTime.fromMillisecondsSinceEpoch(i.createdAt))}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text('${tr('Saved')} ${fmtDateTime(DateTime.fromMillisecondsSinceEpoch(i.createdAt))}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             Text(tr(i.pending ? 'Waiting' : 'Rejected'),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i.pending ? const Color(0xFFB45309) : AppColors.danger)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: i.pending ? AppColors.warning : AppColors.danger)),
           ]),
           if (!i.pending) ...[
             const SizedBox(height: 8),

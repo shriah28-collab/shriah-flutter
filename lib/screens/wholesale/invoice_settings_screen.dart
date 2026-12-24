@@ -180,7 +180,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
   Widget _card(String title, List<Widget> children, {String? desc}) => Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr(title), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          if (desc != null) Padding(padding: const EdgeInsets.only(top: 2, bottom: 8), child: Text(tr(desc), style: TextStyle(fontSize: 11.5, color: AppColors.muted))) else const SizedBox(height: 8),
+          if (desc != null) Padding(padding: const EdgeInsets.only(top: 2, bottom: 8), child: Text(tr(desc), style: TextStyle(fontSize: 12, color: AppColors.muted))) else const SizedBox(height: 8),
           ...children,
         ]),
       );
@@ -189,11 +189,11 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
         margin: const EdgeInsets.only(left: 4),
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
         decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(4)),
-        child: Text(tr(t), style: TextStyle(fontSize: 9.5, color: AppColors.muted)),
+        child: Text(tr(t), style: TextStyle(fontSize: 12, color: AppColors.muted)),
       );
 
   Widget _toggle(String label, bool v, ValueChanged<bool> on, {String tag = 'Display only'}) => Row(children: [
-        Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tr(label), style: const TextStyle(fontSize: 13.5)), _tag(tag)])),
+        Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tr(label), style: const TextStyle(fontSize: 14)), _tag(tag)])),
         Switch(value: v, onChanged: on),
       ]);
 
@@ -215,12 +215,12 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
       );
 
   Widget _badge(String level, String text) {
-    final c = level == 'ok' ? AppColors.primary : level == 'error' ? AppColors.danger : level == 'warn' ? const Color(0xFFB45309) : AppColors.muted;
+    final c = level == 'ok' ? AppColors.primary : level == 'error' ? AppColors.danger : level == 'warn' ? AppColors.warning : AppColors.muted;
     final i = level == 'ok' ? Lucide.circleCheck : level == 'error' ? Lucide.circleX : level == 'warn' ? Lucide.triangleAlert : Lucide.info;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 12, color: c), const SizedBox(width: 4), Flexible(child: Text(tr(text), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: c)))]),
+      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(99)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 12, color: c), const SizedBox(width: 4), Flexible(child: Text(tr(text), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c)))]),
     );
   }
 
@@ -293,7 +293,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                   margin: EdgeInsets.zero,
                   padding: const EdgeInsets.all(10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(tr(t.$1), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                    Text(tr(t.$1), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     const SizedBox(height: 4),
                     _badge(t.$3, t.$2),
                   ]),
@@ -353,7 +353,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             for (final f in _sellerOpt) _input(f[1], '${seller![f[0]] ?? ''}', (v) => setState(() => seller![f[0]] = v), tag: 'Optional', error: f[0] == 'email' && emailErr),
             if ('${seller!['logo_url'] ?? ''}'.startsWith('http'))
               Align(alignment: Alignment.centerLeft, child: Image.network('${seller!['logo_url']}', height: 56, errorBuilder: (a, b, c) => const SizedBox())),
-            Text(tr('Used by both the A4 invoice and 88mm by AM. Already issued A4 tax invoices keep the legal details they were issued with.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(tr('Used by both the A4 invoice and 88mm by AM. Already issued A4 tax invoices keep the legal details they were issued with.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ], desc: 'Used on every new invoice and in the ZATCA XML. Already issued invoices keep the details they were issued with.'),
         ];
       case 'numbering':
@@ -366,7 +366,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             _input('Number of digits', '${s['number_digits']}', (v) => _setK('number_digits', ((int.tryParse(v) ?? 6).clamp(4, 10))), kb: TextInputType.number),
             _toggle('Add year (e.g. INV-2026-000001)', s['year_in_number'] == true, (v) => _setK('year_in_number', v), tag: 'Optional'),
             if (prefixErr) Text(tr('Prefixes must be different and use only letters, numbers and dashes (max 10).'), style: const TextStyle(fontSize: 12, color: AppColors.danger)),
-            Text(tr('Changes apply to future documents only. Numbers keep counting up and are never reused.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(tr('Changes apply to future documents only. Numbers keep counting up and are never reused.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ], desc: "Human-readable numbers only. The technical counter, UUID and hash chain are controlled by the system and can't be edited or reset."),
         ];
       case 'tax':
@@ -383,7 +383,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
               decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(12)),
               child: Text(
                   tr("Zero-rated, exempt and out-of-scope sales aren't supported yet: wholesale products don't have their own VAT category. These settings are shown for reference and can't be changed here, so invoices, notes and XML can never calculate differently."),
-                  style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
           ], desc: 'All amounts come from one calculation used by the A4 invoice, notes and XML.'),
         ];
@@ -394,7 +394,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
             Text(tr('Branding & seller'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
             _toggle('Show company logo', a4['show_logo'] == true, (v) => _setA4('show_logo', v)),
             _toggle('Show Arabic business name', a4['show_name_ar'] == true, (v) => _setA4('show_name_ar', v)),
-            Text(tr('Contact details, footer and product columns are set in Footer & Terms and Invoice Columns (shared with 88mm by AM).'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(tr('Contact details, footer and product columns are set in Footer & Terms and Invoice Columns (shared with 88mm by AM).'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(tr('QR code position')), _tag('Display only')])),
@@ -437,7 +437,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                   const SizedBox(height: 6),
                   _input('Terms & conditions', '${s['default_terms'] ?? ''}', (v) => _setK('default_terms', v), tag: 'Optional', lines: 3),
                   _input('Payment instructions', '${s['payment_instructions'] ?? ''}', (v) => _setK('payment_instructions', v), tag: 'Optional', lines: 3),
-                  Text(tr('Bank details are under Payments & Terms. Phone / email / website come from Business Information.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  Text(tr('Bank details are under Payments & Terms. Phone / email / website come from Business Information.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
             ),
@@ -464,13 +464,13 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                     if (s['show_total_outstanding'] == true)
                       Row(children: [Expanded(child: Text('${s['outstanding_label'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700))), const Text('SAR 750.00', style: TextStyle(fontWeight: FontWeight.w700))]),
                     const Divider(),
-                    Row(children: [Expanded(child: Text(tr('Tax invoice total (ZATCA)'), style: const TextStyle(fontSize: 11))), const Text('SAR 250.00', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700))]),
+                    Row(children: [Expanded(child: Text(tr('Tax invoice total (ZATCA)'), style: const TextStyle(fontSize: 12))), const Text('SAR 250.00', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700))]),
                   ]),
                 ),
               ),
             ),
             const SizedBox(height: 6),
-            Text(tr('The balance comes from the customer ledger (opening balance, sales, payments, returns and adjustments) — the same figure shown in customer due.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(tr('The balance comes from the customer ledger (opening balance, sales, payments, returns and adjustments) — the same figure shown in customer due.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ], desc: 'Previous Balance is shown for account information only and is not included in current invoice VAT/ZATCA totals.'),
         ];
       case 'columns':
@@ -485,8 +485,8 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                   child: Row(children: [
                     Expanded(
                       child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
-                        Text(tr(def.$2), style: const TextStyle(fontSize: 13.5)),
-                        if (def.$3) Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(4)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.lock, size: 10, color: AppColors.muted), const SizedBox(width: 2), Text(tr('Required'), style: TextStyle(fontSize: 10, color: AppColors.muted))])),
+                        Text(tr(def.$2), style: const TextStyle(fontSize: 14)),
+                        if (def.$3) Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(4)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Lucide.lock, size: 10, color: AppColors.muted), const SizedBox(width: 2), Text(tr('Required'), style: TextStyle(fontSize: 12, color: AppColors.muted))])),
                       ]),
                     ),
                     if (k == 'a4_columns') ...[
@@ -505,7 +505,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                   decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(8)),
                   child: Row(children: [
                     for (final c in cols.where((c) => c['on'] == true))
-                      Container(color: AppColors.soft, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text(tr(cat.firstWhere((x) => x.$1 == c['key']).$2), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+                      Container(color: AppColors.soft, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text(tr(cat.firstWhere((x) => x.$1 == c['key']).$2), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
                   ]),
                 ),
               ),
@@ -542,7 +542,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                   child: Text(tr('Add')),
                 ),
               ]),
-              Text(tr('"Other" with a written explanation is always available.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              Text(tr('"Other" with a written explanation is always available.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
           ], desc: "Numbers: ${_numPreview('${s['cn_prefix']}', next?['cn'])} / ${_numPreview('${s['dn_prefix']}', next?['dn'])} (change in Invoice Numbering). Issued notes can't be edited or deleted."),
         ];
@@ -568,7 +568,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                 ),
               ),
             ]),
-            Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(tr('Payment method comes from each sale.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted))),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(tr('Payment method comes from each sale.'), style: TextStyle(fontSize: 12, color: AppColors.muted))),
             _input('Bank name', '${s['bank_name'] ?? ''}', (v) => _setK('bank_name', v), tag: 'Optional'),
             _input('Account name', '${s['bank_account_name'] ?? ''}', (v) => _setK('bank_account_name', v), tag: 'Optional'),
             _input('IBAN', '${s['iban'] ?? ''}', (v) => _setK('iban', v.toUpperCase().replaceAll(RegExp(r'\s'), '')), tag: 'Optional'),
@@ -610,10 +610,10 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
           _card('Automation', [
             _toggle('Automatic ZATCA submission after issuing', s['auto_submit'] == true, (v) => _setK('auto_submit', v), tag: 'Optional'),
             Text(tr('Off: the file is generated, and you send it with "Generate / Submit" on the invoice. Only works once ZATCA is connected. Failed sends are not retried automatically — you retry from the invoice, so nothing is sent twice.'),
-                style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                style: TextStyle(fontSize: 12, color: AppColors.muted)),
             _toggle('Show failed / rejected submissions on this page', s['failure_alert'] == true, (v) => _setK('failure_alert', v), tag: 'Optional'),
             _toggle('Certificate expiry warning (30 days before)', s['cert_expiry_warning'] == true, (v) => _setK('cert_expiry_warning', v), tag: 'Optional'),
-            Text(tr('Invoice date is always the moment you issue it; the supply date is the sale date.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(tr('Invoice date is always the moment you issue it; the supply date is the sale date.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ], desc: 'Automation never edits, deletes or re-numbers an issued document, and never hides ZATCA errors.'),
         ];
       case 'permissions':
@@ -642,7 +642,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
                 child: Text(tr('Some recent documents failed or were rejected by ZATCA. Open them from Wholesale sales to see why and retry.'), style: const TextStyle(fontSize: 12, color: AppColors.danger)),
               ),
             const SizedBox(height: 8),
-            Text(tr('Errors must be fixed before issuing compliant invoices. Warnings can wait but need attention.'), style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(tr('Errors must be fixed before issuing compliant invoices. Warnings can wait but need attention.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ];
       case 'history':

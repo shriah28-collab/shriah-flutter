@@ -34,12 +34,12 @@ bool _matches(Map s, String q) => q.isEmpty || [
       'name', 'display_name', 'name_en', 'name_ar', 'legal_name', 'legal_name_ar', 'shop_code', 'vat_number', 'cr_number', 'unified_number', 'mobile', 'landline', 'city', 'email',
     ].any((k) => _norm(s[k]).contains(q));
 
-Color _statusColor(String? s) => switch (s) { 'active' => const Color(0xFF059669), 'inactive' => const Color(0xFFD97706), _ => AppColors.muted };
+Color _statusColor(String? s) => switch (s) { 'active' => AppColors.success, 'inactive' => AppColors.warning, _ => AppColors.muted };
 
 Widget _statusBadge(String? s) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: s == 'archived' ? AppColors.soft : _statusColor(s).withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
-      child: Text(tr(_statusLabel[s] ?? '$s').toUpperCase(), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, letterSpacing: .5, color: _statusColor(s))),
+      child: Text(tr(_statusLabel[s] ?? '$s').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .5, color: _statusColor(s))),
     );
 
 /// Shop logo, or the first letters of its name.
@@ -110,7 +110,7 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
                     Row(children: [
                       Icon(icon, size: 15, color: color ?? AppColors.foreground),
                       const SizedBox(width: 4),
-                      Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.muted))),
+                      Flexible(child: Text(tr(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.muted))),
                     ]),
                     const SizedBox(height: 4),
                     Text('$v', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: color ?? AppColors.foreground)),
@@ -141,7 +141,7 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
                         height: 36,
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(horizontal: 15),
-                        decoration: BoxDecoration(gradient: filter == f ? primaryGradient() : null, borderRadius: BorderRadius.circular(14), border: filter == f ? null : Border.all(color: AppColors.border)),
+                        decoration: BoxDecoration(gradient: filter == f ? primaryGradient() : null, borderRadius: BorderRadius.circular(16), border: filter == f ? null : Border.all(color: AppColors.border)),
                         child: Text(f == 'all' ? '${tr('All')} (${shops.length})' : tr(_statusLabel[f]!), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: filter == f ? Colors.white : AppColors.muted)),
                       ),
                     ),
@@ -177,7 +177,7 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
   }
 
   Widget _shopTile(Map<String, dynamic> s, VoidCallback onTap) {
-    Widget small(IconData i, dynamic v) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 11, color: AppColors.muted), const SizedBox(width: 2), Text('$v', style: TextStyle(fontSize: 11, color: AppColors.muted))]);
+    Widget small(IconData i, dynamic v) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 11, color: AppColors.muted), const SizedBox(width: 2), Text('$v', style: TextStyle(fontSize: 12, color: AppColors.muted))]);
     return InkWell(
       key: Key('shop-row-${s['id']}'),
       onTap: onTap,
@@ -195,7 +195,7 @@ class _ShopManagementScreenState extends State<ShopManagementScreen> {
               ]),
               const SizedBox(height: 3),
               Wrap(spacing: 8, children: [
-                Text('${s['shop_code'] ?? ''}', style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: AppColors.muted)),
+                Text('${s['shop_code'] ?? ''}', style: TextStyle(fontFamily: 'monospace', fontSize: 12, color: AppColors.muted)),
                 if (_has(s['city'])) small(Lucide.mapPin, s['city']),
                 if (_has(s['mobile'])) small(Lucide.phone, s['mobile']),
               ]),
@@ -238,12 +238,12 @@ class _ShopDetailState extends State<ShopDetail> {
   }
 
   Widget _group(String title, List<Widget> children) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
+        Text(tr(title).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .6, color: AppColors.muted)),
         const SizedBox(height: 6),
         Container(
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border.withValues(alpha: .7))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ),
       ]);
@@ -285,7 +285,7 @@ class _ShopDetailState extends State<ShopDetail> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(shopDisplayName(s), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              Text('${s['shop_code'] ?? ''}', style: TextStyle(fontFamily: 'monospace', fontSize: 11, color: AppColors.muted)),
+              Text('${s['shop_code'] ?? ''}', style: TextStyle(fontFamily: 'monospace', fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           _statusBadge(st),
@@ -416,13 +416,13 @@ class _CashiersState extends State<_Cashiers> {
         Row(children: [
           Icon(Lucide.userRound, size: 14, color: AppColors.muted),
           const SizedBox(width: 6),
-          Expanded(child: Text('${tr('Cashiers')} (${l?.length ?? 0})'.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: .5, color: AppColors.muted))),
+          Expanded(child: Text('${tr('Cashiers')} (${l?.length ?? 0})'.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: .5, color: AppColors.muted))),
           OutlinedButton.icon(
             key: const Key('cashier-add'),
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 11), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             onPressed: _edit,
             icon: const Icon(Lucide.plus, size: 14),
-            label: Text(tr('Add cashier'), style: const TextStyle(fontSize: 12.5)),
+            label: Text(tr('Add cashier'), style: const TextStyle(fontSize: 13)),
           ),
         ]),
         const SizedBox(height: 8),
@@ -512,7 +512,7 @@ class _DeliveryMenState extends State<_DeliveryMen> {
           Row(children: [
             Icon(Lucide.bike, size: 14, color: AppColors.muted),
             const SizedBox(width: 6),
-            Text(tr('Delivery Men').toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .5, color: AppColors.muted)),
+            Text(tr('Delivery Men').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .5, color: AppColors.muted)),
           ]),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -801,7 +801,7 @@ class _ShopFormState extends State<_ShopForm> {
           decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12)),
           child: Text(
             tr('These are optional invoice display overrides. When left empty, invoices fall back to the Shop Identity and Address information. The same Shop Logo is used for branding and invoices — no separate upload needed.'),
-            style: TextStyle(fontSize: 11, color: AppColors.muted),
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
         ),
       for (final f in s.$5) _input(f.$1, f.$2, f.$3, lines: f.$4),
@@ -810,7 +810,7 @@ class _ShopFormState extends State<_ShopForm> {
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _input('opening_credit', 'Opening Credit / Baki (SAR)', '0', money: true),
           const SizedBox(height: 4),
-          Text(tr('Total customer baki before this shop started using the app. Credit Sale adds to it, Due Receivable reduces it. Not counted as sale.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr('Total customer baki before this shop started using the app. Credit Sale adds to it, Due Receivable reduces it. Not counted as sale.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           FormLabel('Shop Type'),
@@ -845,7 +845,7 @@ class _ShopFormState extends State<_ShopForm> {
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(color: isOpen ? AppColors.primary.withValues(alpha: .14) : AppColors.soft, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: isOpen ? AppColors.primary.withValues(alpha: .14) : AppColors.soft, borderRadius: BorderRadius.circular(12)),
                 child: Icon(s.$4, size: 16, color: isOpen ? AppColors.primary : AppColors.muted),
               ),
               const SizedBox(width: 12),
@@ -858,10 +858,10 @@ class _ShopFormState extends State<_ShopForm> {
                         margin: const EdgeInsets.only(left: 6),
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(99)),
-                        child: Text('$errs', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)),
+                        child: Text('$errs', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                       ),
                   ]),
-                  Text(tr(s.$3), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(tr(s.$3), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               Icon(isOpen ? Lucide.chevronUp : Lucide.chevronDown, size: 16, color: AppColors.muted),
@@ -899,20 +899,20 @@ class _ShopFormState extends State<_ShopForm> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.warning.withValues(alpha: .4))),
+                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .1), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.warning.withValues(alpha: .4))),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      const Icon(Lucide.triangleAlert, size: 14, color: Color(0xFFB45309)),
+                      const Icon(Lucide.triangleAlert, size: 14, color: AppColors.warning),
                       const SizedBox(width: 6),
-                      Text(tr('Possible duplicate shop'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFB45309))),
+                      Text(tr('Possible duplicate shop'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.warning)),
                     ]),
                     for (final d in dup)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text('${d.$1['name']} (${d.$1['shop_code'] ?? '—'}) — ${d.$2.map(tr).join(', ')}', style: const TextStyle(fontSize: 11, color: Color(0xFF92400E))),
+                        child: Text('${d.$1['name']} (${d.$1['shop_code'] ?? '—'}) — ${d.$2.map(tr).join(', ')}', style: const TextStyle(fontSize: 12, color: AppColors.warning)),
                       ),
                     const SizedBox(height: 6),
-                    Text(tr('Review before saving. Shops are never merged automatically.'), style: const TextStyle(fontSize: 10, color: Color(0xFFB45309))),
+                    Text(tr('Review before saving. Shops are never merged automatically.'), style: const TextStyle(fontSize: 12, color: AppColors.warning)),
                   ]),
                 ),
             ]),

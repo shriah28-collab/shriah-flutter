@@ -87,8 +87,8 @@ class _CustomerStatementState extends State<CustomerStatement> {
             Container(
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(10)),
-              child: Text(tr('Ledger entries stay unchanged. Current due will recalculate as: opening + sales due − payments in.'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .4), borderRadius: BorderRadius.circular(12)),
+              child: Text(tr('Ledger entries stay unchanged. Current due will recalculate as: opening + sales due − payments in.'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
           ]),
         ),
@@ -123,7 +123,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
   Widget _stat(String l, double v, {Color? color, bool strong = false}) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
-          decoration: BoxDecoration(color: strong ? AppColors.primary.withValues(alpha: .05) : AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+          decoration: BoxDecoration(color: strong ? AppColors.primary.withValues(alpha: .05) : AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
           child: Column(children: [SmallCaps(l), const SizedBox(height: 2), Text(num2(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color))]),
         ),
       );
@@ -160,7 +160,7 @@ class _CustomerStatementState extends State<CustomerStatement> {
                 if (d != null) shareStatementPicture(context, c, d.$1, d.$2);
               },
               icon: const Icon(Lucide.messageCircle, size: 16),
-              label: Text(tr('Share statement'), maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: FitText(tr('Share statement')),
             ),
           ),
         ]),
@@ -216,14 +216,14 @@ class _CustomerStatementState extends State<CustomerStatement> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('${e['label']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                          Text('${fmtDate(e['ts'])} · ${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                          Text('${fmtDate(e['ts'])} · ${e['sub']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       const SizedBox(width: 8),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         if (toNum(e['debit']) > 0) Text('+${num2(e['debit'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _rose)),
                         if (toNum(e['credit']) > 0) Text('-${num2(e['credit'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _green)),
-                        Text('${tr('Bal')} ${num2(e['balance'])}', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                        Text('${tr('Bal')} ${num2(e['balance'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ]),
                     ]),
                   ),

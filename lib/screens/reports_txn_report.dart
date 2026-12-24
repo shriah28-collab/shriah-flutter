@@ -156,7 +156,7 @@ class _EmployeeReportState extends State<EmployeeReport> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                      Text('${shop(r)} · ${(r['entries'] as List).length} ${tr('entries')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                      Text('${shop(r)} · ${(r['entries'] as List).length} ${tr('entries')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                   const SizedBox(width: 10),
@@ -183,7 +183,7 @@ class _EmployeeReportState extends State<EmployeeReport> {
         MoneyStrip([('Given', toNum(r['given']), AppColors.danger), ('Received', toNum(r['received']), AppColors.success), ('Outstanding', bal > 0 ? bal : 0, AppColors.warning)]),
         const SizedBox(height: 8),
         Align(alignment: Alignment.centerLeft, child: SmallCaps('${tr('Transaction History')} (${es.length})')),
-        if (es.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('No entries in range.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.muted))),
+        if (es.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(tr('No entries in range.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted))),
         for (final e in es)
           Container(
             padding: const EdgeInsets.symmetric(vertical: 9),
@@ -191,12 +191,12 @@ class _EmployeeReportState extends State<EmployeeReport> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${tr(e['entry_type'] == 'given' ? 'Given' : 'Received')}  ·  ${e['txn_date']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
-                  if (or(e['notes'], '').isNotEmpty) Text('${e['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  Text('${tr(e['entry_type'] == 'given' ? 'Given' : 'Received')}  ·  ${fmtDate(e['txn_date'])}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  if (or(e['notes'], '').isNotEmpty) Text('${e['notes']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               const SizedBox(width: 10),
-              Text(sar(e['amount']), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: e['entry_type'] == 'given' ? AppColors.danger : AppColors.success)),
+              Text(sar(e['amount']), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: e['entry_type'] == 'given' ? AppColors.danger : AppColors.success)),
             ]),
           ),
         const SizedBox(height: 14),

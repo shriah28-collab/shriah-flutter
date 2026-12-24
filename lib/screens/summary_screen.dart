@@ -164,7 +164,7 @@ class _SummaryViewState extends State<_SummaryView> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Total Cash In App').toUpperCase(), style: TextStyle(fontSize: 10.5, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.primary)),
+              Text(tr('Total Cash In App').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.primary)),
               const SizedBox(height: 2),
               Money(d.cashInApp, key: const Key('cash-in-app'), size: 27, color: AppColors.accentFg),
             ]),
@@ -181,8 +181,8 @@ class _SummaryViewState extends State<_SummaryView> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('Ask ShRiAh AI').toUpperCase(), style: TextStyle(fontSize: 10, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                Text(tr('Get insights on demand'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
+                Text(tr('Ask ShRiAh AI').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .6, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                Text(tr('Get insights on demand'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
               ]),
             ),
             Icon(Lucide.chevronRight, color: AppColors.muted),
@@ -261,9 +261,9 @@ class _SummaryViewState extends State<_SummaryView> {
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
-              Expanded(child: Text(tr('Total Cash In Hand').toUpperCase(), style: TextStyle(fontSize: 11, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
+              Expanded(child: Text(tr('Total Cash In Hand').toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: .5, fontWeight: FontWeight.w600, color: AppColors.muted))),
               Money(cashInHand, size: 20),
             ]),
           ),
@@ -279,7 +279,7 @@ class _SummaryViewState extends State<_SummaryView> {
                 child: Column(children: [
                   Icon(Lucide.history, color: AppColors.muted, size: 20),
                   const SizedBox(height: 6),
-                  Text(tr('No saved snapshots yet. Save your first daily cash count above.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                  Text(tr('No saved snapshots yet. Save your first daily cash count above.'), textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 13)),
                 ]),
               )
             : Column(children: [
@@ -287,12 +287,12 @@ class _SummaryViewState extends State<_SummaryView> {
                   Container(
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+                    decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .35), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                     child: Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
-                            Text('${s['snapshot_date']}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                            Text('${s['snapshot_date']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                             const SizedBox(width: 8),
                             () {
                               final df = toNum(s['difference']);
@@ -302,7 +302,7 @@ class _SummaryViewState extends State<_SummaryView> {
                             }(),
                           ]),
                           const SizedBox(height: 3),
-                          Text('${tr('Hand')} ${num2(s['cash_in_hand'])} · ${tr('App')} ${num2(s['cash_in_app'])}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                          Text('${tr('Hand')} ${num2(s['cash_in_hand'])} · ${tr('App')} ${num2(s['cash_in_app'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ]),
                       ),
                       IconButton(icon: Icon(Lucide.trash2, size: 16, color: AppColors.muted), onPressed: () => _deleteSnapshot('${s['id']}')),
@@ -318,17 +318,17 @@ class _SummaryViewState extends State<_SummaryView> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: toneColor.withValues(alpha: .15), borderRadius: BorderRadius.circular(999)),
+            decoration: BoxDecoration(color: toneColor.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(tone == 'short' ? Lucide.trendingDown : tone == 'extra' ? Lucide.trendingUp : tone == 'unknown' ? Lucide.circleAlert : Lucide.circleCheck, size: 13, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+              Icon(tone == 'short' ? Lucide.trendingDown : tone == 'extra' ? Lucide.trendingUp : tone == 'unknown' ? Lucide.circleAlert : Lucide.circleCheck, size: 13, color: tone == 'extra' ? AppColors.warning : toneColor),
               const SizedBox(width: 4),
-              Text(tr(toneLabel).toUpperCase(), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: .4, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor)),
+              Text(tr(toneLabel).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .4, color: tone == 'extra' ? AppColors.warning : toneColor)),
             ]),
           ),
           const SizedBox(height: 6),
           Text(tr('Cash In Hand − Cash In App'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 8),
-          Money(diff?.abs(), size: 28, color: tone == 'extra' ? const Color(0xFF92400E) : toneColor),
+          Money(diff?.abs(), size: 28, color: tone == 'extra' ? AppColors.warning : toneColor),
         ]),
       ),
     ]);
@@ -355,7 +355,7 @@ class _SummaryViewState extends State<_SummaryView> {
           content: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(color: AppColors.soft.withValues(alpha: .5), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
             child: Text(formula, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
           ),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Close')))],
@@ -371,8 +371,8 @@ class _SummaryViewState extends State<_SummaryView> {
             Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.border)),
-              child: Row(children: [Expanded(child: Text(tr(l.$1), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))), Money(l.$2, size: 14.5)]),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+              child: Row(children: [Expanded(child: Text(tr(l.$1), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))), Money(l.$2, size: 14.5)]),
             ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

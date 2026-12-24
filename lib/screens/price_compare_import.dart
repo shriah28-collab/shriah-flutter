@@ -34,7 +34,7 @@ import 'price_compare_tools.dart' show pcThumb, pickPcProduct;
 import 'purchase_tax_screen.dart' show ptEntryFromInvoice, supplierForm;
 import '../core/num_input.dart';
 
-const _green = Color(0xFF047857), _amber = Color(0xFFB45309), _blue = Color(0xFF0369A1);
+const _green = AppColors.success, _amber = AppColors.warning, _blue = Color(0xFF0369A1);
 
 /// A line on the screen: its data and the text boxes that edit it.
 class _Card {
@@ -521,8 +521,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
   Widget _note(String text, Color c) => Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)),
-        child: Text(text, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c)),
+        decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c)),
       );
 
   Widget _status(ImportLine l) {
@@ -621,7 +621,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Column(children: [
               c.photo ? const SizedBox(width: 56, height: 56, child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))) : pcThumb(l.img, 56),
-              TextButton(onPressed: saving || c.photo ? null : () => _productPhoto(c), child: Text(tr('Photo'), style: const TextStyle(fontSize: 11.5))),
+              TextButton(onPressed: saving || c.photo ? null : () => _productPhoto(c), child: Text(tr('Photo'), style: const TextStyle(fontSize: 12))),
             ]),
             const SizedBox(width: 8),
             Expanded(
@@ -659,8 +659,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               ]),
             ),
           ]),
-          if (v != null) Text('= ${v.toStringAsFixed(2)} ${tr(l.unit == 'ctn' ? 'per piece' : 'per carton')}', style: TextStyle(fontSize: 11, color: AppColors.primary)),
-          if (own != null && l.pack != null && l.pack != own) Text('⚠ ${tr('Product says')} $own ${tr('pcs/ctn')}, ${tr('invoice says')} ${l.pack}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _amber)),
+          if (v != null) Text('= ${v.toStringAsFixed(2)} ${tr(l.unit == 'ctn' ? 'per piece' : 'per carton')}', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+          if (own != null && l.pack != null && l.pack != own) Text('⚠ ${tr('Product says')} $own ${tr('pcs/ctn')}, ${tr('invoice says')} ${l.pack}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _amber)),
           _field('pci-barcode-$i', 'Barcode', c.barcode, (t) {
             l.barcode = t.trim();
             _checkBarcode(c);
@@ -706,7 +706,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
                 child: Text(tr(l.match == null ? 'Link existing' : 'Change')),
               ),
             ]),
-          if (l.match != null && l.linked) Text('→ ${l.match!['name']}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          if (l.match != null && l.linked) Text('→ ${l.match!['name']}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           if (l.suggest != null)
             Row(children: [
               Expanded(child: _note('💡 ${tr('Looks like')}: ${l.suggest!['name']} (${(l.suggestScore * 100).round()}%)', _blue)),
@@ -724,8 +724,8 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 2),
           padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(color: AppColors.card, border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(14)),
-          child: Column(children: [Text('$n', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), Text(tr(label), style: TextStyle(fontSize: 10.5, color: AppColors.muted))]),
+          decoration: BoxDecoration(color: AppColors.card, border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(16)),
+          child: Column(children: [Text('$n', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)), Text(tr(label), style: TextStyle(fontSize: 12, color: AppColors.muted))]),
         ),
       );
 
@@ -739,7 +739,7 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${or(d['company_name'], '—')}${'${d['invoice_no'] ?? ''}'.isEmpty ? '' : ' · ${d['invoice_no']}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text('${d['line_count']} ${tr('lines')} · ${fmtDateTime(d['updated_at'])}', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text('${d['line_count']} ${tr('lines')} · ${fmtDateTime(d['updated_at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               IconButton(tooltip: tr('Discard'), icon: const Icon(Lucide.trash2, size: 19), onPressed: () => _discard(d)),
@@ -928,7 +928,7 @@ class PriceCompareImportHistory extends StatelessWidget {
               final r = list[i] as Map, memo = '${r['attachment_url'] ?? ''}';
               return ListTile(
                 title: Text('${r['company_name'] ?? '—'} · ${tr('Invoice No')} ${r['invoice_no'] ?? '—'}'),
-                subtitle: Text('${r['invoice_date'] ?? ''} · ${tr('Saved')}: ${r['lines_saved'] ?? 0} / ${r['lines_total'] ?? 0}${memo.isEmpty ? '' : ' · ${tr('View')}'}'),
+                subtitle: Text('${fmtDate(r['invoice_date'])} · ${tr('Saved')}: ${r['lines_saved'] ?? 0} / ${r['lines_total'] ?? 0}${memo.isEmpty ? '' : ' · ${tr('View')}'}'),
                 trailing: Text(r['total'] == null ? '—' : toNum(r['total']).toStringAsFixed(2)),
                 onTap: memo.isEmpty ? null : () => showSheet(context, (c) => Padding(padding: const EdgeInsets.all(12), child: MemoView(memo))),
               );

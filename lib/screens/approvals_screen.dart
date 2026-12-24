@@ -132,7 +132,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           if (!UiPrefs.instance.aurora) Row(children: [
             Icon(Lucide.clipboardCheck, size: 20, color: AppColors.primary),
             const SizedBox(width: 8),
-            Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(tr('Review'), style: TextStyle(fontFamily: UiPrefs.instance.displayFont, fontSize: 18, fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 10),
           SegmentTabs(items: const [['1', 'Waiting'], ['0', 'History']], value: pending ? '1' : '0', onChanged: (v) => setState(() => pending = v == '1')),
@@ -164,7 +164,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
         padding: EdgeInsets.zero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, size: 20, color: AppColors.primary)),
+            Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Icon(it['source'] == 'supplier' ? Lucide.building2 : Lucide.shieldCheck, size: 20, color: AppColors.primary)),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -175,7 +175,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                   Container(
                     margin: const EdgeInsets.only(top: 4),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(9)),
+                    decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(8)),
                     child: Text('${tr('Reason')}: ${it['reason']}', style: const TextStyle(fontSize: 12)),
                   ),
                 for (final c in changes)

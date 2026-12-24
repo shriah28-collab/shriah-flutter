@@ -45,7 +45,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
         padding: const EdgeInsets.fromLTRB(12, 11, 4, 11),
         onTap: () => _detail(c, reload),
         child: Row(children: [
-          Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Text(_initials(c).characters.take(2).toString(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary))),
+          Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Text(_initials(c).characters.take(2).toString(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary))),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -54,7 +54,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
               Text('${or(c['phone'], tr('No phone'))} · ${tr('Added')} ${fmtDate(c['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
-          if (review != null && review != 'approved') TonePill(tr(review == 'pending' ? 'Pending review' : 'Rejected'), review == 'pending' ? const Color(0xFFB45309) : AppColors.danger, filled: true),
+          if (review != null && review != 'approved') TonePill(tr(review == 'pending' ? 'Pending review' : 'Rejected'), review == 'pending' ? AppColors.warning : AppColors.danger, filled: true),
           if (!on) TonePill(tr('Archived'), AppColors.muted, filled: true),
           if (canEdit)
             IconButton(
@@ -116,7 +116,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
                     Container(
                       width: 44,
                       height: 44,
-                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+                      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
                       child: PopupMenuButton<String>(tooltip: tr('Company actions'), padding: EdgeInsets.zero, icon: const Icon(Lucide.ellipsisVertical, size: 17), onSelected: (_) => _export(all), itemBuilder: (_) => [menuItem('export', Lucide.download, 'Export')]),
                     ),
                   ],
@@ -323,7 +323,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
           groups.putIfAbsent('${r['company_id']}', () => []).add(r);
         }
         String shopName(dynamic id) => '${widget.shops.where((x) => x['id'] == id).firstOrNull?['name'] ?? '—'}';
-        final muted = TextStyle(fontSize: 11, color: AppColors.muted);
+        final muted = TextStyle(fontSize: 12, color: AppColors.muted);
         void details(Map<String, dynamic> r) => showDialog<void>(
               context: context,
               builder: (c) => SheetDialog(
@@ -333,11 +333,11 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                     FactList(size: 14, [
                       ('Company', '${(r['purchaser_companies'] as Map?)?['name'] ?? '—'}'),
                       ('Shop', shopName(r['shop_id'])),
-                      ('Business date', '${r['entry_date']}'),
+                      ('Business date', '${fmtDate(r['entry_date'])}'),
                       ('Purchaser', names['${r['created_by']}'] ?? '—'),
                       ('Company VAT No.', '${r['supplier_vat_no'] ?? '—'}'),
                       ('Tax invoice', '${r['invoice_no'] ?? '—'}'),
-                      ('Invoice date', '${r['invoice_date'] ?? '—'}'),
+                      ('Invoice date', '${or(fmtDate(r['invoice_date']), '—')}'),
                       ('Treatment', tr(_treat[r['vat_treatment']] ?? '')),
                       ('Calculation', tr(r['amount_mode'] == 'inclusive' ? 'Inclusive' : 'Exclusive')),
                       ('VAT rate', pctBp(r['vat_rate_bp'])),
@@ -364,8 +364,8 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(code.isEmpty ? '${co?['name'] ?? '—'}' : code, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    if (code.isNotEmpty) Text('${co?['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
-                    Text('${r['entry_date']} · VAT No. ${r['supplier_vat_no'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'}', style: muted),
+                    if (code.isNotEmpty) Text('${co?['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                    Text('${fmtDate(r['entry_date'])} · VAT No. ${r['supplier_vat_no'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'}', style: muted),
                   ]),
                 ),
                 const SizedBox(width: 8),
@@ -381,7 +381,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
               child: Panel(
                 margin: EdgeInsets.zero,
                 padding: const EdgeInsets.all(10),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.muted)), const SizedBox(height: 2), Text(fsar(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(tr(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)), const SizedBox(height: 2), Text(fsar(v), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))]),
               ),
             );
         final buyers = <String>{for (final r in data) if (r['created_by'] != null) '${r['created_by']}'};
@@ -548,13 +548,13 @@ class _NameMatchesState extends State<_NameMatches> {
   Widget build(BuildContext context) {
     if (q.isEmpty || found.isEmpty) return const SizedBox.shrink();
     final exact = found.any((r) => [r['code'], r['name'], r['arabic_name']].any((v) => '${v ?? ''}'.trim().toLowerCase() == q.toLowerCase()));
-    final fg = exact ? AppColors.danger : const Color(0xFFB45309);
+    final fg = exact ? AppColors.danger : AppColors.warning;
     return Container(
       margin: const EdgeInsets.only(top: 6, bottom: 4),
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(color: fg.withValues(alpha: .06), borderRadius: BorderRadius.circular(12), border: Border.all(color: fg.withValues(alpha: .4))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 4), child: Text(exact ? tr('This name already exists') : '${tr('Existing companies with')} “$q”', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg))),
+        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 4), child: Text(exact ? tr('This name already exists') : '${tr('Existing companies with')} “$q”', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg))),
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 160),
           child: ListView(shrinkWrap: true, children: [
@@ -567,10 +567,10 @@ class _NameMatchesState extends State<_NameMatches> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${(r['code'] ?? '').toString().trim().isNotEmpty ? r['code'] : r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                      if ((r['code'] ?? '').toString().trim().isNotEmpty && r['code'] != r['name']) Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+                      if ((r['code'] ?? '').toString().trim().isNotEmpty && r['code'] != r['name']) Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
-                  if (r['is_active'] == false) Text(tr('inactive'), style: TextStyle(fontSize: 10, color: AppColors.muted)),
+                  if (r['is_active'] == false) Text(tr('inactive'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
           ]),

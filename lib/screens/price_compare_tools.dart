@@ -90,7 +90,7 @@ class _ProductSearchState extends State<_ProductSearch> {
             child: ListTile(
               key: Key('pcs-hit-$i'),
               dense: true,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.border)),
               leading: pcThumb(p['image_url'], 36),
               title: Text('${p['name']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               onTap: () => widget.onPick(p),
@@ -234,13 +234,13 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr(title), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
-          Text(tr(help), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          Text(tr(help), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 8),
           ...children,
         ]),
       );
 
-  Widget _chips(List<Widget> list) => list.isEmpty ? Text(tr('None yet'), style: TextStyle(fontSize: 11, color: AppColors.muted)) : Wrap(spacing: 6, runSpacing: 2, children: list);
+  Widget _chips(List<Widget> list) => list.isEmpty ? Text(tr('None yet'), style: TextStyle(fontSize: 12, color: AppColors.muted)) : Wrap(spacing: 6, runSpacing: 2, children: list);
 
   Widget _addRow(String key, TextEditingController c, String hint, Future<void> Function() add, {Widget? mic}) => Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -304,7 +304,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${p['name']}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                    Text(tr('Selected once · used for all sections below'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(tr('Selected once · used for all sections below'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
                 TextButton(onPressed: () => _choose(null), child: Text(tr('Change'))),
@@ -317,13 +317,13 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
               ]),
               _addRow('voice', say, 'What people say…', _addVoice, mic: MicButton(onHeard: (h) => setState(() => say.text = {..._split(say), ...h}.join(', ')))),
               const SizedBox(height: 4),
-              Text(tr('Blue = taught here · grey = learned from searches'), style: TextStyle(fontSize: 10.5, color: AppColors.muted)),
+              Text(tr('Blue = taught here · grey = learned from searches'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
             _section('2 · Arabic reading (Bangla)', 'Shown as the main name in Bangla mode and used in search', [
               TextField(key: const Key('mr-reading'), controller: reading, maxLength: 200, minLines: 1, maxLines: 2, decoration: const InputDecoration(counterText: '')),
               if (_suggestion.isNotEmpty)
                 Row(children: [
-                  Expanded(child: Text('${tr('Suggestion')}: $_suggestion', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted))),
+                  Expanded(child: Text('${tr('Suggestion')}: $_suggestion', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                   TextButton(onPressed: () => setState(() => reading.text = _suggestion), child: Text(tr('Use'))),
                 ]),
             ]),
@@ -356,7 +356,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
               key: const Key('mr-global'),
               shape: const Border(),
               title: Text(tr('Global word rules (all products)'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              subtitle: Text(tr('Used by Import from Invoice (“Looks like: …”).'), style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              subtitle: Text(tr('Used by Import from Invoice (“Looks like: …”).'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               childrenPadding: const EdgeInsets.all(12),
               children: [
                 for (final (kind, title, help, hint) in _ruleKinds)
@@ -446,7 +446,7 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 3),
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(color: c.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-          child: Column(children: [Text(tr(label), style: TextStyle(fontSize: 11, color: AppColors.muted)), Text('$n', style: const TextStyle(fontWeight: FontWeight.w700))]),
+          child: Column(children: [Text(tr(label), style: TextStyle(fontSize: 12, color: AppColors.muted)), Text('$n', style: const TextStyle(fontWeight: FontWeight.w700))]),
         ),
       );
 
@@ -458,8 +458,8 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
           ListTile(
             dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            title: Text(i.product == null ? tr('Not found') : packName('${i.product!['name']}', pcsOf(i.product!)), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: i.product == null ? AppColors.danger : null)),
-            subtitle: Text('${i.product == null ? '' : '${_best(i)} · '}${i.code}', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            title: Text(i.product == null ? tr('Not found') : packName('${i.product!['name']}', pcsOf(i.product!)), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: i.product == null ? AppColors.danger : null)),
+            subtitle: Text('${i.product == null ? '' : '${_best(i)} · '}${i.code}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
             onTap: i.product == null ? null : () => Navigator.pop<ScanChoice>(context, (open: i.product, add: null)),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (i.product == null && widget.canAdd) TextButton(onPressed: () => Navigator.pop<ScanChoice>(context, (open: null, add: i.code)), child: Text(tr('Add Product'))),

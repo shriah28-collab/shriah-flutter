@@ -246,7 +246,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                       borderColor: action == key ? AppColors.primary : null,
                       color: action == key ? AppColors.primary.withValues(alpha: .05) : null,
                       onTap: () => setState(() => action = action == key ? 'all' : key),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label), const SizedBox(height: 2), Text('$v', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: c ?? AppColors.foreground))]),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [SmallCaps(label), const SizedBox(height: 2), Text('$v', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: c ?? AppColors.foreground))]),
                     ),
                   ),
                 );
@@ -263,9 +263,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
                 child: Row(children: [
                   sum('All', hist.length, 'all', null),
-                  sum('Created', cnt((a) => a == 'create'), 'create', const Color(0xFF059669)),
+                  sum('Created', cnt((a) => a == 'create'), 'create', AppColors.success),
                   sum('Edited', cnt((a) => a == 'update'), 'update', const Color(0xFF2563EB)),
-                  sum('Deleted', cnt((a) => a == 'soft_delete' || a == 'restore'), 'soft_delete', const Color(0xFFE11D48)),
+                  sum('Deleted', cnt((a) => a == 'soft_delete' || a == 'restore'), 'soft_delete', AppColors.danger),
                 ]),
               ),
               Padding(
@@ -357,7 +357,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                             child: Container(
                               width: 22,
                               height: 22,
-                              decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .1) : null, borderRadius: BorderRadius.circular(7), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
+                              decoration: BoxDecoration(color: on ? AppColors.primary.withValues(alpha: .1) : null, borderRadius: BorderRadius.circular(8), border: Border.all(color: on ? AppColors.primary : AppColors.border)),
                               child: on ? Icon(Lucide.check, size: 13, color: AppColors.primary) : null,
                             ),
                           ),
@@ -374,11 +374,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Row(children: [
-                                    Flexible(child: Text(tr(businessName('${h['entity_type']}', ch)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500))),
+                                    Flexible(child: Text(tr(businessName('${h['entity_type']}', ch)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
                                     if (amount != null && toNum(amount) != 0) Padding(padding: const EdgeInsets.only(left: 6), child: TonePill(sar(amount), AppColors.foreground, filled: true)),
                                   ]),
                                   const SizedBox(height: 2),
-                                  Text('${shop != null ? '$shop · ' : ''}${names['${h['changed_by']}'] ?? '—'} · ${fmtDateTime(h['changed_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                                  Text('${shop != null ? '$shop · ' : ''}${names['${h['changed_by']}'] ?? '—'} · ${fmtDateTime(h['changed_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                                 ]),
                               ),
                             ]),
