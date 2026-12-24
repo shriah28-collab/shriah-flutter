@@ -122,7 +122,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
       final name = _title.text.trim().isNotEmpty ? _title.text.trim() : (current?['title'] ?? '${slipMonthLabel(widget.month)} · ${filled.length} slips');
       final payload = {'month': widget.month.substring(0, 7), 'title': name, 'rows': list, 'updated_at': DateTime.now().toUtc().toIso8601String()};
       if (batchId != null && !asNew) {
-        await db.from('manual_payslip_batches').update(payload).eq('id', batchId!);
+        await mustChange(db.from('manual_payslip_batches').update(payload).eq('id', batchId!));
       } else {
         final r = await db.from('manual_payslip_batches').insert(payload).select('id').single();
         batchId = '${r['id']}';

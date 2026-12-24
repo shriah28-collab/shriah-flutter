@@ -28,7 +28,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
         };
         try {
           if (doc != null) {
-            await db.from('vault_documents').update(payload).eq('id', doc['id']);
+            await mustChange(db.from('vault_documents').update(payload).eq('id', doc['id']));
             if (file != null) {
               final up = await uploadVaultFile(file!, 'docs/${doc['id']}');
               await db.rpc('vault_add_version', params: {
@@ -40,7 +40,7 @@ Future<bool> vaultDocForm(BuildContext context, VaultData d, {Map<String, dynami
             if (madeId == null) {
               madeId = '${(await db.from('vault_documents').insert(payload).select('id').single())['id']}';
             } else {
-              await db.from('vault_documents').update(payload).eq('id', madeId!);
+              await mustChange(db.from('vault_documents').update(payload).eq('id', madeId!));
             }
             final up = file == null ? null : await uploadVaultFile(file!, 'docs/$madeId');
             await db.rpc('vault_add_version', params: {
@@ -223,7 +223,7 @@ Future<bool> vaultActionForm(BuildContext context, VaultData d, Map<String, dyna
                 if (action == null) {
                   await db.from('vault_actions').insert(payload);
                 } else {
-                  await db.from('vault_actions').update(payload).eq('id', action['id']);
+                  await mustChange(db.from('vault_actions').update(payload).eq('id', action['id']));
                 }
                 toast('Next action saved');
                 if (c.mounted) Navigator.pop(c, true);
@@ -285,9 +285,9 @@ Future<bool> vaultTxnForm(BuildContext context, VaultData d, {Map<String, dynami
                   if (up != null) 'receipt_mime': up.mime,
                 };
                 if (txn == null) {
-                  await db.from('vault_transactions').insert(payload);
+                  await Books.vault.add(payload);
                 } else {
-                  await db.from('vault_transactions').update(payload).eq('id', txn['id']);
+                  await Books.vault.change(txn['id'], payload);
                 }
                 toast(txn == null ? 'Transaction added' : 'Transaction updated');
                 if (ctx.mounted) Navigator.pop(ctx, true);
@@ -337,7 +337,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
     final used = widget.d.docs.any((x) => x['category_id'] == c['id']) || widget.d.txns.any((t) => t['category_id'] == c['id']);
     try {
       if (used) {
-        await db.from('vault_categories').update({'is_active': false}).eq('id', c['id']);
+        await mustChange(db.from('vault_categories').update({'is_active': false}).eq('id', c['id']));
       } else {
         await mustChange(db.from('vault_categories').delete().eq('id', c['id']));
       }

@@ -118,7 +118,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   Future<void> _visible(_Row p, VoidCallback redraw) async {
     try {
-      await db.from('shop_products').update({'is_visible': p['is_visible'] == false}).eq('id', p['id']);
+      await mustChange(db.from('shop_products').update({'is_visible': p['is_visible'] == false}).eq('id', p['id']));
       p['is_visible'] = p['is_visible'] == false;
       redraw();
     } catch (e) {
@@ -855,7 +855,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   _btn(Lucide.x, () async {
                     if (!await confirm(context, '${tr('Remove from category')}?', message: '${p['name']} → ${cat['name']}', ok: 'Remove', tone: ConfirmTone.warning)) return;
                     final left = idsOf(p)..remove(id);
-                    await _run(() async => await db.from('shop_products').update({'category_ids': left.toList(), 'category_id': '${p['category_id']}' == id ? left.firstOrNull : p['category_id']}).eq('id', p['id']), 'Removed from category');
+                    await _run(() async => await mustChange(db.from('shop_products').update({'category_ids': left.toList(), 'category_id': '${p['category_id']}' == id ? left.firstOrNull : p['category_id']}).eq('id', p['id'])), 'Removed from category');
                   }, tip: 'Remove from category'),
                 ]),
               ),
@@ -871,7 +871,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             if (add == null || add.isEmpty) return;
             await _run(() async {
               for (final p in products.where((p) => add.contains('${p['id']}'))) {
-                await db.from('shop_products').update({'category_ids': [...idsOf(p), id], if (p['category_id'] == null) 'category_id': id}).eq('id', p['id']);
+                await mustChange(db.from('shop_products').update({'category_ids': [...idsOf(p), id], if (p['category_id'] == null) 'category_id': id}).eq('id', p['id']));
               }
             }, '${add.length} ${tr('product(s) added')}');
           }),
@@ -975,7 +975,7 @@ class _CategoryFormState extends State<_CategoryForm> {
       if (e == null) {
         await db.from('shop_categories').insert(payload);
       } else {
-        await db.from('shop_categories').update(payload).eq('id', e!['id']);
+        await mustChange(db.from('shop_categories').update(payload).eq('id', e!['id']));
       }
       toast('Saved');
       if (mounted) Navigator.pop(context, true);
@@ -1143,7 +1143,7 @@ class _PartyFormState extends State<_PartyForm> {
       if (widget.old == null) {
         await db.from('parties').insert({...payload, 'created_by': AppSession.instance.user!.id});
       } else {
-        await db.from('parties').update(payload).eq('id', widget.old!['id']);
+        await mustChange(db.from('parties').update(payload).eq('id', widget.old!['id']));
       }
       toast(widget.old == null ? 'Added' : 'Updated');
       if (mounted) Navigator.pop(context, true);

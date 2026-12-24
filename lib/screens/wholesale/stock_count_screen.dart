@@ -440,9 +440,9 @@ class _StockCountSessionState extends State<StockCountSession> {
     if (run == _run) safeSet(() => loading = false);
   }
 
-  Future<void> _write(String id, double? q) async => await db.from('stock_count_items').update({
+  Future<void> _write(String id, double? q) async => await mustChange(db.from('stock_count_items').update({
         'physical_qty': q, 'counted_at': q == null ? null : DateTime.now().toUtc().toIso8601String(), 'counted_by': q == null ? null : AppSession.instance.user!.id,
-      }).eq('id', id);
+      }).eq('id', id));
 
   Future<void> _save(String id, double? q) async {
     try {
@@ -514,7 +514,7 @@ class _StockCountSessionState extends State<StockCountSession> {
 
   Future<void> _setting(Map<String, dynamic> v) async {
     try {
-      await db.from('stock_count_sessions').update(v).eq('id', widget.sessionId);
+      await mustChange(db.from('stock_count_sessions').update(v).eq('id', widget.sessionId));
       await _refreshSession();
     } catch (e) {
       toastError(e);

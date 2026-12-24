@@ -11,6 +11,7 @@ import 'package:shriah_erp/core/format.dart';
 import 'package:shriah_erp/core/log.dart';
 import 'package:shriah_erp/core/num_input.dart';
 import 'package:shriah_erp/core/once.dart';
+import 'package:shriah_erp/data/books.dart';
 import 'package:shriah_erp/logic/money.dart';
 import 'package:shriah_erp/logic/payments.dart';
 import 'package:shriah_erp/logic/shop_totals.dart';
@@ -23,6 +24,31 @@ import 'package:shriah_erp/ui/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
+  group('ARC-02 money rows have one door', () {
+    test('no screen writes a money table itself', () {
+      final own = RegExp("from\\('(${Books.all.map((b) => b.table).join('|')})'\\)\\s*\\.(insert|update|delete|upsert)\\(");
+      for (final f in [Directory('lib/screens'), Directory('lib/ui')].expand((d) => d.listSync(recursive: true)).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        expect(own.hasMatch(f.readAsStringSync()), isFalse, reason: '${f.path}: use Books');
+      }
+    });
+    test('an edit is never "saved" when nothing was changed', () {
+      // An update by id must go through mustChange, a Book, or ask for the row back.
+      final bare = RegExp(r"(?<!mustChange\()db\s*\.from\([^()]+\)\s*\.update\(\{[^{}]*\}\)\s*\.eq\('id', [^()]+\);");
+      // The count goes on without its mark, and a missing picture link is only looked up again.
+      final allowed = ["update({'status': 'in_progress'})", "update({'image_url': clean})"];
+      for (final f in Directory('lib/screens').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        for (final m in bare.allMatches(f.readAsStringSync())) {
+          expect(allowed.any(m[0]!.contains), isTrue, reason: '${f.path}: ${m[0]}');
+        }
+      }
+    });
+    test('a broken number is refused before it is sent', () {
+      expect(() => Book.checked({'amount': double.infinity}), throwsA(isA<InputError>()));
+      expect(() => Book.checked({'amount': double.nan}), throwsA(isA<InputError>()));
+      expect(Book.checked({'amount': 12.5, 'notes': null})['amount'], 12.5);
+    });
+  });
+
   group('MON-20 numbers people type', () {
     test('commas, Bengali and Arabic digits', () {
       const ok = {'12.5': 12.5, '12,5': 12.5, '1,250': 1250, '1,250.50': 1250.5, '1,250,000': 1250000, '১২.৫': 12.5, '١٢٫٥': 12.5, ' 7 ': 7, '.5': .5, '3.': 3};

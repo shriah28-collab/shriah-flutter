@@ -15,6 +15,7 @@ import '../core/log.dart';
 import '../core/num_input.dart';
 import '../logic/shop_totals.dart';
 import '../logic/money.dart';
+import '../data/books.dart';
 
 const _mn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 String monthLabelIso(String iso) {
@@ -397,15 +398,15 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
     try {
       final snap = await buildClosingSnapshot(month);
       final b = needNum(bank.text, tr('Bank balance'));
-      await db.from('monthly_closings').upsert({
+      await Books.monthlyClosings.put({
         'month': month, 'status': 'closed', 'closed_at': DateTime.now().toUtc().toIso8601String(), 'closed_by': uid, 'reopened_at': null, 'reopened_by': null,
         'bank_balance': b, 'total_shop_income': snap['total_shop_income'], 'total_shop_expense': snap['total_shop_expense'], 'total_shop_profit': snap['total_shop_profit'],
         'company_income': snap['company_income'], 'company_expense': snap['company_expense'], 'final_business_profit': snap['final_business_profit'],
         'total_shop_cash_position': snap['total_shop_cash_position'], 'snapshot': {...snap, 'bank_balance': b},
-      }, onConflict: 'month');
+      }, key: 'month');
       final d = DateTime.parse(month);
       try {
-        await db.from('company_opening_balances').upsert({'month': _first(DateTime(d.year, d.month + 1, 1)), 'amount': snap['final_business_profit'], 'notes': 'Auto: carried from ${month.substring(0, 7)}', 'created_by': uid}, onConflict: 'month');
+        await Books.openingBalances.put({'month': _first(DateTime(d.year, d.month + 1, 1)), 'amount': snap['final_business_profit'], 'notes': 'Auto: carried from ${month.substring(0, 7)}', 'created_by': uid}, key: 'month');
       } catch (e, st) {
         logError('monthly close carry-forward', e, st);
         toast('Month closed, but next month\'s opening balance could not be saved. Set it in Company Transactions → Opening Balance.', error: true);
@@ -424,7 +425,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
       'Reports', 'Profit calculations', 'Dashboard values', 'Financial summaries', 'Closing history',
     ], tr('Only reopen the month if you are certain that corrections are required.'), 'Reopen Month', AppColors.warning)) return;
     try {
-      await db.from('monthly_closings').update({'status': 'reopened', 'reopened_at': DateTime.now().toUtc().toIso8601String(), 'reopened_by': AppSession.instance.user!.id}).eq('id', c['id']);
+      await Books.monthlyClosings.change(c['id'], {'status': 'reopened', 'reopened_at': DateTime.now().toUtc().toIso8601String(), 'reopened_by': AppSession.instance.user!.id});
       toast('${monthLabelIso('${c['month']}')} reopened');
       _k.currentState?.reload();
     } catch (e) {

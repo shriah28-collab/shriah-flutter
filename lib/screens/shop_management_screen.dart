@@ -229,7 +229,7 @@ class _ShopDetailState extends State<ShopDetail> {
 
   Future<void> _setStatus(String st, String label) async {
     try {
-      await db.from('shops').update({'status': st}).eq('id', s['id']);
+      await mustChange(db.from('shops').update({'status': st}).eq('id', s['id']));
       toast(label);
       await _refresh();
     } catch (e) {
@@ -369,7 +369,7 @@ class _CashiersState extends State<_Cashiers> {
         if (c == null) {
           await db.from('cashiers').insert({'name': nm, 'shop_id': widget.shopId, 'created_by': AppSession.instance.user!.id});
         } else {
-          await db.from('cashiers').update({'name': nm}).eq('id', c['id']);
+          await mustChange(db.from('cashiers').update({'name': nm}).eq('id', c['id']));
         }
         toast(c == null ? 'Cashier added' : 'Cashier updated');
         if (popup.mounted) Navigator.pop(popup);
@@ -525,7 +525,7 @@ class _DeliveryMenState extends State<_DeliveryMen> {
                   Flexible(child: Text('${m['name']}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary))),
                   InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: busy ? null : () => _run(() => db.from('shop_delivery_men').update({'active': false}).eq('id', m['id'])),
+                    onTap: busy ? null : () => _run(() => mustChange(db.from('shop_delivery_men').update({'active': false}).eq('id', m['id']))),
                     child: Padding(padding: const EdgeInsets.all(5), child: Icon(Lucide.x, size: 14, color: AppColors.primary)),
                   ),
                 ]),
@@ -686,7 +686,7 @@ class _ShopFormState extends State<_ShopForm> {
       final String id;
       if (shop != null) {
         id = '${shop['id']}';
-        await db.from('shops').update(payload).eq('id', id);
+        await mustChange(db.from('shops').update(payload).eq('id', id));
       } else {
         id = '${(await db.from('shops').insert({...payload, 'created_by': AppSession.instance.user!.id}).select('id').single())['id']}';
       }
@@ -694,7 +694,7 @@ class _ShopFormState extends State<_ShopForm> {
       if (l != null) {
         final path = '$id/logo-${DateTime.now().millisecondsSinceEpoch}.${l.ext}';
         await db.storage.from('shop-logos').uploadBinary(path, l.bytes, fileOptions: FileOptions(contentType: l.contentType, upsert: true));
-        await db.from('shops').update({'logo_url': path}).eq('id', id);
+        await mustChange(db.from('shops').update({'logo_url': path}).eq('id', id));
       }
       toast(shop != null ? 'Shop updated' : 'Shop created');
       if (mounted) Navigator.pop(context, true);

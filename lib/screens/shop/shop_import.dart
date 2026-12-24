@@ -15,6 +15,7 @@ import '../../core/theme.dart';
 import '../../ui/popup.dart';
 import '../../ui/widgets.dart';
 import '../../core/num_input.dart';
+import '../../data/books.dart';
 
 const _headerMap = {
   'date': 'date', 'txn date': 'date', 'transaction date': 'date', 'sale date': 'date',
@@ -219,7 +220,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
     var ok = 0;
     for (var i = 0; i < valid.length; i += 25) {
       final batch = valid.skip(i).take(25).toList();
-      Future<void> send(List<_Row> l) => db.from('shop_entries').insert([
+      Future<void> send(List<_Row> l) => Books.shopEntries.addAll([
           for (final x in l)
             {
               'id': x.id,

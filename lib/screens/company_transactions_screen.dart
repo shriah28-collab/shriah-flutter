@@ -13,6 +13,7 @@ import '../ui/attachments.dart';
 import '../ui/widgets.dart';
 import '../core/num_input.dart';
 import '../ui/kept_pages.dart';
+import '../data/books.dart';
 
 const incomeCategories = ['Rent Income', 'Commission', 'Rebate', 'Other'];
 const expenseCategories = ['Vehicle Expense', 'Office Expense', 'Internet Bill', 'Government Fee', 'Salary', 'Maintenance', 'Other'];
@@ -294,7 +295,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     final amt = parseNum(v.isEmpty ? '0' : v);
     if (amt == null) return toast('Enter a valid amount', error: true);
     try {
-      await db.from('company_opening_balances').upsert({'month': monthKey, 'amount': amt}, onConflict: 'month');
+      await Books.openingBalances.put({'month': monthKey, 'amount': amt}, key: 'month');
       toast('Opening balance saved');
       safeSet(() => reload++);
     } catch (e) {
@@ -368,10 +369,10 @@ class _CtFormState extends State<_CtForm> {
       if (file != null) url = await uploadAttachment(file!, 'company');
       final payload = {'txn_date': date, 'txn_type': type, 'category': category, 'amount': amt, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': (url ?? '').isEmpty ? null : url};
       if (widget.editing != null) {
-        await db.from('company_transactions').update(payload).eq('id', widget.editing!['id']);
+        await Books.companyTransactions.change(widget.editing!['id'], payload);
         toast('Updated');
       } else {
-        await db.from('company_transactions').insert({...payload, 'created_by': AppSession.instance.user!.id});
+        await Books.companyTransactions.add({...payload, 'created_by': AppSession.instance.user!.id});
         toast('Saved');
       }
       if (mounted) Navigator.pop(context, true);

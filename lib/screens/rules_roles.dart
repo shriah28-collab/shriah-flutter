@@ -64,7 +64,7 @@ class _RolesTabState extends State<RolesTab> {
           toast('Role duplicated');
         });
       case 'toggle':
-        await _run(() => db.from('rba_roles').update({'status': r['status'] == 'active' ? 'disabled' : 'active', 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id']));
+        await _run(() => mustChange(db.from('rba_roles').update({'status': r['status'] == 'active' ? 'disabled' : 'active', 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id'])));
       case 'delete':
         final n = d.usersOf(r['id']);
         if (!await confirm(context, '${tr('Delete role')} "${r['name']}"?',
@@ -186,7 +186,7 @@ class _RoleEditorState extends State<_RoleEditor> {
         await _newRole(nm, d.isEmpty ? null : d, keys, status: active ? 'active' : 'disabled');
       } else {
         final id = r!['id'];
-        await db.from('rba_roles').update({'name': nm, 'description': d.isEmpty ? null : d, 'status': active ? 'active' : 'disabled', 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
+        await mustChange(db.from('rba_roles').update({'name': nm, 'description': d.isEmpty ? null : d, 'status': active ? 'active' : 'disabled', 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id));
         await db.rpc('set_role_permissions', params: {'_role': id, '_keys': [...keys, ...had.where((k) => !allKeys.contains(k))]});
       }
       toast('Role saved');

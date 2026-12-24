@@ -20,6 +20,7 @@ import 'shop_data.dart';
 import '../../core/log.dart';
 import '../../core/num_input.dart';
 import '../../logic/shop_totals.dart';
+import '../../data/books.dart';
 
 const _draftKey = 'shop_entry_draft_v1';
 const lastShopKey = 'shop_last_shop_v1';
@@ -403,9 +404,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
         'attachment_url': url,
       };
       if (editing != null) {
-        await db.from('shop_entries').update(payload).eq('id', editing!['id']).select().single();
+        await Books.shopEntries.changeGet(editing!['id'], payload);
       } else {
-        await db.from('shop_entries').insert({...payload, 'created_by': AppSession.instance.user!.id}).select().single();
+        await Books.shopEntries.addGet({...payload, 'created_by': AppSession.instance.user!.id});
       }
       toast(editing != null ? 'Updated' : 'Saved');
       (await SharedPreferences.getInstance()).setString(lastShopKey, shopId);
@@ -441,7 +442,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
         'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': url, 'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
       if (editingDlv != null) {
-        await db.from('shop_deliveries').update(payload).eq('id', editingDlv!['id']);
+        await mustChange(db.from('shop_deliveries').update(payload).eq('id', editingDlv!['id']));
       } else {
         await db.from('shop_deliveries').insert({...payload, 'created_by': AppSession.instance.user!.id});
       }

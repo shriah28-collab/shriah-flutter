@@ -22,6 +22,8 @@ import 'wh_data.dart';
 import '../../core/num_input.dart';
 import '../../logic/sale_math.dart';
 import '../../ui/unsaved.dart';
+import '../../core/log.dart';
+import '../../data/books.dart';
 
 class PosLine {
   String productId, name;
@@ -306,12 +308,16 @@ class _PosScreenState extends State<PosScreen> {
           if (attachmentUrl != null) 'attachment_url': attachmentUrl,
         });
       }
-      final table = sale ? 'shop_sales' : 'shop_purchases';
-      final row = isEdit
-          ? await db.from(table).update(payload).eq('id', widget.editId!).select().single()
-          : await db.from(table).insert(payload).select().single();
+      final book = sale ? Books.sales : Books.purchases;
+      final row = isEdit ? await book.changeGet(widget.editId, payload) : await book.addGet(payload);
       if (sale && widget.initial?['orderId'] != null) {
-        await db.from('shop_orders').update({'status': 'delivered'}).eq('id', widget.initial!['orderId']);
+        // The sale is saved already: a problem here must not look like a failed sale.
+        try {
+          await mustChange(db.from('shop_orders').update({'status': 'delivered'}).eq('id', widget.initial!['orderId']));
+        } catch (e, st) {
+          logError('pos_screen:order', e, st);
+          toast('The sale is saved, but the website order is still open. Mark it as delivered in Orders.', error: true);
+        }
       }
       toast(isEdit ? 'Purchase updated' : (sale ? 'Sale completed' : 'Purchase completed'));
       if (!mounted) return;

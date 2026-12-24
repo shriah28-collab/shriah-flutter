@@ -28,6 +28,7 @@ import '../../logic/shop_totals.dart';
 import '../../ui/load_state.dart';
 import '../../core/num_input.dart';
 import '../../ui/kept_pages.dart';
+import '../../data/books.dart';
 
 const _shopTones = [
   Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
@@ -215,11 +216,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             return;
           }
         }
-        final gone = rows(await db.from('shop_entries').update({
-          'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id,
-          if (reason != null) 'delete_reason': reason,
-        }).eq('id', e['id']).eq('is_deleted', false).select('id'));
-        if (gone.isEmpty) throw const InputError('The entry was not deleted. It may be gone already, or your account may not delete it.');
+        await Books.shopEntries.remove(e['id'], reason: reason);
       } else {
         await softDelete('shop_entries', '${e['id']}');
       }

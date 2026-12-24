@@ -246,9 +246,9 @@ Future<bool> ptEntryForm(BuildContext context, {required String shopId, required
           }
           set(() => saving = true);
           if (savedId != null) {
-            await db.from('pt_entries').update(row).eq('id', savedId!).select('id').single();
+            await Books.purchaseTax.change(savedId, row);
           } else {
-            savedId = '${(await db.from('pt_entries').insert(row).select('id').single())['id']}';
+            savedId = '${(await Books.purchaseTax.addGet(row))['id']}';
           }
           for (final f in [...atts]) {
             final path = '$savedId/${DateTime.now().microsecondsSinceEpoch}.${f.ext}';

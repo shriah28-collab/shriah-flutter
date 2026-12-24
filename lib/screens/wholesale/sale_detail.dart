@@ -17,6 +17,7 @@ import 'pos_screen.dart';
 import 'wh_data.dart';
 import '../../core/num_input.dart';
 import '../../logic/sale_math.dart';
+import '../../data/books.dart';
 
 double chargeableQty(Map it) {
   final q = toNum(it['qty']) - toNum(it['free_qty']);
@@ -208,12 +209,12 @@ class _SaleDetailState extends State<_SaleDetail> {
     try {
       // Saving without this number would bring back due that a return already removed.
       final due = editedDue(t.total, paidV, returned ??= await _loadReturned());
-      await db.from('shop_sales').update({
+      await Books.sales.change(o['id'], {
         'customer_id': who['id'], 'customer_name': txt(name) ?? 'Walk-in', 'customer_mobile': txt(mobile),
         'items': items, 'subtotal': t.subtotal, 'tax': t.tax, 'total': t.total, 'discount': discV, 'paid_amount': paidV, 'due_amount': due,
         'payment_method': method, 'payment_breakdown': {method: paidV}, 'notes': txt(notes),
         'edit_count': toNum(o['edit_count']).toInt() + 1,
-      }).eq('id', o['id']);
+      });
       if (diff.isNotEmpty) await db.from('pos_sale_edits').insert({'sale_id': o['id'], 'diff': diff, 'note': 'Edited'});
       toast('Sale updated');
       changed = true;

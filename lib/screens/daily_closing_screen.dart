@@ -16,6 +16,7 @@ import '../logic/money.dart';
 import '../core/num_input.dart';
 import '../ui/load_state.dart';
 import '../ui/unsaved.dart';
+import '../data/books.dart';
 
 const _warehouseTarget = 'Wholesale';
 
@@ -221,9 +222,9 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
         };
         final wasNew = x.existing == null;
         if (!wasNew) {
-          await db.from('daily_closings').update(payload).eq('id', x.existing!['id']);
+          await Books.dailyClosings.change(x.existing!['id'], payload);
         } else {
-          await db.from('daily_closings').insert(payload);
+          await Books.dailyClosings.add(payload);
         }
         toast(wasNew ? 'Closing saved' : 'Closing updated');
         await _load();
@@ -696,7 +697,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                   onPressed: () async {
                     if (!await confirm(s, 'Delete this closing?', message: '${fmtDate(c['closing_date'])}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}', danger: true, ok: 'Delete')) return;
                     try {
-                      await mustChange(db.from('daily_closings').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', c['id']));
+                      await Books.dailyClosings.remove(c['id']);
                       toast('Closing deleted');
                       if (s.mounted) Navigator.pop(s);
                       await _load();

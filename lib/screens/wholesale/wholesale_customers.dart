@@ -71,7 +71,7 @@ class _PaymentInState extends State<_PaymentIn> {
     setState(() => saving = true);
     try {
       final before = bal ?? await fetchCustomerBalance('${c!['id']}');
-      final row = await db.from('pos_payments').insert({'customer_id': c!['id'], 'amount': a, 'method': method, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'kind': 'payment_in'}).select().single();
+      final row = await Books.payments.addGet({'customer_id': c!['id'], 'amount': a, 'method': method, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'kind': 'payment_in'});
       toast('Payment recorded');
       if (mounted) Navigator.pop(context, (row, c!, before.currentDue, share));
     } catch (e) {
@@ -344,8 +344,7 @@ class _AdvancesState extends State<_Advances> {
                                 : () async {
                                     if (!await confirm(context, 'Delete payment receipt?', message: 'Remove this customer payment and recalculate the customer balance. Allocation history remains retained.', ok: 'Delete', danger: true)) return;
                                     await _run(() async {
-                                      final gone = rows(await db.from('pos_payments').delete().eq('id', p['id']).select('id'));
-                                      if (gone.isEmpty) throw Exception(tr('You do not have permission to delete this receipt'));
+                                      await Books.payments.remove(p['id']);
                                     }, 'Receipt deleted');
                                   },
                           ),
@@ -369,8 +368,7 @@ class _AdvancesState extends State<_Advances> {
                                           final a = parseNum(editAmount.text) ?? 0;
                                           if (a <= 0) throw Exception(tr('Enter a positive receipt amount'));
                                           if (a < toNum(p['allocated_amount'])) throw Exception(tr('The amount cannot be less than what is already allocated'));
-                                          final ok = rows(await db.from('pos_payments').update({'amount': a, 'txn_date': editDate, 'notes': editNote.text.trim()}).eq('id', p['id']).select('id'));
-                                          if (ok.isEmpty) throw Exception(tr('You do not have permission to change this receipt'));
+                                          await Books.payments.change(p['id'], {'amount': a, 'txn_date': editDate, 'notes': editNote.text.trim()});
                                           editing = null;
                                         }, 'Receipt updated'),
                                 child: Text(tr('Save receipt')),

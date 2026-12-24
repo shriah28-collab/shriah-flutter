@@ -337,7 +337,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
                     '${t['tag']}',
                     own: t['source'] == 'manual',
                     off: t['enabled'] == false,
-                    onTap: () => _do(() => db.from('price_compare_ai_tags').update({'enabled': t['enabled'] == false}).eq('id', t['id'])),
+                    onTap: () => _do(() => mustChange(db.from('price_compare_ai_tags').update({'enabled': t['enabled'] == false}).eq('id', t['id']))),
                     onRemove: () => _delete('price_compare_ai_tags', t['id']),
                   ),
               ]),

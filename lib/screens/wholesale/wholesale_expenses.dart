@@ -208,7 +208,7 @@ MoreRows(count: list.length, row: (i) {
                   onPressed: () async {
                     if (!await confirm(d, 'Delete this expense?', message: r['paid_from'] == 'customer' ? "The customer's due adjustment will be reversed." : 'The deduction will be reversed.', ok: 'Delete', danger: true)) return;
                     try {
-                      await mustChange(db.from('wholesale_expenses').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r['id']));
+                      await Books.wholesaleExpenses.remove(r['id']);
                       toast('Expense deleted — balances restored');
                       if (d.mounted) Navigator.pop(d);
                       _k.currentState?.reload();
@@ -274,7 +274,7 @@ class _ExpenseCategoriesState extends State<_ExpenseCategories> {
     try {
       final old = await db.from(_table).select('id').eq('name', n).maybeSingle();
       if (old != null) {
-        await db.from(_table).update({'is_active': true}).eq('id', old['id']);
+        await mustChange(db.from(_table).update({'is_active': true}).eq('id', old['id']));
       } else {
         await db.from(_table).insert({'name': n, 'sort_order': 100});
       }
@@ -296,7 +296,7 @@ class _ExpenseCategoriesState extends State<_ExpenseCategories> {
         return;
       }
       if (used) {
-        await db.from(_table).update({'is_active': false}).eq('id', c['id']);
+        await mustChange(db.from(_table).update({'is_active': false}).eq('id', c['id']));
       } else {
         await mustChange(db.from(_table).delete().eq('id', c['id']));
       }
@@ -434,9 +434,9 @@ class _ExpenseFormState extends State<_ExpenseForm> {
     };
     try {
       if (old == null) {
-        await db.from('wholesale_expenses').insert({...payload, 'created_by': AppSession.instance.user!.id});
+        await Books.wholesaleExpenses.add({...payload, 'created_by': AppSession.instance.user!.id});
       } else {
-        await db.from('wholesale_expenses').update(payload).eq('id', old!['id']);
+        await Books.wholesaleExpenses.change(old!['id'], payload);
       }
       toast(old == null ? 'Expense saved' : 'Expense updated');
       if (mounted) Navigator.pop(context, true);

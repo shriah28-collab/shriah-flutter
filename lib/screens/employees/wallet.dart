@@ -17,6 +17,7 @@ import '../../ui/offline_bar.dart';
 import '../pages.dart';
 import 'employees_screen.dart';
 import '../../core/num_input.dart';
+import '../../data/books.dart';
 
 String riyadhMonth() => riyadhToday().substring(0, 7);
 String addDaysYmd(String d, int n) => ymd(DateTime.parse(d).add(Duration(days: n)));
@@ -192,7 +193,7 @@ class _MyWalletState extends State<MyWallet> {
                         SquareAct(Lucide.trash2, () async {
                           if (!await confirm(context, 'Delete this wallet entry?', message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) return;
                           try {
-                            await mustChange(db.from('employee_expenses').delete().eq('id', r['id']));
+                            await Books.wallet.remove(r['id']);
                             toast('Entry deleted');
                             reload();
                           } catch (e) {
@@ -330,9 +331,9 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
       };
       final uid = AppSession.instance.user!.id;
       if (widget.entry != null) {
-        await db.from('employee_expenses').update(payload).eq('id', widget.entry!['id']);
+        await Books.wallet.change(widget.entry!['id'], payload);
       } else {
-        await db.from('employee_expenses').insert({...payload, 'created_by': uid, 'user_id': uid}).select('id').single();
+        await Books.wallet.addGet({...payload, 'created_by': uid, 'user_id': uid});
       }
       toast(widget.entry != null
           ? 'Wallet entry updated'
@@ -609,9 +610,9 @@ class _AllWalletsState extends State<AllWallets> {
                         icon: const Icon(Lucide.badgeCheck, color: AppColors.success),
                         onPressed: () async {
                           try {
-                            await db.from('employee_expenses').update({
+                            await Books.wallet.change(x['id'], {
                               'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String(),
-                            }).eq('id', x['id']);
+                            });
                             toast('Deposit verified');
                             safeSet(() => reload++);
                           } catch (e) {
@@ -729,11 +730,11 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
                 Text(tr(r['is_active'] == true ? 'Active' : 'Off'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 SizedBox(
                   height: 36,
-                  child: Transform.scale(scale: .75, child: Switch(value: r['is_active'] == true, onChanged: (v) => _do(() => db.from('employee_expense_categories').update({'is_active': v}).eq('id', r['id'])))),
+                  child: Transform.scale(scale: .75, child: Switch(value: r['is_active'] == true, onChanged: (v) => _do(() => mustChange(db.from('employee_expense_categories').update({'is_active': v}).eq('id', r['id']))))),
                 ),
                 SquareAct(Lucide.pencil, () async {
                   final n = await promptText(context, 'Rename', initial: '${r['name']}');
-                  if (n != null) await _do(() => db.from('employee_expense_categories').update({'name': n}).eq('id', r['id']), ok: 'Renamed');
+                  if (n != null) await _do(() => mustChange(db.from('employee_expense_categories').update({'name': n}).eq('id', r['id'])), ok: 'Renamed');
                 }),
                 SquareAct(Lucide.trash2, () async {
                   if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete')) await _do(() => mustChange(db.from('employee_expense_categories').delete().eq('id', r['id'])), ok: 'Deleted');

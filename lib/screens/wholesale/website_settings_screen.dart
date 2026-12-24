@@ -13,6 +13,7 @@ import '../../core/log.dart';
 import '../../core/num_input.dart';
 import '../../core/format.dart';
 import '../../ui/unsaved.dart';
+import '../../core/calc.dart';
 
 /// Same defaults as the web hook use-website-settings.ts (website_settings.settings, id = 1).
 const websiteDefaults = <String, dynamic>{
@@ -111,7 +112,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
       } catch (e, st) {
         logError('website_settings_screen:99', e, st);
       }
-      await db.from('app_settings').update({'store_whatsapp': wa.text.trim().isEmpty ? null : wa.text.trim()}).eq('id', 1);
+      await mustChange(db.from('app_settings').update({'store_whatsapp': wa.text.trim().isEmpty ? null : wa.text.trim()}).eq('id', 1));
       waSaved = wa.text.trim();
       toast('Order WhatsApp number saved');
       if (mounted && !dirty) UnsavedGuard.saved(context);

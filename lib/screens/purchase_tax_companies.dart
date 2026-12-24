@@ -21,7 +21,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
       return;
     }
     try {
-      await db.from('purchaser_companies').update({'is_active': !on, if (reason != null) 'review_reason': reason.trim()}).eq('id', c['id']);
+      await mustChange(db.from('purchaser_companies').update({'is_active': !on, if (reason != null) 'review_reason': reason.trim()}).eq('id', c['id']));
       toast(needsReason ? 'Sent for review' : on ? 'Company deactivated' : 'Company activated');
       _k.currentState?.reload();
     } catch (e) {
@@ -228,7 +228,7 @@ Future<bool> supplierForm(BuildContext context, {Map<String, dynamic>? row, requ
           if (row == null) {
             await db.from('purchaser_companies').insert({...data, 'is_active': active});
           } else {
-            await db.from('purchaser_companies').update(needsReason ? {...data, 'review_reason': reason.text.trim()} : data).eq('id', row['id']);
+            await mustChange(db.from('purchaser_companies').update(needsReason ? {...data, 'review_reason': reason.text.trim()} : data).eq('id', row['id']));
           }
           toast(row == null ? 'Company added' : (needsReason ? 'Sent for review' : 'Company updated'));
           if (ctx.mounted) Navigator.pop(ctx, true);

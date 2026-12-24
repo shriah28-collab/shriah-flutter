@@ -253,7 +253,7 @@ class _ItemsState extends State<_Items> {
         final l = [...list!];
         l.insert(i + by, l.removeAt(i));
         for (final (n, x) in l.indexed) {
-          if (toNum(x['sort_order']) != n) await db.from(widget.table).update({'sort_order': n}).eq('id', x['id']);
+          if (toNum(x['sort_order']) != n) await mustChange(db.from(widget.table).update({'sort_order': n}).eq('id', x['id']));
         }
       });
 
@@ -308,7 +308,7 @@ class _ItemsState extends State<_Items> {
         ),
         Column(children: [_act(Lucide.chevronUp, 'Move up', i == 0 ? null : () => _move(i, -1)), _act(Lucide.chevronDown, 'Move down', i == list!.length - 1 ? null : () => _move(i, 1))]),
         Column(children: [
-          _act(on ? Lucide.eye : Lucide.eyeOff, on ? 'Turn off' : 'Turn on', () => _run(() async => await db.from(widget.table).update({'is_active': !on}).eq('id', x['id']))),
+          _act(on ? Lucide.eye : Lucide.eyeOff, on ? 'Turn off' : 'Turn on', () => _run(() async => await mustChange(db.from(widget.table).update({'is_active': !on}).eq('id', x['id'])))),
           _act(Lucide.trash2, 'Delete', () async {
             if (!await confirm(context, popup ? 'Delete popup ad?' : 'Delete banner?', message: 'This cannot be undone.', ok: 'Delete', danger: true)) return;
             await _run(() async => await mustChange(db.from(widget.table).delete().eq('id', x['id'])), 'Deleted');
@@ -404,7 +404,7 @@ class _ItemFormState extends State<_ItemForm> {
       if (e == null) {
         await db.from(widget.table).insert(payload);
       } else {
-        await db.from(widget.table).update(payload).eq('id', e!['id']);
+        await mustChange(db.from(widget.table).update(payload).eq('id', e!['id']));
       }
       toast('Saved');
       if (mounted) Navigator.pop(context, true);
@@ -553,7 +553,7 @@ class _AlertsState extends State<_Alerts> {
                   if (n == null) {
                     await db.from('shop_notifications').insert(payload);
                   } else {
-                    await db.from('shop_notifications').update(payload).eq('id', n['id']);
+                    await mustChange(db.from('shop_notifications').update(payload).eq('id', n['id']));
                   }
                   toast('Saved');
                   if (d.mounted) Navigator.pop(d, true);

@@ -37,7 +37,7 @@ class _CompanyDocsState extends State<_CompanyDocs> {
       await db.storage.from(bucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: f.contentType));
       final meta = {'file_path': path, 'file_name': f.name, 'file_size': f.bytes.length, 'mime_type': f.contentType};
       if (replace != null) {
-        await db.from('pt_company_documents').update(meta).eq('id', replace['id']);
+        await mustChange(db.from('pt_company_documents').update(meta).eq('id', replace['id']));
         try {
           await db.storage.from(bucket).remove(['${replace['file_path']}']);
         } catch (e, st) {

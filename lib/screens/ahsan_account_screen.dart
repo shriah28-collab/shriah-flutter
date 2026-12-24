@@ -19,6 +19,7 @@ import '../ui/attachments.dart';
 import '../ui/widgets.dart';
 import 'company_transactions_screen.dart' show resolvePeriod;
 import '../core/num_input.dart';
+import '../data/books.dart';
 
 const ahsanFilesBucket = 'ahsan-account-files';
 const _green = AppColors.success, _red = AppColors.danger;
@@ -432,9 +433,9 @@ class _EntryFormState extends State<_EntryForm> {
         'amount': amt, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': stored.isEmpty ? null : stored, 'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
       if (r != null) {
-        await db.from('ahsan_account_entries').update(payload).eq('id', r!['id']);
+        await Books.ownerAccount.change(r!['id'], payload);
       } else {
-        await db.from('ahsan_account_entries').insert({...payload, 'created_by': uid});
+        await Books.ownerAccount.add({...payload, 'created_by': uid});
       }
       toast(r != null ? 'Entry updated' : 'Entry saved');
       if (mounted) Navigator.pop(context, true);
@@ -447,7 +448,7 @@ class _EntryFormState extends State<_EntryForm> {
   Future<void> _delete() async {
     if (!await confirm(context, 'Delete this entry?', message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) return;
     try {
-      await mustChange(db.from('ahsan_account_entries').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r!['id']));
+      await Books.ownerAccount.remove(r!['id']);
       toast('Moved to Recycle Bin');
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -598,7 +599,7 @@ class _CategoriesState extends State<_Categories> {
                     IconButton(
                       tooltip: tr('Remove'),
                       icon: const Icon(Lucide.x, size: 18),
-                      onPressed: () => _run(() => db.from('ahsan_account_categories').update({'is_active': false}).eq('id', c['id']), 'Category removed', reload),
+                      onPressed: () => _run(() => mustChange(db.from('ahsan_account_categories').update({'is_active': false}).eq('id', c['id'])), 'Category removed', reload),
                     ),
                   ]),
                 ),

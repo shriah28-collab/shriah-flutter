@@ -329,9 +329,9 @@ class _VaultScreenState extends State<VaultScreen> {
 
   Future<void> _toggleAction(Map a) async {
     try {
-      await db.from('vault_actions').update(a['is_done'] == true
+      await mustChange(db.from('vault_actions').update(a['is_done'] == true
           ? {'is_done': false, 'done_at': null, 'done_by': null}
-          : {'is_done': true, 'done_at': DateTime.now().toUtc().toIso8601String(), 'done_by': AppSession.instance.user!.id}).eq('id', a['id']);
+          : {'is_done': true, 'done_at': DateTime.now().toUtc().toIso8601String(), 'done_by': AppSession.instance.user!.id}).eq('id', a['id']));
       toast(a['is_done'] == true ? 'Marked as pending' : 'Marked as done');
     } catch (e) {
       toastError(e);
@@ -379,7 +379,7 @@ Future<bool> vaultDocAction(BuildContext context, VaultData d, Map<String, dynam
       return vaultTxnForm(context, d, docId: '${doc['id']}');
     case 'archive':
       try {
-        await db.from('vault_documents').update({'is_archived': doc['is_archived'] != true}).eq('id', doc['id']);
+        await mustChange(db.from('vault_documents').update({'is_archived': doc['is_archived'] != true}).eq('id', doc['id']));
         toast(doc['is_archived'] == true ? 'Unarchived' : 'Archived');
         return true;
       } catch (e) {
@@ -437,7 +437,7 @@ void vaultTxnDetail(BuildContext context, VaultData d, Map<String, dynamic> x, V
                 onPressed: () async {
                   if (!await confirm(c, 'Delete transaction?', danger: true)) return;
                   try {
-                    await mustChange(db.from('vault_transactions').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', x['id']));
+                    await Books.vault.remove(x['id']);
                     toast('Transaction deleted');
                     if (c.mounted) Navigator.pop(c);
                     reload();

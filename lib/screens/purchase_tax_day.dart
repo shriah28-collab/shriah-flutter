@@ -513,7 +513,7 @@ class _DayViewState extends State<_DayView> {
         final r = await promptText(context, 'Delete this entry?', hint: 'Reason (required)');
         if (r == null || r.trim().isEmpty) return;
         try {
-          await mustChange(db.from('pt_entries').update({'is_deleted': true, 'void_reason': r.trim()}).eq('id', e['id']));
+          await Books.purchaseTax.change(e['id'], {'is_deleted': true, 'void_reason': r.trim()});
           toast('Entry deleted');
           _reload();
         } catch (err) {

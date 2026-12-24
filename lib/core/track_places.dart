@@ -140,7 +140,7 @@ class PlaceNames extends ChangeNotifier {
     if (id == null) {
       await db.from('track_places').insert(row);
     } else {
-      await db.from('track_places').update(row).eq('id', id);
+      await mustChange(db.from('track_places').update(row).eq('id', id));
     }
     await loadPlaces();
   }

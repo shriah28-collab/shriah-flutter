@@ -43,7 +43,7 @@ Future<bool> _permsSheet(BuildContext context, VaultData d) async {
                     } catch (e, st) {
                       logError('vault_screen:1096', e, st);
                     }
-                    await db.from('app_settings').update({'vault_permissions': {for (final e in draft.entries) e.key: e.value.toList()}}).eq('id', 1);
+                    await mustChange(db.from('app_settings').update({'vault_permissions': {for (final e in draft.entries) e.key: e.value.toList()}}).eq('id', 1));
                     toast('Company Vault permissions saved');
                     saved = true;
                     if (ctx.mounted) Navigator.pop(ctx);

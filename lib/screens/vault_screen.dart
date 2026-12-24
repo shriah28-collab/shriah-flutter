@@ -18,6 +18,7 @@ import '../ui/widgets.dart';
 import '../core/log.dart';
 import '../core/num_input.dart';
 import '../ui/load_state.dart';
+import '../data/books.dart';
 
 part 'vault_list.dart';
 part 'vault_forms.dart';

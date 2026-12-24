@@ -21,6 +21,7 @@ import '../../core/log.dart';
 import '../../ui/offline_bar.dart';
 import '../../core/num_input.dart';
 import '../../logic/money.dart';
+import '../../data/books.dart';
 
 part 'employee_profile.dart';
 part 'employee_wallet_tab.dart';

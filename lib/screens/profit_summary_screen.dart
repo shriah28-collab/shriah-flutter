@@ -11,6 +11,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../ui/widgets.dart';
 import 'shell.dart';
+import '../data/books.dart';
 
 String bucketExpense(dynamic note) {
   final n = '${note ?? ''}'.trim();
@@ -174,7 +175,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
     final r = report!;
     final shopsL = r['shops'] as List;
     try {
-      await db.from('profit_snapshots').insert({
+      await Books.profits.add({
         'name': r['scope'] == 'company' ? '${r['period_label']} · Company' : '${r['period_label']} · ${shopsL.isEmpty ? 'Shop' : shopsL.first['shop_name']}',
         'period_from': r['period_from'], 'period_to': r['period_to'], 'scope': r['scope'],
         'shop_id': r['scope'] == 'shop' && shopsL.isNotEmpty ? shopsL.first['shop_id'] : null,
@@ -586,7 +587,7 @@ class _Saved extends StatelessWidget {
                 onPressed: () async {
                   if (!await confirm(c, 'Delete snapshot?', message: tr('This removes the saved profit summary. No transactions are affected.'), danger: true, ok: 'Delete')) return;
                   try {
-                    await mustChange(db.from('profit_snapshots').delete().eq('id', s['id']));
+                    await Books.profits.remove(s['id']);
                     toast('Snapshot deleted');
                     if (c.mounted) Navigator.pop(c);
                     reload();

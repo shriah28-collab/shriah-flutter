@@ -16,6 +16,7 @@ import '../core/log.dart';
 import '../core/num_input.dart';
 import '../ui/load_state.dart';
 import '../logic/money.dart';
+import '../data/books.dart';
 
 /// Null = this part could not be loaded. Every total that needs it is then unknown too.
 class _HomeData {
@@ -113,7 +114,7 @@ class _SummaryViewState extends State<_SummaryView> {
     final diff = diffSar(cashInHand, app);
     setState(() => saving = true);
     try {
-      await db.from('cash_in_hand_snapshots').insert({
+      await Books.cashSnapshots.add({
         'snapshot_date': WorkingDate.instance.date,
         'cash_in_hand': double.parse(cashInHand.toStringAsFixed(2)),
         'cash_in_app': double.parse(app.toStringAsFixed(2)),
@@ -131,7 +132,7 @@ class _SummaryViewState extends State<_SummaryView> {
 
   Future<void> _deleteSnapshot(String id) async {
     try {
-      await mustChange(db.from('cash_in_hand_snapshots').delete().eq('id', id));
+      await Books.cashSnapshots.remove(id);
       toast('Snapshot deleted');
       await widget.reload();
     } catch (e) {

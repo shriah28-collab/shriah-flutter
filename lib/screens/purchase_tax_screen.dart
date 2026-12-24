@@ -26,6 +26,7 @@ import '../ui/scanner.dart';
 import 'pages.dart';
 import '../core/num_input.dart';
 import '../ui/load_state.dart';
+import '../data/books.dart';
 export '../logic/purchase_tax_math.dart';
 
 part 'purchase_tax_day.dart';

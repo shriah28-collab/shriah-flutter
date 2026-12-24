@@ -537,7 +537,7 @@ class _UserAccessState extends State<_UserAccess> {
               value: on,
               onChanged: (v) async {
                 try {
-                  await db.from('rba_user_roles').update({'status': v ? 'active' : 'disabled'}).eq('id', a['id']);
+                  await mustChange(db.from('rba_user_roles').update({'status': v ? 'active' : 'disabled'}).eq('id', a['id']));
                   await _refresh();
                 } catch (e) {
                   showActionError(e);
@@ -626,7 +626,7 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
                 var id = assign?['id']?.toString();
                 final all = scope == 'all_view';
                 if (id != null) {
-                  await db.from('rba_user_roles').update({'all_shops': all, 'shop_scope': scope}).eq('id', id);
+                  await mustChange(db.from('rba_user_roles').update({'all_shops': all, 'shop_scope': scope}).eq('id', id));
                 } else {
                   id = '${(await db.from('rba_user_roles').insert({'user_id': user['id'], 'role_id': roleId, 'status': 'active', 'all_shops': all, 'shop_scope': scope, 'assigned_by': AppSession.instance.user!.id}).select('id').single())['id']}';
                 }

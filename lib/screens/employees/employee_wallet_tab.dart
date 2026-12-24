@@ -16,13 +16,13 @@ class _EmployeeWalletTab extends StatelessWidget {
           Future<void> act(String v, Map<String, dynamic> r) async {
             try {
               if (v == 'verify') {
-                await db.from('employee_expenses').update({'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()}).eq('id', r['id']);
+                await Books.wallet.change(r['id'], {'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String()});
                 toast('Deposit verified');
               } else if (v == 'edit') {
                 if (!await openWalletEntry(context, employeeId, entry: r)) return;
               } else {
                 if (!await confirm(context, 'Delete this entry?', danger: true, ok: 'Delete')) return;
-                await mustChange(db.from('employee_expenses').delete().eq('id', r['id']));
+                await Books.wallet.remove(r['id']);
                 toast('Entry deleted');
               }
               reload();
@@ -105,9 +105,9 @@ class _EntryFormState extends State<_EntryForm> {
       if (file != null) url = await uploadAttachment(file!, 'employees/entries');
       final payload = {'employee_id': widget.employeeId, 'entry_type': type, 'amount': amt, 'txn_date': date, 'notes': notes.text.trim().isEmpty ? null : notes.text.trim(), 'attachment_url': url};
       if (widget.entry != null) {
-        await db.from('employee_entries').update(payload).eq('id', widget.entry!['id']);
+        await Books.employeeEntries.change(widget.entry!['id'], payload);
       } else {
-        await db.from('employee_entries').insert({...payload, 'created_by': AppSession.instance.user!.id});
+        await Books.employeeEntries.add({...payload, 'created_by': AppSession.instance.user!.id});
       }
       toast(widget.entry != null ? 'Entry updated' : 'Entry saved');
       if (mounted) Navigator.pop(context, true);
@@ -223,7 +223,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
       };
       var empId = '${emp?['id'] ?? ''}';
       if (emp != null) {
-        await db.from('employees').update(payload).eq('id', empId);
+        await mustChange(db.from('employees').update(payload).eq('id', empId));
       } else {
         final r = await db.from('employees').insert({...payload, 'created_by': AppSession.instance.user!.id}).select('id').single();
         empId = '${r['id']}';

@@ -32,6 +32,7 @@ import '../../core/num_input.dart';
 import '../../logic/payments.dart';
 import '../../ui/load_state.dart';
 import '../../ui/kept_pages.dart';
+import '../../data/books.dart';
 
 part 'wholesale_lists.dart';
 part 'wholesale_customers.dart';

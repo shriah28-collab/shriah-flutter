@@ -15,6 +15,7 @@ import '../ui/topbar.dart';
 import '../ui/widgets.dart';
 import '../core/log.dart';
 import '../core/image_store.dart';
+import '../core/calc.dart';
 
 const landingPages = [
   ['summary', 'Home / Summary'], ['shop', 'Shop'], ['reports', 'Reports'], ['daily-closing', 'Daily Closing'], ['ai-insights', 'ShRiAh AI (Ask AI)'],
@@ -100,7 +101,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       } catch (e, st) {
         logError('settings_sections:93', e, st);
       }
-      await db.from('app_settings').update({'presentation_preferences': draft}).eq('id', 1);
+      await mustChange(db.from('app_settings').update({'presentation_preferences': draft}).eq('id', 1));
       saved = {...draft};
       AppSession.instance.general = {...draft};
       toast('General settings saved');
