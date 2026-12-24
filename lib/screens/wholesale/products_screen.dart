@@ -446,7 +446,7 @@ class _ProductFormState extends State<_ProductForm> {
     if (code == null || !mounted) return;
     final same = widget.all.where((x) => x['id'] != e?['id'] && ('${x['item_code']}' == code || '${x['barcode']}' == code)).firstOrNull;
     if (same == null) {
-      setState(() => c['item_code']!.text = code);
+      safeSet(() => c['item_code']!.text = code);
       return toast('${tr('Product barcode set')}: $code');
     }
     if (await confirm(context, 'Barcode already exists', message: '${tr('The barcode')} $code ${tr('is already assigned to')} ${same['name']}. ${tr('Duplicates are not allowed.')}', ok: 'Open existing product')) safeSet(() => _fill(same));

@@ -279,6 +279,14 @@ class _RoleEditorState extends State<_RoleEditor> {
   }
 
   @override
+  void dispose() {
+    for (final c in [name, desc]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final base = r != null && widget.d.isBase(r!);
     final pages = rbaPages.where((p) => tr(p.label).toLowerCase().contains(q) || p.label.toLowerCase().contains(q)).toList();
@@ -301,7 +309,7 @@ class _RoleEditorState extends State<_RoleEditor> {
                   : () async {
                       final id = await pickOne(context, [for (final x in others) ('${x['id']}', Lucide.shieldCheck, '${x['name']}')], title: 'Copy from role…');
                       if (id == null) return;
-                      setState(() => keys = {...widget.d.keysOf(id).where(allKeys.contains)});
+                      safeSet(() => keys = {...widget.d.keysOf(id).where(allKeys.contains)});
                       toast('${tr('Copied from')} ${others.firstWhere((x) => '${x['id']}' == id)['name']}');
                     },
               icon: const Icon(Lucide.copy, size: 15),

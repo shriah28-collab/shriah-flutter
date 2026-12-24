@@ -471,6 +471,12 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
   }
 
   @override
+  void dispose() {
+    notes.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Row(children: [const Icon(Lucide.undo2, size: 16, color: _red), const SizedBox(width: 8), Flexible(child: Text(tr('New Sales Return'), maxLines: 1, overflow: TextOverflow.ellipsis)), const Spacer(), TonePill('${tr('Step')} $step ${tr('of')} 3', AppColors.muted)])),
         body: ListView(key: ValueKey(step), padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: step == 1 ? _stepOne() : step == 2 ? _stepTwo() : _stepThree()),

@@ -349,6 +349,12 @@ class _VaultCategoriesState extends State<_VaultCategories> {
   }
 
   @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final list = cats.where((c) => c['kind'] == kind).toList();
     final roots = list.where((c) => c['parent_id'] == null && c['is_active'] != false).toList();

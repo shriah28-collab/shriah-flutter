@@ -137,7 +137,7 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
           if (websiteDefaults.containsKey(e.key) && _sameKind(websiteDefaults[e.key], e.value)) e.key: e.value,
       };
       if (parsed.isEmpty) throw const FormatException('no known settings');
-      setState(() {
+      safeSet(() {
         d = {...d, ...parsed};
         dirty = true;
         formKey++;
@@ -459,6 +459,12 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
         ];
     }
     return [];
+  }
+
+  @override
+  void dispose() {
+    wa.dispose();
+    super.dispose();
   }
 
   @override

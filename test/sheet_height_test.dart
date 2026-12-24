@@ -31,9 +31,11 @@ void main() {
         }));
     expect(h(t), closeTo(56 + 200 + 60, 2));
     set(() => size = 350);
+    await t.pumpAndSettle(const Duration(milliseconds: 120));
     await t.pumpAndSettle();
     expect(h(t), closeTo(56 + 350 + 60, 2));
     set(() => size = 150);
+    await t.pumpAndSettle(const Duration(milliseconds: 120));
     await t.pumpAndSettle();
     expect(h(t), closeTo(56 + 150 + 60, 2));
   });

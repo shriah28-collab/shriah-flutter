@@ -114,7 +114,7 @@ class _FinalVerificationState extends State<_FinalVerification> {
                   ? null
                   : () async {
                       if (!await confirm(context, 'Complete Final Verification?')) return;
-                      setState(() => busy = true);
+                      safeSet(() => busy = true);
                       try {
                         await db.rpc('pt_final_verify_day', params: {'_shop': widget.shopId, '_date': widget.date, '_image': path});
                         toast('Daily verification completed successfully.');

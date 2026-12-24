@@ -70,14 +70,14 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
   Future<void> _init() async {
     try {
       final r = await Future.wait<dynamic>([db.rpc('pt_list_shops'), myEntryRules()]);
-      setState(() {
+      safeSet(() {
         shops = rows(r[0]);
         rules = (r[1] as EntryRules).module('purchase_tax');
         shopId = shops!.isNotEmpty ? '${shops!.first['id']}' : null;
       });
     } catch (e) {
       toastError(e);
-      setState(() => shops = []);
+      safeSet(() => shops = []);
     }
   }
 

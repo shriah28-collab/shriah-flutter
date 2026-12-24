@@ -177,6 +177,12 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
   }
 
   @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final f = filled;
     final ql = q.toLowerCase();

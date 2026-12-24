@@ -91,7 +91,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
       ..prev = r[6] as Map<String, dynamic>?
       ..existing = r[7] as Map<String, dynamic>?
       ..closings = rows(r[8]);
-    setState(() {
+    safeSet(() {
       d = x;
       err = null;
       _hydrate();
@@ -160,6 +160,12 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
           Money(v, size: 26, color: c),
         ]),
       );
+
+  @override
+  void dispose() {
+    notes.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +308,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
               const SizedBox(width: 8),
               _smallButton(Lucide.pencil, 'Edit', () async {
                 if (await confirm(context, 'Override auto-calculated value?', message: tr("You are overriding automatically calculated finance values. Opening Cash is normally carried forward from the previous day's closing."), ok: 'Continue Editing')) {
-                  setState(() {
+                  safeSet(() {
                     openingLocked = false;
                     if (openingOverride.isEmpty) openingOverride = '$suggestedOpening';
                   });
@@ -350,7 +356,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
               distLocked
                   ? _smallButton(Lucide.pencil, 'Edit', () async {
                       if (await confirm(context, 'Override auto-calculated values?', message: "${tr("You are overriding automatically calculated finance values. Tomorrow Purchase Distribution is normally filled from the next day's purchase entries.")} (${sar(autoDistTotal)})", ok: 'Continue Editing')) {
-                        setState(() => distLocked = false);
+                        safeSet(() => distLocked = false);
                       }
                     }, _amber)
                   : _smallButton(Lucide.rotateCcw, 'Reset', () {

@@ -91,7 +91,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
                         SaveButton.icon(
                           key: const Key('emp-entry-add'),
                           onPressed: () async {
-                            if (await openEmployeeEntry(context, widget.employeeId, type: typeF == 'received' ? 'received' : 'given')) setState(() => reload++);
+                            if (await openEmployeeEntry(context, widget.employeeId, type: typeF == 'received' ? 'received' : 'given')) safeSet(() => reload++);
                           },
                           icon: const Icon(Lucide.plus, size: 16),
                           label: Text(tr('Add')),
@@ -199,7 +199,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
               TextButton.icon(
                 onPressed: () async {
                   Navigator.pop(c);
-                  if (await openEmployeeEntry(context, widget.employeeId, entry: e)) setState(() => reload++);
+                  if (await openEmployeeEntry(context, widget.employeeId, entry: e)) safeSet(() => reload++);
                 },
                 icon: const Icon(Lucide.pencil, size: 15),
                 label: Text(tr('Edit')),
@@ -298,7 +298,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
       case 'info':
         await _info(emp);
       case 'edit':
-        if (await openEmployeeForm(context, employee: emp)) setState(() => reload++);
+        if (await openEmployeeForm(context, employee: emp)) safeSet(() => reload++);
       case 'roles':
         goRoute(context, 'rules-by-ahsan');
       case 'docs':
@@ -319,7 +319,7 @@ class _EmployeeProfileState extends State<EmployeeProfile> {
         await showEditHistory(context, 'employee_login', '${emp['id']}');
       case 'status':
         await toggleEmployeeStatus(context, emp, emp['status'] == 'inactive');
-        setState(() => reload++);
+        safeSet(() => reload++);
       case 'remove':
         if (!await confirm(context, 'Remove this employee?', danger: true, ok: 'Remove')) return;
         try {

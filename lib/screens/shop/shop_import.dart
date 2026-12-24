@@ -199,7 +199,7 @@ class _ShopImportPageState extends State<_ShopImportPage> {
           }
         }
       }
-      setState(() {
+      safeSet(() {
         rowsP = parsed;
         stage = 'preview';
       });
@@ -242,9 +242,9 @@ class _ShopImportPageState extends State<_ShopImportPage> {
           }
         }
       }
-      setState(() => progress = (i + batch.length) / valid.length);
+      safeSet(() => progress = (i + batch.length) / valid.length);
     }
-    setState(() {
+    safeSet(() {
       result = (ok: ok, failed: failed);
       stage = 'done';
     });

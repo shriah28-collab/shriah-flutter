@@ -111,6 +111,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
   }
 
   @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (loading) return const Loading();
     final admin = AppSession.instance.access!.isAdmin;

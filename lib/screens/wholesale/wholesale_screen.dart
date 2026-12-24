@@ -327,7 +327,7 @@ class _DashboardState extends State<_Dashboard> with ReloadOnShow {
     return RefreshIndicator(
       onRefresh: () async {
         await _load();
-        setState(() => recentKey++);
+        safeSet(() => recentKey++);
       },
       child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 90), children: [
         MissingParts(failed, _load),
@@ -357,7 +357,7 @@ class _DashboardState extends State<_Dashboard> with ReloadOnShow {
                   borderRadius: BorderRadius.circular(999),
                   onTap: () async {
                     await _load();
-                    setState(() => recentKey++);
+                    safeSet(() => recentKey++);
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),

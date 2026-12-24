@@ -94,7 +94,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
       s['dn_prefix'] ??= 'DN-';
       s['number_digits'] ??= 6;
       s['payment_terms_days'] ??= 0;
-      setState(() {
+      safeSet(() {
         st = s;
         seller = Map<String, dynamic>.from((r[1] as Map?) ?? {});
         egs = r[2] == null ? null : Map<String, dynamic>.from(r[2] as Map);
@@ -109,7 +109,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
         fk++;
       });
     } catch (e) {
-      setState(() => err = '$e');
+      safeSet(() => err = '$e');
     }
   }
 
@@ -157,7 +157,7 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
     if ('${st!['footer_text'] ?? ''}'.length > 1000) return toast('Footer text is too long (max 1000 characters).', error: true);
     final numberingChanged = ['inv_prefix', 'cn_prefix', 'dn_prefix', 'number_digits', 'year_in_number'].any((k) => st![k] != origSt![k]);
     if (numberingChanged && !await confirm(context, 'Change invoice numbering?', message: 'Only future documents will use the new format. Issued documents keep their numbers.', ok: 'Save numbering')) return;
-    setState(() => saving = true);
+    safeSet(() => saving = true);
     try {
       final now = DateTime.now().toUtc().toIso8601String();
       if (dirtySt) {

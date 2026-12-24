@@ -137,7 +137,7 @@ class ShellState extends State<Shell> {
       if (route.startsWith('store-admin')) WholesaleScreen.initialTab = route.substring(i + 1);
       route = route.substring(0, i);
     }
-    setState(() {
+    safeSet(() {
       if (_route == route || i > 0) {
         _refresh++; // the same page again, or one that must open on another tab: built new
       }

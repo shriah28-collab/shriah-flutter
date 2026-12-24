@@ -129,13 +129,13 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
     final raw = p.getString(_draftKey);
     if (raw == null) {
       final last = p.getString(lastShopKey);
-      if (last != null && widget.data.shop(last) != null) setState(() => shopId = last);
+      if (last != null && widget.data.shop(last) != null) safeSet(() => shopId = last);
       _afterShopChange();
       return;
     }
     try {
       final d = jsonDecode(raw) as Map;
-      setState(() {
+      safeSet(() {
         if (widget.initialKind == null && d['kind'] != null) kind = '${d['kind']}';
         if (d['shopId'] != null && widget.data.shop('${d['shopId']}') != null) shopId = '${d['shopId']}';
         cashierId = '${d['cashierId'] ?? ''}';
@@ -592,6 +592,14 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
       ]);
 
   @override
+  void dispose() {
+    for (final c in [pos, cash, bank, credit, due, purchase, expense, withdraw, notes, dlvAmount]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final wd = WorkingDate.instance.date;
     final fixed = editing != null || editingDlv != null;
@@ -608,7 +616,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
               borderRadius: BorderRadius.circular(14),
               onTap: () async {
                 final d = await pickDate(context, DateTime.parse(date), last: kind == 'purchase' ? DateTime.parse(riyadhToday()).add(const Duration(days: 1)) : null);
-                if (d != null) setState(() => date = ymd(d));
+                if (d != null) safeSet(() => date = ymd(d));
               },
               child: Container(
                 height: 46,
@@ -689,7 +697,7 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
             fileName: file?.name,
             onTap: () async {
               final f = await pickAttachment(context);
-              if (f != null) setState(() => file = f);
+              if (f != null) safeSet(() => file = f);
             },
           ),
           if (attachmentUrl != null && file == null)

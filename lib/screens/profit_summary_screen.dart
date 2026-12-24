@@ -160,7 +160,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
     try {
       final (f, t, l) = _range;
       final r = await computeProfitReport(scope: scope, shopId: shopId, from: f, to: t, label: l);
-      setState(() => report = r);
+      safeSet(() => report = r);
       toast('Report generated');
     } catch (e) {
       toastError(e);

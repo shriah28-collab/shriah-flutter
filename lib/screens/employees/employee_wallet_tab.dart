@@ -118,6 +118,14 @@ class _EntryFormState extends State<_EntryForm> {
   }
 
   @override
+  void dispose() {
+    for (final c in [amount, notes]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr(widget.entry != null ? 'Edit entry' : 'New entry'))),
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), children: [
@@ -182,7 +190,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
   Future<void> _loadUnlinked() async {
     try {
       final r = await callServer(_fnEmp, 'listUnlinkedLogins') as Map;
-      setState(() => unlinked = rows(r['users']));
+      safeSet(() => unlinked = rows(r['users']));
     } catch (e) {
       toastError(e);
     }
@@ -247,6 +255,14 @@ class _EmployeeFormState extends State<_EmployeeForm> {
   }
 
   Widget _hint(String t) => Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr(t), style: TextStyle(fontSize: 10.5, color: AppColors.muted)));
+
+  @override
+  void dispose() {
+    for (final c in [name, mobile, iqama, notes, salary, username, pw]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

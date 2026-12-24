@@ -96,7 +96,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: GradientButton('Add', key: const Key('ct-add'), icon: Lucide.plus, height: 46, onPressed: () async {
-                  if (await _form(context)) setState(() => reload++);
+                  if (await _form(context)) safeSet(() => reload++);
                 }),
               ),
             ]),
@@ -204,7 +204,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
   }
 
   Future<void> _edit(Map<String, dynamic> r) async {
-    if (await _form(context, editing: r)) setState(() => reload++);
+    if (await _form(context, editing: r)) safeSet(() => reload++);
   }
 
   Future<bool> _delete(BuildContext c, Map<String, dynamic> r) async {
@@ -212,7 +212,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     try {
       await softDelete('company_transactions', '${r['id']}');
       toast('Deleted');
-      setState(() => reload++);
+      safeSet(() => reload++);
       return true;
     } catch (e) {
       showActionError(e);
@@ -296,7 +296,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
     try {
       await db.from('company_opening_balances').upsert({'month': monthKey, 'amount': amt}, onConflict: 'month');
       toast('Opening balance saved');
-      setState(() => reload++);
+      safeSet(() => reload++);
     } catch (e) {
       toastError(e);
     }
@@ -379,6 +379,14 @@ class _CtFormState extends State<_CtForm> {
       showActionError(e);
     }
     if (mounted) setState(() => saving = false);
+  }
+
+  @override
+  void dispose() {
+    for (final c in [amount, notes]) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
   @override

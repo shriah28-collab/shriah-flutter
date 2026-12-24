@@ -1515,7 +1515,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           spots[k] = (spots[k].$1, spots[k].$2, spots[k].$3 + 1);
         }
       }
-      setState(() {
+      safeSet(() {
         weekVisits = visits;
         weekSpots = [for (final x in spots) if (x.$3 >= 3) x]..sort((a, b) => b.$3.compareTo(a.$3));
       });

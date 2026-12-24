@@ -110,7 +110,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   const SizedBox(width: 6),
                 ],
                 sq(const Icon(Lucide.plus, color: Colors.white, size: 20), key: const Key('emp-add'), grad: true, onTap: () async {
-                  if (await openEmployeeForm(context)) setState(() => reload++);
+                  if (await openEmployeeForm(context)) safeSet(() => reload++);
                 }),
               ]),
               const SizedBox(height: 8),
@@ -144,7 +144,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   margin: const EdgeInsets.symmetric(vertical: 4),
                   onTap: () async {
                     await openPage(context, '${e['name']}', (c) => EmployeeProfile(employeeId: '${e['id']}'));
-                    setState(() => reload++);
+                    safeSet(() => reload++);
                   },
                   child: Row(children: [
                     Expanded(

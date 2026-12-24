@@ -345,6 +345,14 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
   }
 
   @override
+  void dispose() {
+    for (final c in [amount, note]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SheetBar(title: Text(tr(widget.entry != null ? 'Edit wallet entry' : (kind == 'deposit' ? 'New deposit' : 'New expense')))),
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), children: [
@@ -381,7 +389,7 @@ class _WalletEntryFormState extends State<_WalletEntryForm> {
                   label: Text(tr(o.$3)),
                   onPressed: () async {
                     final f = await pickAttachmentFrom(o.$1);
-                    if (f != null) setState(() => file = f);
+                    if (f != null) safeSet(() => file = f);
                   },
                 ),
               ),
@@ -605,7 +613,7 @@ class _AllWalletsState extends State<AllWallets> {
                               'status': 'verified', 'verified_by': AppSession.instance.user!.id, 'verified_at': DateTime.now().toUtc().toIso8601String(),
                             }).eq('id', x['id']);
                             toast('Deposit verified');
-                            setState(() => reload++);
+                            safeSet(() => reload++);
                           } catch (e) {
                             toastError(e);
                           }

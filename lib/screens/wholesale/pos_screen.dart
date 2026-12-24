@@ -256,7 +256,7 @@ class _PosScreenState extends State<PosScreen> {
         }
       }
     }
-    setState(() => saving = true);
+    safeSet(() => saving = true);
     try {
       var active = customer;
       if (sale && active == null && widget.initial?['orderId'] != null) active = await _ensureCustomerForOrder();
@@ -345,7 +345,7 @@ class _PosScreenState extends State<PosScreen> {
     if (phone.isNotEmpty) found = rows(await db.from('pos_customers').select().eq('phone', phone).limit(1)).firstOrNull;
     if (found == null && name.isNotEmpty) found = rows(await db.from('pos_customers').select().ilike('name', name).limit(1)).firstOrNull;
     found ??= await db.from('pos_customers').insert({'name': name.isEmpty ? 'Web customer' : name, 'phone': phone.isEmpty ? null : phone, 'notes': 'Auto-created from website order'}).select().single();
-    setState(() => customer = found);
+    safeSet(() => customer = found);
     return found;
   }
 
@@ -599,7 +599,7 @@ class _PosScreenState extends State<PosScreen> {
                     : () async {
                         final f = await pickAttachment(context);
                         if (f == null) return;
-                        setState(() => uploading = true);
+                        safeSet(() => uploading = true);
                         try {
                           final u = await uploadAttachment(f, 'purchases');
                           safeSet(() => attachmentUrl = u);
@@ -619,6 +619,9 @@ class _PosScreenState extends State<PosScreen> {
 
   @override
   void dispose() {
+    for (final c in [search, party, mobile, notes, paid, discountC]) {
+      c.dispose();
+    }
     _deb?.cancel();
     for (final c in [custQ, qtyC, pctC]) {
       c.dispose();

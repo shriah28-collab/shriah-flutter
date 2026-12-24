@@ -248,7 +248,7 @@ class _SaleDetailState extends State<_SaleDetail> {
         onPressed: () async {
           final c = await pickCustomer(context);
           if (c == null) return;
-          setState(() {
+          safeSet(() {
             who = c;
             name.text = '${c['name']}';
             mobile.text = '${c['phone'] ?? ''}';
@@ -533,7 +533,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
     ])) {
       return;
     }
-    setState(() => busy = true);
+    safeSet(() => busy = true);
     try {
       await softDelete('shop_purchases', widget.id);
       toast('Moved to Recycle Bin — stock restored');

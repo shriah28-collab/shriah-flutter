@@ -50,7 +50,7 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
               onTap: () async {
                 final today = DateTime.parse(dhakaToday());
                 final d = await showDatePicker(context: context, initialDate: DateTime.parse(date), firstDate: DateTime(2020), lastDate: today);
-                if (d != null) setState(() => date = ymd(d));
+                if (d != null) safeSet(() => date = ymd(d));
               },
               child: Container(
                 height: 40,

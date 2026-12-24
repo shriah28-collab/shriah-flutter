@@ -31,7 +31,7 @@ class _CompanyDocsState extends State<_CompanyDocs> {
     final f = await pickAttachment(context);
     if (f == null) return;
     if (f.bytes.length > 10 * 1024 * 1024) return toast('File is larger than 10 MB.', error: true);
-    setState(() => busy = true);
+    safeSet(() => busy = true);
     try {
       final path = '${widget.companyId}/${replace?['doc_type'] ?? docType}/${DateTime.now().microsecondsSinceEpoch}-${f.name.replaceAll(RegExp(r'[^\w.()-]'), '_')}';
       await db.storage.from(bucket).uploadBinary(path, f.bytes, fileOptions: FileOptions(contentType: f.contentType));

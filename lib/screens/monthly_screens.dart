@@ -393,7 +393,7 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
     if (!await _warn('WARNING', ['${tr('You are about to close:')} ${monthLabelIso(month)}', tr('After closing:')], const [
       'Transactions cannot be edited or deleted', 'Purchases cannot be edited or deleted', 'Expenses cannot be edited or deleted', 'Company Transactions cannot be edited or deleted',
     ], tr('Final profit carries forward to next month opening balance. Continue?'), 'Close Month', AppColors.danger)) return;
-    setState(() => busy = true);
+    safeSet(() => busy = true);
     try {
       final snap = await buildClosingSnapshot(month);
       final b = needNum(bank.text, tr('Bank balance'));
@@ -430,6 +430,12 @@ class _MonthlyClosingScreenState extends State<MonthlyClosingScreen> {
     } catch (e) {
       toastError(e);
     }
+  }
+
+  @override
+  void dispose() {
+    bank.dispose();
+    super.dispose();
   }
 
   @override

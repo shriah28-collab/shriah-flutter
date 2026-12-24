@@ -96,7 +96,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       final r = await db.rpc('set_activity_retention', params: {'_days': days});
       toast(days == 0 ? 'History is kept forever' : '${tr('Saved.')} ${toNum(r).toInt()} ${tr('old entries deleted')}');
       await _loadRetention();
-      setState(() => reloadKey++);
+      safeSet(() => reloadKey++);
     } catch (e) {
       toastError(e);
     }
@@ -111,7 +111,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       final r = await db.rpc('delete_activity_entries', params: {'_ids': ids});
       toast('${toNum(r).toInt()} ${tr('deleted')}');
       selected.clear();
-      setState(() => reloadKey++);
+      safeSet(() => reloadKey++);
     } catch (e) {
       toastError(e);
     }
@@ -126,7 +126,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       logError('activity_screen:120', e, st);
     }
     if (!mounted || !await confirm(context, 'Delete ALL activity logs?', message: '${tr('All')} $count ${tr('log entries will be deleted. This cannot be undone. The business records themselves are not deleted.')}', ok: 'Delete all', danger: true)) return;
-    setState(() => clearing = true);
+    safeSet(() => clearing = true);
     try {
       final r = await db.rpc('delete_all_activity');
       toast('${toNum(r).toInt()} ${tr('deleted')}');
@@ -204,6 +204,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
         return (start(cf), end(ct));
     }
     return (null, null);
+  }
+
+  @override
+  void dispose() {
+    customDays.dispose();
+    super.dispose();
   }
 
   @override

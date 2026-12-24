@@ -243,7 +243,7 @@ class _SessionDetailsState extends State<_SessionDetails> {
 
   Future<void> _apply() async {
     if (!await confirm(context, 'Apply Stock Count?', message: 'This will update the current Wholesale stock using the counted quantities from this completed Stock Count session. History will remain unchanged. This can only be done once.', ok: 'Apply Stock', tone: ConfirmTone.warning)) return;
-    setState(() => busy = true);
+    safeSet(() => busy = true);
     try {
       final r = await db.rpc('reapply_stock_count', params: {'_session_id': widget.id});
       toast('Stock applied to ${(r as Map?)?['applied'] ?? 0} products');
