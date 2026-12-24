@@ -20,8 +20,8 @@ class I18n extends ChangeNotifier {
     for (final line in raw.split('\n')) {
       final parts = line.split('\t');
       if (parts.length < 3 || parts[0].trim().isEmpty) continue;
-      String line(String s) => s.trim().replaceAll(r'\n', '\n');
-      _table[line(parts[0])] = [line(parts[1]), line(parts[2])];
+      String plain(String s) => s.trim().replaceAll(r'\n', '\n');
+      _table[plain(parts[0])] = [plain(parts[1]), plain(parts[2])];
     }
     final prefs = await SharedPreferences.getInstance();
     _lang = prefs.getString(_prefKey) ?? 'en';
