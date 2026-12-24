@@ -1,1 +1,1 @@
-{"run": 20, "sha": "d6a32b5084c67b7dfd0a91d637356a3a2b10fbad", "analyze": "success", "unit": "success", "debug": "skipped", "apk": "skipped", "aab": "skipped", "e2e": "skipped"}
+{"run": 21, "sha": "9b67c2e3188c0f59323afc3e9b4a640b4437818f", "analyze": "success", "unit": "failure", "debug": "success", "apk": "skipped", "aab": "skipped", "e2e": "skipped"}

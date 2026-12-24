@@ -1,4 +1,0 @@
-Nothing to fix!
-Formatted test/track_report_test.dart
-Formatted integration_test/flows.dart
-Formatted 152 files (121 changed) in 0.53 seconds.
