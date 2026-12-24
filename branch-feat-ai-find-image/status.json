@@ -1,1 +1,1 @@
-{"run": 209, "branch": "feat-ai-find-image", "sha": "61d7498585bceaa507b11b27fd0052bd350f2c2d", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "skipped"}
+{"run": 210, "branch": "feat-ai-find-image", "sha": "e4cd8108ae98caf0fd1af412e9b3abba7482ac49", "analyze": "success", "unit": "success", "build": "success", "sign": "success", "e2e": "failure"}
