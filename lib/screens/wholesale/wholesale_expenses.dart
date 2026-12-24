@@ -79,7 +79,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
           var x = db.from('wholesale_expenses').select('id,expense_date,category,category_id,amount,payment_method,paid_from,customer_id,bank_account,notes,reference_no,created_by,created_at,customer:pos_customers!wholesale_expenses_customer_id_fkey(name)').eq('is_deleted', false);
           if (f0 != null) x = x.gte('expense_date', f0);
           if (f1 != null) x = x.lte('expense_date', f1);
-          return rows(await x.order('expense_date', ascending: false).order('created_at', ascending: false).limit(1000));
+          return fetchAllRows(() => x.order('expense_date', ascending: false).order('created_at', ascending: false).order('id'), complete: true);
         },
         builder: (context, all, reload) {
           final list = all
@@ -206,7 +206,7 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
                   onPressed: () async {
                     if (!await confirm(d, 'Delete this expense?', message: r['paid_from'] == 'customer' ? "The customer's due adjustment will be reversed." : 'The deduction will be reversed.', ok: 'Delete', danger: true)) return;
                     try {
-                      await db.from('wholesale_expenses').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r['id']);
+                      await mustChange(db.from('wholesale_expenses').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r['id']));
                       toast('Expense deleted — balances restored');
                       if (d.mounted) Navigator.pop(d);
                       _k.currentState?.reload();
@@ -296,7 +296,7 @@ class _ExpenseCategoriesState extends State<_ExpenseCategories> {
       if (used) {
         await db.from(_table).update({'is_active': false}).eq('id', c['id']);
       } else {
-        await db.from(_table).delete().eq('id', c['id']);
+        await mustChange(db.from(_table).delete().eq('id', c['id']));
       }
       toast(used ? 'Category archived' : 'Category deleted');
       await _load();
@@ -536,12 +536,12 @@ class _SdDashboard extends StatelessWidget {
       fetchAllRows(() => db.from('shop_sales').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false).order('id')),
       fetchAllRows(() => db.from('shop_purchases').select('id').gte('created_at', start).lte('created_at', end).eq('is_deleted', false).order('id')),
       db.from('shop_sales').select('id,invoice_number,total,created_at,customer_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
-      db.from('shop_purchases').select('id,total,created_at,party_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
+      db.from('shop_purchases').select('id,total,created_at,supplier_name').eq('is_deleted', false).order('created_at', ascending: false).limit(8),
       db.from('pos_payments').select('id,amount,created_at,kind,notes').eq('kind', 'payment_in').order('created_at', ascending: false).limit(8),
     ]);
     final items = <Map<String, dynamic>>[
       for (final x in rows(r[3])) {'kind': 'Sale', 'title': x['customer_name'] ?? 'Invoice #${x['invoice_number'] ?? ''}', 'amount': toNum(x['total']), 'at': '${x['created_at']}'},
-      for (final x in rows(r[4])) {'kind': 'Purchase', 'title': x['party_name'] ?? 'Purchase', 'amount': toNum(x['total']), 'at': '${x['created_at']}'},
+      for (final x in rows(r[4])) {'kind': 'Purchase', 'title': x['supplier_name'] ?? 'Purchase', 'amount': toNum(x['total']), 'at': '${x['created_at']}'},
       for (final x in rows(r[5])) {'kind': 'Payment In', 'title': x['notes'] ?? 'Payment received', 'amount': toNum(x['amount']), 'at': '${x['created_at']}'},
     ]..sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
     return ({'pending': (r[0] as List).length, 'sales': (r[1] as List).length, 'purchases': (r[2] as List).length}, items.take(12).toList());

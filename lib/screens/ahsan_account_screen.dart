@@ -447,7 +447,7 @@ class _EntryFormState extends State<_EntryForm> {
   Future<void> _delete() async {
     if (!await confirm(context, 'Delete this entry?', message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) return;
     try {
-      await db.from('ahsan_account_entries').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r!['id']);
+      await mustChange(db.from('ahsan_account_entries').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', r!['id']));
       toast('Moved to Recycle Bin');
       if (mounted) Navigator.pop(context, true);
     } catch (e) {

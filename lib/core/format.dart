@@ -79,3 +79,6 @@ Map<String, dynamic> changedOnly(Map<String, dynamic> before, Map<String, dynami
 
   return {for (final e in after.entries) if (!before.containsKey(e.key) || !same(before[e.key], e.value)) e.key: e.value};
 }
+
+/// A typed search text made safe for a server filter: signs with a meaning there become a space.
+String searchTerm(String s) => s.replaceAll(RegExp(r'[%,()"\\*:]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();

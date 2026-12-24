@@ -192,7 +192,7 @@ class _MyWalletState extends State<MyWallet> {
                         SquareAct(Lucide.trash2, () async {
                           if (!await confirm(context, 'Delete this wallet entry?', message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) return;
                           try {
-                            await db.from('employee_expenses').delete().eq('id', r['id']);
+                            await mustChange(db.from('employee_expenses').delete().eq('id', r['id']));
                             toast('Entry deleted');
                             reload();
                           } catch (e) {
@@ -728,7 +728,7 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
                   if (n != null) await _do(() => db.from('employee_expense_categories').update({'name': n}).eq('id', r['id']), ok: 'Renamed');
                 }),
                 SquareAct(Lucide.trash2, () async {
-                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete')) await _do(() => db.from('employee_expense_categories').delete().eq('id', r['id']), ok: 'Deleted');
+                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete')) await _do(() => mustChange(db.from('employee_expense_categories').delete().eq('id', r['id'])), ok: 'Deleted');
                 }, color: AppColors.danger),
               ]),
             ),

@@ -126,7 +126,7 @@ class _StockCountScreenState extends State<StockCountScreen> {
   Future<void> _discard(Map s) async {
     if (!await confirm(context, 'Discard Stock Count Session?', message: 'This removes the current Stock Count session and all counted progress. No stock adjustments will be applied.', ok: 'Discard Session', danger: true)) return;
     await _run(() async {
-      await db.from('stock_count_sessions').update({'is_deleted': true}).eq('id', s['id']);
+      await mustChange(db.from('stock_count_sessions').update({'is_deleted': true}).eq('id', s['id']));
       toast('Stock count session discarded');
     });
   }
@@ -570,6 +570,8 @@ class _StockCountSessionState extends State<StockCountSession> {
   Future<void> _approve() async {
     var reason = reasonOptions.first;
     final note = TextEditingController();
+    final total = toNum(summary?['total']).toInt(), left = total - toNum(summary?['counted']).toInt();
+    var sure = left <= 0;
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => StatefulBuilder(
@@ -577,12 +579,28 @@ class _StockCountSessionState extends State<StockCountSession> {
           title: Text(tr('Approve & adjust stock')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (left > 0) ...[
+                Container(
+                  key: const Key('sc-left'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning.withValues(alpha: .5))),
+                  child: Text('$left / $total ${tr('products are not counted yet. Their stock stays as it is.')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                ),
+                CheckboxListTile(
+                  key: const Key('sc-left-ok'),
+                  value: sure,
+                  onChanged: (v) => set(() => sure = v ?? false),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(tr('Approve without them'), style: const TextStyle(fontSize: 14)),
+                ),
+              ],
               Text(tr('Stock will be adjusted to match counted quantities. This action cannot be undone.'), style: TextStyle(fontSize: 14, color: AppColors.muted)),
               Labeled(tr('Reason'), child: SelectBox(value: reason, options: [for (final r in reasonOptions) (r, r)], onChanged: (v) => set(() => reason = v))),
               Labeled(tr('Note (optional)'), child: TextField(controller: note, minLines: 2, maxLines: 4)),
             ]),
           ),
-          actions: [OutlinedButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))), FilledButton.icon(onPressed: () => Navigator.pop(d, true), icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Approve')))],
+          actions: [OutlinedButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))), FilledButton.icon(onPressed: sure ? () => Navigator.pop(d, true) : null, icon: const Icon(Lucide.circleCheck, size: 16), label: Text(tr('Approve')))],
         ),
       ),
     );

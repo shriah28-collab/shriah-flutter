@@ -9,6 +9,7 @@ import 'i18n.dart';
 import 'log.dart';
 import 'session.dart';
 import 'track_report.dart';
+import 'calc.dart';
 
 const placeKinds = ['shop', 'warehouse', 'customer', 'fuel', 'other'];
 const placeKindIcon = {'shop': '🏪', 'warehouse': '📦', 'customer': '👤', 'fuel': '⛽', 'other': '📌'};
@@ -145,7 +146,7 @@ class PlaceNames extends ChangeNotifier {
   }
 
   Future<void> delete(String id) async {
-    await db.from('track_places').delete().eq('id', id);
+    await mustChange(db.from('track_places').delete().eq('id', id));
     await loadPlaces();
   }
 }

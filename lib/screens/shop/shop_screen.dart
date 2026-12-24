@@ -27,6 +27,7 @@ import '../../ui/offline_bar.dart';
 import '../../logic/shop_totals.dart';
 import '../../ui/load_state.dart';
 import '../../core/num_input.dart';
+import '../../ui/kept_pages.dart';
 
 const _shopTones = [
   Color(0xFFC026D3), Color(0xFF0891B2), Color(0xFF65A30D), Color(0xFF7C3AED),
@@ -34,12 +35,29 @@ const _shopTones = [
 ];
 
 class ShopScreen extends StatefulWidget {
+  static String? openEntry;
   const ShopScreen({super.key});
   @override
   State<ShopScreen> createState() => _ShopScreenState();
 }
 
-class _ShopScreenState extends State<ShopScreen> {
+class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+  @override
+  void onShown() => _load().then((_) => _openWanted());
+
+  /// Opens the entry that was tapped in the search.
+  Future<void> _openWanted() async {
+    final id = ShopScreen.openEntry;
+    ShopScreen.openEntry = null;
+    if (id == null || data == null) return;
+    try {
+      final e = data!.entries.where((x) => '${x['id']}' == id).firstOrNull ?? await db.from('shop_entries').select().eq('id', id).maybeSingle();
+      if (e != null && mounted) _detail(e);
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
   final a = AppSession.instance.access!;
   ShopData? data;
   EntryRules? rules;
@@ -56,7 +74,7 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load().then((_) => _openWanted());
     _channel = db
         .channel('shop-entries-live-flutter')
         .onPostgresChanges(
@@ -84,7 +102,7 @@ class _ShopScreenState extends State<ShopScreen> {
       final need = _need;
       final d = await ShopData.load(viewDays: r.viewDays, from: need);
       if (!mounted) return;
-      if (need.compareTo(_need) > 0) return _load(); // a longer period was chosen meanwhile
+      if (need.compareTo(_need) > 0) return await _load(); // a longer period was chosen meanwhile
       setState(() {
         data = d;
         rules = r;
@@ -387,9 +405,9 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Future<void> _removeDelivery(BuildContext popup, Map<String, dynamic> r) async {
-    if (!await confirm(context, 'Delete this delivery entry?', message: 'This cannot be undone. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+    if (!await confirm(context, 'Delete this delivery entry?', message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
     try {
-      await db.from('shop_deliveries').delete().eq('id', r['id']);
+      await mustChange(db.from('shop_deliveries').delete().eq('id', r['id']));
       toast('Delivery deleted');
       if (popup.mounted) Navigator.pop(popup);
       await _load();

@@ -18,6 +18,7 @@ import '../logic/price_search.dart';
 import '../ui/voice.dart';
 import '../ui/widgets.dart';
 import '../core/image_store.dart';
+import '../core/calc.dart';
 
 Widget pcThumb(dynamic url, double size) => ClipRRect(
       borderRadius: BorderRadius.circular(size * .24),
@@ -142,9 +143,11 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
 
   Future<List<Map<String, dynamic>>> _rows(String table, String cols, {String? order}) async {
     try {
-      var q = db.from(table).select(cols);
-      if (product != null && order == null) q = q.eq('product_id', product!['id']);
-      return List<Map<String, dynamic>>.from(order == null ? await q.limit(1000) : await q.order(order).limit(1000));
+      return await fetchAllRows(() {
+        var q = db.from(table).select(cols);
+        if (product != null && order == null) q = q.eq('product_id', product!['id']);
+        return (order == null ? q : q.order(order)).order('id');
+      });
     } catch (e, st) {
       logError('match rules $table', e, st);
       return [];
@@ -199,7 +202,7 @@ class _MatchRulesScreenState extends State<MatchRulesScreen> {
     }
   }
 
-  Future<void> _delete(String table, dynamic id, {bool global = false}) => _do(() => db.from(table).delete().eq('id', id), global: global);
+  Future<void> _delete(String table, dynamic id, {bool global = false}) => _do(() => mustChange(db.from(table).delete().eq('id', id)), global: global);
 
   Future<void> _saveReading() async {
     final next = reading.text.trim(), p = product!;

@@ -454,9 +454,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
   }
 
   Future<void> _deleteDelivery() async {
-    if (!await confirm(context, 'Delete this delivery entry?', message: 'This cannot be undone. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
+    if (!await confirm(context, 'Delete this delivery entry?', message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
     try {
-      await db.from('shop_deliveries').delete().eq('id', editingDlv!['id']);
+      await mustChange(db.from('shop_deliveries').delete().eq('id', editingDlv!['id']));
       toast('Delivery deleted');
       if (mounted) Navigator.pop(context, {'saved': true});
     } catch (e) {

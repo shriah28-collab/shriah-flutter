@@ -1,7 +1,6 @@
 // Data helpers for the Shop page (src/routes/_app/shop.tsx + components/shop-delivery.tsx).
 import '../../core/calc.dart';
 import '../../core/format.dart';
-import '../../core/log.dart';
 import '../../core/session.dart';
 import '../../logic/shop_totals.dart';
 import '../../ui/load_state.dart';

@@ -311,7 +311,7 @@ class _ItemsState extends State<_Items> {
           _act(on ? Lucide.eye : Lucide.eyeOff, on ? 'Turn off' : 'Turn on', () => _run(() async => await db.from(widget.table).update({'is_active': !on}).eq('id', x['id']))),
           _act(Lucide.trash2, 'Delete', () async {
             if (!await confirm(context, popup ? 'Delete popup ad?' : 'Delete banner?', message: 'This cannot be undone.', ok: 'Delete', danger: true)) return;
-            await _run(() async => await db.from(widget.table).delete().eq('id', x['id']), 'Deleted');
+            await _run(() async => await mustChange(db.from(widget.table).delete().eq('id', x['id']), 'Deleted'));
           }, color: AppColors.danger),
         ]),
       ]),
@@ -598,7 +598,7 @@ class _AlertsState extends State<_Alerts> {
               _act(Lucide.trash2, 'Delete', () async {
                 if (!await confirm(context, 'Delete this notification?', ok: 'Delete', danger: true)) return;
                 try {
-                  await db.from('shop_notifications').delete().eq('id', n['id']);
+                  await mustChange(db.from('shop_notifications').delete().eq('id', n['id']));
                 } catch (e) {
                   showActionError(e);
                 }

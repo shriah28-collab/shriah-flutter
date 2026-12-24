@@ -5,8 +5,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestFilterBuilder;
+
 
 import 'format.dart';
+import 'num_input.dart';
 import 'offline.dart';
 import 'session.dart';
 import '../logic/ledger.dart';
@@ -34,6 +37,12 @@ bool isSimpleShop(Map? s) => s?['shop_type'] == 'simple_cash';
 
 /// Reads every row of a query, 1000 at a time (Supabase returns at most 1000 rows per request).
 /// [build] must return a fresh query with a stable order (end it with .order('id')).
+/// A delete or an edit of one record. When no row changed (already gone, or not allowed) that is an error,
+/// never "Deleted".
+Future<void> mustChange(PostgrestFilterBuilder<dynamic> change) async {
+  if ((await change.select('id')).isEmpty) throw const InputError('Nothing was changed. The record may be gone already, or your account may not change it.');
+}
+
 /// Every row of a query. [complete]: the rows are added up, so without internet a copy of only the last
 /// 90 days is refused (the page then says "Not loaded" instead of showing a wrong total).
 Future<List<Map<String, dynamic>>> fetchAllRows(dynamic Function() build, {bool complete = false}) =>

@@ -571,7 +571,7 @@ class _UserAccessState extends State<_UserAccess> {
               onPressed: () async {
                 if (!await confirm(context, '${tr('Remove')} ${r?['name'] ?? tr('role')}?', message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) return;
                 try {
-                  await db.from('rba_user_roles').delete().eq('id', a['id']);
+                  await mustChange(db.from('rba_user_roles').delete().eq('id', a['id']));
                   toast('Role removed');
                   await _refresh();
                 } catch (e) {
@@ -630,12 +630,9 @@ Future<bool> _assignForm(BuildContext context, RbaData d, Map user, {Map<String,
                 } else {
                   id = '${(await db.from('rba_user_roles').insert({'user_id': user['id'], 'role_id': roleId, 'status': 'active', 'all_shops': all, 'shop_scope': scope, 'assigned_by': AppSession.instance.user!.id}).select('id').single())['id']}';
                 }
-                await db.from('rba_role_shop_scope').delete().eq('user_role_id', id);
-                await db.from('rba_role_cashier_scope').delete().eq('user_role_id', id);
                 final s = scope == 'specific' ? shopIds.toList() : <String>[];
                 final c = scope != 'hide' ? cashierIds.where((x) => cashierOpts.any((o) => '${o['id']}' == x)).toList() : <String>[];
-                if (s.isNotEmpty) await db.from('rba_role_shop_scope').insert([for (final x in s) {'user_role_id': id, 'shop_id': x}]);
-                if (c.isNotEmpty) await db.from('rba_role_cashier_scope').insert([for (final x in c) {'user_role_id': id, 'cashier_id': x}]);
+                await db.rpc('set_role_scope', params: {'_user_role': id, '_shops': s, '_cashiers': c});
                 toast('Assignment saved');
                 if (ctx.mounted) Navigator.pop(ctx, true);
               } catch (e) {

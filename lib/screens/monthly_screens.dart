@@ -191,7 +191,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                         : () async {
                             if (!await confirm(c, 'Delete snapshot?', message: tr('This permanently removes the saved month-end summary. No transactions are affected.'), danger: true, ok: 'Delete')) return;
                             try {
-                              await db.from('monthly_snapshots').delete().eq('id', s['id']);
+                              await mustChange(db.from('monthly_snapshots').delete().eq('id', s['id']));
                               toast('Snapshot deleted');
                               if (c.mounted) Navigator.pop(c);
                               reload();

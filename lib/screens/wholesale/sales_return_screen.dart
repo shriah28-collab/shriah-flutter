@@ -51,8 +51,8 @@ class _SalesReturnScreenState extends State<SalesReturnScreen> {
         key: _k,
         load: () async {
           final r = await Future.wait<dynamic>([
-            db.from('sales_returns').select('id,sale_id,return_number,invoice_number,customer_name,customer_mobile,total_qty,return_value,refund_type,refund_amount,reason,processed_by_name,notes,created_at').order('created_at', ascending: false).limit(500),
-            db.from('sales_return_items').select('return_id,name,qty,line_value').limit(5000),
+            fetchAllRows(() => db.from('sales_returns').select('id,sale_id,return_number,invoice_number,customer_name,customer_mobile,total_qty,return_value,refund_type,refund_amount,reason,processed_by_name,notes,created_at').order('created_at', ascending: false).order('id'), complete: true),
+            fetchAllRows(() => db.from('sales_return_items').select('return_id,name,qty,line_value').order('id'), complete: true),
           ]);
           return (rows(r[0]), rows(r[1]));
         },
@@ -231,9 +231,21 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
   double returnedBefore = 0;
   String requestId = uuidV4(); // one return, one number: sending it twice is still one return
 
-  Future<void> _pickCustomer() async {
+  /// Loads for a tap: one at a time, and a failure is said instead of nothing happening.
+  Future<void> _run(Future<void> Function() work) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await work();
+    } catch (e) {
+      toastError(e);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _pickCustomer() => _run(() async {
     final c = await pickCustomer(context, allowAdd: false);
-    if (c == null) return;
+    if (c == null || !mounted) return;
     setState(() {
       customer = c;
       balance = null;
@@ -247,9 +259,9 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
       sales = r;
       balance = b;
     });
-  }
+  });
 
-  Future<void> _pickSale(Map<String, dynamic> s) async {
+  Future<void> _pickSale(Map<String, dynamic> s) => _run(() async {
     final ret = <String, double>{};
     final before = rows(await db.from('sales_returns').select('return_value').eq('sale_id', s['id']));
     for (final x in rows(await db.from('sale_returned_qty_v').select('item_key,returned_qty').eq('sale_id', s['id']))) {
@@ -265,7 +277,7 @@ class _SalesReturnWizardState extends State<SalesReturnWizard> {
           _Line('${it['product_id'] ?? it['name']}', it['product_id']?.toString(), '${it['name']}', toNum(it['qty']).toDouble(), ret['${it['product_id'] ?? it['name']}'] ?? 0, toNum(it['free_qty']).toDouble(), toNum(it['price']).toDouble()),
       ];
     });
-  }
+  });
 
   double get gross => sumSar(lines.map((l) => l.value));
   double get value => gross <= 0 && totalQty <= 0

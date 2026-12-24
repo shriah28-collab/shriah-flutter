@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'kept_pages.dart';
 import 'lucide.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
@@ -182,8 +183,13 @@ class AsyncBody<T> extends StatefulWidget {
   State<AsyncBody<T>> createState() => AsyncBodyState<T>();
 }
 
-class AsyncBodyState<T> extends State<AsyncBody<T>> {
+class AsyncBodyState<T> extends State<AsyncBody<T>> with ReloadOnShow {
   late Future<T> _future;
+  T? _last;
+
+  @override
+  void onShown() => reload();
+
   @override
   void initState() {
     super.initState();
@@ -191,6 +197,7 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
   }
 
   Future<void> reload() async {
+    if (!mounted) return;
     final f = widget.load();
     setState(() {
       _future = f;
@@ -198,7 +205,7 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
     try {
       await f;
     } catch (e, st) {
-      logError('widgets:99', e, st);
+      _last == null ? logError('reload', e, st) : toastError(e); // what was loaded before stays on the page
     }
   }
 
@@ -207,12 +214,14 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
+            if (_last != null) return widget.builder(context, _last as T, reload);
             if (snap.hasData) return widget.builder(context, snap.data as T, reload);
             if (widget.initialData != null) return widget.builder(context, widget.initialData as T, reload);
             return const Loading();
           }
-          if (snap.hasError) return ErrorView(snap.error!, onRetry: reload);
-          return RefreshIndicator(onRefresh: reload, child: widget.builder(context, snap.data as T, reload));
+          if (snap.hasError && _last == null) return ErrorView(snap.error!, onRetry: reload);
+          if (!snap.hasError) _last = snap.data as T;
+          return RefreshIndicator(onRefresh: reload, child: widget.builder(context, _last as T, reload));
         },
       );
 }

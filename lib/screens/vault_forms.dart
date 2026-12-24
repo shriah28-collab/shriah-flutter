@@ -339,7 +339,7 @@ class _VaultCategoriesState extends State<_VaultCategories> {
       if (used) {
         await db.from('vault_categories').update({'is_active': false}).eq('id', c['id']);
       } else {
-        await db.from('vault_categories').delete().eq('id', c['id']);
+        await mustChange(db.from('vault_categories').delete().eq('id', c['id']));
       }
       toast(used ? 'Category is in use — archived instead' : 'Category deleted');
       await _refresh();

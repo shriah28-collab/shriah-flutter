@@ -31,6 +31,7 @@ import '../../ui/offline_bar.dart';
 import '../../core/num_input.dart';
 import '../../logic/payments.dart';
 import '../../ui/load_state.dart';
+import '../../ui/kept_pages.dart';
 
 part 'wholesale_lists.dart';
 part 'wholesale_customers.dart';
@@ -266,7 +267,10 @@ class _Dashboard extends StatefulWidget {
   State<_Dashboard> createState() => _DashboardState();
 }
 
-class _DashboardState extends State<_Dashboard> {
+class _DashboardState extends State<_Dashboard> with ReloadOnShow {
+  @override
+  void onShown() => _load();
+
   WholesaleFinancials? fin;
   Map<String, ProfitBucket>? profit;
   List<String> failed = const [];

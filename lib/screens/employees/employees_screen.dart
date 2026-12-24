@@ -266,7 +266,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
       (c) => StatefulBuilder(
         builder: (c, set) {
           ({String? from, String? to})? range() {
-            final d = DateTime.now();
+            final d = riyadhNow();
             if (preset == 'this_month') return (from: ymd(DateTime(d.year, d.month, 1)), to: ymd(DateTime(d.year, d.month + 1, 0)));
             if (preset == 'last_month') return (from: ymd(DateTime(d.year, d.month - 1, 1)), to: ymd(DateTime(d.year, d.month, 0)));
             if (preset == 'custom' && (from.isNotEmpty || to.isNotEmpty)) return (from: from.isEmpty ? null : from, to: to.isEmpty ? null : to);

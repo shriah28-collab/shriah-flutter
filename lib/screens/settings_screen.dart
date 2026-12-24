@@ -16,6 +16,7 @@ import 'rules_screen.dart';
 import 'settings_sections.dart';
 import 'shop_management_screen.dart';
 import '../core/log.dart';
+import '../ui/load_state.dart';
 
 const softDeletableTables = {
   'transactions': 'Transaction', 'shop_entries': 'Shop entry', 'warehouse_ledger': 'Warehouse entry', 'warehouse_items': 'Stock item',
@@ -60,6 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (full)
         ('Security & Monitoring', [
           (Lucide.history, 'Business Activity Log', 'See who added, changed or deleted business entries.', (_) => const ActivityScreen(), false),
+          if (a.isAdmin) (Lucide.triangleAlert, 'App errors', 'Errors that happened on the phones of your staff.', (_) => const AppErrorsScreen(), false),
         ]),
       ('Connectivity', [
         (Lucide.wifiOff, 'Offline Mode', 'Save entries without internet and send them later.', (_) => const OfflineSettingsScreen(), false),
@@ -133,6 +135,9 @@ class RecycleBinScreen extends StatefulWidget {
 
 class _RecycleBinScreenState extends State<RecycleBinScreen> {
   String table = 'all';
+  final failed = <String>[];
+
+  static String _label(String t) => softDeletableTables[t] ?? const {'price_compare_products': 'Price Compare product', 'price_compare_records': 'Price Compare price', 'shop_deliveries': 'Delivery'}[t] ?? t;
 
   String _title(String t, Map r) {
     for (final k in ['name', 'title', 'customer_name', 'supplier_name', 'description', 'category', 'invoice_number']) {
@@ -147,6 +152,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
     return AsyncBody<List<Map<String, dynamic>>>(
       load: () async {
         final out = <Map<String, dynamic>>[];
+        failed.clear();
         await Future.wait([
           for (final t in softDeletableTables.keys)
             () async {
@@ -156,9 +162,24 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                   out.add({...x, '__table': t});
                 }
               } catch (e, st) {
-                logError('settings_screen:155', e, st);
+                logError('recycle bin: $t', e, st);
+                failed.add(softDeletableTables[t]!);
               }
             }(),
+          () async {
+            try {
+              final r = rows(await db.from('deleted_records').select().isFilter('restored_at', null).order('deleted_at', ascending: false).limit(500));
+              final own = {for (final x in r) '${x['record_id']}|${x['deleted_at']}'};
+              for (final x in r) {
+                // A price that went together with its product comes back with it, so it is not listed on its own.
+                if (own.contains('${x['parent_id']}|${x['deleted_at']}')) continue;
+                out.add({...x['data'] as Map, 'deleted_at': x['deleted_at'], 'deleted_by': x['deleted_by'], '__table': x['table_name'], '__bin': x['id']});
+              }
+            } catch (e, st) {
+              logError('recycle bin: deleted_records', e, st);
+              failed.add('Price Compare');
+            }
+          }(),
         ]);
         out.sort((a, b) => '${b['deleted_at']}'.compareTo('${a['deleted_at']}'));
         return out;
@@ -172,13 +193,14 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
         return FutureBuilder<Map<String, String>>(
           future: profileNames(),
           builder: (c, names) => Column(children: [
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: MissingParts(failed, reload)),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.all(8),
               child: Row(children: [
                 Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr('All')} (${all.length})'), selected: table == 'all', onSelected: (_) => setState(() => table = 'all'))),
                 for (final e in counts.entries)
-                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr(softDeletableTables[e.key]!)} (${e.value})'), selected: table == e.key, onSelected: (_) => setState(() => table = e.key))),
+                  Padding(padding: const EdgeInsets.only(right: 6), child: ChoicePill(label: Text('${tr(_label(e.key))} (${e.value})'), selected: table == e.key, onSelected: (_) => setState(() => table = e.key))),
               ]),
             ),
             Expanded(
@@ -198,7 +220,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(_title(t, r), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 3),
-                                Text('${tr(softDeletableTables[t]!)}${amount != null ? ' · ${sar(amount)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                                Text('${tr(_label(t))}${amount != null ? ' · ${sar(amount)}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                                 Text('${fmtDateTime(r['deleted_at'])} · ${names.data?['${r['deleted_by']}'] ?? '—'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
                               ]),
                             ),
@@ -209,7 +231,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                               label: Text(tr('Restore')),
                               onPressed: () async {
                                 try {
-                                  await restoreRecord(t, '${r['id']}');
+                                  r['__bin'] == null ? await restoreRecord(t, '${r['id']}') : await db.rpc('restore_deleted_record', params: {'_id': r['__bin']});
                                   toast('Record restored');
                                   reload();
                                 } catch (e) {
@@ -223,6 +245,42 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                     ),
             ),
           ]),
+        );
+      },
+    );
+  }
+}
+
+/// What went wrong on the staff's phones (core/log.dart sends it): newest first, the same error once with a count.
+class AppErrorsScreen extends StatelessWidget {
+  const AppErrorsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppSession.instance.access!.isAdmin) return EmptyState("You don't have permission to do this.");
+    return AsyncBody<(List<Map<String, dynamic>>, Map<String, String>)>(
+      load: () async => (rows(await db.from('app_errors').select().order('at', ascending: false).limit(500)), await profileNames()),
+      builder: (context, d, reload) {
+        final groups = <String, List<Map<String, dynamic>>>{};
+        for (final e in d.$1) {
+          groups.putIfAbsent('${e['place']}|${e['message']}', () => []).add(e);
+        }
+        if (groups.isEmpty) return EmptyState('No errors in the last 90 days.');
+        final list = groups.values.toList();
+        return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+          itemCount: list.length,
+          itemBuilder: (_, i) {
+            final e = list[i].first, people = {for (final x in list[i]) d.$2['${x['user_id']}'] ?? '—'};
+            return Panel(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${e['message']}', maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text('${list[i].length}× · ${fmtDateTime(e['at'])} · ${people.join(', ')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${e['place'] ?? ''} · build ${e['build'] ?? 0} · ${e['device'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+              ]),
+            );
+          },
         );
       },
     );

@@ -22,7 +22,7 @@ class _EmployeeWalletTab extends StatelessWidget {
                 if (!await openWalletEntry(context, employeeId, entry: r)) return;
               } else {
                 if (!await confirm(context, 'Delete this entry?', danger: true, ok: 'Delete')) return;
-                await db.from('employee_expenses').delete().eq('id', r['id']);
+                await mustChange(db.from('employee_expenses').delete().eq('id', r['id']));
                 toast('Entry deleted');
               }
               reload();
@@ -228,7 +228,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
           });
         } catch (e) {
           if (emp == null) {
-            await db.from('employees').delete().eq('id', empId);
+            await mustChange(db.from('employees').delete().eq('id', empId));
             throw Exception('Nothing was saved — login could not be created: ${friendlyError(e)}');
           }
           throw Exception('Employee details saved, but login was not created: ${friendlyError(e)}');

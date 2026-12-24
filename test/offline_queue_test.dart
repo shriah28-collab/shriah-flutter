@@ -332,7 +332,7 @@ void main() {
     final day = DateTime.now().toIso8601String().substring(0, 10);
     server.answer = (r) => http.Response(r.url.pathSegments.last == 'shop_entries' ? jsonEncode([{'id': 'e1', 'txn_date': day, 'cash_sale': 5}]) : '[]', 200);
     await q.download();
-    Future<List<Map<String, dynamic>>> sum() => runZoned(() => listOf(client, 'shop_entries?select=cash_sale'), zoneValues: {needAllRows: true});
+    Future<List<dynamic>> sum() => runZoned(() => listOf(client, 'shop_entries?select=cash_sale'), zoneValues: {needAllRows: true});
     server.online = false;
     await expectLater(sum(), throwsA(isA<SocketException>()));
     expect(await listOf(client, 'shop_entries?select=cash_sale'), hasLength(1)); // a list may show the kept days

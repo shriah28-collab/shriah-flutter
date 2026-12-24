@@ -18,8 +18,9 @@ class _RecentEntriesState extends State<RecentEntries> {
       dynamic q(String t, String cols) {
         var x = db.from(t).select(cols);
         if (t != 'pos_payments') x = x.eq('is_deleted', false);
-        if (cursor != null) x = x.lt('created_at', cursor!);
-        return x.order('created_at', ascending: false).limit(10);
+        // The same second again, minus what is already shown: entries saved together are never skipped.
+        if (cursor != null) x = x.lte('created_at', cursor!);
+        return x.order('created_at', ascending: false).order('id').limit(10 + items.where((e) => '${e['at']}' == cursor).length);
       }
 
       final r = await Future.wait<dynamic>([
@@ -36,7 +37,8 @@ class _RecentEntriesState extends State<RecentEntries> {
           for (final s in rows(r[2]))
 {'kind': 'payment', 'meaning': paymentMeaning(s['kind'], s['method']), 'id': s['id'], 'title': (s['customer'] as Map?)?['name'] ?? tr('Customer'), 'sub': s['notes'] ?? '', 'amount': s['amount'], 'at': s['created_at']},
       ]..sort((a, b) => '${b['at']}'.compareTo('${a['at']}'));
-      final page = merged.take(10).toList();
+      final shown = {for (final e in items) '${e['kind']}|${e['id']}'};
+      final page = merged.where((e) => !shown.contains('${e['kind']}|${e['id']}')).take(10).toList();
       items.addAll(page);
       if (page.isEmpty) {
         done = true;

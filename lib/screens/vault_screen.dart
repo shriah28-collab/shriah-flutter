@@ -17,6 +17,7 @@ import '../ui/attachments.dart';
 import '../ui/widgets.dart';
 import '../core/log.dart';
 import '../core/num_input.dart';
+import '../ui/load_state.dart';
 
 part 'vault_list.dart';
 part 'vault_forms.dart';
@@ -228,24 +229,20 @@ class VaultData {
   final Set<String> favorites;
   final Map<String, String> users;
   final VaultPerms perms;
+
+  /// Parts that could not be read.
+  List<String> failed = const [];
   VaultData(this.docs, this.versions, this.txns, this.actions, this.categories, this.folders, this.shops, this.favorites, this.users, this.perms);
   String catName(dynamic id) => '${categories.where((c) => c['id'] == id).firstOrNull?['name'] ?? '—'}';
   String shopName(dynamic id) => '${shops.where((c) => c['id'] == id).firstOrNull?['name'] ?? '—'}';
 }
 
-Future<List<dynamic>> _safeTxns() async {
-  try {
-    return await db.from('vault_transactions').select().eq('is_deleted', false).order('txn_date', ascending: false);
-  } catch (_) {
-    return [];
-  }
-}
-
 Future<VaultData> loadVault() async {
+  final p = LoadParts();
   final r = await Future.wait<dynamic>([
     db.from('vault_documents').select().eq('is_deleted', false).order('updated_at', ascending: false),
     db.from('vault_document_versions').select().order('created_at', ascending: false),
-    _safeTxns(),
+    p.get('Vault money', () => fetchAllRows(() => db.from('vault_transactions').select().eq('is_deleted', false).order('txn_date', ascending: false).order('id'))),
     db.from('vault_actions').select().order('created_at', ascending: false),
     db.from('vault_favorites').select('document_id'),
     db.from('vault_categories').select().order('sort_order').order('name'),
@@ -255,7 +252,8 @@ Future<VaultData> loadVault() async {
     VaultPerms.load(),
   ]);
   return VaultData(rows(r[0]), rows(r[1]), rows(r[2]), rows(r[3]), rows(r[5]), rows(r[6]), rows(r[7]),
-      rows(r[4]).map((x) => '${x['document_id']}').toSet(), r[8] as Map<String, String>, r[9] as VaultPerms);
+      rows(r[4]).map((x) => '${x['document_id']}').toSet(), r[8] as Map<String, String>, r[9] as VaultPerms)
+    ..failed = p.failed;
 }
 
 class VaultScreen extends StatefulWidget {

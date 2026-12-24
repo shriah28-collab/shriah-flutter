@@ -16,6 +16,7 @@ import '../ui/offline_bar.dart';
 import 'settings_sections.dart' show syncUiPrefs;
 import 'package:geolocator/geolocator.dart';
 import '../core/location_tracker.dart';
+import '../ui/kept_pages.dart';
 
 class _Nav {
   final String route, label;
@@ -131,10 +132,21 @@ class ShellState extends State<Shell> {
       route = route.substring(0, i);
     }
     setState(() {
-      if (_route == route) _refresh++;
+      if (_route == route || i > 0) {
+        _refresh++; // the same page again, or one that must open on another tab: built new
+      }
+      if (_route != route) _history.leave(_route, to: route);
       _route = route;
     });
     _scaffold.currentState?.closeDrawer();
+  }
+
+  final _history = PageHistory();
+
+  /// Back: the page before this one, then the first page, then out of the app.
+  void _back() {
+    final home = AppSession.instance.access!.primaryRoute;
+    setState(() => _route = _history.back() ?? home);
   }
 
   List<({String route, String label, IconData icon})> get _searchPages => [
@@ -162,9 +174,9 @@ class ShellState extends State<Shell> {
     return Listener(
       onPointerDown: (_) => _pingActive(),
       child: PopScope(
-      canPop: _route == a.primaryRoute,
+      canPop: _history.isEmpty && _route == a.primaryRoute,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(a.primaryRoute);
+        if (!didPop) _back();
       },
       child: Scaffold(
         key: _scaffold,
@@ -199,7 +211,7 @@ class ShellState extends State<Shell> {
         body: LocationTracker.instance.enabled && !LocationTracker.instance.permitted && !_skipLoc
             ? _locationGate(a.isAdmin)
             : allowed
-            ? _withBackgroundHint(KeyedSubtree(key: ValueKey('$_route-$_refresh'), child: buildScreen(context, _route)))
+            ? _withBackgroundHint(KeptPages(route: _route, refresh: _refresh, build: buildScreen))
             : EmptyState("You don't have permission to access this page.", icon: Lucide.lock),
         bottomNavigationBar: bottom.length < 2 ? null : FloatingNav(items: [for (final n in bottom) (icon: n.icon, label: tr(n.label), key: 'nav-b-${n.route}')], index: idx, onTap: (i) => go(bottom[i].route)),
       ),

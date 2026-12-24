@@ -1417,10 +1417,10 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
     ];
     return out(201, single ? (rows.isEmpty ? <String, dynamic>{} : rows.first) : rows);
   }
-  if (item.method == 'DELETE') return wantsRows ? out(200, single ? <String, dynamic>{} : <Map<String, dynamic>>[]) : out(204);
   if (!wantsRows) return out(204);
   final idParam = Uri.parse(item.url).queryParameters['id'];
   final id = idParam != null && idParam.startsWith('eq.') ? idParam.substring(3) : null;
+  if (item.method == 'DELETE') return out(200, single ? {'id': id} : [if (id != null) {'id': id}]);
   final row = {if (id != null) 'id': id, if (parsed is Map) ...parsed, 'updated_at': now};
   return out(200, single ? row : [row]);
 }

@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../ui/lucide.dart';
 import '../ui/widgets.dart';
 import 'rules_screen.dart';
+import '../core/calc.dart';
 
 Future<String> _newRole(String name, String? description, Iterable<String> keys, {String status = 'active'}) async {
   final id = '${(await db.from('rba_roles').insert({'name': name, 'description': description, 'status': status, 'created_by': AppSession.instance.user!.id}).select('id').single())['id']}';
@@ -71,7 +72,7 @@ class _RolesTabState extends State<RolesTab> {
           return;
         }
         await _run(() async {
-          await db.from('rba_roles').delete().eq('id', r['id']);
+          await mustChange(db.from('rba_roles').delete().eq('id', r['id']));
           toast('Role deleted');
         });
     }
@@ -186,9 +187,7 @@ class _RoleEditorState extends State<_RoleEditor> {
       } else {
         final id = r!['id'];
         await db.from('rba_roles').update({'name': nm, 'description': d.isEmpty ? null : d, 'status': active ? 'active' : 'disabled', 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
-        final del = had.where((k) => allKeys.contains(k) && !keys.contains(k)).toList(), add = keys.difference(had);
-        if (del.isNotEmpty) await db.from('rba_role_permissions').delete().eq('role_id', id).inFilter('permission_key', del);
-        if (add.isNotEmpty) await db.from('rba_role_permissions').insert([for (final k in add) {'role_id': id, 'permission_key': k}]);
+        await db.rpc('set_role_permissions', params: {'_role': id, '_keys': [...keys, ...had.where((k) => !allKeys.contains(k))]});
       }
       toast('Role saved');
       if (mounted) Navigator.pop(context, true);
@@ -343,7 +342,7 @@ class _RoleEmployeesState extends State<_RoleEmployees> {
     setState(() => busy = userId);
     try {
       if (a != null) {
-        await db.from('rba_user_roles').delete().eq('id', a['id']);
+        await mustChange(db.from('rba_user_roles').delete().eq('id', a['id']));
       } else {
         await db.from('rba_user_roles').insert({'user_id': userId, 'role_id': widget.role['id'], 'status': 'active', 'all_shops': false, 'shop_scope': 'specific', 'assigned_by': AppSession.instance.user!.id});
       }

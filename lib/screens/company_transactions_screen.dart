@@ -12,6 +12,7 @@ import '../core/theme.dart';
 import '../ui/attachments.dart';
 import '../ui/widgets.dart';
 import '../core/num_input.dart';
+import '../ui/kept_pages.dart';
 
 const incomeCategories = ['Rent Income', 'Commission', 'Rebate', 'Other'];
 const expenseCategories = ['Vehicle Expense', 'Office Expense', 'Internet Bill', 'Government Fee', 'Salary', 'Maintenance', 'Other'];
@@ -31,6 +32,8 @@ const expenseCategories = ['Vehicle Expense', 'Office Expense', 'Internet Bill',
 }
 
 class CompanyTransactionsScreen extends StatefulWidget {
+  /// The day to open (from the search).
+  static String? openDay;
   const CompanyTransactionsScreen({super.key});
   @override
   State<CompanyTransactionsScreen> createState() => _CompanyTransactionsScreenState();
@@ -38,8 +41,20 @@ class CompanyTransactionsScreen extends StatefulWidget {
 
 class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
   final a = AppSession.instance.access!;
-  String mode = 'monthly';
-  late String anchor = WorkingDate.instance.date, cf = anchor, ct = anchor;
+  late String mode = CompanyTransactionsScreen.openDay == null ? 'monthly' : 'daily';
+  late String anchor = CompanyTransactionsScreen.openDay ?? WorkingDate.instance.date, cf = anchor, ct = anchor;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    PageShown.of(context);
+    final d = CompanyTransactionsScreen.openDay;
+    CompanyTransactionsScreen.openDay = null;
+    if (d == null) return;
+    mode = 'daily';
+    anchor = d;
+  }
+
   int reload = 0;
 
   @override

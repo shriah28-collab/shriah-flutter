@@ -97,7 +97,7 @@ const _orange = Color(0xFFC2410C);
 /// Price Compare company names (old records) + Purchase Tax companies (listSuppliers).
 Future<List<String>> pcCompanyNames() async {
   final set = <String>{};
-  for (final r in rows(await db.from('price_compare_records').select('supplier_name').not('supplier_name', 'is', null).limit(2000))) {
+  for (final r in await fetchAllRows(() => db.from('price_compare_records').select('supplier_name').not('supplier_name', 'is', null).order('id'))) {
     if ('${r['supplier_name'] ?? ''}'.isNotEmpty) set.add('${r['supplier_name']}');
   }
   try {
@@ -1153,10 +1153,10 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   }
 
   Future<void> _deleteRecord(Map<String, dynamic> r) async {
-    if (!await confirm(context, 'Delete this price record?', message: 'This action cannot be undone.', danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete')) return;
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_records', '${r['id']}', 'price_compare')) return;
-      await db.from('price_compare_records').delete().eq('id', r['id']);
+      await mustChange(db.from('price_compare_records').delete().eq('id', r['id']));
       toast('Record deleted');
       _reload();
     } catch (e) {
@@ -1165,10 +1165,10 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
   }
 
   Future<void> _deleteProduct(Map<String, dynamic> p) async {
-    if (!await confirm(context, 'Delete this product?', message: 'All price records for this product will also be removed. This action cannot be undone.', danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this product?', message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '${p['id']}', 'price_compare')) return;
-      await db.from('price_compare_products').delete().eq('id', p['id']);
+      await mustChange(db.from('price_compare_products').delete().eq('id', p['id']));
       toast('Product deleted');
       _dropFromLanding(p['id']);
       _open(null);
@@ -1662,10 +1662,10 @@ class _ProductFormState extends State<_ProductForm> {
   Future<void> _delete() async {
     final id = e?['id'];
     if (id == null) return;
-    if (!await confirm(context, 'Delete this product?', message: 'All price records for this product will also be removed. This action cannot be undone.', danger: true, ok: 'Delete')) return;
+    if (!await confirm(context, 'Delete this product?', message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
     try {
       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '$id', 'price_compare')) return;
-      await db.from('price_compare_products').delete().eq('id', id);
+      await mustChange(db.from('price_compare_products').delete().eq('id', id));
       toast('Product deleted');
       if (mounted) Navigator.pop(context, {'_deleted': true});
     } catch (err) {

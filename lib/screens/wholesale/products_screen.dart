@@ -14,6 +14,7 @@ import '../../ui/widgets.dart';
 import '../price_compare_screen.dart' show uploadProductFile;
 import 'product_list_export.dart';
 import '../../core/num_input.dart';
+import '../../ui/kept_pages.dart';
 
 typedef _Row = Map<String, dynamic>;
 
@@ -57,6 +58,8 @@ Widget _picture(String? url, double size, {double radius = 10}) => ClipRRect(
     );
 
 class ProductsScreen extends StatefulWidget {
+  /// The product to show (from the search).
+  static String? openSearch;
   const ProductsScreen({super.key});
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
@@ -66,6 +69,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
   final _k = GlobalKey<AsyncBodyState>();
   final search = TextEditingController();
   String status = 'active', stock = 'all';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    PageShown.of(context);
+    final q = ProductsScreen.openSearch;
+    ProductsScreen.openSearch = null;
+    if (q == null) return;
+    search.text = q;
+    status = 'all';
+    stock = 'all';
+  }
   bool selecting = false;
   Set<String> picked = {};
 
@@ -694,9 +709,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     await _k.currentState?.reload();
   }
 
-  Future<void> _swap(Map a, Map b) => _run(() async {
-        await db.from('shop_categories').update({'sort_order': b['sort_order']}).eq('id', a['id']);
-        await db.from('shop_categories').update({'sort_order': a['sort_order']}).eq('id', b['id']);
+  Future<void> _swap(List<Map> all, Map a, Map b) => _run(() async {
+        final ids = [for (final c in all) '${c['id']}'], i = ids.indexOf('${a['id']}'), j = ids.indexOf('${b['id']}');
+        ids[i] = '${b['id']}';
+        ids[j] = '${a['id']}';
+        await db.rpc('set_category_order', params: {'_ids': ids});
       });
 
   Future<void> _edit(_Row? c, int count) async {
@@ -771,12 +788,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       Text('${counts['${c['id']}'] ?? 0} ${tr('products')}${_active(c) ? '' : ' · ${tr('Hidden')}'}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
-                  _btn(Lucide.chevronUp, i == 0 || q.isNotEmpty ? null : () => _swap(c, list[i - 1]), tip: 'Move up'),
-                  _btn(Lucide.chevronDown, i == list.length - 1 || q.isNotEmpty ? null : () => _swap(c, list[i + 1]), tip: 'Move down'),
+                  _btn(Lucide.chevronUp, i == 0 || q.isNotEmpty ? null : () => _swap(list, c, list[i - 1]), tip: 'Move up'),
+                  _btn(Lucide.chevronDown, i == list.length - 1 || q.isNotEmpty ? null : () => _swap(list, c, list[i + 1]), tip: 'Move down'),
                   _btn(Lucide.pencil, () => _edit(c, cats.length), tip: 'Edit'),
                   _btn(Lucide.trash2, () async {
                     if (!await confirm(context, '${tr('Delete')} "${c['name']}"?', ok: 'Delete', danger: true)) return;
-                    await _run(() async => await db.from('shop_categories').delete().eq('id', c['id']), 'Deleted');
+                    await _run(() async => await mustChange(db.from('shop_categories').delete().eq('id', c['id']), 'Deleted'));
                   }, color: _rose, tip: 'Delete'),
                 ]),
               ),

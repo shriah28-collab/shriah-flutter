@@ -40,7 +40,7 @@ Future<Map<String, dynamic>?> lookupScannedProduct(String code) async {
 
 /// Customer picker sheet with due amounts (pos-customer-picker.tsx). Returns the picked customer.
 Future<Map<String, dynamic>?> pickCustomer(BuildContext context, {bool allowAdd = true}) async {
-  final all = rows(await db.from('pos_customers').select().eq('is_deleted', false).eq('is_active', true).order('name').limit(2000));
+  final all = await fetchAllRows(() => db.from('pos_customers').select().eq('is_deleted', false).eq('is_active', true).order('name').order('id'));
   final due = await posDueMap();
   if (!context.mounted) return null;
   return showSheet<Map<String, dynamic>>(

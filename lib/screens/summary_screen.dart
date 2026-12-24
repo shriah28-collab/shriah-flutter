@@ -131,7 +131,7 @@ class _SummaryViewState extends State<_SummaryView> {
 
   Future<void> _deleteSnapshot(String id) async {
     try {
-      await db.from('cash_in_hand_snapshots').delete().eq('id', id);
+      await mustChange(db.from('cash_in_hand_snapshots').delete().eq('id', id));
       toast('Snapshot deleted');
       await widget.reload();
     } catch (e) {

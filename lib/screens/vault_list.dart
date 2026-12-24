@@ -15,6 +15,7 @@ class _VaultScreenState extends State<VaultScreen> {
       load: loadVault,
       builder: (context, d, reload) {
         if (!d.perms.can('view')) return EmptyState('You do not have access to Company Vault.');
+        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns')) return ListView(padding: const EdgeInsets.all(14), children: [MissingParts(d.failed, reload)]);
         final att = attentionItems(d.docs, d.actions, d.versions);
         final live = d.docs.where((x) => x['is_archived'] != true).toList();
         int? dd(Map x) => daysUntil(x['expiry_date']);
@@ -387,7 +388,7 @@ Future<bool> vaultDocAction(BuildContext context, VaultData d, Map<String, dynam
     case 'delete':
       if (!await confirm(context, 'Delete this document?', message: tr('It moves to the Recycle Bin.'), danger: true)) return false;
       try {
-        await db.from('vault_documents').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', doc['id']);
+        await mustChange(db.from('vault_documents').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', doc['id']));
         toast('Document deleted');
         return true;
       } catch (e) {
@@ -436,7 +437,7 @@ void vaultTxnDetail(BuildContext context, VaultData d, Map<String, dynamic> x, V
                 onPressed: () async {
                   if (!await confirm(c, 'Delete transaction?', danger: true)) return;
                   try {
-                    await db.from('vault_transactions').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', x['id']);
+                    await mustChange(db.from('vault_transactions').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', x['id']));
                     toast('Transaction deleted');
                     if (c.mounted) Navigator.pop(c);
                     reload();

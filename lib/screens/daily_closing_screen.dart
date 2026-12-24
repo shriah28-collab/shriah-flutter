@@ -688,7 +688,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                   onPressed: () async {
                     if (!await confirm(s, 'Delete this closing?', message: '${c['closing_date']}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}', danger: true, ok: 'Delete')) return;
                     try {
-                      await db.from('daily_closings').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', c['id']);
+                      await mustChange(db.from('daily_closings').update({'is_deleted': true, 'deleted_at': DateTime.now().toUtc().toIso8601String(), 'deleted_by': AppSession.instance.user!.id}).eq('id', c['id']));
                       toast('Closing deleted');
                       if (s.mounted) Navigator.pop(s);
                       await _load();

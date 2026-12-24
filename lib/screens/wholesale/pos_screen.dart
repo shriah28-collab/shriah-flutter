@@ -95,7 +95,7 @@ class _PosScreenState extends State<PosScreen> {
       if (r?['stock_validation_mode'] != null) stockMode = '${r!['stock_validation_mode']}';
     });
     if (!sale) {
-      db.from('parties').select('id,name,phone').eq('is_deleted', false).inFilter('party_type', ['supplier', 'mixed']).order('name').limit(200).then((r) => safeSet(() => suppliers = rows(r)));
+      db.from('parties').select('id,name,phone').eq('is_deleted', false).inFilter('party_type', ['supplier', 'mixed']).order('name').then((r) => safeSet(() => suppliers = rows(r)));
     }
     if (isEdit) _loadEdit();
     for (final c in [paid, discountC]) {
@@ -124,8 +124,10 @@ class _PosScreenState extends State<PosScreen> {
     });
   }
 
+  int _turn = 0;
   Future<void> _loadPage({bool reset = false}) async {
-    if (loading) return;
+    if (loading && !reset) return;
+    final turn = ++_turn; // only the answer to the last search is shown
     if (reset) {
       page = 0;
       more = true;
@@ -136,22 +138,24 @@ class _PosScreenState extends State<PosScreen> {
     try {
       final term = search.text.trim();
       if (term.isNotEmpty) {
-        final safe = term.replaceAll(RegExp(r'[%,]'), ' ');
+        final safe = searchTerm(term);
         final r = await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).neq('is_active', false)
             .or('name.ilike.%$safe%,barcode.ilike.%$safe%,item_code.ilike.%$safe%').order('name').limit(60);
+        if (turn != _turn) return;
         products = rows(r);
         more = false;
       } else {
-        final r = rows(await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).neq('is_active', false).order('name').range(page * 30, page * 30 + 29));
+        final r = rows(await db.from('shop_products_safe').select(productCols).eq('is_deleted', false).neq('is_active', false).order('name').order('id').range(page * 30, page * 30 + 29));
+        if (turn != _turn) return;
         final seen = products.map((p) => p['id']).toSet();
         products.addAll(r.where((p) => !seen.contains(p['id'])));
         more = r.length == 30;
         page++;
       }
     } catch (e) {
-      toastError(e);
+      if (turn == _turn) toastError(e);
     }
-    if (mounted) setState(() => loading = false);
+    if (mounted && turn == _turn) setState(() => loading = false);
   }
 
   void _addOrInc(Map<String, dynamic> p) {
@@ -264,7 +268,8 @@ class _PosScreenState extends State<PosScreen> {
         needNum(paid.text, tr('Paid amount'));
         if (discount > subtotal) throw const InputError('The discount is more than the bill');
       }
-      final s = sd!;
+      final s = sd;
+      if (s == null) throw const InputError('Your permissions are still loading. Try again in a moment.');
       if (sale && s.restricted) {
         if (widget.editId != null && !s.can('allow_invoice_edit')) throw Exception('Invoice edit is not allowed for your account');
         if (subtotal > 0 && discount / subtotal * 100 > s.maxDiscount + 0.0001) throw Exception('${tr('Maximum allowed discount is')} ${s.maxDiscount}%');
@@ -317,8 +322,6 @@ class _PosScreenState extends State<PosScreen> {
         if (to.isEmpty) return toast('Supplier mobile number not found.', error: true);
         final text = 'Purchase Invoice #${row['invoice_number']}\nTotal: SAR ${toNum(row['total']).toStringAsFixed(2)}';
         await launchUrl(Uri.parse('https://wa.me/$to?text=${Uri.encodeComponent(text)}'), mode: LaunchMode.externalApplication);
-      } else {
-        toast('Print is available for sales invoices only.');
       }
     } catch (e) {
       final msg = '$e';
@@ -359,7 +362,7 @@ class _PosScreenState extends State<PosScreen> {
     setState(() => picking = true);
     if (customers != null) return;
     try {
-      final r = await Future.wait<dynamic>([db.from('pos_customers').select().eq('is_deleted', false).eq('is_active', true).order('name').limit(2000), posDueMap()]);
+      final r = await Future.wait<dynamic>([fetchAllRows(() => db.from('pos_customers').select().eq('is_deleted', false).eq('is_active', true).order('name').order('id')), posDueMap()]);
       safeSet(() {
         customers = rows(r[0]);
         dues = r[1] as Map<String, double>;
@@ -1101,8 +1104,7 @@ class _PosScreenState extends State<PosScreen> {
             action(sale ? 'Complete Sale' : (isEdit ? 'Update Purchase' : 'Save Purchase'), Lucide.circleCheck, 'save', key: const Key('pos-complete'), main: true),
             const SizedBox(width: 8),
             action('Save & Share', Lucide.messageCircle, 'share'),
-            const SizedBox(width: 8),
-            action('Save & Print', Lucide.printer, 'print'),
+            if (sale) ...[const SizedBox(width: 8), action('Save & Print', Lucide.printer, 'print')],
           ]),
         ]),
       ),

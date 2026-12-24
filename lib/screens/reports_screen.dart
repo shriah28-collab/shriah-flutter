@@ -19,6 +19,7 @@ import '../ui/load_state.dart';
 import '../logic/shop_totals.dart';
 import '../logic/payments.dart';
 import '../logic/profit.dart';
+import '../ui/kept_pages.dart';
 
 part 'reports_txn_report.dart';
 part 'reports_widgets.dart';
@@ -84,7 +85,15 @@ class ReportsScreen extends StatefulWidget {
   State<ReportsScreen> createState() => _ReportsScreenState();
 }
 
-class _ReportsScreenState extends State<ReportsScreen> {
+class _ReportsScreenState extends State<ReportsScreen> with ReloadOnShow {
+  /// The open report is made again from today's numbers; its choices stay.
+  @override
+  void onShown() {
+    if (data == null) return;
+    final d = loadReportData();
+    d.then((_) => mounted ? setState(() => data = d) : null, onError: (Object e) => toastError(e));
+  }
+
   String tab = 'all';
   late String from, to;
   String? gTab, gFrom, gTo;

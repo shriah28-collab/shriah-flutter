@@ -86,7 +86,11 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
   Future<void> _save() async {
     setState(() => saving = true);
     try {
-      await db.from('website_settings').upsert({'id': 1, 'settings': d}, onConflict: 'id');
+      // Only what was changed here goes onto the newest settings, so two people never undo each other.
+      final now = Map<String, dynamic>.from(((await db.from('website_settings').select('settings').eq('id', 1).maybeSingle())?['settings'] as Map?) ?? {});
+      final next = {...now, ...changedOnly(saved, d)};
+      await db.from('website_settings').upsert({'id': 1, 'settings': next}, onConflict: 'id');
+      d = {...websiteDefaults, ...next, 'allowGuestCheckout': false};
       saved = {...d};
       dirty = false;
       toast('Website settings saved — changes are live now.');
@@ -118,14 +122,22 @@ class _WebsiteSettingsBodyState extends State<WebsiteSettingsBody> {
     await shareBytes(bytes, 'website-settings-${DateTime.now().toIso8601String().substring(0, 10)}.json', 'application/json');
   }
 
+  static bool _sameKind(dynamic a, dynamic b) => a == null || a is num && b is num || a is bool && b is bool || a is String && b is String || a is List && b is List || a is Map && b is Map;
+
   Future<void> _import() async {
     try {
       final f = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json'], withData: true);
       final b = f?.files.single.bytes;
       if (b == null) return;
-      final parsed = Map<String, dynamic>.from(jsonDecode(utf8.decode(b)) as Map);
+      final file = Map<String, dynamic>.from(jsonDecode(utf8.decode(b)) as Map);
+      // Only settings this page knows, with the right kind of value.
+      final parsed = {
+        for (final e in file.entries)
+          if (websiteDefaults.containsKey(e.key) && _sameKind(websiteDefaults[e.key], e.value)) e.key: e.value,
+      };
+      if (parsed.isEmpty) throw const FormatException('no known settings');
       setState(() {
-        d = {...websiteDefaults, ...parsed};
+        d = {...d, ...parsed};
         dirty = true;
         formKey++;
       });

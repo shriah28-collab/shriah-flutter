@@ -168,7 +168,7 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
   Future<void> _remove(String id) async {
     if (!await confirm(context, 'Delete this saved list?', danger: true, ok: 'Delete')) return;
     try {
-      await db.from('manual_payslip_batches').delete().eq('id', id);
+      await mustChange(db.from('manual_payslip_batches').delete().eq('id', id));
       if (id == batchId) batchId = null;
       await _loadSaved();
     } catch (e) {

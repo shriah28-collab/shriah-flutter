@@ -121,16 +121,29 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
   @override
   void initState() {
     super.initState();
-    db.from('shops').select('id,name,shop_type').eq('is_deleted', false).then((r) => safeSet(() {
-          shops = sortShops(rows(r));
-          shopId ??= shops.isNotEmpty ? '${shops.first['id']}' : null;
-        }));
+    _loadShops();
     _checkMonth();
   }
 
+  Future<void> _loadShops() async {
+    try {
+      final r = await db.from('shops').select('id,name,shop_type').eq('is_deleted', false);
+      safeSet(() {
+        shops = sortShops(rows(r));
+        shopId ??= shops.isNotEmpty ? '${shops.first['id']}' : null;
+      });
+    } catch (e) {
+      toastError(e);
+    }
+  }
+
   Future<void> _checkMonth() async {
-    final r = await db.from('monthly_closings').select('status').eq('month', '$month-01').maybeSingle();
-    if (mounted) setState(() => monthStatus = r?['status'] == 'closed' ? 'closed' : 'open');
+    try {
+      final r = await db.from('monthly_closings').select('status').eq('month', '$month-01').maybeSingle();
+      if (mounted) setState(() => monthStatus = r?['status'] == 'closed' ? 'closed' : 'open');
+    } catch (e) {
+      toastError(e);
+    }
   }
 
   (String, String, String) get _range {
@@ -156,6 +169,8 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
   }
 
   Future<void> _save() async {
+    if (busy) return;
+    setState(() => busy = true);
     final r = report!;
     final shopsL = r['shops'] as List;
     try {
@@ -171,6 +186,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
     } catch (e) {
       toastError(e);
     }
+    if (mounted) setState(() => busy = false);
   }
 
   String tab = 'report';
@@ -570,7 +586,7 @@ class _Saved extends StatelessWidget {
                 onPressed: () async {
                   if (!await confirm(c, 'Delete snapshot?', message: tr('This removes the saved profit summary. No transactions are affected.'), danger: true, ok: 'Delete')) return;
                   try {
-                    await db.from('profit_snapshots').delete().eq('id', s['id']);
+                    await mustChange(db.from('profit_snapshots').delete().eq('id', s['id']));
                     toast('Snapshot deleted');
                     if (c.mounted) Navigator.pop(c);
                     reload();

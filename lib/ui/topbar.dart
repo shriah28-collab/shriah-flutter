@@ -16,6 +16,12 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import 'widgets.dart';
 import '../core/log.dart';
+import '../core/rules.dart';
+import '../screens/wholesale/wholesale_screen.dart';
+import '../screens/wholesale/products_screen.dart';
+import '../screens/shop/shop_screen.dart';
+import '../screens/company_transactions_screen.dart';
+import '../screens/employees/employees_screen.dart';
 
 // ---------------- Working date ----------------
 class WorkingDateChip extends StatelessWidget {
@@ -343,7 +349,11 @@ class SearchHit {
   final num? amount;
   final String? date;
   final IconData icon;
-  SearchHit(this.title, this.subtitle, this.route, this.icon, {this.amount, this.date});
+
+  /// Told to the page before it opens (which record to show), and what to open on top of it.
+  final VoidCallback? before;
+  final Future<void> Function(BuildContext page)? open;
+  SearchHit(this.title, this.subtitle, this.route, this.icon, {this.amount, this.date, this.before, this.open});
 }
 
 class GlobalSearch extends StatefulWidget {
@@ -393,7 +403,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
     }
     setState(() => loading = true);
     final a = AppSession.instance.access!;
-    final like = '%${q.replaceAll(RegExp(r'[%,()]'), ' ')}%';
+    final like = '%${searchTerm(q)}%';
     final n = num.tryParse(q.replaceAll(',', ''));
     final pages = [
       for (final p in widget.pages)
@@ -403,18 +413,18 @@ class _GlobalSearchState extends State<GlobalSearch> {
       if (a.hasPage('store-admin'))
         _safe(() async => [
               for (final r in rows(await db.from('pos_customers').select('id,name,phone').eq('is_deleted', false).or('name.ilike.$like,name_ar.ilike.$like,phone.ilike.$like,alias.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user),
+                SearchHit('${r['name']}', [tr('Customer'), r['phone']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 'store-admin:customers', Lucide.user, open: (c) async => openCustomer(c, r, await salesDeliveryPerms())),
             ]),
       if (a.hasPage('store-admin'))
         _safe(() async => [
               for (final r in rows(await db.from('shop_products').select('id,name,item_code,price,stock').eq('is_deleted', false).neq('is_active', false)
                   .or('name.ilike.$like,name_bn.ilike.$like,name_ar.ilike.$like,item_code.ilike.$like,barcode.ilike.$like,search_keywords.ilike.$like').order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Product'), r['item_code'], '${tr('Stock')} ${num2(r['stock'])}'].where((x) => x != null).join(' · '), 'products', Lucide.package, amount: toNum(r['price'])),
+                SearchHit('${r['name']}', [tr('Product'), r['item_code'], '${tr('Stock')} ${num2(r['stock'])}'].where((x) => x != null).join(' · '), 'products', Lucide.package, amount: toNum(r['price']), before: () => ProductsScreen.openSearch = '${r['item_code'] ?? r['name']}'),
             ]),
       if (a.hasPage('employees'))
         _safe(() async => [
               for (final r in rows(await db.from('employees').select('id,name,shop_name').eq('is_deleted', false).ilike('name', like).order('name').limit(8)))
-                SearchHit('${r['name']}', [tr('Employee'), r['shop_name']].where((x) => x != null).join(' · '), 'employees', Lucide.idCard),
+                SearchHit('${r['name']}', [tr('Employee'), r['shop_name']].where((x) => x != null).join(' · '), 'employees', Lucide.idCard, open: (c) => openPage(c, '${r['name']}', (_) => EmployeeProfile(employeeId: '${r['id']}'))),
             ]),
       if (a.hasPage('shop'))
         _safe(() async {
@@ -424,7 +434,7 @@ class _GlobalSearchState extends State<GlobalSearch> {
           return [
             for (final e in rows(r))
               SearchHit('${(e['shops'] as Map?)?['name'] ?? tr('Shop')} · ${tr('${e['entry_type'] ?? 'entry'}')}', '${e['txn_date']}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'shop', Lucide.store,
-                  amount: cols.map((c) => toNum(e[c])).fold<num>(0, (s, v) => s + v), date: '${e['txn_date']}'),
+                  amount: cols.map((c) => toNum(e[c])).fold<num>(0, (s, v) => s + v), date: '${e['txn_date']}', before: () => ShopScreen.openEntry = '${e['id']}'),
           ];
         }),
       if (a.hasPage('company-transactions'))
@@ -433,16 +443,16 @@ class _GlobalSearchState extends State<GlobalSearch> {
           final r = await (n != null ? qb.eq('amount', n) : qb.or('notes.ilike.$like,category.ilike.$like')).order('txn_date', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${e['txn_date']}', 'company-transactions', Lucide.building2, amount: toNum(e['amount'])),
+              SearchHit(tr(e['txn_type'] == 'income' ? 'Company Income' : 'Company Expense'), '${e['category'] ?? ''} · ${e['txn_date']}', 'company-transactions', Lucide.building2, amount: toNum(e['amount']), before: () => CompanyTransactionsScreen.openDay = '${e['txn_date']}'),
           ];
         }),
       if (a.hasPage('employees'))
         _safe(() async {
-          final qb = db.from('employee_entries').select('id,entry_type,amount,notes,created_at,employees(name)').eq('is_deleted', false);
+          final qb = db.from('employee_entries').select('id,employee_id,entry_type,amount,notes,created_at,employees(name)').eq('is_deleted', false);
           final r = await (n != null ? qb.eq('amount', n) : qb.ilike('notes', like)).order('created_at', ascending: false).limit(8);
           return [
             for (final e in rows(r))
-              SearchHit('${(e['employees'] as Map?)?['name'] ?? tr('Employee')} · ${tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received')}', '${'${e['created_at']}'.substring(0, 10)}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'employees', Lucide.users, amount: toNum(e['amount'])),
+              SearchHit('${(e['employees'] as Map?)?['name'] ?? tr('Employee')} · ${tr(e['entry_type'] == 'given' ? 'Money Given' : 'Money Received')}', '${'${e['created_at']}'.substring(0, 10)}${'${e['notes'] ?? ''}'.isNotEmpty ? ' · ${e['notes']}' : ''}', 'employees', Lucide.users, amount: toNum(e['amount']), open: (c) => openPage(c, '${(e['employees'] as Map?)?['name'] ?? tr('Employee')}', (_) => EmployeeProfile(employeeId: '${e['employee_id']}'))),
           ];
         }),
     ];
@@ -484,8 +494,11 @@ class _GlobalSearchState extends State<GlobalSearch> {
                       subtitle: Text(h.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
                       trailing: h.amount == null ? const Icon(Lucide.chevronRight) : Text(sar(h.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
                       onTap: () {
+                        final page = Navigator.of(context, rootNavigator: true).context; // this search is gone by then
                         Navigator.pop(context);
+                        h.before?.call();
                         widget.onGo(h.route);
+                        h.open?.call(page);
                       },
                     );
                   },

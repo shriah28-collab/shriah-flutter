@@ -144,7 +144,7 @@ class _LowStockScreenState extends State<LowStockScreen> {
   Future<void> _openProduct(Map<String, dynamic> p, Future<void> Function() reload) async {
     try {
       final r = await Future.wait<dynamic>([
-        db.from('shop_products_safe').select().eq('is_deleted', false).order('name'),
+        fetchAllRows(() => db.from('shop_products_safe').select().eq('is_deleted', false).order('name').order('id')),
         db.from('shop_categories').select().order('sort_order'),
       ]);
       final all = rows(r[0]);

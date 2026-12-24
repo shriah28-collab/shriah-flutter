@@ -13,6 +13,7 @@ import 'package:shriah_erp/core/once.dart';
 import 'package:shriah_erp/logic/money.dart';
 import 'package:shriah_erp/logic/payments.dart';
 import 'package:shriah_erp/logic/shop_totals.dart';
+import 'package:shriah_erp/ui/kept_pages.dart';
 import 'package:shriah_erp/ui/load_state.dart';
 import 'package:shriah_erp/ui/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -176,4 +177,57 @@ void main() {
     expect(worthSending(TimeoutException('x')), isFalse);
     expect(worthSending(StateError('x')), isTrue);
   });
+
+  group('UX-01 pages stay as they were', () {
+    test('Back goes to the page before, without repeats', () {
+      final h = PageHistory()
+        ..leave('summary', to: 'shop')
+        ..leave('shop', to: 'reports')
+        ..leave('reports', to: 'shop');
+      expect([h.back(), h.back(), h.back()], ['reports', 'summary', null]);
+    });
+    testWidgets('a page keeps its state and is told when it is shown again', (t) async {
+      final loads = <String, int>{};
+      Widget app(String route) => MaterialApp(home: KeptPages(route: route, refresh: 0, build: (c, r) => _Page(r, loads)));
+      await t.pumpWidget(app('shop'));
+      await t.enterText(find.byType(TextField), 'filter');
+      await t.pumpWidget(app('reports'));
+      await t.pump();
+      expect(find.text('filter'), findsNothing);
+      await t.pumpWidget(app('shop'));
+      await t.pump();
+      expect(find.text('filter'), findsOneWidget);
+      expect(loads, {'shop': 2, 'reports': 1});
+      // a form page is always built new
+      await t.pumpWidget(app('daily-closing'));
+      await t.enterText(find.byType(TextField), 'x');
+      await t.pumpWidget(app('shop'));
+      await t.pumpWidget(app('daily-closing'));
+      expect(find.text('x'), findsNothing);
+    });
+  });
+
+  test('FUN-06 a typed bracket or comma does not break the search', () => expect(searchTerm('  rice (5kg), "x"%'), 'rice 5kg x'));
+}
+
+class _Page extends StatefulWidget {
+  final String name;
+  final Map<String, int> loads;
+  const _Page(this.name, this.loads);
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> with ReloadOnShow {
+  @override
+  void initState() {
+    super.initState();
+    onShown();
+  }
+
+  @override
+  void onShown() => widget.loads[widget.name] = (widget.loads[widget.name] ?? 0) + 1;
+
+  @override
+  Widget build(BuildContext context) => const Material(child: TextField());
 }

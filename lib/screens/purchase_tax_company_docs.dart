@@ -12,12 +12,18 @@ class _CompanyDocsState extends State<_CompanyDocs> {
     _load();
   }
 
+  bool failed = false;
+
   Future<void> _load() async {
     try {
       final r = rows(await db.from('pt_company_documents').select().eq('company_id', widget.companyId).order('created_at', ascending: false));
-      safeSet(() => docs = r);
-    } catch (e) {
-      safeSet(() => docs = []);
+      safeSet(() {
+        docs = r;
+        failed = false;
+      });
+    } catch (e, st) {
+      logError('company documents', e, st);
+      safeSet(() => failed = true);
     }
   }
 
@@ -61,7 +67,7 @@ class _CompanyDocsState extends State<_CompanyDocs> {
   Future<void> _remove(Map d) async {
     if (!await confirm(context, 'Remove document?', message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true)) return;
     try {
-      await db.from('pt_company_documents').delete().eq('id', d['id']);
+      await mustChange(db.from('pt_company_documents').delete().eq('id', d['id']));
       try {
         await db.storage.from(bucket).remove(['${d['file_path']}']);
       } catch (e, st) {
@@ -76,6 +82,7 @@ class _CompanyDocsState extends State<_CompanyDocs> {
 
   @override
   Widget build(BuildContext context) {
+    if (failed) return MissingParts(const ['Documents'], _load);
     if (docs == null) return const SizedBox(height: 40, child: Loading());
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (widget.canEdit)

@@ -52,7 +52,7 @@ class _InvoiceRulesScreenState extends State<InvoiceRulesScreen> {
   Future<void> _remove(Map<String, dynamic> r) async {
     if (!await confirm(context, 'Remove these rules?', message: _coName('${r['company_id']}'), ok: 'Remove', danger: true)) return;
     try {
-      await db.from('price_compare_invoice_rules').delete().eq('id', r['id']);
+      await mustChange(db.from('price_compare_invoice_rules').delete().eq('id', r['id']));
       safeSet(() => reload++);
     } catch (e) {
       toastError(e);
@@ -143,7 +143,7 @@ class _NameLinksState extends State<_NameLinks> {
               icon: const Icon(Lucide.x, size: 16),
               onPressed: () async {
                 try {
-                  await db.from('price_compare_name_aliases').delete().eq('id', x['id']);
+                  await mustChange(db.from('price_compare_name_aliases').delete().eq('id', x['id']));
                   PcSearch.instance.reset();
                   safeSet(() => list!.remove(x));
                 } catch (e) {

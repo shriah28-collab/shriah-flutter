@@ -167,10 +167,10 @@ Future<void> showWholesaleReportExport(BuildContext context) async {
   ({List<(String, double)> dues, List<Map<String, dynamic>> stock})? res;
   await showSheet(context, (ctx) => StatefulBuilder(builder: (ctx, set) {
         Future<void> share() async {
-          final now = DateFormat('dd MMM yyyy, hh:mm a').format(DateTime.now());
+          final now = DateFormat('dd MMM yyyy, hh:mm a').format(riyadhNow());
           final totalDue = res!.dues.fold<double>(0, (a, b) => a + b.$2);
           final stockTotal = res!.stock.fold<double>(0, (a, p) => a + stockValue(p['stock'], p['purchase_price']));
-          await sharePdf('Wholesale-Report-${DateFormat('yyyy-MM-dd').format(DateTime.now())}.pdf', [
+          await sharePdf('Wholesale-Report-${riyadhToday()}.pdf', [
             pdfHeader('Wholesale Customer Due Report', subtitle: 'Generated $now'),
             pw.SizedBox(height: 8),
             pdfTable(['#', 'Customer Name', 'Due Amount'], [for (final (i, d) in res!.dues.indexed) ['${i + 1}', d.$1, xMoney(d.$2)], ['', 'Total', xMoney(totalDue)]], right: {2}, widths: {0: .4, 1: 3, 2: 1.2}),
