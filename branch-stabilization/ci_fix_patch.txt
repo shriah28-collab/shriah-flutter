@@ -1,0 +1,1031 @@
+diff --git a/integration_test/flows.dart b/integration_test/flows.dart
+index 756cbdf..fad07db 100644
+--- a/integration_test/flows.dart
++++ b/integration_test/flows.dart
+@@ -227,8 +227,9 @@ Future<void> runFlows(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, St
+     await _step('$user cannot open owner pages', () async {
+       for (final r in ['rules-by-ahsan', 'ahsan-account']) {
+         await _go(t, r);
+-        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty)
++        if (find.textContaining('have permission to access this page').evaluate().isEmpty && find.textContaining('Only admin can manage').evaluate().isEmpty) {
+           throw '$r is open';
++        }
+       }
+     });
+   }
+diff --git a/lib/core/errors.dart b/lib/core/errors.dart
+index d01ee61..2227803 100644
+--- a/lib/core/errors.dart
++++ b/lib/core/errors.dart
+@@ -91,7 +91,8 @@ PlainError plainError(Object e) {
+   if (e is AuthException) return (text: e.message, detail: null);
+   final s = '$e'.replaceFirst(RegExp(r'^(Exception|Error|Bad state|FormatException): '), '');
+   // A programming error ("type 'Null' is not a subtype of …") says nothing to the user.
+-  if (e is Error || s.contains('is not a subtype') || s.contains('Null check operator'))
++  if (e is Error || s.contains('is not a subtype') || s.contains('Null check operator')) {
+     return (text: 'Something went wrong on this page. The error was reported.', detail: null);
++  }
+   return (text: s, detail: null);
+ }
+diff --git a/lib/core/offline_client.dart b/lib/core/offline_client.dart
+index 45586e4..e67742e 100644
+--- a/lib/core/offline_client.dart
++++ b/lib/core/offline_client.dart
+@@ -65,7 +65,7 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
+   if (!wantsRows) return out(204);
+   final idParam = Uri.parse(item.url).queryParameters['id'];
+   final id = idParam != null && idParam.startsWith('eq.') ? idParam.substring(3) : null;
+-  if (item.method == 'DELETE')
++  if (item.method == 'DELETE') {
+     return out(
+         200,
+         single
+@@ -73,6 +73,7 @@ http.StreamedResponse syntheticResponse(QueuedItem item) {
+             : [
+                 if (id != null) {'id': id}
+               ]);
++  }
+   final row = {if (id != null) 'id': id, if (parsed is Map) ...parsed, 'updated_at': now};
+   return out(200, single ? row : [row]);
+ }
+@@ -132,8 +133,9 @@ class OfflineClient extends http.BaseClient {
+     final r = await _pass(send);
+     if (!w.retry || r.statusCode != 409) return r;
+     final res = await http.Response.fromStream(r);
+-    if (!alreadySaved(res.statusCode, res.body))
++    if (!alreadySaved(res.statusCode, res.body)) {
+       return http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers, reasonPhrase: res.reasonPhrase);
++    }
+     return syntheticResponse(QueuedItem(
+         ownerId: '',
+         createdAt: 0,
+diff --git a/lib/core/offline_queue.dart b/lib/core/offline_queue.dart
+index 4f6be4c..e8eee36 100644
+--- a/lib/core/offline_queue.dart
++++ b/lib/core/offline_queue.dart
+@@ -369,8 +369,9 @@ class OfflineQueue extends ChangeNotifier with WidgetsBindingObserver {
+     if (l is! List) return null;
+     if (l.isEmpty) return 'This entry was removed by somebody else, so your change was not saved.';
+     final now = Map<String, dynamic>.from(l.first as Map), mine = Map<String, dynamic>.from(jsonDecode(item.body!) as Map);
+-    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted'))
++    if (now['is_deleted'] == true && base['is_deleted'] != true && !mine.containsKey('is_deleted')) {
+       return 'This entry is in the Recycle Bin now, so your change was not saved.';
++    }
+     final theirs = changedOnly(Map<String, dynamic>.from(base), {
+       for (final k in base.keys)
+         if (now.containsKey(k)) '$k': now[k]
+diff --git a/lib/screens/activity_view.dart b/lib/screens/activity_view.dart
+index 3cbbdea..14b75dc 100644
+--- a/lib/screens/activity_view.dart
++++ b/lib/screens/activity_view.dart
+@@ -56,7 +56,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
+     if (ids.isEmpty) return;
+     if (!AppSession.instance.access!.isAdmin) return toast('Only an admin can delete history.', error: true);
+     if (!await confirm(context, '${tr('Delete')} ${ids.length} ${tr(ids.length == 1 ? 'log entry' : 'log entries')}?',
+-        message: 'This cannot be undone. The business records themselves are not deleted.', ok: 'Delete', danger: true)) return;
++        message: 'This cannot be undone. The business records themselves are not deleted.', ok: 'Delete', danger: true)) {
++      return;
++    }
+     try {
+       final r = await db.rpc('delete_activity_entries', params: {'_ids': ids});
+       toast('${toNum(r).toInt()} ${tr('deleted')}');
+@@ -79,7 +81,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
+         !await confirm(context, 'Delete ALL activity logs?',
+             message: '${tr('All')} $count ${tr('log entries will be deleted. This cannot be undone. The business records themselves are not deleted.')}',
+             ok: 'Delete all',
+-            danger: true)) return;
++            danger: true)) {
++      return;
++    }
+     safeSet(() => clearing = true);
+     try {
+       final r = await db.rpc('delete_all_activity');
+diff --git a/lib/screens/ahsan_account_entry_form.dart b/lib/screens/ahsan_account_entry_form.dart
+index 60d8d0e..b17c814 100644
+--- a/lib/screens/ahsan_account_entry_form.dart
++++ b/lib/screens/ahsan_account_entry_form.dart
+@@ -79,7 +79,9 @@ class _EntryFormState extends State<_EntryForm> {
+ 
+   Future<void> _delete() async {
+     if (!await confirm(context, 'Delete this entry?',
+-        message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) return;
++        message: tr('It moves to the Recycle Bin in Settings. You can restore it there.'), ok: 'Delete', danger: true)) {
++      return;
++    }
+     try {
+       await Books.ownerAccount.remove(r!['id']);
+       toast('Moved to Recycle Bin');
+diff --git a/lib/screens/company_transactions_screen.dart b/lib/screens/company_transactions_screen.dart
+index 065651e..bf2f1fb 100644
+--- a/lib/screens/company_transactions_screen.dart
++++ b/lib/screens/company_transactions_screen.dart
+@@ -249,7 +249,9 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
+ 
+   Future<bool> _delete(BuildContext c, Map<String, dynamic> r) async {
+     if (!await confirm(c, 'Delete this transaction?',
+-        message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) return false;
++        message: tr('The record will be moved to the recycle bin. Admins can restore it.'), danger: true, ok: 'Delete')) {
++      return false;
++    }
+     try {
+       await softDelete('company_transactions', '${r['id']}');
+       toast('Deleted');
+diff --git a/lib/screens/daily_closing_view.dart b/lib/screens/daily_closing_view.dart
+index 1bbe6e3..29c3851 100644
+--- a/lib/screens/daily_closing_view.dart
++++ b/lib/screens/daily_closing_view.dart
+@@ -814,7 +814,9 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
+                     if (!await confirm(s, 'Delete this closing?',
+                         message: '${fmtDate(c['closing_date'])}: ${tr('will be moved to the recycle bin. You can restore it later if needed.')}',
+                         danger: true,
+-                        ok: 'Delete')) return;
++                        ok: 'Delete')) {
++                      return;
++                    }
+                     try {
+                       await Books.dailyClosings.remove(c['id']);
+                       toast('Closing deleted');
+diff --git a/lib/screens/employees/wallet.dart b/lib/screens/employees/wallet.dart
+index 4ba47cf..0d30bbd 100644
+--- a/lib/screens/employees/wallet.dart
++++ b/lib/screens/employees/wallet.dart
+@@ -227,7 +227,9 @@ class _MyWalletState extends State<MyWallet> {
+                         }),
+                         SquareAct(Lucide.trash2, () async {
+                           if (!await confirm(context, 'Delete this wallet entry?',
+-                              message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) return;
++                              message: 'This only removes the wallet record. It does not affect any company accounting.', danger: true, ok: 'Delete')) {
++                            return;
++                          }
+                           try {
+                             await Books.wallet.remove(r['id']);
+                             toast('Entry deleted');
+diff --git a/lib/screens/employees/wallet_all_wallets.dart b/lib/screens/employees/wallet_all_wallets.dart
+index b602081..0914369 100644
+--- a/lib/screens/employees/wallet_all_wallets.dart
++++ b/lib/screens/employees/wallet_all_wallets.dart
+@@ -449,8 +449,9 @@ class _ExpenseCategoriesState extends State<ExpenseCategories> {
+                   if (n != null) await _do(() => mustChange(db.from('employee_expense_categories').update({'name': n}).eq('id', r['id'])), ok: 'Renamed');
+                 }),
+                 SquareAct(Lucide.trash2, () async {
+-                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete'))
++                  if (await confirm(context, 'Delete "${r['name']}"?', danger: true, ok: 'Delete')) {
+                     await _do(() => mustChange(db.from('employee_expense_categories').delete().eq('id', r['id'])), ok: 'Deleted');
++                  }
+                 }, color: AppColors.danger),
+               ]),
+             ),
+diff --git a/lib/screens/login_screen.dart b/lib/screens/login_screen.dart
+index b75a3d9..88cee48 100644
+--- a/lib/screens/login_screen.dart
++++ b/lib/screens/login_screen.dart
+@@ -119,8 +119,9 @@ class _LoginScreenState extends State<LoginScreen> {
+                   // The reset link is sent by the web app; the test database has no such page.
+                   onPressed: () async {
+                     if (!isLiveDb) return toast('Test app: ask the owner for a new password.');
+-                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication))
++                    if (!await launchUrl(Uri.parse('https://shriah.shop/login'), mode: LaunchMode.externalApplication)) {
+                       toast('Could not open the page', error: true);
++                    }
+                   },
+                   child: Text(tr('Forgot password?')),
+                 ),
+diff --git a/lib/screens/manual_payslips_view.dart b/lib/screens/manual_payslips_view.dart
+index 74f3c56..0b2164d 100644
+--- a/lib/screens/manual_payslips_view.dart
++++ b/lib/screens/manual_payslips_view.dart
+@@ -27,10 +27,11 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
+     final p = await SharedPreferences.getInstance();
+     try {
+       final s = jsonDecode(p.getString(_key) ?? '[]') as List;
+-      if (s.isNotEmpty)
++      if (s.isNotEmpty) {
+         list = [
+           for (final r in s) {..._blank(), ...(r as Map).map((k, v) => MapEntry('$k', '${v ?? ''}'))}
+         ];
++      }
+     } catch (e, st) {
+       logError('manual_payslips_screen:53', e, st);
+     }
+@@ -203,17 +204,19 @@ class _ManualPayslipsScreenState extends State<ManualPayslipsScreen> {
+         actions: [
+           PopupMenuButton<String>(
+             onSelected: (v) async {
+-              if (v == 'new')
++              if (v == 'new') {
+                 _set(() {
+                   list = [_blank()];
+                   batchId = null;
+                   _title.clear();
+                 });
+-              if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true))
++              }
++              if (v == 'clear' && await confirm(context, 'Clear all manual slips?', danger: true)) {
+                 _set(() {
+                   list = [_blank()];
+                   batchId = null;
+                 });
++              }
+             },
+             itemBuilder: (_) => [menuItem('new', Lucide.plus, 'New empty list'), menuItem('clear', Lucide.trash2, 'Clear all', danger: true)],
+           ),
+diff --git a/lib/screens/monthly_screens.dart b/lib/screens/monthly_screens.dart
+index e465bd6..b44a518 100644
+--- a/lib/screens/monthly_screens.dart
++++ b/lib/screens/monthly_screens.dart
+@@ -226,7 +226,9 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
+                             if (!await confirm(c, 'Delete snapshot?',
+                                 message: tr('This permanently removes the saved month-end summary. No transactions are affected.'),
+                                 danger: true,
+-                                ok: 'Delete')) return;
++                                ok: 'Delete')) {
++                              return;
++                            }
+                             try {
+                               await mustChange(db.from('monthly_snapshots').delete().eq('id', s['id']));
+                               toast('Snapshot deleted');
+diff --git a/lib/screens/payroll_screen.dart b/lib/screens/payroll_screen.dart
+index 6f755f5..aad3605 100644
+--- a/lib/screens/payroll_screen.dart
++++ b/lib/screens/payroll_screen.dart
+@@ -279,8 +279,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
+                               : () async {
+                                   final pend = g.value.where((s) => s['status'] == 'pending').toList();
+                                   if (!await confirm(context, 'Mark ${pend.length} paid?',
+-                                      message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}'))
++                                      message: '${g.key}: ${sar(pend.fold<num>(0, (a, s) => a + toNum(s['net'])))} cash. ${tr('Advances are deducted.')}')) {
+                                     return;
++                                  }
+                                   await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');
+                                 },
+                         ),
+@@ -303,7 +304,9 @@ class _PayrollScreenState extends State<PayrollScreen> {
+                       ? null
+                       : () async {
+                           if (!await confirm(context, 'Remove all unpaid payslips?',
+-                              message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) return;
++                              message: '${monthLabelIso(month)} — ${tr('paid ones stay.')}', danger: true)) {
++                            return;
++                          }
+                           await _rpc('payroll_delete_month_unpaid', {'_month': month}, (n) => '$n unpaid payslips removed');
+                         },
+                   child: Text(tr('Remove unpaid')),
+diff --git a/lib/screens/price_compare_import_view.dart b/lib/screens/price_compare_import_view.dart
+index 5ad0eab..3276d43 100644
+--- a/lib/screens/price_compare_import_view.dart
++++ b/lib/screens/price_compare_import_view.dart
+@@ -412,8 +412,9 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
+     if (co == null || printed.isEmpty || (l.code == null && pcMatchKey(printed) == pcMatchKey('${product['name']}'))) return;
+     final code = l.code == null ? null : codeKey(l.code!).substring(6);
+     try {
+-      if (code != null && code.isNotEmpty)
++      if (code != null && code.isNotEmpty) {
+         await db.from('price_compare_name_aliases').delete().eq('company_id', co).eq('item_code', code).neq('invoice_name', printed);
++      }
+       await db.from('price_compare_name_aliases').upsert(
+           {'company_id': co, 'invoice_name': printed, 'product_id': product['id'], 'item_code': (code ?? '').isEmpty ? null : code},
+           onConflict: 'company_id,invoice_name');
+@@ -446,8 +447,9 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
+     if (todo.isEmpty && !tax) return toast('Nothing to save — tick the lines you want to import.', error: true);
+     for (final l in todo) {
+       final s = l.sale.trim();
+-      if (pcMatchKey(l.name).isEmpty || l.amount <= 0)
++      if (pcMatchKey(l.name).isEmpty || l.amount <= 0) {
+         return toast('${tr('Every line needs a product name and a price')}${l.name.trim().isEmpty ? '' : ': ${l.name.trim()}'}', error: true);
++      }
+       if (s.isNotEmpty && parseNum(s) == null) return toast('${tr('Invalid sale price')}: ${l.name.trim()}', error: true);
+     }
+     if (todo.isNotEmpty && duplicateWarning != null && !await confirm(context, 'Save this invoice again?', message: duplicateWarning)) return;
+@@ -463,13 +465,14 @@ class _PriceCompareImportScreenState extends State<PriceCompareImportScreen> {
+       try {
+         final ref = l.reference(_mine), p = await _saveLine(l, co, made);
+         done.add(l);
+-        if (ref > 0 && l.amount > ref + .004)
++        if (ref > 0 && l.amount > ref + .004) {
+           rose.add((
+             name: '${p['name']}',
+             old: ref,
+             now: l.amount,
+             sale: p['sale_price'] == null ? null : convPrice(toNum(p['sale_price']), unitOf(p['sale_price_unit']), l.pcs, l.unit)
+           ));
++        }
+         await _remember(l, p);
+       } catch (e, st) {
+         if (!handleEntryRuleError(e)) logError('pc import line', e, st);
+diff --git a/lib/screens/price_compare_product_form.dart b/lib/screens/price_compare_product_form.dart
+index 6d52e99..cfa7074 100644
+--- a/lib/screens/price_compare_product_form.dart
++++ b/lib/screens/price_compare_product_form.dart
+@@ -196,7 +196,9 @@ class _ProductFormState extends State<_ProductForm> {
+     final id = e?['id'];
+     if (id == null) return;
+     if (!await confirm(context, 'Delete this product?',
+-        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
++        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) {
++      return;
++    }
+     try {
+       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '$id', 'price_compare')) return;
+       await mustChange(db.from('price_compare_products').delete().eq('id', id));
+diff --git a/lib/screens/price_compare_tools_multi_scan.dart b/lib/screens/price_compare_tools_multi_scan.dart
+index 6f8fe29..e3990e9 100644
+--- a/lib/screens/price_compare_tools_multi_scan.dart
++++ b/lib/screens/price_compare_tools_multi_scan.dart
+@@ -146,8 +146,9 @@ class _MultiScanScreenState extends State<MultiScanScreen> {
+             onPressed: s.items.isEmpty
+                 ? null
+                 : () async {
+-                    if (await confirm(context, 'Clear all scanned products?', message: 'This action cannot be undone.', ok: 'Clear all', danger: true))
++                    if (await confirm(context, 'Clear all scanned products?', message: 'This action cannot be undone.', ok: 'Clear all', danger: true)) {
+                       safeSet(s.clear);
++                    }
+                   },
+             child: Text(tr('Clear all')),
+           ),
+diff --git a/lib/screens/price_compare_view.dart b/lib/screens/price_compare_view.dart
+index f08a330..5fd14f9 100644
+--- a/lib/screens/price_compare_view.dart
++++ b/lib/screens/price_compare_view.dart
+@@ -164,7 +164,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
+       if (todo.isEmpty) return toast('All product photos are already clean');
+       if (!mounted ||
+           !await confirm(context, 'Remove the background of the product photos?',
+-              message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) return;
++              message: '${todo.length} ${tr('photo(s). The old photos are kept in storage.')}', ok: 'Start')) {
++        return;
++      }
+       var ok = 0;
+       for (final (i, p) in todo.indexed) {
+         if (!mounted) return;
+@@ -1202,8 +1204,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
+   }
+ 
+   Future<void> _deleteRecord(Map<String, dynamic> r) async {
+-    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete'))
++    if (!await confirm(context, 'Delete this price record?', message: 'It goes to the Recycle Bin, an admin can bring it back.', danger: true, ok: 'Delete')) {
+       return;
++    }
+     try {
+       if (!mounted || !await requireDeleteReason(context, 'price_compare_records', '${r['id']}', 'price_compare')) return;
+       await mustChange(db.from('price_compare_records').delete().eq('id', r['id']));
+@@ -1216,7 +1219,9 @@ class _PriceCompareScreenState extends State<PriceCompareScreen> {
+ 
+   Future<void> _deleteProduct(Map<String, dynamic> p) async {
+     if (!await confirm(context, 'Delete this product?',
+-        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) return;
++        message: 'Its prices go too. An admin can bring everything back from the Recycle Bin.', danger: true, ok: 'Delete')) {
++      return;
++    }
+     try {
+       if (!mounted || !await requireDeleteReason(context, 'price_compare_products', '${p['id']}', 'price_compare')) return;
+       await mustChange(db.from('price_compare_products').delete().eq('id', p['id']));
+diff --git a/lib/screens/profit_summary_report_view.dart b/lib/screens/profit_summary_report_view.dart
+index 40f3268..fda8072 100644
+--- a/lib/screens/profit_summary_report_view.dart
++++ b/lib/screens/profit_summary_report_view.dart
+@@ -287,7 +287,9 @@ class _Saved extends StatelessWidget {
+                 style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+                 onPressed: () async {
+                   if (!await confirm(c, 'Delete snapshot?',
+-                      message: tr('This removes the saved profit summary. No transactions are affected.'), danger: true, ok: 'Delete')) return;
++                      message: tr('This removes the saved profit summary. No transactions are affected.'), danger: true, ok: 'Delete')) {
++                    return;
++                  }
+                   try {
+                     await Books.profits.remove(s['id']);
+                     toast('Snapshot deleted');
+diff --git a/lib/screens/purchase_tax_companies.dart b/lib/screens/purchase_tax_companies.dart
+index 7037103..e17b7a9 100644
+--- a/lib/screens/purchase_tax_companies.dart
++++ b/lib/screens/purchase_tax_companies.dart
+@@ -139,7 +139,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
+             padding: const EdgeInsets.fromLTRB(14, 8, 14, 90),
+             itemCount: (list.isEmpty ? 1 : list.length) + 1,
+             itemBuilder: (c, i) {
+-              if (i > 0)
++              if (i > 0) {
+                 return list.isEmpty
+                     ? Panel(
+                         padding: const EdgeInsets.all(30),
+@@ -149,6 +149,7 @@ class _CompaniesTabState extends State<CompaniesTab> {
+                           Text(tr(all.isEmpty ? 'No companies yet.' : 'No companies match.'), style: TextStyle(fontSize: 14, color: AppColors.muted))
+                         ]))
+                     : _row(list[i - 1], reload);
++              }
+               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                 if (waiting > 0)
+                   Panel(
+diff --git a/lib/screens/purchase_tax_company_docs.dart b/lib/screens/purchase_tax_company_docs.dart
+index 2a88da0..0cfc993 100644
+--- a/lib/screens/purchase_tax_company_docs.dart
++++ b/lib/screens/purchase_tax_company_docs.dart
+@@ -66,8 +66,9 @@ class _CompanyDocsState extends State<_CompanyDocs> {
+   }
+ 
+   Future<void> _remove(Map d) async {
+-    if (!await confirm(context, 'Remove document?', message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true))
++    if (!await confirm(context, 'Remove document?', message: '"${d['file_name']}" will be permanently removed from this company.', ok: 'Remove', danger: true)) {
+       return;
++    }
+     try {
+       await mustChange(db.from('pt_company_documents').delete().eq('id', d['id']));
+       try {
+diff --git a/lib/screens/purchase_tax_day.dart b/lib/screens/purchase_tax_day.dart
+index 994d330..1d1fba9 100644
+--- a/lib/screens/purchase_tax_day.dart
++++ b/lib/screens/purchase_tax_day.dart
+@@ -60,7 +60,9 @@ class _DayViewState extends State<_DayView> {
+                 ? p.cash <= 0
+                 : pay == 'bank'
+                     ? p.bank <= 0
+-                    : p.outstanding <= 0) return false;
++                    : p.outstanding <= 0) {
++              return false;
++            }
+           }
+           return t.isEmpty ||
+               '${(e['purchaser_companies'] as Map?)?['name'] ?? ''} ${e['invoice_no'] ?? ''} ${e['supplier_vat_no'] ?? ''} ${e['notes'] ?? ''}'
+diff --git a/lib/screens/purchase_tax_verification_companies_tab.dart b/lib/screens/purchase_tax_verification_companies_tab.dart
+index 6eb4a28..88952ad 100644
+--- a/lib/screens/purchase_tax_verification_companies_tab.dart
++++ b/lib/screens/purchase_tax_verification_companies_tab.dart
+@@ -123,8 +123,9 @@ Future<bool> ptEntryForm(BuildContext context,
+                 if (ctx.mounted) Navigator.pop(ctx, true);
+               } catch (e) {
+                 set(() => saving = false);
+-                if (edit == null && savedId != null)
++                if (edit == null && savedId != null) {
+                   return toast('The entry is saved, but a picture did not go up. Press Save again to send only the picture.', error: true);
++                }
+                 if ('$e'.contains('23505')) return toast('This company already has a purchase with this Tax Invoice Number', error: true);
+                 if (edit != null && handleEntryRuleError(e)) return;
+                 ptError(e);
+diff --git a/lib/screens/rules_extra_view.dart b/lib/screens/rules_extra_view.dart
+index 458ee1b..de919dd 100644
+--- a/lib/screens/rules_extra_view.dart
++++ b/lib/screens/rules_extra_view.dart
+@@ -122,7 +122,9 @@ class _LoginSecurityTabState extends State<LoginSecurityTab> {
+   Future<void> _logout(Map<String, dynamic> u) async {
+     final name = '${u['full_name'] ?? u['email'] ?? ''}';
+     if (!await confirm(context, 'Sign out this user?',
+-        message: '$name ${tr('will be signed out from all devices and must log in again.')}', ok: 'Sign out', danger: true)) return;
++        message: '$name ${tr('will be signed out from all devices and must log in again.')}', ok: 'Sign out', danger: true)) {
++      return;
++    }
+     try {
+       final r = await callServer('flutter-employee', 'forceLogoutUser', {'userId': u['user_id']});
+       final n = toNum((r as Map)['sessions']).toInt();
+diff --git a/lib/screens/rules_roles.dart b/lib/screens/rules_roles.dart
+index f35492b..0207f9b 100644
+--- a/lib/screens/rules_roles.dart
++++ b/lib/screens/rules_roles.dart
+@@ -18,10 +18,11 @@ Future<String> _newRole(String name, String? description, Iterable<String> keys,
+             'status': status,
+             'created_by': AppSession.instance.user!.id
+           }).select('id').single())['id']}';
+-  if (keys.isNotEmpty)
++  if (keys.isNotEmpty) {
+     await db.from('rba_role_permissions').insert([
+       for (final k in keys) {'role_id': id, 'permission_key': k}
+     ]);
++  }
+   return id;
+ }
+ 
+@@ -213,8 +214,9 @@ class _RoleEditorState extends State<_RoleEditor> {
+   Future<void> _save() async {
+     final nm = name.text.trim();
+     if (nm.isEmpty) return toast('Role name is required', error: true);
+-    if (widget.d.allRoles.any((x) => x['id'] != r?['id'] && '${x['name']}'.toLowerCase() == nm.toLowerCase()))
++    if (widget.d.allRoles.any((x) => x['id'] != r?['id'] && '${x['name']}'.toLowerCase() == nm.toLowerCase())) {
+       return toast('A role with this name already exists', error: true);
++    }
+     setState(() => busy = true);
+     try {
+       final d = desc.text.trim();
+diff --git a/lib/screens/rules_screen.dart b/lib/screens/rules_screen.dart
+index e78948f..4ed5d4e 100644
+--- a/lib/screens/rules_screen.dart
++++ b/lib/screens/rules_screen.dart
+@@ -253,8 +253,9 @@ class _RulesScreenState extends State<RulesScreen> {
+                   : v == 'manager'
+                       ? 'A Manager can do everything except change a Super Admin. Only a Super Admin can remove a Manager.'
+                       : 'A Super Admin has full control, including over Managers.';
+-              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?', message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff'))
++              if (!await confirm(context, '${tr('Make')} ${u['name']} ${tr(label)}?', message: tr(msg), ok: '${tr('Make')} ${tr(label)}', danger: v != 'staff')) {
+                 return;
++              }
+               await callServer('flutter-rba', 'setAccountLevel', {'user_id': u['id'], 'level': v});
+               toast('${u['name']} ${tr('is now')} ${tr(label)}');
+               await reload();
+diff --git a/lib/screens/rules_user_access.dart b/lib/screens/rules_user_access.dart
+index f5eb4b9..897f758 100644
+--- a/lib/screens/rules_user_access.dart
++++ b/lib/screens/rules_user_access.dart
+@@ -142,7 +142,9 @@ class _UserAccessState extends State<_UserAccess> {
+               style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(AppColors.danger)),
+               onPressed: () async {
+                 if (!await confirm(context, '${tr('Remove')} ${r?['name'] ?? tr('role')}?',
+-                    message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) return;
++                    message: "${widget.user['name']} ${tr("will lose this role's permissions.")}", ok: 'Remove')) {
++                  return;
++                }
+                 try {
+                   await mustChange(db.from('rba_user_roles').delete().eq('id', a['id']));
+                   toast('Role removed');
+diff --git a/lib/screens/shell_view.dart b/lib/screens/shell_view.dart
+index f39e3cf..3551d6a 100644
+--- a/lib/screens/shell_view.dart
++++ b/lib/screens/shell_view.dart
+@@ -120,8 +120,9 @@ class ShellState extends State<Shell> {
+         await openPage(context, 'W. Expense', (_) => WholesaleExpenses(sd: sd));
+         done = true;
+     }
+-    if (done && mounted && !(_guard.currentState?.dirty ?? false))
++    if (done && mounted && !(_guard.currentState?.dirty ?? false)) {
+       setState(() => _refresh++); // the page behind shows it at once, unless something is typed there
++    }
+   }
+ 
+   final _history = PageHistory();
+diff --git a/lib/screens/shop/shop_form_entry_form.dart b/lib/screens/shop/shop_form_entry_form.dart
+index ae776f8..b43deae 100644
+--- a/lib/screens/shop/shop_form_entry_form.dart
++++ b/lib/screens/shop/shop_form_entry_form.dart
+@@ -503,7 +503,9 @@ class _ShopEntryFormState extends State<ShopEntryForm> {
+ 
+   Future<void> _deleteDelivery() async {
+     if (!await confirm(context, 'Delete this delivery entry?',
+-        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
++        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) {
++      return;
++    }
+     try {
+       await mustChange(db.from('shop_deliveries').delete().eq('id', editingDlv!['id']));
+       toast('Delivery deleted');
+diff --git a/lib/screens/shop/shop_view.dart b/lib/screens/shop/shop_view.dart
+index b9b2f71..bab0e9e 100644
+--- a/lib/screens/shop/shop_view.dart
++++ b/lib/screens/shop/shop_view.dart
+@@ -388,7 +388,9 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
+ 
+   Future<void> _removeDelivery(BuildContext popup, Map<String, dynamic> r) async {
+     if (!await confirm(context, 'Delete this delivery entry?',
+-        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) return;
++        message: 'It goes to the Recycle Bin. No other totals are affected.', ok: 'Delete', tone: ConfirmTone.warning, icon: Lucide.recycle)) {
++      return;
++    }
+     try {
+       await mustChange(db.from('shop_deliveries').delete().eq('id', r['id']));
+       toast('Delivery deleted');
+diff --git a/lib/screens/shop_management_cashiers.dart b/lib/screens/shop_management_cashiers.dart
+index 691fb22..8c364f6 100644
+--- a/lib/screens/shop_management_cashiers.dart
++++ b/lib/screens/shop_management_cashiers.dart
+@@ -30,8 +30,9 @@ class _CashiersState extends State<_Cashiers> {
+     Future<void> save(BuildContext popup) async {
+       final nm = ctl.text.trim();
+       if (nm.isEmpty) return toast("Enter the cashier's name", error: true);
+-      if ((list ?? []).any((x) => x['id'] != c?['id'] && _norm(x['name']) == nm.toLowerCase()))
++      if ((list ?? []).any((x) => x['id'] != c?['id'] && _norm(x['name']) == nm.toLowerCase())) {
+         return toast('This shop already has a cashier with this name', error: true);
++      }
+       try {
+         if (c == null) {
+           await db.from('cashiers').insert({'name': nm, 'shop_id': widget.shopId, 'created_by': AppSession.instance.user!.id});
+@@ -69,7 +70,9 @@ class _CashiersState extends State<_Cashiers> {
+ 
+   Future<void> _remove(Map<String, dynamic> c) async {
+     if (!await confirm(context, '${tr('Remove cashier')} "${c['name']}"?',
+-        message: 'Their past entries stay intact. You can restore the cashier from the Recycle Bin.', ok: 'Move to Bin')) return;
++        message: 'Their past entries stay intact. You can restore the cashier from the Recycle Bin.', ok: 'Move to Bin')) {
++      return;
++    }
+     try {
+       await softDelete('cashiers', '${c['id']}');
+       toast('Moved to Recycle Bin');
+diff --git a/lib/screens/shop_management_form.dart b/lib/screens/shop_management_form.dart
+index b756e67..b340a0c 100644
+--- a/lib/screens/shop_management_form.dart
++++ b/lib/screens/shop_management_form.dart
+@@ -52,7 +52,9 @@ class _ShopFormState extends State<_ShopForm> {
+     if (busy) return;
+     if (dirty &&
+         !await confirm(context, 'Discard unsaved changes?',
+-            message: 'You have unsaved changes in this shop form. Closing now will lose them.', ok: 'Discard changes')) return;
++            message: 'You have unsaved changes in this shop form. Closing now will lose them.', ok: 'Discard changes')) {
++      return;
++    }
+     if (mounted) Navigator.pop(context, false);
+   }
+ 
+diff --git a/lib/screens/vault_list.dart b/lib/screens/vault_list.dart
+index 6a1cc62..a02c222 100644
+--- a/lib/screens/vault_list.dart
++++ b/lib/screens/vault_list.dart
+@@ -15,8 +15,9 @@ class _VaultScreenState extends State<VaultScreen> {
+       load: loadVault,
+       builder: (context, d, reload) {
+         if (!d.perms.can('view')) return EmptyState('You do not have access to Company Vault.');
+-        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns'))
++        if (d.failed.isNotEmpty && (tab == 'shops' || tab == 'txns')) {
+           return ListView(padding: const EdgeInsets.all(14), children: [MissingParts(d.failed, reload)]);
++        }
+         final att = attentionItems(d.docs, d.actions, d.versions);
+         final live = d.docs.where((x) => x['is_archived'] != true).toList();
+         int? dd(Map x) => daysUntil(x['expiry_date']);
+@@ -43,8 +44,9 @@ class _VaultScreenState extends State<VaultScreen> {
+           if (tab == 'expired' && docStatus(x) != 'expired') return false;
+           if (tab == 'noexp' && x['expiry_date'] != null) return false;
+           if (fStatus.isNotEmpty && docStatus(x) != fStatus) return false;
+-          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat)
++          if (fCat.isNotEmpty && x['category_id'] != fCat && d.categories.where((c) => c['id'] == x['category_id']).firstOrNull?['parent_id'] != fCat) {
+             return false;
++          }
+           if (fShop.isNotEmpty && x['shop_id'] != fShop) return false;
+           if (fWho.isNotEmpty && x['responsible_user_id'] != fWho) return false;
+           if (fExpFrom.isNotEmpty && (x['expiry_date'] == null || '${x['expiry_date']}'.compareTo(fExpFrom) < 0)) return false;
+diff --git a/lib/screens/wholesale/invoice_settings_view.dart b/lib/screens/wholesale/invoice_settings_view.dart
+index 6f8865b..501d94d 100644
+--- a/lib/screens/wholesale/invoice_settings_view.dart
++++ b/lib/screens/wholesale/invoice_settings_view.dart
+@@ -121,7 +121,9 @@ class _InvoiceSettingsScreenState extends State<InvoiceSettingsScreen> {
+     final numberingChanged = ['inv_prefix', 'cn_prefix', 'dn_prefix', 'number_digits', 'year_in_number'].any((k) => st![k] != origSt![k]);
+     if (numberingChanged &&
+         !await confirm(context, 'Change invoice numbering?',
+-            message: 'Only future documents will use the new format. Issued documents keep their numbers.', ok: 'Save numbering')) return;
++            message: 'Only future documents will use the new format. Issued documents keep their numbers.', ok: 'Save numbering')) {
++      return;
++    }
+     safeSet(() => saving = true);
+     try {
+       final now = DateTime.now().toUtc().toIso8601String();
+diff --git a/lib/screens/wholesale/products_categories.dart b/lib/screens/wholesale/products_categories.dart
+index 96a9084..5a1c1c6 100644
+--- a/lib/screens/wholesale/products_categories.dart
++++ b/lib/screens/wholesale/products_categories.dart
+@@ -211,7 +211,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
+                   ),
+                   _btn(Lucide.x, () async {
+                     if (!await confirm(context, '${tr('Remove from category')}?',
+-                        message: '${p['name']} → ${cat['name']}', ok: 'Remove', tone: ConfirmTone.warning)) return;
++                        message: '${p['name']} → ${cat['name']}', ok: 'Remove', tone: ConfirmTone.warning)) {
++                      return;
++                    }
+                     final left = idsOf(p)..remove(id);
+                     await _run(
+                         () async => await mustChange(db
+diff --git a/lib/screens/wholesale/products_product_form.dart b/lib/screens/wholesale/products_product_form.dart
+index eb3aef5..77534dd 100644
+--- a/lib/screens/wholesale/products_product_form.dart
++++ b/lib/screens/wholesale/products_product_form.dart
+@@ -105,7 +105,9 @@ class _ProductFormState extends State<_ProductForm> {
+     }
+     if (await confirm(context, 'Barcode already exists',
+         message: '${tr('The barcode')} $code ${tr('is already assigned to')} ${same['name']}. ${tr('Duplicates are not allowed.')}',
+-        ok: 'Open existing product')) safeSet(() => _fill(same));
++        ok: 'Open existing product')) {
++      safeSet(() => _fill(same));
++    }
+   }
+ 
+   Future<void> _save() async {
+@@ -235,10 +237,11 @@ class _ProductFormState extends State<_ProductForm> {
+     final q = c['name']!.text.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+     if (e != null || q.length < 4) return const SizedBox();
+     final l = widget.all.where((p) => '${p['name']}'.toLowerCase().contains(q)).take(5).toList();
+-    if (l.isEmpty)
++    if (l.isEmpty) {
+       return Padding(
+           padding: const EdgeInsets.only(top: 4),
+           child: Text('✅ ${tr('A new product can be created.')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: _green)));
++    }
+     return Container(
+       margin: const EdgeInsets.only(top: 4),
+       clipBehavior: Clip.antiAlias,
+diff --git a/lib/screens/wholesale/products_screen.dart b/lib/screens/wholesale/products_screen.dart
+index f1a9dd8..f962cc4 100644
+--- a/lib/screens/wholesale/products_screen.dart
++++ b/lib/screens/wholesale/products_screen.dart
+@@ -187,7 +187,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
+   Future<void> _deletePicked() async {
+     final ids = [...picked];
+     if (!await confirm(context, '${tr('Delete')} ${ids.length} ${tr('product(s)?')}',
+-        message: 'They will be moved to the Recycle Bin. You can restore them later.', ok: 'Move to Recycle Bin', danger: true)) return;
++        message: 'They will be moved to the Recycle Bin. You can restore them later.', ok: 'Move to Recycle Bin', danger: true)) {
++      return;
++    }
+     var done = 0;
+     try {
+       for (final id in ids) {
+@@ -301,12 +303,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
+               for (final x in scored)
+                 if (q.isEmpty || x.$2 > 0) x.$1
+             ];
+-            if (q.isNotEmpty)
++            if (q.isNotEmpty) {
+               list = [
+                 for (var s = 4; s > 0; s--)
+                   for (final x in scored)
+                     if (x.$2 == s) x.$1
+               ];
++            }
+             final off = all.where((p) => !_active(p)).length, counts = _stockCounts(byStatus);
+             final hidden = q.isEmpty || status != 'active' ? const <_Row>[] : all.where((p) => !_active(p) && _hits(p, q)).toList();
+             final none = q.isNotEmpty && list.isEmpty && hidden.isEmpty;
+diff --git a/lib/screens/wholesale/products_suppliers.dart b/lib/screens/wholesale/products_suppliers.dart
+index afc3707..6257f70 100644
+--- a/lib/screens/wholesale/products_suppliers.dart
++++ b/lib/screens/wholesale/products_suppliers.dart
+@@ -19,7 +19,9 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
+         message: 'Linked ledger history is preserved. You can restore this party anytime from the Recycle Bin.',
+         ok: 'Move to Bin',
+         tone: ConfirmTone.warning,
+-        icon: Lucide.archiveRestore)) return;
++        icon: Lucide.archiveRestore)) {
++      return;
++    }
+     try {
+       await softDelete('parties', '${p['id']}');
+       toast('Moved to Recycle Bin');
+diff --git a/lib/screens/wholesale/sale_detail_purchase_detail.dart b/lib/screens/wholesale/sale_detail_purchase_detail.dart
+index 0137357..e9d39f7 100644
+--- a/lib/screens/wholesale/sale_detail_purchase_detail.dart
++++ b/lib/screens/wholesale/sale_detail_purchase_detail.dart
+@@ -56,7 +56,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
+               const SizedBox(width: 8),
+               Flexible(child: Text('${tr('Purchase')}${p == null ? '' : ' #${p['invoice_number'] ?? ''}'}', maxLines: 1, overflow: TextOverflow.ellipsis))
+             ]);
+-            if (p == null)
++            if (p == null) {
+               return CardPopup(title: title, children: [
+                 s.hasError
+                     ? ErrorView(s.error!)
+@@ -64,6 +64,7 @@ class _PurchaseDetailState extends State<_PurchaseDetail> {
+                         ? EmptyState('Not found')
+                         : const SizedBox(height: 140, child: Loading())
+               ]);
++            }
+             final items = (p['items'] as List? ?? []).cast<Map>();
+             final line = BoxDecoration(border: Border(top: BorderSide(color: AppColors.border)));
+             Widget meta(String k, String v, {String? sub, bool first = false, IconData? icon}) => Container(
+diff --git a/lib/screens/wholesale/stock_count_screen.dart b/lib/screens/wholesale/stock_count_screen.dart
+index 5f78c22..8e0e6f8 100644
+--- a/lib/screens/wholesale/stock_count_screen.dart
++++ b/lib/screens/wholesale/stock_count_screen.dart
+@@ -148,7 +148,9 @@ class _StockCountScreenState extends State<StockCountScreen> {
+         message:
+             'Are you sure you want to finish this Stock Count? System stock will be replaced by the counted quantities and the comparison report will be generated. This cannot be undone.',
+         ok: 'End Stock Count',
+-        danger: true)) return;
++        danger: true)) {
++      return;
++    }
+     await _run(() async {
+       final r = await db.rpc('end_stock_count_session', params: {'_session_id': s['id']});
+       toast('Stock count ended. ${(r as Map?)?['adjustments'] ?? 0} adjustments applied.');
+@@ -160,7 +162,9 @@ class _StockCountScreenState extends State<StockCountScreen> {
+     if (!await confirm(context, 'Discard Stock Count Session?',
+         message: 'This removes the current Stock Count session and all counted progress. No stock adjustments will be applied.',
+         ok: 'Discard Session',
+-        danger: true)) return;
++        danger: true)) {
++      return;
++    }
+     await _run(() async {
+       await mustChange(db.from('stock_count_sessions').update({'is_deleted': true}).eq('id', s['id']));
+       toast('Stock count session discarded');
+@@ -306,7 +310,9 @@ class _SessionDetailsState extends State<_SessionDetails> {
+         message:
+             'This will update the current Wholesale stock using the counted quantities from this completed Stock Count session. History will remain unchanged. This can only be done once.',
+         ok: 'Apply Stock',
+-        tone: ConfirmTone.warning)) return;
++        tone: ConfirmTone.warning)) {
++      return;
++    }
+     safeSet(() => busy = true);
+     try {
+       final r = await db.rpc('reapply_stock_count', params: {'_session_id': widget.id});
+diff --git a/lib/screens/wholesale/stock_count_session.dart b/lib/screens/wholesale/stock_count_session.dart
+index 53ff27d..a32b24e 100644
+--- a/lib/screens/wholesale/stock_count_session.dart
++++ b/lib/screens/wholesale/stock_count_session.dart
+@@ -179,7 +179,9 @@ class _StockCountSessionState extends State<StockCountSession> {
+         message:
+             'This clears all counted values and re-snapshots the Previous Stock baseline from your current warehouse stock. Actual warehouse stock is NOT changed.',
+         ok: 'Reset counts',
+-        danger: true)) return;
++        danger: true)) {
++      return;
++    }
+     try {
+       for (final w in _waiting.values) {
+         w.$1.cancel();
+diff --git a/lib/screens/wholesale/website_item_form.dart b/lib/screens/wholesale/website_item_form.dart
+index c4bc209..c454982 100644
+--- a/lib/screens/wholesale/website_item_form.dart
++++ b/lib/screens/wholesale/website_item_form.dart
+@@ -66,8 +66,9 @@ class _ItemFormState extends State<_ItemForm> {
+     if (popup ? image == null && t(title) == null : image == null) return toast(popup ? 'Add an image or a title' : 'Banner image is required', error: true);
+     if (linkType == 'product' && link == null) return toast('Choose a product', error: true);
+     if (linkType == 'category' && link == null) return toast('Choose a category', error: true);
+-    if (linkType == 'url' && (link == null || !(RegExp(r'^https?://', caseSensitive: false).hasMatch(link) || link.startsWith('/'))))
++    if (linkType == 'url' && (link == null || !(RegExp(r'^https?://', caseSensitive: false).hasMatch(link) || link.startsWith('/')))) {
+       return toast('Enter a valid link starting with https:// or /', error: true);
++    }
+     setState(() => busy = true);
+     final payload = <String, dynamic>{
+       'title': t(title),
+diff --git a/lib/screens/wholesale/wholesale_customer_statement.dart b/lib/screens/wholesale/wholesale_customer_statement.dart
+index 286f107..1ea40ce 100644
+--- a/lib/screens/wholesale/wholesale_customer_statement.dart
++++ b/lib/screens/wholesale/wholesale_customer_statement.dart
+@@ -173,7 +173,9 @@ class _CustomerStatementState extends State<CustomerStatement> {
+         message:
+             'Change from SAR ${old.toStringAsFixed(2)} to SAR ${next.toStringAsFixed(2)}. ${tr('Ledger history stays intact; only the base balance changes.')}',
+         ok: 'Update',
+-        tone: ConfirmTone.warning)) return;
++        tone: ConfirmTone.warning)) {
++      return;
++    }
+     try {
+       await db.from('pos_customers').update({'opening_due': next}).eq('id', c['id']).select('id').single();
+       await _logOpening(c['id'], old, next, note.text.trim().isEmpty ? null : note.text.trim());
+diff --git a/lib/screens/wholesale/wholesale_customers.dart b/lib/screens/wholesale/wholesale_customers.dart
+index e4ee4a5..23e7313 100644
+--- a/lib/screens/wholesale/wholesale_customers.dart
++++ b/lib/screens/wholesale/wholesale_customers.dart
+@@ -411,7 +411,9 @@ class _AdvancesState extends State<_Advances> {
+                                     if (!await confirm(context, 'Delete payment receipt?',
+                                         message: 'Remove this customer payment and recalculate the customer balance. Allocation history remains retained.',
+                                         ok: 'Delete',
+-                                        danger: true)) return;
++                                        danger: true)) {
++                                      return;
++                                    }
+                                     await _run(() async {
+                                       await Books.payments.remove(p['id']);
+                                     }, 'Receipt deleted');
+@@ -480,7 +482,9 @@ class _AdvancesState extends State<_Advances> {
+                                 : () async {
+                                     if (!await confirm(context, 'Reverse advance allocation?',
+                                         message: 'Restore ${sar(a['amount'])} to this receipt and the invoice due. Customer net balance stays unchanged.',
+-                                        ok: 'Reverse allocation')) return;
++                                        ok: 'Reverse allocation')) {
++                                      return;
++                                    }
+                                     await _run(
+                                         () async => await db
+                                             .rpc('pos_reverse_advance', params: {'_allocation': a['id'], '_note': 'Reversed by customer advance manager'}),
+diff --git a/lib/screens/wholesale/wholesale_customers_customer_details.dart b/lib/screens/wholesale/wholesale_customers_customer_details.dart
+index 4aae75b..6969254 100644
+--- a/lib/screens/wholesale/wholesale_customers_customer_details.dart
++++ b/lib/screens/wholesale/wholesale_customers_customer_details.dart
+@@ -123,7 +123,9 @@ class _CustomerDetailsState extends State<_CustomerDetails> {
+   Future<void> _delete() async {
+     if (history == true) return toast('Customer has ledger history and cannot be deleted', error: true);
+     if (!await confirm(context, 'Delete this customer?',
+-        message: 'The customer will be moved to the recycle bin. Existing sales and payments remain unchanged.', ok: 'Delete', danger: true)) return;
++        message: 'The customer will be moved to the recycle bin. Existing sales and payments remain unchanged.', ok: 'Delete', danger: true)) {
++      return;
++    }
+     try {
+       await softDelete('pos_customers', widget.id);
+       toast('Moved to recycle bin');
+diff --git a/lib/screens/wholesale/wholesale_expenses.dart b/lib/screens/wholesale/wholesale_expenses.dart
+index ee6880a..e2b7777 100644
+--- a/lib/screens/wholesale/wholesale_expenses.dart
++++ b/lib/screens/wholesale/wholesale_expenses.dart
+@@ -269,7 +269,9 @@ class _WholesaleExpensesState extends State<WholesaleExpenses> {
+                     if (!await confirm(d, 'Delete this expense?',
+                         message: r['paid_from'] == 'customer' ? "The customer's due adjustment will be reversed." : 'The deduction will be reversed.',
+                         ok: 'Delete',
+-                        danger: true)) return;
++                        danger: true)) {
++                      return;
++                    }
+                     try {
+                       await Books.wholesaleExpenses.remove(r['id']);
+                       toast('Expense deleted — balances restored');
+diff --git a/lib/screens/wholesale/wholesale_expenses_expense_form.dart b/lib/screens/wholesale/wholesale_expenses_expense_form.dart
+index 14c0276..1a195e3 100644
+--- a/lib/screens/wholesale/wholesale_expenses_expense_form.dart
++++ b/lib/screens/wholesale/wholesale_expenses_expense_form.dart
+@@ -168,8 +168,9 @@ class _ExpenseFormState extends State<_ExpenseForm> {
+                     label: '',
+                     value: date,
+                     onChanged: (v) {
+-                      if (old == null && v.compareTo(riyadhToday()) < 0 && !widget.sd.can('allow_backdated'))
++                      if (old == null && v.compareTo(riyadhToday()) < 0 && !widget.sd.can('allow_backdated')) {
+                         return toast('Backdated entries are not allowed for your account', error: true);
++                      }
+                       setState(() => date = v);
+                     },
+                   ),
+diff --git a/lib/screens/wholesale/wholesale_lists.dart b/lib/screens/wholesale/wholesale_lists.dart
+index 4e2f378..1b2ff13 100644
+--- a/lib/screens/wholesale/wholesale_lists.dart
++++ b/lib/screens/wholesale/wholesale_lists.dart
+@@ -262,8 +262,9 @@ class _TxnListState extends State<TxnList> {
+               mainAxisSize: MainAxisSize.min,
+               children: [Icon(i, size: 16), const SizedBox(width: 6), Flexible(child: Text(tr(t), maxLines: 1, overflow: TextOverflow.ellipsis))]),
+         );
+-    if (!sale)
++    if (!sale) {
+       return Align(alignment: AlignmentDirectional.centerEnd, child: one(const Key('new-purchase'), Lucide.plus, 'New purchase', () => widget.onNew()));
++    }
+     return Row(children: [
+       Expanded(child: one(const Key('new-sale'), Lucide.plus, 'New Sale', () => widget.onNew())),
+       const SizedBox(width: 8),
+@@ -378,7 +379,9 @@ class _TxnListState extends State<TxnList> {
+ 
+   Future<void> _delete(Map<String, dynamic> r, String table) async {
+     if (!await confirm(context, 'Delete this ${widget.kind}?',
+-        message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) return;
++        message: tr('Stock will be restored. You can recover it from Recycle Bin.'), danger: true, ok: 'Delete')) {
++      return;
++    }
+     try {
+       await softDelete(table, '${r['id']}');
+       toast('Moved to Recycle Bin — stock restored');
+diff --git a/lib/ui/popup.dart b/lib/ui/popup.dart
+index b872aab..33c7a0c 100644
+--- a/lib/ui/popup.dart
++++ b/lib/ui/popup.dart
+@@ -459,11 +459,12 @@ class SheetBar extends StatelessWidget implements PreferredSizeWidget {
+   Size get preferredSize => const Size.fromHeight(height);
+   @override
+   Widget build(BuildContext context) {
+-    if (!_InSheet.of(context))
++    if (!_InSheet.of(context)) {
+       return AppBar(
+           title: title,
+           actions: actions,
+           leading: IconButton(tooltip: tr('Back'), icon: const Icon(Lucide.arrowLeft, size: 20), onPressed: () => Navigator.maybePop(context)));
++    }
+     return Container(
+       height: 56,
+       padding: const EdgeInsets.fromLTRB(20, 0, 14, 8),
+diff --git a/lib/ui/popup_pick_list.dart b/lib/ui/popup_pick_list.dart
+index 827fbb4..9370de7 100644
+--- a/lib/ui/popup_pick_list.dart
++++ b/lib/ui/popup_pick_list.dart
+@@ -36,10 +36,11 @@ class _PickListState extends State<_PickList> {
+           padding: EdgeInsets.fromLTRB(10, 0, 10, 14 + MediaQuery.paddingOf(context).bottom),
+           itemCount: list.isEmpty ? 1 : list.length,
+           itemBuilder: (c, i) {
+-            if (list.isEmpty)
++            if (list.isEmpty) {
+               return Padding(
+                   padding: const EdgeInsets.all(24),
+                   child: Text(tr('No matching results'), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: AppColors.muted)));
++            }
+             final o = list[i], on = o.value == widget.value;
+             return Material(
+               color: on ? AppColors.primary.withValues(alpha: .1) : Colors.transparent,
+diff --git a/test/offline_queue_test.dart b/test/offline_queue_test.dart
+index fcac01d..7118735 100644
+--- a/test/offline_queue_test.dart
++++ b/test/offline_queue_test.dart
+@@ -246,13 +246,14 @@ void main() {
+     String daysAgo(int n) => DateTime.now().subtract(Duration(days: n)).toIso8601String().substring(0, 10);
+     server.answer = (r) {
+       final t = r.url.pathSegments.last;
+-      if (t == 'shops')
++      if (t == 'shops') {
+         return http.Response(
+             jsonEncode([
+               {'id': 'A', 'name': 'Shop A'},
+               {'id': 'B', 'name': 'Shop B'}
+             ]),
+             200);
++      }
+       if (t == 'shop_entries') {
+         expect(r.url.queryParameters.keys, contains('txn_date'));
+         return http.Response(
+@@ -416,21 +417,23 @@ void main() {
+     server.online = true;
+     server.answer = (r) {
+       final t = r.url.pathSegments.last;
+-      if (t == 'shops')
++      if (t == 'shops') {
+         return http.Response(
+             jsonEncode([
+               {'id': 'A', 'name': 'Shop A'},
+               {'id': 'B', 'name': 'Shop B'}
+             ]),
+             200);
++      }
+       if (t == 'shop_entries') return http.Response(jsonEncode([]), 200);
+       if (t == 'profiles') return http.Response('[]', 200);
+-      if (t == 'daily_closings')
++      if (t == 'daily_closings') {
+         return http.Response(
+             jsonEncode([
+               {'id': 'c1', 'closing_date': '2026-12-10', 'counted_cash': 100}
+             ]),
+             200);
++      }
+       return http.Response('[]', 200);
+     };
+     await q.download();

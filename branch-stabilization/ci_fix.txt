@@ -1,0 +1,5 @@
+71 fixes made in 51 files.
+Nothing to fix!
+Formatted lib/screens/purchase_tax_company_docs.dart
+Formatted lib/screens/rules_screen.dart
+Formatted 218 files (2 changed) in 0.77 seconds.
