@@ -124,10 +124,8 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:154:9 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:154:25 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/reports_screen.dart:2:1 • deprecated_member_use
-   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • lib/screens/reports_screen.dart:419:5 • prefer_const_declarations
    info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • lib/screens/reports_screen.dart:420:5 • prefer_const_declarations
-  error • The function 'launchUrl' isn't defined. Try importing the library that defines 'launchUrl', correcting the name to the name of an existing function, or defining a function named 'launchUrl' • lib/screens/reports_txn_report.dart:455:9 • undefined_function
-  error • Undefined name 'LaunchMode'. Try correcting the name to one that is defined, or defining the name • lib/screens/reports_txn_report.dart:455:91 • undefined_identifier
+   info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • lib/screens/reports_screen.dart:421:5 • prefer_const_declarations
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/rules_extra.dart:5:1 • deprecated_member_use
    info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/rules_extra.dart:65:26 • prefer_const_literals_to_create_immutables
    info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/rules_extra.dart:65:27 • prefer_const_literals_to_create_immutables
@@ -294,4 +292,4 @@ Analyzing shriah-flutter...
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/stabilization_test.dart:5:1 • deprecated_member_use
    info • The import of 'package:shriah_erp/ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of 'package:shriah_erp/ui/widgets.dart'. Try removing the import directive • test/stabilization_test.dart:20:8 • unnecessary_import
 
-293 issues found. (ran in 10.5s)
+291 issues found. (ran in 11.7s)
