@@ -1,51 +1,3 @@
-Resolving dependencies...
-Downloading packages...
-  archive 3.6.1 (4.8.0 available)
-  bidi 2.0.13 (3.0.1 available)
-  cross_file 0.3.5+5 (0.4.1 available)
-+ cupertino_ui 1.1.8
-  dbus 0.7.15 (0.8.1 available)
-  equatable 2.1.0 (3.0.0 available)
-  file_picker 8.3.7 (13.6.3 available)
-  flutter_lints 4.0.0 (6.0.0 available)
-  flutter_secure_storage 9.2.4 (11.2.0 available)
-  flutter_secure_storage_linux 1.2.3 (3.0.3 available)
-  flutter_secure_storage_macos 3.1.3 (4.0.0 available)
-  flutter_secure_storage_platform_interface 1.1.2 (2.1.1 available)
-  flutter_secure_storage_web 1.2.1 (2.1.1 available)
-  flutter_secure_storage_windows 3.1.2 (4.2.2 available)
-  geocoding 3.0.0 (5.1.0 available)
-  geocoding_android 3.3.1 (5.1.1 available)
-  geocoding_platform_interface 3.2.0 (5.1.0 available)
-  geolocator 14.0.2 (14.2.0 available)
-  geolocator_linux 0.2.4 (0.3.0 available)
-  geolocator_windows 0.2.5 (0.3.1 available)
-  gsettings 0.2.8 (0.2.9 available)
-  image 4.3.0 (4.14.0 available)
-  js 0.6.7 (0.7.2 available)
-  latlong2 0.9.1 (0.10.1 available)
-  lints 4.0.0 (6.1.0 available)
-  material_color_utilities 0.13.0 (0.13.1 available)
-+ material_ui 1.14.0
-  mgrs_dart 2.0.0 (3.0.0 available)
-  mobile_scanner 6.0.11 (7.5.1 available)
-  package_info_plus 9.0.1 (10.2.2 available)
-  package_info_plus_platform_interface 3.2.1 (4.1.0 available)
-  pdf 3.12.0 (3.14.0 available)
-  permission_handler 12.0.3 (13.1.1 available)
-  permission_handler_android 13.0.1 (14.2.1 available)
-  proj4dart 2.1.0 (3.0.1 available)
-  qr 3.0.3 (4.0.1 available)
-  share_plus 10.1.4 (13.3.1 available)
-  share_plus_platform_interface 5.0.2 (7.2.0 available)
-  test_api 0.7.14 (0.7.16 available)
-  unicode 0.3.1 (1.1.9 available)
-  vector_math 2.4.3 (2.4.4 available)
-  win32 5.15.0 (6.4.0 available)
-  xml 6.6.1 (7.2.0 available)
-Changed 2 dependencies!
-41 packages have newer versions incompatible with dependency constraints.
-Try `flutter pub outdated` for more information.
 Analyzing shriah-flutter...                                     
 
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • integration_test/app_test.dart:3:1 • deprecated_member_use
@@ -68,24 +20,24 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/activity_screen.dart:324:44 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/ahsan_account_screen.dart:3:1 • deprecated_member_use
    info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/screens/ahsan_account_screen.dart:4:8 • unnecessary_import
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:56:54 • prefer_const_constructors
-   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/screens/ahsan_account_screen.dart:169:43 • use_build_context_synchronously
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/ahsan_account_screen.dart:307:55 • unnecessary_string_interpolations
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/ahsan_account_screen.dart:479:28 • prefer_const_literals_to_create_immutables
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/ahsan_account_screen.dart:479:29 • prefer_const_literals_to_create_immutables
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/ahsan_account_screen.dart:479:53 • prefer_const_literals_to_create_immutables
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:493:9 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:507:9 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:509:9 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:57:54 • prefer_const_constructors
+   info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/screens/ahsan_account_screen.dart:170:43 • use_build_context_synchronously
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/ahsan_account_screen.dart:308:55 • unnecessary_string_interpolations
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/ahsan_account_screen.dart:480:28 • prefer_const_literals_to_create_immutables
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/ahsan_account_screen.dart:480:29 • prefer_const_literals_to_create_immutables
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/ahsan_account_screen.dart:480:53 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:494:9 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:508:9 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/ahsan_account_screen.dart:510:9 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/approvals_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/approvals_screen.dart:127:54 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/closing_assistant.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/company_transactions_screen.dart:2:1 • deprecated_member_use
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/company_transactions_screen.dart:236:36 • unnecessary_string_interpolations
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/company_transactions_screen.dart:237:36 • unnecessary_string_interpolations
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/daily_closing_screen.dart:2:1 • deprecated_member_use
-   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screens/daily_closing_screen.dart:230:41 • use_build_context_synchronously
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/daily_closing_screen.dart:554:33 • prefer_const_constructors
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/daily_closing_screen.dart:563:24 • unnecessary_string_interpolations
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screens/daily_closing_screen.dart:231:41 • use_build_context_synchronously
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/daily_closing_screen.dart:555:33 • prefer_const_constructors
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/daily_closing_screen.dart:564:24 • unnecessary_string_interpolations
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/daily_report_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/daily_report_screen.dart:120:32 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/employee_profile.dart:20:35 • prefer_const_constructors
@@ -98,14 +50,14 @@ Analyzing shriah-flutter...
    info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/screens/employees/employees_screen.dart:4:8 • unnecessary_import
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/employees/wallet.dart:3:1 • deprecated_member_use
    info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/screens/employees/wallet.dart:4:8 • unnecessary_import
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:75:39 • prefer_const_literals_to_create_immutables
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:75:40 • prefer_const_literals_to_create_immutables
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:75:66 • prefer_const_literals_to_create_immutables
-   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:109:39 • prefer_const_literals_to_create_immutables
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:110:15 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:179:31 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:598:31 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:721:46 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:76:39 • prefer_const_literals_to_create_immutables
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:76:40 • prefer_const_literals_to_create_immutables
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:76:66 • prefer_const_literals_to_create_immutables
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/employees/wallet.dart:110:39 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:111:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:180:31 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:599:31 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/employees/wallet.dart:722:46 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/live_tracking_screen.dart:4:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/live_tracking_screen.dart:577:54 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/live_tracking_screen.dart:1486:78 • prefer_const_constructors
@@ -120,9 +72,9 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/manual_payslips_screen.dart:321:26 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/manual_payslips_screen.dart:451:63 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/monthly_screens.dart:2:1 • deprecated_member_use
-   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/monthly_screens.dart:395:119 • curly_braces_in_flow_control_structures
-   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/monthly_screens.dart:425:123 • curly_braces_in_flow_control_structures
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/monthly_screens.dart:443:54 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/monthly_screens.dart:396:119 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/monthly_screens.dart:426:123 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/monthly_screens.dart:444:54 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/pages.dart:1:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/payroll_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/payroll_screen.dart:101:54 • prefer_const_constructors
@@ -156,8 +108,8 @@ Analyzing shriah-flutter...
    info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • lib/screens/price_compare_screen.dart:1864:67 • prefer_const_literals_to_create_immutables
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/price_compare_tools.dart:5:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/profit_summary_screen.dart:2:1 • deprecated_member_use
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/profit_summary_screen.dart:551:36 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/profit_summary_screen.dart:603:87 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/profit_summary_screen.dart:552:36 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/profit_summary_screen.dart:604:87 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_companies.dart:244:176 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_companies.dart:245:179 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_companies.dart:247:107 • prefer_const_constructors
@@ -169,9 +121,9 @@ Analyzing shriah-flutter...
    info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/purchase_tax_day.dart:450:33 • unnecessary_string_interpolations
    info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/purchase_tax_day.dart:466:34 • unnecessary_string_interpolations
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/purchase_tax_screen.dart:4:1 • deprecated_member_use
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:87:45 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:154:9 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:154:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:88:45 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:155:9 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/purchase_tax_screen.dart:155:25 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/reports_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • lib/screens/reports_screen.dart:420:5 • prefer_const_declarations
    info • Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' • lib/screens/reports_screen.dart:421:5 • prefer_const_declarations
@@ -198,8 +150,8 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/settings_screen.dart:260:54 • prefer_const_constructors
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/settings_screen.dart:268:36 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/settings_sections.dart:5:1 • deprecated_member_use
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/settings_sections.dart:57:21 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/settings_sections.dart:141:132 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/settings_sections.dart:58:21 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/settings_sections.dart:142:132 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shell.dart:1:1 • deprecated_member_use
    info • The import of '../ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of '../ui/widgets.dart'. Try removing the import directive • lib/screens/shell.dart:22:8 • unnecessary_import
    info • Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check • lib/screens/shell.dart:180:53 • use_build_context_synchronously
@@ -207,22 +159,23 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shell.dart:255:15 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shop/shop_form.dart:4:1 • deprecated_member_use
    info • The import of '../../ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of '../../ui/widgets.dart'. Try removing the import directive • lib/screens/shop/shop_form.dart:17:8 • unnecessary_import
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:613:13 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:636:13 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:658:13 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:683:9 • prefer_const_constructors
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:695:11 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:614:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:637:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:659:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:684:9 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/shop/shop_form.dart:696:11 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shop/shop_import.dart:6:1 • deprecated_member_use
    info • The import of '../../ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of '../../ui/widgets.dart'. Try removing the import directive • lib/screens/shop/shop_import.dart:15:8 • unnecessary_import
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shop/shop_report.dart:6:1 • deprecated_member_use
    info • The import of '../../ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of '../../ui/widgets.dart'. Try removing the import directive • lib/screens/shop/shop_report.dart:17:8 • unnecessary_import
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shop/shop_screen.dart:4:1 • deprecated_member_use
    info • The import of '../../ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of '../../ui/widgets.dart'. Try removing the import directive • lib/screens/shop/shop_screen.dart:16:8 • unnecessary_import
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:251:24 • unnecessary_string_interpolations
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:347:47 • unnecessary_string_interpolations
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:384:24 • unnecessary_string_interpolations
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:437:30 • unnecessary_string_interpolations
-   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:976:19 • unnecessary_string_interpolations
+warning • Unused import: '../../core/num_input.dart'. Try removing the import directive • lib/screens/shop/shop_screen.dart:29:8 • unused_import
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:248:24 • unnecessary_string_interpolations
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:344:47 • unnecessary_string_interpolations
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:381:24 • unnecessary_string_interpolations
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:434:30 • unnecessary_string_interpolations
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/shop/shop_screen.dart:973:19 • unnecessary_string_interpolations
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/shop_management_screen.dart:2:1 • deprecated_member_use
    info • The import of '../ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of '../ui/widgets.dart'. Try removing the import directive • lib/screens/shop_management_screen.dart:13:8 • unnecessary_import
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/shop_management_screen.dart:224:31 • curly_braces_in_flow_control_structures
@@ -289,9 +242,9 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/invoice_settings_screen.dart:679:14 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/pos_screen.dart:5:1 • deprecated_member_use
    info • The import of 'package:flutter/services.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • lib/screens/wholesale/pos_screen.dart:6:8 • unnecessary_import
-   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screens/wholesale/pos_screen.dart:322:61 • use_build_context_synchronously
-   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screens/wholesale/pos_screen.dart:322:117 • use_build_context_synchronously
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/pos_screen.dart:942:21 • prefer_const_constructors
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screens/wholesale/pos_screen.dart:328:61 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screens/wholesale/pos_screen.dart:328:117 • use_build_context_synchronously
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/pos_screen.dart:948:21 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/product_list_export.dart:4:1 • deprecated_member_use
    info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/screens/wholesale/product_list_export.dart:21:39 • library_private_types_in_public_api
    info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/screens/wholesale/product_list_export.dart:64:14 • library_private_types_in_public_api
@@ -301,7 +254,7 @@ Analyzing shriah-flutter...
    info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/screens/wholesale/products_screen.dart:370:69 • library_private_types_in_public_api
    info • Invalid use of a private type in a public API. Try making the private type public, or making the API that uses the private type also be private • lib/screens/wholesale/products_screen.dart:370:82 • library_private_types_in_public_api
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/sale_detail.dart:2:1 • deprecated_member_use
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/sale_detail.dart:558:117 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/sale_detail.dart:559:117 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/sales_return_screen.dart:2:1 • deprecated_member_use
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/sales_return_screen.dart:42:74 • prefer_const_constructors
    info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screens/wholesale/sales_return_screen.dart:258:18 • curly_braces_in_flow_control_structures
@@ -312,13 +265,13 @@ Analyzing shriah-flutter...
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/stock_count_screen.dart:762:48 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/website_screen.dart:3:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/website_settings_screen.dart:3:1 • deprecated_member_use
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/website_settings_screen.dart:475:54 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/website_settings_screen.dart:476:54 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/wh_data.dart:2:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/wh_tools.dart:5:1 • deprecated_member_use
    info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screens/wholesale/wholesale_expenses.dart:179:88 • unnecessary_string_interpolations
    info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/wholesale_expenses.dart:598:35 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screens/wholesale/wholesale_screen.dart:2:1 • deprecated_member_use
-   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/wholesale_screen.dart:100:30 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screens/wholesale/wholesale_screen.dart:101:30 • prefer_const_constructors
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/attachments.dart:5:1 • deprecated_member_use
    info • The import of 'popup.dart' is unnecessary because all of the used elements are also provided by the import of 'widgets.dart'. Try removing the import directive • lib/ui/attachments.dart:11:8 • unnecessary_import
    info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/services.dart'. Try removing the import directive • lib/ui/doc_scan.dart:4:8 • unnecessary_import
@@ -339,6 +292,6 @@ Analyzing shriah-flutter...
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/ui/widgets.dart:5:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/sheet_height_test.dart:1:1 • deprecated_member_use
    info • 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • test/stabilization_test.dart:5:1 • deprecated_member_use
-   info • The import of 'package:shriah_erp/ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of 'package:shriah_erp/ui/widgets.dart'. Try removing the import directive • test/stabilization_test.dart:20:8 • unnecessary_import
+   info • The import of 'package:shriah_erp/ui/popup.dart' is unnecessary because all of the used elements are also provided by the import of 'package:shriah_erp/ui/widgets.dart'. Try removing the import directive • test/stabilization_test.dart:21:8 • unnecessary_import
 
-292 issues found. (ran in 7.9s)
+293 issues found. (ran in 9.9s)
