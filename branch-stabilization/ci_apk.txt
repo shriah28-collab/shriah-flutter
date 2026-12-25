@@ -1,0 +1,24 @@
+Running Gradle task 'assembleRelease'...                        
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): mobile_scanner, package_info_plus, share_plus
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Note: /home/runner/.pub-cache/hosted/pub.dev/geocoding_android-3.3.1/android/src/main/java/com/baseflow/geocoding/utils/LocaleConverter.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/.pub-cache/hosted/pub.dev/geolocator_android-5.3.1/android/src/main/java/com/baseflow/geolocator/location/LocationMapper.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 3364 bytes (99.8% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Caught exception: Already watching path: /home/runner/work/shriah-flutter/shriah-flutter/android
+Running Gradle task 'assembleRelease'...                          159.7s
+✓ Built build/app/outputs/flutter-apk/app-release.apk (75.5MB)
+total 264724
+drwxr-xr-x 2 runner runner      4096 Dec 25 02:47 .
+drwxr-xr-x 8 runner runner      4096 Dec 25 02:46 ..
+-rw-r--r-- 1 runner runner 195525263 Dec 25 02:44 app-debug.apk
+-rw-r--r-- 1 runner runner        40 Dec 25 02:44 app-debug.apk.sha1
+-rw-r--r-- 1 runner runner  75529302 Dec 25 02:47 app-release.apk
+-rw-r--r-- 1 runner runner        40 Dec 25 02:47 app-release.apk.sha1
