@@ -1,4 +1,0 @@
-Nothing to fix!
-Formatted test/stabilization_test.dart
-Formatted integration_test/flows.dart
-Formatted 218 files (7 changed) in 0.79 seconds.

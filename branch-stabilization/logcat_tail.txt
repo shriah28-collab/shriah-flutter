@@ -1,0 +1,19 @@
+12-25 01:44:32.598     0     0 I libprocessgroup: Successfully killed process cgroup uid 0 pid 274 in 0ms
+12-25 01:44:32.941   556   846 D BufferPoolAccessor2.0: bufferpool2 0x755454384f58 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/34 (fetch/transfer)
+12-25 01:44:32.941   556   846 D BufferPoolAccessor2.0: bufferpool2 0x7554543a0218 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/24 (fetch/transfer)
+12-25 01:44:32.941   556   846 D BufferPoolAccessor2.0: bufferpool2 0x75545438a738 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/26 (fetch/transfer)
+12-25 01:44:32.941   556   846 D BufferPoolAccessor2.0: bufferpool2 0x755454387458 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/24 (fetch/transfer)
+12-25 01:44:32.941   556   846 D BufferPoolAccessor2.0: bufferpool2 0x7554543a4c18 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/34 (fetch/transfer)
+12-25 01:44:32.941   556   846 D BufferPoolAccessor2.0: evictor expired: 5, evicted: 5
+12-25 01:44:32.944   510   828 D BufferPoolAccessor2.0: bufferpool2 0x796058422538 : 0(0 size) total buffers - 0(0 size) used buffers - 14/15 (recycle/alloc) - 1/14 (fetch/transfer)
+12-25 01:44:32.944   510   828 D BufferPoolAccessor2.0: bufferpool2 0x796058425cb8 : 0(0 size) total buffers - 0(0 size) used buffers - 10/11 (recycle/alloc) - 1/10 (fetch/transfer)
+12-25 01:44:32.944   510   828 D BufferPoolAccessor2.0: bufferpool2 0x796058425378 : 0(0 size) total buffers - 0(0 size) used buffers - 9/10 (recycle/alloc) - 1/9 (fetch/transfer)
+12-25 01:44:32.944   510   828 D BufferPoolAccessor2.0: bufferpool2 0x796058426848 : 0(0 size) total buffers - 0(0 size) used buffers - 13/15 (recycle/alloc) - 2/14 (fetch/transfer)
+12-25 01:44:32.944   510   828 D BufferPoolAccessor2.0: bufferpool2 0x796058423ea8 : 0(0 size) total buffers - 0(0 size) used buffers - 8/10 (recycle/alloc) - 2/9 (fetch/transfer)
+12-25 01:44:32.944   510   828 D BufferPoolAccessor2.0: evictor expired: 5, evicted: 5
+12-25 01:44:33.043   556   586 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.sensors.fingerprint.FingerprintService
+12-25 01:44:33.043   556   586 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.biometrics.sensors.fingerprint.FingerprintService took to complete: 0ms
+12-25 01:44:33.230   798  1149 D BufferPoolAccessor2.0: bufferpool2 0x755454348668 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/36 (fetch/transfer)
+12-25 01:44:33.230   798  1149 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-25 01:44:33.499   989   989 I Telephony: reRegisterPstnPhoneAccount: subId: 1 - no change
+12-25 01:44:33.535   989   989 D CarrierProvider:   delete.count=0

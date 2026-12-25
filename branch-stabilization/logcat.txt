@@ -1,0 +1,10 @@
+12-25 01:44:33.006  1377  1776 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-25 01:44:33.011  1377  1776 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-25 01:44:33.059   556  1806 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-25 01:44:33.059   556  1806 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-25 01:44:33.178   556  1832 I BootReceiver: Checking for fsck errors
+12-25 01:44:33.218   989   989 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: ImsService is not available for the subscription specified. (code: 1)
+12-25 01:44:33.269   989   989 W Telephony: registerImsRegistrationCallback: registration failed, no ImsService available. Exception: ImsService is not available for the subscription specified. (code: 1)
+12-25 01:44:33.292   929   963 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-25 01:44:33.330   989   989 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: ImsService is not available for the subscription specified. (code: 1)
+12-25 01:44:33.447   989   989 W Telephony: registerMmTelCapabilityCallback: registration failed, no ImsService available. Exception: ImsService is not available for the subscription specified. (code: 1)
