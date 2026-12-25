@@ -66,8 +66,12 @@ class UnsavedGuardState extends State<UnsavedGuard> {
   void _check() {
     if (!mounted || dirty == _dirty) return;
     _dirty = dirty;
-    if (_dirty && widget.route) _own = _hasOwn();
-    WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() {}) : null);
+    // After this frame: a page may report its cart while it is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_dirty && widget.route) _own = _hasOwn();
+      setState(() {});
+    });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
@@ -119,7 +123,9 @@ class UnsavedGuardState extends State<UnsavedGuard> {
     return PopScope(
       canPop: !_dirty || _own,
       onPopInvokedWithResult: (done, _) async {
-        if (done || _own) return;
+        // Nothing typed here: a PopScope inside stopped it and closes the page itself. A second pop would close
+        // the page below too.
+        if (done || _own || !dirty) return;
         final nav = Navigator.of(context);
         if (await leave() && mounted) nav.pop();
       },

@@ -337,7 +337,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               const SizedBox(height: 3),
               Row(children: [
                 Flexible(
-                    child: Text('${ahsanDayLabel(fmtDate(r['txn_date']))}${note.isEmpty ? '' : ' · $note'}',
+                    child: Text('${ahsanDayLabel('${r['txn_date']}')}${note.isEmpty ? '' : ' · $note'}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 if (file.isNotEmpty)
                   InkWell(

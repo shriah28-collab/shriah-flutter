@@ -314,6 +314,47 @@ void main() {
       expect(guard.currentState!.dirty, isFalse);
     });
 
+    testWidgets('a page that closes itself is closed once, not together with the page below', (t) async {
+      final nav = GlobalKey<NavigatorState>();
+      await t.pumpWidget(MaterialApp(navigatorKey: nav, home: const Text('home')));
+      nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Text('list')));
+      await t.pumpAndSettle();
+      nav.currentState!.push(MaterialPageRoute<bool>(
+          builder: (_) => UnsavedGuard(
+              child: Builder(
+                  builder: (c) => PopScope(
+                      canPop: false,
+                      onPopInvokedWithResult: (done, _) => done ? null : Navigator.pop(c, true),
+                      child: const Text('details'))))));
+      await t.pumpAndSettle();
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('details'), findsNothing);
+      expect(find.text('list'), findsOneWidget);
+    });
+
+    testWidgets('a cart is reported while the page is being built', (t) async {
+      final guard = GlobalKey<UnsavedGuardState>();
+      await t.pumpWidget(MaterialApp(
+          home: UnsavedGuard(
+              key: guard,
+              child: Builder(builder: (c) {
+                UnsavedGuard.mark(c, true);
+                return const Text('cart');
+              }))));
+      await t.pump();
+      expect(t.takeException(), isNull);
+      expect(guard.currentState!.dirty, isTrue);
+    });
+
+    testWidgets('a long press on the round button reaches the page', (t) async {
+      var dial = 0;
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: GestureDetector(onLongPress: () => dial++, child: RoundFab(icon: Lucide.plus, tooltip: 'New sale', onPressed: () {}))))));
+      await t.longPress(find.byType(RoundFab));
+      await t.pumpAndSettle();
+      expect(dial, 1);
+    });
+
     testWidgets('closes at once when nothing was typed or it is only a search', (t) async {
       await open(t, form());
       await t.tap(find.byType(RoundClose));

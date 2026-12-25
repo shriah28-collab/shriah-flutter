@@ -313,6 +313,7 @@ class RoundFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
         message: tooltip,
+        triggerMode: TooltipTriggerMode.manual, // a long press opens the speed dial of the Shop page
         child: Container(
           width: 52,
           height: 52,

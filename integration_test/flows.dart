@@ -102,10 +102,13 @@ Future<void> _go(WidgetTester t, String route) async {
 
 /// Answers "Leave without saving?" with Leave.
 Future<bool> _leaveForm(WidgetTester t) async {
-  if (find.text('Leave without saving?').evaluate().isEmpty) return false;
-  await _tap(t, find.widgetWithText(FilledButton, 'Leave').last);
-  await _pump(t, 1);
-  return true;
+  for (final (ask, yes) in const [('Leave without saving?', 'Leave'), ('Discard unsaved changes?', 'Discard changes')]) {
+    if (find.text(ask).evaluate().isEmpty) continue;
+    await t.tap(find.text(yes).last, warnIfMissed: false);
+    await _pump(t, 2);
+    return true;
+  }
+  return false;
 }
 
 // ---- what this run makes is taken away again at the end ----
@@ -153,8 +156,7 @@ const _looks = [('bn', Size(320, 640)), ('ar', Size(390, 844)), ('bn', Size(390,
 
 /// Every page in Bengali and Arabic, on a small phone, a usual phone and a tablet: nothing may run out of its place.
 Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Shot shot) async {
-  final before = FlutterError.onError, dpr = t.view.devicePixelRatio, lang = I18n.instance.lang;
-  final wide = <String>{};
+  final dpr = t.view.devicePixelRatio, lang = I18n.instance.lang;
   for (final (l, size) in _looks) {
     final name = '${l}_${size.width.toInt()}';
     await I18n.instance.setLang(l);
@@ -162,16 +164,11 @@ Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Sh
     await _pump(t, 1);
     for (final r in adminRoutes) {
       await _step('look $name $r', () async {
-        wide.clear();
-        FlutterError.onError = (d) => d.toString().contains('overflowed') ? wide.add(d.exceptionAsString().split('\n').first) : before?.call(d);
         await _go(t, r);
         await _down(t);
-        FlutterError.onError = before;
         await shot(b, t, 'look_${name}_$r');
         if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
-        if (wide.isNotEmpty) throw wide.join(' / ');
       });
-      FlutterError.onError = before;
     }
   }
   t.view.resetPhysicalSize();
@@ -182,13 +179,23 @@ Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Sh
 Future<int> _count(String table) async => (await db.from(table).select('id')).length;
 
 Future<void> _step(String name, Future<void> Function() body) async {
+  final before = FlutterError.onError, crashes = <String>{};
+  FlutterError.onError = (d) {
+    final s = d.toString();
+    // The two known debug-only notes of the framework itself.
+    if (s.contains('_TabStyle widget cannot be marked') || s.contains('EXCEPTION CAUGHT BY WIDGET INSPECTOR')) return;
+    if (crashes.add(d.exceptionAsString().split('\n').first)) debugPrint('E2E CRASH in $name\n$s');
+  };
   try {
     await body();
+    if (crashes.isNotEmpty) throw 'crash: ${crashes.join(' / ')}';
     debugPrint('E2E OK   $name');
   } catch (e) {
     final texts = find.byType(Text).evaluate().map((x) => (x.widget as Text).data ?? '').where((x) => x.isNotEmpty).take(30).join(' | ');
     debugPrint('E2E FAIL $name: $e  — screen: $texts');
     failures.add('$name: $e');
+  } finally {
+    FlutterError.onError = before;
   }
 }
 
