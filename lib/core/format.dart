@@ -48,7 +48,7 @@ String fmtDate(dynamic v) {
 }
 
 /// "01 Dec 2026 → 31 Dec 2026"
-String fmtRange(dynamic from, dynamic to) => '${fmtDate(from)} → ${fmtDate(to)}';
+String fmtRange(dynamic from, dynamic to) => keepOrder('${plain(fmtDate(from))} → ${plain(fmtDate(to))}');
 
 String fmtDateTime(dynamic v) {
   final d = parseTs(v);

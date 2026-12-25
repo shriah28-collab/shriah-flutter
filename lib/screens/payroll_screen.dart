@@ -249,7 +249,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                               Text(
                                 [
-                                  '${tr('Basic')} ${num2(s['basic'])}',
+                                  '${tr('Salary')} ${num2(s['basic'])}',
                                   if (toNum(s['overtime_amount']) > 0) '${tr('Overtime')} ${num2(s['overtime_amount'])}',
                                   if (toNum(s['bonus']) > 0) '${tr('Bonus')} ${num2(s['bonus'])}',
                                   if (toNum(s['absent_days']) > 0) '${tr('Absent days')} ${toNum(s['absent_days'])}',

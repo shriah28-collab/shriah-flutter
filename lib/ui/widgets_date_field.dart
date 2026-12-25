@@ -35,6 +35,7 @@ class DateField extends StatelessWidget {
                 child: FitText(d == null ? '—' : fmtDate(ymd(d)), style: TextStyle(fontSize: 15, color: AppColors.foreground)),
               ),
             ),
+            const SizedBox(width: 4),
             Icon(Lucide.calendar, size: 15, color: AppColors.foreground),
           ]),
         ),
