@@ -28,7 +28,7 @@ final _arabic = RegExp(r'[؀-ۿ]');
 
 /// Text that flips to RTL when it contains Arabic.
 pw.Widget ptext(String s, {double size = 9, bool bold = false, PdfColor? color, pw.TextAlign? align}) => pw.Text(
-      s,
+      plain(s),
       textDirection: _arabic.hasMatch(s) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
       textAlign: align,
       style: pw.TextStyle(fontSize: size, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, color: color),
@@ -167,7 +167,7 @@ Future<void> shareExcel(String fileName, Map<String, List<List<Object?>>> sheets
               ? xl.TextCellValue('')
               : c is num
                   ? (c is int ? xl.IntCellValue(c) : xl.DoubleCellValue(c.toDouble()))
-                  : xl.TextCellValue('$c'),
+                  : xl.TextCellValue(plain('$c')),
       ]);
     }
     i++;

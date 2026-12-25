@@ -435,6 +435,28 @@ void main() {
     expect(missing, isEmpty);
   });
 
+  test('I18N-01 texts that reach the screen through a list or a parameter are translated too', () {
+    final known = {
+      for (final f in ['assets/i18n.tsv', 'test/fixtures/english_only.txt'])
+        for (final l in File(f).readAsLinesSync()) l.split('\t').first.trim().toLowerCase(),
+    };
+    const own = ['/logic/', 'rba_registry', 'payslip_pdf', 'zatca', 'offline', 'core/log', 'export_kit', 'config.dart', 'share_auth'];
+    final literal = RegExp(r"(?<![\w)\]r])'((?:[^'\\]|\\.)*)'"), missing = <String>{};
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart') && !own.any(f.path.contains))) {
+      for (final line in f.readAsLinesSync().map((l) => l.trim())) {
+        if (line.startsWith('//') || line.toLowerCase().contains('pdf') || RegExp(r'logError\(|RegExp\(|DateFormat\(|pw\.').hasMatch(line)) continue;
+        for (final m in literal.allMatches(line)) {
+          final t = m[1]!.replaceAll(r"\'", "'").trim(), before = line.substring(m.start < 26 ? 0 : m.start - 26, m.start);
+          if (t.contains(r'$') || !RegExp(r'^([A-Z][A-Za-z]{2}|[A-Z] [a-z])').hasMatch(t) || known.contains(t.toLowerCase())) continue;
+          if (RegExp(r'[{}<>=_;/]|\.dart|^[A-Z][a-zA-Z]+\d*$').hasMatch(t) && !RegExp(r'^[A-Z][a-z]+$').hasMatch(t)) continue;
+          if (RegExp(r'fontFamily|Family: |Key\(|\[$|case |== |!= ').hasMatch(before)) continue;
+          missing.add('$t   (${f.path})');
+        }
+      }
+    }
+    expect(missing, isEmpty);
+  });
+
   test('A11Y-02 every icon button has a name', () {
     final odd = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {

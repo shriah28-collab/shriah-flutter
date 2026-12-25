@@ -29,7 +29,12 @@ class DateField extends StatelessWidget {
           decoration:
               BoxDecoration(color: AppColors.soft.withValues(alpha: .7), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
           child: Row(children: [
-            Expanded(child: Text(d == null ? '—' : fmtDate(ymd(d)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15))),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FitText(d == null ? '—' : fmtDate(ymd(d)), style: TextStyle(fontSize: 15, color: AppColors.foreground)),
+              ),
+            ),
             Icon(Lucide.calendar, size: 15, color: AppColors.foreground),
           ]),
         ),

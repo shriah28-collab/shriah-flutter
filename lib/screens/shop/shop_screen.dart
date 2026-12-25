@@ -1,5 +1,6 @@
 // Port of src/routes/_app/shop.tsx (list, summary cards, filters, detail).
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

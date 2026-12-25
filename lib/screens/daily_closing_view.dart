@@ -644,7 +644,7 @@ class _DailyClosingScreenState extends State<DailyClosingScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(fmtDate(c['closing_date']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                   const SizedBox(height: 2),
-                  Text('Exp ${num2(c['expected_cash'])} · Cnt ${num2(c['counted_cash'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text('${tr('Expected')} ${num2(c['expected_cash'])} · ${tr('Counted')} ${num2(c['counted_cash'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               Text('${toNum(c['difference']) > 0.01 ? '+' : ''}${num2(c['difference'])}',

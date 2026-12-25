@@ -574,14 +574,19 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             const SizedBox(height: 6),
             Text(tr('Per-shop summary').toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: AppColors.muted)),
             const SizedBox(height: 8),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.76, // 0.78 left the card a hair too short on some phones (overflow by 0.002 px)
-              children: [for (final s in d.shops) _summaryCard(s, pos, b)],
+            LayoutBuilder(
+              builder: (context, box) => GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  // Never lower than its lines need, also on a narrow phone or with a bigger text size.
+                  mainAxisExtent: math.max((box.maxWidth - 10) / 2 / .76, 90 + MediaQuery.textScalerOf(context).scale(112)),
+                ),
+                children: [for (final s in d.shops) _summaryCard(s, pos, b)],
+              ),
             ),
           ],
           if (shopFilter != 'all')
@@ -787,7 +792,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
               Text(num2(t.simpleExpense), style: const TextStyle(fontSize: 13, color: Color(0xFFF43F5E))),
             ]),
             const SizedBox(height: 6),
-            Text(last != null ? '${tr('Last activity')} · $last' : tr('No activity'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(last != null ? '${tr('Last activity')} · ${fmtDate(last)}' : tr('No activity'), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         ),
       );
@@ -818,7 +823,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(tr(label).toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .5, color: fg.withValues(alpha: .8))),
-          Text(signedMoney(v, whole: !bank),
+          Text(signedMoney(v),
               maxLines: 1, style: TextStyle(fontSize: small ? 11.5 : 14, fontWeight: FontWeight.w800, color: neg && bank ? const Color(0xFFF97316) : fg)),
         ]),
       );
@@ -933,7 +938,7 @@ class _ShopScreenState extends State<ShopScreen> with ReloadOnShow {
             box('Expected Bank Balance', expectedBank, const Color(0xFF0D9488), const Color(0xFFF97316), 13),
           ],
           const SizedBox(height: 6),
-          Text(last != null ? '${tr('Last activity')} · $last' : tr('No activity'),
+          Text(last != null ? '${tr('Last activity')} · ${fmtDate(last)}' : tr('No activity'),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ]),
       ),

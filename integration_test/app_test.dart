@@ -103,16 +103,22 @@ void main() {
     await pumpFor(t, const Duration(seconds: 5));
     expect(AppSession.instance.user, isNull, reason: 'wrong password must not sign in');
 
+    String? cashier;
     for (final user in ['admin', 'cashier', 'wholesaler', 'purchaser', 'verifier']) {
       await login(t, user);
       expect(AppSession.instance.access, isNotNull, reason: '$user access loaded');
       await shot(binding, t, '${user}_01_home');
-      if (user == 'admin' || user == 'cashier') await rememberNewest();
+      if (user == 'admin') await rememberNewest();
+      if (user == 'cashier') cashier = AppSession.instance.user!.id;
       await runFlows(binding, t, user, shot);
       if (user == 'admin') await runLooks(binding, t, shot);
-      if (user == 'admin' || user == 'cashier') await cleanUp();
+      if (user == 'admin') await cleanUp();
       await logout(t);
     }
+    // A cashier may not delete, so the owner takes away what the cashier made.
+    await login(t, 'admin');
+    await cleanUp(by: cashier);
+    await logout(t);
     FlutterError.onError = origOnError;
     expect(failures, isEmpty, reason: failures.join('\n'));
   });

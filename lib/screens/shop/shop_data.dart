@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../logic/shop_totals.dart';
 import '../../ui/load_state.dart';
+import '../../core/i18n.dart';
 
 const shopKinds = ['sale', 'purchase', 'expense', 'withdraw'];
 
@@ -132,9 +133,9 @@ String rangeLabel(String kind, ({String from, String to}) b) {
     case 'month':
       return 'This Month';
   }
-  if (b.from.isNotEmpty && b.to.isNotEmpty) return '${b.from} → ${b.to}';
-  if (b.from.isNotEmpty) return 'From ${b.from}';
-  if (b.to.isNotEmpty) return 'Until ${b.to}';
+  if (b.from.isNotEmpty && b.to.isNotEmpty) return fmtRange(b.from, b.to);
+  if (b.from.isNotEmpty) return '${tr('From')} ${fmtDate(b.from)}';
+  if (b.to.isNotEmpty) return '${tr('Until')} ${fmtDate(b.to)}';
   return 'Custom';
 }
 

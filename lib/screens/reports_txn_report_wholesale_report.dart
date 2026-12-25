@@ -78,7 +78,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
           ..sort((a, b) => (b['total'] as double).compareTo(a['total'] as double));
         return _WsData(
             'Customer Sales',
-            '$f → $t',
+            fmtRange(f, t),
             [
               ('Total Sales', sumSar(arr.map((x) => x['total']))),
               ('Received', sumSar(arr.map((x) => x['paid']))),
@@ -115,7 +115,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
           r0['inv'] += 1;
         }
         final arr = m.entries.toList()..sort((a, b) => (b.value['total'] as double).compareTo(a.value['total'] as double));
-        return _WsData('Supplier Purchase', '$f → $t', [('Total Purchases', arr.fold<double>(0, (s, x) => s + x.value['total']))],
+        return _WsData('Supplier Purchase', fmtRange(f, t), [('Total Purchases', arr.fold<double>(0, (s, x) => s + x.value['total']))],
             count: ('Suppliers', arr.length),
             headers: const ['Supplier', 'Invoices', 'Total'],
             tones: [AppColors.primary],
@@ -144,7 +144,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
         }
         final arr = m.values.where((x) => x['qty'] > 0).toList()..sort((a, b) => (b['sale'] as double).compareTo(a['sale'] as double));
         final sale = arr.fold<double>(0, (s, x) => s + x['sale']), cost = arr.fold<double>(0, (s, x) => s + x['cost']);
-        return _WsData('Product Sales', '$f → $t', [('Sale Value', sale), ('Cost Value', cost), ('Profit', sale - cost)],
+        return _WsData('Product Sales', fmtRange(f, t), [('Sale Value', sale), ('Cost Value', cost), ('Profit', sale - cost)],
             headers: const ['Product', 'Qty', 'Sale', 'Cost', 'Profit'],
             tones: [AppColors.primary, AppColors.warning, AppColors.success],
             hint: 'Search product…',
@@ -178,7 +178,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
         final d = await fetchProfit(f, t);
         final sum = sumProfit(d.days, d.expenses);
         final days = [...d.days]..sort((a, b) => '${b['day']}'.compareTo('${a['day']}'));
-        return _WsData('Wholesale Profit', '$f → $t', [
+        return _WsData('Wholesale Profit', fmtRange(f, t), [
           ('Total Sale', sum.revenue),
           ('Total Cost', sum.cost),
           ('Gross Profit', sum.gross),
@@ -211,7 +211,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
         final pin = moneyIn(rows(r[0])), pout = moneyOut(rows(r[0]));
         final dueAdded = rows(r[1]).where((s) => s['status'] != 'cancelled').fold<double>(0, (s, x) => s + toNum(x['due_amount']));
         final pays = rows(r[0])..sort((a, b) => '${b['txn_date']}'.compareTo('${a['txn_date']}'));
-        return _WsData('Payments', '$f → $t', [('Payment In', pin), ('Payment Out', pout), ('New Dues', dueAdded)],
+        return _WsData('Payments', fmtRange(f, t), [('Payment In', pin), ('Payment Out', pout), ('New Dues', dueAdded)],
             headers: const ['Date', 'Customer', 'Type', 'Method', 'Amount'],
             rightFrom: 4,
             tones: [AppColors.success, AppColors.danger, AppColors.warning],
@@ -262,7 +262,7 @@ class _WholesaleReportState extends State<WholesaleReport> {
           for (final x in rows(r[2])) ['${x['txn_date']}', paymentMeaning(x['kind'], x['method']).label, '', '', toNum(x['amount'])],
         ]..sort((a, b) => '${b[0]}'.compareTo('${a[0]}'));
         bool gone(Map x) => x['is_deleted'] == true;
-        return _WsData('Activity', '$f → $t', const [],
+        return _WsData('Activity', fmtRange(f, t), const [],
             counts: [
               ('Sales', sales.where((x) => !gone(x)).length),
               ('Purchases', buys.where((x) => !gone(x)).length),

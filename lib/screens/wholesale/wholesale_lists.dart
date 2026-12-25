@@ -176,7 +176,7 @@ class _RecentEntriesState extends State<RecentEntries> {
         },
     };
     final t = DateTime.tryParse('${e['at']}')?.toUtc().add(const Duration(hours: 3));
-    final when = t == null ? '' : '${DateFormat('dd MMM').format(t)} ${DateFormat('HH:mm').format(t)}';
+    final when = t == null ? '' : keepOrder(DateFormat('dd MMM HH:mm').format(t));
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {

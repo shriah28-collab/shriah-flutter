@@ -61,7 +61,7 @@ class _TxnReportState extends State<TxnReport> {
       const SizedBox(height: 4),
       ExportBar(RepExport(
           'Transactions Report',
-          '${widget.from} → ${widget.to} · ${list.length} txns',
+          '${fmtRange(widget.from, widget.to)} · ${list.length} txns',
           [('Total Cash In', cin), ('Total Cash Out', cout), ('Net Balance', cin - cout)],
           const ['Date', 'Type', 'Category', 'Sub-category', 'Shop', 'Source', 'Notes', 'Amount'],
           [
@@ -184,7 +184,7 @@ class _EmployeeReportState extends State<EmployeeReport> {
       const SizedBox(height: 4),
       ExportBar(RepExport(
           'Employee Report',
-          '${widget.from} → ${widget.to} · ${empRows.length} employees',
+          '${fmtRange(widget.from, widget.to)} · ${empRows.length} employees',
           [('Total Given', given), ('Total Received', received), ('Total Outstanding', outstanding)],
           const ['Employee', 'Shop', 'Entries', 'Given', 'Received', 'Balance'],
           [
@@ -289,7 +289,7 @@ class _EmployeeReportState extends State<EmployeeReport> {
               subtitleSecondary: shop,
               amount: sar(bal > 0 ? bal : 0),
               amountLabel: 'Outstanding',
-              date: '${widget.from} → ${widget.to}',
+              date: fmtRange(widget.from, widget.to),
               badge: bal > 0
                   ? 'OUTSTANDING'
                   : bal < 0

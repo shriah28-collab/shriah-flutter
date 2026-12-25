@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:intl/intl.dart';
 
+import 'i18n.dart';
+
 final _money = NumberFormat('#,##0.00', 'en_US');
 final _whole = NumberFormat('#,##0', 'en_US');
 
@@ -33,20 +35,24 @@ DateTime? parseTs(dynamic v) {
   return d.toUtc().add(const Duration(hours: 3));
 }
 
+/// "25 Dec 2026" in an Arabic line would read "Dec 2026 25": the marks keep it together. [plain] takes them out again.
+String keepOrder(String s) => I18n.instance.isRtl ? '\u2066$s\u2069' : s;
+
+/// For paper and files, where the marks would be printed as boxes.
+String plain(String s) => s.replaceAll(RegExp('[\u2066\u2069]'), '');
+
 String fmtDate(dynamic v) {
   if (v == null) return '';
-  final s = v.toString();
-  if (s.length == 10) {
-    final d = DateTime.tryParse(s);
-    return d == null ? s : DateFormat('dd MMM yyyy').format(d);
-  }
-  final d = parseTs(s);
-  return d == null ? s : DateFormat('dd MMM yyyy').format(d);
+  final s = v.toString(), d = s.length == 10 ? DateTime.tryParse(s) : parseTs(s);
+  return d == null ? s : keepOrder(DateFormat('dd MMM yyyy').format(d));
 }
+
+/// "01 Dec 2026 → 31 Dec 2026"
+String fmtRange(dynamic from, dynamic to) => '${fmtDate(from)} → ${fmtDate(to)}';
 
 String fmtDateTime(dynamic v) {
   final d = parseTs(v);
-  return d == null ? '' : DateFormat('dd MMM yyyy, hh:mm a').format(d);
+  return d == null ? '' : keepOrder(DateFormat('dd MMM yyyy, hh:mm a').format(d));
 }
 
 String ymd(DateTime d) => DateFormat('yyyy-MM-dd').format(d);

@@ -135,9 +135,9 @@ Future<void> rememberNewest() async {
   }
 }
 
-/// Only rows this user made since then. Entries go to the recycle bin, as when a person deletes them.
-Future<void> cleanUp() async {
-  final me = AppSession.instance.user!.id;
+/// Only rows this user (or [by]) made since then. Entries go to the recycle bin, as when a person deletes them.
+Future<void> cleanUp({String? by}) async {
+  final me = by ?? AppSession.instance.user!.id;
   for (final table in _newest.keys) {
     await _step('clean up $table', () async {
       if (_soft.contains(table)) {
@@ -168,6 +168,11 @@ Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Sh
         await _down(t);
         // The emulator screen is 320 wide: a picture of another size waits for ever.
         if (size.width == 320) await shot(b, t, 'look_${name}_$r');
+        if (l != 'en') {
+          // Known words that are on the screen in English: a missing tr(), or data typed in English.
+          final en = {for (final x in find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.trim() ?? '')) if (x.length > 2 && tr(x) != x) x};
+          if (en.isNotEmpty) debugPrint('E2E ENGLISH $name $r: ${en.take(12).join(' | ')}');
+        }
         if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
       });
     }

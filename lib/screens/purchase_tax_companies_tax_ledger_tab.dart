@@ -239,7 +239,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                                 sharePdf(
                                         'tax-ledger-$f-$t.pdf',
                                         [
-                                          pdfHeader('Purchase Tax Ledger', subtitle: '$f → $t'),
+                                          pdfHeader('Purchase Tax Ledger', subtitle: fmtRange(f, t)),
                                           pdfTable([
                                             'Date',
                                             'Company',
@@ -319,7 +319,7 @@ class _TaxLedgerTabState extends State<TaxLedgerTab> {
                               onTap: () {
                                 Navigator.pop(c);
                                 final b = StringBuffer(
-                                    '*Purchase Tax Ledger* $f → $t\nBefore tax: ${fsar(net)}\nInput VAT: ${fsar(vat)}\nAfter tax: ${fsar(gross)}\n\n');
+                                    '*Purchase Tax Ledger* ${fmtRange(f, t)}\nBefore tax: ${fsar(net)}\nInput VAT: ${fsar(vat)}\nAfter tax: ${fsar(gross)}\n\n');
                                 for (final r in list) {
                                   b.writeln(
                                       '${r['entry_date']} · ${(r['purchaser_companies'] as Map?)?['name'] ?? '—'} · Inv ${r['invoice_no'] ?? '—'} · VAT ${fsar(r['vat_halalas'])} · ${fsar(r['gross_halalas'])}');

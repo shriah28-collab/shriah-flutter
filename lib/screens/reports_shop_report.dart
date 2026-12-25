@@ -19,7 +19,7 @@ class _ShopReportState extends State<ShopReport> {
   @override
   Widget build(BuildContext context) {
     final d = widget.d;
-    final range = '${widget.from} → ${widget.to}';
+    final range = fmtRange(widget.from, widget.to);
     final erp = d.shops.where((s) => s['shop_type'] != 'simple_cash').map((s) => '${s['id']}').toSet();
     final one = shopIds.length == 1 ? d.shops.where((s) => '${s['id']}' == shopIds.first).firstOrNull : null;
     final simpleOne = one?['shop_type'] == 'simple_cash';

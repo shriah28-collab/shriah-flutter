@@ -201,7 +201,7 @@ class _ProfitSummaryScreenState extends State<ProfitSummaryScreen> {
       final y = int.parse(month.substring(0, 4)), m = int.parse(month.substring(5, 7));
       return (ymd(DateTime(y, m, 1)), ymd(DateTime(y, m + 1, 0)), '${_months[m - 1]} $y');
     }
-    return (cFrom, cTo, '$cFrom → $cTo');
+    return (cFrom, cTo, fmtRange(cFrom, cTo));
   }
 
   Future<void> _generate() async {

@@ -360,7 +360,7 @@ class _DayViewState extends State<_DayView> {
                                   e['entry_type'] == 'purchase' ? 'Purchase' : 'Cash Received',
                                   '${(e['purchaser_companies'] as Map?)?['name'] ?? '—'}',
                                   '${e['invoice_no'] ?? ''}',
-                                  '${e['payment_type'] ?? ''}'.toUpperCase(),
+                                  tr('${e['payment_type'] ?? ''}'.toUpperCase()),
                                   fsar(e['gross_halalas']),
                                   '${e['status']}'
                                 ],
@@ -498,9 +498,9 @@ class _DayViewState extends State<_DayView> {
                   [
                     _clock(e['created_at']),
                     if (!cashIn) ...[
-                      '${e['payment_type'] ?? ''}'.toUpperCase(),
+                      tr('${e['payment_type'] ?? ''}'.toUpperCase()),
                       tr(_treat[e['vat_treatment']] ?? ''),
-                      if (e['invoice_no'] != null) 'Inv ${e['invoice_no']}',
+                      if (e['invoice_no'] != null) '${tr('Invoice')} ${e['invoice_no']}',
                       if (e['recoverable'] == false && toNum(e['vat_halalas']) > 0) tr('Non-recoverable')
                     ],
                   ].join(' · '),
@@ -581,7 +581,7 @@ class _DayViewState extends State<_DayView> {
             Text(fsar(e['gross_halalas']), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Wrap(spacing: 5, runSpacing: 5, children: [
-              if (purchase && e['payment_type'] != null) TonePill('${e['payment_type']}'.toUpperCase(), AppColors.primary, filled: true),
+              if (purchase && e['payment_type'] != null) TonePill(tr('${e['payment_type']}'.toUpperCase()), AppColors.primary, filled: true),
               TonePill(tr(st), _statusColor(st), filled: true),
               if (purchase) TonePill(tr(_treat[e['vat_treatment']] ?? ''), AppColors.muted, filled: true),
               if (d.locked) TonePill(tr('Day locked'), AppColors.muted, filled: true, icon: Lucide.lock),

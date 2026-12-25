@@ -1,7 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shriah_erp/core/format.dart';
+import 'package:shriah_erp/core/i18n.dart';
 
 void main() {
+  test('UI-05 a date stays in order in an Arabic line, and paper gets it without marks', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    expect(fmtDate('2026-12-25'), '25 Dec 2026');
+    await I18n.instance.setLang('ar');
+    expect(fmtDate('2026-12-25'), '\u206625 Dec 2026\u2069');
+    expect(plain(fmtRange('2026-12-01', '2026-12-31')), '01 Dec 2026 → 31 Dec 2026');
+    await I18n.instance.setLang('en');
+  });
   test('toNum', () {
     expect(toNum('12.5'), 12.5);
     expect(toNum(null), 0);

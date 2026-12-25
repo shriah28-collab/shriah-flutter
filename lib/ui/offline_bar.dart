@@ -206,7 +206,7 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
                         await _load();
                       },
                 icon: q.downloading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.download),
-                label: Text(q.downloading ? '${tr('Downloading')}… ${q.downloadStep ?? ''}' : tr(last == null ? 'Download for offline' : 'Download again')),
+                label: Text(q.downloading ? '${tr('Downloading')}… ${tr(_partName(q.downloadStep ?? ''))}' : tr(last == null ? 'Download for offline' : 'Download again')),
               ),
             ]),
           );
@@ -320,3 +320,13 @@ class _ItemCard extends StatelessWidget {
         ]),
       );
 }
+
+/// What is being downloaded, in words people know instead of the table name.
+String _partName(String table) => switch (table.split('_').first) {
+      'shop' || 'cashiers' || 'entry' => 'Shop',
+      'pos' || 'wholesale' || 'invoice' || 'sales' => 'Wholesale',
+      'employee' || 'employees' => 'Employees',
+      'price' => 'Price Compare',
+      'vault' => 'Company Vault',
+      _ => 'Company',
+    };

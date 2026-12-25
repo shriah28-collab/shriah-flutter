@@ -83,7 +83,7 @@ class _CartLineState extends State<_CartLine> {
                       margin: const EdgeInsets.only(left: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                       decoration: BoxDecoration(color: green.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
-                      child: Text('${_s(l.freeQty)} FREE', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.success)),
+                      child: Text('${_s(l.freeQty)} ${tr('Free')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.success)),
                     ),
                 ]),
                 if (widget.showCost && l.cost > 0)

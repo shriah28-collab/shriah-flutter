@@ -206,7 +206,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
             ],
             const SizedBox(height: 6),
             Row(children: [
-              Expanded(child: Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
+              Expanded(child: Text('${tr('Showing')} ${fmtRange(p.from, p.to)}', style: TextStyle(fontSize: 12, color: AppColors.muted))),
               if (mode != 'custom')
                 TextButton(
                   key: const Key('aa-anchor'),
@@ -281,7 +281,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _eyebrow(strip.$1, color: AppColors.primary),
-                    Text('${p.from} → ${p.to} · ${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}',
+                    Text('${fmtRange(p.from, p.to)} · ${shown.length} ${tr(shown.length == 1 ? 'entry' : 'entries')}',
                         style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   ]),
                 ),
@@ -337,7 +337,7 @@ class _AhsanAccountScreenState extends State<AhsanAccountScreen> {
               const SizedBox(height: 3),
               Row(children: [
                 Flexible(
-                    child: Text('${ahsanDayLabel('${r['txn_date']}')}${note.isEmpty ? '' : ' · $note'}',
+                    child: Text('${keepOrder(ahsanDayLabel('${r['txn_date']}'))}${note.isEmpty ? '' : ' · $note'}',
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
                 if (file.isNotEmpty)
                   InkWell(

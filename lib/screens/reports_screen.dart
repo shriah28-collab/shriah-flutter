@@ -334,7 +334,7 @@ class AllReport extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ExportBar(RepExport(
           'Master Summary',
-          '$from → $to',
+          fmtRange(from, to),
           summary,
           const ['Date', 'Kind', 'Detail', 'Amount'],
           [

@@ -365,7 +365,7 @@ String _ago(dynamic v) {
   if (h < 24) return '$h h ago';
   final d = (h / 24).round();
   if (d < 7) return '$d day${d == 1 ? '' : 's'} ago';
-  return fmtDate(v).substring(0, 6);
+  return plain(fmtDate(v)).split(' ').take(2).join(' ');
 }
 
 bool _online(dynamic v) {

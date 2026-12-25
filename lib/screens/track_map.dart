@@ -340,7 +340,15 @@ class _TrackMapState extends State<TrackMap> {
               ),
             ),
         ]),
-        const fm.SimpleAttributionWidget(source: Text('OpenStreetMap'), alignment: Alignment.bottomLeft),
+        // Short, so the buttons on the right never lie over it.
+        Align(
+          alignment: Alignment.bottomLeft,
+          child: Container(
+            color: const Color(0xCCFFFFFF),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: const Text('© OpenStreetMap', textDirection: TextDirection.ltr, style: TextStyle(fontSize: 10, color: Color(0xFF334155))),
+          ),
+        ),
       ],
     );
   }

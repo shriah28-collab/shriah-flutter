@@ -248,7 +248,13 @@ class _PayrollScreenState extends State<PayrollScreen> {
                               Text('${s['employee_name']}',
                                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                               Text(
-                                'Basic ${num2(s['basic'])}${toNum(s['overtime_amount']) > 0 ? ' · OT ${num2(s['overtime_amount'])}' : ''}${toNum(s['bonus']) > 0 ? ' · Bonus ${num2(s['bonus'])}' : ''}${toNum(s['absent_days']) > 0 ? ' · Absent ${num2(s['absent_days'])}d' : ''}${toNum(s['advance_deduction']) > 0 ? ' · Adv −${num2(s['advance_deduction'])}' : ''}',
+                                [
+                                  '${tr('Basic')} ${num2(s['basic'])}',
+                                  if (toNum(s['overtime_amount']) > 0) '${tr('Overtime')} ${num2(s['overtime_amount'])}',
+                                  if (toNum(s['bonus']) > 0) '${tr('Bonus')} ${num2(s['bonus'])}',
+                                  if (toNum(s['absent_days']) > 0) '${tr('Absent days')} ${toNum(s['absent_days'])}',
+                                  if (toNum(s['advance_deduction']) > 0) '${tr('Advance')} −${num2(s['advance_deduction'])}',
+                                ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -280,7 +286,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                               : () async {
                                   final pend = g.value.where((s) => s['status'] == 'pending').toList();
                                   if (!await confirm(context, 'Mark ${pend.length} paid?',
-                                      message: '${g.key}: ${sar(cashToPay(pend))} cash. ${tr('Advances are deducted.')}')) {
+                                      message: '${g.key}: ${sar(cashToPay(pend))} ${tr('cash')}. ${tr('Advances are deducted.')}')) {
                                     return;
                                   }
                                   await _rpc('payroll_mark_paid', {'_ids': pend.map((s) => s['id']).toList(), '_method': 'cash'}, (n) => '$n marked paid');

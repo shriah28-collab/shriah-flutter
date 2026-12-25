@@ -290,7 +290,7 @@ class _AllWalletsState extends State<AllWallets> {
     try {
       if (how == 'pdf') {
         await sharePdf('employee-wallet-$from-$to.pdf', [
-          pdfHeader('Employee Wallet Report', subtitle: '$from → $to'),
+          pdfHeader('Employee Wallet Report', subtitle: fmtRange(from, to)),
           pdfTable([
             'Date',
             'Employee',
@@ -341,7 +341,7 @@ class _AllWalletsState extends State<AllWallets> {
           ],
         });
       } else {
-        final b = StringBuffer('*Employee Wallet Report*\n$from → $to\n\n');
+        final b = StringBuffer('*Employee Wallet Report*\n${fmtRange(from, to)}\n\n');
         for (final r in list) {
           b.writeln(
               '${r['txn_date']} · ${nameOf(r['employee_id'])} · ${r['kind'] == 'deposit' ? 'Deposit' : (r['category'] ?? 'Expense')} · SAR ${xMoney(r['amount'])}');

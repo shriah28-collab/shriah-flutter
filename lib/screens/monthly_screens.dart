@@ -253,7 +253,7 @@ class _MonthlySnapshotScreenState extends State<MonthlySnapshotScreen> {
                       const SizedBox(height: 2),
                       Text('${tr('Saved')} ${fmtDate(s['created_at'])}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       const SizedBox(height: 3),
-                      Text('Invest: ${sar(co['total_invest'])}  ·  WH: ${sar(co['wholesale_value'])}',
+                      Text('${tr('Total Invest')}: ${sar(co['total_invest'])}  ·  ${tr('Wholesale')}: ${sar(co['wholesale_value'])}',
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                     ]),
                   ),

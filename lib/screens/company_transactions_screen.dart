@@ -148,7 +148,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                     Expanded(child: DateField(label: 'To', value: ct, onChanged: (v) => setState(() => ct = v))),
                   ]),
                 const SizedBox(height: 6),
-                Text('${tr('Showing')} ${p.from} → ${p.to}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${tr('Showing')} ${fmtRange(p.from, p.to)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             tinted(
@@ -184,7 +184,7 @@ class _CompanyTransactionsScreenState extends State<CompanyTransactionsScreen> {
                   ],
                 ]),
                 const SizedBox(height: 6),
-                Text('${tr('Coming Soon')} · ${p.from} → ${p.to}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('${tr('Coming Soon')} · ${fmtRange(p.from, p.to)}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
             tinted(
