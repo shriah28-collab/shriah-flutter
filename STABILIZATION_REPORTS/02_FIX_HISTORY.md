@@ -31,9 +31,21 @@
 | `6e14d70` | 25 Dec 02:20 | Braces around one-line ifs [debug] [apk] [aab] |
 | `c3892e9` | 25 Dec 02:38 | Full backup with a restore check (REL-05), Saudi time in two more places (FUN-19) |
 | `55de61b` | 25 Dec 02:42 | Salary total: a minus of one employee no longer lowers what must be paid (MON-09) |
+| `2058e21` | 25 Dec 02:45 | Stabilization reports: tracker, history, migration, backup, blocked list [e2e] |
+| `e262f33` | 25 Dec 03:04 | Fix what the emulator found: closing a sale closed the page below, Ahsan Account did not open, cart report during build, long press on the shop button [e2e] |
+| `93da0fb` | 25 Dec 03:39 | Two rows that left the screen in Bengali on a 320 px phone; pictures only at the emulator's own size [e2e] |
+| `fca3506` | 25 Dec 04:36 | Found on the screenshots: 390 texts translated, dates in order in Arabic, whole dates and button texts, map name free of buttons, shop card high enough [fix] |
+| `cdc1275` | 25 Dec 04:39 | Format [e2e] |
+| `e0021d4` | 25 Dec 04:46 | Repeat the emulator run, the build server had no network [e2e] |
+| `64d4019` | 25 Dec 05:39 | Arabic date range in one piece, salary word, room beside the calendar icon [debug] [apk] [aab] |
 
 ## নিজের ভুল, পরে ধরা পড়ে ঠিক করা
 
+- **বিক্রি এডিট করে বন্ধ করলে নিচের পেজও বন্ধ হয়ে কালো পর্দা আসত।** Emulator-এ ধরা পড়ে, ঠিক, Widget টেস্ট আছে।
+- **Ahsan Account পেজ খুলত না** (তারিখ বদলানোর ভুল)। Emulator-এ ধরা পড়ে, ঠিক।
+- দোকানের + বোতামে চেপে ধরলে Purchase/Withdraw/Expense মেনু আসত না। ঠিক, টেস্ট আছে।
+- POS খোলার সময় Debug-এ ত্রুটি আসত। ঠিক, টেস্ট আছে।
+- "সব লেখার অনুবাদ আছে" আগে লেখা ছিল, আসলে ৩৮৬টি বাকি ছিল। এখন আছে, আর নতুন টেস্ট এমন লেখাও ধরে।
 - **MON-09** আগে "কোডে করা" লেখা ছিল, আসলে বাকি ছিল। শেষ যাচাইয়ে ধরা পড়ে, এখন টেস্টসহ ঠিক।
 - Daily Closing, Invoice ও Website settings সেভ করার পরও "Leave without saving?" আসত। ঠিক, Widget টেস্ট আছে।
 - ভাষা বদলালে খোলা রাখা পেজ আগের ভাষায় থাকত। ঠিক।

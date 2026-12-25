@@ -1,29 +1,29 @@
 # ১১৭ সমস্যার তালিকা
 
-- ✅ **Verified** (৬৫): টেস্টে প্রমাণিত (অ্যাপের টেস্ট, বা LIVE ও TEST-এর নিয়মের লোকাল কপিতে)।
-- 🟦 **Fixed** (৪০): কোডে ঠিক, build পাস। ওই কাজটা এখনও ফোনে বা TEST-এ চালিয়ে দেখা হয়নি।
+- ✅ **Verified** (৭১): টেস্টে প্রমাণিত (অ্যাপের টেস্ট, বা LIVE ও TEST-এর নিয়মের লোকাল কপিতে)।
+- 🟦 **Fixed** (৩৬): কোডে ঠিক, build পাস। ওই কাজটা এখনও ফোনে বা TEST-এ চালিয়ে দেখা হয়নি।
 - 🟨 **In Progress** (৫): একটা অংশ শেষ, বাকিটা লেখা আছে।
-- ⛔ **Blocked** (৭): মালিকের কিছু লাগবে।
+- ⛔ **Blocked** (৫): মালিকের কিছু লাগবে।
 
-**LIVE-এ এর একটাও চালু হয়নি।** TEST ডাটাবেসে শুধু SEC-01 ও SEC-04-এর প্রথম অংশ বসেছে।
+**LIVE-এ এর একটাও চালু হয়নি।** TEST ডাটাবেসে শুধু প্রথম ছোট অংশ বসেছে।
 
 | ID | সমস্যা | Priority | Status | Commit |
 |---|---|---|---|---|
-| SEC-01 | ডাটাবেসের একটি খোলা দরজা | P0 | ✅ Verified | প্রজেক্ট ডক |
-| SEC-02 | ওয়েবসাইট অর্ডারের মান যাচাই | P0 | ✅ Verified | প্রজেক্ট ডক |
-| SEC-03 | সাইনিং key-র সুরক্ষা | P1 | ⛔ Blocked | 25518c6 |
-| SEC-04 | পদ বদলানোর অনুমতি | P1 | ✅ Verified | প্রজেক্ট ডক |
-| SEC-05 | পাসওয়ার্ড রাখার নিয়ম | P1 | ✅ Verified | 25518c6 |
-| SEC-06 | ইতিহাস মোছার অনুমতি | P1 | ✅ Verified | 25518c6 |
+| SEC-01 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P0 | ✅ Verified | প্রজেক্ট ডক |
+| SEC-02 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P0 | ✅ Verified | প্রজেক্ট ডক |
+| SEC-03 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P1 | ⛔ Blocked | 25518c6 |
+| SEC-04 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P1 | ✅ Verified | প্রজেক্ট ডক |
+| SEC-05 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P1 | ✅ Verified | 25518c6 |
+| SEC-06 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P1 | ✅ Verified | 25518c6 |
 | SEC-07 | আপডেট ফাইলের উৎস | P1 | ✅ Verified | 25518c6 |
-| SEC-08 | নিয়ম লোড না হলে কী হবে | P1 | 🟦 Fixed | 25518c6 |
-| SEC-09 | ফোনে লগইন রাখার জায়গা | P2 | 🟦 Fixed | 25518c6 |
-| SEC-10 | snapshot ফাইলের অনুমতি | P2 | ✅ Verified | প্রজেক্ট ডক |
-| SEC-11 | function-এর অনুমতি ও পাসওয়ার্ড যাচাই | P2 | ⛔ Blocked | প্রজেক্ট ডক |
-| SEC-12 | জমা বদলানোর অনুমতি | P2 | ✅ Verified | প্রজেক্ট ডক |
-| SEC-13 | Sign out-এর পর ফোনের ডাটা | P2 | 🟦 Fixed | 25518c6 |
-| SEC-14 | লোকেশনের খাতা আলাদা করা | P2 | 🟦 Fixed | 25518c6 |
-| SEC-15 | ফেরতের অনুমতি | P2 | ✅ Verified | 25518c6 |
+| SEC-08 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P1 | 🟦 Fixed | 25518c6 |
+| SEC-09 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | 🟦 Fixed | 25518c6 |
+| SEC-10 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | ✅ Verified | প্রজেক্ট ডক |
+| SEC-11 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | ⛔ Blocked | প্রজেক্ট ডক |
+| SEC-12 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | ✅ Verified | প্রজেক্ট ডক |
+| SEC-13 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | 🟦 Fixed | 25518c6 |
+| SEC-14 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | 🟦 Fixed | 25518c6 |
+| SEC-15 | নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে) | P2 | ✅ Verified | 25518c6 |
 | REL-01 | কর্মীর ফোনে অ্যাপ ক্র্যাশ করলে কেউ জানতে পারে না | P1 | ✅ Verified | 5150e60 |
 | REL-02 | পুরনো ভার্সন বন্ধ করার উপায় নেই | P1 | ✅ Verified | 25518c6 |
 | REL-03 | ধাপে ধাপে ছাড়া (staged) বা আগের ভার্সনে ফেরার ব্যবস্থা নেই | P2 | ✅ Verified | 25518c6 |
@@ -104,23 +104,23 @@
 | ARC-04 | ৩২টি ফাইল ৫০০ লাইনের বেশি, ৮৩৪ লাইন ২০০ অক্ষরের বেশি লম্বা | P2 | 🟨 In Progress | 5520412, 9b67c2e |
 | ARC-05 | analyze-এ ২৬০টি info, ৭২টি পুরনো API | P3 | 🟨 In Progress | ce9665a, 6e14d70 |
 | DEP-01 | ৩৪টি package পুরনো | P2 | ⛔ Blocked | — |
-| TST-01 | সবচেয়ে ঝুঁকির হিসাবগুলোর কোনো টেস্ট নেই | P1 | ✅ Verified | 25518c6 → 55de61b |
-| TST-02 | E2E শুধু এক মাপ, এক ভাষা, তিন রোলে চলে | P2 | ⛔ Blocked | 094092d |
-| TST-03 | E2E প্রতিবার TEST-এ ডাটা ফেলে যায় (৯০ দোকান, ৮৬ ডকুমেন্ট) | P3 | ⛔ Blocked | 094092d |
+| TST-01 | সবচেয়ে ঝুঁকির হিসাবগুলোর কোনো টেস্ট নেই | P1 | ✅ Verified | 25518c6 → 64d4019 |
+| TST-02 | E2E শুধু এক মাপ, এক ভাষা, তিন রোলে চলে | P2 | ✅ Verified | 094092d, 93da0fb |
+| TST-03 | E2E প্রতিবার TEST-এ ডাটা ফেলে যায় (৯০ দোকান, ৮৬ ডকুমেন্ট) | P3 | ✅ Verified | 094092d, 93da0fb |
 | UI-01 | ভাসমান + বোতাম টাকার অঙ্ক ও অন্য বোতাম ঢেকে দেয় | P2 | ✅ Verified | 82cc762 |
-| UI-02 | বোতাম, নাম ও টাকার অঙ্ক কেটে যায় | P2 | 🟦 Fixed | 82cc762 |
+| UI-02 | বোতাম, নাম ও টাকার অঙ্ক কেটে যায় | P2 | ✅ Verified | 82cc762, 93da0fb, fca3506 |
 | UI-03 | লোকসান সবুজ রঙে, ওপরে ওঠা তীরসহ দেখায় | P2 | 🟦 Fixed | 82cc762 |
-| UI-04 | মানচিত্রের বোতাম OpenStreetMap-এর নাম ঢেকে দেয় | P2 | 🟦 Fixed | 82cc762 |
-| UI-05 | তারিখ ও টাকার লেখা একেক জায়গায় একেক রকম | P2 | 🟦 Fixed | 82cc762 |
+| UI-04 | মানচিত্রের বোতাম OpenStreetMap-এর নাম ঢেকে দেয় | P2 | ✅ Verified | 82cc762, fca3506 |
+| UI-05 | তারিখ ও টাকার লেখা একেক জায়গায় একেক রকম | P2 | ✅ Verified | 82cc762, fca3506 |
 | UI-06 | ফন্ট ৩৩ মাপের, কোণা ২২ রকম, ১১৩টি রঙ কোডে লেখা | P2 | ✅ Verified | 82cc762 |
-| UI-07 | একা পড়ে থাকা ⋮ বোতাম, কাটা ট্যাব ("Yesterda", "Purchas") | P3 | 🟦 Fixed | 82cc762 |
+| UI-07 | একা পড়ে থাকা ⋮ বোতাম, কাটা ট্যাব ("Yesterda", "Purchas") | P3 | ✅ Verified | 82cc762 |
 | UI-08 | ভেতরের নাম "warehouse_ledger" ও emoji আইকন মেশানো | P3 | 🟦 Fixed | 82cc762 |
 | UI-09 | একই কাজের দুই বোতাম: "Refresh Report" ও "Re-generate"; "Receivable" লেখা জায়গায় আসলে Received | P3 | 🟦 Fixed | 82cc762 |
 | A11Y-01 | সাদা লেখা ও রঙিন লেখার স্পষ্টতা কম | P2 | 🟦 Fixed | 25518c6 |
 | A11Y-02 | TalkBack-এ অনেক বোতামের নাম নেই | P2 | ✅ Verified | 675a361 |
 | A11Y-03 | ফোনে লেখা বড় করলে স্থির মাপের জায়গা থেকে লেখা বেরিয়ে যেতে পারে | P2 | 🟦 Fixed | 675a361 |
 | A11Y-04 | কিছু বোতাম ৪৮×৪৮-এর চেয়ে ছোট, ১৯১ জায়গায় লেখা ১১ px-এর কম | P2 | 🟦 Fixed | 675a361 |
-| I18N-01 | ১,৬৬৮ লেখার ৮৯৩টির বাংলা/আরবি নেই, ইংরেজিই থাকে | P1 | ✅ Verified | 4f53a07, 0597c28 |
+| I18N-01 | ১,৬৬৮ লেখার ৮৯৩টির বাংলা/আরবি নেই, ইংরেজিই থাকে | P1 | ✅ Verified | 4f53a07, 0597c28, fca3506 |
 | ENH-01 | দ্রুত বিক্রি: "নগদে পুরো পরিশোধ" এক বোতামে সেভ | P4 | 🟦 Fixed | 675a361 |
 | ENH-02 | নিচের বারের মাঝে বড় "+" দিয়ে সব নতুন এন্ট্রি | P4 | 🟦 Fixed | 675a361 |
 | ENH-03 | Dark mode | P4 | ⛔ Blocked | — |
@@ -129,42 +129,42 @@
 
 ## প্রতিটির বিস্তারিত
 
-### SEC-01: ডাটাবেসের একটি খোলা দরজা
+### SEC-01: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P0 · Status: ✅ Verified · Commit: প্রজেক্ট ডক
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়)
 - Fix: ডাটাবেসের নিয়ম ঠিক করা হয়েছে। বিস্তারিত প্রজেক্ট ডকে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক (৫টি)
 
-### SEC-02: ওয়েবসাইট অর্ডারের মান যাচাই
+### SEC-02: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P0 · Status: ✅ Verified · Commit: প্রজেক্ট ডক
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়)
 - Fix: ডাটাবেসের নিয়ম ঠিক করা হয়েছে। বিস্তারিত প্রজেক্ট ডকে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক (৩টি)
 
-### SEC-03: সাইনিং key-র সুরক্ষা
+### SEC-03: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P1 · Status: ⛔ Blocked · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: tools/ci_sign_apk.sh, .github/workflows/protect-signing-key.yml
 - Fix: কোড তৈরি। মালিকের একটা GitHub secret ও এক চাপ লাগবে।
 - Test: চালানো হয়নি (secret নেই)
 
-### SEC-04: পদ বদলানোর অনুমতি
+### SEC-04: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P1 · Status: ✅ Verified · Commit: প্রজেক্ট ডক
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়)
 - Fix: ডাটাবেসের নিয়ম ঠিক করা হয়েছে। বিস্তারিত প্রজেক্ট ডকে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক (৬টি)
 
-### SEC-05: পাসওয়ার্ড রাখার নিয়ম
+### SEC-05: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P1 · Status: ✅ Verified · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়), supabase/functions/flutter-employee/security.ts
 - Fix: ডাটাবেসের নিয়ম ঠিক করা হয়েছে। বিস্তারিত প্রজেক্ট ডকে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক; function type-check পাস, deploy হয়নি
 
-### SEC-06: ইতিহাস মোছার অনুমতি
+### SEC-06: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P1 · Status: ✅ Verified · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়), lib/screens/activity_screen.dart
@@ -178,56 +178,56 @@
 - Fix: আপডেট ফাইল যে প্রজেক্টের অ্যাপ, সেখান থেকেই আসে; বাইরের link নেয় না।
 - Test: Unit: SEC-07
 
-### SEC-08: নিয়ম লোড না হলে কী হবে
+### SEC-08: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P1 · Status: 🟦 Fixed · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: lib/core/rules.dart, supabase/functions/flutter-employee/employee.ts, flutter-login/index.ts
 - Fix: নিয়ম লোড না হলে শেষ জানা নিয়ম, না থাকলে সবচেয়ে কম অনুমতি।
 - Test: কোড ও type-check; ফোনে চালানো হয়নি
 
-### SEC-09: ফোনে লগইন রাখার জায়গা
+### SEC-09: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: 🟦 Fixed · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: lib/core/login_store.dart, tools/ci_prepare_android.sh
 - Fix: লগইন token এনক্রিপ্ট করা জায়গায়; ফোনের backup-এ যায় না।
 - Test: Release APK তৈরি হয়; আসল ফোনে দেখা হয়নি
 
-### SEC-10: snapshot ফাইলের অনুমতি
+### SEC-10: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: ✅ Verified · Commit: প্রজেক্ট ডক
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়)
 - Fix: ডাটাবেসের নিয়ম ঠিক করা হয়েছে। বিস্তারিত প্রজেক্ট ডকে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক (৩টি)
 
-### SEC-11: function-এর অনুমতি ও পাসওয়ার্ড যাচাই
+### SEC-11: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: ⛔ Blocked · Commit: প্রজেক্ট ডক
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়)
 - Fix: function-এর অংশ ঠিক করা। ফাঁস-হওয়া-পাসওয়ার্ড যাচাই Supabase-এর পেইড প্ল্যানে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক; বাকি অংশ Blocked
 
-### SEC-12: জমা বদলানোর অনুমতি
+### SEC-12: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: ✅ Verified · Commit: প্রজেক্ট ডক
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: 01_security.sql (প্রজেক্ট ডকে, public repo-তে নয়)
 - Fix: ডাটাবেসের নিয়ম ঠিক করা হয়েছে। বিস্তারিত প্রজেক্ট ডকে।
 - Test: DB কপিতে: আগে ভুল, পরে ঠিক (২টি)
 
-### SEC-13: Sign out-এর পর ফোনের ডাটা
+### SEC-13: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: 🟦 Fixed · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: lib/core/session.dart
 - Fix: একটা ধাপ ফেল করলেও ফোনের ডাটা মোছার ধাপ চলে।
 - Test: কোড; অফলাইন ফোনে চালানো হয়নি
 
-### SEC-14: লোকেশনের খাতা আলাদা করা
+### SEC-14: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: 🟦 Fixed · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: lib/core/location_tracker.dart
 - Fix: জমে থাকা লোকেশন এখন প্রতি ইউজারের আলাদা খাতায়।
 - Test: কোড; ফোনে চালানো হয়নি
 
-### SEC-15: ফেরতের অনুমতি
+### SEC-15: নিরাপত্তার কাজ (বিস্তারিত প্রজেক্ট ডকে)
 - Priority: P2 · Status: ✅ Verified · Commit: 25518c6
 - Root cause: প্রজেক্ট ডকে (repo public বলে এখানে নয়)
 - Files: supabase/sql/stabilization/03_money.sql
@@ -778,13 +778,13 @@
 - Root cause: দ্রুত port।
 - Files: lib/** (৬৬ নতুন অংশ-ফাইল)
 - Fix: ৫০০+ লাইনের ফাইল ৩২→১৬; ২০০+ অক্ষরের লাইন ৮৫৭→২১। ১৬টি বড় পর্দা এখনও এক class।
-- Test: Analyze, ১৫৫ টেস্ট ও build পাস
+- Test: Analyze, ১৬০ টেস্ট ও build পাস
 
 ### ARC-05: analyze-এ ২৬০টি info, ৭২টি পুরনো API
 - Priority: P3 · Status: 🟨 In Progress · Commit: ce9665a, 6e14d70
 - Root cause: —
 - Files: analysis_options.yaml, lib/**
-- Fix: info ২৬০→৮৩। বাকি ৭৩টি Flutter-এর নতুন material_ui package-এ সরা, DEP-01-এর সঙ্গে।
+- Fix: info ২৬০→৮২। বাকি ৭৩টি Flutter-এর নতুন material_ui package-এ সরা, DEP-01-এর সঙ্গে।
 - Test: Analyze: ০ error, ০ warning
 
 ### DEP-01: ৩৪টি package পুরনো
@@ -795,39 +795,39 @@
 - Test: আসল ফোন ও অনুমতি লাগবে
 
 ### TST-01: সবচেয়ে ঝুঁকির হিসাবগুলোর কোনো টেস্ট নেই
-- Priority: P1 · Status: ✅ Verified · Commit: 25518c6 → 55de61b
+- Priority: P1 · Status: ✅ Verified · Commit: 25518c6 → 64d4019
 - Root cause: DB function-এর টেস্ট নেই; কিছু সূত্র UI ফাইলের ভেতরে।
 - Files: test/stabilization_test.dart, ledger, profit, vat, payroll
-- Fix: টাকার নিয়মে টেস্ট: অ্যাপ ১১৫→১৫৫, ডাটাবেস ১০৩টি নতুন।
+- Fix: টাকার নিয়মে টেস্ট: অ্যাপ ১১৫→১৬০, ডাটাবেস ১০৩টি নতুন।
 - Test: সব পাস
 
 ### TST-02: E2E শুধু এক মাপ, এক ভাষা, তিন রোলে চলে
-- Priority: P2 · Status: ⛔ Blocked · Commit: 094092d
+- Priority: P2 · Status: ✅ Verified · Commit: 094092d, 93da0fb
 - Root cause: —
 - Files: integration_test/flows.dart, app_test.dart
 - Fix: bn/ar, ৩২০/৩৯০/ট্যাবলেট ও ৫ পদ লেখা হয়েছে।
-- Test: চালানো যায়নি: TEST ডাটাবেসে নতুন নিয়ম বসাতে অনুমতি লাগবে
+- Test: চলে: ৫ পদ, ৩ ভাষা, ৩ মাপ। Sales & Delivery পদের TEST account নেই
 
 ### TST-03: E2E প্রতিবার TEST-এ ডাটা ফেলে যায় (৯০ দোকান, ৮৬ ডকুমেন্ট)
-- Priority: P3 · Status: ⛔ Blocked · Commit: 094092d
+- Priority: P3 · Status: ✅ Verified · Commit: 094092d, 93da0fb
 - Root cause: cleanup নেই।
 - Files: integration_test/flows.dart
 - Fix: শেষে নিজের বানানো সারি তুলে নেয়।
-- Test: TST-02-এর মতো আটকে
+- Test: চলে: ২৬টি পরিষ্কার-ধাপ পাস
 
 ### UI-01: ভাসমান + বোতাম টাকার অঙ্ক ও অন্য বোতাম ঢেকে দেয়
 - Priority: P2 · Status: ✅ Verified · Commit: 82cc762
 - Root cause: তালিকার নিচে ফাঁকা জায়গা নেই, বোতাম বড়।
 - Files: lib/ui/widgets.dart (HideOnScroll)
 - Fix: নিচে নামলে + বোতাম সরে যায়।
-- Test: Widget: UI-01
+- Test: Widget: UI-01। পেজের একদম ওপরে থাকলে ছোট ফোনে + বোতাম এখনও একটা অঙ্ক ছুঁতে পারে
 
 ### UI-02: বোতাম, নাম ও টাকার অঙ্ক কেটে যায়
-- Priority: P2 · Status: 🟦 Fixed · Commit: 82cc762
+- Priority: P2 · Status: ✅ Verified · Commit: 82cc762, 93da0fb, fca3506
 - Root cause: এক সারিতে বেশি জিনিস।
 - Files: lib/ui/widgets.dart (FitText), পেজগুলো
 - Fix: লেখা ও অঙ্ক পুরো দেখায়।
-- Test: কোড; ৩২০ px-এ চালানো বাকি (TST-02)
+- Test: Emulator: ৫ রকম পর্দা ও ভাষায় ২৪টি পেজে কিছু বাইরে যায়নি (বাকি ২টি পেজ সার্ভারের অপেক্ষায়)
 
 ### UI-03: লোকসান সবুজ রঙে, ওপরে ওঠা তীরসহ দেখায়
 - Priority: P2 · Status: 🟦 Fixed · Commit: 82cc762
@@ -837,18 +837,18 @@
 - Test: কোড; পর্দা দেখা হয়নি
 
 ### UI-04: মানচিত্রের বোতাম OpenStreetMap-এর নাম ঢেকে দেয়
-- Priority: P2 · Status: 🟦 Fixed · Commit: 82cc762
+- Priority: P2 · Status: ✅ Verified · Commit: 82cc762, fca3506
 - Root cause: অবস্থান ঠিক করা নেই।
 - Files: lib/screens/track_map.dart
 - Fix: মানচিত্রের নাম বাঁ-নিচে।
-- Test: কোড; পর্দা দেখা হয়নি
+- Test: Emulator-এর ছবিতে নাম পুরো দেখা যায়
 
 ### UI-05: তারিখ ও টাকার লেখা একেক জায়গায় একেক রকম
-- Priority: P2 · Status: 🟦 Fixed · Commit: 82cc762
+- Priority: P2 · Status: ✅ Verified · Commit: 82cc762, fca3506
 - Root cause: একটি format নিয়ম সব জায়গায় নেই।
 - Files: lib/core/format.dart, lib/screens/**
 - Fix: এক রকম তারিখ, সব টাকায় ২ দশমিক।
-- Test: format টেস্ট পাস
+- Test: Unit: UI-05; আরবিতে তারিখের ক্রমও ঠিক
 
 ### UI-06: ফন্ট ৩৩ মাপের, কোণা ২২ রকম, ১১৩টি রঙ কোডে লেখা
 - Priority: P2 · Status: ✅ Verified · Commit: 82cc762
@@ -858,11 +858,11 @@
 - Test: Unit: UI-06 (বাইরের মাপ দিলে CI ফেল)
 
 ### UI-07: একা পড়ে থাকা ⋮ বোতাম, কাটা ট্যাব ("Yesterda", "Purchas")
-- Priority: P3 · Status: 🟦 Fixed · Commit: 82cc762
+- Priority: P3 · Status: ✅ Verified · Commit: 82cc762
 - Root cause: Wrap।
 - Files: lib/ui/widgets.dart (FadeEnd)
 - Fix: ট্যাবের শেষে মিলিয়ে যায়; ⋮ সঠিক জায়গায়।
-- Test: কোড; পর্দা দেখা হয়নি
+- Test: Emulator-এর ছবিতে দেখা
 
 ### UI-08: ভেতরের নাম "warehouse_ledger" ও emoji আইকন মেশানো
 - Priority: P3 · Status: 🟦 Fixed · Commit: 82cc762
@@ -907,11 +907,11 @@
 - Test: লেখার মাপ UI-06 টেস্টে; চাপার জায়গা কোডে
 
 ### I18N-01: ১,৬৬৮ লেখার ৮৯৩টির বাংলা/আরবি নেই, ইংরেজিই থাকে
-- Priority: P1 · Status: ✅ Verified · Commit: 4f53a07, 0597c28
+- Priority: P1 · Status: ✅ Verified · Commit: 4f53a07, 0597c28, fca3506
 - Root cause: নতুন লেখা অনুবাদ ফাইলে যোগ হয় না, কোনো চেক নেই।
 - Files: assets/i18n.tsv
-- Fix: ৩,৮৯২ লেখার বাংলা ও আরবি।
-- Test: Unit: I18N-01 (অনুবাদ না থাকলে CI ফেল)
+- Fix: ৪,২৮৪ লেখার বাংলা ও আরবি।
+- Test: Unit: I18N-01 (২টি; অনুবাদ না থাকলে CI ফেল); Emulator-এর ছবি
 
 ### ENH-01: দ্রুত বিক্রি: "নগদে পুরো পরিশোধ" এক বোতামে সেভ
 - Priority: P4 · Status: 🟦 Fixed · Commit: 675a361
