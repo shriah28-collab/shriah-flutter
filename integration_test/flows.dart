@@ -166,7 +166,8 @@ Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Sh
       await _step('look $name $r', () async {
         await _go(t, r);
         await _down(t);
-        await shot(b, t, 'look_${name}_$r');
+        // The emulator screen is 320 wide: a picture of another size waits for ever.
+        if (size.width == 320) await shot(b, t, 'look_${name}_$r');
         if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
       });
     }

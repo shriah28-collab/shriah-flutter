@@ -290,15 +290,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
                   child: BoxCard(padding: const EdgeInsets.fromLTRB(4, 2, 10, 2), children: [
-                    Row(children: [
+                    // Long words of other languages go to a second line instead of out of the card.
+                    Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       TextButton.icon(
                         onPressed: () => setState(() => allSel ? selected.removeAll(visibleIds) : selected.addAll(visibleIds)),
                         icon: const Icon(Lucide.check, size: 15),
                         label: Text(tr(allSel ? 'Unselect Visible' : 'Select Visible'), style: const TextStyle(fontSize: 12)),
                       ),
-                      Expanded(
-                          child: Text('${selected.length} ${tr('selected')}',
-                              maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.muted))),
+                      Text('${selected.length} ${tr('selected')}', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       TextButton.icon(
                         style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                         onPressed: selected.isEmpty ? null : () => _deleteIds(selected.toList()),

@@ -122,6 +122,14 @@ class _PurchaseTaxScreenState extends State<PurchaseTaxScreen> {
                   icon: Icon(Lucide.chevronDown, size: 18, color: AppColors.muted),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.foreground, fontFamily: UiPrefs.instance.font),
                   items: [for (final s in shops!) DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}'))],
+                  // On a narrow phone the closed box shortens a long shop name; the open list shows it whole.
+                  selectedItemBuilder: (_) => [
+                    for (final s in shops!)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width - 230).clamp(80, 320)),
+                        child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
                   onChanged: (v) => setState(() => shopId = v),
                 ),
               ),
