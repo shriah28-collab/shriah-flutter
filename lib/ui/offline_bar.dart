@@ -206,7 +206,9 @@ class _OfflineDownloadCardState extends State<OfflineDownloadCard> {
                         await _load();
                       },
                 icon: q.downloading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Lucide.download),
-                label: Text(q.downloading ? '${tr('Downloading')}… ${tr(_partName(q.downloadStep ?? ''))}' : tr(last == null ? 'Download for offline' : 'Download again')),
+                label: Text(q.downloading
+                    ? '${tr('Downloading')}… ${tr(_partName(q.downloadStep ?? ''))}'
+                    : tr(last == null ? 'Download for offline' : 'Download again')),
               ),
             ]),
           );

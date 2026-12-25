@@ -322,10 +322,8 @@ void main() {
       nav.currentState!.push(MaterialPageRoute<bool>(
           builder: (_) => UnsavedGuard(
               child: Builder(
-                  builder: (c) => PopScope(
-                      canPop: false,
-                      onPopInvokedWithResult: (done, _) => done ? null : Navigator.pop(c, true),
-                      child: const Text('details'))))));
+                  builder: (c) =>
+                      PopScope(canPop: false, onPopInvokedWithResult: (done, _) => done ? null : Navigator.pop(c, true), child: const Text('details'))))));
       await t.pumpAndSettle();
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
@@ -349,7 +347,9 @@ void main() {
 
     testWidgets('a long press on the round button reaches the page', (t) async {
       var dial = 0;
-      await t.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: GestureDetector(onLongPress: () => dial++, child: RoundFab(icon: Lucide.plus, tooltip: 'New sale', onPressed: () {}))))));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Center(child: GestureDetector(onLongPress: () => dial++, child: RoundFab(icon: Lucide.plus, tooltip: 'New sale', onPressed: () {}))))));
       await t.longPress(find.byType(RoundFab));
       await t.pumpAndSettle();
       expect(dial, 1);

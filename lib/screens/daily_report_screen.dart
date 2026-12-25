@@ -81,7 +81,9 @@ class _DailyReportScreenState extends State<DailyReportScreen> {
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            tabs: [for (final t in const ['Shop', 'Wholesale', 'Employee Management', 'Company Transaction']) Tab(text: tr(t))]),
+            tabs: [
+              for (final t in const ['Shop', 'Wholesale', 'Employee Management', 'Company Transaction']) Tab(text: tr(t))
+            ]),
         Expanded(
           child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [
             _ShopTab(key: ValueKey('s$date$reload'), date: date, shopSel: shopSel, onShops: (l) => setState(() => shops = l)),

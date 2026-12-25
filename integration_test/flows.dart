@@ -170,7 +170,10 @@ Future<void> runLooks(IntegrationTestWidgetsFlutterBinding b, WidgetTester t, Sh
         if (size.width == 320) await shot(b, t, 'look_${name}_$r');
         if (l != 'en') {
           // Known words that are on the screen in English: a missing tr(), or data typed in English.
-          final en = {for (final x in find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.trim() ?? '')) if (x.length > 2 && tr(x) != x) x};
+          final en = {
+            for (final x in find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.trim() ?? ''))
+              if (x.length > 2 && tr(x) != x) x
+          };
           if (en.isNotEmpty) debugPrint('E2E ENGLISH $name $r: ${en.take(12).join(' | ')}');
         }
         if (find.byType(ErrorView).evaluate().isNotEmpty) throw 'page shows an error';
