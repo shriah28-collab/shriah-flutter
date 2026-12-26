@@ -10,6 +10,20 @@ final rules = MatchRules([
 ]);
 
 void main() {
+  test('Studio regression c1eb0cdc', () {
+    expect(tagKey('١٫٥'), '1.5');
+    expect(tagKey('۱٫۵'), '1.5');
+    expect(tagKey('١٫۵ KG'), '1.5 kg');
+    expect(tagKey('১٫৫ ML'), '1.5 ml');
+    expect(tagKey('1٫5'), '1.5');
+    expect(tagKey('١٢٫۳۴-ML'), '12.34 ml');
+    expect(tagKey('١٫٥ ۲٫۷۵'), '1.5 2.75');
+    expect(tagKey('A٫١٫٥٫B'), 'a 1.5 b');
+    expect(tagKey('٫١٫٥٫'), '1.5');
+    expect(tagKey('١٫٥-۲٬۵ 3.5'), '1.5 2 5 3.5');
+    expect(tagKey('١٫٢٫٣'), '1.2.3');
+    expect(tagKey('١٫٥ ٢٫٫٣'), '1.5 2 3');
+  });
   test('Studio regression 58909464', () {
     expect(tagKey('۰۱۲۳۴۵۶۷۸۹'), '0123456789');
     expect(tagKey('١٢ ML ৩৪ KG ۵۶ L 78 PCS'), '12 ml 34 kg 56 l 78 pcs');

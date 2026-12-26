@@ -42,7 +42,7 @@ String tagKey(String s) {
     if (u >= 0x6F0 && u <= 0x6F9) return '${u - 0x6F0}';
     return c;
   }).join();
-  return t.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}.]+', unicode: true), ' ').trim();
+  return t.replaceAll(RegExp('(?<=[0-9])\u066B(?=[0-9])'), '.').toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}.]+', unicode: true), ' ').trim();
 }
 
 String tagLang(String s) => RegExp('[\u0600-\u06FF]').hasMatch(s) ? 'ar' : (RegExp('[\u0980-\u09FF]').hasMatch(s) ? 'bn' : 'latin');
