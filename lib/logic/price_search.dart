@@ -39,6 +39,7 @@ String tagKey(String s) {
     final u = c.codeUnitAt(0);
     if (u >= 0x660 && u <= 0x669) return '${u - 0x660}';
     if (u >= 0x9E6 && u <= 0x9EF) return '${u - 0x9E6}';
+    if (u >= 0x6F0 && u <= 0x6F9) return '${u - 0x6F0}';
     return c;
   }).join();
   return t.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}.]+', unicode: true), ' ').trim();

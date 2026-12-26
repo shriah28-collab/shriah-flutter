@@ -10,6 +10,11 @@ final rules = MatchRules([
 ]);
 
 void main() {
+  test('Studio regression 58909464', () {
+    expect(tagKey('۰۱۲۳۴۵۶۷۸۹'), '0123456789');
+    expect(tagKey('١٢ ML ৩৪ KG ۵۶ L 78 PCS'), '12 ml 34 kg 56 l 78 pcs');
+    expect(tagKey('١২۳4-ML'), '1234 ml');
+  });
   final index = SearchIndex(
     [
       p('7up', '7UP THOWEEL 245ml', {'barcode': '6281100001234', 'pcs_per_ctn': 30}),
