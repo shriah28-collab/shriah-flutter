@@ -40,6 +40,7 @@ String tagKey(String s) {
     if (u >= 0x660 && u <= 0x669) return '${u - 0x660}';
     if (u >= 0x9E6 && u <= 0x9EF) return '${u - 0x9E6}';
     if (u >= 0x6F0 && u <= 0x6F9) return '${u - 0x6F0}';
+    if (u >= 0xFF10 && u <= 0xFF19) return '${u - 0xFF10}';
     return c;
   }).join();
   return t.replaceAll(RegExp('(?<=[0-9])\u066B(?=[0-9])'), '.').toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{M}\p{N}.]+', unicode: true), ' ').trim();
